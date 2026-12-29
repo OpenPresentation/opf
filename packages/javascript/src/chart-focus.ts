@@ -294,6 +294,13 @@ export function tableHighlightRows(highlight: unknown, rows: readonly (readonly 
   return rows.flatMap((row, index) => names.has(tableKeyText(row[0])) ? [index] : []);
 }
 
+/** OPF 0.40: the columns `table.highlight.columns` names, by their header text. */
+export function tableHighlightColumns(highlight: unknown, columns: readonly unknown[] | undefined): number[] {
+  if (!record(highlight) || !Array.isArray(highlight.columns)) return [];
+  const names = new Set(highlight.columns.filter((name): name is string => typeof name === 'string'));
+  return (columns ?? []).flatMap((header, index) => names.has(record(header) && typeof header.name === 'string' ? header.name : tableKeyText(header)) ? [index] : []);
+}
+
 /**
  * LH-113: the body rows of a table its slide's focus sources name (`sources` from `slideFocusSources`), or undefined: by their key (the
  * first column), or by a percent a source prints that one of a row's other cells shows (`shown`: each body row's displayed cell texts).

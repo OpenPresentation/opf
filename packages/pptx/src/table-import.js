@@ -1,10 +1,11 @@
-import {unbindNoBreak} from '@openpresentation/opf/composition';
+import {TABLE_CELL_PADDING, unbindNoBreak} from '@openpresentation/opf/composition';
 import {mathText} from './code-provenance.js';
 import {nativeRunLanguage, nativeRunStyle as runStyle, mergeNativeRunProperties as mergeProperties} from './native-text-style.js';
 import {nativeAutofit, scaledNativeRun, reportNativeAutofit} from './native-autofit.js';
 import {drawingObject, readSlideTheme} from './background-import.js';
 import {readBackgroundColor} from './background.js';
 import {nativeCellStyle, nativeTableGrid, nativeStyleFill} from './table-cell-import.js';
+import {readTableStyle} from './table-styles.js';
 import {nativeCellExtent,inheritNativeBorders,nativeBorderProperties,mergeCellBorderOverrides} from './table-border-import.js';
 
 const nodes = (tree, tag) => (tree ?? []).filter(node => Object.hasOwn(node, tag));
@@ -55,6 +56,7 @@ function cellText(body, context, relationships, report, header, tableDefaults, d
 // The list's def attribute is an insertion default, not an implicit style for
 // existing unstyled tables. Built-in IDs without archive definitions stay explicit
 // diagnostics; do not substitute a guessed theme or download style definitions.
+const STYLE_NAME = Symbol('style name');
 function tableStyle(props, archive, context, report) {
   const inline = child(props, 'a:tableStyle');
   if (inline) return drawingObject(inline);
@@ -64,7 +66,7 @@ function tableStyle(props, archive, context, report) {
     .find(rel => rel.type.endsWith('/tableStyles') && rel.targetMode !== 'External' && archive.bytes(rel.path));
   const list = relationship && child(context.parsedPart(relationship.path)?.tree, 'a:tblStyleLst');
   const selected = nodes(list, 'a:tblStyle').find(node => node[':@']?.styleId?.trim().toLowerCase() === id);
-  if (selected) return drawingObject(selected['a:tblStyle']);
+  if (selected) return Object.assign(drawingObject(selected['a:tblStyle']), {[STYLE_NAME]: selected[':@']?.styleName});
   report('unsupported-table-style', 'The referenced native table style has no definition in this archive; direct text formatting is retained.');
   return undefined;
 }
@@ -135,6 +137,17 @@ function conditionalProperties(style, properties, row, column, rowCount, columnC
   return {text:tableTextProperties(textStyle, context),cell:{...cellStyle,...nativeBorderProperties(borders,extent)}};
 }
 
+// The formatting a cell of a table with a look of ours has of its own: the fill and lines it writes, and its padding less the table's gap where
+// that is not the default.
+function ownCellStyle({fill, borders, padding, ...style}, properties, geometry, {row, column, rowCount, columnCount, gap, rtl}) {
+  const lines = Object.fromEntries([['left', 'a:lnL'], ['right', 'a:lnR'], ['top', 'a:lnT'], ['bottom', 'a:lnB']].filter(([, key]) => Object.hasOwn(properties, key)).map(([edge]) => [edge, borders[edge]]));
+  const first = column === 0, last = column + Number(geometry.gridSpan ?? 1) >= columnCount;
+  const shared = {top: row > 0, bottom: row + Number(geometry.rowSpan ?? 1) < rowCount, left: rtl ? !last : !first, right: rtl ? !first : !last};
+  const own = Object.fromEntries(Object.entries(padding).map(([edge, value]) => [edge, Math.round(Math.max(0, value - (shared[edge] ? gap / 2 : 0)) * 100) / 100]));
+  const written = Object.keys(own).some(edge => Math.abs(own[edge] - TABLE_CELL_PADDING[edge]) > 0.1);
+  return {...style, ...(properties['a:solidFill'] || properties['a:noFill'] ? {fill} : {}), ...(written ? {padding: own} : {}), ...(Object.keys(lines).length ? {borders: lines} : {})};
+}
+
 // Keep the slide collector's two index spaces separate. The ordered reader
 // retains interleaved runs, fields, breaks, empty paragraphs and spaces.
 export function tableFrameReader(slidePath, archive, relationships, report, dimensions, {rtlDeck = false, deckLang} = {}) {
@@ -157,6 +170,9 @@ export function tableFrameReader(slidePath, archive, relationships, report, dime
     // A right-to-left table of a right-to-left deck keeps its logical column order (RR-05); the deck language carries the direction.
     if (boolean(properties.rtl) === true && !rtlDeck) report(frameIndex, '', 'unsupported-table-direction', 'Right-to-left table geometry is not represented; cells retain native source order.');
     const headers = boolean(properties.firstRow) === true;
+    // OPF 0.40: a table style this exporter wrote is the table's look (`style`, `gap`); its cells keep only the formatting of their own.
+    const solid = value => { const fill = value?.['a:solidFill'], color = fill && Object.keys(fill).length ? readBackgroundColor(fill, context) : undefined; return color?.hex; };
+    const look = style && readTableStyle(style[STYLE_NAME], style, {banded: boolean(properties.bandRow) === true, read: solid, pixels: width => Math.round(Number(width) / (9525 * scale) * 100) / 100});
     const nativeRows = nodes(table, 'a:tr');
     const columnCount = nodes(child(table, 'a:tblGrid'), 'a:gridCol').length;
     const rows = nativeRows.map((row, rowIndex) => nodes(row['a:tr'], 'a:tc').map((cell, columnIndex) => {
@@ -164,10 +180,12 @@ export function tableFrameReader(slidePath, archive, relationships, report, dime
       const reported = new Set();
       const emit = (code, message) => {if (!reported.has(code)) {reported.add(code);report(frameIndex, cellPath, code, message);}};
       const geometry = cell[':@'] ?? {};
-      const defaults = conditionalProperties(style, properties, rowIndex, columnIndex, nativeRows.length, columnCount, context, emit, geometry);
+      const defaults = look ? {text: headers && rowIndex === 0 ? {b: '1'} : undefined, cell: {}} : conditionalProperties(style, properties, rowIndex, columnIndex, nativeRows.length, columnCount, context, emit, geometry);
       const body = child(cell['a:tc'],'a:txBody');
       const cellProperties = {...attrs(cell['a:tc'],'a:tcPr'),...drawingObject(child(cell['a:tc'],'a:tcPr'))};
       const inherited=mergeProperties(defaults.cell,cellProperties);
+      if (look) return {geometry, value: cellText(body, context, relationships, emit, headers && rowIndex === 0, defaults.text, deckLang),
+        style: ownCellStyle(nativeCellStyle(cellProperties, body, context, scale, emit, {rtlDeck}), cellProperties, geometry, {row: rowIndex, column: columnIndex, rowCount: nativeRows.length, columnCount, gap: look.gap ?? 0, rtl: rtlDeck}), borderEdges: []};
       return {
         geometry,
         value:cellText(body, context, relationships, emit, headers && rowIndex === 0, defaults.text, deckLang),
@@ -177,6 +195,6 @@ export function tableFrameReader(slidePath, archive, relationships, report, dime
       };
     }));
     const grid = nativeTableGrid(rows,columnCount,headers,(cell,code,message)=>report(frameIndex,cell,code,message),rtlDeck);
-    return grid.headers && grid.rows.length ? {columns:grid.rows[0], rows:grid.rows.slice(1)} : {rows:grid.rows};
+    return {...(grid.headers && grid.rows.length ? {columns:grid.rows[0], rows:grid.rows.slice(1)} : {rows:grid.rows}), ...look};
   };
 }

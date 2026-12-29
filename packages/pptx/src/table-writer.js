@@ -24,13 +24,15 @@ const TABLE_OPTIONS = {
   border: value => Array.isArray(value) && value.length === 4 && value.every(side => side?.type === 'none' ? hasOnly(side, 'type') : side?.type === 'solid' && hasOnly(side, 'type', 'color', 'pt') && isColor(side.color) && isSize(side.pt)),
   // Whether the first row is a header.
   firstRow: value => typeof value === 'boolean',
+  // The table's style (table-styles.js). Its cells write only the fill, lines and text color they have of their own.
+  tableStyle: value => hasOnly(value, 'id', 'name', 'parts', 'bandRow') && isText(value.id) && isText(value.name) && isText(value.parts) && typeof value.bandRow === 'boolean',
   // The margins and lines of single cells, by grid row and column, over the table's own: `{margins, lines}` in EMU, `margins` as `margin` and
   // `lines` by edge (left, right, top, bottom) as `{width, fill, dash}` with the fill's XML. Only these reach a cell that another one covers.
   cellEdges: value => value.every(row => row.every(cell => hasOnly(cell, 'margins', 'lines'))),
   // In points.
   margin: value => Array.isArray(value) && value.length === 4 && value.every(side => Number.isFinite(side) && side >= 0),
 };
-const OPTIONAL = new Set(['firstRow', 'cellEdges']);
+const OPTIONAL = new Set(['firstRow', 'tableStyle', 'cellEdges']);
 
 // Each row's cells by grid column: a cell, `{across}` or `{down}` where one from the left or from above spans over it. Undefined where
 // the cells do not fill the grid exactly.
@@ -99,14 +101,15 @@ export function tableXml({grid, options}, relationshipOf) {
     if (entry.beside) return covered(`${spans(entry.beside.options)} hMerge="1"`, lines);
     if (!entry.cell) return covered(`${spans(undefined, entry.down?.options)} vMerge="1"${entry.across ? ' hMerge="1"' : ''}`, lines);
     const {text, options: own = {}} = entry.cell, style = {...own};
-    for (const key of ['color', 'fontFace', 'fontSize', 'valign']) style[key] ||= options[key];
+    for (const key of [...(options.tableStyle ? [] : ['color']), 'fontFace', 'fontSize', 'valign']) style[key] ||= options[key];
     const {fill} = style, face = escape(style.fontFace);
     const end = endXml({...style, lang: own.lang}, ['latin', 'ea', 'cs'].map(tag => `<a:${tag} typeface="${face}" charset="0"/>`).join(''));
     const fillXml = !fill ? '' : fill.type === 'none' ? '<a:noFill/>' : solidFillXml(fill.color, fill.transparency);
     const anchor = ` anchor="${ANCHOR[style.valign]}"`, [marT, marR, marB, marL] = ownMargins ?? [];
     const properties = ownMargins ? `${anchor} marT="${marT}" marR="${marR}" marB="${marB}" marL="${marL}"` : margins + anchor;
-    const lineXml = Object.keys(EDGES).map(edge => lines?.[edge] ? edgeXml(edge, lines[edge]) : borders[edge]).join('');
-    return `<a:tc${spans(own, own)}><a:txBody><a:bodyPr/><a:lstStyle/>${paragraphsXml(text, style, relationshipOf, end)}</a:txBody><a:tcPr${properties}>${lineXml}${fillXml}  </a:tcPr> </a:tc>`;
+    const lineXml = Object.keys(EDGES).map(edge => lines?.[edge] ? edgeXml(edge, lines[edge]) : options.tableStyle ? '' : borders[edge]).join('');
+    return `<a:tc${spans(own, own)}><a:txBody><a:bodyPr/><a:lstStyle/>${paragraphsXml(text, style, relationshipOf, end)}</a:txBody><a:tcPr${properties}${lineXml || fillXml ? `>${lineXml}${fillXml}  </a:tcPr> ` : '/>'}</a:tc>`;
   };
-  return `<a:tbl><a:tblPr${options.firstRow === undefined ? '' : ` firstRow="${options.firstRow ? 1 : 0}"`}/><a:tblGrid>${options.colW.map(width => `<a:gridCol w="${emu(width)}"/>`).join('')}</a:tblGrid>${grid.map((row, index) => `<a:tr h="${emu(options.rowH[index])}">${row.map((entry, column) => cellXml(entry, options.cellEdges?.[index]?.[column])).join('')}</a:tr>`).join('')}      </a:tbl>`;
+  const {tableStyle} = options, rowsXml = (options.firstRow === undefined ? '' : ` firstRow="${options.firstRow ? 1 : 0}"`) + (tableStyle?.bandRow ? ' bandRow="1"' : '');
+  return `<a:tbl><a:tblPr${rowsXml}${tableStyle ? `><a:tableStyleId>${tableStyle.id}</a:tableStyleId></a:tblPr>` : '/>'}<a:tblGrid>${options.colW.map(width => `<a:gridCol w="${emu(width)}"/>`).join('')}</a:tblGrid>${grid.map((row, index) => `<a:tr h="${emu(options.rowH[index])}">${row.map((entry, column) => cellXml(entry, options.cellEdges?.[index]?.[column])).join('')}</a:tr>`).join('')}      </a:tbl>`;
 }

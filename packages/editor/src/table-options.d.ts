@@ -64,6 +64,13 @@ export declare function prepareTableMerge(presentation: unknown, tablePath: stri
 export declare function prepareTableSplit(presentation: unknown, tablePath: string, cell: TableCellAddress): PreparedTableChange;
 /** Merge style fields into the cells' styles (null removes a field, `style: null` clears). Fields include `fill`, `color`, `align`, `anchor`, `padding`, `borders` and `bold` (boolean; keeps a numeric cell's number format and alignment, which rich runs would drop). */
 export declare function prepareTableCellStyle(presentation: unknown, tablePath: string, cells: TableCellAddress | TableCellAddress[], style: Record<string, unknown> | null): PreparedTableChange;
+/** The look of a whole table, `table.style` (OPF 0.40). */
+export type TableLook = "lines" | "banded" | "grid" | "plain" | { preset?: "lines" | "banded" | "grid" | "plain"; header?: { fill?: string; color?: string }; body?: { fill?: string; color?: string } };
+/** Set `table.style`, one field for the whole table (a real table style in PowerPoint); null leaves it to the deck's `design.table`. Works on inline and dataset-backed tables. */
+export declare function prepareTableLook(presentation: unknown, tablePath: string, look: TableLook | null): PreparedTableChange;
+export declare function setTableLook(editor: EditorSession, tablePath: string, look: TableLook | null, meta?: Record<string, unknown>): TableChange;
+/** A cell with another text: a cell object keeps its style, spans and icon, and `value` takes the place of its `paragraphs`. */
+export declare function withCellValue(raw: unknown, value: unknown): unknown;
 /** Apply `{ header, banding, borders }` (missing fields mean theme/false) or a named preset: sets the header fill, banded-row fill and borders of every cell and clears them elsewhere; `theme` removes a previous style. */
 export declare function prepareTableStyle(presentation: unknown, tablePath: string, preset: keyof typeof TABLE_STYLE_PRESETS | Partial<TableStyle>): PreparedTableChange;
 /** The current style per axis, or "custom" in every field when the fills and borders are not one this module writes. */

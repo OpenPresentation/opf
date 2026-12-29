@@ -124,7 +124,8 @@ export const presentationRelationshipsXml = slides => relationshipsXml([[1, 'sli
   ...[['notesMaster', 'notesMasters/notesMaster1.xml'], ['presProps', 'presProps.xml'], ['viewProps', 'viewProps.xml'], ['theme', 'theme/theme1.xml'], ['tableStyles', 'tableStyles.xml']].map((entry, index) => [slides + 2 + index, ...entry])]);
 
 export const PRESENTATION_PROPERTIES = `${DECLARATION}<p:presentationPr ${NAMESPACES}></p:presentationPr>`;
-export const TABLE_STYLES = `${DECLARATION}<a:tblStyleLst xmlns:a="${DRAWING}" def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"/>`;
+/** ppt/tableStyles.xml with the `styles` (a:tblStyle elements) of the package's tables. */
+export const tableStylesPart = styles => `${DECLARATION}<a:tblStyleLst xmlns:a="${DRAWING}" def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"${styles ? `>${styles}</a:tblStyleLst>` : '/>'}`;
 export const VIEW_PROPERTIES = `${DECLARATION}<p:viewPr ${NAMESPACES}><p:normalViewPr horzBarState="maximized"><p:restoredLeft sz="15611"/><p:restoredTop sz="94610"/></p:normalViewPr><p:slideViewPr><p:cSldViewPr snapToGrid="0" snapToObjects="1"><p:cViewPr varScale="1"><p:scale><a:sx n="136" d="100"/><a:sy n="136" d="100"/></p:scale><p:origin x="216" y="312"/></p:cViewPr><p:guideLst/></p:cSldViewPr></p:slideViewPr><p:notesTextViewPr><p:cViewPr><p:scale><a:sx n="1" d="1"/><a:sy n="1" d="1"/></p:scale><p:origin x="0" y="0"/></p:cViewPr></p:notesTextViewPr><p:gridSpacing cx="76200" cy="76200"/></p:viewPr>`;
 
 // Office's fonts for each script, as [heading, body] where they differ.

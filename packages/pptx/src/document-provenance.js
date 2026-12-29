@@ -1,3 +1,4 @@
+import {ungroupTableIcons} from './icons.js';
 import {isDrawingShape, shownDrawingShapes} from './background-drawing.js';
 import {nativeRunStyleEvidence, hasSourceRunStyles} from './source-run-styles.js';
 import {XMLParser} from './xml.js';
@@ -134,7 +135,8 @@ export const BRAND_ASSETS = Object.freeze(['logo']);
 export const TYPOGRAPHY_HINTS = Object.freeze(['tag']);
 // OPF 0.38 (cleanup B): design.list and design.image (0.37: listBullet, listStyle, imageFit) are keys older importers do not know, so
 // they are stored under supplement; a 0.37 file's stored flat key is moved on read through core's renameRecordKeys.
-export const GROUPED_HINTS = Object.freeze(['list', 'image']);
+// OPF 0.40: design.table (the look of every table) is stored the same way.
+export const GROUPED_HINTS = Object.freeze(['list', 'image', 'table']);
 const SUPPLEMENT_DESIGN = Object.freeze([...BRAND_ASSETS, ...TYPOGRAPHY_HINTS, ...GROUPED_HINTS]);
 // A logo reference names an organization's logo, which 'references-only' mode does not store: the reference stays out with it.
 const storesOnlyWithOrganization = (key, value) => key === 'logo' && typeof value === 'string';
@@ -432,7 +434,8 @@ function inheritedBackground(entries, rels) {
 // `saved` (import only): also the background hashes of the crop forms a PowerPoint save leaves (withCropEdges), which the export never stores,
 // and that of an inherited background as files before 0.40 recorded it (nothing on the slide).
 function nativeSlide(entries, path, includeRunStyles = true, {saved = false} = {}) {
-  const root = parser.parse(dec.decode(entries[path]))?.['p:sld'];
+  // OPF 0.40: a table and the icons of its cells are read as the importer reads them, on the slide itself (icons.js).
+  const root = parser.parse(ungroupTableIcons(dec.decode(entries[path])))?.['p:sld'];
   const cSld = root?.['p:cSld'], tree = cSld?.['p:spTree'];
   const rels = relationships(entries, path);
   // FA-23: an image background with alt text is a back picture and its overlay is a shape (src/image-provenance.js); both

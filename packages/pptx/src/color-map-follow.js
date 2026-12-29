@@ -387,6 +387,10 @@ export function pinToGrounds(xml, map, onFrame, {inverse, keep, signals, ramps} 
   return letterboxed.size ? written.replace(/<p:sp>[\s\S]*?<\/p:sp>/g, shape => letterboxed.has(/<p:cNvPr\b[^>]*\bname="([^"]*)"/.exec(shape)?.[1]) ? pin(shape, map) : shape) : written;
 }
 
+/** The parts of a table style (`a:tblStyle`) with the text of each part whose fill stays written in the slide's theme slots (`map`). */
+export const pinTableStyle = (parts, map) => parts.replace(/<a:(wholeTbl|band1H|firstRow)>[\s\S]*?<\/a:\1>/g, part =>
+  fillKind(part) === 'fixed' ? part.replace(/<a:tcTxStyle\b[\s\S]*?<\/a:tcTxStyle>/, text => pin(text, map)) : part);
+
 /**
  * A finished classic chart part with the labels that stand on a mark of a fixed color written in the slide's theme slots: a label in the
  * background color is always on a mark, and one in the text color where its position is inside the mark. `whole` pins every color (a chart
