@@ -36,7 +36,10 @@ packages/mcp/app-dist
 /docs/programs/font-fidelity-everywhere/font-tracker.json
 /docs/programs/font-fidelity-everywhere/font-tracker.render-manifest.json
 /docs/programs/font-fidelity-everywhere/font-tracker.symbol-fonts.json
+/docs/programs/font-fidelity-everywhere/gallery-support/audit-a/SUMMARY.md
 /docs/programs/font-fidelity-everywhere/gallery-support/audit-a/results.json
+/docs/programs/font-fidelity-everywhere/gallery-support/audit-b/font-schemes.md
+/docs/programs/font-fidelity-everywhere/gallery-support/audit-b/languages.md
 /docs/programs/font-fidelity-everywhere/gallery-support/audit-b/results-2026-10-02-published-0.12-catalog-only.json
 /docs/programs/font-fidelity-everywhere/gallery-support/audit-b/results.json
 /docs/programs/font-fidelity-everywhere/gallery-support/parity/PARITY-2026-09-29-field-text.md
@@ -60,6 +63,10 @@ packages/mcp/app-dist
 /docs/programs/font-fidelity-everywhere/gallery-support/parity/PARITY-2026-10-02-published-0.12-catalog-only.md
 /docs/programs/font-fidelity-everywhere/gallery-support/parity/PARITY-2026-10-02-published-0.12.md
 /docs/programs/font-fidelity-everywhere/gallery-support/parity/PARITY-2026-10-02-rr-44-computed-ticks.md
+/docs/programs/font-fidelity-everywhere/gallery-support/parity/PARITY.md
+/docs/programs/font-fidelity-everywhere/gallery-support/parity/history/2026-09-23-baseline/PARITY.md
+/docs/programs/font-fidelity-everywhere/gallery-support/parity/history/2026-09-23-opf122/PARITY.md
+/docs/programs/font-fidelity-everywhere/gallery-support/parity/history/2026-09-23-opf137/PARITY.md
 /docs/programs/font-fidelity-everywhere/gallery-support/parity/parity-results-2026-10-02-published-0.12-catalog-only.json
 /docs/programs/font-fidelity-everywhere/gallery-support/parity/parity-results-2026-10-02-published-0.12.json
 /docs/programs/font-fidelity-everywhere/gallery-support/support-status.json

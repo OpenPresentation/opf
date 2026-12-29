@@ -91,7 +91,7 @@ FF-27 and FF-34 (opf-pptx#65 included), FF-31's exporter half
 the harness learned to map the FF-26 slide-image picture and, since, to fail
 non-finite geometry and check crop position; the run before the mapping is
 kept at
-[parity/history/2026-09-23-opf137/PARITY.md](gallery-support/parity/history/2026-09-23-opf137/PARITY.md).
+[parity/history/2026-09-23-opf137/PARITY.md](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/docs/programs/font-fidelity-everywhere/gallery-support/parity/history/2026-09-23-opf137/PARITY.md).
 The presence audits were re-run at opf `33d636d` (documentation and harness
 only since `a74f3f6`) with the FF-36 audit probe update; unmodified, they
 reproduce the committed `a74f3f6` classes exactly. They were re-run again at
@@ -103,7 +103,7 @@ table describes the first measurement unless a paragraph says otherwise.
 
 The accepted local raw receipt is `baseline81-results.json`, generated at
 `2026-09-29T08:23:46.429Z`; the committed results
-and [scoreboard](gallery-support/parity/PARITY.md) record that run with the
+and [scoreboard](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/docs/programs/font-fidelity-everywhere/gallery-support/parity/PARITY.md) record that run with the
 [documented one-slug normalization](gallery-support/README.md#normalized-ids).
 Editor `d0c95a1` was refreshed by a dependency-only merge and was not used by
 parity. A separate local raw candidate receipt, `candidate78-results.json`
@@ -146,7 +146,7 @@ Two audits split the 14 dimensions.
   no registry). It maps PPTX shapes to preview items, first by the exporter's
   stable object names and otherwise by geometric containment, then compares
   them check by check. Scripts and results are in
-  [gallery-support/parity/](gallery-support/parity/PARITY.md).
+  [gallery-support/parity/](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/docs/programs/font-fidelity-everywhere/gallery-support/parity/PARITY.md).
 
 ## Parity scoreboard
 
@@ -348,7 +348,7 @@ reason. With the `office-only` model (no script faces) 59 font schemes and 27 la
 | `bold` | Impact, Grandview | Anton, Barlow | `proprietary-standard`, replacements Anton and Barlow, `visual` |
 
 Across the 93 font schemes the host tier (the worst over a scheme's selected families) is real for 33 (open or Noto families drawn as themselves), metric for 5 and visual-only for 55; each scheme's route is in the `gallery host preview` column
-of [audit-b/font-schemes.md](gallery-support/audit-b/font-schemes.md), and the languages' native-name verdicts are in the same column of [audit-b/languages.md](gallery-support/audit-b/languages.md). A visual-only route is `near` in the
+of [audit-b/font-schemes.md](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/docs/programs/font-fidelity-everywhere/gallery-support/audit-b/font-schemes.md), and the languages' native-name verdicts are in the same column of [audit-b/languages.md](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/docs/programs/font-fidelity-everywhere/gallery-support/audit-b/languages.md). A visual-only route is `near` in the
 FF-38 perfect/near tiers (a separate measure) and `works` here.
 
 **Audit A.** The host draws all 548 values; no class changes (layouts 291 `works`, 124 `partial`, 70 `gallery-only`; the other four dimensions as before). The strict `loadOfficeFontRegistry()`
@@ -397,7 +397,7 @@ and `PARITY_FONT_HOST=gallery`. Core is one local core: the published `@openpres
 tag `opf-v0.11.3`, and `register-local-opf.mjs` (parity, audit B) and the audit A loader route every engine to it. opf-render, opf-pptx and opf-editor are the
 unpacked npm tarballs (`dist/` also exposed as `src/` for audit A, dependencies and the optional script-font peers installed from the registry, the registry's `gitHead` stamped
 into `package.json` so the heads are recorded). pptx-gallery is main `edb77b2`; the bump PR that follows changes no snippet builder and no catalog record (only the key order of 24 deprecated layout
-records, see below). Raw results: [audit A](gallery-support/audit-a/SUMMARY.md), [audit B](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/docs/programs/font-fidelity-everywhere/gallery-support/audit-b/results.json),
+records, see below). Raw results: [audit A](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/docs/programs/font-fidelity-everywhere/gallery-support/audit-a/SUMMARY.md), [audit B](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/docs/programs/font-fidelity-everywhere/gallery-support/audit-b/results.json),
 parity and [PARITY-2026-09-30-published-0.11.6.md](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/docs/programs/font-fidelity-everywhere/gallery-support/parity/PARITY-2026-09-30-published-0.11.6.md); `support-status.json` is regenerated from them.
 
 **Result.** `pnpm report:works`: **812 of 819 `works` (99.1%)**, from 431 (52.6%) in the committed file (427 at the start of the goal).
@@ -801,7 +801,7 @@ Other recurring parity failures:
 
 The per-item parity status is in `support-status.json` (`parity`, plus
 `parityOnly` for charts). The full report, with a before/after table against
-the previous run, is [PARITY.md](gallery-support/parity/PARITY.md).
+the previous run, is [PARITY.md](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/docs/programs/font-fidelity-everywhere/gallery-support/parity/PARITY.md).
 
 ### Baseline (history)
 
@@ -815,9 +815,9 @@ extent). 0 of 900 were perfect. Checks passed:
 | 378 | 273 | 842 | 880 | 900 | 0 | 0 | 5 | 0 | 890 |
 
 The report is kept at
-[parity/history/2026-09-23-baseline/PARITY.md](gallery-support/parity/history/2026-09-23-baseline/PARITY.md).
+[parity/history/2026-09-23-baseline/PARITY.md](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/docs/programs/font-fidelity-everywhere/gallery-support/parity/history/2026-09-23-baseline/PARITY.md).
 The previous run (opf#122, after both fixes) is kept at
-[parity/history/2026-09-23-opf122/PARITY.md](gallery-support/parity/history/2026-09-23-opf122/PARITY.md).
+[parity/history/2026-09-23-opf122/PARITY.md](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/docs/programs/font-fidelity-everywhere/gallery-support/parity/history/2026-09-23-opf122/PARITY.md).
 
 ## Status legend
 
@@ -1140,7 +1140,7 @@ gallery inlines, not in the core catalog), all `partial`.
   ([below](#audits-model-the-shipped-font-host-ff-48-2026-09-30)), not strict no-host previews. The host draws all 93 (opf-render 0.11.4):
   33 with the families themselves (open or Noto families, including Raleway and Noto Sans Mongolian), 5 with a metric-compatible policy replacement
   (`aptos` with Intos, `calibri` with Carlito, `courier-new` with Cousine, `georgia` with Gelasio, `times-new-roman` with Tinos) and 55 with a visual-only replacement, in each case
-  with the PPTX naming the selected family. Each scheme's route is in [audit-b/font-schemes.md](gallery-support/audit-b/font-schemes.md).
+  with the PPTX naming the selected family. Each scheme's route is in [audit-b/font-schemes.md](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/docs/programs/font-fidelity-everywhere/gallery-support/audit-b/font-schemes.md).
   The strict readings (base pack throws `font-unavailable` for 92 of 93; 5 non-Latin schemes fail their sample text under it) are kept as diagnostics.
 - **Preview vs export.** With the office pack and visual substitution passed to `toPptx`, the
   preview renders the substitute and the export then writes it, so the chosen
@@ -1193,7 +1193,7 @@ resolves in core.
 - **Font availability (FF-48, 2026-09-30).** Not a gap. Under the strict no-host previews the language's font scheme was "not bundled" for all 93 and 26 hit `missing-glyph`
     on bundled Roboto (Amharic, Arabic, Armenian, the Indic scripts, CJK, Georgian, Hebrew, Khmer, Persian, Pashto, Thai, Urdu and others). The modelled gallery host loads the script
     faces the native name needs (`ensureScripts` on the probe's own document) and draws all 93 native names; the 66 languages on `aptos` preview with Intos and the PPTX names Aptos
-    ([audit-b/languages.md](gallery-support/audit-b/languages.md), column `gallery host preview`). This was FF-31 and FF-19; the strict readings are diagnostics.
+    ([audit-b/languages.md](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/docs/programs/font-fidelity-everywhere/gallery-support/audit-b/languages.md), column `gallery host preview`). This was FF-31 and FF-19; the strict readings are diagnostics.
 - **Remaining gaps.**
   - Theme `ea`/`cs` stay empty for 69 languages: the 66 on `aptos`, plus
     Amharic (Nyala), Armenian and Georgian (Sylfaen). Whether those empty
