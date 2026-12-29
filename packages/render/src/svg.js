@@ -2021,10 +2021,12 @@ function renderMetric(item, box, bound, options) {
   if (layout.deltaPill) { const pill=layout.deltaPill.box; children.push(tag('rect',{...HIDDEN,x:stableNumber(pill.x),y:stableNumber(pill.y),width:stableNumber(pill.width),height:stableNumber(pill.height),rx:stableNumber(layout.deltaPill.radius),fill:pillFill,...(options.trace?{'data-opf-metric-role':'pill'}:{})})); }
   const trendMark=metricTrendMark(layout,bound,pillFill??backdrop);
   // FR-07, part 3: a gauge (layout.gauge) draws core's plan under the text: the arcs as the blockArc preset's outline, the target tick and the ends' labels.
-  if (layout.gauge) children.push(renderGauge(item,layout.gauge,bound,backdrop,options));
+  // OPF 0.40: the metric's own color, for the value and the filled part of its gauge.
+  const own=item.value?.color,ownColor=own===undefined?undefined:resolveTextColorRef(own,bound,bound.design.colors.primary,backdrop);
+  if (layout.gauge) children.push(renderGauge(item,layout.gauge,bound,backdrop,options,ownColor));
   // LH-53: a unit on its value's line is part of the figure and takes the value's color.
   // LH-135: a label drawn as the metric's eyebrow takes the eyebrow's color on its backdrop (eyebrowFill), in capitals with core's letterSpacing.
-  const partFill=part=>trendMark&&(part.role==='trend'||part.role==='delta')?trendMark.color:layout.eyebrow&&part.role==='label'?eyebrowFill(bound.design,item):bound.design.colors.text;
+  const partFill=part=>trendMark&&(part.role==='trend'||part.role==='delta')?trendMark.color:part.role==='value'||part.role==='unit'&&layout.arrangement==='inline-unit'?ownColor??bound.design.colors.text:layout.eyebrow&&part.role==='label'?eyebrowFill(bound.design,item):bound.design.colors.text;
   for (const part of layout.parts) {
     const invalid=/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/u.exec(part.text);
     if (invalid) throw new OPFRenderError('invalid-metric-text',`Metric text contains U+${invalid[0].codePointAt(0).toString(16).toUpperCase().padStart(4,'0')} at UTF-16 offset ${invalid.index}, which XML cannot represent; edit that character before rendering.`,{path:part.path});
@@ -2075,15 +2077,15 @@ function renderMetric(item, box, bound, options) {
 }
 
 // FR-07, part 3: the colors a gauge is drawn in (core metricGaugeDrawing), against the metric's backdrop. The PowerPoint export passes the same.
-function gaugeColors(bound,backdrop) {
+function gaugeColors(bound,backdrop,ownColor) {
   const text=bound.design.colors.text;
-  return {surface:backdrop,text,primary:bound.design.colors.primary,muted:bound.design.colors.mutedText,light:bound.design.colorScheme.light1??ENGINE_DEFAULT_COLOR_SCHEME.light1,resolve:name=>String(resolveMarkColorRef(name,bound,text)??text).slice(0,7).toUpperCase()};
+  return {surface:backdrop,text,primary:String(ownColor??bound.design.colors.primary),muted:bound.design.colors.mutedText,light:bound.design.colorScheme.light1??ENGINE_DEFAULT_COLOR_SCHEME.light1,resolve:name=>String(resolveMarkColorRef(name,bound,text)??text).slice(0,7).toUpperCase()};
 }
 // FR-07, part 3: a metric's gauge. Each arc is PowerPoint's blockArc preset at its frame and adjustments (core presetGeometry draws its
 // outline), so the preview draws what the native shapes draw; the target is a line, the ends' labels text centered under the arc's ends.
-function renderGauge(item,gauge,bound,backdrop,options) {
-  const drawing=metricGaugeDrawing(gauge,gaugeColors(bound,backdrop)),out=[];
-  for (const arc of drawing.arcs) out.push(tag('path',{...HIDDEN,d:arc.d,transform:`translate(${stableNumber(arc.frame.x)} ${stableNumber(arc.frame.y)})`,fill:arc.fill,...(arc.line?{stroke:arc.line.color,'stroke-width':stableNumber(arc.line.width),'stroke-linejoin':'miter'}:{}),...(options.trace?{'data-opf-metric-role':'mark','data-opf-gauge-part':arc.part}:{})}));
+function renderGauge(item,gauge,bound,backdrop,options,ownColor) {
+  const drawing=metricGaugeDrawing(gauge,gaugeColors(bound,backdrop,ownColor)),out=[];
+  for (const arc of drawing.arcs) out.push(tag('path',{...HIDDEN,d:arc.d,transform:`translate(${stableNumber(arc.frame.x)} ${stableNumber(arc.frame.y)})`,...(arc.shape==='donut'?{'fill-rule':'evenodd'}:{}),fill:arc.fill,...(arc.line?{stroke:arc.line.color,'stroke-width':stableNumber(arc.line.width),'stroke-linejoin':'miter'}:{}),...(options.trace?{'data-opf-metric-role':'mark','data-opf-gauge-part':arc.part}:{})}));
   if (drawing.target) { const t=drawing.target; out.push(tag('line',{...HIDDEN,x1:stableNumber(t.x1),y1:stableNumber(t.y1),x2:stableNumber(t.x2),y2:stableNumber(t.y2),stroke:t.color,'stroke-width':stableNumber(t.width),...(options.trace?{'data-opf-metric-role':'mark','data-opf-gauge-part':t.part}:{})})); }
   for (const {part,color,end} of drawing.ends) out.push(tag('text',{x:stableNumber(end.x),y:stableNumber(end.baseline),'text-anchor':'middle','font-family':fontStack(gauge.endStyle.fontFamily,schemeType(bound,gauge.endStyle)),'font-size':stableNumber(end.fontSize),
     'font-weight':gauge.endStyle.fontWeight,'xml:space':'preserve',style:'white-space:pre','text-rendering':'geometricPrecision',fill:color,direction:'ltr',...(options.trace?{'data-opf-metric-role':'mark','data-opf-gauge-part':part}:{})},escapeText(end.text)));
@@ -2105,7 +2107,7 @@ function renderQuote(item, box, bound, options) {
     const fill=part.role==='footer'?bound.design.colors.mutedText:bound.design.colors.text;
     // FA-10: a TextRun[] quote body is laid out by core's rich-text layouter; its runs (quotation marks joined to the first and last) draw like body runs.
     // FR-17: a quote's lines take the quote's alignment (its own align, its group's, else design.align), as the PPTX export writes them.
-    if(part.runs&&part.fit.richLines)return renderRichLines(part.runs,part.fit,part.box,bound,{path:part.path,fill,fontFamily:part.requestedStyle.fontFamily,diagnosticsHandled:true,textOffset:layout.mark?.hidden?0:-1,...(item.alignment?{align:item.alignment}:{}),options});
+    if(part.runs&&part.fit.richLines)return renderRichLines(part.runs,part.fit,part.box,bound,{path:part.path,fill,fontFamily:part.requestedStyle.fontFamily,diagnosticsHandled:true,textOffset:layout.mark?.hidden||item.value?.marks==='none'||item.value?.marks==='large'?0:-1,...(item.alignment?{align:item.alignment}:{}),options});
     return renderTextBox(part.text,part.box,bound,{
       path:part.path,fit:part.fit,textStyle:part.style,fontFamily:part.requestedStyle.fontFamily,
       fill,...(item.alignment?{align:item.alignment}:{}),
@@ -2114,7 +2116,9 @@ function renderQuote(item, box, bound, options) {
   });
   // FA-12: the attributed person's headshot, cropped to fill the core circle frame (the clip is the outline the native ellipse picture uses).
   if (layout.photo) children.push(renderQuotePhoto(layout.photo, item, bound, options));
-  // LH-78: a quote card's decorative mark, in the primary color against the card (as a metric's value is); core places it in the room above the text.
+  // OPF 0.40: the organization's logo, whole in core's box.
+  if (layout.logo) children.push(renderImage({ value: layout.logo.value, path: layout.logo.path }, layout.logo.box, bound, { ...options, imageFit: 'contain' }));
+  // LH-78: a quote card's decorative mark (OPF 0.40: or the one large mark of `marks`), in the primary color against the card (as a metric's value is); core places it in the room above the text.
   if (layout.mark) {
     const backdrop = onCard(item) ? bound.design.roles.neutrals.card.hex : bound.design.backgroundColor ?? bound.design.colors.background, mark = layout.mark;
     children.push(tag('g', options.trace ? {'data-opf-quote-mark': 'true'} : {}, renderTextBox(mark.text, mark.box, bound, {
@@ -2973,8 +2977,9 @@ function renderTextBox(text, box, bound, config) {
   assertXmlText(text, config.path);
   const scale = Math.min(bound.design.dimensions.width, bound.design.dimensions.height) / 720;
   const style = config.textStyle ?? resolveTextStyle({fontFamily:config.fontFamily,fontWeight:config.fontWeight ?? 400,italic:config.italic ?? false,path:config.path},config.options.textMeasurement);
+  // `minFontSizePx`: a size core has fixed below the slide's minimum (and reported), which is drawn as it is.
   const fit = config.fit ?? fitText(String(text ?? ""), box, config.fontSize * scale,
-    minFontPx(bound.composition ?? bound.geometry.composition) * scale, textWidthMeasurer(style,config.options.textMeasurement));
+    (config.minFontSizePx ?? minFontPx(bound.composition ?? bound.geometry.composition)) * scale, textWidthMeasurer(style,config.options.textMeasurement));
   if (fit.overflow && !config.diagnosticsHandled) {
     const diagnostic = { code: "text-overflow", path: config.path,
       message: "Text exceeds its cell at the minimum font size; shorten it, increase its space, or split the slide." };

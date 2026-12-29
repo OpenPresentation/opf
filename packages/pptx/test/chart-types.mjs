@@ -77,8 +77,8 @@ const expected = {
   'filled-radar': {element: 'radarChart', radarStyle: 'filled'},
 };
 
-// The combo chart (FA-15) and the bullet chart (FR-07) are mixed compositions with their own tests (test/combo-charts.mjs, test/fr-07-bands-bullet.mjs).
-const classic = Object.keys(CHART_TYPES).filter((id) => CHART_TYPES[id].family !== 'chartex' && CHART_TYPES[id].family !== 'combo' && !CHART_TYPES[id].bullet);
+// The combo chart (FA-15) and the bullet chart (FR-07) are mixed compositions with their own tests (test/combo-charts.mjs, test/fr-07-bands-bullet.mjs), and so have the pictogram and radial bar charts (OPF 0.40, test/chart-pictogram.mjs, test/chart-radial.mjs).
+const classic = Object.keys(CHART_TYPES).filter((id) => CHART_TYPES[id].family !== 'chartex' && CHART_TYPES[id].family !== 'combo' && !CHART_TYPES[id].bullet && !CHART_TYPES[id].pictogram && !CHART_TYPES[id].radial);
 assert.deepEqual(classic.sort(), Object.keys(expected).sort(), 'every classic kept chart type has an expectation');
 
 let checked = 0;
@@ -129,6 +129,12 @@ for (const record of keptRecords) {
     assert.deepEqual(openxml.series.map((entry) => entry.element), ['barChart', 'barChart', 'scatterChart'], record.id);
     assert.equal(spec.barDir, openxml.barDir, `${record.id}: barDir`);
     assert.equal(spec.grouping, openxml.grouping, `${record.id}: grouping`);
+    checked++;
+    continue;
+  }
+  if (spec.radial) {
+    // Generated as bars and written as rings, exported in test/chart-radial.mjs.
+    assert.deepEqual([openxml.composition, openxml.element], ['single', 'doughnutChart'], record.id);
     checked++;
     continue;
   }

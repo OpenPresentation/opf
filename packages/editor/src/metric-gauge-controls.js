@@ -7,12 +7,14 @@ import { formatBandEnd, parseBandEnd } from "./chart-bands-panel.js";
 import { BAND_COLORS, MAX_BANDS } from "./chart-bands.js";
 import { defaultMetricGauge, readMetricData, setMetricData } from "./content-actions.js";
 
+const GAUGE_STYLES = { ring: "Ring", bar: "Bar", icons: "Icons" };
+
 /**
- * Build the Gauge section. `ctx` supplies the panel's helpers: `h`, `checkField`, `numberField`, `button`, `run(action, done)` and `editor`.
+ * Build the Gauge section. `ctx` supplies the panel's helpers: `h`, `checkField`, `numberField`, `selectField`, `textField`, `button`, `run(action, done)` and `editor`.
  * Returns `{ node, sync(blockPath) }`; `node.hidden` is true while the selection is not a metric.
  */
 export function createMetricGaugeControls(ctx) {
-  const { editor, h, checkField, numberField, button, run } = ctx;
+  const { editor, h, checkField, numberField, selectField, textField, button, run } = ctx;
   let blockPath;
   let state;
 
@@ -26,6 +28,21 @@ export function createMetricGaugeControls(ctx) {
   const toggle = checkField("metric-gauge", "Gauge", {
     help: "Draw the metric on a half-circle from its minimum to its maximum, with bands and a target",
     onChange: (on) => (on ? setGauge(defaultMetricGauge(state?.number), "Gauge on: the metric is drawn on an arc.") : setGauge(null, "Gauge off.")),
+  });
+  // OPF 0.40: the gauge's look, and the icon the `icons` look repeats.
+  const style = selectField("metric-gauge-style", "Gauge style", {
+    empty: "Arc (default)",
+    help: "A half-circle, a full ring around the value, a bar under it, or a row of icons that fill up",
+    onChange: (value) => {
+      const { icon: _icon, ...rest } = withKey("style", value || null);
+      return setGauge(value === "icons" ? withKey("style", value) : rest, value ? `Gauge drawn as ${GAUGE_STYLES[value].toLowerCase()}.` : "Gauge drawn as an arc.");
+    },
+  });
+  style.setOptions(Object.entries(GAUGE_STYLES).map(([value, label]) => ({ value, label })));
+  const icon = textField("metric-gauge-icon", "Gauge icon", {
+    help: "The icon that is repeated, such as lucide:user. Empty: circles",
+    placeholder: "lucide:user",
+    onCommit: (text) => setGauge(withKey("icon", text.trim() || null), text.trim() ? "Gauge icon set." : "Gauge drawn with circles."),
   });
   const min = numberField("metric-gauge-min", "Minimum", { help: "The value at the arc's left end. Empty: 0", placeholder: "0", onCommit: (value) => setGauge(withKey("min", value), "Gauge minimum set.") });
   const max = numberField("metric-gauge-max", "Maximum", {
@@ -74,7 +91,7 @@ export function createMetricGaugeControls(ctx) {
     return writeBands(list, "Gauge band moved.");
   });
 
-  const fields = h("div", { class: "opf-dc-metric-gauge-fields" }, min.wrap, max.wrap, target.wrap, h("p", { class: "opf-dc-note" }, "Bands"), bands, addBand);
+  const fields = h("div", { class: "opf-dc-metric-gauge-fields" }, style.wrap, icon.wrap, min.wrap, max.wrap, target.wrap, h("p", { class: "opf-dc-note" }, "Bands"), bands, addBand);
   const body = h("div", { class: "opf-dc-metric-gauge", "data-role": "metric-gauge" }, toggle.wrap, fields);
   const node = h("details", { class: "opf-dc-details", "data-role": "metric-gauge-section", open: true }, h("summary", {}, "Gauge"), body);
 
@@ -88,6 +105,9 @@ export function createMetricGaugeControls(ctx) {
     fields.hidden = !value;
     if (!value) return;
     const format = typeof state.format === "string" ? state.format : state.value?.format;
+    style.set(value.style === "arc" ? "" : value.style ?? "");
+    icon.wrap.hidden = value.style !== "icons";
+    icon.set(value.icon ?? "");
     min.set(value.min === undefined ? "" : String(value.min));
     max.set(String(value.max));
     target.set(value.target === undefined ? "" : String(value.target));

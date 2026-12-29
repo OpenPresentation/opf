@@ -62,4 +62,13 @@ const changed = await fromPptx(edit(all => { swap(all, 0, /presetID="10"/g, 'pre
 assert.deepEqual(issues.map(issue => issue.code), ['animation-adapted']);
 assert.equal(changed.slides[2].reveal, undefined);
 assert.ok(changed.slides[0].reveal, 'the points still come one at a time');
+// PowerPoint animates only the outermost objects. A chart that comes whole takes its brackets with it, in their group; one that comes in parts
+// stands on the slide itself, beside them.
+const bracketed = extra => ({chart: {...chart('column'), comparisons: [{from: 'Q1', to: 'Q2', series: 'North'}]}, ...extra});
+const grouped = {name: 'Groups', slides: [{title: 'Whole', blocks: [{text: 'One'}, bracketed()], reveal: 'blocks'}, {title: 'Parts', blocks: [{text: 'One'}, bracketed({reveal: 'series'})]}]};
+const groupedBytes = await write(grouped), groupedParts = unzipSync(groupedBytes);
+assert.deepEqual(clicksOf(groupedParts, 0), [['text blocks.0.text line 0'], ['chart 1 group']]);
+assert.deepEqual(clicksOf(groupedParts, 1), [['chart 2#0,-3'], ['chart 2#1,-3']]);
+assert.equal(strFromU8(groupedParts[part(1)]).includes('<p:grpSp>'), false);
+assert.deepEqual((await fromPptx(groupedBytes)).slides.map(({blocks, reveal}) => ({blocks, reveal})), grouped.slides.map(({blocks, reveal}) => ({blocks, reveal})));
 console.log('reveals: PowerPoint animations and the way back');

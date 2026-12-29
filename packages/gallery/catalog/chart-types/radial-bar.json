@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-chart-type/v1",
+  "id": "radial-bar",
+  "name": "Radial Bar",
+  "summary": "A ring per category, filled up to its value: a few shares of 100% at a glance. Straight bars compare values more exactly.",
+  "mappings": {
+    "openxml": {
+      "element": "doughnutChart",
+      "ringOf": "category",
+      "composition": "single",
+      "notes": "A c:doughnutChart with one ring (c:ser) per category, the last category innermost. Each ring has three points: the value, the rest up to the full value and an empty quarter, a third of the full value, without a fill."
+    }
+  },
+  "group": "Pie",
+  "groupSort": 5,
+  "series": 1,
+  "complexity": "simple"
+}

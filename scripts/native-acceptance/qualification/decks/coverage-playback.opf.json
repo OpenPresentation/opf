@@ -303,7 +303,7 @@
           }
         },
         {
-          "text": "Second, faded in",
+          "text": "Second, faded in with the first block of this slide.",
           "reveal": {
             "step": 2,
             "effect": "fade"

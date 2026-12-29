@@ -2,7 +2,9 @@
 import {CHART_MAX_INTERVALS, chartIntervalsFor, chartTextSize, limitedScale, niceScale, waterfallSteps, type ChartValueAxis} from './chart-axis.js';
 import {chartAxisLimits, type ChartAxisLimits} from './chart-series.js';
 import {chartNumber, type ResolvedChartData} from './chart-data.js';
+import {chartAxisFontPx, chartSteppedAxis} from './chart-style.js';
 import {chartOptionTarget, resolveChartOptions} from './chart-options.js';
+import {chartQuadrants} from './chart-overlays.js';
 import {groupsDataRange} from './number-grouping.js';
 import {chartErrorBarExtents} from './chart-error-bars.js';
 import {valueLabel, type ChartLayer, type ChartLayerGeometry} from './chart-layer.js';
@@ -15,6 +17,11 @@ export interface ChartNumericAxes {
 const axis = (values: number[], length: number, label: number, scale: number, limits: ChartAxisLimits = {}): ChartValueAxis => {
   const fitted = limitedScale(values.length ? Math.min(...values) : 0, values.length ? Math.max(...values) : 1, chartIntervalsFor(Math.max(1, length), label, scale), limits);
   return {min: fitted.min, max: fitted.max, majorUnit: fitted.step};
+};
+// OPF 0.40: the axis in the steps the chart states (axes.<axis>.step).
+const stepped = (chart: unknown, name: 'category' | 'value', values: number[], fitted: ChartValueAxis): ChartValueAxis => {
+  const own = values.length ? chartSteppedAxis(chart, name, fitted, Math.min(...values), Math.max(...values)) : undefined;
+  return own ? {min: own.min, max: own.max, majorUnit: own.step} : fitted;
 };
 const finiteAxis = (value: ChartValueAxis): boolean => [value.min, value.max, value.majorUnit, value.max - value.min].every(Number.isFinite) && value.majorUnit > 0 && value.max > value.min;
 const ticks = (value: ChartValueAxis): number[] => Array.from({length: Math.floor((value.max - value.min) / value.majorUnit + 1e-9) + 1}, (_, n) => Number((value.min + n * value.majorUnit).toPrecision(12)));
@@ -59,27 +66,33 @@ export function chartNumericAxes(chart: unknown, data: ResolvedChartData, geomet
     yValues.push(...chartErrorBarExtents(data.errorBars, (bar, row) => point(bar, row)?.y ?? null, 'value'));
     xValues.push(...chartErrorBarExtents(data.errorBars, (bar, row) => point(bar, row)?.x ?? null, 'x'));
   }
+  // OPF 0.40: the axes reach the quadrant lines.
+  const quadrants = xValues.length ? chartQuadrants(chart) : undefined;
+  if (quadrants?.x !== undefined) xValues.push(quadrants.x);
+  if (quadrants?.y !== undefined) yValues.push(quadrants.y);
   const length = Math.max(1, height - 2 * pad - 1.5 * lineHeight);
+  const yPx = chartAxisFontPx(chart, 'value', fontPx, scale), xPx = chartAxisFontPx(chart, 'category', fontPx, scale);
   const limits = (name: 'category' | 'value') => target.kind === 'scatter' ? chartAxisLimits(chart, name) : {};
-  const value = axis(yValues, length, lineHeight * 1.2, scale, limits('value'));
+  const value = stepped(chart, 'value', yValues, axis(yValues, length, (yPx || fontPx) * 1.8, scale, limits('value')));
   if (!finiteAxis(value)) return undefined;
   if (target.kind === 'box') return {value};
   const yFormat = data.formats[first], xFormat = data.hasX ? data.formats[1] : undefined;
   const yGroup = yFormat === undefined && groupsDataRange(yValues, {zeroBased: false});
   const xGroup = xFormat === undefined && data.hasX && groupsDataRange(xValues, {zeroBased: false, minRange: 1000});
   const label = (number: number, format: string | undefined, group: boolean) => valueLabel(number, format, group ? {language} : undefined, language);
-  const tickWidth = Math.max(...ticks(value).map(tick => measure(label(tick, yFormat, yGroup)))) + fontPx * .5;
+  const tickWidth = Math.max(...ticks(value).map(tick => yPx ? geometry.measure(label(tick, yFormat, yGroup), yPx, 400) : 0)) + (yPx || fontPx) * .5;
   const minX = xValues.length ? Math.min(...xValues) : 0, maxX = xValues.length ? Math.max(...xValues) : 1;
-  const xLabel = Math.max(measure(label(minX, xFormat, xGroup)), measure(label(maxX, xFormat, xGroup))) + fontPx;
+  const measureX = (text: string) => xPx ? geometry.measure(text, xPx, 400) : 0;
+  const xLabel = Math.max(measureX(label(minX, xFormat, xGroup)), measureX(label(maxX, xFormat, xGroup))) + fontPx;
   let x = pad + tickWidth, plotWidth = Math.max(1, width - pad - sideLegend - fontPx - x);
-  let category = axis(xValues, plotWidth, xLabel, scale, limits('category'));
+  let category = stepped(chart, 'category', xValues, axis(xValues, plotWidth, xLabel, scale, limits('category')));
   if (!finiteAxis(category)) return undefined;
   // Formatted end tick labels stay inside the chart, including long currency codes.
   if (xFormat !== undefined) for (let pass = 0; pass < 3; pass++) {
-    const end = ticks(category), left = measure(label(end[0]!, xFormat, false)) / 2, right = measure(label(end.at(-1)!, xFormat, false)) / 2;
+    const end = ticks(category), left = measureX(label(end[0]!, xFormat, false)) / 2, right = measureX(label(end.at(-1)!, xFormat, false)) / 2;
     const nextX = Math.max(x, pad + left), nextWidth = Math.max(1, Math.min(x + plotWidth, width - pad - right) - nextX);
     if (nextX === x && nextWidth === plotWidth) break;
-    x = nextX; plotWidth = nextWidth; category = axis(xValues, plotWidth, xLabel, scale, limits('category'));
+    x = nextX; plotWidth = nextWidth; category = stepped(chart, 'category', xValues, axis(xValues, plotWidth, xLabel, scale, limits('category')));
     if (!finiteAxis(category)) return undefined;
   }
   return {value, category};

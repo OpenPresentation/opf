@@ -36,7 +36,7 @@ const trim = (value) => value && typeof value === "object" && !Array.isArray(val
 /** Takes the outlines out of the font's modules and packs them as one compressed text (src/math-font.js unpacks it). */
 function packedFont() {
 	const modules = {};
-	let packed = false;
+	let packed;
 	const values = async (path) => {
 		const text = (await readFile(path, "utf8")).replace(/^import .*$/gm, "");
 		return import(`data:text/javascript;base64,${Buffer.from(`const V = ${JSON.stringify(V)}, H = ${JSON.stringify(H)}, seen = [], MathJaxStix2Font = { dynamicSetup: (...all) => seen.push(...all) };\nexport { seen as setup };\n${text}`).toString("base64")}`);
@@ -56,13 +56,13 @@ function packedFont() {
 	/** The built module with the font in it. */
 	const fill = (code) => {
 		if (packed) throw new Error("The equation font is packed once.");
-		packed = true;
 		const text = JSON.stringify(Object.fromEntries(Object.entries(modules).sort(([a], [b]) => (a < b ? -1 : 1))), (key, value) => (key === "p" && typeof value === "string" ? shorter(value) : value));
 		const parts = code.split('"MATH_FONT"');
 		if (parts.length !== 2) throw new Error(`The equation font belongs in one place, not ${parts.length - 1}.`);
-		return parts.join(`"${deflateRawSync(text, { level: 9 }).toString("base64")}"`);
+		packed = deflateRawSync(text, { level: 9 });
+		return parts.join(`"${packed.toString("base64")}"`);
 	};
-	return { plugin, fill };
+	return { plugin, fill, bytes: () => packed };
 }
 const MAX_BYTES = 800 * 1024;
 
@@ -80,6 +80,8 @@ export async function buildMath() {
 	if (strange.length) throw new Error(`math-engine.js holds packages whose licenses the notices do not name: ${strange.join(", ")}`);
 	const [apache, ofl] = await Promise.all([readFile(new URL("node_modules/@mathjax/src/LICENSE", root), "utf8"), readFile(new URL("licenses/STIX-Two-OFL.txt", root), "utf8")]);
 	await writeFile(new URL("dist/math-engine.js", root), contents);
+	// The outlines alone, which the MCP server's viewer asks for when a deck holds an equation (packages/mcp/app/math.ts).
+	await writeFile(new URL("dist/math-outlines.bin", root), font.bytes());
 	await writeFile(new URL("dist/math-engine.notices.txt", root), `math-engine.js holds MathJax 4 and its STIX Two font data (Apache License 2.0) and the glyph outlines of STIX Two Math and STIX Two Text (SIL Open Font License 1.1).\n\n${apache.trim()}\n\n---\n\n${ofl.trim()}\n`);
 	// For a page that has the one-file build alone: a second classic script, which gives the engine to whichever copy of core is there.
 	const script = await build({

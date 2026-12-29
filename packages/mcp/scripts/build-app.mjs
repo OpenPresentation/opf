@@ -17,7 +17,7 @@ import { unpackBytes } from "../app/unpack.js";
 import { assertAppResourceFrame } from "./app-resource-frame.mjs";
 import { minifyAppCss } from "./app-css.mjs";
 import { compactDataPlugin } from "./app-data.mjs";
-import { packedDataPlugin } from "./app-packed.mjs";
+import { packedDataPlugin, packedJson } from "./app-packed.mjs";
 import { assertSameProgram, cheaperQuotes } from "./app-quotes.mjs";
 
 const require = createRequire(import.meta.url);
@@ -80,6 +80,23 @@ const noFontSubsetter = {
 	},
 };
 
+// opf#509: the outlines of the equation font stay with the server until a deck holds an equation (app/math.ts). The engine reads them from
+// a global, and the renderer waits for them before it starts the engine. The build stops when either text was not met once.
+let mathModules = 0;
+const mathFromServer = {
+	name: "math-from-server",
+	setup(context) {
+		const rewrite = async (path, pattern, text) => {
+			const parts = (await readFile(path, "utf8")).split(pattern);
+			if (parts.length !== 2) throw new Error(`build-app: ${path} has ${parts.length - 1} places for the equation font, not one; review the rule.`);
+			mathModules += 1;
+			return { contents: parts.join(text), loader: "js", resolveDir: dirname(path) };
+		};
+		context.onLoad({ filter: /[\\/]render[\\/]dist[\\/]math-engine\.js$/ }, ({ path }) => rewrite(path, /"[A-Za-z0-9+/=]{100000,}"/, 'globalThis[Symbol.for("openpresentation.math-outlines")]'));
+		context.onLoad({ filter: /[\\/]render[\\/]dist[\\/]math\.js$/ }, ({ path }) => rewrite(path, 'import("./math-engine.js")', 'globalThis[Symbol.for("openpresentation.math-outlines.load")]().then(() => import("./math-engine.js"))'));
+	},
+};
+
 // The gallery's records and the renderer's font manifest packed instead of JSON text (app-data.mjs, app-packed.mjs): the same
 // values, fewer frame bytes.
 const dataModules = {};
@@ -88,7 +105,7 @@ const packedSections = {};
 
 const profile = process.env.OPF_MCP_APP_PROFILE;
 const bundle = await build({
-	plugins: [zodEnglishOnly, noFontSubsetter, compactDataPlugin(dataModules), packedDataPlugin(packedSections)],
+	plugins: [zodEnglishOnly, noFontSubsetter, mathFromServer, compactDataPlugin(dataModules), packedDataPlugin(packedSections)],
 	metafile: true,
 	// A path, not URL.pathname, which on Windows is "/C:/..." and does not resolve.
 	entryPoints: [fileURLToPath(new URL("app/main.ts", here))],
@@ -103,7 +120,7 @@ const bundle = await build({
 	charset: "utf8",
 	minify: true,
 	legalComments: "eof",
-	define: { MCP_VERSION: JSON.stringify(manifest.version), OPF_DECK_FONTS: JSON.stringify(fonts) },
+	define: { MCP_VERSION: JSON.stringify(manifest.version), OPF_DECK_FONTS: JSON.stringify({ startup: fonts.startup, asked: packedJson({ extra: fonts.extra, licenses }, "the list of font files") }) },
 	logLevel: "warning",
 	// tsup's chunks of core are imported bare for their order only; they are pure, so dropping the bare import changes nothing.
 	logOverride: { "ignored-bare-import": "silent" },
@@ -111,6 +128,7 @@ const bundle = await build({
 for (const [name, count] of Object.entries(packedSections)) if (count !== 1) throw new Error(`build-app: core's ${name} tables were packed ${count} times, not once; review app-packed.mjs.`);
 for (const [name, count] of Object.entries(dataModules)) if (count !== 1) throw new Error(`build-app: the ${name} module was rewritten ${count} times, not once; review app-data.mjs.`);
 if (fontSubsetters !== 1) throw new Error(`build-app: the renderer's font subsetter (font-subset.js) was replaced ${fontSubsetters} times, not once; review the rule.`);
+if (mathModules !== 2) throw new Error(`build-app: ${mathModules} of the renderer's two equation modules were in the bundle; review the rule.`);
 if (zodLocaleIndexes === 0) throw new Error("build-app: zod's locale index (zod/v4/locales/index.js) was not in the bundle, so the English-only rule no longer applies. Review the rule.");
 const otherLocales = Object.keys(bundle.metafile.inputs).filter((input) => /[\\/]zod[\\/]v4[\\/]locales[\\/](?!en\.js$|index\.js$)[^\\/]+$/.test(input));
 if (otherLocales.length) throw new Error(`build-app: zod locale modules other than English are in the bundle: ${otherLocales.join(", ")}.`);

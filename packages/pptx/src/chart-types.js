@@ -43,6 +43,11 @@ export const CHART_TYPES = Object.freeze({
   // FR-07: a bullet chart is a clustered horizontal c:barChart of its measure (gap width 200), with its bands as a stacked c:barChart on
   // deleted secondary axes and its target as a c:scatterChart with Y error bars (src/chart-bands.js).
   bullet: category('bar', { barDir: 'bar', grouping: 'clustered', bullet: true }),
+  // OPF 0.40: a pictogram chart is a clustered horizontal c:barChart whose bars are filled with a stacked picture of the icon
+  // (src/chart-pictogram.js).
+  pictogram: category('bar', { barDir: 'bar', grouping: 'clustered', pictogram: true }),
+  // OPF 0.40: a radial bar chart is generated as clustered bars and written as the rings of a c:doughnutChart (src/chart-radial.js).
+  'radial-bar': category('bar', { barDir: 'bar', grouping: 'clustered', radial: true }),
   // Office 2016 chartex constructs (cx:chartSpace, one cx:series per plot,
   // named by layoutId). `requires` is the markup-compatibility namespace the
   // slide's mc:Choice names, so older readers take the classic fallback.
@@ -157,7 +162,7 @@ export function chartTypeFromNative(element, node) {
 }
 
 /**
- * A combo chart in a parsed c:plotArea: exactly one clustered (or standard) column c:barChart and one or two standard
+ * A combo chart in a parsed c:plotArea: exactly one clustered, standard or stacked (OPF 0.40, bars.arrange) column c:barChart and one or two standard
  * c:lineChart groups, and no other chart group. Returns {bar, lines: [{node, secondary}]} (a line group is secondary when it
  * plots against an axis the column group does not use) or null for any other plot area.
  */
@@ -168,7 +173,7 @@ export function comboFromNative(plotArea) {
   if (bars.length !== 1 || lines.length < 1 || lines.length > 2) return null;
   if (NATIVE_CHART_ELEMENTS.some((element) => element !== 'barChart' && element !== 'lineChart' && plotArea[`c:${element}`] !== undefined)) return null;
   const [bar] = bars;
-  if ((bar['c:barDir']?.val ?? 'col') !== 'col' || !['clustered', 'standard'].includes(bar['c:grouping']?.val ?? 'clustered')) return null;
+  if ((bar['c:barDir']?.val ?? 'col') !== 'col' || !['clustered', 'standard', 'stacked'].includes(bar['c:grouping']?.val ?? 'clustered')) return null;
   if (lines.some((line) => !['standard', undefined].includes(line['c:grouping']?.val))) return null;
   const axes = (node) => asArray(node['c:axId']).map((axis) => String(axis?.val));
   const primary = axes(bar);

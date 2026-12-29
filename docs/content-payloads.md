@@ -518,7 +518,47 @@ A falling value that is good news keeps its downward arrow and takes the green:
 - **A region too small** for an arc 96 reference pixels wide with the text at the readability floor draws a plain metric, so dashboards of many small tiles stay readable; composition reports `metric-gauge-dropped`.
 - **PowerPoint** draws the track, each band and the value as native block arcs on one center, the target as a line and the ends as text boxes, all editable. Import brings the gauge back while those parts are as exported; an edited arc imports as a shape beside the metric.
 
+**Gauge styles (OPF 0.40).** `gauge.style` draws the same number another way. `arc` is the half circle above and the default.
+
+| `style` | Draws |
+| --- | --- |
+| `ring` | A full circle that fills clockwise from the top, with the value in its middle and the label under it. It prints no ends. |
+| `bar` | A bar with round ends under the value, `min` and `max` under it. With `bands` the bar is square and the value is narrower than the bands. |
+| `icons` | A row or block of icons, filled up to the value. `gauge.icon` names the icon, such as `"lucide:user"`; without one they are circles. A whole-number range of up to 50 draws one icon for each unit, any other range ten icons of a tenth each. |
+
+```json
+{
+  "title": "Seven in ten customers renew",
+  "metric": { "value": 7, "label": "of 10 customers renew", "gauge": { "max": 10, "style": "icons", "icon": "lucide:user" } }
+}
+```
+
+Bands, the target, the number rules and the fall-back to a plain metric are the arc's; icons draw no bands and no target. Metrics side by side whose gauges differ in height set their labels on one line. PowerPoint gets native shapes (a donut and block arcs, rounded rectangles, or one shape for each icon), and import reads the style back.
+
 Use a gauge for one value against its range; for several values against their targets, use a bullet chart (a chart with `type: "bullet"`).
+
+### Color and order (OPF 0.40)
+
+`metric.color` colors the value, a unit on its line and the filled part of its gauge: a color name such as `positive`, `negative` or `text`, a theme color, or a hex color. It says something about this number; `sentiment` says whether its change is good. `metric.order: "label-first"` puts the label over the value, or over its gauge.
+
+```json
+{
+  "title": "The year in three numbers",
+  "blocks": [
+    {
+      "rule": "between",
+      "composition": { "mode": "row" },
+      "blocks": [
+        { "metric": { "value": "$4.2M", "label": "Revenue", "order": "label-first" } },
+        { "metric": { "value": "112%", "label": "Costs against plan", "order": "label-first", "color": "negative" } },
+        { "metric": { "value": "38", "label": "New customers", "order": "label-first", "color": "text" } }
+      ]
+    }
+  ]
+}
+```
+
+A group's `rule: "between"` draws a thin line in each gap between its blocks: upright between blocks side by side, across between rows.
 
 ## Quote
 
@@ -555,6 +595,22 @@ The footer under the quote is the attribution, then the role on its own line, th
 **A quote card's mark (LH-78).** A quote beside other blocks on a card draws a decorative quotation mark at the start edge of the card's top (the left in a left-to-right deck, the right in a right-to-left one), in the primary color (the text color where the primary reads under 4.5:1 on the card), bold, up to 1.5 times the size of the quote's text. It is drawn in the card's own padding between the card's top edge and the text, at the largest step (1.5, 1.25, 1 times the text size) whose ink fills at most 70% of that padding, and a card with less padding than that draws none. Nothing moves and no size changes: the mark never takes room from the quote, so the quote keeps the size the size guard gave it. The mark stands for the quote's own opening quotation mark, so where it draws that opening mark is not drawn (in the drawing only: the document text is unchanged, the closing mark stays, and the body is fitted again without the mark at its size, never to more lines); in a language whose opening mark is low („ «, a corner bracket or a right-only mark) the same holds. The cards of one slide draw their marks together or not at all. The mark is the language's opening quotation mark (a low one is drawn as the high English mark), `QuoteLayout.mark` in core; the PowerPoint export writes it as one native text box tagged into the quote's group as decoration, records that the opening mark was hidden (`hiddenOpen` in the quote's manifest), and import consumes the mark and puts the opening mark back, so the authored text returns.
 
 A testimonial with room draws the photo as a tall portrait beside the quote instead (LH-132, as Claude Design sets a customer story): when the quote is at least 640 px wide (a quote alone on its slide, not three side by side or a quote beside other blocks), the picture takes 26% of its width at the start edge, at most 0.7 as wide as tall and never taller than the quote, rounded as a card is and cropped around the upper third, and the quote's text sits beside it, 40 px away and centered against it. The body and the footer keep the size they have beside the avatar (the body may take another line in the empty height); where they would not, the picture takes a narrower share, down to 72 px, and then the quote keeps the avatar. `portrait: "side"` asks for the portrait whatever the width (its text then fits what is left), `portrait: "avatar"` keeps the circle. Both engines draw core's frame (`QuoteLayout.photo` with its `focus`): the preview clips the picture to the rounded outline, PowerPoint writes a `roundRect` picture cropped with `a:srcRect`. A photo with no attribution, role or source still draws, alone in the footer row. The Markdown dialect has no native form for `role` and `photo`: a quote that carries them is written as an `opf` block, which round trips exactly, and a plain `> — Name, Title` line stays an attribution.
+
+**Marks, logo and order (OPF 0.40).** `quote.marks` says how the quotation marks are drawn: `inline` in the text (the default), `none`, or `large`, one big opening mark in the primary color over the text. `quote.logo` is the logo of the organization the person speaks for, an `Asset` drawn whole over the name. `quote.order: "credit-first"` puts the logo, name and role over the quote.
+
+```json
+{
+  "quote": {
+    "text": "We cut the time to build a board deck from two days to one hour.",
+    "attribution": "Priya Raman",
+    "role": "VP Operations, Acme",
+    "logo": { "src": "asset:acme-logo", "alt": "Acme logo" },
+    "order": "credit-first"
+  }
+}
+```
+
+Leave the marks out of `text` in every case. A quote whose `marks` is set does not take the card's own mark. PowerPoint gets the mark as a text box and the logo as a picture, and import reads all three keys back. In Markdown such a quote is written as an `opf` block.
 
 ## Timeline
 

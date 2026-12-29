@@ -38,7 +38,7 @@ const expected = chartHighlightColors(surface, '#E5533D', slideText);
 
 // FR-07: a bullet chart highlights by category, as a bar chart.
 // 0.38: a sunburst highlights named segments (test/chart-stock-sunburst.mjs).
-const HIGHLIGHTABLE = new Set(['bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'radar', 'bullet', 'sunburst']);
+const HIGHLIGHTABLE = new Set(['bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'radar', 'bullet', 'sunburst', 'pictogram', 'radial-bar']);
 // 0.38: a stock chart needs its four value columns (open, high, low, close).
 const stockData = { columns: ['Week', 'Open', 'High', 'Low', 'Close'], rows: [['W1', 20, 24, 18, 23], ['W2', 23, 25, 19, 20], ['W3', 20, 27, 19, 26]] };
 

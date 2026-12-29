@@ -406,11 +406,11 @@ export function pinChartLabels(xml, map, whole = false, {inverse, keep} = {}) {
     const outer = inside.test(body.replace(/<c:dLbl>[\s\S]*?<\/c:dLbl>/g, ''));
     return body.replace(/<c:dLbl>[\s\S]*?<\/c:dLbl>|(?:(?!<c:dLbl>)[\s\S])+/g, part => {
       if (!part.startsWith('<c:dLbl>')) return write(part, fill, outer || round);
-      return write(part, points.get(/<c:idx val="(\d+)"/.exec(part)?.[1]) ?? fill, inside.test(part) || round);
+      return write(part, points.get(/<c:idx val="(\d+)"/.exec(part)?.[1]) ?? fill, inside.test(part) || (round && !part.includes('<c:manualLayout>')));
     });
   };
   return xml.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, (series, offset) => {
-    // A ring or pie draws its labels on the slices (outside ones say so), each slice with a c:dPt fill.
+    // A ring or pie draws its labels on the slices (outside ones say so, and a ring's are moved there one by one), each slice with a c:dPt fill.
     const start = Math.max(xml.lastIndexOf('<c:pieChart>', offset), xml.lastIndexOf('<c:doughnutChart>', offset));
     const round = start >= 0 && !/<\/c:(?:pie|doughnut)Chart>/.test(xml.slice(start, offset)) && !/<c:dLblPos val="(?:outEnd|bestFit)"\/>/.test(series);
     const fillOf = body => fillKind(/<c:spPr>[\s\S]*?<\/c:spPr>/.exec(body)?.[0] ?? '');

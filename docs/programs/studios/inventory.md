@@ -126,10 +126,10 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | audience-studio | `Audience` |
 | background-studio | `BackgroundShortcut`, `Background`, `ColorBackground`, `GradientBackground`, `ImageBackground`, `BackgroundImage`, `PatternBackground` |
 | catalog-studio | `Catalogs`, `CatalogGroup`, `CatalogSource`, `CatalogRecords`, `CatalogReference` |
-| chart-studio | `ChartLineStroke`, `ChartReferenceLine`, `ChartBand`, `Chart`, `ChartErrorBars`, `ChartErrorAmount`, `ChartAxes`, `ChartAxis`, `ChartSeries`, `ChartHighlight`, `ChartDataLabels`, `ChartData`, `ChartMapping`, `ChartDataCell` |
+| chart-studio | `ChartLineStroke`, `ChartReferenceLine`, `ChartBand`, `Chart`, `ChartErrorBars`, `ChartErrorAmount`, `ChartHighlight`, `ChartDataLabels`, `ChartData`, `ChartMapping`, `ChartDataCell`, `ChartBars`, `ChartSlices`, `ChartPictogram`, `ChartAxes`, `ChartAxis`, `ChartSeries`, `ChartQuadrants`, `ChartComparison` |
 | code-studio | `Code` |
 | color-scheme-studio | `ColorScheme`, `NamedColorValue`, `SlotOrRoleName`, `NamedColorName`, `HexColor`, `ColorRef`, `ColorTransform`, `SchemeColorName` |
-| composition-studio | `Padding`, `BlockSize`, `BlockRule`, `CompositionPadding`, `Composition`, `Anchor`, `BlockDistribute`, `BlockTracks` |
+| composition-studio | `Padding`, `BlockSize`, `BlockRule`, `CompositionPadding`, `Composition`, `Anchor`, `BlockDistribute`, `BlockTracks`, `SlideReveal`, `BlockReveal`, `RevealBy`, `RevealEffect` |
 | connector-studio | `Connector`, `ConnectorEnd` |
 | data-source-studio | `DataSourceId`, `DataSource`, `DataSources`, `DataSourceChoice`, `DataQuery`, `DataRetrieved`, `DataVersion`, `DataSha256`, `DataGenerator` |
 | dataset-studio | `DataColumn`, `DatasetColumn`, `DatasetId`, `DatasetFields`, `Datasets`, `Dataset`, `DatasetRef`, `DataCondition`, `DataFilter`, `DataLink` |

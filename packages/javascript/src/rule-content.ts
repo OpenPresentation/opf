@@ -166,7 +166,7 @@ export function runsOf(tv: TextValue): Run[] {
 export interface AssetRef {
 	path: string;
 	value: unknown;
-	kind: 'image' | 'video' | 'furniture' | 'speaker' | 'organization' | 'quote-photo';
+	kind: 'image' | 'video' | 'furniture' | 'speaker' | 'organization' | 'quote-photo' | 'quote-logo';
 }
 
 /** Alt text of an asset value: its own `alt`, else the registry entry an `asset:<id>` source points to. */
@@ -205,6 +205,7 @@ export function assetRefs(document: Rec, slide: Rec, slidePath: string, includeD
 		if (payload.node.video !== undefined) out.push({ path: at('video'), value: payload.node.video, kind: 'video' });
 		for (const view of viewsOf(payload.node)) if (view.kind !== 'diagram' && !isLogoReference(view.value)) out.push({ path: at('views', String(view.index), view.kind), value: view.value, kind: view.kind });
 		if (rec(payload.node.quote).photo !== undefined) out.push({ path: at('quote', 'photo'), value: rec(payload.node.quote).photo, kind: 'quote-photo' });
+		if (rec(payload.node.quote).logo !== undefined) out.push({ path: at('quote', 'logo'), value: rec(payload.node.quote).logo, kind: 'quote-logo' });
 	}
 	// FR-24: a picture placed on the slide.
 	if (Array.isArray(slide.shapes)) slide.shapes.forEach((entry: unknown, index: number) => {

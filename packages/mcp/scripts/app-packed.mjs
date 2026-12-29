@@ -49,15 +49,18 @@ export function assertJsonTree(value, what) {
 	visit(value, "");
 }
 
-/** The expression `unpackJson("<base64>")` for `value`; throws unless it unpacks to the same value. */
-export function packedExpression(value, what) {
+/** The base64 `unpackJson` reads `value` from; throws unless it unpacks to the same value. */
+export function packedJson(value, what) {
 	assertJsonTree(value, what);
 	const text = JSON.stringify(value);
 	const base64 = deflateRawSync(Buffer.from(text, "utf8"), { level: 9, memLevel: 9 }).toString("base64");
 	const back = unpackJson(base64);
 	if (JSON.stringify(back) !== text || !isDeepStrictEqual(back, value)) throw new Error(`app-packed: ${what} does not unpack to the same value.`);
-	return `unpackJson("${base64}")`;
+	return base64;
 }
+
+/** The expression `unpackJson("<base64>")` for `value`; throws unless it unpacks to the same value. */
+export const packedExpression = (value, what) => `unpackJson("${packedJson(value, what)}")`;
 
 // The literal a packable initializer may be: JSON values only, written as object and array literals.
 const literalOnly = (ts, node) => {

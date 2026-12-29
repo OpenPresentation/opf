@@ -167,7 +167,9 @@ export function importReveals(deck, index, xml, {clicks, timed, objects, report}
   let adapted = native.other > 0 || (!timed && native.start.length > 0), lost = false;
   const blockOf = shape => {
     const inside = groups.find(({id}) => id === shape), numbers = inside?.kind === 'grpSp' ? [...inside.xml.matchAll(/<p:cNvPr\b[^>]*?\sid="(\d+)"/g)].map(([, id]) => id) : [shape];
-    return numbers.map(id => paths.get(id)).find(Boolean);
+    const own = numbers.map(id => paths.get(id)).find(Boolean), chart = own === undefined ? /^(OPF chart \d+) /.exec(inside?.name ?? '')?.[1] : undefined;
+    // A bracket or a name beside a chart that arrives in parts comes with the chart.
+    return own ?? (chart && paths.get(groups.find(({name}) => name === chart)?.id));
   };
   steps.forEach((shown, at) => {
     for (const {shape, effect, exact, paragraphs, chart} of shown) {
