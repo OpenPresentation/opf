@@ -1,6 +1,8 @@
 import {XMLParser} from './xml.js';
-import {checkFormat,isValidFormat} from './format-check.js';
+import {checkImportedFormat,isValidFormat} from './format-check.js';
 import {attachTextTags,decodeTextTag,groupUnchanged} from './code-provenance.js';
+import {cleanBase,plainText,taggedPartValue,mappedLook} from './rich-heading.js';
+import {currentThemeLook} from './document-provenance.js';
 
 const TAG='OPF_METRIC_V1',REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships/tags';
 const parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:'',parseTagValue:false,trimValues:false});
@@ -8,6 +10,8 @@ const decoder=new TextDecoder('utf-8',{fatal:true});
 const array=value=>value===undefined?[]:Array.isArray(value)?value:[value];
 const scalar=value=>typeof value==='string'||typeof value==='number';
 const sourceFor=(value,role)=>scalar(value)?value:value[role];
+// A label or description is a string or TextRun[]; its lines cover the characters.
+const textOf=value=>Array.isArray(value)?plainText(value):String(value);
 
 // RR-105: a number as the value or the delta is drawn with its thousands grouped by the slide's language (core groupNumber, LH-141):
 // "1,500", "150 000" (U+202F), "150.000", "١٥٠٬٠٠٠". Its line ranges cover that text, which the record names (`text`, only when it is
@@ -58,14 +62,23 @@ const spelled=(role,original)=>(role==='value'||role==='delta')&&typeof original
 // the target's two end points in EMU. The gauge itself rides in `value`, the metric as authored.
 export function metricManifest(value,layout,group,link,gauge) {
   return {v:1,group,role:'anchor',part:0,line:0,value,...(link?{link}:{}),...(gauge?{gauge}:{}),parts:layout.parts.map(part=>{const original=sourceFor(value,part.role);return {role:part.role,visible:part.visible,
-    ...(spelled(part.role,original)&&typeof part.text==='string'&&part.text!==String(original)?{text:part.text}:{}),
+    ...((spelled(part.role,original)||Array.isArray(original))&&typeof part.text==='string'&&part.text!==textOf(original)?{text:part.text}:{}),
     lines:part.fit?.sourceLines.map(({start,end,nextStart,boundary})=>({start,end,nextStart,boundary}))??[]};})};
+}
+
+// Whether `text` is `plain` with nothing but marker numbers ("1", "2,3") put in.
+function marksOnly(text,plain){
+  if(typeof text!=='string')return false;
+  let at=0;for(const char of text)if(plain.startsWith(char,at))at+=char.length;else if(!/[\d,]/.test(char))return false;
+  return at===plain.length;
 }
 
 // The text a part's line ranges cover: a number's spelling (the record's `text`; for a record without one, as v0.33.0 wrote, the native
 // lines when they spell the number), else the source as written. A `text` that does not spell the number is a tampered record.
 function partText(manifest,index,nativeLines){
-  const part=manifest.parts[index],original=sourceFor(manifest.value,part?.role),plain=String(original);
+  const part=manifest.parts[index],original=sourceFor(manifest.value,part?.role),plain=textOf(original);
+  // Runs that cite or carry a footnote are drawn with their marker numbers, which the record's text holds and the runs do not.
+  if(Array.isArray(original)&&part?.text!==undefined){if(!marksOnly(part.text,plain))throw new Error('Invalid metric display text.');return part.text;}
   if(!spelled(part?.role,original)){if(part?.text!==undefined)throw new Error('Invalid metric display text.');return plain;}
   if(part.text!==undefined){if(!numberSpelling(part.text,{expected:original}))throw new Error('Invalid metric display text.');return part.text;}
   if(!Array.isArray(part.lines)||part.lines.at(-1)?.nextStart===plain.length)return plain;
@@ -80,7 +93,7 @@ function validateManifest(manifest,nativeLines=new Map()) {
   if (!Array.isArray(manifest.parts)||manifest.parts.length!==roles.length||manifest.part!==0||manifest.line!==0) throw new Error('Invalid metric parts.');
   for (const [index,part] of manifest.parts.entries()) {
     // LH-53: a trend is drawn as an arrow (the group's mark), so its part is not visible and has no lines; older exports drew its word.
-    const source=partText(manifest,index,nativeLines),visible=roles[index]==='value'||String(sourceFor(manifest.value,roles[index])).length>0,arrow=roles[index]==='trend'&&part.role==='trend'&&part.visible===false;
+    const source=partText(manifest,index,nativeLines),visible=roles[index]==='value'||textOf(sourceFor(manifest.value,roles[index])).length>0,arrow=roles[index]==='trend'&&part.role==='trend'&&part.visible===false;
     if (arrow) { if (!Array.isArray(part.lines)||part.lines.length) throw new Error('Invalid source part.'); continue; }
     if (part.role!==roles[index]||part.visible!==visible||!Array.isArray(part.lines)||visible&&!part.lines.length||!visible&&part.lines.length) throw new Error('Invalid source part.');
     let cursor=0;
@@ -98,7 +111,7 @@ const DERIVED=['value','delta','trend','sentiment'];
 // A metric fragment whose link names a dataset (or a column of one) that the fragment does not hold is not at fault: the datasets are
 // restored with the document, and the finished document is checked whole.
 const ONLY_IN_DOCUMENT=new Set(['opf/slide-link-unknown','opf/dataset-unknown','opf/dataset-field-unknown']);
-const isValidMetric=metric=>!checkFormat({slides:[{metric}]}).findings.some(finding=>finding.severity==='error'&&!ONLY_IN_DOCUMENT.has(finding.ruleId));
+const isValidMetric=metric=>!checkImportedFormat({slides:[{metric}]}).findings.some(finding=>finding.severity==='error'&&!ONLY_IN_DOCUMENT.has(finding.ruleId));
 const finite=number=>typeof number==='number'&&Number.isFinite(number);
 // The link of a metric tag when it has the shape export writes and the 0.37 schema accepts with the drawn metric; undefined otherwise.
 function readMetricLink(link,drawn) {
@@ -163,7 +176,7 @@ function gaugeIntact(evidence,parts,fillOf) {
   return true;
 }
 
-export function importMetricGroups(shapes,paragraphs,relationships,entries,report,fillOf=shape=>shape?.['p:spPr']?.['a:solidFill']?.['a:srgbClr']?.val) {
+export function importMetricGroups(shapes,paragraphs,relationships,entries,report,fillOf=shape=>shape?.['p:spPr']?.['a:solidFill']?.['a:srgbClr']?.val,readBody,theme) {
   const groups=new Map(),tagCounts=new Map(),consumed=new Set(),items=[];
   for (const [index,shape] of shapes.entries()) {
     for (const link of array(shape['p:nvSpPr']?.['p:nvPr']?.['p:custDataLst']?.['p:tags'])) {
@@ -199,11 +212,11 @@ export function importMetricGroups(shapes,paragraphs,relationships,entries,repor
     if (pills.length>1) throw new Error('Duplicated metric delta pill.');
     const expected=manifest.parts.reduce((sum,part)=>sum+part.lines.length,0);
     if (members.length!==expected||new Set(members.map(item=>item.shape)).size!==expected) throw new Error('Incomplete or duplicated metric shapes.');
-    const nativeLines=new Map();
+    const nativeLines=new Map(),lineItems=new Map();
     for (const item of members) {
       const {role,part,line}=item.data,key=`${part}:${line}`;
       if ((item!==anchor&&role!=='line')||!Number.isSafeInteger(part)||!Number.isSafeInteger(line)||!manifest.parts[part]?.lines[line]||nativeLines.has(key)) throw new Error('Ambiguous metric source line.');
-      nativeLines.set(key,item.text);
+      nativeLines.set(key,item.text);lineItems.set(key,item);
     }
     validateManifest(manifest,nativeLines);
     const value=scalar(manifest.value)?{value:manifest.value}:{...manifest.value},typeChanges=[],changedRoles=new Set();
@@ -222,7 +235,11 @@ export function importMetricGroups(shapes,paragraphs,relationships,entries,repor
       const edited=typeof original==='number'&&source!==String(original)&&rebuilt!==source?editedNumber(rebuilt,source,original):undefined;
       value[part.role]=typeof original==='number'&&rebuilt===source?original:edited?edited.value:
         typeof original==='number'&&Number.isFinite(Number(rebuilt))&&String(Number(rebuilt))===rebuilt?Number(rebuilt):rebuilt;
-      if (typeof original!==typeof value[part.role]) typeChanges.push(part.role);
+      // Runs are read from the native text, as a quote's are: the group's signature covers the words, not their formatting.
+      if (Array.isArray(original)) {
+        const lines=part.lines.map((_,line)=>lineItems.get(`${partIndex}:${line}`)),base=mappedLook(currentThemeLook(entries,cleanBase(lines[0]?.data.base)),theme);
+        value[part.role]=taggedPartValue(lines,rebuilt,base,readBody,(line,last)=>last?'':source.slice(part.lines[line.data.line].end,part.lines[line.data.line].nextStart));
+      } else if (typeof original!==typeof value[part.role]) typeChanges.push(part.role);
       if (rebuilt!==source) changedRoles.add(part.role);
     }
     let metric=scalar(manifest.value)?value.value:value;

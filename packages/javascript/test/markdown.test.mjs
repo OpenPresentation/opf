@@ -237,14 +237,14 @@ describe("inline text", () => {
     assert.equal(error.location.line, 1);
   });
 
-  test("title, subtitle and quote text keep inline formatting; attribution and source are plain and drop it with a warning", () => {
-    const result = convert("# **Big** news\n\n## a [b]{color=accent1} c\n\n> *quoted* words\n> — **Ada**");
+  test("title, subtitle and a quote's text, attribution and source keep inline formatting", () => {
+    const result = convert("# **Big** news\n\n## a [b]{color=accent1} c\n\n> *quoted* words\n> — **Ada**, CTO\n> — [The Page](https://example.com)");
     assert.deepEqual(result.presentation.slides[0], {
       title: [{ text: "Big", bold: true }, " news"],
       subtitle: ["a ", { text: "b", color: "accent1" }, " c"],
-      quote: { text: [{ text: "quoted", italic: true }, " words"], attribution: "Ada" },
+      quote: { text: [{ text: "quoted", italic: true }, " words"], attribution: [{ text: "Ada", bold: true }, ", CTO"], source: [{ text: "The Page", link: "https://example.com" }] },
     });
-    assert.deepEqual(result.findings.map((d) => d.ruleId), ["markdown/formatting-dropped"]);
+    assert.deepEqual(result.findings, []);
     // A plain title or quote still reads as strings, and the quote shorthand stays a string.
     assert.deepEqual(convert("# Plain\n\n> just text").presentation.slides[0], { title: "Plain", quote: "just text" });
     // A formatted quote with no attribution stays in its { text } object: the shorthand is for a plain string.
@@ -255,7 +255,7 @@ describe("inline text", () => {
     const deck = {
       references: [{ id: "r1", text: "Report" }],
       slides: [
-        { title: ["Revenue grew ", { text: "28%", color: "accent1", bold: true }], subtitle: [{ text: "see", link: "https://example.com" }, " more"], quote: { text: ["One ", { text: "two", italic: true }, "\n\nThree"], attribution: "Ada" } },
+        { title: ["Revenue grew ", { text: "28%", color: "accent1", bold: true }], subtitle: [{ text: "see", link: "https://example.com" }, " more"], quote: { text: ["One ", { text: "two", italic: true }, "\n\nThree"], attribution: [{ text: "Ada", bold: true }, ", CTO"], source: "Report" } },
         { title: ["Cited", { text: " claim", cite: "r1" }], text: "x" },
       ],
     };

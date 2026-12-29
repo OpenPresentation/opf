@@ -1768,7 +1768,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   const code = importCodeGroups(shapes, paragraphs, relationships, entries, diagnostic => options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.code`}));
   const slideTheme = readSlideTheme(slidePath, {part: (path, parser) => parseRequiredXml(entries, path, parser), relationships: path => parseRelationships(entries, path), bytes: path => entries[path]});
   // FR-07, part 3: a gauge arc's fill as a color (a literal, or the scheme color RR-96 wrote for it, read through the slide's theme and color map).
-  const metric = importMetricGroups(shapes, paragraphs, relationships, entries, diagnostic => options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.metric`}), shape => gaugeFills(shape?.['p:spPr']?.['a:solidFill'], slideTheme));
+  const metric = importMetricGroups(shapes, paragraphs, relationships, entries, diagnostic => options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.metric`}), shape => gaugeFills(shape?.['p:spPr']?.['a:solidFill'], slideTheme), readBody, slideTheme);
   // opf#1968: whether an unchanged card frame is lost is known only once the slide's stored content was restored (reportLostCards).
   nativeContext.cardFrames = [];
   const cards = importCardFrames(shapes, paragraphs, relationships, entries, diagnostic => {
@@ -1781,7 +1781,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   nativeContext.readBody=readBody;
   const headings=importHeadingGroups(shapes,paragraphs,relationships,entries,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`}),readBody,slideTheme);
   const plainText=importPlainTextGroups(shapes,paragraphs,relationships,entries,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`}),readBody);
-  const timelines=importTimelineGroups(shapes,paragraphs,relationships,entries,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`}));
+  const timelines=importTimelineGroups(shapes,paragraphs,relationships,entries,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`}),readBody, slideTheme);
   // LH-108 to LH-110: a chart's value list, stacked names and reference marks are its defaults, not content.
   const chartMarks=importChartMarks(shapes,relationships,entries,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`}));
   const referenceContext={scale:Math.min(dimensions.widthInches,dimensions.heightInches)*96/720,colors:slideTheme};
@@ -6995,6 +6995,13 @@ function addMetricPayload(slide,value,layout,context,path,options,presentation) 
     if (invalid) throw new OPFPptxError('invalid-metric-text',`Metric text contains U+${invalid[0].codePointAt(0).toString(16).toUpperCase().padStart(4,'0')} at UTF-16 offset ${invalid.index}, which XML cannot represent; edit that character before exporting.`,{path:part.path});
     if (!part.visible) continue;
     if (!part.fit||part.linePositions?.length!==part.fit.sourceLines.length) throw new OPFPptxError('layout-overflow','Metric content has no accepted internal line positions; increase its cell size or coordinate package versions.',{path:part.path,diagnostics:layout.diagnostics});
+    // A label or description of runs is exported line by line like a quote's runs, each line tagged into the metric's group.
+    if (part.runs) {
+      const color=partColor(part),base=richBase(part.fit,part.style,layout.eyebrow&&part.role==='label'?eyebrowHex(context):context.colors.text);
+      addRichFitLines(slide,part.fit,part.box,context,{value:part.text,path:part.path,alignment:layout.alignment,fallback:color,objectName:line=>`OPF metric ${group} ${part.role} line ${line+1}`,
+        tag:(name,line)=>context.metricTags.set(name,{v:1,group,role:'line',part:partIndex,line,...(line===0?{base}:{})})});
+      continue;
+    }
     for (const [index,line] of part.fit.sourceLines.entries()) {
       const origin=part.linePositions[index],objectName=`OPF metric ${group} ${part.role} line ${index+1}`;
       context.metricTags.set(objectName,partIndex===0&&index===0?manifest:{v:1,group,role:'line',part:partIndex,line:index});
@@ -7077,12 +7084,13 @@ async function addQuotePayload(slide, presentation, value, layout, context, opti
   // Every line shape is tagged (OPF_QUOTE_V1) so an unchanged export re-imports as a quote payload (FF-57).
   const group=String(context.quoteTags.size),anchor=quoteManifest(value,layout);
   for (const [index,part] of layout.parts.entries()) {
-    // FA-10: a TextRun[] quote body (core's rich lines, quotation marks joined to its first and last run) is exported line by line like rich body text, with the same quote tags.
+    // FA-10: a TextRun[] quote body (core's rich lines, quotation marks joined to its first and last run), or a footer whose attribution,
+    // role or source is a TextRun[], is exported line by line like rich body text, with the same quote tags.
     if (part.runs && part.fit.richLines) {
       addRichFitLines(slide, part.fit, part.box, context, {
-        value: part.text, path: part.path, alignment: part.fit.placement?.alignment ?? context.contentAlignment ?? 'left', fallback: context.textColor,
+        value: part.text, path: part.path, alignment: part.fit.placement?.alignment ?? context.contentAlignment ?? 'left', fallback: part.role === 'footer' ? context.mutedColor : context.textColor,
         objectName: line => `OPF quote ${group} part ${index} line ${line}`,
-        tag: (name, line, count, boundary) => context.quoteTags.set(name, {v: 1, role: 'text', group, part: index, line, count, ...boundary, base: richBase(part.fit, part.style, context.colors.text), ...(index === 0 && line === 0 ? {anchor} : {})})
+        tag: (name, line, count, boundary) => context.quoteTags.set(name, {v: 1, role: 'text', group, part: index, line, count, ...boundary, base: richBase(part.fit, part.style, part.role === 'footer' ? context.colors.mutedText : context.colors.text), ...(index === 0 && line === 0 ? {anchor} : {})})
       });
       continue;
     }
@@ -7187,6 +7195,12 @@ function addTimelinePayload(slide, value, layout, context, options, path) {
     // Keep a wholly Latin date as one English run, as the existing bidi writer does
     // for Latin phrases, without parsing dates or changing any text or geometry.
     const latinDate=context.direction==='rtl'&&part.role==='when'&&/\p{Script=Latin}/u.test(part.text)&&/^[\p{Script=Latin}0-9\p{P}\p{S}\p{Z}]*$/u.test(part.text);
+    if(part.runs){
+      const base=richBase(part.fit,part.style,statusColor??context.colors.text);
+      addRichFitLines(slide,part.fit,part.box,context,{value:part.text,path:part.path,alignment:part.alignment,fallback:statusColor??context.textColor,objectName:line=>`OPF timeline ${group} part ${index} line ${line}`,
+        tag:(name,line,count,boundary)=>context.timelineTags.set(name,{v:1,role:'text',group,part:index,line,count,...boundary,base,...(index===0&&line===0?{anchor}:{})})});
+      continue;
+    }
     addMeasuredPayloadText(slide,part.text,part.box,context,options,{path:part.path,fit:part.fit,textStyle:part.style,align:part.alignment,diagnosticsHandled:true,timeline:{group,part:index,anchor},...(latinDate?{lang:'en-US'}:{}),...(statusColor?{color:statusColor}:{})});
   }
   // LH-121: the generated status words, tagged into the group as `status` so import consumes them (the status comes from the markers).

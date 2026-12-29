@@ -28,13 +28,13 @@ A payload is a block, a slide or region that holds one content field, or a group
 | From | To | Lossless? | What is lost or reported |
 | --- | --- | --- | --- |
 | text | list | when every line is plain, not blank and not numbered | `blank lines`; `list numbering` when `1.` markers are stripped. Indentation (2 spaces or a tab) and `-`, `*`, `•`, `+`, `1.` markers become nesting levels; formatting is kept |
-| text | quote | when the text is plain | `text formatting`. A trailing dash line (`— Name, Title`, `–`, `--`, `~`, `-`) is the attribution and a second one the source; a last line ``“Quote” — Name`` splits when the quote opens with a quote mark. Never guessed from a lone line, a dashed list or a line over 120 characters |
-| text | metric | when plain | `blank lines`, `text formatting`. Refused when the first line is over 24 characters; first line is the value, the second the label, the rest the description |
+| text | quote | yes | Formatting is kept. A trailing dash line (`— Name, Title`, `–`, `--`, `~`, `-`) is the attribution and a second one the source; a last line ``“Quote” — Name`` splits when the quote opens with a quote mark. Never guessed from a lone line, a dashed list or a line over 120 characters |
+| text | metric | when the first line is plain | `blank lines`, `text formatting` (of the value). Refused when the first line is over 24 characters; first line is the value, the second the label, the rest the description, both with their formatting |
 | text | code | when plain | `text formatting`. One fenced block (` ``` ` or `~~~`) gives the source, the language (first word of the info string) and the file name (`title=`, `filename=`, `file=`); nothing is guessed |
 | text | timeline | when plain | `blank lines`, `text formatting`. Lines like `2024 — Launch`, `Q1 2026: Pilot`, `Jan - Kickoff`, `2026-03` give `when`; an indented line is the previous event's description; `looseWhen: true` also splits `Label: text` |
 | text | table | when plain | Markdown pipe tables (the separator row makes the headings), tab-separated lines, or `delimiter`/`header` options. Refused without that structure or with uneven rows |
 | list | text | when plain, no descriptions, levels in order | `list nesting levels (renumbered...)` for gaps in levels; `list item descriptions (kept as indented lines)`. Levels are written as 2-space indentation |
-| list | timeline | no when the list nests or is rich | `list nesting levels`, `text formatting`. `2024 — Launch` gives `when`; an item's description is the event's description |
+| list | timeline | no when the list nests | `list nesting levels`, `text formatting` (of the date label). `2024 — Launch` gives `when`; an item's description is the event's description |
 | list | table | yes without nesting | `list nesting levels`. One column, or text and description when any item has one; no headings are invented |
 | quote | text | yes | text, then `— attribution, role` (the role joins the attribution after a comma), then `— source` (the source line is plain when there is no attribution or role); loses the `quote photo` |
 | metric | text | no with a trend or sentiment | `metric trend`, `metric sentiment` |
