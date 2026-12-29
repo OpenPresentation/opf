@@ -42,12 +42,12 @@ const stockData = { columns: ['Week', 'Open', 'High', 'Low', 'Close'], rows: [['
 for (const id of Object.keys(CHART_TYPES)) {
   const own = id === 'stock' ? { data: stockData } : {};
   const plain = toSvg(deck({ type: id, ...own }), 1, { trace: true });
-  assert.equal(toSvg(deck({ type: id, ...own, axisTitles: {} }), 1, { trace: true }), plain, `${id}: empty axisTitles change nothing`);
+  assert.equal(toSvg(deck({ type: id, ...own, axes: { value: { title: ' ' } } }), 1, { trace: true }), plain, `${id}: a blank title changes nothing`);
   // dataLabels false is inert except where a construct labels its marks by default (funnel, treemap), asserted below, and on the LH-03
   // small charts, which label their values by default (the deck sets it on those types here: a chart without it is compared).
   const unset = toSvg({ ...deck({ type: id }), slides: [{ title: 'Chart', chart: { type: id, data: own.data ?? data } }] }, 1, { trace: true });
   if (!['funnel', 'treemap', 'sunburst', ...SMALL_TYPES].includes(id)) assert.equal(unset, plain, `${id}: dataLabels false changes nothing`);
-  assert.doesNotMatch(plain, /axisTitles|dataLabels/, `${id}: no option paths in a plain chart`);
+  assert.doesNotMatch(plain, /\.axes\.|dataLabels/, `${id}: no option paths in a plain chart`);
 }
 // ... and a funnel, treemap or sunburst keeps its default labels unless dataLabels says otherwise.
 for (const type of ['funnel', 'treemap', 'sunburst']) {
@@ -96,42 +96,42 @@ for (const type of ['funnel', 'treemap', 'sunburst']) {
 
 // 3. Axis titles.
 {
-  const svg = render({ axisTitles: { category: 'Quarter', value: 'Revenue ($M)' } });
-  const category = byPath(svg, 'slides.0.chart.axisTitles.category')[0], value = byPath(svg, 'slides.0.chart.axisTitles.value')[0];
+  const svg = render({ axes: { category: { title: 'Quarter' }, value: { title: 'Revenue ($M)' } } });
+  const category = byPath(svg, 'slides.0.chart.axes.category.title')[0], value = byPath(svg, 'slides.0.chart.axes.value.title')[0];
   assert.equal(category.text, 'Quarter');
   assert.equal(value.text, 'Revenue ($M)');
   assert.match(value.whole, /./);
-  assert.match(svg, /<g transform="rotate\(-90 [\d.]+ [\d.]+\)"><g\b[^>]*data-opf-path="slides\.0\.chart\.axisTitles\.value"/, 'the value title is turned 270 degrees');
-  assert.doesNotMatch(svg, /<g transform="rotate\(-90[^>]*><g\b[^>]*axisTitles\.category/, 'the category title stays horizontal');
+  assert.match(svg, /<g transform="rotate\(-90 [\d.]+ [\d.]+\)"><g\b[^>]*data-opf-path="slides\.0\.chart\.axes\.value\.title"/, 'the value title is turned 270 degrees');
+  assert.doesNotMatch(svg, /<g transform="rotate\(-90[^>]*><g\b[^>]*axes\.category\.title/, 'the category title stays horizontal');
   const extent = plotExtent(svg), base = plotExtent(render({}));
   assert.ok(category.y > extent.bottom, 'the category title sits under the plot');
   assert.ok(extent.left > base.left && extent.bottom < base.bottom, 'the plot shrinks for the titles');
   // A bar chart's category axis is the vertical one.
-  const bar = render({ type: 'bar', axisTitles: { category: 'Quarter', value: 'Revenue' } });
-  assert.match(bar, /rotate\(-90 [\d.]+ [\d.]+\)"><g\b[^>]*axisTitles\.category/, 'bar: the category title is the rotated, left one');
-  const barValue = byPath(bar, 'slides.0.chart.axisTitles.value')[0];
+  const bar = render({ type: 'bar', axes: { category: { title: 'Quarter' }, value: { title: 'Revenue' } } });
+  assert.match(bar, /rotate\(-90 [\d.]+ [\d.]+\)"><g\b[^>]*axes\.category\.title/, 'bar: the category title is the rotated, left one');
+  const barValue = byPath(bar, 'slides.0.chart.axes.value.title')[0];
   assert.ok(barValue.y > plotExtent(bar).bottom, 'bar: the value title sits under the plot');
   // Scatter: category is X, value is Y.
-  const scatter = render({ type: 'scatter', axisTitles: { category: 'X axis', value: 'Y axis' } });
-  assert.equal(byPath(scatter, 'slides.0.chart.axisTitles.category')[0].text, 'X axis');
-  assert.match(scatter, /rotate\(-90 [\d.]+ [\d.]+\)"><g\b[^>]*axisTitles\.value/, 'scatter: Y title is rotated');
+  const scatter = render({ type: 'scatter', axes: { category: { title: 'X axis' }, value: { title: 'Y axis' } } });
+  assert.equal(byPath(scatter, 'slides.0.chart.axes.category.title')[0].text, 'X axis');
+  assert.match(scatter, /rotate\(-90 [\d.]+ [\d.]+\)"><g\b[^>]*axes\.value\.title/, 'scatter: Y title is rotated');
   // Chartex constructs with axes.
   for (const type of ['histogram', 'pareto', 'waterfall', 'box-and-whisker']) {
-    const svgx = render({ type, axisTitles: { category: 'Cat', value: 'Val' } });
-    assert.equal(byPath(svgx, 'slides.0.chart.axisTitles.category')[0]?.text, 'Cat', `${type}: category title`);
-    assert.equal(byPath(svgx, 'slides.0.chart.axisTitles.value')[0]?.text, 'Val', `${type}: value title`);
+    const svgx = render({ type, axes: { category: { title: 'Cat' }, value: { title: 'Val' } } });
+    assert.equal(byPath(svgx, 'slides.0.chart.axes.category.title')[0]?.text, 'Cat', `${type}: category title`);
+    assert.equal(byPath(svgx, 'slides.0.chart.axes.value.title')[0]?.text, 'Val', `${type}: value title`);
   }
-  const funnel = render({ type: 'funnel', axisTitles: { category: 'Stage', value: 'Count' } });
-  assert.equal(byPath(funnel, 'slides.0.chart.axisTitles.category')[0]?.text, 'Stage');
-  assert.equal(byPath(funnel, 'slides.0.chart.axisTitles.value').length, 0, 'funnel has no drawn value axis to title');
+  const funnel = render({ type: 'funnel', axes: { category: { title: 'Stage' }, value: { title: 'Count' } } });
+  assert.equal(byPath(funnel, 'slides.0.chart.axes.category.title')[0]?.text, 'Stage');
+  assert.equal(byPath(funnel, 'slides.0.chart.axes.value.title').length, 0, 'funnel has no drawn value axis to title');
 }
 
 // 4. Unsupported options are adapted with a diagnostic, never silently.
 {
   const diagnostics = [];
-  const svg = toSvg(deck({ type: 'pie', axisTitles: { value: 'Revenue' }, dataLabels: { position: 'above' } }), 1, { trace: true, onDiagnostic: (d) => diagnostics.push(d) });
-  assert.equal(byPath(svg, 'slides.0.chart.axisTitles.value').length, 0, 'a pie draws no axis title');
-  assert.deepEqual(diagnostics.filter((d) => d.code === 'chart-option-adapted').map((d) => d.option).sort(), ['axisTitles.value', 'dataLabels.position']);
+  const svg = toSvg(deck({ type: 'pie', axes: { value: { title: 'Revenue' } }, dataLabels: { position: 'above' } }), 1, { trace: true, onDiagnostic: (d) => diagnostics.push(d) });
+  assert.equal(byPath(svg, 'slides.0.chart.axes.value.title').length, 0, 'a pie draws no axis title');
+  assert.deepEqual(diagnostics.filter((d) => d.code === 'chart-option-adapted').map((d) => d.option).sort(), ['axes.value.title', 'dataLabels.position']);
   assert.ok(diagnostics.every((d) => typeof d.path === 'string' && d.path.startsWith('slides.0.chart')), 'diagnostics carry the chart path');
 }
 
@@ -183,7 +183,7 @@ for (const type of ['funnel', 'treemap', 'sunburst']) {
 
 // 6. Determinism and no mutation.
 {
-  const input = deck({ axisTitles: { category: 'Quarter', value: 'Revenue' }, legend: 'top', dataLabels: { content: ['category', 'value'] } });
+  const input = deck({ axes: { category: { title: 'Quarter' }, value: { title: 'Revenue' } }, legend: 'top', dataLabels: { content: ['category', 'value'] } });
   const before = JSON.stringify(input);
   const first = toSvg(input, 1, { trace: true });
   assert.equal(toSvg(input, 1, { trace: true }), first, 'deterministic bytes');

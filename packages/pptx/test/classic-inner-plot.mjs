@@ -17,18 +17,18 @@ const two = {columns: ['Product', 'Orders', 'Returns'], rows: rows.map(([name, v
 const one = {columns: ['Product', 'Orders'], rows: two.rows.map(row => row.slice(0, 2))};
 const long = {columns: ['Week', 'Orders'], rows: Array.from({length: 24}, (_, index) => [`Week ${index + 1}`, 1200 + (index * 37) % 90])};
 const negative = {columns: ['Product', 'Change', 'Share'], rows: [['Cranes', -14, 9], ['Software', 22, 12], ['Leasing', -6, 8]]};
-const titles = {category: 'Product', value: 'Orders'};
-const combo = extra => ({type: 'combo', secondaryAxis: ['Margin'], data: comboData, ...extra});
+const titles = {category: {title: 'Product'}, value: {title: 'Orders'}};
+const combo = extra => ({type: 'combo', series: [{ name: 'Margin', axis: 'secondary' }], data: comboData, ...extra});
 const cases = {
   'combo': combo(),
   'combo, one value axis': {type: 'combo', data: two},
   'combo, values below zero': {type: 'combo', data: negative},
-  'combo with axis titles': combo({axisTitles: {category: 'Product', value: 'Revenue', secondary: 'Margin'}}),
+  'combo with axis titles': combo({axes: {category: { title: 'Product' }, value: { title: 'Revenue' }, secondary: { title: 'Margin' }}}),
   'combo with data labels': combo({dataLabels: 'all'}),
   ...Object.fromEntries(['left', 'right', 'top', 'bottom', 'none'].map(legend => [`combo, legend ${legend}`, combo({legend})])),
   ...Object.fromEntries(['column', 'line', 'area', 'stacked-column', 'stacked-area'].flatMap(type => [
     [`${type}, two series`, {type, data: two}],
-    [`${type} with axis titles`, {type, data: two, axisTitles: titles}],
+    [`${type} with axis titles`, {type, data: two, axes: titles}],
     [`${type} with data labels`, {type, data: two, dataLabels: 'all'}],
     [`${type}, legend right`, {type, data: two, legend: 'right'}],
     [`${type}, legend bottom`, {type, data: two, legend: 'bottom'}],
@@ -37,7 +37,7 @@ const cases = {
     [`${type}, legend none, data labels`, {type, data: two, legend: 'none', dataLabels: 'all'}],
     [`${type}, one series`, {type, data: one}],
     [`${type}, one long series`, {type, data: long}],
-    [`${type}, one series with a value axis title`, {type, data: one, axisTitles: {value: 'Orders'}}],
+    [`${type}, one series with a value axis title`, {type, data: one, axes: {value: { title: 'Orders' }}}],
   ])),
 };
 const names = Object.keys(cases);

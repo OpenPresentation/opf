@@ -9,7 +9,7 @@ import {getEditableFields} from '../src/canvas-fields.js';
 const deck=()=>({design:{fontScheme:'roboto'},slides:[{title:'Customers',quote:{text:'Exceptions became visible.',attribution:'Priya Raman',role:'Head of Platform, Acme',photo:{src:'./priya.jpg',alt:'Priya Raman, Acme'}}}]});
 
 // The generic schema form knows both fields and their types.
-assert.equal(schemaAtPath(deck(),'/slides/0/quote/role').type,'string');
+assert.equal(schemaAtPath(deck(),'/slides/0/quote/role').oneOf[0].type,'string');
 assert.equal(schemaAtPath(deck(),'/slides/0/quote/photo').$ref!==undefined||schemaAtPath(deck(),'/slides/0/quote/photo').oneOf!==undefined,true);
 assert.ok(listSchemaFields().some(field=>field.schema==='presentation'&&field.path==='/$defs/Quote/properties/role'));
 assert.ok(listSchemaFields().some(field=>field.schema==='presentation'&&field.path==='/$defs/Quote/properties/photo'));

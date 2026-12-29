@@ -170,8 +170,8 @@ export function tableToTimeline(table: Obj, options: TableOptions, loss: Loss): 
     const event: Obj = {};
     if (ids[index] !== undefined) event.id = ids[index];
     if (roles.when !== undefined && !valueEmpty(row[roles.when])) event.when = flat(row[roles.when]);
-    event.what = flat(row[roles.what!]);
-    if (roles.description !== undefined && !valueEmpty(row[roles.description])) event.description = flat(row[roles.description]);
+    event.what = valueText(row[roles.what!]);
+    if (roles.description !== undefined && !valueEmpty(row[roles.description])) event.description = valueText(row[roles.description]);
     return event;
   });
   return events;
@@ -225,7 +225,7 @@ export function tableToMetrics(table: Obj, loss: Loss): Json[] {
     const raw = row[roles.value!];
     if (valueEmpty(raw)) throw refuse(`Row ${rowIndex + 1} has no value, so it cannot be a metric.`, { row: rowIndex });
     const metric: Obj = { value: typeof raw === "number" ? raw : text(raw) };
-    if (roles.label !== undefined && !valueEmpty(row[roles.label])) metric.label = text(row[roles.label]);
+    if (roles.label !== undefined && !valueEmpty(row[roles.label])) metric.label = valueText(row[roles.label]);
     if (roles.unit !== undefined && !valueEmpty(row[roles.unit])) metric.unit = text(row[roles.unit]);
     if (roles.delta !== undefined && !valueEmpty(row[roles.delta])) metric.delta = typeof row[roles.delta] === "number" ? row[roles.delta] : text(row[roles.delta]);
     if (roles.trend !== undefined && !valueEmpty(row[roles.trend])) {
@@ -238,7 +238,7 @@ export function tableToMetrics(table: Obj, loss: Loss): Json[] {
       if (sentiment === "positive" || sentiment === "negative" || sentiment === "neutral") metric.sentiment = sentiment;
       else loss.note("sentiment values other than positive, negative or neutral");
     }
-    if (roles.description !== undefined && !valueEmpty(row[roles.description])) metric.description = text(row[roles.description]);
+    if (roles.description !== undefined && !valueEmpty(row[roles.description])) metric.description = valueText(row[roles.description]);
     return { metric };
   });
 }

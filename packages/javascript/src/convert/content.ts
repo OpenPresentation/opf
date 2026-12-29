@@ -24,6 +24,9 @@ import {
   refuse,
   report,
   runsOf,
+  joinText,
+  mergeRuns,
+  sliceText,
   splitRuns,
 } from "./shared.js";
 import {
@@ -146,17 +149,17 @@ function toLines(kind: ContentKind, content: Json, options: ConvertOptions, loss
       const quote = typeof content === "string" ? { text: content } : content;
       const lines = splitRuns(runsOf(quote.text));
       // A text quote has one attribution line, `— Name, Title`: the role joins the attribution after a comma.
-      const credit = [quote.attribution, quote.role].filter(Boolean).join(", ");
+      const credit = joinText([quote.attribution, quote.role], ", "), source = runsOf(quote.source);
       if (quote.photo !== undefined) loss.note("quote photo");
-      if (credit) lines.push([`— ${credit}`]);
-      if (quote.source) lines.push([credit ? `— ${quote.source}` : quote.source]);
+      if (credit.length) lines.push(mergeRuns(["— ", ...credit]));
+      if (plainOf(source)) lines.push(credit.length ? mergeRuns(["— ", ...source]) : source);
       return lines;
     }
     case "metric": {
       const metric = isRecord(content) ? content : { value: content };
       const value = `${metric.value}${metric.unit ? (/^[A-Za-z]/.test(metric.unit) ? " " : "") + metric.unit : ""}`;
       const lines: Run[][] = [[value]];
-      for (const part of [metric.label, metric.description, metric.delta === undefined ? undefined : String(metric.delta)]) if (part !== undefined && part !== "") lines.push(...splitRuns([part]));
+      for (const part of [metric.label, metric.description, metric.delta === undefined ? undefined : String(metric.delta)]) if (plainOf(part) !== "") lines.push(...splitRuns(runsOf(part)));
       if (metric.trend) loss.note("metric trend");
       if (metric.sentiment) loss.note("metric sentiment");
       return lines;
@@ -178,8 +181,8 @@ function toLines(kind: ContentKind, content: Json, options: ConvertOptions, loss
       if (events.some((event) => event.duration !== undefined)) loss.note("timeline event duration");
       const lines: Run[][] = [];
       for (const event of events) {
-        lines.push([event.when ? `${event.when}: ${event.what}` : event.what]);
-        if (event.description) for (const line of String(event.description).split(/\r\n|\r|\n/)) lines.push([`${INDENT}${line}`]);
+        lines.push(mergeRuns([...(event.when ? [`${event.when}: `] : []), ...runsOf(event.what)]));
+        if (plainOf(event.description)) for (const line of splitRuns(runsOf(event.description))) lines.push(mergeRuns([INDENT, ...line]));
       }
       return lines;
     }
@@ -226,14 +229,13 @@ function fromLines(kind: ContentKind, lines: Run[][], options: ConvertOptions, l
       if (!kept.length) throw refuse("A timeline needs at least one event, and this block has no text.", { kind });
       const events: Obj[] = [];
       for (const line of kept) {
-        const text = flat(line);
+        const text = linePlain(line);
         if (events.length && /^[ \t]/.test(text)) {
-          const detail = text.trim();
-          events.at(-1)!.description = events.at(-1)!.description ? `${events.at(-1)!.description}\n${detail}` : detail;
+          const detail = sliceText(line, text.length - text.trimStart().length, text.trimEnd().length), last = events.at(-1)!;
+          last.description = last.description === undefined ? detail : lineValue(joinText([last.description, detail], "\n"));
           continue;
         }
-        const split = splitWhen(text, options.looseWhen);
-        events.push(split ? { when: split.when, what: split.what } : { what: text });
+        events.push(eventFrom(line, options, loss));
       }
       return { key: "timeline", value: events };
     }
@@ -243,14 +245,23 @@ function fromLines(kind: ContentKind, lines: Run[][], options: ConvertOptions, l
       return { key: "code", value: fence ? { source: fence.source, ...(fence.language ? { language: fence.language } : {}), ...(fence.filename ? { filename: fence.filename } : {}) } : { source: plain.join("\n") } };
     }
     case "quote": {
-      const plain = lines.map(flat);
-      const parsed = parseQuoteLines(plain);
-      let body = parsed.text;
-      while (body.length > 1 && body.at(-1)!.trim() === "" && parsed.attribution !== undefined) {
+      const parsed = parseQuoteLines(lines.map(linePlain)), count = parsed.text.length;
+      // An attribution or source ends its line; an attribution on the quote's own last line leaves the words before it as the quote.
+      const creditOf = (line: Run[], credit: string): Json => {
+        const end = linePlain(line).trimEnd().length;
+        return sliceText(line, end - credit.length, end);
+      };
+      let body = lines.slice(0, count);
+      if (count === lines.length && parsed.attribution !== undefined) body[count - 1] = runsOf(sliceText(lines[count - 1], 0, parsed.text.at(-1)!.length));
+      while (body.length > 1 && isBlank(body.at(-1)!) && parsed.attribution !== undefined) {
         body = body.slice(0, -1);
         loss.note("blank lines");
       }
-      return { key: "quote", value: { text: body.join("\n"), ...(parsed.attribution !== undefined ? { attribution: parsed.attribution } : {}), ...(parsed.source !== undefined ? { source: parsed.source } : {}) } };
+      return { key: "quote", value: {
+        text: joinLines(body),
+        ...(parsed.attribution !== undefined ? { attribution: creditOf(lines[Math.min(count, lines.length - 1)]!, parsed.attribution) } : {}),
+        ...(parsed.source !== undefined ? { source: creditOf(lines[count + 1]!, parsed.source) } : {}),
+      } };
     }
     case "metric": {
       const kept = nonBlank(lines, loss);
@@ -258,13 +269,22 @@ function fromLines(kind: ContentKind, lines: Run[][], options: ConvertOptions, l
       const first = flat(kept[0]!).trim();
       if (first.length > MAX_METRIC_VALUE) throw refuse(`The first line is longer than ${MAX_METRIC_VALUE} characters, which is too long to be a metric value. Shorten it or keep this block as text.`, { kind });
       const metric: Obj = { value: /^-?(0|[1-9]\d*)(\.\d+)?$/.test(first) && String(Number(first)) === first ? Number(first) : first };
-      if (kept[1]) metric.label = flat(kept[1]);
-      if (kept.length > 2) metric.description = kept.slice(2).map(flat).join("\n");
+      if (kept[1]) metric.label = lineValue(kept[1]);
+      if (kept.length > 2) metric.description = joinLines(kept.slice(2));
       return { key: "metric", value: metric };
     }
     default:
       throw refuse(`Cannot convert text into ${CONTENT_KIND_LABELS[kind]?.toLowerCase() ?? kind}.`, { kind });
   }
+}
+
+/** An event from one text: its date label when the text starts with one, and the rest with its formatting. */
+function eventFrom(value: Json, options: ConvertOptions, loss: Loss): Obj {
+  const plain = plainOf(value), split = splitWhen(plain, options.looseWhen);
+  if (!split) return { what: sliceText(value, 0, plain.length) };
+  const end = plain.trimEnd().length, start = end - split.what.length;
+  if (hasFormatting(sliceText(value, 0, start))) loss.note("text formatting");
+  return { when: split.when, what: sliceText(value, start, end) };
 }
 
 // --- direct pairs ------------------------------------------------------------------------------
@@ -274,12 +294,8 @@ function listToTimeline(items: Json[], options: ConvertOptions, loss: Loss): Fie
   const events = items.map((item) => {
     const object = isRecord(item);
     if (object && (item.level ?? 0) > 0) loss.note("list nesting levels");
-    const text = object ? item.text : item;
-    if (hasFormatting(text) || (object && hasFormatting(item.description))) loss.note("text formatting");
-    const plain = plainOf(text);
-    const split = splitWhen(plain, options.looseWhen);
-    const event: Obj = split ? { when: split.when, what: split.what } : { what: plain };
-    if (object && item.description !== undefined && plainOf(item.description) !== "") event.description = plainOf(item.description);
+    const event = eventFrom(object ? item.text : item, options, loss);
+    if (object && plainOf(item.description) !== "") event.description = clone(item.description);
     return event;
   });
   return { key: "timeline", value: events };
@@ -296,7 +312,7 @@ function timelineToList(timeline: Json, loss: Loss): Field {
   return {
     key: "list",
     value: events.map((event) => {
-      const text = event.when ? `${event.when}: ${event.what}` : event.what;
+      const text = event.when ? lineValue(mergeRuns([`${event.when}: `, ...runsOf(event.what)])) : event.what;
       return event.description ? { text, description: event.description } : text;
     }),
   };

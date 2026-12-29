@@ -863,9 +863,9 @@
                 ]
               },
               "dataLabels": "all",
-              "axisTitles": {
-                "category": "Quarter",
-                "value": "USD"
+              "axes": {
+                "category": { "title": "Quarter" },
+                "value": { "title": "USD" }
               }
             }
           }

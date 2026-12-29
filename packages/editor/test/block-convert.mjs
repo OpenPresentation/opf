@@ -95,8 +95,8 @@ assert.equal(BLOCK_KIND_LABELS.list, "List");
   convertBlock(editor, at(0), "text");
   assert.deepEqual(editor.get(`${at(0)}.text`), ["Bold ", { text: "start", bold: true }, "\nsecond line"]);
   const toQuote = prepareBlockConversion(editor.presentation, at(0), "quote");
-  assert.deepEqual(toQuote.loss, ["text formatting"], "a quote is plain text, so formatting is reported");
-  assert.equal(readValue(toQuote.presentation, at(0)).quote.text, "Bold start\nsecond line");
+  assert.deepEqual(toQuote.loss, [], "a quote takes text runs, so its formatting stays");
+  assert.deepEqual(readValue(toQuote.presentation, at(0)).quote.text, ["Bold ", { text: "start", bold: true }, "\nsecond line"]);
 }
 function readValue(presentation, path) {
   return path.split(".").reduce((value, key) => value[key], presentation);

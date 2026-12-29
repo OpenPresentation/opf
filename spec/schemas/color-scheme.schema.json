@@ -72,6 +72,18 @@
         "A balanced cool-toned scheme: a deep navy dark slot pairs with mid-saturation blues and a teal accent for charts and callouts. Works well on both light and dark backgrounds."
       ]
     },
+    "extends": {
+      "type": "string",
+      "pattern": "^(?:[a-z][a-z0-9-]*:)?[a-z][a-z0-9-]*$",
+      "description": "The color scheme this one builds on: a reference (a bare id or 'name:id'), resolved in this record's own catalogs group first. This record then writes only what differs, and takes every other color from there. A value written here replaces the one below it, a list replaces the whole list, and objects combine key by key. The name, summary, description, keywords and preview always belong to the record that writes them. At most eight records can stand below one record; one that builds on itself is an error. To change a default color scheme under its own id, write 'default:' before it, in a deck that has catalogs.default.",
+      "examples": ["studio", "acme:brand"]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "A number the publisher raises with every change to this color scheme. A tool compares it with the catalog's, so that it can say that a deck has version 3 of a color scheme that is now at 4 and offer the update. No tool updates a deck by itself.",
+      "examples": [1, 4]
+    },
     "accent1": {
       "$ref": "#/$defs/HexColor",
       "description": "Accent 1 color (hex). Mirrors the OOXML accent1 slot.",

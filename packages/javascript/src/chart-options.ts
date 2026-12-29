@@ -6,6 +6,7 @@
 // show is adapted the same way everywhere and reported with the same
 // `chart-option-adapted` diagnostic. Decks that carry none of the three fields
 // resolve to `active: false` and nothing in any engine changes.
+import { CHART_AXIS_NAMES, chartAxisLimits, chartAxisTitle, chartSeriesEntries } from './chart-series.js';
 import {groupNumber} from './number-grouping.js';
 import {formatNumber, formatPercentNumber, numberingSystemOf, plainLanguageTag} from './numerals.js';
 
@@ -34,7 +35,7 @@ export type ChartLabelPosition = 'center' | 'inside-end' | 'inside-base' | 'outs
 
 export interface ChartOptionDiagnostic {
   code: 'chart-option-adapted';
-  /** The option that was adapted: `axisTitles.category`, `axisTitles.value`, `axisTitles.secondary`, `legend`, `dataLabels`, `dataLabels.content`, `dataLabels.position`, `dataLabels.separator`, `line`, `secondaryAxis`, `dataLabels.marks`, `highlight.series`, `highlight.categories`, `highlight.related`, `colorBy`, `errorBars` or `errorBars.<n>.axis`. */
+  /** The option that was adapted: `axes.category.title`, `axes.value.title`, `axes.secondary.title` (and their `min` and `max`), `legend`, `dataLabels`, `dataLabels.content`, `dataLabels.position`, `dataLabels.separator`, `series.0.draw`, `series.0.axis`, `dataLabels.marks`, `highlight.series`, `highlight.categories`, `highlight.related`, `colorBy`, `errorBars` or `errorBars.<n>.axis`. */
   option: string;
   reason: 'unsupported-type' | 'unsupported-content' | 'unsupported-position';
   message: string;
@@ -104,8 +105,10 @@ export interface ResolvedChartOptions {
 }
 
 export interface ChartOptionSupport {
-  /** `secondary`: the construct can have a secondary value axis (a combo chart whose `secondaryAxis` names a line series). */
+  /** `secondary`: the construct can have a secondary value axis (a combo chart with a line series on `axis` "secondary"). */
   axisTitles: {category: boolean; value: boolean; secondary: boolean};
+  /** OPF 0.40: the axes whose ends `chart.axes` can fix: axes of numbers that show a range of the data. */
+  axisLimits: {category: boolean; value: boolean; secondary: boolean};
   legend: boolean;
   /** FA-14: what `chart.highlight` can name: series (a whole series' marks) and categories (one category's marks, or a pie slice). */
   highlight: {series: boolean; categories: boolean};
@@ -154,6 +157,8 @@ const labelMarksKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'a
 // 0.38: a scatter's categories are its point names (the category column): a category highlight colors those points.
 // 0.38: a sunburst's categories are the labels of its branches and leaves, at any level. A stock chart takes no highlight: PowerPoint's up
 // and down bars have one color each, so neither engine mutes its periods.
+/** OPF 0.40: the kinds whose value axis takes an authored `min` and `max`. */
+const limitKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'stock', 'combo', 'scatter']);
 const highlightCategoryKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'pie', 'doughnut', 'scatter', 'sunburst', 'map']);
 
 function labelSupport(target: ChartOptionTarget): ChartOptionSupport['dataLabels'] {
@@ -190,6 +195,7 @@ function labelSupport(target: ChartOptionTarget): ChartOptionSupport['dataLabels
 export function chartOptionSupport(target: ChartOptionTarget): ChartOptionSupport {
   return {
     axisTitles: {category: categoryKinds.has(target.kind), value: valueKinds.has(target.kind), secondary: target.kind === 'combo'},
+    axisLimits: {category: target.kind === 'scatter', value: limitKinds.has(target.kind) && !target.percent, secondary: target.kind === 'combo'},
     legend: legendKinds.has(target.kind),
     highlight: {series: highlightSeriesKinds.has(target.kind), categories: highlightCategoryKinds.has(target.kind)},
     colorBy: target.kind === 'bar' && !target.stacked,
@@ -275,7 +281,7 @@ export function dataLabelsForm(value: unknown): boolean | Record<string, unknown
 }
 
 /**
- * Normalize a chart's `axisTitles`, `legend` and `dataLabels` against what its type can show. `target` is undefined for a chart type
+ * Normalize a chart's `axes`, `legend` and `dataLabels` against what its type can show. `target` is undefined for a chart type
  * outside the catalog: nothing is adapted then (the engines fall back to their legacy output for such charts anyway).
  */
 export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget): ResolvedChartOptions {
@@ -286,29 +292,29 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
   const kind = target?.kind ?? 'unknown';
 
   const combo = target?.kind === 'combo';
-  // FA-15: `lineSeries` and `secondaryAxis` belong to combo charts. Which names they hold is checked against the data by resolveChartData.
+  // FA-15: how a series is drawn and its axis belong to combo charts. Which names the entries hold is checked against the data by resolveChartData.
   if (!combo) {
-    for (const option of ['lineSeries', 'secondaryAxis'] as const) {
-      if (chart[option] !== undefined) adapt(option, 'unsupported-type', `Only a 'combo' chart draws line series${option === 'secondaryAxis' ? ' on a secondary axis' : ''}; ${option} is ignored on a '${kind}' chart.`);
+    for (const entry of chartSeriesEntries(chart)) {
+      if (entry.draw !== undefined) adapt(`series.${entry.index}.draw`, 'unsupported-type', `Only a 'combo' chart draws some series as columns and some as lines; draw is ignored on a '${kind}' chart.`);
+      if (entry.axis !== undefined) adapt(`series.${entry.index}.axis`, 'unsupported-type', `Only a 'combo' chart has a secondary value axis; axis is ignored on a '${kind}' chart.`);
     }
   }
-  if (record(chart.axisTitles)) {
-    for (const axis of ['category', 'value', 'secondary'] as const) {
-      const raw = chart.axisTitles[axis];
-      if (typeof raw !== 'string' || !raw.trim()) continue;
-      if (axis === 'secondary' && support && !support.axisTitles.secondary) {
-        adapt('axisTitles.secondary', 'unsupported-type', `Only a 'combo' chart has a secondary value axis; the secondary axis title is not drawn or exported on a '${kind}' chart.`);
-        continue;
-      }
-      if (axis === 'secondary' && combo && !(Array.isArray(chart.secondaryAxis) && chart.secondaryAxis.some(name => typeof name === 'string'))) {
-        adapt('axisTitles.secondary', 'unsupported-type', 'This combo chart plots no series on a secondary axis (secondaryAxis is absent); the secondary axis title is not drawn or exported.');
-        continue;
-      }
-      if (axis !== 'secondary' && support && !support.axisTitles[axis]) {
-        adapt(`axisTitles.${axis}`, 'unsupported-type', `A '${kind}' chart has no ${axis} axis to title; the ${axis} axis title is not drawn or exported.`);
-        continue;
-      }
-      result.axisTitles[axis] = raw.trim();
+  const onSecondary = combo && chartSeriesEntries(chart).some(entry => entry.axis === 'secondary');
+  for (const axis of CHART_AXIS_NAMES) {
+    const title = chartAxisTitle(chart, axis);
+    if (title !== undefined) {
+      if (axis === 'secondary' && support && !support.axisTitles.secondary) adapt('axes.secondary.title', 'unsupported-type', `Only a 'combo' chart has a secondary value axis; the secondary axis title is not drawn or exported on a '${kind}' chart.`);
+      else if (axis === 'secondary' && combo && !onSecondary) adapt('axes.secondary.title', 'unsupported-type', 'This combo chart plots no series on a secondary axis (no entry of series has axis "secondary"); the secondary axis title is not drawn or exported.');
+      else if (axis !== 'secondary' && support && !support.axisTitles[axis]) adapt(`axes.${axis}.title`, 'unsupported-type', `A '${kind}' chart has no ${axis} axis to title; the ${axis} axis title is not drawn or exported.`);
+      else result.axisTitles[axis] = title;
+    }
+    const ends = record(chart.axes) && record(chart.axes[axis]) ? chart.axes[axis] : {};
+    for (const end of ['min', 'max'] as const) {
+      if (typeof ends[end] !== 'number') continue;
+      const path = `axes.${axis}.${end}`;
+      if (axis === 'secondary' && combo && !onSecondary) adapt(path, 'unsupported-type', `This combo chart plots no series on a secondary axis (no entry of series has axis "secondary"), so ${end} is ignored.`);
+      else if (support && !support.axisLimits[axis]) adapt(path, 'unsupported-type', axis === 'category' && support.axisLimits.value ? `The category axis of a '${kind}' chart shows names, not numbers, so ${end} is ignored.` : `The ${axis} axis of ${target?.percent ? 'a 100% stacked' : `a '${kind}'`} chart takes no ${end}; it is ignored.`);
+      else if (chartAxisLimits(chart, axis)[end] === undefined) adapt(path, 'unsupported-type', `The ${axis} axis has a min of ${String(ends.min)} and a max of ${String(ends.max)}; min must be the smaller, so both are ignored.`);
     }
   }
 

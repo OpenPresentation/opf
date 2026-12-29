@@ -9,7 +9,7 @@ import {entryIdRecord, validateEntryIdRecord} from './entry-ids.js';
 import {undrawnIconRecord, validateUndrawnIconRecord} from './undrawn-icons.js';
 import {validateCatalogRecord} from '@openpresentation/opf';
 import {SMART_ART_URI} from './smart-art.js';
-import {normalizeColorVariant, parseReference, renamedLayout, renamedLayoutTitlePosition, resolveReference, resolveSocialProfile} from '@openpresentation/opf/composition';
+import {normalizeColorVariant, parseReference, renamedLayout, renamedLayoutTitlePosition, resolveReference, resolveSocialProfile, writtenRecord} from '@openpresentation/opf/composition';
 
 // FF-32: document and slide references survive a PPTX round trip.
 //
@@ -530,9 +530,11 @@ export function referencedCatalogs(catalogs, references) {
     const found = resolveReference(document, kind, reference, {catalogs: [], ...(group !== undefined ? {group} : {})});
     if (!found || found.origin !== 'document') continue;
     const holder = result[found.group] = object(result[found.group]) ? result[found.group] : {};
-    holder[kind] = {...(object(holder[kind]) ? holder[kind] : {}), [found.id]: clone(found.record)};
+    holder[kind] = {...(object(holder[kind]) ? holder[kind] : {}), [found.id]: clone(writtenRecord(found))};
+    if (found.extends) queue.push({kind, reference: found.extends.chain[0].record.extends, group: found.group});
+    const written = writtenRecord(found);
     if (kind === 'themes') for (const [schemeKind, field] of [['colorSchemes', 'colorScheme'], ['fontSchemes', 'fontScheme']]) {
-      const inner = referenceOf(found.record[field]);
+      const inner = referenceOf(written[field]);
       if (inner !== undefined && parseReference(inner)) queue.push({kind: schemeKind, reference: inner, group: found.group});
     }
   }

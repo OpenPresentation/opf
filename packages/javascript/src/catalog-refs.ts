@@ -11,6 +11,7 @@
 
 import type { IconSetLoader } from './icons.js';
 import type { RegisteredPictureLibrary } from './pictures.js';
+import { EXTENDING_KINDS, MAX_EXTENDS, mergeRecords, valueSources } from './record-extends.js';
 
 /** The content kinds a catalog group holds, keyed by id. */
 export const catalogKinds = ['layouts', 'themes', 'colorSchemes', 'fontSchemes', 'narratives', 'audiences', 'purposes', 'tones'] as const;
@@ -63,18 +64,40 @@ export interface ResolvedReference {
   source?: string;
   /** `document` when the record is embedded, `host` when it came from a registered catalog. */
   origin: 'document' | 'host';
+  /** The record, whole: with everything a record it builds on (`extends`) gives, and without the `extends` key. */
   record: Record<string, unknown>;
+  /** OPF 0.40: how a record that builds on another one was put together. Absent for any other record. */
+  extends?: RecordExtends;
+}
+
+/** One record of a chain of `extends`. */
+export interface ExtendedRecord {
+  id: string;
+  group: string;
+  source?: string;
+  origin: 'document' | 'host';
+  /** The record as its catalog or the document writes it. */
+  record: Record<string, unknown>;
+}
+export interface RecordExtends {
+  /** The records, the one that was asked for first and the one everything builds on last. */
+  chain: readonly ExtendedRecord[];
+  /**
+   * Why the chain ends early: the last record's `extends` resolves nowhere (`missing`), names a record that is already in the chain
+   * (`cycle`), or comes after eight steps (`too-long`). The record then has only what the chain gives.
+   */
+  problem?: { code: 'missing' | 'cycle' | 'too-long'; reference: string; at: { group: string; id: string } };
 }
 
 /**
  * Where a resolved record came from, without the record itself: what an engine records as provenance
  * (`resolveSlideContext().resolved.provenance`, `resolveDesignRecords().provenance`).
  */
-export type RecordProvenance = Omit<ResolvedReference, 'record'>;
+export type RecordProvenance = Omit<ResolvedReference, 'record' | 'extends'>;
 
 /** The provenance of a resolved reference. */
 export function provenanceOf(found: ResolvedReference): RecordProvenance {
-  const { record: _record, ...provenance } = found;
+  const { record: _record, extends: _extends, ...provenance } = found;
   return provenance;
 }
 
@@ -189,8 +212,60 @@ export function registeredCatalog(source: string | undefined, options: CatalogOp
   return options.catalogs?.find((catalog) => catalog?.source === source);
 }
 
-/** Look `id` up in one group: its embedded records, then the registered catalog for its source. */
+/** Look `id` up in one group: its embedded records, then the registered catalog for its source. The record is whole (`extends`). */
 export function lookupInGroup(document: unknown, kind: CatalogKind, group: string, id: string, reference: string, options: CatalogOptions = {}): ResolvedReference | undefined {
+  const found = findInGroup(document, kind, group, id, reference, options);
+  return found && EXTENDING_KINDS.includes(kind) && typeof found.record.extends === 'string' ? completeRecord(document, found, options) : found;
+}
+
+/** The record with everything the records it builds on give it. */
+function completeRecord(document: unknown, found: ResolvedReference, options: CatalogOptions): ResolvedReference {
+  const { kind } = found, chain: ExtendedRecord[] = [], records: Rec[] = [];
+  let problem: RecordExtends['problem'];
+  for (let next = found; ;) {
+    const { id, group, source, origin, record } = next;
+    chain.push({ id, group, ...(source !== undefined ? { source } : {}), origin, record });
+    records.push(boundReferences(document, kind, record, group, found.group, options));
+    const reference = record.extends;
+    if (typeof reference !== 'string') break;
+    const at = { group, id };
+    const base = findReference(document, kind, reference, { ...options, group });
+    if (!base) problem = { code: 'missing', reference, at };
+    else if (chain.some((entry) => entry.group === base.group && entry.id === base.id)) problem = { code: 'cycle', reference, at };
+    else if (chain.length > MAX_EXTENDS) problem = { code: 'too-long', reference, at };
+    if (problem || !base) break;
+    next = base;
+  }
+  return { ...found, record: mergeRecords(records), extends: { chain, ...(problem ? { problem } : {}) } };
+}
+
+/** A base theme's own references, written so that they name the same records from the group of the theme that builds on it. */
+function boundReferences(document: unknown, kind: CatalogKind, record: Rec, group: string, holder: string, options: CatalogOptions): Rec {
+  if (kind !== 'themes' || group === holder) return record;
+  let bound = record;
+  for (const site of recordReferenceSites(kind, record, [], group)) {
+    const key = site.path[0] as string, meant = findReference(document, site.kind, site.reference, { ...options, group });
+    if (!meant || key === 'extends') continue;
+    const read = findReference(document, site.kind, site.reference, { ...options, group: holder });
+    if (read?.group === meant.group && read.id === meant.id) continue;
+    const reference = `${meant.group}:${meant.id}`, value = record[key];
+    bound = { ...bound, [key]: isRec(value) ? { ...value, id: reference } : reference };
+  }
+  return bound;
+}
+
+/**
+ * Which record gives each value of a resolved record: a map from the value's JSON Pointer inside the record (`/accent1`,
+ * `/design/title/align`) to that record. For a record without `extends` every value is its own. See docs/default-catalog.md.
+ */
+export function recordValueOrigins(found: ResolvedReference): Map<string, ExtendedRecord> {
+  const { id, group, source, origin, record } = found;
+  const chain = found.extends?.chain ?? [{ id, group, ...(source !== undefined ? { source } : {}), origin, record }];
+  return new Map([...valueSources(chain.map((entry) => entry.record))].map(([path, at]) => [path, chain[at] as ExtendedRecord]));
+}
+
+/** The record of `id` in one group, as written. */
+function findInGroup(document: unknown, kind: CatalogKind, group: string, id: string, reference: string, options: CatalogOptions = {}): ResolvedReference | undefined {
   const groups = groupsOf(document);
   if (group === 'default' && groups.default === 'none') return undefined;
   if (group !== 'default' && group !== 'custom' && !isRec(groups[group])) return undefined;
@@ -213,13 +288,17 @@ export function lookupInGroup(document: unknown, kind: CatalogKind, group: strin
  */
 export function resolveReference(document: unknown, kind: CatalogKind, reference: unknown, options: CatalogOptions & { group?: string } = {}): ResolvedReference | undefined {
   checkCatalogsOption(options.catalogs, 'resolveReference');
+  return findReference(document, kind, reference, options, lookupInGroup);
+}
+
+function findReference(document: unknown, kind: CatalogKind, reference: unknown, options: CatalogOptions & { group?: string }, lookup: typeof lookupInGroup = findInGroup): ResolvedReference | undefined {
   const parsed = parseReference(reference);
   if (!parsed) return undefined;
   const written = reference as string;
-  if (parsed.group !== undefined) return lookupInGroup(document, kind, parsed.group, parsed.id, written, options);
+  if (parsed.group !== undefined) return lookup(document, kind, parsed.group, parsed.id, written, options);
   const order = [...new Set([options.group, 'custom', 'default'].filter((group): group is string => typeof group === 'string'))];
   for (const group of order) {
-    const found = lookupInGroup(document, kind, group, parsed.id, written, options);
+    const found = lookup(document, kind, group, parsed.id, written, options);
     if (found) return found;
   }
   return undefined;
@@ -351,6 +430,8 @@ function languageSites(sites: CatalogReferenceSite[], language: unknown, path: (
 /** The references written inside one embedded or registered record, resolved in `group` first. */
 export function recordReferenceSites(kind: CatalogKind, record: unknown, path: (string | number)[], group?: string): CatalogReferenceSite[] {
   const sites: CatalogReferenceSite[] = [];
+  // OPF 0.40: the record this one builds on, of the same kind.
+  if (EXTENDING_KINDS.includes(kind) && isRec(record)) pushReference(sites, kind, record.extends, [...path, 'extends'], group);
   if (kind === 'themes' && isRec(record)) {
     pushObjectReference(sites, 'colorSchemes', record.colorScheme, [...path, 'colorScheme'], group);
     pushObjectReference(sites, 'fontSchemes', record.fontScheme, [...path, 'fontScheme'], group);
@@ -456,3 +537,6 @@ export function relatedName(reference: string, candidate: string): boolean {
   for (const pair of left) { const at = pool.indexOf(pair); if (at >= 0) { shared++; pool.splice(at, 1); } }
   return left.length + right.length > 0 && (2 * shared) / (left.length + right.length) >= 0.5;
 }
+
+/** The record of a resolved reference as it is written, `extends` included: what a document embeds. `record` is the whole one. */
+export const writtenRecord = (found: ResolvedReference): Record<string, unknown> => found.extends?.chain[0]?.record ?? found.record;

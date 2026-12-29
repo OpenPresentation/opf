@@ -136,9 +136,9 @@ describe('chartValueAxis', () => {
 		const base = chartOf([[120, 480, 760, 310]]);
 		const geometry = { width: 800, height: 260, scale: 1 };
 		const plain = axisOf(base, geometry);
-		const crowded = axisOf({ ...base, legend: 'bottom', axisTitles: { category: 'Quarter' } }, geometry);
+		const crowded = axisOf({ ...base, legend: 'bottom', axes: { category: { title: 'Quarter' } } }, geometry);
 		assert.ok(crowded.majorUnit >= plain.majorUnit);
-		assert.equal(axisOf({ ...base, legend: 'bottom', axisTitles: { category: 'Quarter' } }, { width: 800, height: 450, scale: 1 }).majorUnit, 200);
+		assert.equal(axisOf({ ...base, legend: 'bottom', axes: { category: { title: 'Quarter' } } }, { width: 800, height: 450, scale: 1 }).majorUnit, 200);
 	});
 
 	test('other types, unresolved data and bad geometry give no axis', () => {

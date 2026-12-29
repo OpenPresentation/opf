@@ -129,6 +129,19 @@ export const linePlain = (line: Run[]): string => line.map(runText).join("");
 export const lineIsPlain = (line: Run[]): boolean => line.every(isPlainRun);
 /** A line as a ListItem/TextRun value: a string when plain, otherwise the runs. */
 export const lineValue = (line: Run[]): string | Run[] => (lineIsPlain(line) ? linePlain(line) : mergeRuns(line));
+/** The part of a text value between two offsets of its characters: a string when plain, otherwise its runs. */
+export function sliceText(value: unknown, start: number, end: number): string | Run[] {
+  const part: Run[] = [];
+  let at = 0;
+  for (const run of runsOf(value)) {
+    const text = runText(run), cut = text.slice(Math.max(0, start - at), Math.max(0, end - at));
+    at += text.length;
+    if (cut) part.push(typeof run === "string" ? cut : { ...run, text: cut });
+  }
+  return lineValue(part);
+}
+/** Text values joined by a separator, empty ones left out. */
+export const joinText = (values: unknown[], separator: string): Run[] => values.filter((value) => plainOf(value) !== "").flatMap((value, index) => [...(index ? [separator] : []), ...runsOf(value)]);
 /** Lines joined with newlines: a string when plain, otherwise TextRun[]. */
 export function joinLines(lines: Run[][]): string | Run[] {
   if (lines.every(lineIsPlain)) return lines.map(linePlain).join("\n");

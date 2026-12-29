@@ -16,8 +16,10 @@ import {
 	renamedLayoutChangesDrawing,
 	renamedLayoutTitlePosition,
 	unresolvedReference,
+	writtenRecord,
 	type CatalogKind,
 	type CatalogOptions,
+	type ResolvedReference,
 } from './catalog-refs.js';
 import { schemaEntries, schemas, type SchemaName } from './schemas.js';
 import { recordIssues } from './record-validity.js';
@@ -650,9 +652,9 @@ function collapseChartShape(document: unknown, findings: Finding[]): void {
 	if (!collapsed.size) return;
 	for (let index = findings.length - 1; index >= 0; index--) {
 		const entry = findings[index];
-		if (entry?.ruleId !== 'opf/schema' || entry.validation?.keyword !== 'additionalProperties') continue;
-		const at = entry.path.lastIndexOf('/');
-		if (collapsed.has(entry.path.slice(0, at)) && FOREIGN_CHART_KEYS.includes(entry.path.slice(at + 1))) findings.splice(index, 1);
+		if (entry?.ruleId !== 'opf/schema') continue;
+		// The key itself, or what stands inside it: a chart's `series` holds looks since 0.40, so the schema reads the entries and refuses their values.
+		if ([...collapsed].some((chart) => FOREIGN_CHART_KEYS.some((key) => entry.path === `${chart}/${key}` || entry.path.startsWith(`${chart}/${key}/`)))) findings.splice(index, 1);
 	}
 }
 
@@ -833,10 +835,38 @@ function nearestRecords(kind: CatalogKind, reference: string, candidates: string
 		: `No ${KIND_SINGULAR[kind]} is named like '${reference}'; ${listed} `;
 }
 
+/**
+ * OPF 0.40: a record whose chain of `extends` goes nowhere (opf/extends-chain), at the record's `extends` in the document, else at the
+ * reference that uses a catalog's record. A base that is missing is an unresolved reference: the document's own records report theirs
+ * where they write it, so only a catalog's record is reported here.
+ */
+function extendsFinding(document: unknown, found: ResolvedReference, path: string, options: CatalogOptions): Finding | undefined {
+	const { chain, problem } = found.extends!;
+	if (!problem) return undefined;
+	const last = chain.at(-1)!, where = found.origin === 'document' ? pointer(['catalogs', found.group, found.kind, found.id, 'extends']) : path;
+	const definition = `${schemas[catalogSchemaNames[found.kind]].$id}#/properties/extends`, lookup = ['opf', 'catalog', found.kind];
+	if (problem.code === 'missing')
+		return last.origin === 'document' ? undefined : finding('opf/unresolved-reference', {
+			path: where,
+			message: `${unresolvedReference(document, found.kind, problem.reference, path, options).message.replace(/; [^;]*$/, '')}; '${last.id}' builds on it, so only what '${last.id}' writes applies.`,
+			help: `Register a catalog that has ${JSON.stringify(problem.reference)}, or embed it in the document.`,
+			definition,
+			lookup,
+		});
+	const noun = KIND_SINGULAR[found.kind], base = String(chain[0]!.record.extends);
+	return finding('opf/extends-chain', {
+		path: where,
+		message: `${noun[0]!.toUpperCase()}${noun.slice(1)} '${found.id}' builds on '${base}', ${problem.code === 'cycle' ? `which leads back to a record of the same chain (${[...chain.map((entry) => `${entry.group}:${entry.id}`), problem.reference].join(' -> ')})` : 'more than eight records in all'}.`,
+		help: `Name a record that does not build on this one. A bare id is looked for in the record's own group first: write 'default:${last.id}' to build on the default record of that name.`,
+		definition,
+		lookup,
+	});
+}
+
 /** The unresolved content references, one finding each, with the nearest records as suggestions. */
 function contentReferenceFindings(document: unknown, options: CatalogOptions, findings: Finding[]): void {
 	const invalid = embeddedRecordFindings(document, options, findings);
-	const registeredChecked = new Set<string>();
+	const registeredChecked = new Set<string>(), extendsChecked = new Set<string>();
 	for (const site of catalogReferenceSites(document)) {
 		const path = pointerPath(site.path);
 		const parsed = parseReference(site.reference);
@@ -846,8 +876,13 @@ function contentReferenceFindings(document: unknown, options: CatalogOptions, fi
 		if (found?.origin === 'host' && !registeredChecked.has(recordKey(found.group, site.kind, found.id))) {
 			// A registered record the document uses is checked like an embedded one, once.
 			registeredChecked.add(recordKey(found.group, site.kind, found.id));
-			for (const issue of recordIssues(site.kind, found.id, found.record).errors)
+			for (const issue of recordIssues(site.kind, found.id, writtenRecord(found)).errors)
 				findings.push(issueFinding(issue, recordRuleId(issue), catalogSchemaNames[site.kind], pointer(['catalogs', found.group, site.kind, found.id]), 'context'));
+		}
+		if (found?.extends?.problem && !extendsChecked.has(recordKey(found.group, site.kind, found.id))) {
+			extendsChecked.add(recordKey(found.group, site.kind, found.id));
+			const issue = extendsFinding(document, found, path, options);
+			if (issue) findings.push(issue);
 		}
 		if (found && !(found.origin === 'document' && invalid.has(recordKey(found.group, site.kind, found.id)))) continue;
 		// The record is embedded but fails its schema: say so, never that it is not embedded (OPF 0.35: a copy of a built-in record from before 0.35).

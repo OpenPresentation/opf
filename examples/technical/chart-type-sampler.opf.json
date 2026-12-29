@@ -206,16 +206,11 @@
             ]
           ]
         },
-        "lineSeries": [
-          "Margin"
-        ],
-        "secondaryAxis": [
-          "Margin"
-        ],
-        "axisTitles": {
-          "category": "Quarter",
-          "value": "Revenue ($M)",
-          "secondary": "Margin"
+        "series": [{ "name": "Margin", "draw": "line", "axis": "secondary" }],
+        "axes": {
+          "category": { "title": "Quarter" },
+          "value": { "title": "Revenue ($M)" },
+          "secondary": { "title": "Margin" }
         }
       }
     }

@@ -13,8 +13,8 @@ const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: ''})
 // A rotated title needs a separate horizontal band while the bars stay on the adjacent table rows.
 {
   const data = {columns: ['Prototype', 'Minutes'], rows: [['Prototype A', 5.8], ['Prototype B', 6.7]]};
-  const plot = async axisTitles => {
-    const deck = {slides: [{title: 'Compare', chart: {type: 'bar', data, axisTitles}, table: data}]};
+  const plot = async axes => {
+    const deck = {slides: [{title: 'Compare', chart: {type: 'bar', data, axes}, table: data}]};
     const entries = unzipSync(await toPptx(deck));
     const xml = decoder.decode(entries['ppt/charts/chart1.xml']);
     const doc = parser.parse(xml);
@@ -23,7 +23,7 @@ const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: ''})
     const fontPx = Number(/<c:txPr>[\s\S]*?<a:defRPr\b[^>]*\bsz="(\d+)"/.exec(xml)[1]) / 75;
     return {...doc['c:chartSpace']['c:chart']['c:plotArea']['c:layout']['c:manualLayout'], width, fontPx};
   };
-  const a = await plot({value: 'Minutes'}), b = await plot({value: 'Minutes', category: 'Prototype'});
+  const a = await plot({value: {title: 'Minutes'}}), b = await plot({value: {title: 'Minutes'}, category: {title: 'Prototype'}});
   assert.equal(b['c:layoutTarget'].val, 'inner');
   // The plot moves right by the band the preview takes for the rotated title (reserveAxisTitles: a line, fontPx x 1.5), and keeps its right edge.
   const band = 1.5 * b.fontPx;
@@ -70,9 +70,9 @@ const shownValues = xml => [...xml.matchAll(/<c:showVal val="1"\/>/g)].length;
   assert.ok(!valueAxisDeleted(off.xml) && /<c:majorGridlines/.test(off.xml), 'dataLabels false keeps the value axis');
   assert.equal(shownValues(off.xml), 0);
   assert.match(off.xml, /<\/c:chart>\s*<c:spPr>\s*<a:noFill\/>/, 'and no panel (LH-105)');
-  const titled = await exported({type: 'column', data: two, axisTitles: {value: 'Signal'}});
+  const titled = await exported({type: 'column', data: two, axes: {value: { title: 'Signal' }}});
   assert.ok(!valueAxisDeleted(titled.xml) && shownValues(titled.xml) > 0, 'a value axis title keeps the axis; the labels stay');
-  assert.deepEqual(titled.imported.axisTitles, {value: 'Signal'});
+  assert.deepEqual(titled.imported.axes, {value: {title: 'Signal'}});
   checks += 5;
 }
 
@@ -104,7 +104,7 @@ for (const [design, label] of [[LIGHT, 'light'], [undefined, 'navy']]) {
 {
   // LH-105: a line chart names its series at the line ends instead, so the header legend is shown on a column chart.
   // Two series: the caption comes from the value axis title (the legend names the series); its category is in sentence case.
-  const {xml, slide} = await exported({type: 'column', data: two, axisTitles: {value: 'Signal'}});
+  const {xml, slide} = await exported({type: 'column', data: two, axes: {value: { title: 'Signal' }}});
   const title = xml.match(/<c:chart>\s*<c:title>[\s\S]*?<\/c:title>/)?.[0];
   assert.ok(title, 'a chart title');
   assert.match(title, /<a:t>Signal by quarter<\/a:t>/);
@@ -116,7 +116,7 @@ for (const [design, label] of [[LIGHT, 'light'], [undefined, 'navy']]) {
   assert.match(xml, /<c:plotArea><c:layout><c:manualLayout><c:layoutTarget val="inner"\/>/);
   assert.doesNotMatch(slide.match(/<p:cNvPr\b[^>]*name="OPF chart 1"[^>]*>/)[0], /\btitle=/, 'no alt title on the frame');
   // The caption's position is core's: the composed caption box over the composed chart box.
-  const item = composeSlide(deckOf({type: 'column', data: two, axisTitles: {value: 'Signal'}}).slides[0], {dimensions: {width: 1280, height: 720}, fontFamilies: {body: 'Roboto', heading: 'Roboto'}}).items.find(entry => entry.field === 'chart');
+  const item = composeSlide(deckOf({type: 'column', data: two, axes: {value: { title: 'Signal' }}}).slides[0], {dimensions: {width: 1280, height: 720}, fontFamilies: {body: 'Roboto', heading: 'Roboto'}}).items.find(entry => entry.field === 'chart');
   const x = Number(title.match(/<c:x val="([\d.]+)"\/>/)[1]);
   assert.ok(Math.abs(x - (item.chart.layer.header.caption.box.x - item.box.x) / item.box.width) < 0.01, 'the caption sits where core put it');
   checks += 8;

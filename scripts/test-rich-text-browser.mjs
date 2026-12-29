@@ -60,10 +60,11 @@ try {
  check(editor.get('slides.0.text').some(r=>r.text==='Plain text'&&r.bold),'plain text can become formatted runs on the canvas');
  // FA-10: titles accept string | TextRun[], so a plain title offers the rich conversion the schema allows.
  canvas.beginEdit('slides.0.title');check([...host.querySelectorAll('button')].some(b=>b.textContent==='Format text'),'a plain title offers the rich conversion its schema allows');canvas.cancel();
- // FA-18: metric.label stays a plain string in the schema, so editing it on the canvas never offers the rich conversion.
+ // FA-18: metric.unit is a plain string in the schema, so editing it on the canvas never offers the rich conversion; metric.label takes runs.
  canvas.setSlide(1);await paint();canvas.beginEdit('slides.1.metric.label');check(canvas.slideIndex===1,'the metric slide is showing');
- check(!!host.querySelector('.opf-inline-input'),'a string-only field (metric label) opens a plain input');
- check(![...host.querySelectorAll('button')].some(b=>b.textContent==='Format text'),'a string-only field (metric label) offers no rich conversion');canvas.cancel();canvas.setSlide(0);await paint();
+ check([...host.querySelectorAll('button')].some(b=>b.textContent==='Format text'),'a metric label offers the rich conversion its schema allows');canvas.cancel();
+ canvas.beginEdit('slides.1.metric.unit');check(!!host.querySelector('.opf-inline-input'),'a string-only field (metric unit) opens a plain input');
+ check(![...host.querySelectorAll('button')].some(b=>b.textContent==='Format text'),'a string-only field (metric unit) offers no rich conversion');canvas.cancel();canvas.setSlide(0);await paint();
  editor.set('slides.0.text',[{text:'Hello ',bold:true},{text:'world',italic:true}]);
  canvas.beginEdit('slides.0.text');
  let native=host.querySelector('.opf-rich-input');

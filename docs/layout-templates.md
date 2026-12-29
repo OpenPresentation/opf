@@ -532,7 +532,9 @@ of names in the engine, and a slide without body content on another layout is no
 | `letterSpacing` | em (-0.1 to 0.5) | Its letter spacing (dropped over a joining script) |
 | `caps` | `none`, `all`, `small` | Its capitals |
 | `align` | `start`, `center`, `end` | Its horizontal alignment (with the tag over the title) |
-| `position` | `top`, `start` | `design.title` only: the heading group above the body or beside it (see below) |
+| `position` | `top`, `start`, `bottom` | `design.title` only: the heading group above the body, beside it or under it (see below) |
+| `width` | 0.15 to 0.6 | `design.title` only (OPF 0.40): the share of the content width a title beside the body takes (default 0.4) |
+| `hidden` | `true`, `false` | `design.title` only (OPF 0.40): the slide draws no heading group (see below) |
 | `rule` | `above`, `below`, `none`, or `{ position, length, width, color, gap }` | A short rule above or under the heading (FR-18); merged field by field over the levels (OPF 0.38), `none` switches it off |
 
 On a title slide each level is read `titleSlide.title` first, then `title`, before the next level, so a layout record's `titleSlide.title.align`
@@ -570,8 +572,8 @@ with the JSON to add. Plain `opf fix` does this for a deck that still carries a 
  `design.mirror: true` draws a template mirrored (each row's cells and the column sizes reversed); a right-to-left
 deck mirrors on top.
 
-`design.title.position` (OPF 0.35 as `titlePosition`) is `top` (the default: the heading group above the body) or `start`: the heading group
-beside the body, in a column of two fifths of the content width (`TITLE_BESIDE_SHARE`, 2 : 3) on the reading side, centered
+`design.title.position` (OPF 0.35 as `titlePosition`) is `top` (the default: the heading group above the body), `bottom` (under it, OPF 0.40) or `start`: the heading group
+beside the body, in a column of two fifths of the content width (`TITLE_BESIDE_SHARE`, 2 : 3; `design.title.width` sets another share) on the reading side, centered
 down the column at its role size. On a template the rows that hold only headings give way and the title column runs down
 beside the body regions (`titleBesideTemplate`), which keep their own grid; a `subtitle` region joins the title's group, a
 record without a title region gets the column for the slide's title, and blocks no region takes still sit below, across
@@ -582,6 +584,28 @@ whose blocks are in cells and a portrait canvas keep the title on top, and so do
 automatic grid (the recomposition exists to set its text larger, so its body takes the column's width). The gallery's `cycle`, `matrix` and `vertical-process` are column records (title over
 body) whose `design` sets `title.position: "start"`; an `agenda` slide with `design.title.position: "start"` draws a short agenda
 beside its title. A slide without `layout` is composed automatically.
+
+`"bottom"` (OPF 0.40) sets the tag, title and subtitle at the foot of the slide, above the footer and any footnotes, and
+the body takes the height above them. It works on every canvas shape, a portrait one included. The group is still read
+first. A slide with no body, and a layout whose title shares a row with a body region, keep the title where they set it.
+
+`design.title.width` (OPF 0.40) is the share of the content width the title column takes under `position: "start"`: `0.28`
+gives a narrow title and a wide body. It changes nothing under the other positions.
+
+`design.title.hidden: true` (OPF 0.40) draws no tag, title or subtitle, for a picture, a chart or a demo that needs the
+whole slide. The body takes the room. The title stays in the document, so the outline, search, links and screen readers
+still name the slide, and a chart still takes its emphasis from it. The PowerPoint export keeps it as the slide's real
+title, placed just above the slide edge, and an import reads a title placed wholly off a slide as hidden. A deck's or a
+theme's `hidden` does not reach a title slide or a slide that is only its title; `hidden: false` on a slide shows the title
+its deck hides. `composeSlide` returns the headings as `hiddenHeadings`, apart from `items`.
+
+```json
+{
+  "title": "The new office opens in May",
+  "image": { "src": "office.jpg", "alt": "The new office on its hillside" },
+  "design": { "title": { "hidden": true } }
+}
+```
 
 `design.title.fontSize` (OPF 0.38, FR-19) is `auto` (the default) or a number of points: the size a slide title requests when
 no run of it sets one, on every slide but a title slide; `design.titleSlide.title.fontSize` the same for the title slide titles. A layout record may

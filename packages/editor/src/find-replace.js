@@ -83,9 +83,7 @@ function payloadFields(fields, state, base, payload, prefix = "") {
   }
   if (typeof payload.metric === "string") field(fields, state, at("metric"), payload.metric, `${prefix}Metric`);
   else if (isObject(payload.metric)) {
-    for (const key of ["value", "label", "unit", "delta"]) {
-      if (typeof payload.metric[key] === "string") field(fields, state, at("metric", key), payload.metric[key], `${prefix}Metric ${key}`);
-    }
+    for (const key of ["value", "label", "unit", "delta"]) textField(fields, state, at("metric", key), payload.metric[key], `${prefix}Metric ${key}`);
   }
   if (typeof payload.quote === "string") field(fields, state, at("quote"), payload.quote, `${prefix}Quote`);
   else if (isObject(payload.quote)) {

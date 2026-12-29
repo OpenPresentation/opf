@@ -41,6 +41,11 @@ export function createChartOptionsPanel(host, { editor, getSelectedPath, getGeom
       <label class="opf-co-row" data-axis="value"><span>Value axis title</span><input type="text" id="${id}-value" aria-label="Value axis title" data-opf-chart-option="axisTitles.value" autocomplete="off"></label>
       <label class="opf-co-row" data-axis="secondary"><span>Secondary axis title</span><input type="text" id="${id}-secondary" aria-label="Secondary axis title" data-opf-chart-option="axisTitles.secondary" autocomplete="off"></label>
     </div>
+    <div class="opf-co-group" data-group="axisLimits">
+      <div class="opf-co-row" data-limits="category"><span>X axis from, to</span><span class="opf-co-ends"><input type="text" inputmode="decimal" id="${id}-category-min" aria-label="X axis from, to minimum" placeholder="Auto" data-opf-chart-option="axisLimits.category.min" autocomplete="off"><input type="text" inputmode="decimal" id="${id}-category-max" aria-label="X axis from, to maximum" placeholder="Auto" data-opf-chart-option="axisLimits.category.max" autocomplete="off"></span></div>
+      <div class="opf-co-row" data-limits="value"><span>Value axis from, to</span><span class="opf-co-ends"><input type="text" inputmode="decimal" id="${id}-value-min" aria-label="Value axis from, to minimum" placeholder="Auto" data-opf-chart-option="axisLimits.value.min" autocomplete="off"><input type="text" inputmode="decimal" id="${id}-value-max" aria-label="Value axis from, to maximum" placeholder="Auto" data-opf-chart-option="axisLimits.value.max" autocomplete="off"></span></div>
+      <div class="opf-co-row" data-limits="secondary"><span>Secondary axis from, to</span><span class="opf-co-ends"><input type="text" inputmode="decimal" id="${id}-secondary-min" aria-label="Secondary axis from, to minimum" placeholder="Auto" data-opf-chart-option="axisLimits.secondary.min" autocomplete="off"><input type="text" inputmode="decimal" id="${id}-secondary-max" aria-label="Secondary axis from, to maximum" placeholder="Auto" data-opf-chart-option="axisLimits.secondary.max" autocomplete="off"></span></div>
+    </div>
     <fieldset class="opf-co-group opf-co-series" data-group="combo"><legend>Series</legend><div data-row="combo-series"></div></fieldset>
     <div class="opf-co-group" data-group="legend">
       <label class="opf-co-row"><span>Legend</span><select id="${id}-legend" aria-label="Legend" data-opf-chart-option="legend">${CHART_LEGEND_POSITIONS.map((value) => `<option value="${value}">${LEGEND_LABELS[value]}</option>`).join("")}</select></label>
@@ -64,6 +69,7 @@ export function createChartOptionsPanel(host, { editor, getSelectedPath, getGeom
     position: $(`#${id}-position`), separator: $(`#${id}-separator`), contents: [...root.querySelectorAll("[data-opf-chart-option^='dataLabels.content.']")],
     highlight: { series: $("[data-choices='series']"), categories: $("[data-choices='categories']") },
   };
+  const limitFields = Object.fromEntries(["category", "value", "secondary"].map((axis) => [axis, { min: $(`#${id}-${axis}-min`), max: $(`#${id}-${axis}-max`) }]));
   let chartPath;
   let colorState = { entries: [], count: 0 };
 
@@ -101,6 +107,8 @@ export function createChartOptionsPanel(host, { editor, getSelectedPath, getGeom
     for (const axis of ["category", "value", "secondary"]) {
       $(`[data-axis="${axis}"]`).hidden = !support.axisTitles[axis] || (axis === "secondary" && !secondaryInUse);
       setValue(fields[axis], state.axisTitles[axis]);
+      $(`[data-limits="${axis}"]`).hidden = !support.axisLimits[axis] || (axis === "secondary" && !secondaryInUse);
+      for (const end of ["min", "max"]) setValue(limitFields[axis][end], state.axisLimits[axis][end] === null ? "" : String(state.axisLimits[axis][end]));
     }
     // FA-15: one row per plotted series of a combo chart: "Line" and, for a line, "Secondary axis".
     $("[data-group='combo']").hidden = !combo;
@@ -120,6 +128,7 @@ export function createChartOptionsPanel(host, { editor, getSelectedPath, getGeom
       secondary.disabled = entry.role !== "line";
     });
     $("[data-group='axisTitles']").hidden = !support.axisTitles.category && !support.axisTitles.value;
+    $("[data-group='axisLimits']").hidden = !Object.values(support.axisLimits).some(Boolean);
     $("[data-group='legend']").hidden = !support.legend;
     fields.legend.value = state.legend;
     $("[data-group='dataLabels']").hidden = !support.dataLabels.supported;
@@ -243,6 +252,11 @@ export function createChartOptionsPanel(host, { editor, getSelectedPath, getGeom
     [fields.category, "change", () => commit({ axisTitles: { category: fields.category.value } }, "Changed the category axis title.")],
     [fields.value, "change", () => commit({ axisTitles: { value: fields.value.value } }, "Changed the value axis title.")],
     [fields.secondary, "change", () => commit({ axisTitles: { secondary: fields.secondary.value } }, "Changed the secondary axis title.")],
+    ...Object.entries(limitFields).flatMap(([axis, ends]) => Object.entries(ends).map(([end, input]) => [input, "change", () => {
+      const text = input.value.trim(), value = text === "" ? null : Number(text);
+      if (value !== null && !Number.isFinite(value)) { onStatus("Use a plain number, or leave it empty."); refresh(); return; }
+      commit({ axisLimits: { [axis]: { [end]: value } } }, value === null ? "The axis follows the data." : `Set where the axis ${end === "min" ? "starts" : "ends"}.`);
+    }])),
     [fields.series, "change", () => {
       const checked = (option) => [...fields.series.querySelectorAll(`[data-opf-chart-option='${option}']`)].filter((input) => input.checked).map((input) => input.value);
       const line = checked("line");

@@ -389,6 +389,14 @@
       "basis": "opf.schema.json#/$defs/TitleStyle, #/$defs/SubtitleStyle, #/$defs/TitleRule"
     },
     {
+      "id": "core.valid.key-design-title-placement",
+      "file": "core/valid/key-design-title-placement.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "OPF 0.40: a slide title under the body (`position: \"bottom\"`), in a narrower column beside it (`width`), and not drawn (`hidden`).",
+      "basis": "opf.schema.json#/$defs/TitleStyle, #/$defs/TitlePosition"
+    },
+    {
       "id": "core.valid.key-table-anchor",
       "file": "core/valid/key-table-anchor.opf.json",
       "levels": ["reader", "writer"],
@@ -497,8 +505,16 @@
       "file": "core/valid/key-chart-line-series.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "A combo chart names the columns it draws as lines with `lineSeries`.",
-      "basis": "opf.schema.json#/$defs/Chart/properties/lineSeries"
+      "description": "A combo chart says how single series are drawn in `series`, and names and fixes its axes in `axes`.",
+      "basis": "opf.schema.json#/$defs/Chart/properties/series"
+    },
+    {
+      "id": "core.valid.key-styled-small-text",
+      "file": "core/valid/key-styled-small-text.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "The texts of a quote, a metric's label and description and a timeline's texts are a string or text runs, which can cite and carry footnotes.",
+      "basis": "opf.schema.json#/$defs/TimelineEvent/properties/what"
     },
     {
       "id": "core.valid.key-chart-reference-line-dash-presets",
@@ -1401,8 +1417,24 @@
       "file": "core/invalid/key-chart-line-series-old.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/slides/0/chart/line" },
-      "description": "0.36 spelling: a combo chart names the columns it draws as lines with `lineSeries`. OPF 0.37 renamed the key; `opf fix` rewrites it.",
-      "basis": "opf.schema.json#/$defs/Chart/properties/lineSeries"
+      "description": "0.36 spelling: a combo chart names the columns it draws as lines with `line`. OPF 0.40 writes `series: [{ name, draw: \"line\" }]`; `opf fix` moves it.",
+      "basis": "opf.schema.json#/$defs/Chart/properties/series"
+    },
+    {
+      "id": "core.invalid.key-timeline-when-runs",
+      "file": "core/invalid/key-timeline-when-runs.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/timeline/0/when" },
+      "description": "The date label of a timeline event is plain text.",
+      "basis": "opf.schema.json#/$defs/TimelineEvent/properties/when"
+    },
+    {
+      "id": "core.invalid.key-chart-axes-old",
+      "file": "core/invalid/key-chart-axes-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/axisTitles" },
+      "description": "0.39 spelling: a chart names its axes in `axisTitles`. OPF 0.40 writes the title inside each axis of `axes`; `opf fix` moves it.",
+      "basis": "opf.schema.json#/$defs/Chart/properties/axes"
     },
     {
       "id": "core.invalid.key-content-alignment-old",
@@ -1435,6 +1467,14 @@
       "expect": { "valid": false, "errorAt": "/slides/0/design/title/fontSize" },
       "description": "`design.title.fontSize` in points is greater than 0 and at most 4000.",
       "basis": "opf.schema.json#/$defs/TitleStyle/properties/fontSize"
+    },
+    {
+      "id": "core.invalid.key-design-title-width-over-maximum",
+      "file": "core/invalid/key-design-title-width-over-maximum.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/design/title/width" },
+      "description": "`design.title.width` is a share of the content width from 0.15 to 0.6.",
+      "basis": "opf.schema.json#/$defs/TitleStyle/properties/width"
     },
     {
       "id": "core.invalid.key-design-title-slide-title-keyword",
@@ -1707,6 +1747,38 @@
       "expect": { "valid": false, "errorAt": "/comments/0" },
       "description": "A comment names its author.",
       "basis": "opf.schema.json#/$defs/Comment"
+    },
+    {
+      "id": "core.valid.extends",
+      "file": "core/valid/extends.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A theme, a color scheme and a font scheme that build on another record and write only what differs.",
+      "basis": "docs/extends.md"
+    },
+    {
+      "id": "core.valid.extends-missing",
+      "file": "core/valid/extends-missing.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A record it builds on that is not found is a warning at most: the deck is still valid.",
+      "basis": "docs/extends.md"
+    },
+    {
+      "id": "core.invalid.extends-loop",
+      "file": "core/invalid/extends-loop.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/colorSchemes/acme/extends" },
+      "description": "Records may not build on each other in a circle.",
+      "basis": "docs/extends.md"
+    },
+    {
+      "id": "core.invalid.extends-layout",
+      "file": "core/invalid/extends-layout.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/mine" },
+      "description": "A layout does not build on another layout.",
+      "basis": "docs/extends.md"
     }
   ]
 }

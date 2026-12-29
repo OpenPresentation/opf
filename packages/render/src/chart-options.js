@@ -66,7 +66,7 @@ export function drawAxisTitles(c) {
   if (!c.axisTitleBands?.length) return;
   const outer = c.axisTitleOuter, inner = c.box, plot = c.plotArea;
   for (const { axis, side, text } of c.axisTitleBands) {
-    const path = `${c.path}.axisTitles.${axis}`;
+    const path = `${c.path}.axes.${axis}.title`;
     if (side === "bottom") {
       const span = plot ? { x: plot.x, width: plot.width } : { x: inner.x, width: inner.width };
       const foot = outer.y + outer.height - c.lineHeight;

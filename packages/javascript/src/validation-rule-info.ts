@@ -174,6 +174,7 @@ const referenceRules: ValidationRuleInfo[] = [
 	rule('unused-reference', 'references', 'warning', 'A reference is never cited.', 'A listed reference that no run cites is not drawn anywhere.', { standard: SCHEMA }),
 	rule('chip-unused', 'references', 'warning', 'A list\'s or group\'s icon look has no icon under it.', 'With no named `icon` under it, the nameless `icon` (a look) of a list, metric block or group styles nothing.', { standard: SCHEMA }),
 	rule('unused-dataset', 'references', 'warning', 'A dataset is never used.', 'A dataset no chart or table references is not drawn anywhere.', { standard: SCHEMA }),
+	rule('extends-chain', 'references', 'error', 'A theme, color scheme or font scheme builds on itself, or on a chain of more than eight others.', 'A record with `extends` takes what it does not write from the record it names. A chain that comes back to a record it already has, or goes on past eight, never reaches a record that is whole. The slides draw with what the chain gives before that point.', { standard: SCHEMA }),
 	rule('comment-target-unknown', 'references', 'warning', 'A comment is about a block or slide the document does not have.', 'A comment names its block or slide by `id`. When nothing has that id, a tool cannot show where the comment belongs. The slides draw the same.', { standard: SCHEMA }),
 	rule('icon-unknown', 'references', 'warning', 'An icon names a set or an icon that does not exist.', 'An `icon` is "<set>:<name>" (a set the document embeds or a registered catalog defines, such as lucide, tabler and material-symbols of the gallery), a name of the `icons` of the deck, or an SVG source. One that resolves nowhere is not drawn: the entry, metric or group keeps its text and has no chip.', { standard: SCHEMA, approximations: 'A set a host registers as a loader is checked once it is loaded (ensureIcons): the CLI, the MCP and the Node file API load the sets a deck names before they validate it; the synchronous validate alone checks only the set ids and the sets the document embeds. Suggestions are the nearest names of the set (or of the icons of the deck).' }),
 	rule('icon-invalid', 'references', 'warning', 'The SVG of an icon cannot be drawn as an icon.', 'The SVG of an icon is read, never run: a script, an event handler, an external reference (an href or url() that is not a fragment) or a raster image makes it unusable, as does SVG text that is not well formed or has no size. It is not drawn.', { standard: SCHEMA }),
@@ -207,7 +208,7 @@ const policyRules: ValidationRuleInfo[] = [
 ];
 
 const dataRules: ValidationRuleInfo[] = [
-	rule('chart-option-adapted', 'layout', 'warning', 'A chart option cannot be shown by the chart type.', 'An axis title, legend, data label, highlight or colorBy option the chart type (or the rest of the chart) does not support is adapted by every engine, so the chart is not drawn exactly as authored.', { standard: SCHEMA }),
+	rule('chart-option-adapted', 'layout', 'warning', 'A chart option cannot be shown by the chart type.', 'An axis title or end, legend, data label, highlight or colorBy option the chart type (or the rest of the chart) does not support is adapted by every engine, so the chart is not drawn exactly as authored.', { standard: SCHEMA }),
 	rule(
 		'chart-value-not-numeric',
 		'content',
@@ -479,7 +480,7 @@ export const headingGapIgnoredRule = rule(
 	'layout',
 	'warning',
 	'A composition.headingGap moves nothing.',
-	"`composition.headingGap` is the space between a slide's heading group and the body under it. It has no effect in a group's composition, beside a title placed at the start (`design.title.position: \"start\"`), on a slide with no tag, title or subtitle, on a cover (a slide with no body), and on a layout whose rows beside the title hold other regions or that has no title region. The first two are found from the document alone, the others when the slide is composed.",
+	"`composition.headingGap` is the space between a slide's heading group and the body under it. It has no effect in a group's composition, beside a title placed at the start (`design.title.position: \"start\"`), with a hidden title (`design.title.hidden: true`), on a slide with no tag, title or subtitle, on a cover (a slide with no body), and on a layout whose rows beside the title hold other regions or that has no title region. The first two are found from the document alone, the others when the slide is composed.",
 	{ cost: 'composition' },
 );
 export const arrangementAdaptedRule = rule(
@@ -787,7 +788,7 @@ export const chartDualAxisRule = rule(
 	'Two value scales in one plot invite the reader to compare heights that are not comparable: where the lines cross, and which is higher, depends only on how each axis was scaled. Two charts side by side, each with its own axis, read more truly than one chart with two scales (Few, Show Me the Numbers).',
 	{
 		standard: 'Stephen Few, Show Me the Numbers (2012), on dual-scaled graphs.',
-		approximations: 'Reports a `combo` chart whose `secondaryAxis` names at least one plotted line series (the axis core resolves). A combo chart on one axis is not reported.',
+		approximations: 'Reports a `combo` chart with at least one plotted line series on `axis` "secondary" (the axis core resolves). A combo chart on one axis is not reported.',
 	},
 );
 export const chartPieManySlicesRule = rule(
