@@ -21,7 +21,7 @@
  */
 
 /** SH-17's linear arrangements (linear-arrangements.ts has their geometry): PowerPoint's Basic Chevron Process, Basic Process and Vertical Process. */
-import { softTint } from './color.js';
+import { normalizeHexColor, softTint } from './color.js';
 
 export const LINEAR_ARRANGEMENTS = ['chevrons', 'process', 'vertical-process'] as const;
 /** The diagrams a region's `arrangement` draws its lone list as (an inverted pyramid is the pyramid's geometry upside down). */
@@ -230,21 +230,63 @@ export function nodeWidthAt(node: ArrangementNode, y: number): number {
   return Math.max(0, box.width - 2 * (radius - Math.sqrt(Math.max(0, radius * radius - dy * dy))));
 }
 
-/** A scheme color slot (as a PPTX theme names it) with the hex it resolves to on the slide and an optional luminance transform. */
-export interface ArrangementColor { slot: 'accent1' | 'bg1' | 'tx1'; hex: string; satMod?: number; lumMod?: number; lumOff?: number }
-/** What an arrangement is painted with: its nodes' fill and outline, their text, the matrix's diamond and a cycle's arrows. */
-export interface ArrangementPaint { fill: ArrangementColor; line: ArrangementColor; text: ArrangementColor; background: ArrangementColor; arrow: ArrangementColor }
+/**
+ * A scheme color slot (as a PPTX theme names it) with the hex it resolves to on the slide and an optional luminance transform. `bg1` and `tx1`
+ * follow the slide's color map; `lt1` and `dk1` are the scheme's own light1 and dark1 on every background.
+ */
+export interface ArrangementColor { slot: 'accent1' | 'bg1' | 'tx1' | 'lt1' | 'dk1'; hex: string; satMod?: number; lumMod?: number; lumOff?: number }
+/** What an arrangement is painted with. */
+export interface ArrangementPaint {
+  /** The nodes' fill and outline, and the text on them. */
+  fill: ArrangementColor; line: ArrangementColor; text: ArrangementColor;
+  /** A hierarchy's front cards (drawn at 90% over the slide, outlined in `fill`) and the text on them. */
+  card: ArrangementColor; cardText: ArrangementColor;
+  /** A Venn's overlap label: the slide's background, outlined in `fill`. */
+  label: ArrangementColor;
+  /** The lines between the nodes of a tree. */
+  connector: ArrangementColor;
+  /** The matrix's diamond, and the arrows of a cycle or a flow. */
+  background: ArrangementColor; arrow: ArrangementColor;
+}
+
+/** Below this contrast with the slide a tree's connectors take the text color: a hairline near the background's own color is not seen (WCAG 1.4.11). */
+export const CONNECTOR_MIN_CONTRAST = 3;
 
 /**
- * The paint of an arrangement from the slide's resolved colors: the nodes in the primary color (`accent1`) outlined in the background
- * (`bg1`), their text in whichever of the background and the text color reads better on the primary, and the matrix's diamond the
- * primary lightened by MATRIX_BACKGROUND_LIGHTEN (color.ts softTint), as DrawingML transforms, so the preview and PowerPoint compute the
- * same color.
+ * The paint of an arrangement from the slide's resolved colors, as PowerPoint paints its SmartArt (its colors part `accent1_2`, and measured
+ * on every background style): the nodes in the primary color (`accent1`) on every background, outlined in the scheme's light1 (`lt1`), which
+ * the color map never re-points. The outline is a gap between nodes on a light slide, and what is left of a node on a slide of its own color.
+ * The text on a node is light1 or dark1, whichever reads better on the primary; a hierarchy's front cards are light1 with dark1 text. The
+ * matrix's diamond is the primary lightened by MATRIX_BACKGROUND_LIGHTEN (color.ts softTint), as DrawingML transforms, so the preview and
+ * PowerPoint compute the same color. `background` and `text` are the slide's; `scheme` is its color scheme.
  */
-export function arrangementPaint(primary: string, background: string, text: string, contrast: (a: string, b: string) => number | undefined): ArrangementPaint {
-  const onPrimary = (contrast(background, primary) ?? 0) >= (contrast(text, primary) ?? 0) ? { slot: 'bg1' as const, hex: background } : { slot: 'tx1' as const, hex: text };
-  return { fill: { slot: 'accent1', hex: primary }, line: { slot: 'bg1', hex: background }, text: onPrimary, background: { slot: 'accent1', ...softTint(primary, MATRIX_BACKGROUND_LIGHTEN) },
-    arrow: cycleArrowColor(primary) };
+export function arrangementPaint(primary: string, background: string, text: string, contrast: (a: string, b: string) => number | undefined, scheme: { light1?: unknown; dark1?: unknown }): ArrangementPaint {
+  const slot = (value: unknown, fallback: string) => normalizeHexColor(value) ?? fallback;
+  const light: ArrangementColor = { slot: 'lt1', hex: slot(scheme.light1, '#FFFFFF') }, dark: ArrangementColor = { slot: 'dk1', hex: slot(scheme.dark1, '#111827') };
+  const fill: ArrangementColor = { slot: 'accent1', hex: primary };
+  return {
+    fill, line: light, text: (contrast(light.hex, primary) ?? 0) >= (contrast(dark.hex, primary) ?? 0) ? light : dark,
+    card: light, cardText: dark, label: { slot: 'bg1', hex: background },
+    connector: (contrast(primary, background) ?? Infinity) < CONNECTOR_MIN_CONTRAST ? { slot: 'tx1', hex: text } : fill,
+    background: { slot: 'accent1', ...softTint(primary, MATRIX_BACKGROUND_LIGHTEN) }, arrow: cycleArrowColor(primary),
+  };
+}
+
+/** The opacity of a hierarchy's front cards, as in PowerPoint's colors part (`fgAcc`). */
+export const HIERARCHY_CARD_OPACITY = 0.9;
+
+/**
+ * The color an arrangement's entries are written in and the fill they stand on (`ground`, which a named color such as `positive` is made
+ * readable against), or undefined where they keep the slide's text color (beside a level, in a circle, on a card grid). A hierarchy's card
+ * lies partly on the node behind it, so its ground is the card over that node.
+ */
+export function arrangementText(arrangement: { kind: string; text: 'node' | 'slide' }, paint: ArrangementPaint): { color: ArrangementColor; ground: string } | undefined {
+  if (arrangement.text === 'node') return { color: paint.text, ground: paint.fill.hex };
+  if (arrangement.kind !== 'hierarchy') return undefined;
+  const channels = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+  const under = channels(paint.fill.hex);
+  const mixed = channels(paint.card.hex).map((value, at) => Math.round(value * HIERARCHY_CARD_OPACITY + under[at]! * (1 - HIERARCHY_CARD_OPACITY)));
+  return { color: paint.cardText, ground: `#${mixed.map((value) => value.toString(16).padStart(2, '0')).join('').toUpperCase()}` };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------

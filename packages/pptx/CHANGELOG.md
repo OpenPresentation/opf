@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+## 0.39.1 (2026-12-29)
+
+- A deck that comes back from Keynote imports as OPF blocks again. Keynote drops the records OPF import reads but keeps the shape names, so titles, text, lists, code, metrics, quotes and timelines are now rebuilt from the names and the current text. Before, most came back as one loose text per drawn line ([#1480](https://github.com/OpenPresentation/opf/issues/1480)).
+- Diagrams, gauges and cards stay visible on every background, the way PowerPoint draws its own:
+- The nodes of a diagram keep the scheme's first accent and have a thin outline in `light1` on every background. The outline used to be the slide's background color, so a diagram on a slide in its own color showed only its text. The front cards of a hierarchy are `light1` with `dark1` text, and the lines of a tree take the text color where the accent is hard to see (under 3:1).
+- The value arc of a gauge has the same `light1` outline, like the slices of a PowerPoint doughnut chart.
+- On the `light2` variant cards are `light1` instead of the slide's own color: its map is now `bg2 = light1`. PowerPoint files that carry the earlier map still import as `light2`.
+- `arrangementPaint` (`@openpresentation/opf/composition`) takes the color scheme as a fifth argument, and `metricGaugeDrawing` takes `light`, the scheme's `light1`. New: `arrangementText`, the text color on a node and the fill under it.
+- A word in a named color (`positive`, `negative`, ...) in a diagram is made readable against its node, not against the slide.
+- A metric's value, and a unit on its line, is drawn in the text color instead of the primary color, in the preview and in PowerPoint, so the number is as readable on a dark slide or card as on a light one.
+- A deck PowerPoint saved again imports like OPF's own export: a cropped SVG picture no longer reports a lost crop, and a title in a monospace font scheme comes back as plain text, not as code ([#1316](https://github.com/OpenPresentation/opf/issues/1316)).
+- A PowerPoint file written for Keynote (`reader: "keynote"`, `--reader keynote`) shows a see-through slide background in its right color. Keynote lays such a background on black, so it came out much darker. The new `toPptx` option `backgroundOpacity: "mixed"` does this on its own ([#1418](https://github.com/OpenPresentation/opf/issues/1418)).
+- In PowerPoint, a target line across the whole chart no longer strikes through a bar's number: the number moves just above the line. The preview already showed it free ([#1944](https://github.com/OpenPresentation/opf/issues/1944)).
+- A video without a preview picture exports with a drawn poster: a frame and a play button in the deck's colors. Before, the picture was one flat color ([#1945](https://github.com/OpenPresentation/opf/issues/1945)).
+- An imported shape whose line has no color, in the file or its style, has no outline. Before, import gave it one ([#1977](https://github.com/OpenPresentation/opf/issues/1977)).
+- An exported slide follows PowerPoint's four background styles (Design > Variants > Background Styles) as a whole. Grays, gridlines, table rules and bands, muted chart marks, gauge tracks, error bars and a metric's green or red are theme colors that turn with the text and background and look the same as before when the file is opened. Text on a fill that stays, such as an accent, a picture or a color of its own, keeps its color; color scales, pie slices and sunburst tiles keep their colors too. A slide that only repeats the deck's background leaves it to the slide master, so a style applied to the whole deck shows on every slide. `fromPptx` reads these colors, and reads a new background set on the master.
+- Slides whose Background Style was changed in PowerPoint import with colors that still follow the scheme:
+- The background of such a slide (`p:bgRef` with a scheme color) is a theme background or a variant instead of a fixed hex color. Style 2 and style 3 on a slide of the other tone, which PowerPoint stores as its light or dark color map with a `bg2` background, import as `design.variant` `light2` and `dark2`.
+- Title, list and quote text that took the new style's text color imports as inherited text. It used to come back with that color as a fixed hex, unreadable once the slide returned to another background. A color set by the author stays.
+- A plain accent background imports as that accent (`{ "type": "solid", "color": "accent2" }`), with its opacity, instead of the hex it resolves to.
+- A PowerPoint file exported by OPF 0.36 or 0.37 opens again as the deck it was made from. Since 0.38, a deck that used `listBullet`, `listStyle`, `imageFit`, a code block's `highlight` list or its own layout records lost that record on import: its theme, logo and layouts were dropped, and code blocks and tables came back as loose shapes or cells. The importer and `opf fix` now share one table of settings that moved.
+- Importing a PowerPoint file no longer fails when a shape has a negative text margin, which LibreOffice writes where the text is taller than its shape. The margin becomes 0 and is reported as dropped (`shape-property-dropped`); before, the whole deck was refused with `invalid-import-opf`.
+- A left-to-right slide in a deck that opens with an Arabic or Hebrew slide reads left to right in the exported PowerPoint file (output-changing for such decks only). The file's default text direction follows the first slide, and the other slides did not state their own, so LibreOffice drew "min 6.2" for "6.2 min", moved question marks and brackets to the wrong end and put bullets on the right. Every paragraph of such a slide and its notes now says its direction.
+
 ## 0.39.0 (2026-12-28)
 
 - A chart's reference line can cross the whole plot: `referenceLines: [{ "value": 60, "label": "Target", "span": "plot" }]` draws it from edge to edge, in the preview and as an editable line in PowerPoint; without `span` it runs between the middles of the first and the last category, as before ([#1630](https://github.com/OpenPresentation/opf/issues/1630)).

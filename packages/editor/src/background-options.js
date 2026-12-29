@@ -9,7 +9,7 @@ import { fail } from "./edit-helpers.js";
 import { normalizeFocus, normalizeOverlay, normalizeRecolor } from "./image-options.js";
 
 export const BACKGROUND_TYPES = Object.freeze(["theme", "solid", "gradient", "image", "pattern"]);
-export const THEME_BACKGROUND_SLOTS = Object.freeze(["light1", "light2", "dark1", "dark2"]);
+export const THEME_BACKGROUND_SLOTS = Object.freeze(["light1", "light2", "dark2", "dark1"]);
 export const IMAGE_BACKGROUND_FITS = Object.freeze(["cover", "contain", "stretch", "tile"]);
 /** LH-158: where a cover's or section's heading group goes on a picture background (the schema's `textPlacement`). */
 export const TEXT_PLACEMENTS = Object.freeze(["top-start", "top-center", "middle-start", "middle-center", "bottom-start", "bottom-center", "panel"]);

@@ -11,6 +11,12 @@ export interface DesignMenuLabels {
   theme?: string;
   /** The color scheme section. Default: "Colors". */
   colors?: string;
+  /** The background style section (PowerPoint's four: light 1, light 2, dark 2, dark 1). Default: "Background". */
+  background?: string;
+  /** The background styles' names. Defaults: "Light 1", "Light 2", "Dark 2", "Dark 1". */
+  backgrounds?: { light1?: string; light2?: string; dark2?: string; dark1?: string };
+  /** The foot's line on the Background section. */
+  backgroundHint?: string;
   /** The font scheme section. Default: "Fonts". */
   fonts?: string;
   /** The name of the current slide's layout choices. Default: "This slide: Layout". */
@@ -25,8 +31,8 @@ export interface DesignMenuLabels {
   close?: string;
   /** Shown when no catalog offers any choice. */
   empty?: string;
-  /** The small label over a section: `kind` is "theme", "colors" or "layout", `slide` 0-based. Default: "Theme · 3", "Color scheme · 14", "Slide 02 · 39 layouts". */
-  count?: (kind: "theme" | "colors" | "layout", count: number, slide: number) => string;
+  /** The small label over a section: `kind` is "theme", "colors", "background" or "layout", `slide` 0-based. Default: "Theme · 3", "Color scheme · 14", "Background style · 4", "Slide 02 · 39 layouts". */
+  count?: (kind: "theme" | "colors" | "background" | "layout", count: number, slide: number) => string;
   /** The font filter's accessible name. Default: "Filter fonts". */
   filterFonts?: string;
   /** The font filter's placeholder. Default: "Filter 29 fonts". */
@@ -45,8 +51,8 @@ export interface DesignMenuLabels {
   undo?: string;
   /** The foot's line after Undo. Default: "Undone.". */
   undone?: string;
-  /** The status line after a choice. `kind` is "theme", "colors", "fonts" or "layout". Default: "Theme set to Classic.". */
-  applied?: (kind: "theme" | "colors" | "fonts" | "layout", name: string) => string;
+  /** The status line after a choice. `kind` is "theme", "colors", "background", "fonts" or "layout". Default: "Theme set to Classic.". */
+  applied?: (kind: "theme" | "colors" | "background" | "fonts" | "layout", name: string) => string;
   /** The status line when the choice was already set. */
   already?: (name: string) => string;
   /** Appended to the status line when slides keep their own value of a deck-level choice. */
@@ -111,7 +117,7 @@ export interface DesignMenu {
 }
 
 /**
- * The Design quick menu: a toolbar button and the editor's one panel with four tabs, Theme, Colors, Fonts (for the deck's language) and the current
+ * The Design quick menu: a toolbar button and the editor's one panel with five tabs, Theme, Colors, Background, Fonts (for the deck's language) and the current
  * slide's Layout, for embeds that have no room for the full Design panel. Choosing applies at once (one undoable edit, with Undo in the panel's foot)
  * and keeps the panel open. On a phone (`max-width: 600px`) the panel is a bottom sheet.
  */

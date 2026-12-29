@@ -198,7 +198,7 @@ test('list blocks are the entries: each on a card of the design, arrows between,
 });
 
 test('the arrows\' paint: a soft tint of the primary, 40% lighter, a color SmartArt\'s colors part names exactly', () => {
-  const paint = arrangementPaint('#1F6FB2', '#FFFFFF', '#111111', colorContrast);
+  const paint = arrangementPaint('#1F6FB2', '#FFFFFF', '#111111', colorContrast, { light1: '#FFFFFF', dark1: '#111111' });
   assert.deepEqual([paint.arrow.slot, paint.arrow.lumMod, paint.arrow.lumOff], ['accent1', 60000, 40000]);
   assert.equal(paint.arrow.hex, '#79A9D1', '40% of the way to white');
 });

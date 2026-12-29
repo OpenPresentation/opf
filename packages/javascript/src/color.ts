@@ -335,7 +335,7 @@ export interface ColorMap {
 
 const MAPS: Record<ColorBaseSlot, Omit<ColorMap, 'accents'>> = {
   light1: { bg1: 'light1', tx1: 'dark1', bg2: 'light2', tx2: 'dark2' },
-  light2: { bg1: 'light2', tx1: 'dark1', bg2: 'light2', tx2: 'dark2' },
+  light2: { bg1: 'light2', tx1: 'dark1', bg2: 'light1', tx2: 'dark2' },
   dark1: { bg1: 'dark1', tx1: 'light1', bg2: 'dark2', tx2: 'light2' },
   dark2: { bg1: 'dark2', tx1: 'light1', bg2: 'dark2', tx2: 'light2' },
 };
@@ -464,10 +464,10 @@ export const ACCENT_SECONDARY_MIN_CONTRAST = 4.5;
 
 /**
  * The map a variant stands for: `light1` is the default map (bg1 = light1, tx1 = dark1, bg2 = light2, tx2 = dark2); `dark1` swaps
- * light and dark; `light2` and `dark2` make that slot both the background and the alternate surface (bg2, as a slide with that theme
- * background has always had it, which keeps the default theme's dark2 background unchanged), with the text of the family's side. No variant is `light1`.
+ * light and dark; `light2` makes that slot the background and light1 the alternate surface, so a card stands off the tinted slide; `dark2`
+ * makes that slot both (its cards are the background mixed towards tx1, {@link SchemeNeutrals.card}). No variant is `light1`.
  *
- * LH-01: an accent background is both bg1 and bg2, as light2 and dark2 are, with the text of the family whose tx1 reads better on that
+ * LH-01: an accent background is both bg1 and bg2, as dark2 is, with the text of the family whose tx1 reads better on that
  * accent in `colorScheme` (light1 and light2 when light1 has the higher contrast, else dark1 and dark2), so the scheme's own slots carry
  * the text and no color is invented; tx2 maps to tx1's slot where the family's tx2 is under {@link ACCENT_SECONDARY_MIN_CONTRAST} on the
  * accent. Without a scheme the accent counts as dark.
@@ -667,7 +667,7 @@ export interface ResolvedColorRoles {
   accent: string;
   /** The slide background: the resolved single-color background of the slide, else the variant's bg1 (light1 by default; see {@link defaultSlideBackground}). */
   background: string;
-  /** Role override, else bg2 of the variant (light2 on a light slide, dark2 on a dark one). */
+  /** Role override, else bg2 of the variant (light2 on a light slide, light1 on a light2 one, dark2 on a dark one). */
   surface: string;
   /** The alternate surface of banded table rows: {@link surfaceAltColor} of `surface` and `text`, always distinguishable from `surface`. */
   surfaceAlt: string;
