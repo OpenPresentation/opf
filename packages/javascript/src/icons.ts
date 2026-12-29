@@ -16,6 +16,7 @@ import { presetOfShape } from './block-settings.js';
 import { applyHslTransforms, colorContrast, hexSaturation, normalizeHexColor, readableSchemeColor, softTint, type ResolvedColorRoles } from './color.js';
 import { ICON_SOURCE } from './image-source.js';
 import { gridCells } from './grid-cells.js';
+import { tableRows } from './table.js';
 import { parseLogoName, resolveOrganizationLogo } from './logos.js';
 import { pictureReads, rememberedPicture, rememberedPictures } from './picture-names.js';
 
@@ -496,6 +497,12 @@ export function documentIcons(input: unknown): { path: string; value: unknown }[
     add(value.icon, `${path}.icon`);
     if (isRec(value.metric)) add(value.metric.icon, `${path}.metric.icon`);
     if (Array.isArray(value.list)) value.list.forEach((entry, index) => { if (isRec(entry)) add(entry.icon, `${path}.list.${index}.icon`); });
+    // OPF 0.40: the icons in a table's cells.
+    if (isRec(value.table)) {
+      const cells = (row: readonly unknown[], at: string) => { row.forEach((cell, index) => { if (isRec(cell)) add(cell.icon, `${at}.${index}.icon`); }); };
+      if (Array.isArray(value.table.columns)) cells(value.table.columns, `${path}.table.columns`);
+      for (const row of tableRows(value.table, `${path}.table`)) cells(row.cells, row.cellsPath);
+    }
     if (Array.isArray(value.blocks)) value.blocks.forEach((block, index) => { payload(block, `${path}.blocks.${index}`, depth + 1); });
   };
   // A slide holds root payload fields (items, metric) or blocks, as a group does; a block placed in a cell of its grid is one of them.

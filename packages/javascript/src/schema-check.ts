@@ -24,7 +24,7 @@ import { codeHighlightLines } from "./code-highlight.js";
 import { diagramHighlightNameIssues } from "./diagram.js";
 import { entryId, isRecord, pathFor, visitContentPayloads, visitPayloadItems } from "./content-walk.js";
 import { gridCellSpan, isGridCell, nearestGridCell } from "./grid-cells.js";
-import {rowCells, tableGrid} from "./table.js";
+import {isCellObject, rowCells, tableGrid} from "./table.js";
 import { numberingFindings } from "./numbering.js";
 import { blockPlaceFindings } from "./block-place-checks.js";
 import { schemaEngine } from "#schema-engine";
@@ -1001,6 +1001,8 @@ function variableReferenceWarnings(value: Record<string, unknown>): ValidationIs
     }
     if (!isRecord(cell)) return;
     richText(cell.value, pathFor(path, "value"));
+    richText(cell.paragraphs, pathFor(path, "paragraphs"));
+    if (isRecord(cell.icon)) colorRef(cell.icon.color, `${pathFor(path, "icon")}/color`);
     cellStyle(cell.style, pathFor(path, "style"));
   };
   const table = (node: unknown, path: string): void => {
@@ -1359,7 +1361,7 @@ function dataUnionErrors(errors: ErrorObject[], value: unknown): ErrorObject[] {
     if (!isRecord(target)) continue;
     const branch = chartData
       ? hasOwn(target, "dataset") ? "DatasetRef" : hasOwn(target, "rows") ? "ChartData" : undefined
-      : hasOwn(target, "value") ? "StyledTableCell" : hasOwn(target, "name") ? "DataColumn" : undefined;
+      : isCellObject(target) ? "StyledTableCell" : hasOwn(target, "name") ? "DataColumn" : undefined;
     const check = branch ? schemaEngine().definition("presentation", branch) : undefined;
     if (!check || check(target) === true) continue;
     const branchErrors = (check.errors ?? []).map((error) => ({ ...error, instancePath: `${union.instancePath}${error.instancePath}`, schemaPath: `#/$defs/${branch}${error.schemaPath.replace(/^#/, "")}` }));

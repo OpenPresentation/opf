@@ -16,6 +16,7 @@ import {
   prepareTableStyle,
   readTableStyle,
   setTableCellStyle,
+  setTableLook,
   setTableStyle,
   splitTableCell,
   tableMerges,
@@ -264,6 +265,20 @@ assert.equal(parseTableCellPath("slides.0.blocks.0.table"), undefined, "the tabl
   assert.deepEqual(editor.get("slides.0.table.rows.0"), [{ value: "1", colSpan: 2 }, null]);
   setTableStyle(editor, "slides.0.table", "minimal");
   assert.equal(readTableStyle(editor.presentation, "slides.0.table").preset, "minimal");
+}
+
+// OPF 0.40: the look of the whole table is one field; cells with icons or paragraphs merge and split like the others.
+{
+  const presentation = { slides: [{ title: "Looks", table: { columns: ["A", "B"], rows: [[{ icon: "lucide:check", alt: "Yes" }, { paragraphs: ["One", { text: "two", fontSize: 12 }] }]] } }] };
+  const editor = createEditorSession(presentation, { rejectInvalid: true });
+  assert.deepEqual(setTableLook(editor, "slides.0.table", "banded").patches, [{ op: "add", path: "/slides/0/table/style", value: "banded" }]);
+  assert.equal(setTableLook(editor, "slides.0.table", "banded").changed, false);
+  assert.throws(() => setTableLook(editor, "slides.0.table", "striped"), (error) => error.code === "invalid-opf-edit");
+  setTableLook(editor, "slides.0.table", null);
+  assert.equal("style" in editor.get("slides.0.table"), false);
+  mergeTableCells(editor, "slides.0.table", body(0, 0), { colSpan: 2 }, { join: true });
+  assert.equal(editor.get("slides.0.table.rows.0.0").icon, "lucide:check");
+  assert.equal(editor.get("slides.0.table.rows.0.1"), null);
 }
 
 console.log("Table options: merge, join, split, refusals, 5 style presets plus per-axis styles and Theme reset, cell styles, preview and PPTX export/reimport, one undo step each.");

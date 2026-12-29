@@ -5,10 +5,30 @@
 // Cells are addressed by `{ section: "header" | "body", row, column }`; `row` is ignored for the
 // header section. Nothing here invents text: merging cells that hold text refuses unless you pass
 // `join: true`, which keeps every word in the merged cell.
-import { isDatasetRef, rowCells } from "@openpresentation/opf";
+import { cellReading, isCellObject, isDatasetRef, rowCells } from "@openpresentation/opf";
 import { getValueAtPath, opfPathToJsonPointer, splitOpfPath } from "./index.js";
-import { checkedDocument, fail } from "./edit-helpers.js";
+import { checkedDocument, fail, same } from "./edit-helpers.js";
 import { checkFormat } from "./checks.js";
+
+/**
+ * Set the look of a whole table, `table.style` (OPF 0.40): `lines`, `banded`, `grid`, `plain`, an object with `preset`, `header` and
+ * `body`, or null for the deck's own (`design.table`). It is one field, and PowerPoint gets a real table style; the per-cell
+ * `setTableStyle` writes fills and borders into every cell instead.
+ */
+export function prepareTableLook(presentation, tablePath, look) {
+  if (look !== null && typeof look !== "string" && !isObject(look)) throw fail("invalid-table-style", "A table look is lines, banded, grid, plain, an object, or null for the deck's own.", { look });
+  const before = checkFormat(presentation);
+  const parts = splitOpfPath(tablePath);
+  const table = getValueAtPath(presentation, parts);
+  if (!isObject(table) || (!Array.isArray(table.rows) && !isDatasetRef(table.data))) throw fail("table-not-found", "Choose a table (a path ending in .table).", { tablePath });
+  const path = opfPathToJsonPointer([...parts, "style"]);
+  const patches = [];
+  if (look === null) {
+    if (table.style !== undefined) patches.push({ op: "remove", path });
+  } else if (!same(table.style, look)) patches.push({ op: table.style === undefined ? "add" : "replace", path, value: clone(look) });
+  const next = checkedDocument(presentation, patches, before);
+  return { action: "table-look", tablePath: parts.join("."), changed: patches.length > 0, patches, presentation: clone(next) };
+}
 
 /**
  * Table styles. A style is `{ header, banding, borders }`. The renderers' table defaults are a header
@@ -33,12 +53,14 @@ const BAND_FILL = "surfaceAlt";
 const RULE_COLOR = "textSecondary";
 
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
-const isStyled = (cell) => isObject(cell) && Object.hasOwn(cell, "value");
+// OPF 0.40: a cell object holds a `value`, an `icon`, or both, or `paragraphs`.
+const isStyled = isCellObject;
 // RR-54: a header may be a DataColumn `{ name, format? }`. Styling or merging it makes it the equivalent styled header `{ value: name, format?, ... }`
 // (a styled header's `format` is the column's format, the same as a DataColumn's).
 const isColumnObject = (cell) => isObject(cell) && Object.hasOwn(cell, "name") && !Object.hasOwn(cell, "value");
 const asStyled = (cell) => (isColumnObject(cell) ? { value: cell.name, ...(typeof cell.format === "string" ? { format: cell.format } : {}) } : cell);
-const valueOf = (cell) => (isStyled(cell) ? cell.value : isColumnObject(cell) ? cell.name : cell);
+// What a cell shows as text: its value, its paragraphs one after the other, or what its icon says.
+const valueOf = (cell) => (isStyled(cell) ? cellReading(cell) : isColumnObject(cell) ? cell.name : cell);
 const isEmptyValue = (value) => value === null || value === undefined || value === "" || (Array.isArray(value) && value.every((run) => (typeof run === "string" ? run === "" : run?.text === "")));
 const clone = (value) => structuredClone(value);
 
@@ -134,6 +156,18 @@ export function describeTableCell(table, cell) {
     columns: widthOf(table),
     rows: table.rows.length,
   };
+}
+
+/** A cell with another text: a cell object keeps its style, spans and icon, and `value` takes the place of its `paragraphs`. */
+export function withCellValue(raw, value) {
+  if (!isStyled(raw)) return value;
+  const { paragraphs: _paragraphs, ...rest } = raw;
+  // An icon alone is a cell without a value.
+  if (Object.hasOwn(rest, "icon") && isEmptyValue(value)) {
+    delete rest.value;
+    return rest;
+  }
+  return { ...rest, value };
 }
 
 function plainText(value) {
@@ -241,7 +275,7 @@ export function prepareTableMerge(presentation, tablePath, cell, span, options =
     const anchorLine = lineOf(table, target);
     const raw = anchorLine[target.column];
     const base = asStyled(raw);
-    anchorLine[target.column] = withCell(isStyled(base) ? { ...base, value: anchorValue } : anchorValue, { colSpan: colSpan > 1 ? colSpan : undefined, rowSpan: rowSpan > 1 ? rowSpan : undefined });
+    anchorLine[target.column] = withCell(filled.length ? withCellValue(base, anchorValue) : base, { colSpan: colSpan > 1 ? colSpan : undefined, rowSpan: rowSpan > 1 ? rowSpan : undefined });
     return { merged: true, joined: filled.length > 0 };
   }, { action: "merge", cell, span: { colSpan, rowSpan } });
 }
@@ -471,6 +505,11 @@ export function setTableCellStyle(editor, tablePath, cells, style, meta = {}) {
 export function setTableAlt(editor, tablePath, change, meta = {}) {
   checkEditor(editor);
   return commit(editor, prepareTableAlt(editor.presentation, tablePath, change), meta);
+}
+/** Set the look of a whole table as one undoable transaction. See {@link prepareTableLook}. */
+export function setTableLook(editor, tablePath, look, meta = {}) {
+  checkEditor(editor);
+  return commit(editor, prepareTableLook(editor.presentation, tablePath, look), meta);
 }
 /** Apply a table style as one undoable transaction. See {@link prepareTableStyle}. */
 export function setTableStyle(editor, tablePath, preset, meta = {}) {
