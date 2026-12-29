@@ -12,7 +12,8 @@ export function serveMathOutlines(fetch: typeof globalThis.fetch): void {
 	shared[Symbol.for("openpresentation.math-outlines.load")] = async () => {
 		const response = await fetch(FONT_BASE + MATH_OUTLINES_FILE);
 		if (!response.ok) throw new Error(`the letters of its equations: ${await response.text()}`);
-		const bytes = new Uint8Array(await response.arrayBuffer());
+		const bytes = new Uint8Array(await response.arrayBuffer()).subarray(10, -8);
+		// A gzip file: ten bytes, the compressed text the engine unpacks, and its checksum and length.
 		let text = "";
 		for (let at = 0; at < bytes.length; at += 0x8000) text += String.fromCharCode(...bytes.subarray(at, at + 0x8000));
 		shared[Symbol.for("openpresentation.math-outlines")] = btoa(text);

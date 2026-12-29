@@ -1060,7 +1060,8 @@
       "text": [
         "At a monthly loss of ",
         {
-          "math": "c = 0.02"
+          "math": "c = 0.02",
+          "color": "light1"
         },
         " a customer stays ",
         {
