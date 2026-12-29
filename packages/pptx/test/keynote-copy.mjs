@@ -43,6 +43,6 @@ assert.ok(!codes.includes('grouped-text-reflow') && !codes.includes('math-equati
 edit(2, xml => xml.replace(/<m:oMath\b[^>]*>[\s\S]*?<\/m:oMath>/, `<m:oMath><m:r><m:t>${'q+'.repeat(6000)}q</m:t></m:r></m:oMath>`));
 const odd = await read(parts);
 assert.deepEqual(mathOf(odd.slides[1]), []);
-assert.match(JSON.stringify(odd.slides[1]), /q/);
+assert.match(JSON.stringify(odd.slides[1]), /q\+q\+q/);
 assert.ok(odd.codes.includes('math-equation-flattened'), String(odd.codes));
 console.log("Keynote's copy: equations without a frame, a chart with a grouped label, and a chart in any group.");
