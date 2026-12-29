@@ -210,7 +210,10 @@ class Reader {
   private readonly images = new Map<Obj, ModelImage>();
   private image(image: Obj): ModelImage {
     let own = this.images.get(image);
-    if (!own) this.images.set(image, own = { bytes: this.view(image.bufferView), mediaType: String(image.mimeType ?? "image/png") });
+    if (!own) {
+      own = { bytes: this.view(image.bufferView), mediaType: String(image.mimeType ?? "image/png") };
+      this.images.set(image, own);
+    }
     return own;
   }
 
@@ -256,9 +259,11 @@ class Reader {
     const world = (index: number): Float64Array => {
       if (out[index]) return out[index]!;
       const own = moved[index]!, local = own.matrix ? Float64Array.from(own.matrix) : compose(own.rotation, own.translation, own.scale), parent = this.parents[index]!;
-      return (out[index] = parent < 0 ? local : multiply(world(parent), local));
+      const placed = parent < 0 ? local : multiply(world(parent), local);
+      out[index] = placed;
+      return placed;
     };
-    this.nodes.forEach((_, index) => world(index));
+    for (const index of this.nodes.keys()) world(index);
     return out;
   }
 
@@ -293,7 +298,7 @@ class Reader {
       const key = plain(name);
       if (cache.has(key)) return cache.get(key);
       const exact = named.filter((node) => plain(node.name) === key), roots = exact.length ? exact : named.filter((node) => plain(short(node.name)) === plain(short(name)));
-      const found = sources.flatMap((source, at) => {
+      const found = sources.flatMap((source, at): { source: number; vertices?: Uint32Array }[] => {
         if (roots.some((root) => under(source.node, root.index))) return [{ source: at }];
         const own = holder[at];
         if (!own) return [];
