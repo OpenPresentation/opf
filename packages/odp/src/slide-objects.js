@@ -17,6 +17,9 @@ export function turnOf(matrix) {
   return Math.abs(a - d) < 1e-6 && Math.abs(b + c) < 1e-6 && Math.abs(a * a + b * b - 1) < 1e-5 ? { angle: Math.atan2(b, a) } : undefined;
 }
 /** One slide's drawing. `heavier` is how much wider the program may draw a semibold than OPF does. */
+/** Whether a text is the piece of a line that also holds a drawn equation (opf#509). Another font may be wider, and the piece must not break. */
+const besideEquation = (node) => { const pieces = node.parent?.children ?? []; return pieces.some((piece) => piece.attributes?.['data-opf-segment'] === 'math'); };
+
 export class SlideObjects {
   heavier = 1.03;
 
@@ -50,7 +53,7 @@ export class SlideObjects {
       const [[, x1, y1], [, x2, y2]] = transformCommands(outline.commands, node.matrix);
       return this.straightLine({ x1, y1, x2, y2, paint });
     }
-    return this.outline({ ...outline, straight, commands, box, matrix, paint, text });
+    return this.outline({ ...outline, straight, commands, box, matrix, paint, text, alt: node.attributes['aria-label'] });
   }
 
   // ── Text ───────────────────────────────────────────────────────────────────────────────────────────
@@ -82,7 +85,7 @@ export class SlideObjects {
       const indent = paragraph.lines[0].anchor === 'start' ? Math.min(...paragraph.lines.map((line) => line.x)) - x : 0;
       if (indent > 8) paragraph.indent = indent;
     }
-    return { box: { x, y: top, width, height: bottom - top }, matrix: unscaled(node.matrix ?? IDENTITY), presentation, paragraphs };
+    return { box: { x, y: top, width, height: bottom - top }, matrix: unscaled(node.matrix ?? IDENTITY), presentation, paragraphs, ...(lines.length === 1 && besideEquation(node) ? { oneLine: true } : {}) };
   }
 
   /** The box a text was set in: its own, else the nearest one around it. */

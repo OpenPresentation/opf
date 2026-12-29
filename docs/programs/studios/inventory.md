@@ -36,13 +36,13 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | catalog-studio | `catalogs` |
 | data-source-studio | `datasources` |
 | dataset-studio | `datasets` |
-| deck-studio | `$schema`, `id`, `name`, `description`, `filename`, `organization`, `speaker`, `author`, `takeaway`, `duration`, `keywords`, `design`, `slides`, `comments`, `extensions` |
+| deck-studio | `$schema`, `id`, `name`, `description`, `filename`, `organization`, `speaker`, `author`, `takeaway`, `duration`, `keywords`, `design`, `slides`, `comments`, `locked`, `extensions` |
 | icon-set-studio | `icons` |
 | language-studio | `language` |
 | narrative-studio | `narrative` |
 | purpose-studio | `purpose` |
 | reference-studio | `references` |
-| template-studio | `template` |
+| template-studio | `template`, `version`, `madeFrom` |
 | tone-studio | `tone` |
 | variable-studio | `variables` |
 
@@ -65,9 +65,9 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | narrative-studio | `beat` |
 | quote-studio | `quote` |
 | shape-studio | `shapes` |
-| slide-studio | `id`, `type`, `notes`, `section`, `hidden`, `extensions` |
+| slide-studio | `id`, `type`, `notes`, `section`, `hidden`, `reveal`, `locked`, `extensions` |
 | table-studio | `table` |
-| text-studio | `text` |
+| text-studio | `text`, `math` |
 | theme-studio | `design` |
 | timeline-studio | `timeline` |
 | typography-studio | `title`, `subtitle`, `tag`, `caption` |
@@ -110,10 +110,10 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | list-studio | `list`, `bullets`, `numbering`, `columns` |
 | metric-studio | `metric` |
 | quote-studio | `quote` |
-| shape-studio | `shape`, `hidden` |
+| shape-studio | `shape`, `hidden`, `reveal`, `locked` |
 | surface-studio | `surface` |
 | table-studio | `table` |
-| text-studio | `text` |
+| text-studio | `text`, `math` |
 | timeline-studio | `timeline` |
 | typography-studio | `caption`, `fontWeight`, `letterSpacing`, `caps`, `lineHeight`, `paragraphSpacing` |
 | video-studio | `video`, `views` |
@@ -129,11 +129,11 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | chart-studio | `ChartLineStroke`, `ChartReferenceLine`, `ChartBand`, `Chart`, `ChartErrorBars`, `ChartErrorAmount`, `ChartHighlight`, `ChartDataLabels`, `ChartData`, `ChartMapping`, `ChartDataCell`, `ChartBars`, `ChartSlices`, `ChartPictogram`, `ChartAxes`, `ChartAxis`, `ChartSeries`, `ChartQuadrants`, `ChartComparison` |
 | code-studio | `Code` |
 | color-scheme-studio | `ColorScheme`, `NamedColorValue`, `SlotOrRoleName`, `NamedColorName`, `HexColor`, `ColorRef`, `ColorTransform`, `SchemeColorName` |
-| composition-studio | `Padding`, `BlockSize`, `BlockRule`, `CompositionPadding`, `Composition`, `Anchor`, `BlockDistribute`, `BlockTracks` |
+| composition-studio | `Padding`, `BlockSize`, `BlockRule`, `CompositionPadding`, `Composition`, `Anchor`, `BlockDistribute`, `BlockTracks`, `SlideReveal`, `BlockReveal`, `RevealBy`, `RevealEffect` |
 | connector-studio | `Connector`, `ConnectorEnd` |
 | data-source-studio | `DataSourceId`, `DataSource`, `DataSources`, `DataSourceChoice`, `DataQuery`, `DataRetrieved`, `DataVersion`, `DataSha256`, `DataGenerator` |
 | dataset-studio | `DataColumn`, `DatasetColumn`, `DatasetId`, `DatasetFields`, `Datasets`, `Dataset`, `DatasetRef`, `DataCondition`, `DataFilter`, `DataLink` |
-| deck-studio | `Organization`, `Speaker`, `Comment`, `CommentReply`, `DimensionPreset`, `Dimensions`, `FiniteNumber` |
+| deck-studio | `Organization`, `Speaker`, `Comment`, `CommentReply`, `Locked`, `DimensionPreset`, `Dimensions`, `FiniteNumber` |
 | diagram-studio | `Diagram`, `DiagramHighlight` |
 | effect-studio | `Shadow`, `InnerShadow`, `Glow`, `Reflection` |
 | embed-studio | `EmbedUrl`, `EmbedPayload` |
@@ -157,11 +157,12 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | stroke-studio | `Stroke`, `Arrowhead`, `Line` |
 | surface-studio | `Surface`, `SurfaceStyle`, `SurfaceImage`, `CardStyle`, `SurfaceRadius`, `SurfaceRadiusRule`, `SurfaceShadow`, `SurfaceBar`, `SurfaceBarRule` |
 | table-studio | `Table`, `TableColorScale`, `TableRow`, `TableCell`, `TableCellValue`, `StyledTableCell`, `TableCellStyle`, `TableCellBorder`, `TableCellIcon`, `TableStyle`, `TableStylePreset`, `TableSectionStyle` |
-| text-studio | `TextBlockOption`, `TextRun` |
+| text-studio | `TextBlockOption`, `TextRun`, `Equation` |
 | theme-studio | `Design`, `SlideDesign`, `ColorVariantSlot`, `ColorVariant`, `ThemeBackgroundSlot` |
 | timeline-studio | `Timeline`, `TimelineEvent` |
 | tone-studio | `Tone` |
 | typography-studio | `TextSpacingOption`, `TextAlignBlockOption`, `FontWeight`, `LetterSpacing`, `TextCaps`, `LineHeight`, `ParagraphSpacing`, `TitleStyle`, `TitleSlideTitleStyle`, `TitlePosition`, `TitleSlideStyle`, `SubtitleStyle`, `TitleRule`, `TagStyle`, `Caption` |
+| template-studio | `MadeFrom` |
 | variable-studio | `Variables`, `Variable`, `ColorVariable`, `TextVariable`, `NumberVariable`, `NumberFormat`, `DateVariable`, `ImageVariable`, `UrlVariable`, `ListVariable` |
 | video-studio | `VideoPayload`, `VideoTrim`, `Views`, `View` |
 | watermark-studio | `Watermark` |

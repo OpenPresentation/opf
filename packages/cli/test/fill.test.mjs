@@ -11,7 +11,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLI_BIN = path.resolve(__dirname, "../dist/index.js");
 const TEMPLATE = path.resolve(__dirname, "fixtures/template.opf.json");
 
-const run = (args, options = {}) => spawnSync(process.execPath, [CLI_BIN, ...args], { encoding: "utf8", ...options });
+// The words on the slides are read here, so every fill writes them there (--flatten); refresh.test.mjs covers the deck that keeps its variables.
+const run = (args, options = {}) => spawnSync(process.execPath, [CLI_BIN, ...args, ...(args[0] === "fill" && args.length > 1 ? ["--flatten"] : [])], { encoding: "utf8", ...options });
 const temp = await mkdtemp(path.join(tmpdir(), "opf-fill-"));
 after(() => rm(temp, { recursive: true, force: true }));
 const file = async (name, text) => {

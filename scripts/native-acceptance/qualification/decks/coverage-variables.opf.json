@@ -6,10 +6,17 @@
   "design": {
     "background": "light1"
   },
+  "madeFrom": {
+    "template": "coverage-template.opf.json",
+    "templateVersion": 3,
+    "data": "clients.csv",
+    "row": { "client": "Port of Rotterdam" }
+  },
   "variables": {
     "risk": "#B42318",
     "brand": {
       "type": "color",
+      "keep": true,
       "value": "#0F4C81",
       "required": true,
       "label": "Brand color",
@@ -18,6 +25,7 @@
     },
     "client": {
       "type": "text",
+      "keep": true,
       "value": "Port of Lisbon",
       "required": true,
       "label": "Client",
@@ -44,6 +52,7 @@
     },
     "volume": {
       "type": "number",
+      "keep": true,
       "value": 1284500,
       "format": "#,##0",
       "required": true,
@@ -53,6 +62,7 @@
     },
     "kickoff": {
       "type": "date",
+      "keep": true,
       "value": "2026-11-12",
       "format": "d MMMM yyyy",
       "required": true,
@@ -62,6 +72,7 @@
     },
     "logo": {
       "type": "image",
+      "keep": true,
       "value": {
         "src": "./assets/icon.svg",
         "alt": "Client mark"
@@ -73,6 +84,7 @@
     },
     "portal": {
       "type": "url",
+      "keep": true,
       "value": "https://example.com/portal",
       "required": true,
       "label": "Portal",
@@ -81,6 +93,7 @@
     },
     "wins": {
       "type": "list",
+      "keep": true,
       "value": [
         "Faster unloading",
         "Fewer delays",

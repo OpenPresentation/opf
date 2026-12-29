@@ -2,7 +2,7 @@
 // The slides are drawn by @openpresentation/opf-render, the engine behind OPF's own preview, and every object of that
 // drawing becomes the OpenDocument object it stands for: titles, lists and text that wrap and edit as text, tables,
 // charts with their data, pictures and shapes. What OpenDocument has no object for is a picture of just that part.
-import { inlineDatasets, slideAdvance, slideTransition, validate } from '@openpresentation/opf';
+import { inlineDatasets, slideAdvance, slideReveal, slideTransition, validate } from '@openpresentation/opf';
 import { chartObject } from './chart-write.js';
 import { authoredNames, checkOptions, clipFile, textAt, webLink } from './deck.js';
 import { SlideDrawing } from './draw.js';
@@ -94,6 +94,7 @@ export async function toOdp(input, options = {}) {
     // A slide that waits for a clip which is not in the file, or never ends, waits for a click.
     const seconds = on === 'click' || after === undefined ? undefined : typeof after === 'number' ? after + hold : first?.seconds && !first.loop ? first.seconds + hold : undefined;
     if (on !== 'click' && after === 'video' && seconds === undefined) diagnose({ code: 'slide-timing-dropped', path: `slides.${index}`, message: 'The slide waits for a clip that is not in the file, so it waits for a click.' });
+    if (slideReveal(presentation, index).steps.length) diagnose({ code: 'odp-reveal-dropped', path: `slides.${index}.reveal`, message: 'The slide shows everything at once: its parts that wait for a click are not written to OpenDocument.' });
     const playback = { transition: slideTransition(presentation, index, drawing), after: seconds, rtl: geometry.direction === 'rtl' }, id = `page${index + 1}`, timing = playbackXml(playback, clips, id);
     const style = styles.style('dp', 'drawing-page', {
       'drawing-page': {

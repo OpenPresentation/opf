@@ -2,6 +2,7 @@
 // renderer (`scripts/build-web-page.mjs`); `document.getElementById("deck")` holds the drawings.
 import { present } from "./player.js";
 import { prepareSlideSvg, sanitizeSvgTree } from "./deck-runtime.js";
+import { revealSteps } from "./reveal-steps.js";
 
 const data = JSON.parse(document.getElementById("deck").textContent);
 const start = document.getElementById("start"), cover = document.getElementById("cover");
@@ -25,6 +26,7 @@ const store = {
   diagnostics: [], continued: [], baseUrl: undefined, address,
   ready: async () => {},
   pages: (index) => slideAt(index).pages.length,
+  steps(index, page = 0) { return revealSteps(this.svg(index, page)).length; },
   svg(index, page = 0, view) {
     const slide = slideAt(index), at = view === undefined ? 0 : slide.views?.indexOf(view) ?? 0;
     const drawings = at > 0 ? slide.others[at - 1] : slide.pages;
