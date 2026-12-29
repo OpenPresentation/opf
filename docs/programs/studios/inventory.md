@@ -11,7 +11,7 @@ The latest audit covers 17 schema files, 195 named definitions, 147 properties a
 | Decoration | surface-studio, background-studio, fill-studio, stroke-studio, effect-studio | Cards, radii, solid, gradient, image and pattern fills, borders, lines, arrowheads, shadow, reflection, glow, blur and opacity |
 | Drawing | shape-studio, connector-studio, icon-studio, icon-set-studio | Presets and custom paths, adjustments, overlay shapes, shapes behind every slide, anchors, connectors, marks, chips and icon sets |
 | Content | text-studio, list-studio, quote-studio, code-studio | Text and links, list levels, markers, numbering, quotations and code blocks |
-| Media | image-studio, video-studio, embed-studio, asset-studio | Fit, focus, crop, masks, placement, alt text, clip playback, switchable views, posters, supported embeds and portable asset bundles |
+| Media | image-studio, video-studio, embed-studio, asset-studio | Fit, focus, crop, masks, placement, alt text, clip playback, switchable views, posters, supported embeds, 3D model files and portable asset bundles |
 | Branding | furniture-studio, logo-studio, watermark-studio | Header, footer, numbering, organization identity and repeated marks |
 | Data authoring | dataset-studio, data-source-studio, variable-studio, template-studio | Typed columns, queries, source attribution and versions, filters, bindings, limits, substitutions, translations and template inputs |
 | Intent | narrative-studio, audience-studio, purpose-studio, tone-studio, language-studio, social-platform-studio, reference-studio | Beats and planning records, speaker links, language tags, citations and references with a consuming example |
@@ -50,6 +50,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 
 | Studio | Property |
 | --- | --- |
+| asset-studio | `model` |
 | chart-studio | `chart` |
 | code-studio | `code` |
 | composition-studio | `composition` |
@@ -99,6 +100,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 
 | Studio | Property |
 | --- | --- |
+| asset-studio | `model` |
 | chart-studio | `chart` |
 | code-studio | `code` |
 | composition-studio | `region`, `size`, `align`, `anchor`, `composition`, `rule` |
@@ -122,7 +124,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 
 | Studio | Definition |
 | --- | --- |
-| asset-studio | `Assets`, `Asset` |
+| asset-studio | `Assets`, `Asset`, `ModelPayload`, `ModelView` |
 | audience-studio | `Audience` |
 | background-studio | `BackgroundShortcut`, `Background`, `ColorBackground`, `GradientBackground`, `ImageBackground`, `BackgroundImage`, `PatternBackground` |
 | catalog-studio | `Catalogs`, `CatalogGroup`, `CatalogSource`, `CatalogRecords`, `CatalogReference` |

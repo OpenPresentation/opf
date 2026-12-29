@@ -7715,8 +7715,8 @@ async function addModelPayload(slide, presentation, value, region, path, context
     seen = addModelLabels(slide, model, still, frame, path, context, options, scale);
     context.models.set(name, {path, source, live, bytes: options.models.bytes(source), file, camera: still.camera, frame, slideHeight, apart: still.apart, click: model.apart === 'click', labels: seen.flatMap(part => modelLabelNames(path, part))});
   } else {
-    const problem = options.models?.problem(source) ?? {code: 'model-missing', problem: 'The export was given no 3D files (the `models` option, from prepareModels).'};
-    report('model-not-drawn', `The 3D model "${source.startsWith('data:') ? 'data:...' : source}" is not in the file; ${model.preview ? 'its preview' : 'a sign'} stands in its place. ${problem.problem}`, {reason: problem.code});
+    const problem = options.models?.problem(source) ?? {problem: 'The export was given no 3D files (the `models` option, from prepareModels).'};
+    report('model-not-drawn', `The 3D model "${source.startsWith('data:') ? 'data:...' : source}" is not in the file; ${model.preview ? 'its preview' : 'a sign'} stands in its place. ${problem.problem}`, {reason: problem.code ?? 'model-missing'});
     if (!(model.preview !== undefined && await draw({src: model.preview}))) {
       const style = resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 600, path}, options.textMeasurement);
       slide.addText(alt, {...textBoxOptions(region, context, 18 * scale * .75), ...nativeFontOptions(style), shape: 'rect', color: pptxColor(context.mutedColor), align: 'center', valign: 'middle', fill: {color: normalizeHex(context.colors.surface)}, line: {color: normalizeHex(context.colors.border), width: .75}, objectName: name});
