@@ -305,7 +305,8 @@ export interface OpfEditorOptions {
   /** The app's own pictures: `upload` keeps a file, `search` lists pictures to choose from. Studio then opens a picture finder on Insert and Replace. */
   assetStore?: AssetStore;
   /**
-   * `"authored"` (default): the canvas shows `{{variables}}` as written. `"resolved"`: filled in, except in a template deck; a press on filled-in text
+   * What the canvas shows for `{{variables}}`. Default: a filled deck shows its values, a template (`template: true`) its blanks, and the text
+   * being edited shows them as written. `"authored"`: as written everywhere. `"resolved"`: as the default, and a press on filled-in text
    * opens its properties form, and a press on text without a field of its own (a generated value) focuses the source pane. CE-30: an object is
    * `"resolved"` too, and its `focusSource` is called instead of focusing the source pane: for a host with its own code editor beside the slide.
    */

@@ -14,6 +14,7 @@ import { whenFontsReady } from "./font-gate.js";
 import { normalizeIcons, resolveIcon } from "./icons.js";
 import { addSlide, duplicateSlides, moveSlidesBy, removeSlides, setHidden, slideTitle } from "./slides.js";
 import { groupLayoutChoices } from "./layout-templates.js";
+import { shownText } from "./shown-text.js";
 import { createThumbnailCache } from "./thumbnail-cache.js";
 import { clearContinuations, continuationOf, pageCount } from "./continuation.js";
 
@@ -176,7 +177,7 @@ export function createThumbnailStrip(container, options = {}) {
     focusIndex = clamp(focusIndex, slides.length);
     slides.forEach((slide, index) => {
       const item = items[index];
-      const title = slideTitle(slide);
+      const title = shownText(deck, slideTitle(slide));
       item.indexNode.textContent = pad(index + 1, slides.length);
       item.titleNode.textContent = title || labels.untitled;
       item.titleNode.dataset.untitled = String(!title);

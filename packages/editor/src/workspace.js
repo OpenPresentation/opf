@@ -440,7 +440,7 @@ export function createOpfEditor(element, options = {}) {
   const draftMemory = createSourceMemory();
   // CE-30: `variables: { focusSource }` is "resolved" with the host's own code editor: a press on text without a field of its own focuses that.
   const variablesObject = options.variables !== null && typeof options.variables === "object" ? options.variables : undefined;
-  const variablesMode = options.variables === "resolved" || variablesObject ? "resolved" : "authored";
+  const variablesMode = options.variables === "authored" ? "authored" : "resolved";
   if (variablesObject && variablesObject.focusSource !== undefined && typeof variablesObject.focusSource !== "function") throw new TypeError("variables.focusSource must be a function.");
   const fitMode = studioLayout ? false : options.fit === undefined ? (layout === "slots" ? false : "contain") : options.fit;
 
@@ -1162,7 +1162,8 @@ export function createOpfEditor(element, options = {}) {
         configured.onRender?.(event);
       },
     });
-    if (variablesMode === "resolved") {
+    // Without a choice of the host's, a filled-in text is typed in on the slide like any other; it shows its `{{blanks}}` meanwhile.
+    if (variablesMode === "resolved" && options.variables !== undefined) {
       cleanups.push(
         installCanvasVariableEditing(slots.canvas, ui, canvas, {
           resolved: () => !authoredTemplate,

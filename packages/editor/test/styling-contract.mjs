@@ -34,6 +34,7 @@ const PARTS = {
   'Changes panel': { root: '.opf-changes', js: ['changes-panel.js', 'changes.js'], css: ['changes.css'], types: 'changes-panel.d.ts' },
   'Comments': { root: '.opf-comments', js: ['comments-panel.js', 'comment-markers.js'], css: ['comments.css'], types: 'comments-panel.d.ts' },
   'Brand': { root: '.opf-brand', js: ['brand-panel.js'], css: ['brand.css', 'changes.css'], types: 'brand-panel.d.ts' },
+  'Automation': { root: '.opf-automation', js: ['automation-panel.js'], css: ['automation.css', 'changes.css'], types: 'automation-panel.d.ts' },
   'Forms': { root: '.opf-form', js: ['object-form.js', 'deck-details.js'], css: ['forms.css'], types: 'object-form.d.ts' },
   'The element': { root: 'opf-editor', js: ['element.js'], css: ['expand.css'], types: 'element.d.ts' },
 };

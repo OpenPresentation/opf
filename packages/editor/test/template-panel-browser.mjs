@@ -148,12 +148,14 @@ try {
   // Fill: one undoable edit.
   await dialog.getByRole('button', { name: 'Fill the presentation' }).click();
   const filled = await waitDoc(current => current.template === undefined, 'the fill removes the template marker');
-  assert.equal(filled.name, 'Quarterly review for Globex');
-  assert.equal(filled.slides[0].title, 'Review for Globex');
-  assert.equal(filled.slides[0].subtitle, 'Revenue $1,234,567');
-  assert.deepEqual(filled.slides[1].bullets, ['Shipped v2', 'Won renewal']);
-  assert.equal(filled.slides[1].image, `data:image/png;base64,${PIXEL_BASE64}`);
-  assert.equal(filled.variables, undefined);
+  // The variables have the values and the slides keep their blanks; the slide shows the words.
+  assert.equal(filled.name, source.name);
+  assert.deepEqual(filled.slides, source.slides);
+  assert.equal(filled.variables.client.value, 'Globex');
+  assert.equal(filled.variables.revenue.value, 1234567);
+  assert.deepEqual(filled.variables.wins.value, ['Shipped v2', 'Won renewal']);
+  assert.equal(await dialog.getByRole('button', { name: 'Update the presentation' }).isDisabled(), true, 'a filled deck is updated once a value changes');
+  assert.equal(await dialog.getByLabel(/^Client/).first().inputValue(), 'Globex');
   await page.locator('#template-close').click();
   await settle();
   await button('Undo').click();
