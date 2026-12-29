@@ -847,9 +847,9 @@ export function embedIcons(document: unknown, options: IconOptions = {}): { docu
 /**
  * The color of an icon's chip or glyph: the slide's primary with a DrawingML luminance transform, or a scheme slot. FR-12: `ref`, a
  * color the author set (a chip's `fill` or `color`, an icon's `color` or a shape's text color): `ref` is the ColorRef as written,
- * which the export writes as the theme color it names where the theme holds it.
+ * which the export writes as the theme color it names where the theme holds it; `base` is that color before the transform, on a tint of it.
  */
-export interface IconPaint { hex: string; role: 'primary' | 'bg1' | 'tx1' | 'ref'; satMod?: number; lumMod?: number; lumOff?: number; ref?: unknown }
+export interface IconPaint { hex: string; role: 'primary' | 'bg1' | 'tx1' | 'ref'; satMod?: number; lumMod?: number; lumOff?: number; ref?: unknown; base?: string }
 /** LH-14: on a light slide the chip is the primary mixed with 75% white (softTint): at 80% it fell within the noise of the card it stands on in most schemes. */
 export const ICON_CHIP_TINT = { lumMod: 25000, lumOff: 75000 } as const;
 /** The least contrast of an icon's glyph against its chip (WCAG 1.4.11, graphical objects). */

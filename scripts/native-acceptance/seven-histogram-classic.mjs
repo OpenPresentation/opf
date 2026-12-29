@@ -86,7 +86,9 @@ export const HISTOGRAM_SELECTION=Object.freeze({slideIndex:2,seriesIndex:1,point
 // Previous: {bytes:239965,sha256:'35239b9758631ab88a427c3a404fcd653a915ac80f7c5da16f6ef68957978dfa'}.
 // White cards on the light2 background (2026-12-28): the export differs from the previous pin only in slideLayout11.xml and slideLayout16.xml, whose color map says bg2="lt1" instead of "lt2".
 // Previous: {bytes:238922,sha256:'28c90d22f914d9e07d35863daf45ae72f3a32b9b368ff101e7073a8c6150ba15'}.
-export const HISTOGRAM_SOURCE_ARCHIVE=Object.freeze({bytes:238929,sha256:'79be4d8052fc74dd20dc01a075bb76498c8bda219c24a77766ca6ce9b955cd74'});
+// Eight list diagram layouts (opf#1957): the export differs from the previous pin only in the slide layouts, their tags and the numbers that point to them.
+// Previous: {bytes:238929,sha256:'79be4d8052fc74dd20dc01a075bb76498c8bda219c24a77766ca6ce9b955cd74'}.
+export const HISTOGRAM_SOURCE_ARCHIVE=Object.freeze({bytes:254531,sha256:'e78ecc5d346def8a487ab98c422673eec23ff861de180f1a6b51de1a63fc182d'});
 export const HISTOGRAM_SOURCE_ARCHIVE_BEFORE_RR105_PICTURE=Object.freeze({bytes:184592,sha256:'04c92723efe8485678dc087ab88506486542aee860ad7bc4db11005600ab55fb'});
 const keys=(value,names)=>assert.deepEqual(Object.keys(value).sort(),[...names].sort());
 const modelHash=value=>digest(Buffer.from(JSON.stringify(value)));

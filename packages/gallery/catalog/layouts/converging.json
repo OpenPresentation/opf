@@ -1,0 +1,27 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
+  "id": "converging",
+  "name": "Converging",
+  "summary": "Several inputs that flow into one result, the last entry.",
+  "keywords": [
+    "Groups of items"
+  ],
+  "direction": "column",
+  "regions": [
+    {
+      "name": "title"
+    },
+    {
+      "name": "body",
+      "accepts": [
+        "list"
+      ],
+      "max": 1,
+      "arrangement": "converging"
+    }
+  ],
+  "description": "Show 2 to 5 sources, causes or teams that lead to one result. Write each source as a list entry and the result as the last one.",
+  "preview": {
+    "vectorSrc": "https://www.pptx.gallery/layout-previews/converging.svg"
+  }
+}

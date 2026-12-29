@@ -344,7 +344,8 @@ export function renderShapeBlock(item, helpers) {
   if (item.text && shape.textArea) {
     const area = shape.textArea, tx = area.x + area.width / 2, ty = shape.textBox.y + shape.textBox.height / 2;
     const fill = shapeTextFill(shape, helpers);
-    const drawn = helpers.drawText(item, area, fill, shapeTextGround(shape, helpers));
+    // Text on a curve (core shape.curve) is drawn letter by letter where core placed each.
+    const drawn = shape.curve ? helpers.drawCurve(item, fill, shapeTextGround(shape, helpers)) : helpers.drawText(item, area, fill, shapeTextGround(shape, helpers));
     const textTurn = [turn, shape.flipV ? `rotate(180 ${number(tx)} ${number(shape.textBox.y + shape.textBox.height / 2)})` : "", shape.textDirection === "vertical" ? `rotate(90 ${number(tx)} ${number(ty)})` : shape.textDirection === "vertical270" ? `rotate(-90 ${number(tx)} ${number(ty)})` : ""].filter(Boolean).join(" ");
     text = textTurn ? helpers.tag("g", { transform: textTurn }, drawn) : drawn;
   }

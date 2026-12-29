@@ -130,11 +130,13 @@ test('OPF\'s own design where PowerPoint\'s does not hold the entries: a stepped
 });
 
 test('nothing an arrangement does not draw, and nothing its designs cannot hold at the floor, is silent: the list stays with a finding', () => {
-  for (const items of [['A', { text: 'B', level: 1 }], [{ text: 'A', description: 'more' }, 'B']]) {
-    const result = compose({ layout: 'matrix', title: 'T', list: items });
-    assert.equal(result.arrangements, undefined, JSON.stringify(items));
-    assert.match(adapted(result)[0], /is drawn as a list/);
-  }
+  const nested = compose({ layout: 'matrix', title: 'T', list: ['A', { text: 'B', level: 1 }] });
+  assert.equal(nested.arrangements, undefined);
+  assert.match(adapted(nested)[0], /is drawn as a list/);
+  // opf#1957: a description is drawn in the diagram, under its entry's text.
+  const described = compose({ layout: 'matrix', title: 'T', list: [{ text: 'A', description: 'more' }, 'B', 'C', 'D'] });
+  assert.equal(described.arrangements.length, 1);
+  assert.deepEqual(adapted(described), []);
   assert.match(adapted(compose({ layout: 'pyramid', title: 'T', list: ['A', 'B'], numbering: 'numbers' }))[0], /a numbered list/);
   const word = 'Supercalifragilisticexpialidocious';
   const tooLong = compose({ layout: 'matrix', title: 'Too long', list: [word, word, word, word] });

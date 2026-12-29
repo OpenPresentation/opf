@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Highlight that is not true or false",
+  "slides": [
+    {
+      "layout": "process",
+      "title": "A",
+      "list": [
+        {
+          "text": "B",
+          "highlight": "yes"
+        },
+        "C"
+      ]
+    }
+  ]
+}

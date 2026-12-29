@@ -18,7 +18,7 @@ const isStop = stop => hasOnly(stop, 'position', 'color', 'transparency') && Num
 const isFill = value => value?.type === 'gradient' ? hasOnly(value, 'type', 'angle', 'stops') && Number.isFinite(value.angle) && value.stops.length > 1 && value.stops.every(isStop) : value?.type === 'none' ? hasOnly(value, 'type') : hasOnly(value, 'type', 'color', 'transparency') && oneOf(undefined, 'solid')(value.type) && isFillColor(value.color) && (value.transparency === undefined || isPercent(value.transparency));
 const DASHES = ['solid', 'dash', 'dashDot', 'lgDash', 'lgDashDot', 'lgDashDotDot', 'sysDash', 'sysDashDot', 'sysDashDotDot', 'sysDot', 'dot'], ARROWS = ['none', 'triangle', 'arrow', 'diamond', 'oval', 'stealth'];
 const LINE = {
-  type: oneOf('solid', 'none'), color: isColor, transparency: isPercent, width: isLength, dashType: oneOf(...DASHES), cap: oneOf('flat', 'sq', 'rnd'),
+  type: oneOf('solid', 'none'), color: isFillColor, transparency: isPercent, width: isLength, dashType: oneOf(...DASHES), cap: oneOf('flat', 'sq', 'rnd'),
   join: oneOf('round', 'bevel', 'miter'), beginArrowType: oneOf(...ARROWS), endArrowType: oneOf(...ARROWS),
 };
 const isLine = value => value !== null && typeof value === 'object' && unknownOption(value, LINE) === undefined;

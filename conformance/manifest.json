@@ -421,6 +421,22 @@
       "basis": "opf.schema.json#/$defs/Slide/properties/list"
     },
     {
+      "id": "core.valid.key-overlay-shape-options",
+      "file": "core/valid/key-overlay-shape-options.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "OPF 0.40: an overlay shape follows a table's `column` and `row`, sits on a corner, is cut (`clip`), belongs to a `group` and runs its text along a curve (`textCurve`), and a picture has a `shadow`.",
+      "basis": "opf.schema.json#/$defs/OverlayAnchor, #/$defs/OverlayShape"
+    },
+    {
+      "id": "core.valid.key-list-diagram-entries",
+      "file": "core/valid/key-list-diagram-entries.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "OPF 0.40: a list entry carries `color`, `image`, `phase` and `highlight` for the diagram its layout draws, and `design.list.nodeStyle` sets the look of the nodes.",
+      "basis": "opf.schema.json#/$defs/ListItem, #/$defs/DesignList/properties/nodeStyle"
+    },
+    {
       "id": "core.valid.key-numbering-numbers",
       "file": "core/valid/key-numbering-numbers.opf.json",
       "levels": ["reader", "writer"],
@@ -1251,6 +1267,46 @@
       "expect": { "valid": false, "errorAt": "/speaker/organizationId" },
       "description": "0.36 spelling: a speaker names its organization with `organization`, the id of an entry of the root `organization`. OPF 0.37 renamed the key; `opf fix` rewrites it.",
       "basis": "opf.schema.json#/$defs/Speaker/properties/organization"
+    },
+    {
+      "id": "core.invalid.key-design-list-node-style-unknown",
+      "file": "core/invalid/key-design-list-node-style-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/design/list/nodeStyle" },
+      "description": "`design.list.nodeStyle` is `filled`, `pale`, `outline` or `tints`.",
+      "basis": "opf.schema.json#/$defs/DesignList/properties/nodeStyle"
+    },
+    {
+      "id": "core.invalid.key-overlay-anchor-point-and-column",
+      "file": "core/invalid/key-overlay-anchor-point-and-column.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/shapes/0/at" },
+      "description": "An overlay anchor follows a chart `point` or a table `column` or `row`, not both.",
+      "basis": "opf.schema.json#/$defs/OverlayAnchor"
+    },
+    {
+      "id": "core.invalid.key-text-curve-unknown",
+      "file": "core/invalid/key-text-curve-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/shapes/0/shape/textCurve" },
+      "description": "`textCurve` is `circle`, `arch-up`, `arch-down` or `wave`.",
+      "basis": "opf.schema.json#/$defs/OverlayShape/properties/textCurve"
+    },
+    {
+      "id": "core.invalid.key-surface-image-shadow",
+      "file": "core/invalid/key-surface-image-shadow.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface/image" },
+      "description": "A surface's picture takes no `shadow`.",
+      "basis": "opf.schema.json#/$defs/ImagePayload"
+    },
+    {
+      "id": "core.invalid.key-list-entry-highlight-text",
+      "file": "core/invalid/key-list-entry-highlight-text.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/list/0" },
+      "description": "A list entry's `highlight` is true or false.",
+      "basis": "opf.schema.json#/$defs/ListItem/properties/highlight"
     },
     {
       "id": "core.invalid.key-list-old",

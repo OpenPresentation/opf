@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "An unknown curve",
+  "slides": [
+    {
+      "title": "Curve",
+      "shapes": [
+        {
+          "shape": {
+            "name": "ellipse",
+            "textCurve": "spiral"
+          },
+          "x": 0.1,
+          "y": 0.3,
+          "width": 0.2,
+          "height": 0.3,
+          "text": "Round"
+        }
+      ]
+    }
+  ]
+}

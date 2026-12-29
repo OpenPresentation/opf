@@ -12,6 +12,7 @@ import {entryIdRecord, validateEntryIdRecord} from './entry-ids.js';
 import {undrawnIconRecord, validateUndrawnIconRecord} from './undrawn-icons.js';
 import {validateCatalogRecord} from '@openpresentation/opf';
 import {SMART_ART_URI} from './smart-art.js';
+import {picturesFromCutShapes} from './image-provenance.js';
 import {normalizeColorVariant, parseReference, renamedLayout, renamedLayoutTitlePosition, resolveReference, resolveSocialProfile, writtenRecord} from '@openpresentation/opf/composition';
 
 // FF-32: document and slide references survive a PPTX round trip.
@@ -436,7 +437,8 @@ function inheritedBackground(entries, rels) {
 // and that of an inherited background as files before 0.40 recorded it (nothing on the slide).
 function nativeSlide(entries, path, includeRunStyles = true, {saved = false} = {}) {
   // OPF 0.40: a table and the icons of its cells, and a chart and its overlays, are read as the importer reads them, on the slide itself.
-  const root = parser.parse(ungroupChartOverlays(ungroupTableIcons(dec.decode(entries[path]))).xml)?.['p:sld'];
+  // A cut picture the package holds as a shape counts as the picture it is, as the import reads it.
+  const root = parser.parse(picturesFromCutShapes(ungroupChartOverlays(ungroupTableIcons(dec.decode(entries[path]))).xml))?.['p:sld'];
   const cSld = root?.['p:cSld'], tree = cSld?.['p:spTree'];
   const rels = relationships(entries, path);
   // FA-23: an image background with alt text is a back picture and its overlay is a shape (src/image-provenance.js); both

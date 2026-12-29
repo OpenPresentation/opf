@@ -47,10 +47,15 @@ export declare function prepareOverlayInsert(presentation: unknown, options: Ove
 export declare function insertOverlayShape(editor: EditorSession, options: OverlayInsertOptions, meta?: Record<string, unknown>): OverlayChange & { shape: string; frame: OverlayFrame };
 
 /** An anchor: `width` and `height` are fractions of the target (the block, or with `point` the chart mark; 1 is its own size), `widthPx` and `heightPx` reference pixels; one of the two for each side. */
-export interface OverlayAnchor {block: string; edge: "top" | "bottom" | "start" | "end" | "center"; point?: string | number; series?: string | number; offset?: number; width?: number; height?: number; widthPx?: number; heightPx?: number}
+export interface OverlayAnchor {block: string; edge: (typeof OVERLAY_ANCHOR_EDGES)[number]; point?: string | number; series?: string | number; column?: string | number; row?: string | number; clip?: boolean; offset?: number; width?: number; height?: number; widthPx?: number; heightPx?: number}
 export declare function prepareOverlayAnchor(presentation: unknown, path: string, anchor: OverlayAnchor): PreparedOverlayChange;
 /** Attach a shape to a block or chart point as one validated, undoable change. */
 export declare function setOverlayAnchor(editor: EditorSession, path: string, anchor: OverlayAnchor, meta?: Record<string, unknown>): OverlayChange;
+/** The edges and corners a shape attached to a block can sit on. */
+export declare const OVERLAY_ANCHOR_EDGES: readonly ["center", "top", "bottom", "start", "end", "top-start", "top-end", "bottom-start", "bottom-end"];
+export interface TableCellTarget {id: string; path: string; label: string; columns: {index: number; name: string}[]; rows: {index: number; name: string}[]}
+/** Table blocks a shape can follow, with the names of their columns and rows. */
+export declare function listTableCellTargets(presentation: unknown, slideIndex: number): TableCellTarget[];
 export interface ChartPointTarget {id: string; path: string; label: string; points: {index: number; name: string}[]; series: {index: number; name: string}[]}
 export declare function listChartPointTargets(presentation: unknown, slideIndex: number): ChartPointTarget[];
 /** A frame change: signed x/y fractions and width/height fractions (up to 8 slides) for a shape placed by `x`, `y`, `width` and `height`; for one attached to a block `offset` (pixels), `width`/`height` (fractions of the target, up to 8) or `widthPx`/`heightPx` (reference pixels; setting one unit removes the other). */

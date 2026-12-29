@@ -50,7 +50,7 @@ import { createIconPicker } from "./icon-picker.js";
 import { createShapeControls } from "./shape-controls.js";
 import { readShape, shapeBlockPathForSelection, shapeLabel } from "./shape-options.js";
 import { readOverlay } from "./shape-overlays.js";
-import { IMAGE_EDGES, IMAGE_FITS, IMAGE_SHAPES, readEffectiveImageFit, readImageTreatments, setImageTreatment } from "./image-options.js";
+import { IMAGE_EDGES, IMAGE_FITS, IMAGE_SHAPES, imageShadowChoice, readEffectiveImageFit, readImageTreatments, setImageTreatment } from "./image-options.js";
 import { EMBED_ASPECT_PRESETS, prepareEmbed, readEmbed, setEmbed } from "./embed-options.js";
 import { METRIC_TRENDS, readMetricTrend, setMetricTrend } from "./content-actions.js";
 import { createMetricDataControls } from "./metric-data-controls.js";
@@ -1089,6 +1089,17 @@ export function createDesignControls(container, options = {}) {
       { value: "image", label: "Picture (the logo)" },
       { value: "none", label: "None (no bullets)" },
     ]);
+    const nodeStyle = selectField("list-node-style", "Diagram shapes", {
+      empty: "Default (filled)",
+      help: "Fill of the shapes a list is drawn as in a diagram layout",
+      onChange: (value) => run(() => setDesignOption(editor, "list.nodeStyle", value === "" ? null : value, scoped()), value === "" ? "Diagram shapes: default." : `Diagram shapes: ${value}.`),
+    });
+    nodeStyle.setOptions([
+      { value: "filled", label: "Filled" },
+      { value: "pale", label: "Pale" },
+      { value: "outline", label: "Outline" },
+      { value: "tints", label: "Light to dark" },
+    ]);
     const accent = textField("accent-font", "Accent font", {
       placeholder: "Font family name",
       help: "For accent text such as tags. Enter applies.",
@@ -1125,7 +1136,7 @@ export function createDesignControls(container, options = {}) {
     const decorationOff = checkField("decoration-off", "Hide shapes behind every slide", {
       onChange: (checked) => run(() => setDesignOption(editor, "decoration", checked ? [] : null, scoped()), checked ? "Shapes hidden." : "Shapes restored."),
     });
-    body.append(organizationLogoGroup, logoChoiceGroup, bullet.wrap, accent.wrap, watermarkSource.wrap, watermarkText.wrap, watermarkOpacity.wrap, watermarkOff.wrap, decorationOff.wrap);
+    body.append(organizationLogoGroup, logoChoiceGroup, bullet.wrap, nodeStyle.wrap, accent.wrap, watermarkSource.wrap, watermarkText.wrap, watermarkOpacity.wrap, watermarkOff.wrap, decorationOff.wrap);
     const warningList = h("ul", { class: "opf-dc-warnings", "aria-label": "Logo warnings" });
     body.append(warningList);
     syncs.push(() => {
@@ -1134,6 +1145,8 @@ export function createDesignControls(container, options = {}) {
       const bulletOption = getDesignOption(deckNow(), "list.bullet", scoped());
       // FR-12: the object form is a styled character bullet; choosing another value here replaces it.
       bullet.set(bulletOption.value !== null && typeof bulletOption.value === "object" ? "character" : (bulletOption.value ?? ""), sourceNote(bulletOption.scope, bulletOption.value !== undefined));
+      const nodeStyleOption = getDesignOption(deckNow(), "list.nodeStyle", scoped());
+      nodeStyle.set(nodeStyleOption.value ?? "", sourceNote(nodeStyleOption.scope, nodeStyleOption.value !== undefined));
       const accentOption = getDesignOption(deckNow(), "accentFont", scoped());
       accent.set(accentOption.value ?? "", sourceNote(accentOption.scope, accentOption.value !== undefined));
       const watermark = getDesignOption(deckNow(), "watermark", scoped());
@@ -1429,6 +1442,7 @@ export function createDesignControls(container, options = {}) {
     const borderColor = textField("img-border-color", "Stroke color", { list: true, placeholder: "dark1 or #1F2937", help: "Clear to remove", onCommit: borderCommit });
     borderColor.setList(COLOR_NAMES);
     const borderWidth = numberField("img-border-width", "Stroke width", { min: 0, max: 64, step: 1, onCommit: borderCommit });
+    const shadow = selectField("img-shadow", "Shadow", { empty: "None", onChange: (value) => treat({ shadow: value === "" ? null : value }, "Picture shadow changed.") });
     const recolorCommit = () => {
       const kind = recolor.select.value;
       if (kind === "duotone" && (!duoDark.input.value.trim() || !duoLight.input.value.trim())) return say("Enter the dark and light duotone colors to apply it.");
@@ -1464,7 +1478,7 @@ export function createDesignControls(container, options = {}) {
     const placeSize = numberField("img-place-size", "Band size", { min: 0.1, max: 0.9, step: 0.05, onCommit: placementCommit });
     const placeInset = numberField("img-place-inset", "Inset", { min: 0, max: 200, step: 1, placeholder: "pixels", help: "Room around the picture inside its band", onCommit: placementCommit });
     const placement = h("fieldset", { class: "opf-dc-fieldset", "data-role": "img-placement" }, h("legend", {}, "Placement"), placeEdge.wrap, placeSize.wrap, placeInset.wrap);
-    body.append(fit.wrap, focusX.wrap, focusY.wrap, shape.wrap, radius.wrap, aspect.wrap, opacity.wrap, borderColor.wrap, borderWidth.wrap, recolor.wrap, duoDark.wrap, duoLight.wrap, overlay.wrap, placement);
+    body.append(fit.wrap, focusX.wrap, focusY.wrap, shape.wrap, radius.wrap, aspect.wrap, opacity.wrap, borderColor.wrap, borderWidth.wrap, shadow.wrap, recolor.wrap, duoDark.wrap, duoLight.wrap, overlay.wrap, placement);
     dynamic.image = {
       details,
       load(path) {
@@ -1480,6 +1494,9 @@ export function createDesignControls(container, options = {}) {
         opacity.set(current.opacity === undefined ? "" : String(current.opacity));
         borderColor.set(typeof current.stroke?.color === "string" ? current.stroke.color : "");
         borderWidth.set(current.stroke?.width === undefined ? "" : String(current.stroke.width));
+        const cast = imageShadowChoice(current.shadow);
+        shadow.setOptions(cast.options);
+        shadow.set(cast.value);
         const duotone = current.recolor && typeof current.recolor === "object";
         recolor.set(current.recolor === "grayscale" ? "grayscale" : duotone ? "duotone" : "");
         duoDark.set(duotone ? current.recolor.dark : "");

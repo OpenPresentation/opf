@@ -62,6 +62,7 @@
 // their overrideClrMapping, and no other part differs; the rest are unchanged.
 // opf#922 re-pinned the right-to-left SVG: its isolate marks are embedding marks now, for Safari. With the old marks put back, the drawing is the
 // previous one byte for byte (fc9f1406...).
+// opf#1957 re-pinned the two catalog exports: the gallery has eight more layouts; the slides are the same byte for byte.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -70,10 +71,10 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': '44bf7ca4e8e8a7c3d04e60aa4a435fe5ff7f81855b8f201cd30da1b6004ca577',
+  'metrics.pptx': 'f2574e57988f916806d2ed4bf701fd934a58af3ed07b1e38d38569ffec6040a3',
   'metrics.pptx-default': '25342ff61a5f83b8f5af94933a4471b25cd3cf01c8f52ae0421872076c5592c9',
   'metrics.svg': 'ba8ace36dbd54bcbd1993695c4b3cf7c68ec166514ab2f6116163658fb195798',
-  'rtl.pptx': 'ac0a4f68729154d195378fb7810ee3c5164e4cab13720d726553d3fa77322319',
+  'rtl.pptx': 'a3afb149114a4f0b00892088bec85483224d3f5eafe5bb8d3aa25a86a5ae530f',
   'rtl.pptx-default': 'c350d1c9365293c90fc5030aafd67091d928d5e84b16f0a97be56789cbe5a3d6',
   'rtl.svg': 'f7bf83fc2c5ac827706eb4dba48ec2160e4c80e30934bf412bded72b0c761ec4',
 };

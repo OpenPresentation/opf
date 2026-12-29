@@ -1,0 +1,32 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
+  "id": "hub",
+  "name": "Hub and spoke",
+  "summary": "A center and what it connects, the first entry in the middle.",
+  "keywords": [
+    "Groups of items"
+  ],
+  "direction": "row",
+  "regions": [
+    {
+      "name": "title",
+      "size": 3,
+      "anchor": {
+        "y": "middle"
+      }
+    },
+    {
+      "name": "body",
+      "size": 5,
+      "accepts": [
+        "list"
+      ],
+      "max": 1,
+      "arrangement": "hub"
+    }
+  ],
+  "description": "Show 2 to 7 parts around one center, such as teams on a platform. Write the center as the first list entry and one entry for each part. The title stands beside the diagram.",
+  "preview": {
+    "vectorSrc": "https://www.pptx.gallery/layout-previews/hub.svg"
+  }
+}
