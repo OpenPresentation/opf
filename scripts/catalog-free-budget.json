@@ -16,12 +16,12 @@
     "marp": 818629,
     "pagination": 736337,
     "patch": 730828,
-    "precompiled": 324749,
+    "precompiled": 337457,
     "reveal": 818175,
     "schema": 144695,
     "schema-engine-ajv": 185317,
-    "schema-engine-precompiled": 324780,
-    "schemas": 139820,
+    "schema-engine-precompiled": 337493,
+    "schemas": 144025,
     "shape-catalog": 4843,
     "shape-engine-eager": 40312,
     "shape-engine-lazy": 156,
@@ -104,8 +104,8 @@
       "gzip": 709541
     },
     "precompiled": {
-      "minified": 2093935,
-      "gzip": 315290
+      "minified": 2178255,
+      "gzip": 327628
     },
     "repo-readme": {
       "minified": 17252,
@@ -124,12 +124,12 @@
       "gzip": 179919
     },
     "schema-engine-precompiled": {
-      "minified": 2093982,
-      "gzip": 315320
+      "minified": 2178302,
+      "gzip": 327663
     },
     "schemas": {
-      "minified": 503419,
-      "gzip": 135747
+      "minified": 519100,
+      "gzip": 139830
     },
     "shape-catalog": {
       "minified": 16033,

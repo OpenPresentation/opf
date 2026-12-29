@@ -44,7 +44,8 @@ Every content reference is a bare `id` or `name:id`, and every prefix must name 
 otherwise, a format error that engines reject at their format check). URLs and `pkg:` strings are not references; a named group replaces them. The references are
 `Slide.layout`, `design.theme`, `design.colorScheme` (or its `id`), `design.fontScheme` (or its `id`), the same three on
 `Slide.design`, `narrative`, `audience`, `purpose` and `tone` (a string or an object's `id`), a theme record's
-`colorScheme` and `fontScheme`, and a `language` object's `fontScheme` and `googleFontScheme`. An `audience` or
+`colorScheme` and `fontScheme`, the `extends` of a theme, color scheme or font scheme ([Records that build on a
+record](extends.md)), and a `language` object's `fontScheme` and `googleFontScheme`. An `audience` or
 `purpose` string that is not an id (it has spaces, capitals or punctuation) is free text, never looked up.
 
 ## Resolution
@@ -137,7 +138,7 @@ the same records from `@openpresentation/gallery`, where `defaultCatalog` is `ga
 ## Authoring helpers
 
 - **`embed(document, { catalogs })`** embeds each referenced record once, in the group it resolves in, together with
-  the records it references (a theme's color and font schemes). A bare id from the host default goes under
+  the records it references (a theme's color and font schemes, and the records they build on). A bare id from the host default goes under
   `catalogs.default` with the catalog's source. Records already embedded are kept as they are, except a copy of a built-in
   layout from before OPF 0.35 that fails the layout schema: `catalogs.default` mirrors the built-in records, so it takes the
   current record first (`refreshed`; see [the 0.35 migration note](migrations/0.35.md#self-contained-decks-embedded-copies-of-built-in-layouts)); a copy
@@ -162,7 +163,8 @@ the same records from `@openpresentation/gallery`, where `defaultCatalog` is `ga
   rewrites every reference to the copy, qualified references inside other records included, so the original is dropped
   from its group; an editor calls it on the first edit of a catalog record and applies the edit to the copy.
 - **`updateFromCatalog(document, catalogs, refs?)`** compares the records embedded under `default` and the named groups
-  with the registered catalogs' current ones and returns `{ changes, patch }`. Nothing changes until the author applies
+  with the registered catalogs' current ones and returns `{ changes, patch }`. A change says which `version` the deck has
+  (`embeddedVersion`) and which one the catalog is at (`currentVersion`); a catalog older than the deck's copy is no change. Nothing changes until the author applies
   `patch` (`applyPatch`); `custom` records are never compared.
 - **`resolveReference`**, **`parseReference`** and **`catalogRecords`** (the records a picker can offer, with the
   reference to write for each) are the building blocks.

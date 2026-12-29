@@ -384,12 +384,14 @@ export function importImages({pictures, shapes, relationships, entries, slideInd
 // editable shape. In `full` mode the panel carries OPF_IMAGE_PLACEHOLDER_V1: the slide, the block path, the authored image value
 // and the block's own fields. Import turns an intact tagged panel back into that image block and consumes its label shapes;
 // without a valid tag (provenance false or references-only, a damaged tag) the shapes stay ordinary content, as before.
+// An image block whose asset has a drawing in the deck's colors is the same group, `OPF image drawing N group`: a clear panel of the
+// picture's size and one shape per mark (`... mark i`, background-drawing.js).
 export const IMAGE_PLACEHOLDER_TAG = 'OPF_IMAGE_PLACEHOLDER_V1';
 export const imagePlaceholderGroupName = panel => `${panel} group`;
-const PLACEHOLDER_PANEL = /^OPF image placeholder \d+$/;
-const PLACEHOLDER_GROUP = /^OPF image placeholder \d+ group$/;
+const PLACEHOLDER_PANEL = /^OPF image (?:placeholder|drawing) \d+$/;
+const PLACEHOLDER_GROUP = /^OPF image (?:placeholder|drawing) \d+ group$/;
 const BLOCK_PATH = /^slides\.\d+(?:\.[A-Za-z0-9_:+-]{1,64}){1,32}$/;
-const placeholderPart = (panel, name) => typeof name === 'string' && name.startsWith(`${panel} `) && /^(?:text line|icon) \d+$/.test(name.slice(panel.length + 1));
+const placeholderPart = (panel, name) => typeof name === 'string' && name.startsWith(`${panel} `) && /^(?:text line|icon|mark) \d+$/.test(name.slice(panel.length + 1));
 
 /** Whether a native group is an exported image placeholder group with an identity transform (its children keep their boxes). */
 export function isImagePlaceholderGroup(group) {

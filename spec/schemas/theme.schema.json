@@ -54,6 +54,18 @@
         "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print."
       ]
     },
+    "extends": {
+      "type": "string",
+      "pattern": "^(?:[a-z][a-z0-9-]*:)?[a-z][a-z0-9-]*$",
+      "description": "The theme this one builds on: a reference (a bare id or 'name:id'), resolved in this record's own catalogs group first. This record then writes only what differs, and takes its schemes, background, size, variants and design settings from there. A value written here replaces the one below it, a list replaces the whole list, and objects combine key by key. The name, summary, description, keywords and preview always belong to the record that writes them. At most eight records can stand below one record; one that builds on itself is an error. To change a default theme under its own id, write 'default:' before it, in a deck that has catalogs.default.",
+      "examples": ["studio", "default:minimal"]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "A number the publisher raises with every change to this theme. A tool compares it with the catalog's, so that it can say that a deck has version 3 of a theme that is now at 4 and offer the update. No tool updates a deck by itself.",
+      "examples": [1, 4]
+    },
     "colorScheme": {
       "type": "string",
       "pattern": "^(?:[a-z][a-z0-9-]*:)?[a-z][a-z0-9-]*$",

@@ -698,6 +698,15 @@ const assetCycle: RuleText = (finding) => {
   };
 };
 
+const assetDrawing: RuleText = (finding) => {
+  const found = match(finding.message, /^The (light|dark) drawing of asset (".*?") is not drawn\. ([\s\S]+)$/);
+  if (!found) return undefined;
+  return {
+    message: `The ${found[1]} drawing of asset ${code(unquote(found[2]!))} cannot follow the deck's colors, so the asset's ${code("src")} is drawn. ${found[3]}`,
+    next: `use scheme colors such as ${code("var(--accent1)")}, and only paths, rectangles and linear gradients.`,
+  };
+};
+
 const embeddedDataInline: RuleText = (finding) => {
   const found = match(finding.message, /^(?:An|(\d+)) embedded files? \((\d+) characters\)/);
   if (!found) return undefined;
@@ -910,6 +919,15 @@ const unknownBeat: RuleText = (finding, _context, helpers) => {
   };
 };
 
+const extendsChain: RuleText = (finding) => {
+  const found = match(finding.message, /^([A-Z][a-z ]*?) '(.+?)' builds on '(.+?)', (which|more than)/);
+  if (!found) return undefined;
+  const noun = found[1]!, id = found[2]!, base = found[3]!, own = id.replace(/^.*:/, "") === base;
+  return found[4] === "which"
+    ? { message: `${noun} ${code(id)} builds on ${code(base)}, which builds on it in turn.`, next: own ? `write ${code(`default:${base}`)} to build on the default record of that name, or name another record.` : `change ${code("extends")} to a record that does not build on this one, or remove it.` }
+    : { message: `${noun} ${code(id)} builds on ${code(base)}, more than eight records in all.`, next: `build on a record nearer to the first one.` };
+};
+
 const commentTargetUnknown: RuleText = (finding) => {
   const found = match(finding.message, /^This comment is about the (block|slide) ("(?:[^"\\]|\\.)*"), which/);
   if (!found) return undefined;
@@ -1004,6 +1022,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/undeclared-catalog": undeclaredCatalog,
   "opf/asset-reference": assetReference,
   "opf/asset-cycle": assetCycle,
+  "opf/asset-drawing": assetDrawing,
   "opf/embedded-data-inline": embeddedDataInline,
   "opf/assets-not-last": assetsNotLast,
   "opf/catalog-record": catalogRecord,
@@ -1018,6 +1037,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/icon-invalid": iconInvalid,
   "opf/unknown-beat": unknownBeat,
   "opf/comment-target-unknown": commentTargetUnknown,
+  "opf/extends-chain": extendsChain,
   "opf/slide-theme-dimensions": slideThemeDimensions,
   "opf/variable-unknown": variableUnknown,
   "opf/variable-unknown-value": variableUnknownValue,

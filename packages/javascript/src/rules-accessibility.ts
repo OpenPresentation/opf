@@ -1,7 +1,7 @@
 import { blockSurfaceLayers, chartItemBackdrop, chartTextBackdrop, chartTextColor, slideChartBackdrop, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, chartColorsAsWritten, type ChartBackdrop, chartHighlightAuthored, chartHighlightColors } from './color.js';
 import { chartTextSize } from './chart-axis.js';
 import { chartLabelsAtFoot, chartOptionTarget, dataLabelsForm } from './chart-options.js';
-import { type ComposedItem, type ComposedOverlayShape, type ComposedShape, type LayoutBox, minFontPx, textInkBox } from './composition.js';
+import { type ComposedItem, type ComposedOverlayShape, type ComposedShape, type LayoutBox, drawingLuminance, minFontPx, sampledGrays, textInkBox } from './composition.js';
 import type { ResolvedDesign } from './rule-design.js';
 import { readingRows, visualReadingOrder } from './reading-order.js';
 import { tableGrid } from './table.js';
@@ -82,7 +82,10 @@ function slideBackdrop(context: RuleSlide, box?: { x: number; y: number; width: 
 		const duotone = image.recolor?.type === 'duotone' ? ([resolveTextColor(image.recolor.dark, design, '#000000') ?? '#000000', resolveTextColor(image.recolor.light, design, '#FFFFFF') ?? '#FFFFFF'] as const) : undefined;
 		const edge = image.overlay?.edge ? image.overlay : undefined, reach = box ?? { x: 0, y: 0, ...design.dimensions };
 		const band = edge && overlaps(reach, edge.box) ? { color: resolveTextColor(edge.color, design, '#000000') ?? '#000000', opacity: edge.opacity, whole: within(reach, edge.box) } : undefined;
-		return backdropColors({ kind: 'image', opacity: image.opacity ?? 1, base: '#FFFFFF' }, box, design.dimensions, { overlay, ...(scrim?.grays ? { grays: scrim.grays } : {}), ...(duotone ? { duotone } : {}), ...(band ? { band } : {}) });
+		// A drawing's colors are the slide's own, so what is under the text is known.
+		const at = image.drawing && image.picture && !image.recolor ? image.picture.image : undefined;
+		const grays = at ? sampledGrays(drawingLuminance(image.drawing!, design.colors.background), { left: (reach.x - at.x) / at.width, top: (reach.y - at.y) / at.height, right: (reach.x + reach.width - at.x) / at.width, bottom: (reach.y + reach.height - at.y) / at.height }) : scrim?.grays;
+		return backdropColors({ kind: 'image', opacity: image.opacity ?? 1, base: '#FFFFFF' }, box, design.dimensions, { overlay, ...(grays ? { grays } : {}), ...(duotone ? { duotone } : {}), ...(band ? { band } : {}) });
 	}
 	const under = backdropColors(design.backdrop, box, design.dimensions);
 	// opf#1783: core's automatic scrim over a gradient, over the text region it covers at full opacity.

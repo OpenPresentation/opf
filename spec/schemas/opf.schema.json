@@ -294,6 +294,23 @@
               "type": "string",
               "description": "Optional MIME media type when it cannot be inferred from src.",
               "examples": ["image/svg+xml", "image/png", "text/csv", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"]
+            },
+            "drawing": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["light"],
+              "description": "The picture as a drawing in the deck's colors, for a slide background or an image block. Each version is SVG text whose colors are names of the color scheme, written as CSS variables: var(--accent1) to var(--accent6), var(--light1), var(--light2), var(--dark1), var(--dark2), var(--background) and var(--text). The slide's own background shows wherever the drawing has nothing. It holds svg, g, path, rect, defs, linearGradient and stop elements only, without transforms or styles; where a version has anything else, 'src' is drawn.",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "description": "The drawing for slides with a light background, and for dark ones too when 'dark' is absent.",
+                  "examples": ["<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1600 900\"><path d=\"M900 900C1200 800 1400 500 1600 0V900Z\" fill=\"var(--accent1)\" fill-opacity=\"0.2\"/></svg>"]
+                },
+                "dark": {
+                  "type": "string",
+                  "description": "The drawing for slides with a dark background."
+                }
+              }
             }
           }
         }

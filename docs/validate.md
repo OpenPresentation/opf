@@ -289,6 +289,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/undeclared-catalog`](#opfundeclared-catalog) | Format | error | structure | A reference names a catalog group the document does not declare. |
 | [`opf/asset-reference`](#opfasset-reference) | References | error | structure | An `asset:` reference names an asset that is not in the registry. |
 | [`opf/asset-cycle`](#opfasset-cycle) | References | error | structure | Asset references form a cycle. |
+| [`opf/asset-drawing`](#opfasset-drawing) | References | warning | structure | The `drawing` of an asset cannot be drawn in the deck's colors. |
 | [`opf/embedded-data-inline`](#opfembedded-data-inline) | References | warning | structure | An embedded file is written inside a slide instead of in `assets`. |
 | [`opf/assets-not-last`](#opfassets-not-last) | References | info | structure | `assets` is not the last key of the document. |
 | [`opf/catalog-record`](#opfcatalog-record) | References | error | structure | An embedded or registered catalog record is invalid. |
@@ -299,6 +300,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/unused-reference`](#opfunused-reference) | References | warning | structure | A reference is never cited. |
 | [`opf/chip-unused`](#opfchip-unused) | References | warning | structure | A list's or group's icon look has no icon under it. |
 | [`opf/unused-dataset`](#opfunused-dataset) | References | warning | structure | A dataset is never used. |
+| [`opf/extends-chain`](#opfextends-chain) | References | error | structure | A theme, color scheme or font scheme builds on itself, or on a chain of more than eight others. |
 | [`opf/comment-target-unknown`](#opfcomment-target-unknown) | References | warning | structure | A comment is about a block or slide the document does not have. |
 | [`opf/icon-unknown`](#opficon-unknown) | References | warning | structure | An icon names a set or an icon that does not exist. |
 | [`opf/icon-invalid`](#opficon-invalid) | References | warning | structure | The SVG of an icon cannot be drawn as an icon. |
@@ -841,6 +843,14 @@ Default severity: **error**. Cost: structure. Asset references form a cycle.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
+### `opf/asset-drawing`
+
+Default severity: **warning**. Cost: structure. The `drawing` of an asset cannot be drawn in the deck's colors.
+
+**Why.** A drawing follows the color scheme and the background of each slide only when every color in it is the name of a scheme color and every element has a native PowerPoint shape that looks the same. With anything else in it the asset's `src` is drawn, in its own colors.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
 ### `opf/embedded-data-inline`
 
 Default severity: **warning**. Cost: structure. An embedded file is written inside a slide instead of in `assets`.
@@ -926,6 +936,14 @@ Default severity: **warning**. Cost: structure. A list's or group's icon look ha
 Default severity: **warning**. Cost: structure. A dataset is never used.
 
 **Why.** A dataset no chart or table references is not drawn anywhere.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/extends-chain`
+
+Default severity: **error**. Cost: structure. A theme, color scheme or font scheme builds on itself, or on a chain of more than eight others.
+
+**Why.** A record with `extends` takes what it does not write from the record it names. A chain that comes back to a record it already has, or goes on past eight, never reaches a record that is whole. The slides draw with what the chain gives before that point.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 

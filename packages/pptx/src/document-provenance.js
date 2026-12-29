@@ -1,4 +1,5 @@
 import {ungroupTableIcons} from './icons.js';
+import {isDrawingShape, shownDrawingShapes} from './background-drawing.js';
 import {nativeRunStyleEvidence, hasSourceRunStyles} from './source-run-styles.js';
 import {XMLParser} from './xml.js';
 import {decodeTextTag, encodeTextTag} from './code-provenance.js';
@@ -10,7 +11,7 @@ import {entryIdRecord, validateEntryIdRecord} from './entry-ids.js';
 import {undrawnIconRecord, validateUndrawnIconRecord} from './undrawn-icons.js';
 import {validateCatalogRecord} from '@openpresentation/opf';
 import {SMART_ART_URI} from './smart-art.js';
-import {normalizeColorVariant, parseReference, renamedLayout, renamedLayoutTitlePosition, resolveReference, resolveSocialProfile} from '@openpresentation/opf/composition';
+import {normalizeColorVariant, parseReference, renamedLayout, renamedLayoutTitlePosition, resolveReference, resolveSocialProfile, writtenRecord} from '@openpresentation/opf/composition';
 
 // FF-32: document and slide references survive a PPTX round trip.
 //
@@ -439,13 +440,15 @@ function nativeSlide(entries, path, includeRunStyles = true, {saved = false} = {
   const rels = relationships(entries, path);
   // FA-23: an image background with alt text is a back picture and its overlay is a shape (src/image-provenance.js); both
   // are evidence of design.background with the native slide background, so moving or recoloring them is a background edit.
-  const named = (nodes, key) => array(nodes).filter(node => /^OPF background /.test(String(node?.[key]?.['p:cNvPr']?.name ?? '')));
+  // A background drawing is evidence by the number of its shapes the slide shows: they are the layout's, and a save rewrites their outlines.
+  const drawing = shownDrawingShapes(entries, path, part => relationships(entries, part));
+  const named = (nodes, key) => array(nodes).filter(node => { const name = String(node?.[key]?.['p:cNvPr']?.name ?? ''); return /^OPF background /.test(name) && !isDrawingShape(name); });
   const backgroundObjects = [...named(tree?.['p:pic'], 'p:nvPicPr').map(node => ({spPr: node['p:spPr'], blipFill: node['p:blipFill']})),
     ...named(tree?.['p:sp'], 'p:nvSpPr').map(node => ({spPr: node['p:spPr']}))];
   const background = backgroundObjects.length ? {bg: cSld?.['p:bg'] ?? null, objects: backgroundObjects} : cSld?.['p:bg'] ?? null;
   const inherited = background === null ? inheritedBackground(entries, rels) : null;
   const backgroundHash = (form, evidence = inherited ? {inherited: inherited.bg} : background) =>
-    hash(canonical(withResolvedRelationships(form ? withCropEdges(withoutExtensions(evidence), form) : withoutExtensions(evidence), inherited?.rels ?? rels, entries)));
+    hash((drawing ? `drawing ${drawing} ` : '') + canonical(withResolvedRelationships(form ? withCropEdges(withoutExtensions(evidence), form) : withoutExtensions(evidence), inherited?.rels ?? rels, entries)));
   return {
     structure: hash(structure(tree)),
     ...(includeRunStyles ? {runStyles: nativeRunStyleEvidence(withoutExtensions(tree ?? null), hash)} : {}),
@@ -533,9 +536,11 @@ export function referencedCatalogs(catalogs, references) {
     const found = resolveReference(document, kind, reference, {catalogs: [], ...(group !== undefined ? {group} : {})});
     if (!found || found.origin !== 'document') continue;
     const holder = result[found.group] = object(result[found.group]) ? result[found.group] : {};
-    holder[kind] = {...(object(holder[kind]) ? holder[kind] : {}), [found.id]: clone(found.record)};
+    holder[kind] = {...(object(holder[kind]) ? holder[kind] : {}), [found.id]: clone(writtenRecord(found))};
+    if (found.extends) queue.push({kind, reference: found.extends.chain[0].record.extends, group: found.group});
+    const written = writtenRecord(found);
     if (kind === 'themes') for (const [schemeKind, field] of [['colorSchemes', 'colorScheme'], ['fontSchemes', 'fontScheme']]) {
-      const inner = referenceOf(found.record[field]);
+      const inner = referenceOf(written[field]);
       if (inner !== undefined && parseReference(inner)) queue.push({kind: schemeKind, reference: inner, group: found.group});
     }
   }
