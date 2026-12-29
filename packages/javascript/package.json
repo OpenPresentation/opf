@@ -88,6 +88,10 @@
       "types": "./dist/data.d.ts",
       "import": "./dist/data.js"
     },
+    "./model-file": {
+      "types": "./dist/model-file.d.ts",
+      "import": "./dist/model-file.js"
+    },
     "./font-policy": {
       "types": "./dist/font-policy.d.ts",
       "import": "./dist/font-policy.js"

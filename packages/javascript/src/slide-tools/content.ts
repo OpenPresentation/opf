@@ -659,7 +659,7 @@ export function placeContent(slide: Obj, items: readonly Item[], ctx: Ctx, path:
     list.push(payload);
   }
 }
-const ROOTS = new Set(["text", "list", "image", "video", "embed", "chart", "table", "code", "metric", "quote", "timeline", "diagram"]);
+const ROOTS = new Set(["text", "list", "image", "video", "embed", "model", "chart", "table", "code", "metric", "quote", "timeline", "diagram"]);
 
 /** An opening slide that holds only a title and a line or two reads as title, subtitle and text. */
 export function openers(slide: Obj, items: { kind: string; payload?: Obj }[], opener: boolean): void {

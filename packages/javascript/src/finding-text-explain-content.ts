@@ -118,6 +118,11 @@ export const CONTENT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Demo", video: { src: "data:video/mp4;base64,AAAA", title: "Demo" } },
     { title: "Demo", video: { src: "./demo.mp4", title: "Demo" } },
   ),
+  "opf/model-file-type": ex(
+    "Export the model from your 3D program as binary glTF (`.glb`), and name that file in `src`.",
+    { title: "The motor", model: { src: "./motor.fbx", alt: "An electric motor" } },
+    { title: "The motor", model: { src: "./motor.glb", alt: "An electric motor" } },
+  ),
   "opf/slide-timing": ex(
     "Set `design.advance.after` to a number of seconds, or to `\"video\"` on a slide whose first clip does not loop. To wait for the presenter instead, set `on` to `\"click\"`.",
     { slides: [{ title: "Results", text: "Revenue grew.", design: { advance: "time" } }] },

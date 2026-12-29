@@ -130,7 +130,7 @@ function mergeObject(base: Record<string, unknown>, ours: Record<string, unknown
 }
 
 /** The fields that hold what a slide or block shows. A block has one of them, so two that were each right alone make a broken block together. */
-const CONTENT = ["text", "list", "bullets", "image", "video", "audio", "views", "embed", "chart", "table", "code", "metric", "quote", "timeline", "diagram", "shape", "path", "icon", "math", "blocks"];
+const CONTENT = ["text", "list", "bullets", "image", "video", "audio", "views", "embed", "model", "chart", "table", "code", "metric", "quote", "timeline", "diagram", "shape", "path", "icon", "math", "blocks"];
 const contentOf = (value: Record<string, unknown>) => Object.fromEntries(CONTENT.filter((key) => has(value, key)).map((key) => [key, value[key]]));
 /** One kind of content was replaced with another: a field went and a different one came. */
 const swapped = (before: object, after: object) => Object.keys(before).some((key) => !has(after, key)) && Object.keys(after).some((key) => !has(before, key));

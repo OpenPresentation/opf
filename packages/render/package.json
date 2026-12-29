@@ -432,7 +432,8 @@
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.5.438",
     "playwright": "1.66.1",
-    "sharp": "0.35.6"
+    "sharp": "0.35.6",
+    "three": "0.186.1"
   },
   "bin": {
     "opf-preview-fonts": "./dist/preview-fonts-cli.js"

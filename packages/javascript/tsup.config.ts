@@ -18,6 +18,7 @@ const entry = {
   "symbol-font-encodings": "src/symbol-font-encodings.ts",
   "shape-geometry": "src/shape-geometry.ts",
   "shape-catalog": "src/shape-catalog.ts",
+  "model-file": "src/model-file.ts",
   data: "src/data.ts",
   pagination: "src/pagination.ts",
   composition: "src/composition.ts",

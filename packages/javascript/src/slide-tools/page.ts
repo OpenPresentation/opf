@@ -147,7 +147,7 @@ class Writer {
   /** Blocks whose look only a drawing keeps. */
   private drawnOnly(item: PageItem, nodes: readonly HtmlElement[]): boolean {
     const { field, payload } = item;
-    if (["chart", "timeline", "shape"].includes(field)) return true;
+    if (["chart", "timeline", "shape", "model"].includes(field)) return true;
     if (field === "diagram") return !(this.host.mermaid && mermaidOf(payload.diagram));
     if (field === "embed") return !this.host.frames;
     if (field === "video") return this.source(payload.video) === undefined;
