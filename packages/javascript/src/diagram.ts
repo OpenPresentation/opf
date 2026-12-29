@@ -61,7 +61,7 @@ function peleSource(payload: DiagramPayload): { ok: true; source: string; transl
     // In a browser the reader loads on demand (ensureDiagrams), like a pele type.
     if (!plantumlReader()) return { ok: false, issue: { code: 'diagram-unloaded', message: 'The PlantUML reader is still loading.' } };
     const result = plantumlToMermaid(payload.source, { maxEdges: DIAGRAM_MAX_EDGES });
-    return result.ok ? { ok: true, source: result.translation.mermaid, translated: true, from: 'PlantUML', name: PLANTUML_NAMES[result.translation.diagram] } : { ok: false, issue: result.issue };
+    return result.ok ? { ok: true, source: result.translation.mermaid, translated: true, from: 'PlantUML', name: PLANTUML_NAMES[result.translation.diagram], ids: result.translation.ids } : { ok: false, issue: result.issue };
   }
   const result = dotToMermaid(payload.source, { maxEdges: DIAGRAM_MAX_EDGES });
   return result.ok ? { ok: true, source: result.translation.mermaid, translated: true, from: 'DOT', name: 'graph', ids: result.translation.ids } : { ok: false, issue: result.issue };
@@ -445,6 +445,76 @@ export function diagramHighlightNameIssues(value: unknown): DiagramHighlightIssu
   let drawn: Drawn;
   try { drawn = draw(pele.source, 1280, { measure: namesMeasure, idPrefix: 'opf-names' }, peleLimit(pele.translated)); } catch { return []; }
   return highlightDiagram(value, drawn as unknown as ComposedDiagram).issues.filter(issue => issue.code === 'diagram-highlight-unknown-name');
+}
+
+/** One box, state, actor or use case of a diagram (diagramParts). */
+export interface DiagramPart {
+  /** The `data-id` it is drawn with (paintDiagram keeps it with `classes`). */
+  id: string;
+  /** What the source calls it: a DOT or PlantUML name that is no Mermaid id is drawn under a generated `id`. */
+  name: string;
+  /** Its text, with `\n` between lines; empty for the start and end marks of a state diagram. */
+  label: string;
+}
+
+/** One link of a diagram (diagramParts). `from` and `to` are the `id`s of its ends, as drawn. */
+export interface DiagramLinkPart { id: string; from: string; to: string; label: string }
+
+/** What a link diagram is made of (diagramParts). */
+export interface DiagramParts {
+  type: 'flowchart' | 'state' | 'usecase';
+  /** What the author wrote it as: `component` for a PlantUML component diagram, else `type`. */
+  written: 'flowchart' | 'state' | 'usecase' | 'graph' | 'component';
+  nodes: DiagramPart[];
+  /** The boxes that hold other boxes: subgraphs, clusters, composite states and system boundaries. */
+  groups: DiagramPart[];
+  links: DiagramLinkPart[];
+}
+
+/** A label of a parsed pele model as text: entities read, line breaks as `\n`, other markup dropped. */
+const labelOfParsed = (text: unknown): string => typeof text !== 'string' ? '' : decodeXml(text.replace(/<br\s*\/?>/gi, '\n').replace(/<\/?[a-z][^>]*>/gi, '').replace(/ﬂ°°(\d+)¶ß/g, '&#$1;').replace(/ﬂ°(\w+)¶ß/g, '&$1;')).split('\n').map(line => line.trim()).join('\n').trim();
+
+/**
+ * The boxes and links of a flowchart, state diagram, use case diagram, DOT graph or PlantUML component diagram, with the ids they are drawn
+ * with and the names the source gives them, so an editor can say what a click on the drawing means in the source. Undefined for every other
+ * kind, for a PlantUML activity diagram (its boxes have no names) and for a source that cannot be read.
+ */
+export function diagramParts(value: unknown): DiagramParts | undefined {
+  const payload = diagramPayload(value);
+  if (!payload || !checkDiagram(value).ok) return undefined;
+  const pele = peleSource(payload);
+  if (!pele.ok || pele.name === PLANTUML_NAMES.activity) return undefined;
+  let parsed: Record<string, any>;
+  try { parsed = parseMermaid(pele.source, { limit: peleLimit(pele.translated), maxEdges: DIAGRAM_MAX_EDGES }) as unknown as Record<string, any>; } catch { return undefined; }
+  const names = new Map(Object.entries(pele.ids ?? {}).map(([name, id]) => [id, name]));
+  const part = (id: string, label: unknown): DiagramPart => ({ id, name: names.get(id) ?? id, label: labelOfParsed(label) });
+  if (parsed.type === 'flowchart') {
+    const groups = (parsed.subgraphs as { id: string; title?: string }[]).map(group => part(group.id, group.title));
+    const grouped = new Set(groups.map(group => group.id));
+    return {
+      type: 'flowchart', written: pele.from === 'DOT' ? 'graph' : pele.from === 'PlantUML' ? 'component' : 'flowchart', groups,
+      nodes: [...(parsed.nodes as Map<string, { id: string; text?: string }>).values()].filter(node => !grouped.has(node.id)).map(node => part(node.id, node.text)),
+      links: (parsed.edges as { id: string; start: string; end: string; text?: string }[]).map(edge => ({ id: edge.id, from: edge.start, to: edge.end, label: labelOfParsed(edge.text) })),
+    };
+  }
+  if (parsed.type === 'state') {
+    const graph = parsed.graph as { nodes: { id: string; label?: string; isGroup?: boolean; shape?: string }[]; edges: { id: string; start: string; end: string; label?: string }[] };
+    const nodes = graph.nodes.filter(node => node.shape !== 'note' && node.shape !== 'noteGroup');
+    const known = new Set(nodes.map(node => node.id));
+    return {
+      type: 'state', written: 'state',
+      groups: nodes.filter(node => node.isGroup).map(node => part(node.id, node.label)), nodes: nodes.filter(node => !node.isGroup).map(node => part(node.id, node.shape === 'stateStart' || node.shape === 'stateEnd' ? '' : node.label)),
+      links: graph.edges.filter(edge => known.has(edge.start) && known.has(edge.end)).map(edge => ({ id: edge.id, from: edge.start, to: edge.end, label: labelOfParsed(edge.label) })),
+    };
+  }
+  if (parsed.type === 'usecase') {
+    const listed = (map: Map<string, { id: string; label?: string }> | { id: string; label?: string }[]) => [...map.values()].map(node => part(node.id, node.label));
+    return {
+      type: 'usecase', written: 'usecase', nodes: [...listed(parsed.actors), ...listed(parsed.useCases)], groups: listed(parsed.systemBoundaries),
+      links: (parsed.relationships as { id: string; source: string; target: string; label?: string }[]).map(edge => ({ id: edge.id, from: edge.source, to: edge.target, label: labelOfParsed(edge.label) })),
+    };
+  }
+  return undefined;
 }
 
 const OTHER_DIRECTION: Readonly<Record<string, string>> = { LR: 'TB', TB: 'LR', TD: 'LR', RL: 'BT', BT: 'RL' };

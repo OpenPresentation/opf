@@ -1,7 +1,7 @@
 // The findings reporter shared by render, export and import. It extends the `opf validate` report: same fields
 // (`valid`, `schemaValid`, `findings`, `counts`, `checks`, `sha256`, `opfVersion`), same finding shape
 // (`ruleId`, `severity`, `category`, `path` as a JSON Pointer, `scope`, `message`, `help`), so one consumer reads all of them.
-// Renderer, exporter and importer findings are appended with a `render/`, `pptx/`, `pdf/`, `fonts/` or `import/`
+// Renderer, exporter and importer findings are appended with a `render/`, `pptx/`, `odp/`, `pdf/`, `fonts/` or `import/`
 // rule prefix and the same word as their category. Exit status follows --fail-on: an error always fails, a warning
 // fails under --fail-on warning.
 import type { ExpandedPictures } from "../pictures.js";
@@ -14,7 +14,7 @@ const rank: Record<FindingSeverity, number> = { error: 3, warning: 2, info: 1 };
 /** True when any finding is at or above the level (the `--fail-on` rule). */
 export const reaches = (findings: readonly { severity: FindingSeverity }[], level: FindingSeverity): boolean => findings.some((finding) => rank[finding.severity] >= rank[level]);
 
-export type Source = "render" | "pptx" | "pdf" | "html" | "mp4" | "fonts" | "import" | "cli";
+export type Source = "render" | "pptx" | "odp" | "pdf" | "html" | "mp4" | "fonts" | "import" | "cli";
 
 /** Codes that only note a harmless substitution or a note about what was embedded; everything else a library reports is a warning. */
 const INFO = new Set([
@@ -34,6 +34,7 @@ const INFO = new Set([
 	"diagram-shapes-unavailable",
 	"chart-map-shapes-unavailable",
 	"chart-picture-unavailable",
+	"chart-drawn-as-shapes",
 	"smartart-unavailable",
 	"arrangement-adapted",
 	"prepared-late",
@@ -82,6 +83,8 @@ const HELP: Record<string, string> = {
 	// opf-pptx: export findings.
 	"views-first-only": "Nothing needs to change: the web viewer shows every view. To show another one in PowerPoint, put it first in `views`, or give each view a slide of its own.",
 	"clip-not-embedded": "Save the clip as an MP4 file beside the deck or give its https address, and export without `offline`, so that the output can play it from inside the file.",
+	"chart-drawn-as-shapes": "Nothing needs to change: the chart looks right and its parts can be edited one by one. For a chart with a data table in LibreOffice, use a column, bar, line, area, pie or scatter chart.",
+	"odp-clip-adapted": "Nothing needs to change if that is fine; otherwise cut or speed up the clip file itself before the export.",
 	"clip-speed-dropped": "Nothing needs to change if normal speed is fine; otherwise change the speed of the clip file itself before the export.",
 	"clip-captions-dropped": "In PowerPoint, select the video and choose Playback, Insert Captions, then the deck's captions file.",
 	"slide-timing-dropped": "Embed the clip the slide waits for, or set `design.advance.after` to a number of seconds.",
@@ -245,10 +248,12 @@ const HELP: Record<string, string> = {
 	"unsupported-table-merge": "The merged cells are malformed, so the table imports every cell without merges rather than hide text behind a guessed one. Merge the cells again in OPF if needed.",
 	"odp-line-skipped": "The ODP line was not imported: a dimension line, or a line or connector with no stroke or no position, has no OPF form. Draw it again in OPF as a connector or a line shape if it matters.",
 	"odp-custom-shape-skipped": "The ODP custom shape is drawn from formulas (enhanced geometry) that match no OPF preset, such as a Fontwork or freeform shape, so its outline was left out and only its text was imported. Add a preset or path shape in OPF if the outline matters.",
+	"odp-gradient-adapted": "OPF slide backgrounds take linear gradients, so the ODP slide's round or square one was imported as a linear one in the same colors. Review the background.",
+	"odp-clip-skipped": "OPF plays clips from files, not from inside the deck. Save the sound or video out of the ODP beside the deck, and set it as a `video` block.",
 	"odp-object-skipped": "The ODP slide embeds an object that is not a chart (a formula, a spreadsheet or another document), which OPF cannot hold, so it was left out. Export it as a picture and add that to the slide if it matters.",
 	"odp-picture-skipped": "The ODP picture is missing from the package or is in a format OPF does not take (such as WMF, EMF or SVM), so it was left out. Save the picture as PNG, JPEG or SVG and add it to the slide.",
 	"odp-chart-skipped": "The ODP chart is of a kind OPF cannot draw (such as stock, bubble or surface) or holds no data table, so it was left out. Rebuild it in OPF from its data with a chart type OPF has.",
-	"odp-chart-combo-flattened": "The ODP chart mixes series types (such as columns and a line), and fromOdp imported it as one chart type. Review the chart; an OPF combo chart (chart type combo with lineSeries) draws columns and lines together.",
+	"odp-chart-combo-flattened": "The ODP chart mixes series types that OPF does not draw together (such as areas and columns), and opf-odp imported it as one chart type. Review the chart; an OPF combo chart (chart type combo with lineSeries) draws columns and lines together.",
 	"table-header-in-body": "A merge crosses the first row, so the table imports without a repeated header row; the first row keeps its formatting as a body row.",
 	"unsupported-image-format": "Replace the placeholder with a PNG, JPEG, GIF, WebP or SVG version of the picture, or embed one of those formats in PowerPoint and import the deck again.",
 	"unsupported-image-orientation": "The picture was imported without its rotation or mirroring, which OPF cannot express; the original image bytes were kept. Rotate or mirror the image file itself if it matters.",

@@ -37,6 +37,10 @@ export interface EditorDecoration {
   /** The browser tooltip of a mark. */
   title?: string;
   line?: boolean;
+  /** With `line`: a CSS color the lines get as `--opf-decoration-color`. */
+  color?: string;
+  /** With `line`: words the first line gets as `data-label`, for a stylesheet to show. */
+  label?: string;
   /** Kept as given, for `getDecorations`. */
   data?: unknown;
 }

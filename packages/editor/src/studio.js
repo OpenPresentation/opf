@@ -15,6 +15,10 @@ import { createSelection } from "./studio-kit/selection.js";
 import { formatKey, isHandled, markHandled, matchKey } from "./studio-kit/commands.js";
 import { createSlideAdapter, composeSlideGeometry } from "./slide-adapter.js";
 import { createStudioCommands, contextMenuGroups, STUDIO_INSERT_HINTS, STUDIO_INSERT_KINDS, STUDIO_INSERT_LABELS } from "./studio-commands.js";
+import { resolveAssetStore } from "./asset-store.js";
+import { prepareImageAsset } from "./assets.js";
+import { openPictureFinder } from "./picture-finder.js";
+import { createDiagramCanvas } from "./diagram-canvas.js";
 import { createStudioCanvas, dottedPath, isTextNode } from "./studio-canvas.js";
 import { createStudioLayers } from "./studio-layers.js";
 import { createStudioDesign } from "./studio-design.js";
@@ -27,7 +31,7 @@ import { groupLayoutChoices } from "./layout-templates.js";
 import { buildLayoutDiagram } from "./layout-diagram.js";
 import { prepareSave } from "./catalogs.js";
 import { prepareOpfImport } from "./transfer.js";
-import { collectReservedPresentationIds } from "./presentation-ids.js";
+import { collectReservedPresentationIds, newId } from "./presentation-ids.js";
 import { regionsAsBlocks } from "./content-actions.js";
 import { downloadSourceFile, copyText } from "./workspace-source.js";
 import { DECK_FILE_ACCEPT, readDeckFile } from "./read-deck-file.js";
@@ -376,12 +380,13 @@ export function createStudio(ctx) {
   // ---- the parts --------------------------------------------------------------------------------------------------------------------------
   const canvasView = createStudioCanvas({ dom, elements: { root, viewport: shell.viewport, stage: shell.stage, frame: shell.frame, overlay: shell.overlay }, canvas, adapter, studio: s });
   const layers = createStudioLayers(shell.layersHost, { dom, adapter, studio: s });
-  const design = createStudioDesign(shell.tabs.design.panel.firstChild, { dom, ui, studio: s, catalogs: ctx.hostCatalogs, designOptions: typeof options.design === "object" ? options.design : {}, onAddAsset: options.onAddAsset });
+  const design = createStudioDesign(shell.tabs.design.panel.firstChild, { dom, ui, studio: s, catalogs: ctx.hostCatalogs, designOptions: typeof options.design === "object" ? options.design : {}, onAddAsset: resolveAssetStore(options).upload });
 
   function paint() {
     if (destroyed) return;
     root.dataset.editing = s.editingText() ? "true" : "false";
     canvasView.paint();
+    s.diagramCanvas?.refresh();
     syncStatus();
     syncBar();
   }
@@ -535,13 +540,39 @@ export function createStudio(ctx) {
     for (const [id, button] of Object.entries(shell.sheetButtons)) button.setAttribute("aria-pressed", String(id === sheet));
     if (sheet === "design" || sheet === "review") showTab(sheet);
   }
-  function closeSheet() { sheet = null; root.dataset.sheet = ""; for (const button of Object.values(shell.sheetButtons)) button.setAttribute("aria-pressed", "false"); }
+  // The side panel: whatever asks a question or lists something stands here, in the place of Design and Review, and never over the page. It
+  // is one element at a time, on a phone inside the bottom sheet, and at the right of the slide where the right panel is not shown.
+  let side = null;
+  function closeSide() { side?.close(); }
+  function openSide(element, onClose) {
+    closeSide();
+    const asSheet = root.dataset.width === "narrow" && layout === "studio" && sheet !== "design";
+    if (asSheet) openSheet("design");
+    const beside = win.getComputedStyle(shell.right).display !== "none";
+    element.classList.add(`${PREFIX}-side`);
+    if (beside) shell.right.dataset.side = "true";
+    (beside ? shell.right : shell.center).append(element);
+    const own = side = {
+      close() {
+        if (side !== own) return;
+        side = null;
+        element.remove();
+        delete shell.right.dataset.side;
+        if (asSheet && sheet === "design") closeSheet();
+        onClose?.();
+      },
+    };
+    return own;
+  }
+  s.openSide = openSide;
+  function closeSheet() { closeSide(); sheet = null; root.dataset.sheet = ""; for (const button of Object.values(shell.sheetButtons)) button.setAttribute("aria-pressed", "false"); }
   for (const [id, button] of Object.entries(shell.sheetButtons)) listen(button, "click", () => openSheet(id));
 
   // ---- tabs (Design, Review, host panels) -------------------------------------------------------------------------------------------------
   const tabIds = Object.keys(shell.tabs).filter((id) => shell.tabs[id].tab);
   function showTab(id, { focus = false } = {}) {
     if (!shell.tabs[id]?.tab) return false;
+    closeSide();
     for (const name of tabIds) {
       const { tab, panel } = shell.tabs[name];
       const on = name === id;
@@ -653,6 +684,26 @@ export function createStudio(ctx) {
     if (!ctx.slots.layouts) return "Layout Studio is not part of this editor.";
     const slide = ui.get(`/slides/${ctx.slideIndex()}`);
     return typeof slide?.layout === "string" ? true : "This slide has no layout to edit. Choose one first.";
+  };
+  /**
+   * CE-10: why the host's rule keeps the person from editing the selection ("" when it does not). For a command, also what the command
+   * changes beyond the selection: the list of blocks or slides it adds to, removes from or reorders.
+   */
+  s.lockReason = (command, scope = "selection") => {
+    const slide = `/slides/${ctx.slideIndex()}`;
+    const paths = [];
+    if (scope === "slides" || s.slideScope() && /\.(?:cut|delete|duplicate)$/u.test(command ?? "")) paths.push(command === "studio.slide.hide" ? `${slide}/hidden` : "/slides", ...(/\.(?:cut|delete)$/u.test(command) ? [slide] : []));
+    else {
+      const nodes = s.selectedNodes();
+      paths.push(...(nodes.length ? nodes.map((node) => node.path) : [slide]));
+      if (command === "studio.paste" || command?.startsWith("studio.insert.")) paths.push(`${slide}/blocks`);
+      else if (/^studio\.(?:cut|delete|duplicate|move|group|ungroup)/u.test(command ?? "")) paths.push(...paths.filter((path) => /\/blocks\/\d+$/u.test(path)).map((path) => path.replace(/\/\d+$/u, "")));
+    }
+    for (const path of new Set(paths)) {
+      const { allowed, reason } = session.canEdit(path || slide);
+      if (!allowed) return reason;
+    }
+    return "";
   };
   s.textTarget = () => {
     const node = s.primaryNode();
@@ -904,6 +955,10 @@ export function createStudio(ctx) {
     if (typeof place === "string") { announce(place); return false; }
     const verdict = s.insertVerdict(kind, place.target);
     if (verdict !== true) { announce(verdict); return false; }
+    if (kind === "image" && (assetStore.search || assetStore.upload)) {
+      choosePicture("Insert a picture", (image) => insertBlock({ image }, kind, place));
+      return true;
+    }
     if (kind === "video") { promptVideo((src) => insertBlock({ video: { src } }, kind, place)); return true; }
     return insertBlock(newBlock(kind), kind, place);
   };
@@ -911,10 +966,7 @@ export function createStudio(ctx) {
     if (s.editingText() && !canvas.commit()) return false;
     // A deck that uses ids gives the new block one too (`chart-2`, unused), so its key survives later moves.
     if (typeof ui.get(`/slides/${ctx.slideIndex()}/id`) === "string" && block.id === undefined) {
-      const taken = new Set(collectReservedPresentationIds(ui.presentation));
-      let number = 1;
-      while (taken.has(`${kind}-${number}`)) number += 1;
-      block.id = `${kind}-${number}`;
+      block.id = newId(kind, new Set(collectReservedPresentationIds(ui.presentation)));
     }
     const label = `Inserted ${STUDIO_INSERT_LABELS[kind].toLowerCase()}`;
     const result = adapter.apply("paste", { kind: "opf-studio-blocks", blocks: [block], count: 1 }, { ...place, label });
@@ -929,18 +981,56 @@ export function createStudio(ctx) {
     if (!found) return false;
     return s.insert(kind, { target: found.target, index: found.index });
   };
+  // CE-12: the host's pictures. `place(image)` uses the chosen one, as one undo step with the asset of a picture the deck keeps itself.
+  const assetStore = resolveAssetStore(options);
+  async function choosePicture(title, place) {
+    if (s.editingText() && !canvas.commit()) return false;
+    const chosen = await openPictureFinder(dom, openSide, { store: assetStore, title, maxBytes: options.design?.maxImageBytes, onError: announce });
+    if (destroyed) return false;
+    if (!chosen) { if (!side) canvasView.focusPrimary(); return false; }
+    const alt = chosen.alt ? { alt: chosen.alt } : {};
+    let done = false;
+    try {
+      session.transact(() => {
+        let { src } = chosen;
+        if (chosen.image) {
+          const asset = prepareImageAsset(session.presentation, chosen.image, alt);
+          session.applyPatch(asset.patches, { source: "studio" });
+          src = asset.reference;
+        }
+        done = place({ src, ...alt }) !== false;
+      }, { source: "studio", label: title });
+    } catch (error) { announce(error.message); return false; }
+    canvasView.focusPrimary();
+    return done;
+  }
+  s.replacePicture = () => {
+    const node = s.primaryNode(), dotted = node && dottedPath(node.path);
+    if (!dotted) return false;
+    const path = node.kind === "implicit" ? dotted : `${dotted}.image`, { id } = node;
+    if (session.get(path) === undefined) return false;
+    choosePicture("Replace picture", (image) => {
+      if (session.get(path) === undefined || scene().node(node.key)?.id !== id) { announce("That picture is no longer here."); return false; }
+      // The title, description and callouts inside `image` were about the old picture. The block keeps its fit, shape, caption and place.
+      session.set(path, image, { source: "studio" });
+      announce("Replaced the picture.");
+      return true;
+    });
+    return true;
+  };
   function promptVideo(done) {
-    const dialog = el("div", `${PREFIX}-dialog`, { role: "dialog", "aria-modal": "true", "aria-labelledby": "opf-studio-video-title" });
+    const panel = el("section", "", { "aria-labelledby": "opf-studio-video-title" });
     const input = el("input", `${PREFIX}-input`, { type: "url", placeholder: "https://…", "aria-label": "Video address" });
     const ok = dom.button(`${PREFIX}-action`, { text: "Insert video" });
     const cancel = dom.button(`${PREFIX}-action`, { text: "Cancel" });
-    const close = () => { dialog.remove(); canvasView.focusPrimary(); };
+    let open = null;
+    const close = () => { open.close(); canvasView.focusPrimary(); };
     ok.addEventListener("click", () => { const value = input.value.trim(); if (!value) { input.focus(); return; } close(); done(value); });
     cancel.addEventListener("click", close);
-    dialog.addEventListener("keydown", (event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); close(); } if (event.key === "Enter" && event.target === input) ok.click(); });
-    dialog.append(el("h2", `${PREFIX}-dialog-title`, { id: "opf-studio-video-title", text: "Insert a video" }), input, el("div", `${PREFIX}-actions`));
-    dialog.lastChild.append(ok, cancel);
-    root.append(dialog);
+    panel.addEventListener("keydown", (event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); close(); } if (event.key === "Enter" && event.target === input) ok.click(); });
+    panel.append(el("h2", `${PREFIX}-dialog-title`, { id: "opf-studio-video-title", text: "Insert a video" }), input, el("div", `${PREFIX}-actions`));
+    panel.lastChild.append(ok, cancel);
+    open = openSide(panel);
     input.focus();
   }
 
@@ -960,11 +1050,36 @@ export function createStudio(ctx) {
     for (const target of host.querySelectorAll("[data-canvas-target]")) if (matches(target.getAttribute("data-opf-path"))) return target.getAttribute("data-opf-path");
     return null;
   }
-  s.beginTextEdit = (key, { point, replace } = {}) => {
+  // A diagram opens with its boxes and links to edit; one that is only text (a pie, a sequence) opens its text.
+  const diagramAt = (path) => {
+    const found = s.slideGeometry(), item = found?.items?.find((entry) => entry.path === path && entry.diagram);
+    if (!item) return undefined;
+    const { box } = item.diagram;
+    return { svg: item.diagram.svg, scale: item.diagram.fontSize / box.width, box: { x: box.x / found.width, y: box.y / found.height, w: box.width / found.width, h: box.height / found.height } };
+  };
+  const diagramCanvas = createDiagramCanvas({
+    dom, overlay: shell.overlay, announce, drawing: diagramAt,
+    read: (path) => session.get(path),
+    write: (path, value, label) => session.set(path, value, { label, source: "studio" }),
+    openText: (path) => { root.dataset.editing = "true"; canvas.beginEdit(path); root.dataset.editing = s.editingText() ? "true" : "false"; },
+    onOpen: () => { root.dataset.diagram = "true"; syncActionBar(); },
+    onClose: ({ focus }) => { delete root.dataset.diagram; syncActionBar(); if (focus) canvasView.focusPrimary(); },
+  });
+  s.diagramCanvas = diagramCanvas;
+  const diagramPathOf = (node) => { const dotted = dottedPath(node.path); return s.slideGeometry()?.items?.find((entry) => entry.diagram && (entry.path === dotted || entry.path.startsWith(`${dotted}.`)))?.path; };
+  s.editDiagram = ({ point } = {}) => {
+    const node = s.primaryNode(), path = node && diagramPathOf(node);
+    if (!path) return false;
+    const { allowed, reason } = session.canEdit(path);
+    if (!allowed) { announce(reason); return false; }
+    return diagramCanvas.open(path, point) || s.beginTextEdit(node.key, { point, text: true });
+  };
+  s.beginTextEdit = (key, { point, replace, text } = {}) => {
     const node = scene().node(key);
     if (!node) return false;
     if (s.readOnly) { announce("This editor is read-only."); return false; }
     if (!(selection.items.length === 1 && selection.primary === key)) setSelection([key], { source: "canvas" });
+    if (node.type === "diagram" && node.kind !== "part" && !text) return s.editDiagram({ point });
     const path = textPathOf(node, point);
     if (!path) { announce("There is no text to edit here."); return false; }
     root.dataset.editing = "true";
@@ -1149,10 +1264,24 @@ export function createStudio(ctx) {
     });
     back.focus();
   }
+  // Unsaved changes: the question stands in the layout's own bar.
+  function askToLeave() {
+    const crumbs = shell.crumbs, kept = [...crumbs.childNodes];
+    const leave = dom.button(`${PREFIX}-action`, { text: "Leave without saving", attributes: { "data-handoff": "leave" } });
+    const stay = dom.button(`${PREFIX}-action ${PREFIX}-primary`, { text: "Keep editing", attributes: { "data-handoff": "stay" } });
+    const keep = () => { crumbs.replaceChildren(...kept); crumbs.querySelector("[data-handoff=back]")?.focus(); };
+    const question = el("div", `${PREFIX}-leave`, { role: "group", "aria-label": "Unsaved layout changes" });
+    question.append(el("p", "", { role: "alert", text: "This layout has changes you haven't saved." }), leave, stay);
+    leave.addEventListener("click", () => closeLayout());
+    stay.addEventListener("click", keep);
+    question.addEventListener("keydown", (event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); keep(); } });
+    crumbs.replaceChildren(question);
+    stay.focus();
+  }
   function closeLayout({ ask = false } = {}) {
     if (!layoutHandoff) return true;
     const changed = JSON.stringify(layoutHandoff.part.editor.getRecord()) !== layoutHandoff.start;
-    if (ask && changed && !win.confirm("Leave the layout without saving your changes?")) return false;
+    if (ask && changed) { askToLeave(); return false; }
     const { slide, recordId, selection: kept } = layoutHandoff;
     layoutHandoff = null;
     shell.layoutsArea.hidden = true;
@@ -1306,17 +1435,15 @@ export function createStudio(ctx) {
   };
 
   // ---- the shortcut sheet --------------------------------------------------------------------------------------------------------------
-  let sheetDialog = null;
   function openShortcutSheet() {
-    sheetDialog?.close();
     const returnFocus = doc.activeElement;
-    const dialog = el("div", `${PREFIX}-dialog ${PREFIX}-shortcuts`, { role: "dialog", "aria-modal": "true", "aria-labelledby": "opf-studio-shortcuts-title" });
+    const panel = el("section", `${PREFIX}-shortcuts`, { "aria-labelledby": "opf-studio-shortcuts-title" });
     const search = el("input", `${PREFIX}-input`, { type: "search", placeholder: "Search commands", "aria-label": "Search commands" });
     const list = el("div", `${PREFIX}-shortcutlist`);
     const close = dom.button(`${PREFIX}-iconbutton`, { label: "Close", iconName: "X", size: 16 });
     const head = el("div", `${PREFIX}-dialoghead`);
     head.append(el("h2", `${PREFIX}-dialog-title`, { id: "opf-studio-shortcuts-title", text: "Keyboard shortcuts" }), close);
-    dialog.append(head, search, list);
+    panel.append(head, search, list);
     const draw = () => {
       const query = search.value.trim().toLowerCase();
       // The workspace's own keys (save, the title, expand) are listed with the commands, as the help item lists them (CE-28).
@@ -1334,7 +1461,7 @@ export function createStudio(ctx) {
           if (row.plain) term.append(el("span", "", { text: row.label }));
           else {
             const run = dom.button(`${PREFIX}-linkbutton`, { text: row.label, attributes: { "aria-disabled": row.enabled ? undefined : "true", title: row.reason || undefined } });
-            run.addEventListener("click", () => { if (!row.enabled) { announce(row.reason); return; } closeSheetDialog(); runCommand(row.id); });
+            run.addEventListener("click", () => { if (!row.enabled) { announce(row.reason); return; } closeList(); runCommand(row.id); });
             term.append(run);
           }
           table.append(term, keys);
@@ -1343,22 +1470,16 @@ export function createStudio(ctx) {
         return section;
       }));
     };
-    const closeSheetDialog = () => { dialog.remove(); sheetDialog = null; returnFocus?.focus?.({ preventScroll: true }); };
-    sheetDialog = { close: closeSheetDialog };
+    let open = null;
+    const closeList = () => { open.close(); returnFocus?.focus?.({ preventScroll: true }); };
     search.addEventListener("input", draw);
-    close.addEventListener("click", closeSheetDialog);
-    dialog.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closeSheetDialog(); return; }
-      if (event.key === "Tab") {
-        const focusable = [...dialog.querySelectorAll("button, input")].filter((node) => !node.disabled);
-        const first = focusable[0], last = focusable.at(-1);
-        if (event.shiftKey && doc.activeElement === first) { event.preventDefault(); last.focus(); }
-        else if (!event.shiftKey && doc.activeElement === last) { event.preventDefault(); first.focus(); }
-      }
+    close.addEventListener("click", closeList);
+    panel.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closeList(); return; }
       event.stopPropagation();
     });
     draw();
-    root.append(dialog);
+    open = openSide(panel);
     search.focus();
     return true;
   }
@@ -1367,7 +1488,7 @@ export function createStudio(ctx) {
   function focusArea(target) {
     if (!target || target === doc.body || target === root) return "body";
     if (target.closest?.(".cm-editor") || shell.sourceArea.contains(target)) return "source";
-    if (target.closest?.(`[role=dialog], dialog, .${PREFIX}-dialog`)) return "dialog";
+    if (target.closest?.(`[role=dialog], dialog, .opf-crop, .${PREFIX}-side`)) return "dialog";
     if (target.closest?.("[role=menu]")) return "menu";
     if (ctx.slots.slides?.contains(target)) return "filmstrip";
     if (shell.layersHost.contains(target)) return "layers";
@@ -1400,6 +1521,7 @@ export function createStudio(ctx) {
     }
     if (area === "canvas" || area === "body") {
       if (event.key === "Enter" && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && s.textTarget() && !s.readOnly) { event.preventDefault(); markHandled(event); s.editText(); return; }
+      if (event.key === "Enter" && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && s.primaryNode()?.type === "diagram" && commands.enabled("studio.diagram.edit", s)) { event.preventDefault(); markHandled(event); runCommand("studio.diagram.edit"); return; }
       if ((event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey))) {
         event.preventDefault();
         markHandled(event);
@@ -1489,7 +1611,7 @@ export function createStudio(ctx) {
   function syncActionBar() {
     const coarse = root.dataset.density === "touch" || win.matchMedia?.("(pointer: coarse)").matches;
     const nodes = s.selectedNodes();
-    const show = coarse && layout === "studio" && nodes.length && nodes.every((node) => node.kind === "block" || node.kind === "group" || node.kind === "implicit");
+    const show = coarse && !root.dataset.diagram && layout === "studio" && nodes.length && nodes.every((node) => node.kind === "block" || node.kind === "group" || node.kind === "implicit");
     shell.actionbar.hidden = !show;
     if (!show) return;
     for (const { id, button } of actionButtons) { const verdict = s.commandState(id); button.disabled = !verdict.enabled; button.title = verdict.reason || button.getAttribute("aria-label"); }
@@ -1549,7 +1671,9 @@ export function createStudio(ctx) {
   }));
   cleanups.push(ctx.on("slide", ({ index }) => {
     adapter.setSlide(index);
-    if (!revealing) setSelection([adapter.slides()[index]?.key].filter(Boolean), { source: "slide" });
+    // The same slide at another place in the deck (someone moved it, or put one before it) keeps what is selected on it.
+    const shown = adapter.slides()[index]?.key;
+    if (!revealing && !selection.items.some((key) => key !== shown && shown?.includes("@") && key.startsWith(`${shown}/`))) setSelection([shown].filter(Boolean), { source: "slide" });
     layers.render();
   }));
   for (const name of ["commit", "cancel"]) {
@@ -1604,9 +1728,10 @@ export function createStudio(ctx) {
     destroy() {
       destroyed = true;
       menu?.close({ restore: false });
-      sheetDialog?.close();
+      closeSide();
       for (const stop of cleanups.splice(0).reverse()) { try { stop(); } catch { /* gone */ } }
       dataGrid?.destroy();
+      diagramCanvas.close({ focus: false });
       canvasView.destroy();
       layers.destroy();
       design.destroy();

@@ -3,12 +3,15 @@ import { commitCatalogControl } from "./catalog-control.js";
 import { paginateSlide } from "@openpresentation/opf/pagination";
 import { OPFPatchError, applyPatch as applyCorePatch, applyPatchWithInverse, formatPointer, invertPatch, jsonEqual, parsePointer, readPointer } from "@openpresentation/opf/patch";
 import { OPFIdError, assignIds, documentHash, toIdPatch } from "@openpresentation/opf/ids";
-import { collectReservedPresentationIds } from "./presentation-ids.js";
+import { assetIdMaker, collectReservedPresentationIds, useRandomIds } from "./presentation-ids.js";
+import { diff } from "@openpresentation/opf/diff";
 import { composeSlide } from "@openpresentation/opf/composition";
 import { EMBEDDED_DATA_LIMIT, catalogKinds, embeddedData, moveToAssetsPatch, resolveSlideContext, stats } from "@openpresentation/opf";
 import { checkFormat, errorFindings } from "./checks.js";
 import { forkEditedRecords, forkNotice, listCatalogRecords, mergeCatalogs } from "./catalogs.js";
 import { recordSessionSnapshot } from "./session-snapshots.js";
+import { createEditRule } from "./edit-rule.js";
+import { createHistoryStacks } from "./session-history.js";
 
 export {
   REFERENCE_FINDING_CODES,
@@ -167,14 +170,14 @@ export function createEditorSession(input, options = {}) {
   let catalogs = mergeCatalogs(options.catalogs);
   const check = (document) => checkFormat(document, { catalogs });
   let validation = check(presentation);
-  const undoStack = [];
-  const redoStack = [];
+  const steps = createHistoryStacks();
   const listeners = new Set();
   const rejectInvalid = Boolean(options.rejectInvalid);
   // CE-04: with `idPaths`, every event and change also carries the same patches addressed by id (`/slides/@intro/title`), which stay
   // true when slides and blocks move, for hosts that sync or comment by id. Each is written against the document it applies to.
   // It costs one walk of each patch over a copy of the document, so it is off by default.
   const idPaths = Boolean(options.idPaths);
+  if (options.randomIds) useRandomIds();
   const idForms = (fields) => {
     if (!idPaths) return {};
     const out = {};
@@ -184,6 +187,18 @@ export function createEditorSession(input, options = {}) {
     return out;
   };
   let snapshotCache;
+  // CE-10: the host's rule for which parts may be edited (`options.canEdit`). Every edit goes through it, whichever control made it.
+  let rule = createEditRule(options.canEdit);
+  // CE-07: the open `transact`, or undefined. Its edits change the document at once; checking, the undo step and the event wait for its end.
+  let group;
+  const currentValidation = () => (validation ??= check(presentation));
+  const refuseInGroup = (what) => {
+    if (group) throw new OPFEditorError("in-transaction", `${what} is not possible inside transact.`);
+  };
+  const assertAllowed = (before, next, meta) => {
+    const refused = meta?.unrestricted === true ? null : rule.refusal(before, next);
+    if (refused) throw new OPFEditorError("edit-not-allowed", refused.reason, refused);
+  };
 
   function emit(event) {
     snapshotCache = undefined;
@@ -200,8 +215,61 @@ export function createEditorSession(input, options = {}) {
 
   let followOpeningTitle = options.nameFromOpeningTitle === true;
 
+  /**
+   * An edit made by someone else (`meta.origin: "remote"`): the document changes and one `patch` event says so, but it is no undo step, the
+   * person's own undo and redo steps stay, and nothing is added to it (it was checked, forked and tidied where it was made).
+   */
+  function commitRemote(operations, meta, applyOptions) {
+    refuseInGroup("Taking in an edit from elsewhere");
+    const patches = operations.map(normalizeOperation);
+    const before = presentation;
+    let next, inversePatches;
+    try {
+      ({ presentation: next, inverse: inversePatches } = applyPatchWithInverse(before, patches, applyOptions?.expectHash === undefined ? {} : { expectHash: applyOptions.expectHash }));
+    } catch (error) {
+      throw editorPatchError(error);
+    }
+    const nextValidation = validationFor(applyOptions?.validated, next);
+    if (meta.rejectInvalid === true && !nextValidation.valid)
+      throw new OPFEditorError("invalid-opf-edit", "The edit from elsewhere produced an invalid document.", { issues: errorFindings(nextValidation), patches });
+    const ids = idForms({ patches: [before, patches], inversePatches: [next, inversePatches] });
+    const change = () => ({ patches: clonePatchOperations(patches), inversePatches: clonePatchOperations(inversePatches), ...ids, validation });
+    if (patches.some((patch) => patch.op !== "test")) {
+      if (next?.name !== before?.name) followOpeningTitle = false;
+      presentation = next;
+      validation = nextValidation;
+      steps.outside(before);
+      emit({ type: "patch", ...change(), meta });
+    }
+    return { presentation: clone(presentation), ...change() };
+  }
+
+  /** One undo (`direction` "undo") or redo. Steps made before an edit from elsewhere are fitted to the document as it is now, and skipped when nothing of them is left to take back. */
+  function moveInHistory(direction, meta) {
+    const found = steps.find(direction, presentation, (document) => check(document).valid);
+    if (!found) return null;
+    const { entry } = found;
+    if (!entry) {
+      found.take();
+      emit({ type: direction, patches: [], ...(direction === "undo" ? { redoPatches: [] } : { inversePatches: [] }), ...(idPaths ? { idPatches: [] } : {}), validation, meta });
+      return null;
+    }
+    const [forth, back, backName] = direction === "undo" ? [entry.inversePatches, entry.patches, "redoPatches"] : [entry.patches, entry.inversePatches, "inversePatches"];
+    const next = applyJsonPatch(presentation, forth);
+    assertAllowed(presentation, next, entry.meta?.unrestricted ? entry.meta : meta);
+    const nextValidation = check(next);
+    const ids = idForms({ patches: [presentation, forth], [backName]: [next, back] });
+    presentation = next;
+    validation = nextValidation;
+    found.take();
+    const change = () => ({ patches: clonePatchOperations(forth), [backName]: clonePatchOperations(back), ...ids, validation });
+    emit({ type: direction, ...change(), meta });
+    return { presentation: clone(presentation), ...change() };
+  }
+
   function commitPatch(operations, meta = {}, applyOptions = {}) {
     assertPatchOperations(operations);
+    if (meta.origin === "remote") return commitRemote(operations, meta, applyOptions);
     let patches = operations.map(normalizeOperation);
     const before = presentation;
     let next, inversePatches;
@@ -211,6 +279,8 @@ export function createEditorSession(input, options = {}) {
     } catch (error) {
       throw editorPatchError(error);
     }
+    // What the person changed is asked about; what follows from it below (a forked record, a file moved to `assets`) is not.
+    assertAllowed(before, next, meta);
     // Owner rule (FA-23): an edit of a record under catalogs.default or a named group forks it into catalogs.custom (every reference
     // follows, the original is dropped), in this same undo step. Catalog updates and moves change catalog records on purpose.
     let forks = [];
@@ -238,7 +308,7 @@ export function createEditorSession(input, options = {}) {
       const updated = next.slides?.[0];
       if (opening?.id === updated?.id && !jsonEqual(opening?.title, updated?.title)) {
         const name = slideTitle(updated).replace(/\s+/gu, " ").trim();
-        if (name && name !== next.name) {
+        if (name && name !== next.name && (meta.unrestricted === true || rule.allows(next, "/name").allowed)) {
           const rename = { op: "add", path: "/name", value: name };
           const renamed = applyPatchWithInverse(next, [rename]);
           next = renamed.presentation;
@@ -251,12 +321,32 @@ export function createEditorSession(input, options = {}) {
     if (!replaced && meta.source !== "source-pane") {
       const paths = newEmbeddedData(before, next, patches);
       if (paths.length) {
-        const move = moveToAssetsPatch(next, { only: paths, keepOrder: true });
+        const move = moveToAssetsPatch(next, { only: paths, keepOrder: true, newId: assetIdMaker() });
         const moved = applyPatchWithInverse(next, move);
         next = moved.presentation;
         patches = [...patches, ...move];
         inversePatches = [...moved.inverse, ...inversePatches];
       }
+    }
+    if (group) {
+      const changed = patches.some((patch) => patch.op !== "test");
+      if (changed) {
+        group.patches.push(...patches);
+        group.inversePatches.unshift(...inversePatches);
+        group.forks.push(...forks);
+        group.rejectInvalid ||= meta.rejectInvalid === true;
+        if (ownsName) followOpeningTitle = false;
+        presentation = next;
+        validation = undefined;
+        snapshotCache = undefined;
+      }
+      return {
+        get presentation() { return clone(next); },
+        patches: clonePatchOperations(patches),
+        inversePatches: changed ? clonePatchOperations(inversePatches) : [],
+        get validation() { return next === presentation ? currentValidation() : check(next); },
+        ...(forks.length ? { forked: forks, notice: meta.notice } : {})
+      };
     }
     const nextValidation = validationFor(applyOptions?.validated, next);
 
@@ -276,8 +366,7 @@ export function createEditorSession(input, options = {}) {
     if (ownsName) followOpeningTitle = false;
     presentation = next;
     validation = nextValidation;
-    undoStack.push(entry);
-    redoStack.length = 0;
+    steps.add(entry);
     emit({
       type: "patch",
       patches: clonePatchOperations(patches),
@@ -297,12 +386,52 @@ export function createEditorSession(input, options = {}) {
     };
   }
 
+  /**
+   * CE-07: several edits as one: one undo step and one event, checked once at the end, so edits that are only valid together can be made.
+   * See `transact` in index.d.ts.
+   */
+  function transact(run, meta = {}) {
+    if (typeof run !== "function") throw new OPFEditorError("invalid-transaction", "transact needs a function that makes the edits.");
+    if (group) {
+      // Inside another transact the edits simply join it.
+      group.rejectInvalid ||= meta.rejectInvalid === true;
+      assertSynchronous(run(editor));
+      return null;
+    }
+    const before = { presentation, validation, followOpeningTitle, snapshotCache };
+    group = { patches: [], inversePatches: [], forks: [], rejectInvalid: false };
+    let patches, inversePatches, ids, forks;
+    try {
+      assertSynchronous(run(editor));
+      ({ patches, inversePatches, forks } = group);
+      if (!patches.length || jsonEqual(before.presentation, presentation)) {
+        ({ presentation, validation, followOpeningTitle, snapshotCache } = before);
+        return null;
+      }
+      const checked = currentValidation();
+      if ((group.rejectInvalid || (meta.rejectInvalid ?? rejectInvalid)) && !checked.valid) {
+        throw new OPFEditorError("invalid-opf-edit", "OPF edit produced an invalid document.", { issues: errorFindings(checked), patches });
+      }
+      ids = idForms({ patches: [before.presentation, patches], inversePatches: [presentation, inversePatches] });
+    } catch (error) {
+      ({ presentation, validation, followOpeningTitle, snapshotCache } = before);
+      throw error;
+    } finally {
+      group = undefined;
+    }
+    if (forks.length) meta = { ...meta, forked: forks, notice: forks.map(forkNotice).join(" ") };
+    steps.add({ patches: clonePatchOperations(patches), inversePatches, meta });
+    const change = () => ({ patches: clonePatchOperations(patches), inversePatches: clonePatchOperations(inversePatches), ...ids, validation });
+    emit({ type: "patch", ...change(), meta });
+    return { presentation: clone(presentation), ...change(), ...(forks.length ? { forked: forks, notice: meta.notice } : {}) };
+  }
+
   const editor = {
     get presentation() {
       return clone(presentation);
     },
     get validation() {
-      return validation;
+      return currentValidation();
     },
     /** The catalogs the host registered (`Catalog[]`, frozen): the first is the host default. */
     get catalogs() {
@@ -313,26 +442,41 @@ export function createEditorSession(input, options = {}) {
      * re-validated against the new list (reference findings depend on it) and one `catalogs` event tells every view to redraw.
      */
     setCatalogs(next, meta = {}) {
+      refuseInGroup("Changing the catalogs");
       catalogs = mergeCatalogs(next);
       validation = check(presentation);
       emit({ type: "catalogs", patches: [], ...(idPaths ? { idPatches: [] } : {}), validation, meta });
       return catalogs;
     },
     get canUndo() {
-      return undoStack.length > 0;
+      return steps.depth("undo") > 0;
     },
     get canRedo() {
-      return redoStack.length > 0;
+      return steps.depth("redo") > 0;
+    },
+    transact,
+    /**
+     * Whether the host's rule lets a person edit the part at `path`: `{ allowed, reason? }`. Controls ask this to switch themselves off;
+     * an edit the rule refuses throws `edit-not-allowed` whichever way it is made. Without a rule everything is allowed.
+     */
+    canEdit(path) {
+      return rule.allows(presentation, normalizePatchPath(path));
+    },
+    /** Replace the host's rule (for example when the person's role changes; `null` allows everything). Emits one `permissions` event. */
+    setEditRule(canEdit, meta = {}) {
+      refuseInGroup("Changing the edit rule");
+      rule = createEditRule(canEdit);
+      emit({ type: "permissions", patches: [], ...(idPaths ? { idPatches: [] } : {}), validation, meta });
     },
     snapshot() {
       if (snapshotCache) return snapshotCache;
       snapshotCache = freezeSnapshot({
         presentation: clone(presentation),
-        validation: clone(validation),
-        canUndo: undoStack.length > 0,
-        canRedo: redoStack.length > 0,
-        undoDepth: undoStack.length,
-        redoDepth: redoStack.length
+        validation: clone(currentValidation()),
+        canUndo: steps.depth("undo") > 0,
+        canRedo: steps.depth("redo") > 0,
+        undoDepth: steps.depth("undo"),
+        redoDepth: steps.depth("redo")
       });
       recordSessionSnapshot(snapshotCache.presentation);
       return snapshotCache;
@@ -418,9 +562,11 @@ export function createEditorSession(input, options = {}) {
      * keep the ids and content the new document carries, and nothing is forked into `catalogs.custom`. `input` is a parsed document,
      * JSON text or bytes. The document is validated like any edit (`meta.rejectInvalid` or the session option refuses an invalid one
      * and changes nothing). It always records its one change, also when the new document equals the open one (Undo then returns to the
-     * same document, as for any other replace). `meta.source` defaults to `"replace-document"`; the event is a `patch` whose `meta.replaceDocument` is true.
+     * same document, as for any other replace). With `meta.origin: "remote"` the document comes from a server: only what differs is
+     * changed, as an edit from elsewhere, with no undo step. `meta.source` defaults to `"replace-document"`; the event is a `patch` whose `meta.replaceDocument` is true.
      */
     replaceDocument(input, meta = {}) {
+      if (meta.origin === "remote") return commitRemote(diff(presentation, parseInput(input)).patch, { ...meta, source: meta.source ?? "replace-document" }, {});
       return commitPatch([{ op: "replace", path: "", value: parseInput(input) }], {
         ...meta,
         source: meta.source ?? "replace-document",
@@ -434,7 +580,10 @@ export function createEditorSession(input, options = {}) {
      */
     exportHistory() {
       const entry = (item) => ({ patches: clonePatchOperations(item.patches), inversePatches: clonePatchOperations(item.inversePatches), meta: clone(item.meta ?? {}) });
-      return { undo: undoStack.map(entry), redo: redoStack.map(entry) };
+      // Steps older than an edit from elsewhere are fitted to the document first, so the exported history always replays.
+      if (steps.settle(presentation, (document) => check(document).valid)) snapshotCache = undefined;
+      const { undo, redo } = steps.all();
+      return { undo: undo.map(entry), redo: redo.map(entry) };
     },
     /**
      * Replace the document, and optionally the undo and redo history, in one step (a session that was persisted and is being restored).
@@ -443,6 +592,7 @@ export function createEditorSession(input, options = {}) {
      * before anything changes, so a stale or damaged copy never corrupts the session. Emits one `restore` event.
      */
     restoreState(state, meta = {}) {
+      refuseInGroup("Restoring a session");
       if (!state || typeof state !== "object") throw new OPFEditorError("invalid-state", "restoreState needs { presentation, undo?, redo? }.");
       const next = parseInput(state.presentation);
       const nextValidation = check(next);
@@ -471,68 +621,25 @@ export function createEditorSession(input, options = {}) {
       const entry = (item) => ({ patches: item.patches.map(normalizeOperation), inversePatches: item.inversePatches.map(normalizeOperation), meta: clone(item.meta ?? {}) });
       presentation = next;
       validation = nextValidation;
-      undoStack.length = 0;
-      redoStack.length = 0;
-      undoStack.push(...undo.map(entry));
-      redoStack.push(...redo.map(entry));
+      steps.replace(undo.map(entry), redo.map(entry));
       emit({ type: "restore", patches: [], ...(idPaths ? { idPatches: [] } : {}), validation, meta });
       return { presentation: clone(presentation), patches: [], validation };
     },
     undo(meta = {}) {
-      const entry = undoStack.at(-1);
-      if (!entry) return null;
-      const next = applyJsonPatch(presentation, entry.inversePatches);
-      const nextValidation = check(next);
-      const ids = idForms({ patches: [presentation, entry.inversePatches], redoPatches: [next, entry.patches] });
-      presentation = next;
-      validation = nextValidation;
-      undoStack.pop();
-      redoStack.push(entry);
-      emit({
-        type: "undo",
-        patches: clonePatchOperations(entry.inversePatches),
-        redoPatches: clonePatchOperations(entry.patches),
-        ...ids,
-        validation,
-        meta
-      });
-      return {
-        presentation: clone(presentation),
-        patches: clonePatchOperations(entry.inversePatches),
-        redoPatches: clonePatchOperations(entry.patches),
-        ...ids,
-        validation
-      };
+      refuseInGroup("Undo");
+      return moveInHistory("undo", meta);
     },
     redo(meta = {}) {
-      const entry = redoStack.at(-1);
-      if (!entry) return null;
-      const next = applyJsonPatch(presentation, entry.patches);
-      const nextValidation = check(next);
-      const ids = idForms({ patches: [presentation, entry.patches], inversePatches: [next, entry.inversePatches] });
-      presentation = next;
-      validation = nextValidation;
-      redoStack.pop();
-      undoStack.push(entry);
-      emit({
-        type: "redo",
-        patches: clonePatchOperations(entry.patches),
-        inversePatches: clonePatchOperations(entry.inversePatches),
-        ...ids,
-        validation,
-        meta
-      });
-      return {
-        presentation: clone(presentation),
-        patches: clonePatchOperations(entry.patches),
-        inversePatches: clonePatchOperations(entry.inversePatches),
-        ...ids,
-        validation
-      };
+      refuseInGroup("Redo");
+      return moveInHistory("redo", meta);
     }
   };
 
   return editor;
+}
+
+function assertSynchronous(value) {
+  if (typeof value?.then === "function") throw new OPFEditorError("async-transaction", "The function given to transact must make its edits before it returns; do the waiting first.");
 }
 
 export function createSvgTraceBinding(root, editor, options = {}) {

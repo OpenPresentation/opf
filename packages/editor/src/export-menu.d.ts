@@ -86,6 +86,8 @@ export interface ExportMenuOptions {
   handoffTarget?: AgentHandoffTarget;
   /** Where the default handoff dialog mounts (default `document.body`). */
   handoffContainer?: HTMLElement;
+  /** Shows the agent handoff in the host's own panel instead of a modal dialog. `onClose` must be called when the panel goes. */
+  openPanel?(element: HTMLElement, onClose: () => void): { close(): void };
   /** The name the handoff prompt tells the agent to save the deck as (default `deck.opf.json`). */
   handoffFileName?: string;
   specUrl?: string;

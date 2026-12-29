@@ -138,6 +138,7 @@ el.addEventListener("opf-slide", ({ detail }) => console.log(detail.index, detai
 | `opf-mounted`, `opf-ready` | `{ editor }`: the parts exist; the first draw is done |
 | `opf-change` | `{ document, canUndo, canRedo, event }` |
 | `opf-selection`, `opf-cursor` | the canvas selection; the caret of the source pane |
+| `opf-presence` | where this person is, to show it to others (`editor.setCollaborators`) |
 | `opf-slide`, `opf-view`, `opf-panel`, `opf-layout`, `opf-zoom` | the slide (`{ index, count }`), the view, the side panel, the Studio preset and its zoom |
 | `opf-layout-studio`, `opf-command` | Layout Studio opened or closed; a Studio command ran |
 | `opf-source`, `opf-checking` | the verdict on the source text; the pane has text it has not applied |

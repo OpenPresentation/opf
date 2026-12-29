@@ -1259,7 +1259,7 @@ export function createSourcePane(container, options = {}) {
   // squiggles and field highlights. A range follows the text as it is edited; a path is found again after each edit (and at once when the format
   // changes), so it stays on its field when slides move.
   const kindClass = (kind) => `opf-source-decoration opf-source-decoration-${String(kind || "highlight").toLowerCase().replace(/[^a-z0-9_-]+/g, "-")}`;
-  const hostItem = (group, spec, from, to) => ({ from, to, line: Boolean(spec.line), className: kindClass(spec.kind), title: spec.label, data: { group, kind: spec.kind || "highlight", ...(spec.path !== undefined ? { path: spec.path } : {}) } });
+  const hostItem = (group, spec, from, to) => ({ from, to, line: Boolean(spec.line), className: kindClass(spec.kind), title: spec.label, ...(spec.line && spec.color ? { color: spec.color, label: spec.label } : {}), data: { group, kind: spec.kind || "highlight", ...(spec.path !== undefined ? { path: spec.path } : {}) } });
   function drawPaths(group) {
     const entry = hostGroups.get(group);
     if (!entry) return;

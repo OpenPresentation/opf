@@ -612,6 +612,14 @@ export function blockUnits(slide: unknown): { kind: string; units: number[][] } 
   return units.length >= 2 ? {kind,units} : undefined;
 }
 
+export interface ContinueOverfullOptions extends PresentationPaginationOptions {
+  /**
+   * Leave the slide at this source index as written, without measuring it: a host that asks again after an edit answers true for the
+   * slides it already knows do not continue. Called only for slides of block units.
+   */
+  keep?: (sourceSlideIndex: number) => boolean;
+}
+
 /**
  * LH-90: the deck an export draws. A slide of two or more block units (`blockUnits`: sibling blocks of one kind, each with the
  * blocks that follow it) that the engines draw overflowing (`text-overflow` or `small-cell` at its own readability floor)
@@ -621,14 +629,14 @@ export function blockUnits(slide: unknown): { kind: string; units: number[][] } 
  * still refuse. Content is never dropped, and `continued` lists every slide the split changed, so a host can report the new
  * slide count.
  */
-export function continueOverfull(input: unknown, options: PresentationPaginationOptions = {}): ContinuationResult {
+export function continueOverfull(input: unknown, options: ContinueOverfullOptions = {}): ContinuationResult {
   const layout = options.fonts ? 'measured' : 'estimated';
   const found = new Map<number, { kind: string; units: number[][] }>();
   let result: ReturnType<typeof paginateSlides>;
   try {
     result = paginateSlides(input,options,'continueOverfull',options.maxSlides ?? 10000,(slide,slideOptions,index)=>{
       const units = blockUnits(slide);
-      if (!units) return undefined;
+      if (!units || options.keep?.(index)) return undefined;
       try {
         const split = paginateSlide(slide,{...slideOptions,wholeBlocks:true,minFontSizePx:options.minFontSizePx});
         if (split.slides.length < 2) return undefined;
@@ -682,6 +690,7 @@ function paginateSlides(input: unknown, options: PresentationPaginationOptions, 
   checkCatalogsOption(options.catalogs, name);
   assertValid(input, { only: ['format'] });
   const presentation = clone(input) as Record<string, any>;
+  const slides: unknown[] = presentation.slides;
   if (!Number.isInteger(maxSlides) || maxSlides < 1 || maxSlides > 10000) throw new RangeError('maxSlides must be an integer between 1 and 10000.');
   // Reserve every id already in the document — slide and payload alike — so a
   // generated continuation id can never collide with one an author chose.
@@ -724,6 +733,7 @@ function paginateSlides(input: unknown, options: PresentationPaginationOptions, 
   }
   const {output,pages,splits} = result;
   presentation.slides=output;
-  assertValid(presentation, { only: ['format'] });
+  // Nothing was split: this is the copy of the input, which was checked above.
+  if (splits.length || output.some((slide,index)=>slide!==slides[index])) assertValid(presentation, { only: ['format'] });
   return {presentation,pages,splits};
 }

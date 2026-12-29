@@ -261,8 +261,6 @@ function checkCatalogs(entry, catalogs) {
 import {withReader} from './reader-options.js';
 export {READERS, readerOptions} from './reader-options.js';
 
-// OpenDocument presentations (.odp) to OPF, adapted from officeParser's ODP reader (MIT; DEPENDENCY-NOTES.md).
-export {fromOdp} from './odp-import.js';
 
 export async function toPptx(input, options = {}) {
   return keepParsedXml(() => writeDeck(input, options));

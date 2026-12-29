@@ -1,4 +1,4 @@
-// Reads an OpenDocument presentation (.odp) into a plain model that odp-import.js maps to OPF.
+// Reads an OpenDocument presentation (.odp) into a plain model that import.js maps to OPF.
 //
 // Adapted from officeParser 8.9.0 (https://github.com/harshankur/officeParser, commit
 // 3c536376ca7f32a458b5644608dda0b80b3bfd47), MIT License, Copyright (c) 2019 Harsh Ankur. The parts taken
@@ -14,8 +14,10 @@
 //     ODF_CHART_TYPES, isBlankOdfValue).
 // The full notice is in DEPENDENCY-NOTES.md.
 import { parseXml } from '@rgrove/parse-xml';
-import { OPFPptxError } from './errors.js';
+import { OPFOdpError } from './errors.js';
+import { pathBox } from './geometry.js';
 import { readInputZip } from './input-safety.js';
+import { readPlayback } from './playback.js';
 
 export const ODP_MIMETYPE = 'application/vnd.oasis.opendocument.presentation';
 const ODP_TEMPLATE_MIMETYPE = 'application/vnd.oasis.opendocument.presentation-template';
@@ -46,18 +48,24 @@ const textOf = (node) => (node ? node.text : '');
 function parsePart(entries, path, required) {
   const bytes = entries[path];
   if (!bytes) {
-    if (required) throw new OPFPptxError('invalid-odp', `ODP is missing ${path}.`, { path });
+    if (required) throw new OPFOdpError('invalid-odp', `ODP is missing ${path}.`, { path });
     return undefined;
   }
   try {
     return parseXml(decoder.decode(bytes));
   } catch (error) {
-    throw new OPFPptxError('invalid-odp', `ODP part ${path} is not well-formed XML.`, { path, cause: error instanceof Error ? error.message : String(error) });
+    throw new OPFOdpError('invalid-odp', `ODP part ${path} is not well-formed XML.`, { path, cause: error instanceof Error ? error.message : String(error) });
   }
 }
 
 // ── Lengths and colors ─────────────────────────────────────────────────────────────────────────────────
 const UNIT_POINTS = { pt: 1, in: 72, cm: 72 / 2.54, mm: 72 / 25.4, px: 0.75, pc: 12 };
+/** The room a graphic style keeps between an outline and its text, in points; undefined when it says nothing. */
+function paddingOf(prop) {
+  const all = lengthToPt(prop('fo:padding')), sides = Object.fromEntries(['top', 'right', 'bottom', 'left'].map((side) => [side, lengthToPt(prop(`fo:padding-${side}`)) ?? all]));
+  return Object.values(sides).every((value) => value === undefined) ? undefined : sides;
+}
+
 /** An ODF length in points (officeGenUtils lengthToPt), or undefined; a percentage is no length. */
 export function lengthToPt(value) {
   const match = /^\s*(-?(?:\d+(?:\.\d+)?|\.\d+)(?:e[-+]?\d+)?)\s*(?:(pt|in|cm|mm|px|pc)\s*)?$/i.exec(value ?? '');
@@ -82,6 +90,16 @@ const ODF_TO_PRESET = {
   'block-arc': 'blockArc', 'can': 'can', 'cube': 'cube', 'paper': 'foldedCorner', 'frame': 'frame',
   'flowchart-process': 'flowChartProcess', 'flowchart-decision': 'flowChartDecision', 'flowchart-terminator': 'flowChartTerminator',
   'flowchart-data': 'flowChartInputOutput', 'flowchart-document': 'flowChartDocument', 'flowchart-connector': 'flowChartConnector',
+  'flowchart-alternate-process': 'flowChartAlternateProcess', 'flowchart-predefined-process': 'flowChartPredefinedProcess', 'flowchart-internal-storage': 'flowChartInternalStorage',
+  'flowchart-multidocument': 'flowChartMultidocument', 'flowchart-preparation': 'flowChartPreparation', 'flowchart-manual-input': 'flowChartManualInput',
+  'flowchart-manual-operation': 'flowChartManualOperation', 'flowchart-off-page-connector': 'flowChartOffpageConnector', 'flowchart-card': 'flowChartPunchedCard',
+  'flowchart-punched-tape': 'flowChartPunchedTape', 'flowchart-summing-junction': 'flowChartSummingJunction', 'flowchart-or': 'flowChartOr',
+  'flowchart-collate': 'flowChartCollate', 'flowchart-sort': 'flowChartSort', 'flowchart-extract': 'flowChartExtract',
+  'flowchart-merge': 'flowChartMerge', 'flowchart-stored-data': 'flowChartOnlineStorage', 'flowchart-delay': 'flowChartDelay',
+  'flowchart-sequential-access': 'flowChartMagneticTape', 'flowchart-magnetic-disk': 'flowChartMagneticDisk', 'flowchart-direct-access-storage': 'flowChartMagneticDrum',
+  'flowchart-display': 'flowChartDisplay', 'striped-right-arrow': 'stripedRightArrow', 'notched-right-arrow': 'notchedRightArrow',
+  'quad-arrow': 'quadArrow', 'right-arrow-callout': 'rightArrowCallout', 'left-arrow-callout': 'leftArrowCallout',
+  'up-arrow-callout': 'upArrowCallout', 'down-arrow-callout': 'downArrowCallout', lightning: 'lightningBolt',
   'quad-bevel': 'bevel', smiley: 'smileyFace', forbidden: 'noSmoking', 'vertical-scroll': 'verticalScroll',
   'horizontal-scroll': 'horizontalScroll', 'bracket-pair': 'bracketPair', 'brace-pair': 'bracePair', 'left-bracket': 'leftBracket',
   'right-bracket': 'rightBracket', 'left-brace': 'leftBrace', 'right-brace': 'rightBrace', bang: 'irregularSeal1',
@@ -128,7 +146,8 @@ function styleIndex(parts) {
     }
     return undefined;
   };
-  return { styles, fonts, listStyles, chain, property };
+  const defined = (tag) => new Map(parts.flatMap((part) => (part ? descendants(part, tag) : [])).map((element) => [attr(element, 'draw:name'), element]));
+  return { styles, fonts, listStyles, chain, property, gradients: defined('draw:gradient'), pictures: defined('draw:fill-image'), opacities: defined('draw:opacity') };
 }
 
 /** The run formatting one `style:text-properties` sets (parseStyles), explicit offs kept as false. */
@@ -293,21 +312,54 @@ function readTable(index, table, inherited) {
 const ODF_CHART_TYPES = { bar: 'bar', line: 'line', area: 'area', circle: 'pie', ring: 'doughnut', scatter: 'scatter', bubble: 'bubble', radar: 'radar', 'filled-radar': 'filled-radar', stock: 'stock', surface: 'surface' };
 const isBlankOdfValue = (value) => { const v = value.trim(); return v === '' || /^[-+]?(?:1\.#)?nan$/i.test(v); };
 
+/** What each mark of each series is painted with, and whether its value stands at it. */
+function chartPaint(index, elements, count, plotProperty) {
+  return elements.map((series, i) => {
+    const kind = (attr(series, 'chart:class') ?? '').replace(/^chart:/, ''), own = attr(series, 'chart:style-name');
+    const look = (styles) => {
+      const read = (family, key) => styles.map((name) => index.property(name, family, key)).find((value) => value !== undefined), line = kind === 'line' || kind === 'radar' || kind === 'scatter';
+      const shown = read('style:chart-properties', 'chart:data-label-number') ?? plotProperty('chart:data-label-number');
+      return { color: hexColor(line ? read('style:graphic-properties', 'svg:stroke-color') : read('style:graphic-properties', 'draw:fill') === 'none' ? undefined : read('style:graphic-properties', 'draw:fill-color')), label: Boolean(shown && shown !== 'none') };
+    };
+    const points = [];
+    for (const point of childrenNamed(series, 'chart:data-point')) {
+      const style = attr(point, 'chart:style-name'), times = repeats(attr(point, 'chart:repeated'), count - points.length);
+      for (let k = 0; k < times && points.length < count; k++) points.push(style ? look([style, own]) : look([own]));
+    }
+    while (points.length < count) points.push(look([own]));
+    return points;
+  });
+}
+
 export function readOdfChart(doc) {
   const chart = descendants(doc, 'chart:chart')[0];
   if (!chart) return undefined;
   const titleNode = child(chart, 'chart:title');
   const title = titleNode ? descendants(titleNode, 'text:p').map(textOf).join(' ').trim() || undefined : undefined;
+  const legend = child(chart, 'chart:legend');
   const chartIndex = styleIndex([doc]);
   const plotArea = child(chart, 'chart:plot-area');
   const plotProperty = (key) => chartIndex.property(attr(plotArea, 'chart:style-name'), 'style:chart-properties', key);
   const kind = ODF_CHART_TYPES[(attr(chart, 'chart:class') ?? '').replace(/^chart:/, '')];
   const seriesElements = plotArea ? childrenNamed(plotArea, 'chart:series') : [];
   const seriesKinds = seriesElements.map((series) => ODF_CHART_TYPES[(attr(series, 'chart:class') ?? '').replace(/^chart:/, '')] ?? kind);
-  const axisTitle = (dimension) => {
-    const axis = (plotArea ? childrenNamed(plotArea, 'chart:axis') : []).find((a) => attr(a, 'chart:dimension') === dimension);
+  const axisTitle = (dimension, name) => {
+    const axis = (plotArea ? childrenNamed(plotArea, 'chart:axis') : []).find((a) => attr(a, 'chart:dimension') === dimension && (name === undefined || attr(a, 'chart:name') === name));
     const node = axis && child(axis, 'chart:title');
     return node ? descendants(node, 'text:p').map(textOf).join(' ').trim() || undefined : undefined;
+  };
+  const axisStyle = (name) => attr((plotArea ? childrenNamed(plotArea, 'chart:axis') : []).find((a) => attr(a, 'chart:name') === name), 'chart:style-name');
+  /** The number format a chart style writes its labels in. */
+  const numberFormat = (style) => {
+    const name = attr(descendants(doc, 'style:style').find((entry) => attr(entry, 'style:name') === style), 'style:data-style-name'), found = name && ['number:number-style', 'number:percentage-style', 'number:currency-style'].flatMap((tag) => descendants(doc, tag)).find((entry) => attr(entry, 'style:name') === name), number = found && child(found, 'number:number');
+    if (!number) return undefined;
+    const words = (entries) => entries.map((entry) => (entry.name === 'number:text' || entry.name === 'number:currency-symbol' ? textOf(entry) : '')).join(''), parts = elements(found), at = parts.indexOf(number), percent = found.name === 'number:percentage-style', places = attr(number, 'number:decimal-places');
+    return { prefix: words(parts.slice(0, at)), suffix: words(parts.slice(at + 1)).replace(percent ? /^\s?%/ : /^$/, ''), percent, decimals: places === undefined ? undefined : Number(places), grouped: attr(number, 'number:grouping') === 'true', scaled: Number(attr(number, 'number:display-factor') ?? 1) !== 1 };
+  };
+  // The numbers a value axis runs between, where the file sets both.
+  const axisScale = (name) => {
+    const axis = (plotArea ? childrenNamed(plotArea, 'chart:axis') : []).find((a) => attr(a, 'chart:name') === name), [min, max] = ['chart:minimum', 'chart:maximum'].map((key) => Number(chartIndex.property(attr(axis, 'chart:style-name'), 'style:chart-properties', key) ?? Number.NaN));
+    return Number.isFinite(min) && Number.isFinite(max) ? { min, max } : undefined;
   };
   const table = descendants(chart, 'table:table')[0];
   const series = [], labels = [];
@@ -337,14 +389,24 @@ export function readOdfChart(doc) {
       for (const s of series) for (let p = 0; p < labels.length; p++) if (s.values[p] === undefined) s.values[p] = null;
     }
   }
+  // Where the plot stands in the object, without the labels of its axes where the file says so.
+  const region = plotArea && (childrenNamed(plotArea, 'chartooo:coordinate-region')[0] ?? plotArea), area = region && Object.fromEntries(['x', 'y', 'width', 'height'].map((key) => [key, lengthToPt(attr(region, `svg:${key}`))]));
   return {
-    kind, seriesKinds, title, labels, series,
+    // The x values of a scatter chart are a column of their own.
+    skip: kind === 'scatter' ? Math.max(0, series.length - seriesElements.length) : 0, area: area && Object.values(area).every((value) => value !== undefined) && area.width > 0 && area.height > 0 ? area : undefined,
+    kind, seriesKinds, secondary: seriesElements.map((series) => attr(series, 'chart:attached-axis') === 'secondary-y'), title, labels, series,
     // A bar chart draws horizontal bars only with chart:vertical (ODF's "bar" is a column chart otherwise).
     horizontal: plotProperty('chart:vertical') === 'true',
     stacked: plotProperty('chart:stacked') === 'true',
     percentage: plotProperty('chart:percentage') === 'true',
-    markers: (plotProperty('chart:symbol-type') ?? 'none') !== 'none',
-    axisTitles: { x: axisTitle('x'), y: axisTitle('y') },
+    markers: [plotProperty('chart:symbol-type'), ...seriesElements.map((series) => chartIndex.property(attr(series, 'chart:style-name'), 'style:chart-properties', 'chart:symbol-type'))].some((symbol) => symbol && symbol !== 'none'),
+    joined: seriesElements.some((series) => (plotProperty('chart:lines') ?? chartIndex.property(attr(series, 'chart:style-name'), 'style:chart-properties', 'chart:lines')) !== 'false' && chartIndex.property(attr(series, 'chart:style-name'), 'style:graphic-properties', 'draw:stroke') === 'solid'),
+    formats: seriesElements.map((series) => numberFormat(attr(series, 'chart:style-name')) ?? numberFormat(axisStyle(attr(series, 'chart:attached-axis') ?? 'primary-y'))), formatX: numberFormat(axisStyle('primary-x')),
+    scale: axisScale('primary-y'), second: axisScale('secondary-y'),
+    paint: chartPaint(chartIndex, seriesElements, labels.length, plotProperty),
+    // A chart drawn without a legend says so: OPF gives a chart of several series one by itself.
+    legend: legend ? { start: 'left', end: 'right', top: 'top', bottom: 'bottom' }[attr(legend, 'chart:legend-position')] : 'none',
+    axisTitles: { x: axisTitle('x'), y: axisTitle('y'), second: axisTitle('y', 'secondary-y') },
   };
 }
 
@@ -420,6 +482,43 @@ function outlineOf(element) {
   return undefined;
 }
 
+/** A custom shape's own outline when it is plain lines and curves in viewBox units; undefined when formulas place its points. */
+function customOutline(element) {
+  const geometry = child(element, 'draw:enhanced-geometry'), path = (attr(geometry, 'draw:enhanced-path') ?? '').trim(), viewBox = (attr(geometry, 'svg:viewBox') ?? '').trim().split(/[\s,]+/).map(Number);
+  if (!/^M[MLCZN\d\s,.eE+-]*$/.test(path) || viewBox.length !== 4 || !viewBox.every(Number.isFinite) || !(viewBox[2] > 0 && viewBox[3] > 0)) return undefined;
+  const d = path.replace(/\s*N\s*/g, ' ').trim();
+  return pathBox(d) ? { d, viewBox: viewBox.join(' '), closed: /Z/.test(d) } : undefined;
+}
+
+/**
+ * What a style fills with, from its `draw:fill` in the properties `tag`: `{ color }`, `{ gradient: { angle, stops } }` (OPF's angle,
+ * 0 left to right, 90 top to bottom), `{ picture, repeat }`, or undefined for none. A gradient that is not linear keeps its colors
+ * and runs top to bottom.
+ */
+function fillLook(index, entries, styleName, tag) {
+  const prop = (key) => index.property(styleName, tag, key), kind = prop('draw:fill');
+  if (kind === 'solid') { const color = hexColor(prop('draw:fill-color')); return color ? { color } : undefined; }
+  if (kind === 'gradient') {
+    const gradient = index.gradients.get(prop('draw:fill-gradient-name')), first = hexColor(attr(gradient, 'draw:start-color')), last = hexColor(attr(gradient, 'draw:end-color'));
+    if (!first || !last) return undefined;
+    const linear = attr(gradient, 'draw:style') === 'linear', written = attr(gradient, 'draw:angle') ?? '0', number = parseFloat(written) || 0;
+    // Tenths of a degree, unless the unit is written; anticlockwise, from top to bottom.
+    const turned = /deg/.test(written) ? number : /rad/.test(written) ? number * 180 / Math.PI : /grad/.test(written) ? number * 0.9 : number / 10;
+    const own = childrenNamed(gradient, 'loext:gradient-stop').map((stop) => ({ color: hexColor(attr(stop, 'loext:color-value')), position: Number(attr(stop, 'svg:offset')) }));
+    const stops = own.length > 1 && own.every((stop) => stop.color && stop.position >= 0 && stop.position <= 1) ? own : [{ color: first, position: 0 }, { color: last, position: 1 }];
+    // The border: how far the first color holds before the change starts.
+    const held = linear ? Math.min(Math.max(parseFloat(attr(gradient, 'draw:border')) || 0, 0), 99) / 100 : 0;
+    if (held) stops.splice(0, stops.length, { ...stops[0], position: 0 }, ...stops.map((stop) => ({ ...stop, position: Math.round((held + stop.position * (1 - held)) * 1000) / 1000 })));
+    const angle = linear ? ((Math.round(90 - turned) % 360) + 360) % 360 : 90;
+    return { gradient: { angle, stops }, adapted: !linear };
+  }
+  if (kind === 'bitmap') {
+    const picture = readPicture(entries, attr(index.pictures.get(prop('draw:fill-image-name')), 'xlink:href'));
+    return picture.src ? { picture: picture.src, repeat: (prop('style:repeat') ?? 'repeat') === 'repeat' } : undefined;
+  }
+  return undefined;
+}
+
 /** The id a connector names a shape by (`draw:start-shape`, `draw:end-shape`): its draw:id, else its xml:id. */
 const shapeId = (element) => attr(element, 'draw:id') ?? attr(element, 'xml:id');
 
@@ -433,35 +532,9 @@ function frameLook(index, styleName) {
   const stroked = prop('draw:stroke') === 'solid' || prop('draw:stroke') === 'dash';
   const stroke = stroked ? { color: hexColor(prop('svg:stroke-color')) ?? '#000000', width: lengthToPt(prop('svg:stroke-width')) } : undefined;
   const anchor = prop('draw:textarea-vertical-align');
-  return { fill, stroke, anchor: anchor === 'middle' || anchor === 'bottom' || anchor === 'top' ? anchor : undefined };
+  return { fill, stroke, padding: paddingOf(prop), anchor: anchor === 'middle' || anchor === 'bottom' || anchor === 'top' ? anchor : undefined };
 }
 
-const PATH_ARGS = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, Z: 0 };
-/**
- * The box an SVG path's points (ends and control points) span, in its own units, or undefined for a path this reader
- * does not measure (an arc, a malformed one). The path itself is kept as written; OPF takes it with this box as viewBox.
- */
-export function pathBox(d) {
-  const tokens = String(d ?? '').match(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/g);
-  if (!tokens?.length || !/^[Mm]$/.test(tokens[0])) return undefined;
-  let x = 0, y = 0, startX = 0, startY = 0, command = '', i = 0, minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  const add = (px, py) => { minX = Math.min(minX, px); maxX = Math.max(maxX, px); minY = Math.min(minY, py); maxY = Math.max(maxY, py); };
-  while (i < tokens.length) {
-    if (/^[A-Za-z]$/.test(tokens[i])) command = tokens[i++];
-    const upper = command.toUpperCase(), relative = command !== upper, count = PATH_ARGS[upper];
-    if (count === undefined) return undefined;
-    if (upper === 'Z') { x = startX; y = startY; command = ''; continue; }
-    const args = tokens.slice(i, i + count).map(Number);
-    if (args.length < count || args.some((value) => !Number.isFinite(value))) return undefined;
-    i += count;
-    if (upper === 'H') { x = relative ? x + args[0] : args[0]; add(x, y); continue; }
-    if (upper === 'V') { y = relative ? y + args[0] : args[0]; add(x, y); continue; }
-    for (let k = 0; k < count; k += 2) add(relative ? x + args[k] : args[k], relative ? y + args[k + 1] : args[k + 1]);
-    x = relative ? x + args[count - 2] : args[count - 2]; y = relative ? y + args[count - 1] : args[count - 1];
-    if (upper === 'M') { startX = x; startY = y; command = relative ? 'l' : 'L'; }
-  }
-  return Number.isFinite(minX) ? { x: minX, y: minY, width: maxX - minX, height: maxY - minY } : undefined;
-}
 // LibreOffice writes a connector's route (svg:d) in hundredths of a millimetre on the page.
 const HMM_POINTS = 72 / 2540;
 
@@ -498,8 +571,14 @@ function readLine(index, element, styleName) {
   };
 }
 
+/** How a custom shape is mirrored, as OPF's `flip`. */
+function mirrored(element) {
+  const geometry = child(element, 'draw:enhanced-geometry'), across = attr(geometry, 'draw:mirror-horizontal') === 'true', down = attr(geometry, 'draw:mirror-vertical') === 'true';
+  return across && down ? 'both' : across ? 'horizontal' : down ? 'vertical' : undefined;
+}
+
 function readSlideItems(context, container, out, groupDepth = 0) {
-  const { index, entries, presets, diagnostics, slideNumber } = context;
+  const { index, entries, presets, diagnostics, slideNumber, where = `Slide ${slideNumber}` } = context;
   for (const element of elements(container)) {
     if (element.name === 'draw:g') {
       if (groupDepth < 16) readSlideItems(context, element, out, groupDepth + 1);
@@ -512,7 +591,8 @@ function readSlideItems(context, container, out, groupDepth = 0) {
     if (element.name === 'draw:frame') {
       const cls = attr(element, 'presentation:class');
       const alt = (textOf(child(element, 'svg:title')) || textOf(child(element, 'svg:desc'))).trim() || undefined;
-      const textBox = child(element, 'draw:text-box'), table = child(element, 'table:table'), object = child(element, 'draw:object'), image = child(element, 'draw:image');
+      const textBox = child(element, 'draw:text-box'), table = child(element, 'table:table'), object = child(element, 'draw:object'), image = child(element, 'draw:image'), plugin = child(element, 'draw:plugin');
+      if (plugin && !/^https:\/\//i.test(attr(plugin, 'xlink:href') ?? '')) diagnostics.push({ code: 'odp-clip-skipped', ...(slideNumber ? { slide: slideNumber } : {}), message: `${where}: a sound or video inside the file was left out${image ? '; its picture was imported' : ''}.`, path: memberPath(attr(plugin, 'xlink:href')) });
       if (textBox) out.push({ kind: 'text', cls, box, id: shapeId(element), look: frameLook(index, styleName), textAlign: textAreaAlign(index, styleName), paragraphs: textParagraphs(index, textBox, inherited) });
       else if (table) out.push({ kind: 'table', box, ...readTable(index, table, inherited) });
       else if (object) {
@@ -520,11 +600,12 @@ function readSlideItems(context, container, out, groupDepth = 0) {
         const doc = path ? parsePart(entries, `${path}/content.xml`, false) : undefined;
         const chart = doc ? readOdfChart(doc) : undefined;
         if (chart) out.push({ kind: 'chart', box, chart, alt });
-        else diagnostics.push({ code: 'odp-object-skipped', slide: slideNumber, message: `Slide ${slideNumber}: an embedded object that is not a chart was left out.`, ...(path ? { path } : {}) });
-      } else if (image) {
+        else diagnostics.push({ code: 'odp-object-skipped', ...(slideNumber ? { slide: slideNumber } : {}), message: `${where}: an embedded object that is not a chart was left out.`, ...(path ? { path } : {}) });
+      } else if (/^https:\/\//i.test(attr(plugin, 'xlink:href') ?? '') && /^video\//.test(attr(plugin, 'draw:mime-type') ?? 'video/')) out.push({ kind: 'video', box, src: attr(plugin, 'xlink:href'), alt });
+      else if (image) {
         const picture = readPicture(entries, attr(image, 'xlink:href'));
         if (picture.src) out.push({ kind: 'image', box, src: picture.src, alt });
-        else diagnostics.push({ code: 'odp-picture-skipped', slide: slideNumber, message: picture.unsupported ? `Slide ${slideNumber}: a picture in a format OPF does not take (${picture.unsupported}) was left out.` : `Slide ${slideNumber}: a picture whose file is not in the package was left out.`, path: picture.unsupported ?? picture.missing });
+        else diagnostics.push({ code: 'odp-picture-skipped', ...(slideNumber ? { slide: slideNumber } : {}), message: picture.unsupported ? `${where}: a picture in a format OPF does not take (${picture.unsupported}) was left out.` : `${where}: a picture whose file is not in the package was left out.`, path: picture.unsupported ?? picture.missing });
       } else if (cls && cls !== 'page-number' && cls !== 'header' && cls !== 'footer' && cls !== 'date-time') {
         // An empty placeholder (the prompt text the master shows): nothing on the slide.
       }
@@ -535,13 +616,17 @@ function readSlideItems(context, container, out, groupDepth = 0) {
       const geometryType = attr(descendants(element, 'draw:enhanced-geometry')[0], 'draw:type');
       const geometry = element.name === 'draw:ellipse' || element.name === 'draw:circle' ? 'ellipse' : element.name === 'draw:rect' ? 'rect' : presetOfOdfShape(geometryType, presets);
       const fill = prop('draw:fill') !== 'none' ? hexColor(prop('draw:fill-color') ?? '#729FCF') : undefined;
+      const look = ['gradient', 'bitmap'].includes(prop('draw:fill')) ? fillLook(index, entries, styleName, 'style:graphic-properties') : undefined, fade = index.opacities.get(prop('draw:opacity-name'));
+      // A transparency gradient is taken as the middle of its two ends.
+      const opacity = fade ? ((parseFloat(attr(fade, 'draw:start')) || 0) + (parseFloat(attr(fade, 'draw:end')) || 0)) / 200 : /%$/.test(prop('draw:opacity') ?? '') ? Math.max(0, parseFloat(prop('draw:opacity')) / 100) : 1;
       const strokeColor = prop('draw:stroke') !== 'none' ? hexColor(prop('svg:stroke-color') ?? '#3465A4') : undefined;
       const strokeWidth = lengthToPt(prop('svg:stroke-width'));
       const anchor = prop('draw:textarea-vertical-align');
       out.push({
-        kind: 'shape', box, id: shapeId(element), geometry, custom: !geometry, path: geometry ? undefined : outlineOf(element), fill,
+        kind: 'shape', box, id: shapeId(element), geometry, custom: !geometry, path: geometry ? undefined : element.name === 'draw:custom-shape' ? customOutline(element) : outlineOf(element), fill: look?.gradient ?? fill, picture: look?.picture,
+        opacity: fill && opacity < 1 ? opacity : undefined, mirror: mirrored(element),
         arrows: { start: !!prop('draw:marker-start'), end: !!prop('draw:marker-end') }, stroke: strokeColor ? { color: strokeColor, width: strokeWidth } : undefined,
-        anchor: anchor === 'middle' || anchor === 'bottom' || anchor === 'top' ? anchor : undefined,
+        padding: paddingOf(prop), anchor: anchor === 'middle' || anchor === 'bottom' || anchor === 'top' ? anchor : undefined,
         textAlign: textAreaAlign(index, styleName), paragraphs: textParagraphs(index, element, inherited),
       });
       continue;
@@ -549,7 +634,7 @@ function readSlideItems(context, container, out, groupDepth = 0) {
     if (LINE_ELEMENTS.has(element.name)) {
       const line = element.name === 'draw:measure' ? undefined : readLine(index, element, styleName);
       if (line) out.push(line);
-      else diagnostics.push({ code: 'odp-line-skipped', slide: slideNumber, message: `Slide ${slideNumber}: a line or connector was left out.` });
+      else diagnostics.push({ code: 'odp-line-skipped', ...(slideNumber ? { slide: slideNumber } : {}), message: `${where}: a line or connector was left out.` });
     }
   }
 }
@@ -574,19 +659,10 @@ function readNotes(index, page) {
  * and hidden state, plus the slide size and the document's metadata.
  */
 export function readOdp(input, { presets }) {
-  let entries;
-  try {
-    entries = readInputZip(input);
-  } catch (error) {
-    if (error instanceof OPFPptxError) {
-      const message = error.message.replace(/^PPTX input/, 'ODP input').replace(/\bPPTX\b/g, 'ODP');
-      throw new OPFPptxError(error.code === 'invalid-pptx' ? 'invalid-odp' : error.code, message, error.details);
-    }
-    throw error;
-  }
+  const entries = readInputZip(input);
   const mimetype = entries.mimetype ? decoder.decode(entries.mimetype).trim() : undefined;
   if (mimetype !== ODP_MIMETYPE && mimetype !== ODP_TEMPLATE_MIMETYPE) {
-    throw new OPFPptxError('invalid-odp', mimetype ? `The package is ${mimetype}, not an OpenDocument presentation.` : 'ODP is missing its mimetype member.', { mimetype });
+    throw new OPFOdpError('invalid-odp', mimetype ? `The package is ${mimetype}, not an OpenDocument presentation.` : 'ODP is missing its mimetype member.', { mimetype });
   }
   const content = parsePart(entries, 'content.xml', true);
   const stylesDoc = parsePart(entries, 'styles.xml', false);
@@ -601,8 +677,17 @@ export function readOdp(input, { presets }) {
   const size = { width: lengthToPt(attr(layoutProps, 'fo:page-width')), height: lengthToPt(attr(layoutProps, 'fo:page-height')) };
 
   const presentation = descendants(content, 'office:presentation')[0];
-  if (!presentation) throw new OPFPptxError('invalid-odp', 'ODP content.xml has no office:presentation body.', { path: 'content.xml' });
+  if (!presentation) throw new OPFOdpError('invalid-odp', 'ODP content.xml has no office:presentation body.', { path: 'content.xml' });
   const diagnostics = [];
+  // A master page's own drawing (bands, pictures, logos), without its placeholders: every slide of it shows this behind its content.
+  const art = new Map(), artOf = (name) => {
+    if (!art.has(name)) {
+      const items = [];
+      if (masterPages.has(name)) readSlideItems({ index, entries, presets, diagnostics, slideNumber: undefined, where: `Master page "${name}"` }, masterPages.get(name), items);
+      art.set(name, items.filter((item) => !item.cls));
+    }
+    return art.get(name);
+  };
   const slides = childrenNamed(presentation, 'draw:page').map((page, i) => {
     const slideNumber = i + 1;
     const items = [];
@@ -610,10 +695,13 @@ export function readOdp(input, { presets }) {
     const pageStyle = attr(page, 'draw:style-name');
     const master = masterPages.get(attr(page, 'draw:master-page-name') ?? '');
     // odpBackground: the page's own drawing-page fill, else its master page's.
-    const fillOf = (style) => (index.property(style, 'style:drawing-page-properties', 'draw:fill') === 'solid' ? hexColor(index.property(style, 'style:drawing-page-properties', 'draw:fill-color')) : undefined);
-    const background = fillOf(pageStyle) ?? fillOf(attr(master, 'draw:style-name'));
+    const shown = (key) => index.property(pageStyle, 'style:drawing-page-properties', key) !== 'false';
+    const background = fillLook(index, entries, pageStyle, 'style:drawing-page-properties') ?? (shown('presentation:background-visible') ? fillLook(index, entries, attr(master, 'draw:style-name'), 'style:drawing-page-properties') : undefined);
+    const behind = master && shown('presentation:background-objects-visible') ? artOf(attr(master, 'style:name')) : [];
+    const filter = descendants(page, 'anim:transitionFilter')[0];
+    const playback = readPlayback((key) => index.property(pageStyle, 'style:drawing-page-properties', key), Number(/^(\d+(?:\.\d+)?)s$/.exec(attr(filter, 'smil:dur') ?? '')?.[1]));
     const hidden = index.property(pageStyle, 'style:drawing-page-properties', 'presentation:visibility') === 'hidden';
-    return { name: attr(page, 'draw:name'), items, notes: readNotes(index, page), background, hidden };
+    return { name: attr(page, 'draw:name'), items, notes: readNotes(index, page), background, behind, hidden, playback };
   });
   const metaRoot = meta ? descendants(meta, 'office:meta')[0] : undefined;
   const metaText = (name) => textOf(child(metaRoot, name)).trim() || undefined;

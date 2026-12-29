@@ -5,6 +5,7 @@ packages:
   - "packages/mcp"
   - "packages/render"
   - "packages/pptx"
+  - "packages/odp"
   - "packages/editor"
   - "packages/integration"
   - "packages/photos"

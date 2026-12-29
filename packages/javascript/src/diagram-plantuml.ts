@@ -25,6 +25,8 @@ export interface PlantumlTranslation {
   diagram: PlantumlDiagram;
   /** Mermaid source pele draws. */
   mermaid: string;
+  /** The id each element is drawn with, by the name the source gives it: state, use case and component diagrams, else empty. */
+  ids: Readonly<Record<string, string>>;
 }
 
 class PlantumlError extends Error {
@@ -208,6 +210,7 @@ class Ids {
     this.ids.set(name, id);
     return id;
   }
+  byName(): Record<string, string> { return Object.fromEntries(this.ids); }
 }
 const RESERVED = new Set(['end', 'graph', 'flowchart', 'subgraph', 'style', 'classdef', 'class', 'click', 'linkstyle', 'direction', 'call', 'href', 'default', 'interpolate', 'acctitle', 'accdescr', 'callback', 'td', 'tb', 'bt', 'rl', 'lr', 'note', 'state', 'participant', 'actor', 'as', 'loop', 'alt', 'else', 'opt', 'par', 'and', 'rect', 'critical', 'break', 'box', 'activate', 'deactivate', 'create', 'destroy', 'autonumber', 'title', 'section', 'namespace', 'over', 'left', 'right', 'of', 'for', 'systemboundary', 'usecase', 'root', 'option']);
 
@@ -665,9 +668,8 @@ function classDiagram(lines: Line[], title: string | undefined, maxEdges: number
 
 // ---- State diagrams -> pele state diagram.
 
-function stateDiagram(lines: Line[], title: string | undefined, direction: string | undefined, maxEdges: number): string {
+function stateDiagram(lines: Line[], title: string | undefined, direction: string | undefined, maxEdges: number, ids: Ids): string {
   const out: string[] = [];
-  const ids = new Ids('s');
   let depth = 1, transitions = 0;
   const state = (raw: string) => {
     const name = unquote(raw);
@@ -968,8 +970,7 @@ function activity(lines: Line[], title: string | undefined, maxEdges: number): s
 
 // ---- Use case diagrams -> pele use case diagram.
 
-function usecase(lines: Line[], title: string | undefined, direction: string | undefined, maxEdges: number): string {
-  const ids = new Ids('u');
+function usecase(lines: Line[], title: string | undefined, direction: string | undefined, maxEdges: number, ids: Ids): string {
   const actors = new Map<string, string>(), cases = new Map<string, string>();
   const actorLines: string[] = [], caseLines: Array<{ line: string; boundary?: number }> = [], relationLines: string[] = [];
   const boundaries: Array<{ label: string; package: boolean }> = [];
@@ -1074,8 +1075,7 @@ const ELEMENT_SHAPES: Readonly<Record<string, string>> = {
   hexagon: 'hex', label: 'text', boundary: 'circle', control: 'circle', entity: 'circle', rectangle: 'rect', usecase: 'stadium', port: 'sm-circ', portin: 'sm-circ', portout: 'sm-circ',
 };
 
-function component(lines: Line[], title: string | undefined, direction: string | undefined, maxEdges: number): string {
-  const ids = new Ids('k');
+function component(lines: Line[], title: string | undefined, direction: string | undefined, maxEdges: number, ids: Ids): string {
   const nodes = new Map<string, { line: string; group?: number }>();
   const groups: Array<{ id: string; label: string; parent?: number }> = [];
   // A container is linked by the name it is declared with (`package Server as S {` ... `S --> DB`): its end of a link is a mark that becomes the
@@ -1369,16 +1369,17 @@ function translate(source: string, maxEdges: number): PlantumlTranslation {
   const { lines, title, direction } = strip(all);
   if (!lines.length) fail('diagram-syntax', 'The diagram is empty.');
   const diagram = detect(kind, lines);
+  const ids = new Ids(diagram === 'state' ? 's' : diagram === 'usecase' ? 'u' : 'k');
   const mermaid =
     diagram === 'sequence' ? sequence(lines, title, maxEdges)
     : diagram === 'class' ? classDiagram(lines, title, maxEdges)
-    : diagram === 'state' ? stateDiagram(lines, title, direction, maxEdges)
+    : diagram === 'state' ? stateDiagram(lines, title, direction, maxEdges, ids)
     : diagram === 'activity' ? activity(lines, title, maxEdges)
-    : diagram === 'usecase' ? usecase(lines, title, direction, maxEdges)
-    : diagram === 'component' ? component(lines, title, direction, maxEdges)
+    : diagram === 'usecase' ? usecase(lines, title, direction, maxEdges, ids)
+    : diagram === 'component' ? component(lines, title, direction, maxEdges, ids)
     : diagram === 'mindmap' ? mindmap(lines)
     : gantt(lines, title);
-  return { diagram, mermaid };
+  return { diagram, mermaid, ids: ids.byName() };
 }
 
 const translations = new Map<string, PlantumlTranslation | PlantumlIssue>();

@@ -406,6 +406,74 @@ Use a stronger label for the current Studio while keeping its task description r
 }
 ```
 
+## Changes panel
+
+`createChangesPanel` from `@openpresentation/opf-editor/changes-panel` lists suggested changes, a comparison of two versions, or a merge.
+
+| Hook | Kind | What it is |
+| --- | --- | --- |
+| `.opf-changes` | root | The panel. |
+| `.opf-changes-list` | class | The scrolling list of changes, one group per slide. |
+| `.opf-changes-row` | class | One change, with what it was, what it becomes and its buttons. |
+| `.opf-changes-button` | class | Accept, Reject and the choices of a merge. |
+| `data-status` | attribute | On a row: `pending`, `accepted`, `rejected` or `outdated`. |
+| `--opf-ui-accent` | token | The bar beside new text, and the main button. |
+| `--opf-ui-muted-fg` | token | Replaced text, and changes already decided against. |
+
+To give the changes more room, widen the space between them.
+
+```css
+.opf-changes .opf-changes-row {
+  padding-block: 12px;
+}
+```
+
+## Collaborators
+
+`editor.setCollaborators(list)` draws the other people and AI agents in the deck over the slide, on the slide cards and beside the source.
+
+| Hook | Kind | What it is |
+| --- | --- | --- |
+| `.opf-collaborators` | root | The layer over the slide. |
+| `.opf-collaborator-frame` | class | The outline around what someone is at, or an agent holds. |
+| `.opf-collaborator-label` | class | A name, and what an agent is doing. |
+| `.opf-collaborator-pointer` | class | Someone's mouse pointer. |
+| `.opf-people` | class | The dots on a slide card. |
+| `data-kind` | attribute | On frames, labels, pointers and dots: `person` or `agent`. |
+| `data-status` | attribute | On an agent's frame: `reading`, `editing`, `waiting`, `stuck` or `done`. |
+
+To make an agent that needs an answer stand out, thicken its frame.
+
+```css
+.opf-collaborators .opf-collaborator-frame[data-status="waiting"] {
+  border-width: 4px;
+}
+```
+
+## Forms
+
+`createObjectForm` from `@openpresentation/opf-editor/object-form` makes a form for any object of a deck from the schema. `createDeckDetails` from `@openpresentation/opf-editor/deck-details` shows a deck's audience, speakers and brand with it.
+
+| Hook | Kind | What it is |
+| --- | --- | --- |
+| `.opf-form` | root | The fields of one object. |
+| `.opf-form-field` | class | One field: its label, its control and its problem. |
+| `.opf-form-label` | class | The label, also of a group of fields that opens. |
+| `.opf-form-problem` | class | Why a change was refused. |
+| `.opf-details-card` | class | One audience, speaker or organization. |
+| `data-path` | attribute | On a control: the JSON Pointer of its field. |
+| `--opf-ui-border-strong` | token | The border of a control. |
+| `--opf-ui-danger` | token | The text of a problem. |
+
+To show two fields side by side in a wide panel, turn the form into a grid.
+
+```css
+.opf-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+```
+
 ## The element
 
 `<opf-editor>` is a block element that holds the editor; the editor mounts in a `div` inside it. Its default box (`display: block`, `position: relative`, `height: 600px`, `min-height: 240px`) is written with `:where()`, so any rule of yours wins, and you size and frame it like any block.

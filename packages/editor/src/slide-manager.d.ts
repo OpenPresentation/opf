@@ -27,6 +27,8 @@ export interface SlideManagerOptions {
   layoutOptions?: (presentation: unknown) => { id: string; label: string; record?: Record<string, any> }[];
   /** Every message the manager announces in its live region, for a visual status line. */
   onStatus?: (message: string) => void;
+  /** Shows a question (a section's name, a layout) in the host's own panel instead of a modal dialog. `onClose` must be called when the panel goes. */
+  openPanel?: (element: HTMLElement, onClose: () => void) => { close(): void };
   onError?: (error: unknown) => void;
   /** False to skip the first draw (a host that draws only after its fonts are loaded calls `render()` itself). */
   autoRender?: boolean;

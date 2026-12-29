@@ -8,7 +8,7 @@ import { type ConversionPlan, type ConvertInput, type ConvertOptions, type Conve
 import { type ExportContext, type ExportOptions, type ExportRun, type ResolvedExportOptions, runExport as runWith } from "../engine/export.js";
 import type { EngineHost } from "../engine/host.js";
 import { withCallersOwn } from "../engine/memory.js";
-import { type ImportOptions, type PreparedExport, checkOptions, importPresentation as importWith, prepareExport as prepareWith } from "../engine/pipeline.js";
+import { type ImportOptions, type Importer, type PreparedExport, checkOptions, importPresentation as importWith, loadImporter as loadImporterWith, prepareExport as prepareWith } from "../engine/pipeline.js";
 import { type ImportRun, runImport as runImportWith } from "../engine/pptx-import.js";
 import type { Reporter } from "../engine/reporter.js";
 import { OPFValidationError, validate } from "../validator.js";
@@ -16,7 +16,7 @@ import { assetRoot, createImageResolver } from "./assets.js";
 import { defaultCatalogs } from "./catalogs.js";
 import { writeFiles } from "./files.js";
 import { leaseSharedFonts, listFontDirectories, prepareFonts } from "./fonts.js";
-import { type Peer, type PptxModule, type Renderer, loadPptx, loadRenderer, loadVideo, loadWebPage } from "./peers.js";
+import { type Peer, type PptxModule, type Renderer, loadOdp, loadPptx, loadRenderer, loadVideo, loadWebPage } from "./peers.js";
 import { writeVideo, writeWebPage } from "./web-page.js";
 
 /** Read an input file: `input-not-found` when there is none, `input-unreadable` for any other failure. */
@@ -35,6 +35,7 @@ export const nodeHost: EngineHost = {
 	catalogs: defaultCatalogs,
 	loadRenderer,
 	loadPptx,
+	loadOdp,
 	presenters: {
 		html: async () => writeWebPage.bind(undefined, await loadWebPage()),
 		mp4: async () => writeVideo.bind(undefined, await loadVideo()),
@@ -50,7 +51,8 @@ export const nodeHost: EngineHost = {
 export const planConversion = (input: ConvertInput, output: string | undefined, options: ConvertOptions = {}, flags = false): Promise<ConversionPlan> => planWith(withCallersOwn(nodeHost, options), input, output, options, flags);
 export const openDeck = (input: string | Uint8Array | ArrayBuffer, options: OpenOptions = {}): Promise<Presentation> => openWith(withCallersOwn(nodeHost, options), input, options);
 export const prepareExport = (options: ExportOptions, flags = false): Promise<PreparedExport> => prepareWith(nodeHost, options, flags);
-export const importPresentation = (bytes: Uint8Array, options: ImportOptions, loaded?: Peer<PptxModule>) => importWith(nodeHost, bytes, options, loaded);
+export const importPresentation = (bytes: Uint8Array, options: ImportOptions, loaded?: Importer) => importWith(nodeHost, bytes, options, loaded);
+export const loadImporter = (format: Importer["format"]): Promise<Importer> => loadImporterWith(nodeHost, format);
 export const runExport = (presentation: unknown, options: ResolvedExportOptions, ctx: Omit<ExportContext, "host">): Promise<ExportRun> => runWith(presentation, options, { ...ctx, host: nodeHost });
 /** Throws an `OPFApiError` when opf-pptx is missing or too old. */
 export const runImport = async (bytes: Uint8Array, options: Parameters<typeof runImportWith>[1], reporter: Reporter, loaded?: Peer<PptxModule>): Promise<ImportRun> => runImportWith(bytes, options, reporter, loaded ?? (await loadPptx()));

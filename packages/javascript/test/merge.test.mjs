@@ -350,3 +350,37 @@ describe("merge fuzz", () => {
     }
   });
 });
+
+describe("results that stay valid", () => {
+  const start = () => deck([slide("a", "A", { blocks: [{ id: "x", text: "Flat", title: "Costs" }] })], { assets: { photo: "https://example.com/a.png", spare: "https://example.com/b.png" } });
+  const withContent = (content, more = {}) => { const next = start(); next.slides[0].blocks[0] = { id: "x", ...content, title: "Costs", ...more }; return next; };
+  test("two kinds of content put in one block are one conflict, never both", () => {
+    const ours = withContent({ list: ["Rent", "Pay"] }), theirs = withContent({ metric: { value: "3%", label: "Costs" } }, { title: "Our costs" });
+    for (const [prefer, content] of [["ours", { list: ["Rent", "Pay"] }], ["theirs", { metric: { value: "3%", label: "Costs" } }]]) {
+      const result = merge(start(), ours, theirs, { prefer });
+      assert.deepEqual(result.merged.slides[0].blocks[0], { id: "x", ...content, title: "Our costs" });
+      assert.deepEqual(result.conflicts.map(({ kind, path, resolution, slide }) => [kind, path, resolution, slide.id]), [["modify-modify", "/slides/0/blocks/0", prefer, "a"]]);
+      assert.deepEqual([result.conflicts[0].base, result.conflicts[0].ours, result.conflicts[0].theirs], [{ text: "Flat" }, { list: ["Rent", "Pay"] }, { metric: { value: "3%", label: "Costs" } }]);
+    }
+  });
+  test("a text edit against a change to another kind of content is one conflict", () => {
+    const result = merge(start(), withContent({ list: ["Rent"] }), withContent({ text: "Up 3%" }), { prefer: "theirs" });
+    assert.deepEqual(result.merged.slides[0].blocks[0], { id: "x", text: "Up 3%", title: "Costs" });
+    assert.equal(result.conflicts.length, 1);
+    const clean = merge(start(), withContent({ list: ["Rent"] }), withContent({ text: "Flat" }, { title: "Our costs" }));
+    assert.equal(clean.clean, true);
+    assert.deepEqual(clean.merged.slides[0].blocks[0], { id: "x", list: ["Rent"], title: "Our costs" });
+  });
+  test("a file one side removed stays when the other side uses it, and goes when nobody does", () => {
+    const cleaned = start();
+    delete cleaned.assets;
+    const using = start();
+    using.slides[0].blocks.push({ id: "p", image: { src: "asset:photo", alt: "Team" } });
+    for (const [ours, theirs] of [[cleaned, using], [using, cleaned]]) {
+      const result = merge(start(), ours, theirs);
+      assert.deepEqual(result.merged.assets, { photo: "https://example.com/a.png" });
+      assert.equal(Object.keys(result.merged).at(-1), "assets");
+      check(result.merged);
+    }
+  });
+});

@@ -17,7 +17,7 @@ import { prepareBlockDuplicate, prepareBlockInsert, prepareBlockRemove } from ".
 import { prepareGroupBlocks, prepareUngroupBlock } from "./content-actions.js";
 import { prepareTrackResize } from "./layout.js";
 import { prepareDuplicateSlides, prepareMoveSlides, prepareRemoveSlides } from "./slides.js";
-import { collectReservedPresentationIds, remapSlideTreeIds } from "./presentation-ids.js";
+import { collectReservedPresentationIds, newId, remapSlideTreeIds } from "./presentation-ids.js";
 import { prepareOpfImport } from "./transfer.js";
 import { prepareSave } from "./catalogs.js";
 import { CONTENT_FIELDS, contentFieldsOf } from "./slide-scene.js";
@@ -313,10 +313,7 @@ export function prepareSceneGroup(presentation, scene, keys, options = {}) {
   }
   // A deck that uses ids (its slide has one) gives the new group one too, so its key survives later reorders (`group-N`, unused).
   if (typeof presentation.slides[scene.slideIndex].id === "string" && group.id === undefined) {
-    const taken = new Set(collectReservedPresentationIds(presentation));
-    let number = 1;
-    while (taken.has(`group-${number}`)) number += 1;
-    group.id = `group-${number}`;
+    group.id = newId("group", new Set(collectReservedPresentationIds(presentation)));
   }
   const patches = [{ op: "replace", path: slidePointer, value: slide }];
   const next = validated(presentation, patches, options.catalogs);

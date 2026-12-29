@@ -33,6 +33,7 @@ const CSS = `
 .opf-crop-pill[hidden]{display:none}
 .opf-crop{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;background:rgba(22,20,31,.94);color:#f4f2fa;font:13px/1.45 system-ui,sans-serif;pointer-events:auto;touch-action:none;overflow:hidden}
 .opf-crop[data-fullscreen]{position:fixed;z-index:2147483000}
+.opf-crop[data-area]{z-index:30}
 .opf-crop *{box-sizing:border-box}
 .opf-crop-stage{position:relative;overflow:hidden;flex:1 1 auto;min-height:120px;display:flex;align-items:center;justify-content:center;padding:12px}
 .opf-crop-box{position:relative;flex:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:visible}
@@ -95,7 +96,8 @@ const dimensions = (rect) => `${Math.round(rect.width)} × ${Math.round(rect.hei
  * Create the crop tool for a canvas. `root` is the canvas root (positioned), `overlay` its overlay layer (the pill goes
  * there). Options: `editor`, `getImageElement(path)` (the traced `<image>` of a picture, for the frame's shape and the
  * pill's position), `beforeOpen()` (finish an inline edit; return false to stop), `onCommit({ path })`, `onCancel()`,
- * `report(error)`, `fullscreen` (true, false, or omitted: a screen at most 900px wide, or a short canvas, gets a full-screen layer).
+ * `report(error)`, `fullscreen` (true, false, or omitted: a screen at most 900px wide, or a short canvas, gets a full-screen layer),
+ * `area` (an element: the layer then fills it instead of the screen, and is a part of the page, not a modal).
  */
 export function createImageCropper(root, overlay, options) {
   const { editor } = options;
@@ -159,8 +161,9 @@ export function createImageCropper(root, overlay, options) {
     });
     pill.hidden = true;
     const fullscreen = options.fullscreen ?? (win.matchMedia?.("(max-width: 900px)").matches || root.clientHeight < 460);
-    const layer = h(doc, "div", { class: "opf-crop", role: "dialog", "aria-modal": "true", "aria-label": "Crop picture", "data-tool": s.tool, "data-opf-component": "image-cropper" });
-    if (fullscreen) {
+    const layer = h(doc, "div", { class: "opf-crop", role: options.area ? "group" : "dialog", "aria-modal": options.area ? undefined : "true", "aria-label": "Crop picture", "data-tool": s.tool, "data-opf-component": "image-cropper" });
+    if (fullscreen && options.area) layer.setAttribute("data-area", "");
+    else if (fullscreen) {
       layer.setAttribute("data-fullscreen", "");
       s.scrollLock = doc.documentElement.style.overflow;
       doc.documentElement.style.overflow = "hidden";
@@ -204,7 +207,7 @@ export function createImageCropper(root, overlay, options) {
     const bar = h(doc, "div", { class: "opf-crop-bar" }, optionsRow, exact, readout, announce, errorLine, h(doc, "div", { class: "opf-crop-row" }, actions));
     layer.append(stage, bar);
     // Full screen: a layer inside the canvas could not rise above the host page's own fixed bars, so it goes on the body.
-    (fullscreen ? doc.body : root).append(layer);
+    (fullscreen ? options.area ?? doc.body : root).append(layer);
     s.layer = layer;
     s.box = box;
     s.rectEl = rectEl;
@@ -393,7 +396,7 @@ export function createImageCropper(root, overlay, options) {
       } else if (event.key === "Enter" && !/^(BUTTON|SELECT|SUMMARY)$/.test(event.target.tagName)) {
         event.preventDefault();
         applyButton.click();
-      } else if (event.key === "Tab") {
+      } else if (event.key === "Tab" && !options.area) {
         // The layer is modal: Tab stays inside it.
         const focusable = [...layer.querySelectorAll("button:not([disabled]):not([hidden]),select,input,summary,[tabindex='0']")].filter((node) => node.offsetParent !== null || node === rectEl);
         if (!focusable.length) return;

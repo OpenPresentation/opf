@@ -9,9 +9,20 @@ import type { ValidateOptions } from './validation-types.js';
 
 // Logical retention budgets, not a promise about a JavaScript engine's heap accounting. Keys are shared once per
 // current deck, never concatenated prefixes. Cached plain-data snapshots cannot retain old document closures.
-const MAX_ENTRIES = 64;
-const MAX_BYTES = 8 * 1024 * 1024;
-const MAX_KEY_BYTES = 2 * 1024 * 1024;
+const MIN_ENTRIES = 64, MAX_ENTRIES = 2000;
+const MIN_BYTES = 8 * 1024 * 1024, MAX_BYTES = 96 * 1024 * 1024;
+const MIN_KEY_BYTES = 2 * 1024 * 1024, MAX_KEY_BYTES = 16 * 1024 * 1024;
+
+interface Limits { entries: number; bytes: number; keyBytes: number }
+/**
+ * The budgets of a deck of `slides` slides. A review reads every slide in order, so a cache that holds fewer slides than the deck
+ * would drop each one just before it is asked for again; the budget grows with the deck, up to a fixed ceiling.
+ */
+const limitsFor = (slides: number): Limits => ({
+	entries: Math.min(MAX_ENTRIES, Math.max(MIN_ENTRIES, slides)),
+	bytes: Math.min(MAX_BYTES, Math.max(MIN_BYTES, slides * 64 * 1024)),
+	keyBytes: Math.min(MAX_KEY_BYTES, Math.max(MIN_KEY_BYTES, slides * 16 * 1024)),
+});
 
 export interface ValidationCacheInfo {
 	readonly entries: number;
@@ -33,12 +44,12 @@ interface Snapshot {
 interface Entry { prefix: symbol; data: string; value: Composed; bytes: number }
 
 /** Collision-free typed encoding. Unsupported/accessor/cyclic values decline caching; validation still runs cold. */
-function key(value: unknown, opaque?: unknown[]): string {
+function key(value: unknown, opaque?: unknown[], maxBytes = MIN_KEY_BYTES): string {
 	let bytes = 0;
 	const seen = new Set<object>();
 	const part = (text: string) => {
 		bytes += text.length * 2;
-		if (bytes > MAX_KEY_BYTES) throw new RangeError('Review cache key budget exceeded.');
+		if (bytes > maxBytes) throw new RangeError('Review cache key budget exceeded.');
 		return text;
 	};
 	const walk = (node: unknown, depth: number): string => {
@@ -67,10 +78,10 @@ function key(value: unknown, opaque?: unknown[]): string {
 const hasCallable = (value: unknown): boolean => typeof value === 'function' || !!value && typeof value === 'object' && Object.values(value).some(hasCallable);
 
 /** Extra eligibility guard for the NEW dependency walk, including otherwise unkeyed unused datasets. */
-function boundedDependencyInput(value: unknown): boolean {
+function boundedDependencyInput(value: unknown, maxBytes = MIN_KEY_BYTES): boolean {
 	let bytes = 0;
 	const seen = new Set<object>();
-	const charge = (count: number) => { bytes += count; if (bytes > MAX_KEY_BYTES) throw new RangeError('Dependency input budget exceeded.'); };
+	const charge = (count: number) => { bytes += count; if (bytes > maxBytes) throw new RangeError('Dependency input budget exceeded.'); };
 	const walk = (node: unknown, depth: number): void => {
 		if (depth > 128) throw new RangeError('Dependency input depth exceeded.');
 		if (typeof node === 'string') { charge(node.length * 2 + 8); return; }
@@ -80,9 +91,9 @@ function boundedDependencyInput(value: unknown): boolean {
 		if (array ? Object.getPrototypeOf(node) !== Array.prototype : ![Object.prototype, null].includes(Object.getPrototypeOf(node))) throw new TypeError('Opaque dependency prototype.');
 		seen.add(node); charge(16);
 		const length = array ? Object.getOwnPropertyDescriptor(node, 'length')?.value : 0;
-		if (array && (!Number.isSafeInteger(length) || length < 0 || length * 8 > MAX_KEY_BYTES - bytes)) throw new RangeError('Dependency input count exceeded.');
+		if (array && (!Number.isSafeInteger(length) || length < 0 || length * 8 > maxBytes - bytes)) throw new RangeError('Dependency input count exceeded.');
 		const names = Reflect.ownKeys(node);
-		if (names.length * 8 > MAX_KEY_BYTES - bytes || array && names.length !== length + 1) throw new RangeError('Dependency input count exceeded.');
+		if (names.length * 8 > maxBytes - bytes || array && names.length !== length + 1) throw new RangeError('Dependency input count exceeded.');
 		let index = 0;
 		for (const name of names) {
 			if (typeof name !== 'string') throw new TypeError('Opaque dependency key.');
@@ -144,33 +155,51 @@ export class ValidationCompositionCache {
 	private snapshot?: Snapshot;
 	private entries = new Map<number, Entry>();
 	private valueBytes = 0;
+	private limits = limitsFor(0);
+	/** Changes with every `begin` and `clear`: work begun before it is no longer kept. */
+	generation = 0;
+	/** The slides the current check has read or stored: they stay, so a deck larger than the budget keeps its first slides. */
+	private used = new Set<number>();
 
 	get info(): ValidationCacheInfo {
-		return { entries: this.entries.size, bytes: (this.snapshot?.bytes ?? 0) + this.valueBytes, maxEntries: MAX_ENTRIES, maxBytes: MAX_BYTES };
+		return { entries: this.entries.size, bytes: (this.snapshot?.bytes ?? 0) + this.valueBytes, maxEntries: this.limits.entries, maxBytes: this.limits.bytes };
 	}
-	clear(): void { this.snapshot = undefined; this.entries.clear(); this.valueBytes = 0; }
+	clear(): void { this.generation += 1; this.snapshot = undefined; this.entries.clear(); this.valueBytes = 0; }
 	private drop(index: number): void {
 		const entry = this.entries.get(index);
 		if (entry) this.valueBytes -= entry.bytes;
 		this.entries.delete(index);
 	}
 	private trim(): void {
-		while (this.entries.size > MAX_ENTRIES || this.info.bytes > MAX_BYTES) {
+		while (this.entries.size > this.limits.entries || this.info.bytes > this.limits.bytes) {
 			const oldest = this.entries.keys().next().value;
 			if (oldest === undefined) break;
 			this.drop(oldest);
 		}
 	}
 
+	/** Make room for one more entry from slides the current check has not used; false when there is none left to drop. */
+	private admits(bytes: number): boolean {
+		while (this.entries.size >= this.limits.entries || this.info.bytes + bytes > this.limits.bytes) {
+			const oldest = this.entries.keys().next().value;
+			if (oldest === undefined || this.used.has(oldest)) return false;
+			this.drop(oldest);
+		}
+		return true;
+	}
+
 	begin(document: Rec, options: ValidateOptions): CompositionMemo | undefined {
 		let next: Snapshot;
+		this.generation += 1;
 		try {
 			if (![Object.prototype, null].includes(Object.getPrototypeOf(document)) || Reflect.ownKeys(document).length !== Object.keys(document).length || Object.values(Object.getOwnPropertyDescriptors(document)).some(descriptor => !('value' in descriptor))) throw new TypeError('Non-JSON review document.');
 			const { slides, datasets, ...metadata } = document;
 			const opaque: unknown[] = [];
+			this.limits = limitsFor(slides.length);
+			const { keyBytes } = this.limits;
 			// Guard and budget the COMPLETE original global input before considering any comparison projection.
 			const ids = slides.map((slide: Rec) => slide.id);
-			const rawContext = key([metadata, ids, options], opaque);
+			const rawContext = key([metadata, ids, options], opaque, keyBytes);
 			const raw = slides.map((slide: Rec) => key(slide));
 			const inlined = datasets ? inlineDatasets({ datasets, slides }).slides : slides;
 			const data = datasets ? inlined.map((slide: Rec) => key(slide)) : raw;
@@ -185,7 +214,7 @@ export class ValidationCompositionCache {
 			const bytes = 256 + rawContext.length * 2 + raw.reduce((sum: number, text: string) => sum + text.length * 2 + 32, 0)
 				+ (data === raw ? 0 : data.reduce((sum: number, text: string) => sum + text.length * 2 + 16, 0))
 				+ upstream.reduce((sum: number, text: string, i: number) => sum + (text === raw[i] ? 16 : text.length * 2 + 16), 0) + opaque.length * 16;
-			if (bytes > MAX_KEY_BYTES) throw new RangeError('Review cache shared key budget exceeded.');
+			if (bytes > keyBytes) throw new RangeError('Review cache shared key budget exceeded.');
 			let context = rawContext;
 			// Core geometry has no implicit deck-name heading. The shared variable resolver is the only route from
 			// that field to drawn content. Follow its actual direct/transitive builtin reads without expansion;
@@ -197,14 +226,14 @@ export class ValidationCompositionCache {
 				try {
 					// The old cache keys only consumed datasets. Bound/guard the ENTIRE raw dependency walk too;
 					// an oversized or opaque unused dataset simply retains the original full-name comparison.
-					if (boundedDependencyInput(document)) {
-						key(document); // Only now can the existing encoder copy a bounded raw domain; it still checks encoded weight.
+					if (boundedDependencyInput(document, keyBytes)) {
+						key(document, undefined, keyBytes); // Only now can the existing encoder copy a bounded raw domain; it still checks encoded weight.
 						nameUnused = !hasBuiltinDependency(document, 'deck.name');
 					}
 				} catch { /* Keep the complete original key when the dependency domain is unproven. */ }
 				if (nameUnused) {
 					const { name: _name, ...geometryMetadata } = metadata;
-					context = key([geometryMetadata, ids, options], []);
+					context = key([geometryMetadata, ids, options], [], keyBytes);
 					// Only this shorter comparison string is retained. Keep the COMPLETE original key's weight above.
 				}
 			}
@@ -221,12 +250,14 @@ export class ValidationCompositionCache {
 		this.snapshot = next;
 		for (const [i, entry] of this.entries) if (entry.prefix !== next.prefix[i] || entry.data !== next.data[i]) this.drop(i);
 		this.trim();
+		this.used = new Set();
 		return (index, compute) => {
 			if (this.snapshot !== next) return compute();
 			const hit = this.entries.get(index);
 			if (hit) {
 				this.entries.delete(index);
 				this.entries.set(index, hit);
+				this.used.add(index);
 				return structuredClone(hit.value);
 			}
 			const value = compute();
@@ -235,10 +266,10 @@ export class ValidationCompositionCache {
 			const data = next.data[index], prefix = next.prefix[index];
 			if (saved && data !== undefined && prefix !== undefined && this.snapshot === next) {
 				const bytes = saved.bytes + data.length * 2 + 64;
-				if (bytes + next.bytes <= MAX_BYTES) {
+				if (this.admits(bytes)) {
 					this.entries.set(index, { prefix, data, value: saved.value, bytes });
 					this.valueBytes += bytes;
-					this.trim();
+					this.used.add(index);
 				}
 			}
 			return value;

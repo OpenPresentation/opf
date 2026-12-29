@@ -16,7 +16,7 @@ import { FORMATS, type DoctorFormat, type PackageFact, hasPictures, installComma
 import { type Host, envelope, inputFact, printReport, readDeck } from "./runtime.js";
 
 /** The formats that draw the deck's text, so need its fonts. */
-const DRAWN: readonly DoctorFormat[] = ["svg", "png", "pdf", "pdf-raster", "pptx"];
+const DRAWN: readonly DoctorFormat[] = ["svg", "png", "pdf", "pdf-raster", "pptx", "odp"];
 const FONT_PACKAGE = /^@expo-google-fonts\//;
 /** The font packages of the base and office packs: each one is needed only by a deck whose fonts use its faces. */
 const FONT_SPECS: readonly string[] = RENDER_EXTRAS.fonts;
@@ -107,8 +107,8 @@ export const spec: CommandSpec = {
 	positional: [0, 1],
 	values: ["from", "format"],
 	repeated: ["fonts"],
-	help: `For each format (json, yaml, md, svg, png, pdf, pdf-raster, pptx, pptx-import) doctor says whether it is ready and which
-packages it is missing. The packages are found where opf convert finds them. Font packages are per deck: opf-render loads only
+	help: `For each format (json, yaml, md, svg, png, pdf, pdf-raster, pptx, pptx-import, odp, odp-import) doctor says whether it is
+ready and which packages it is missing. The packages are found where opf convert finds them. Font packages are per deck: opf-render loads only
 the faces a deck's fonts use. Without a deck, ready covers the renderer and the converters, and the font packages are listed apart
 under fontPackages (a deck needs only the ones its fonts use). With a deck, doctor prepares the deck's fonts as opf convert does
 (it needs opf-render; nothing is drawn) and answers for this deck: the font packages its faces need that are not installed

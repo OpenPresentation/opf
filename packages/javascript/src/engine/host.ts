@@ -4,7 +4,7 @@
 import type { Catalog } from "../core.js";
 import type { ExportFile } from "./export.js";
 import type { ImageResolver, ResolvedImage } from "./images.js";
-import type { Diagnostic, Drawing, FontsHandle, Peer, PptxModule } from "./peers.js";
+import type { Diagnostic, Drawing, FontsHandle, OdpModule, Peer, PptxModule } from "./peers.js";
 import type { Reporter } from "./reporter.js";
 
 /** What the web page and the video take. */
@@ -47,6 +47,7 @@ export interface EngineHost {
 	catalogs(): readonly Catalog[];
 	loadRenderer(): Promise<Drawing>;
 	loadPptx(): Promise<Peer<PptxModule>>;
+	loadOdp(): Promise<Peer<OdpModule>>;
 	/** Loads the writer of a format that plays the deck. */
 	presenters: { [Format in keyof Presenters]: () => Promise<Presenters[Format]> };
 	/** The font files of the folders `fonts` names, for a call without a fonts handle. */
