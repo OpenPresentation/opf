@@ -440,7 +440,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1298",
       "skill": true,
@@ -463,6 +463,10 @@
         {
           "deck": "lang-rtl",
           "slide": 2
+        },
+        {
+          "deck": "combinations",
+          "slide": 1
         }
       ],
       "firstSeen": {
@@ -471,7 +475,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1298",
       "finding": "LG-02",
@@ -508,7 +512,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -575,7 +579,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -606,7 +610,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -633,7 +637,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1418",
       "skill": true,
@@ -661,7 +665,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -688,7 +692,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -716,7 +720,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -763,7 +767,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "finding": "QC-02",
@@ -808,6 +812,10 @@
         {
           "deck": "bands-and-bullet",
           "slide": 4
+        },
+        {
+          "deck": "combinations",
+          "slide": 3
         }
       ],
       "firstSeen": {
@@ -816,7 +824,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1541",
       "skill": true,
@@ -897,6 +905,10 @@
         {
           "deck": "coverage-design",
           "slide": 57
+        },
+        {
+          "deck": "combinations",
+          "slide": 2
         }
       ],
       "firstSeen": {
@@ -905,7 +917,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -945,7 +957,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -977,7 +989,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -1005,6 +1017,10 @@
         {
           "deck": "coverage-overlays",
           "slide": 4
+        },
+        {
+          "deck": "combinations",
+          "slide": 4
         }
       ],
       "firstSeen": {
@@ -1013,7 +1029,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -1048,7 +1064,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -1080,7 +1096,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -1149,6 +1165,10 @@
           "deck": "full-feature-tour",
           "slide": 2,
           "variant": "reader-keynote"
+        },
+        {
+          "deck": "combinations",
+          "slide": 2
         }
       ],
       "firstSeen": {
@@ -1157,7 +1177,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -1577,6 +1597,18 @@
         {
           "deck": "coverage-design",
           "slide": 57
+        },
+        {
+          "deck": "combinations",
+          "slide": 3
+        },
+        {
+          "deck": "example-e553b32b64505f9b89f39989",
+          "slide": 1
+        },
+        {
+          "deck": "example-e553b32b64505f9b89f39989",
+          "slide": 2
         }
       ],
       "firstSeen": {
@@ -1585,7 +1617,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -1620,7 +1652,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -1963,6 +1995,10 @@
         {
           "deck": "coverage-design",
           "slide": 57
+        },
+        {
+          "deck": "combinations",
+          "slide": 2
         }
       ],
       "firstSeen": {
@@ -1971,7 +2007,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -2015,7 +2051,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -2170,6 +2206,10 @@
         {
           "deck": "example-1847d495136b5c0735843dd8",
           "slide": 3
+        },
+        {
+          "deck": "combinations",
+          "slide": 6
         }
       ],
       "firstSeen": {
@@ -2178,7 +2218,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -2209,7 +2249,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -2255,7 +2295,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1298",
       "skill": true,
@@ -2287,7 +2327,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QC-04",
@@ -2308,6 +2348,14 @@
         {
           "deck": "compliance-readiness-review",
           "slide": 8
+        },
+        {
+          "deck": "combinations",
+          "slide": 2
+        },
+        {
+          "deck": "combinations",
+          "slide": 7
         }
       ],
       "firstSeen": {
@@ -2316,7 +2364,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QC-03",
@@ -2345,6 +2393,10 @@
         {
           "deck": "coverage-charts",
           "slide": 33
+        },
+        {
+          "deck": "example-e553b32b64505f9b89f39989",
+          "slide": 3
         }
       ],
       "firstSeen": {
@@ -2353,7 +2405,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "MX-05",
@@ -2381,7 +2433,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "MX-04",
@@ -2413,7 +2465,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QC-05",
@@ -2603,7 +2655,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "MX-03",
@@ -2661,7 +2713,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "MX-01",
@@ -2696,7 +2748,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1481",
       "finding": "SW-02",
@@ -2832,8 +2884,8 @@
       "issue": "OpenPresentation/opf#1480",
       "finding": "RT-04",
       "skill": false,
-      "status": "open",
-      "note": "Correction (#1480): chart header loss Month -> Category is not caused by the tags; Keynote rewrites the embedded workbook without cell A1."
+      "status": "retired",
+      "note": "Correction (#1480): chart header loss Month -> Category is not caused by the tags; Keynote rewrites the embedded workbook without cell A1. Retired with OPF 0.39.1: the import rebuilds blocks from the shape names. In the 96 files of the Keynote round every title, metric, quote and table came back, and 327 of 330 lists, 14 of 15 code blocks and 17 of 20 timelines. Diagrams and videos still come back as pictures or loose text."
     },
     {
       "id": "kn-title-overprints",
@@ -2938,7 +2990,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "LY-01",
@@ -2997,7 +3049,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "LY-02",
@@ -3120,7 +3172,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "LG-01",
@@ -3199,7 +3251,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "MX-07",
@@ -3232,7 +3284,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "MX-08",
@@ -3260,7 +3312,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "RT-06",
@@ -3304,7 +3356,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QT-01",
@@ -3414,7 +3466,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1479",
       "finding": "LY-04",
@@ -3443,7 +3495,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "MX-02",
@@ -3472,7 +3524,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QC-07",
@@ -3500,7 +3552,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QC-08",
@@ -3528,7 +3580,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QC-09",
@@ -3560,7 +3612,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QC-10",
@@ -3588,7 +3640,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "RT-09",
@@ -3686,7 +3738,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "LY-06",
@@ -3748,7 +3800,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QS-01",
@@ -3836,7 +3888,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QS-02",
@@ -3864,7 +3916,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QS-03",
@@ -3892,7 +3944,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QS-04",
@@ -3920,7 +3972,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QS-05",
@@ -3948,7 +4000,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QS-06",
@@ -3976,7 +4028,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QS-07",
@@ -4008,7 +4060,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QS-08",
@@ -4037,7 +4089,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "LG-04",
@@ -4065,7 +4117,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "RT-08",
@@ -4090,7 +4142,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": false,
@@ -4114,7 +4166,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "skill": false,
       "status": "open",
@@ -4151,7 +4203,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "skill": false,
       "status": "open",
@@ -4191,7 +4243,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "skill": false,
       "status": "open"
@@ -4240,6 +4292,10 @@
         {
           "deck": "coverage-charts",
           "slide": 34
+        },
+        {
+          "deck": "example-e553b32b64505f9b89f39989",
+          "slide": 2
         }
       ],
       "firstSeen": {
@@ -4248,7 +4304,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "note": "The file places bars between the tick marks (crossBetween \"between\"). Slide 29 had the usual spacing in OPF 0.38.0, before the export wrote a label entry for each bar.",
@@ -4280,7 +4336,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "note": "The file writes the step (majorUnit) and the maximum. The values are drawn at the right place.",
@@ -4357,7 +4413,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": false,
@@ -4394,7 +4450,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": false,
@@ -4422,7 +4478,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": false,
@@ -4585,7 +4641,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "EX-10",
