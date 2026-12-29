@@ -28,8 +28,8 @@ The native-testing driver for Keynote on macOS (NT-02). It opens OPF-exported `.
 
 ## Rules for a run
 
-- The owner starts Keynote and answers any macOS permission prompt; an agent never does.
-- Before a release tier that follows a long Keynote session, the owner quits and reopens Keynote; `check` refuses a Keynote that would run out of descriptors part way.
+- The owner or the agent on the Mac starts Keynote before the run; an agent quits it only when it started it. The owner answers any macOS permission prompt; an agent never does.
+- Before a release tier that follows a long Keynote session, whoever started Keynote quits and reopens it; `check` refuses a Keynote that would run out of descriptors part way.
 - The run stops at the first file Keynote refuses to import (`open` failed, `alert` or `timeout`), and after a permission or write error on `render` or `resave` once its document is closed. A refused import may leave one alert in Keynote ("<file>.pptx can't be imported"); the owner dismisses it. Before NT-18 the run went on and every further file left another alert. `--keep-going` restores that behavior for someone who needs it; `pnpm native` never passes it.
 - One Keynote job at a time on the machine, and only the one driving session sends Keynote events.
 - The screen stays unlocked for the whole run.
