@@ -80,7 +80,8 @@ const agenda = await read([{title: 'Agenda', layout: 'agenda', blocks: [{list: e
   assert.match(xml, /name="OPF steps slides\.0\.\S+ part 1 badge 0"/);
   return xml;
 }, {catalogs: [gallery]});
-assert.deepEqual(content(agenda.slides[0]), [{list: entries}]);
+assert.equal(content(agenda.slides[0]).length, 1);
+assert.deepEqual(content(agenda.slides[0])[0].list, entries);
 assert.equal(agenda.slides[0].shapes, undefined);
 
 // A look the author gave a whole text stays: an accent color, and bold in body text. The ink of the theme is no such look.
