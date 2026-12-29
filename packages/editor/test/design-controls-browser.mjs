@@ -241,10 +241,28 @@ try {
   await step('title alignment', () => field(design, 'Title alignment').selectOption('end'), current => current.design.title?.align === 'end', { preview: true });
   await step('title position', () => field(design, 'Title position').selectOption('start'), current => current.design.title?.position === 'start');
   await step('title width', async () => { const input = field(design, 'Title width'); await input.fill('0.28'); await input.press('Enter'); }, current => current.design.title?.width === 0.28);
-  await step('title width removed', async () => { const input = field(design, 'Title width'); await input.fill(''); await input.press('Enter'); }, current => current.design.title && !('width' in current.design.title));
+  { // each step is undone, so removing the width starts from one that is set
+    const input = field(design, 'Title width');
+    await input.fill('0.28');
+    await input.press('Enter');
+    await waitDoc(current => current.design.title?.width === 0.28, 'title width before it is removed');
+    await settle();
+    await step('title width removed', async () => { await input.fill(''); await input.press('Enter'); }, current => current.design.title?.width === undefined);
+    await button('Undo').click();
+    await waitDoc(current => current.design.title === undefined, 'title width undone');
+    await settle();
+  }
   await step('title under the body', () => field(design, 'Title position').selectOption('bottom'), current => current.design.title?.position === 'bottom');
   await step('title hidden', () => field(design, 'Hide the title').check(), current => current.design.title?.hidden === true);
-  await step('title shown', () => field(design, 'Hide the title').uncheck(), current => current.design.title && !('hidden' in current.design.title));
+  { // each step is undone, so showing the title again starts from a hidden one
+    await field(design, 'Hide the title').check();
+    await waitDoc(current => current.design.title?.hidden === true, 'title hidden before it is shown');
+    await settle();
+    await step('title shown', () => field(design, 'Hide the title').uncheck(), current => current.design.title?.hidden === undefined);
+    await button('Undo').click();
+    await waitDoc(current => current.design.title === undefined, 'title hidden undone');
+    await settle();
+  }
   await step('title position back on top', () => field(design, 'Title position').selectOption('top'), current => current.design.title?.position === 'top');
   await step('title size auto', () => field(design, 'Title size').selectOption('auto'), current => current.design.title?.fontSize === 'auto');
   await step('title size in points', async () => { const input = field(design, 'Title size in points'); await input.fill('44'); await input.press('Enter'); }, current => current.design.title?.fontSize === 44);
