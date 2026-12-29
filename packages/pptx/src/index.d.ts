@@ -318,8 +318,10 @@ export interface ToPptxOptions {
    * background. It must be deterministic for the export to be. Default in Node: opf-render's `toPng` (resvg with the bundled fonts), loaded only when an
    * SVG is exported (optional peer `@openpresentation/opf-render`). Without it, and without opf-render, an SVG picture exports as the "Image unavailable"
    * placeholder with an `unresolved-asset` diagnostic (`reason: "svg-rasterizer-unavailable"`); a browser build has no default.
+   * On an edge server (Cloudflare Workers) pass `svgRasterizer({ rasterizer, fonts })` of `@openpresentation/opf-render/export-edge`: its
+   * `webpToPng` also makes the compatible PNG of a WebP picture, for which such a host has no decoder.
    */
-  svgRasterizer?: (svg: string, size: { width: number; height: number; scale: number; text: boolean }) => Uint8Array | Promise<Uint8Array>;
+  svgRasterizer?: ((svg: string, size: { width: number; height: number; scale: number; text: boolean }) => Uint8Array | Promise<Uint8Array>) & { webpToPng?(bytes: Uint8Array): Uint8Array | Promise<Uint8Array> };
   /** Has no effect: the export uses no random values. */
   seed?: number;
   strictAssets?: boolean;
@@ -398,30 +400,6 @@ export declare function toPptx(input: unknown, options?: ToPptxOptions): Promise
 export declare function fromPptx(input: Uint8Array | ArrayBuffer, options?: Omit<FromPptxOptions, "signals"> & { signals?: false | null }): Promise<Record<string, unknown>>;
 export declare function fromPptx(input: Uint8Array | ArrayBuffer, options: Omit<FromPptxOptions, "signals"> & { signals: true | PptxSignalOptions }): Promise<PptxImportWithSignals>;
 export declare function fromPptx(input: Uint8Array | ArrayBuffer, options?: FromPptxOptions): Promise<Record<string, unknown> | PptxImportWithSignals>;
-
-/** A note `fromOdp` reports about content it left out or changed. */
-export interface OdpImportDiagnostic {
-  /** `odp-line-skipped`, `odp-object-skipped`, `odp-picture-skipped`, `odp-custom-shape-skipped`, `odp-chart-skipped` or `odp-chart-combo-flattened`. */
-  code: string;
-  message: string;
-  /** The slide's number, from 1. */
-  slide?: number;
-  /** The package member concerned, when there is one. */
-  path?: string;
-}
-
-export interface FromOdpOptions {
-  onDiagnostic?: (diagnostic: OdpImportDiagnostic) => void;
-}
-
-/**
- * Imports an OpenDocument presentation (.odp, or an .otp template, as LibreOffice Impress saves it) as a valid OPF
- * document: titles and subtitles, bulleted and numbered lists with their levels, text with its run formatting, tables,
- * pictures, charts with their data, preset shapes as overlay shapes, speaker notes, solid backgrounds and hidden slides.
- * Pure JavaScript on the bytes: it runs in Node, browsers and edge runtimes. Throws `OPFPptxError` with code
- * `invalid-odp` for a file that is not a readable presentation.
- */
-export declare function fromOdp(input: Uint8Array | ArrayBuffer, options?: FromOdpOptions): Promise<Record<string, unknown>>;
 
 // ---------------------------------------------------------------------------
 // Import signals: `fromPptx(bytes, {signals: true})`.

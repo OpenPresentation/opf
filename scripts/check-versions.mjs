@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// MR-10 (monorepo plan D14, section 1 "One version"): the seven published packages carry ONE version.
+// MR-10 (monorepo plan D14, section 1 "One version"): the eight published packages carry ONE version.
 //
 // Checked for the workspace members among core, cli, render, pptx, editor, gallery and mcp (a package directory that exists
 // but is not listed in pnpm-workspace.yaml is inert, so an imported gallery still at its last independent version 5.0.0

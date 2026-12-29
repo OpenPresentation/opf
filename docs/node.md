@@ -50,18 +50,17 @@ The package's conditional exports pick the build:
 | Condition | Build | `open`, `save`, `convert` |
 | --- | --- | --- |
 | `bun`, `deno`, `node` | the full build (`dist/index.js`) | work on files, and `convert` also returns bytes |
-| `workerd` (Cloudflare), `worker`, `browser`, `default` | the browser-safe build (`dist/browser.js`) | reject with `OPFApiError` code `node-only` |
+| `workerd` (Cloudflare), `worker`, `browser`, `default` | the browser-safe build (`dist/browser.js`) | work on what is in memory: `convert(deckOrBytes, { format, engines, fonts })` and `open(bytes)`; a file name, `save`, HTML and MP4 reject with `OPFApiError` code `node-only` |
 
 The condition also decides how `validate` runs the JSON Schemas; see [Edge runtimes](#edge-runtimes-validators-that-never-compile-code).
 
 - **One type surface.** Both builds share `dist/index.d.ts` (the `types` condition, first in the map), so TypeScript sees the
-  same declarations under `NodeNext` and `Bundler` resolution; the file functions are documented there as Node only. The
+  same declarations under `NodeNext` and `Bundler` resolution; what needs a file system is documented there as Node only. The
   declarations need no Node types.
 - **The browser-safe build** imports no Node builtin, no file system and neither engine (`scripts/check-browser-safe.mjs`
   bundles it for the browser and worker conditions). Its `node-only` messages name the alternative: `parse(text, { filename })`
-  for `open`, `stringify(deck, { filename })` for `save`, and for `convert` the deck forms through `parse` and `stringify` and
-  drawing through opf-render's `/export-browser` entry. The in-memory `convert(deck, { format })` is Node only in 0.18 too; a
-  later release adds a browser implementation through `/export-browser`.
+  for `open` and `stringify(deck, { filename })` for `save`. It loads no engine by itself: pass the ones a conversion needs as
+  `engines` (see [Exports without a file system](#exports-without-a-file-system)).
 - **The Node build** loads its file engine on the first file call, so importing the root costs no more than core.
 - **Bundlers** pick the browser build for a browser target and the full build for a Node target. A bundler that sets neither
   condition gets `default`, the browser-safe build: for a Node bundle, add the `node` condition (Rollup's node-resolve
@@ -102,8 +101,59 @@ ship in the package.
 The `workerd` CI lane (`packages/javascript/test/workerd.test.mjs`, in the core job of `ci.yml`) bundles the package the way Wrangler
 does, runs it in the real `workerd` runtime from the `workerd` npm package (no Cloudflare account, no login), validates the example
 decks, and requires the findings to equal Node's. A control in the same file bundles a Worker without the worker conditions and
-requires workerd to refuse it, so the lane fails if the default validators go back to runtime compilation. Fonts, rasterizing and the
-in-memory `convert` are not part of this lane yet (CE-02, CE-03 in the [cloud editor notes](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/programs/cloud-editor/burndown.md)).
+requires workerd to refuse it, so the lane fails if the default validators go back to runtime compilation.
+
+## Exports without a file system
+
+On an edge server or in a page, `convert` makes PowerPoint, PDF, PNG and SVG files from a deck or bytes in memory and returns the
+bytes. Nothing is read from a disk and no command runs. You pass the engines, so a server that writes only PowerPoint files ships no
+PNG engine:
+
+```js
+import * as opf from "@openpresentation/opf";
+import { gallery } from "@openpresentation/gallery";
+import * as pptx from "@openpresentation/opf-pptx";
+import * as render from "@openpresentation/opf-render/export-edge";
+import raster from "@openpresentation/opf-render/raster.wasm";
+import harfbuzz from "harfbuzzjs/dist/harfbuzz.wasm";
+
+let rasterizer, fonts; // kept while the server runs
+
+export default {
+  async fetch(request, env) {
+    rasterizer ??= await render.loadRasterizer(raster);
+    fonts ??= await render.loadPreviewFonts("https://assets.local/opf-fonts/", {
+      fetch: (url, init) => env.ASSETS.fetch(url, init),
+      registryOptions: { shapeWasm: harfbuzz },
+    });
+    const { files, findings } = await opf.convert(await request.json(), {
+      format: "pdf", // or "pptx", "png", "svg"
+      catalogs: [gallery],
+      engines: { render, pptx, rasterizer },
+      fonts,
+      readPicture: async (source) => (await env.PICTURES.get(source))?.bytes(), // optional: bytes, or undefined
+    });
+    return new Response(files[0].bytes, { headers: { "content-type": files[0].type } });
+  },
+};
+```
+
+- **Fonts** are files your host serves. `npx opf-preview-fonts public/opf-fonts --scripts all` copies them (without `--scripts`, no Japanese, Arabic or other script faces), and each conversion reads only the faces its
+  deck draws, checked against their pinned hashes.
+- **Pictures** in a data URI need nothing. For any other source `readPicture` is asked; one it does not answer is left out and reported
+  in `findings`. Nothing is downloaded otherwise.
+- **LibreOffice files** take their engine the same way: `engines.odp`, `import * as odp from "@openpresentation/opf-odp"`.
+- **Bytes** are read as what `from` says: `"pptx"`, `"odp"` (without `from`, one of these two by its content), `"json"`, `"yaml"` or `"markdown"`. `open(bytes, { from, engines: { pptx } })`
+  gives the deck. The text of a deck is never guessed.
+- **In a page**, pass `import * as render from "@openpresentation/opf-render/export-browser"` and the handle of its `/preview-fonts`; the
+  page's canvas draws the PNG, so there is no `rasterizer`.
+- **What needs Node**: a file name, `save`, and the `html` and `mp4` formats (`node-only`). A format whose engine is not passed rejects
+  with `engine-missing`, and one drawn without `fonts` with `fonts-missing`.
+- **Size**: a Worker with every engine and the gallery is about 2.3 MB compressed plus 1 MB for `raster.wasm`, so Cloudflare's paid
+  plan (10 MB) holds it and the free plan (3 MB) does not.
+
+`packages/integration/test/edge-exports.test.mjs` makes PNG, PDF and PowerPoint files from five example decks in `workerd` and requires
+the bytes to equal Node's.
 
 ## The stack
 
@@ -112,7 +162,7 @@ OPF is six packages. **Core** (`@openpresentation/opf`) is the format and its AP
 catalog, a dependency of core released on its own version line. **The CLI** (`@openpresentation/cli`) is the `opf` command;
 its `convert` command runs core's Node engine (through `@openpresentation/opf/internal/engine`,
 which the package exports under the `node` condition for the CLI only; it is not an application API). **opf-render**,
-**opf-pptx** and **opf-editor** are the engines: drawing (SVG, PNG, PDF), PowerPoint (export and import) and the editor.
+**opf-pptx**, **opf-odp** and **opf-editor** are the engines: drawing (SVG, PNG, PDF), PowerPoint and LibreOffice (export and import) and the editor.
 
 ## Install
 
@@ -124,12 +174,12 @@ npm install @openpresentation/opf @openpresentation/opf-render @openpresentation
   @expo-google-fonts/gelasio@0.4.1 @expo-google-fonts/noto-sans@0.4.2
 ```
 
-`@openpresentation/opf-render` and `@openpresentation/opf-pptx` are optional peer dependencies of core: npm does not install them
-for you, and an application that only reads, validates or converts between deck forms needs neither. Core loads them the
+`@openpresentation/opf-render`, `@openpresentation/opf-pptx` and `@openpresentation/opf-odp` are optional peer dependencies of core: npm does not install them
+for you, and an application that only reads, validates or converts between deck forms needs none of them. Core loads them the
 first time a call needs them, from core's own install location and then from the working directory; a missing one throws
 `peer-not-installed` with the install command. What each output needs is listed in [the CLI reference](cli.md#install): PNG
 needs `resvg-napi` and `sharp`, raster PDF `pdf-lib`, pictures in a PDF `sharp`, every drawn format the font packages its deck's faces use, and
-`.pptx` input or output `@openpresentation/opf-pptx`.
+`.pptx` input or output `@openpresentation/opf-pptx`, and `.odp` input or output `@openpresentation/opf-odp`.
 
 ## `convert(input, output, options?)`
 
@@ -144,18 +194,19 @@ await opf.convert("deck.opf.md", "deck.png", { slides: "1-3", scale: 2 });
 await opf.convert("deck.opf.md", "slides.zip", { format: "svg" });
 ```
 
-`input` is a file path, a presentation object or the bytes of a `.pptx` file (`Uint8Array`). The formats come from the names:
+`input` is a file path, a presentation object or the bytes of a `.pptx` or `.odp` file (`Uint8Array`). The formats come from the names:
 
 | Input | Read as |
 | --- | --- |
 | `.pptx`, PPTX bytes | imported through opf-pptx |
+| `.odp`, `.otp`, ODP bytes | imported through opf-odp |
 | `.opf.md` | a Markdown deck |
 | `.yaml`, `.yml` | a YAML deck |
 | `.json` | a JSON deck |
 
 | Output | Written as |
 | --- | --- |
-| `.pdf`, `.pptx` | one file |
+| `.pdf`, `.pptx`, `.odp` | one file |
 | `.html` | one web page that presents the deck from any disk, without a network: slides, fonts, clips and speaker notes are inside it |
 | `.mp4` | a video of the whole deck at the times it sets, with its clips, their sound and captions, and its transitions. A Chrome or Edge that is installed on the computer records it (`OPF_BROWSER` names another one). A slide that waits for a click gets `clickSeconds` (default 5); `height` and `fps` set the size and rate (1080 and 30) |
 | `.zip` with `format: "html"` | an offline package: that page as `index.html`, `deck.opf.json`, the pictures and clips in `media/`, and `inventory.json` with the size and SHA-256 of every file |
@@ -179,7 +230,7 @@ carries `"fonts"`, the default, which embeds the faces the slide uses; `"system"
 catalog when omitted), `fonts` (a prepared `loadFonts()` handle of `@openpresentation/opf-render/fonts-node`, or a folder or a list
 of folders of `.ttf`/`.otf` files), `assetDir`, plus `signals` (a `.pptx` input: also return the importer's per-shape
 signals), and for output without a path `zip` and `name`, and `overwrite`. An option that does not apply to the pair rejects with
-`invalid-option`: `scale` for a deck output, `slides` for a PPTX, `raster` for anything but a PDF, `text` for anything but an SVG,
+`invalid-option`: `scale` for a deck output, `slides` for a PPTX or ODP, `raster` for anything but a PDF, `text` for anything but an SVG,
 `zip` or `name` with an output path. The 0.17 names (`pdfMode`, `svgFonts`, `chartex`, `imageFormat`, `fontDirs`, `filename`) were
 renamed in 0.18 and are refused with the new name.
 
@@ -197,8 +248,8 @@ directory; `assetDir` replaces that folder. Only image, clip and caption files i
 https addresses are downloaded and put into the output, within size limits and never from a private network address; `offline: true`
 downloads nothing.
 
-**Chaining.** A `.pptx` input is imported, checked and then exported or written. `findings` holds both steps: the importer's
-diagnostics carry the `import/` rule prefix, the format and references check `opf/`, and the engines `render/`, `pptx/`,
+**Chaining.** A `.pptx` or `.odp` input is imported, checked and then exported or written. `findings` holds both steps: the importer's
+diagnostics carry the `import/` rule prefix, the format and references check `opf/`, and the engines `render/`, `pptx/`, `odp/`,
 `pdf/`, `fonts/` and `cli/`.
 
 ## `open(pathOrBytes, options?)`
@@ -222,7 +273,7 @@ Every error has a `code`; branch on it, never on the message.
 
 | Class | Codes |
 | --- | --- |
-| `OPFApiError` (the base class) | `node-only` (the browser-safe build), `invalid-option`, `input-not-found`, `input-unreadable`, `invalid-presentation` (a deck written as a deck), `output-exists`, `output-not-file`, `output-unwritable` |
+| `OPFApiError` (the base class) | `node-only`, `engine-missing` and `fonts-missing` (the browser-safe build), `invalid-option`, `input-not-found`, `input-unreadable`, `invalid-presentation` (a deck written as a deck), `output-exists`, `output-not-file`, `output-unwritable` |
 | `OPFExportError` | the export step: `peer-not-installed` (the message carries the install command; `details` the package and range), `peer-too-old`, `peer-load-failed`, `invalid-option`, `invalid-presentation`, `no-slides`, `all-slides-hidden`, `layout-overflow` (strict composition), `export-failed`, a font code |
 | `OPFImportError` | the import step and `open` of a PowerPoint file: `peer-not-installed`, `peer-too-old`, `peer-load-failed`, `import-failed`, `invalid-presentation` |
 | `OPFValidationError` | `open` and `save` of an invalid deck; also thrown by core's `parse` and `assertValid` |

@@ -179,6 +179,42 @@
       "types": "./dist/embed-options.d.ts",
       "default": "./dist/embed-options.js"
     },
+    "./changes": {
+      "types": "./dist/changes.d.ts",
+      "default": "./dist/changes.js"
+    },
+    "./changes-panel": {
+      "types": "./dist/changes-panel.d.ts",
+      "default": "./dist/changes-panel.js"
+    },
+    "./deck-link": {
+      "types": "./dist/deck-link.d.ts",
+      "default": "./dist/deck-link.js"
+    },
+    "./diagram-edit": {
+      "types": "./dist/diagram-edit.d.ts",
+      "default": "./dist/diagram-edit.js"
+    },
+    "./asset-store": {
+      "types": "./dist/asset-store.d.ts",
+      "default": "./dist/asset-store.js"
+    },
+    "./history-panel": {
+      "types": "./dist/history-panel.d.ts",
+      "default": "./dist/history-panel.js"
+    },
+    "./object-form": {
+      "types": "./dist/object-form.d.ts",
+      "default": "./dist/object-form.js"
+    },
+    "./deck-details": {
+      "types": "./dist/deck-details.d.ts",
+      "default": "./dist/deck-details.js"
+    },
+    "./value-origin": {
+      "types": "./dist/value-origin.d.ts",
+      "default": "./dist/value-origin.js"
+    },
     "./review": {
       "types": "./dist/review.d.ts",
       "default": "./dist/review.js"

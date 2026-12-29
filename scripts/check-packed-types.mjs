@@ -45,7 +45,7 @@ export async function checkPackedTypes(directory, {downstream = false, cli = fal
   assert.equal(nodeTypes.version, require('@types/node/package.json').version, 'Consumer Node types must match the exact locked test tool version');
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
   if (downstream) {
-    for (const name of ['@openpresentation/opf-render', '@openpresentation/opf-editor', '@openpresentation/opf-pptx']) {
+    for (const name of ['@openpresentation/opf-render', '@openpresentation/opf-editor', '@openpresentation/opf-pptx', '@openpresentation/opf-odp']) {
       const consumer = createRequire(await installedFile(installed.resolve(name)));
       await installedFile(installed.resolve(`${name}/package.json`));
       assert.equal(await realpath(consumer.resolve('@openpresentation/opf/package.json')), await realpath(manifestPath), `${name} must resolve the candidate core tarball`);
@@ -197,6 +197,7 @@ ${downstream ? `
 import {toSvg} from '@openpresentation/opf-render';
 import {createEditorSession} from '@openpresentation/opf-editor';
 import {toPptx} from '@openpresentation/opf-pptx';
+import {fromOdp, toOdp} from '@openpresentation/opf-odp';
 const editor = createEditorSession(deck);
 const edited = editor.presentation;
 const svg: string = toSvg(edited, 1);

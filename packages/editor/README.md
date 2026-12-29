@@ -55,6 +55,8 @@ A source-only host (`layout: "source"`, or `slots` with only `source`) loads no 
 
 [docs/embedding.md](docs/embedding.md) lists the layouts, `panels`, `slots` (your own arrangement), every option, the handle, the events and the React bindings; [docs/theming.md](docs/theming.md) is the token contract (surface, text, accent, border, radius and font, light and dark) and the `theme` option. `examples/playground.js` is a thin user of it.
 
+[docs/review-and-app-parts.md](docs/review-and-app-parts.md) covers what an app can add: suggested changes, comparing and merging versions, history, edit rules, the app's own pictures, plain forms, links that carry a deck, and editing diagrams from code.
+
 ## The Studio (CE-20)
 
 `createOpfEditor(element, { layout: "studio" })` is the Presentation and Slide Studio, a Figma Auto Layout-style editor over the same parts: a filmstrip over a layers tree, the slide in a zoomable viewport with selection, drop lines and track dividers, a Design panel bound to the selection, Insert by kind and + Slide by layout, the source as a split synchronized both ways, Present, a context menu, a shortcut sheet (`?`) and one undo history. Slides stay auto-layout: no free positioning. `layout: "playground"` arranges the same editor for first contact, and `editor.setLayout("studio" | "playground")` switches in place.
@@ -1124,10 +1126,10 @@ Svelte bindings are isolated under `@openpresentation/opf-editor/svelte` as acti
 
 ## Release Lane
 
-The editor releases with the other six packages of the OPF monorepo at one version, through the repository's release workflow (npm Trusted Publishing from GitHub Actions OIDC, with npm provenance; no npm token is stored). The owner authorized agents to prepare and publish npm releases whenever a release is required (2026-09-29); this authorization does not waive any gate. The steps, the gates and the order are in the root `AGENTS.md` and [release process](../../docs/release-process.md):
+The editor releases with the other seven packages of the OPF monorepo at one version, through the repository's release workflow (npm Trusted Publishing from GitHub Actions OIDC, with npm provenance; no npm token is stored). The owner authorized agents to prepare and publish npm releases whenever a release is required (2026-09-29); this authorization does not waive any gate. The steps, the gates and the order are in the root `AGENTS.md` and [release process](../../docs/release-process.md):
 
 1. On `main` with a green `verify` check, run Actions **Release** with the desired version and `dry-run` true.
-2. After the rehearsal succeeds, run the same version with `dry-run` false. The workflow prepares all seven manifests, changelogs, dependency ranges and the lockfile, then commits and tags after its gates pass. The tag-triggered trusted publisher rebuilds and packs the release, verifies the registry and provenance, and creates the GitHub release. Never prepare a separate release-prep PR or republish an existing version.
+2. After the rehearsal succeeds, run the same version with `dry-run` false. The workflow prepares all eight manifests, changelogs, dependency ranges and the lockfile, then commits and tags after its gates pass. The tag-triggered trusted publisher rebuilds and packs the release, verifies the registry and provenance, and creates the GitHub release. Never prepare a separate release-prep PR or republish an existing version.
 3. Verify with `npm view @openpresentation/opf-editor@<version> version gitHead dist.attestations`.
 
 ## Shared dynamic composition

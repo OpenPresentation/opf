@@ -14,6 +14,7 @@ let counter = 0;
  * (`"pptx"` default, `"pdf"` or `"svg"`), `fileName`, `specUrl`, `agentGuideUrl` (all for `buildAgentHandoff`), `density`
  * (`"comfortable"` or `"touch"`), `onClose`, `onDownload({ blob, fileName, format: "handoff" })` for "Download .md" (default: a Blob link),
  * `onTargetChange(target)` and `returnFocus` (the element that gets focus back on close; default: the one focused when it opened).
+ * `inline: true` makes it a part of the page instead of a modal: no scrim, no held focus; the container decides where it stands.
  * Returns `{ element, getPrompt(), setTarget(), setDocument(), copy(), close(), destroy() }`.
  */
 export function createAgentHandoffDialog(container, options = {}) {
@@ -37,7 +38,7 @@ export function createAgentHandoffDialog(container, options = {}) {
   const downloadButton = el(doc, "button", { type: "button", class: "opf-handoff-button opf-handoff-download" }, icon(doc, "Download"), "Download .md");
   const closeText = el(doc, "button", { type: "button", class: "opf-handoff-button opf-handoff-close", text: "Close" });
 
-  const dialog = el(doc, "div", { class: "opf-handoff-dialog", role: "dialog", "aria-modal": "true", "aria-labelledby": `${id}-title`, "aria-describedby": `${id}-description`, tabindex: "-1" },
+  const dialog = el(doc, "div", { class: "opf-handoff-dialog", role: options.inline ? "region" : "dialog", "aria-modal": options.inline ? undefined : "true", "aria-labelledby": `${id}-title`, "aria-describedby": `${id}-description`, tabindex: "-1" },
     el(doc, "div", { class: "opf-handoff-head" },
       el(doc, "div", { class: "opf-handoff-intro" },
         el(doc, "h2", { class: "opf-handoff-title", id: `${id}-title`, text: "Agent handoff" }),
@@ -51,7 +52,7 @@ export function createAgentHandoffDialog(container, options = {}) {
     el(doc, "div", { class: "opf-handoff-foot" }, closeText, downloadButton, copyButton),
     live,
   );
-  const element = el(doc, "div", { class: "opf-handoff opf-ui", "data-density": options.density === "touch" ? "touch" : "comfortable" }, dialog);
+  const element = el(doc, "div", { class: "opf-handoff opf-ui", "data-density": options.density === "touch" ? "touch" : "comfortable", "data-inline": options.inline ? "" : undefined }, dialog);
 
   function say(message) {
     globalThis.clearTimeout(liveTimer);
@@ -163,8 +164,11 @@ export function createAgentHandoffDialog(container, options = {}) {
   let pressedOnScrim = false;
   element.addEventListener("pointerdown", (event) => { pressedOnScrim = event.target === element; });
   element.addEventListener("click", (event) => { if (pressedOnScrim && event.target === element) close(); pressedOnScrim = false; });
-  doc.addEventListener("keydown", onKeydown, true);
-  doc.addEventListener("focusin", onFocusin, true);
+  if (options.inline) element.addEventListener("keydown", (event) => { event.stopPropagation(); if (event.key === "Escape") { event.preventDefault(); close(); } });
+  else {
+    doc.addEventListener("keydown", onKeydown, true);
+    doc.addEventListener("focusin", onFocusin, true);
+  }
   container.append(element);
   radios.find((radio) => radio.dataset.target === target)?.focus();
 

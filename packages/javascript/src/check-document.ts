@@ -950,7 +950,7 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 	contentReferenceFindings(document, catalogs, findings);
 	const assetValues =
 		object(document) && object(document.assets) ? document.assets : {};
-	for (const field of schemaFields(document)) {
+	for (const field of schemaFields(document, (text) => text.startsWith('asset:'))) {
 		if (
 			typeof field.value === 'string' &&
 			field.value.startsWith('asset:') &&

@@ -1,13 +1,13 @@
 // `opf convert <input> <output>` (RR-75): every change of format, the formats named by the file names or by --from and --to.
 // It absorbed render, export, import, from-md, to-md, from-yaml and to-yaml. Input: a deck (.json, .opf.yaml, .yml, .opf.md, and a
-// plain .md, read as OPF Markdown), a PowerPoint file (.pptx), or stdin (`-`, with --from or sniffed). Output: a deck form, a PDF,
-// a PPTX, one PNG or SVG per slide beside the output, a .zip of the slides, or stdout (`-`, with --to). A flag applies only when its
+// plain .md, read as OPF Markdown), a PowerPoint file (.pptx), a LibreOffice Impress file (.odp, .otp), or stdin (`-`, with --from or sniffed). Output: a deck form, a PDF,
+// a PPTX, an ODP, one PNG or SVG per slide beside the output, a .zip of the slides, or stdout (`-`, with --to). A flag applies only when its
 // format is involved; any other use is a usage error (exit 2). Drawing and PowerPoint run core's export engine
 // (`@openpresentation/opf/internal/engine`, the engine of `convert` of `@openpresentation/opf`) through the optional peers.
 import path from "node:path";
 import type { ConvertOptions, ConvertedFile, Finding, FindingSeverity, Presentation } from "@openpresentation/opf";
 import { fromYaml } from "@openpresentation/opf/yaml";
-import { type ConversionPlan, OPFApiError, exportFormatOf, importPresentation, loadPptx, planConversion, writePlanned } from "@openpresentation/opf/internal/engine";
+import { type ConversionPlan, OPFApiError, type ImportResult, type Importer, exportFormatOf, importFormatOf, importPresentation, loadImporter, planConversion, writePlanned } from "@openpresentation/opf/internal/engine";
 import { fromMarkdown, toMarkdown } from "@openpresentation/opf/markdown";
 import { type CommandSpec, oneOf, parseArgs, printHelp } from "./args.js";
 import { CLI_CATALOGS } from "./catalogs.js";
@@ -18,32 +18,34 @@ import { type DoctorFormat, hasPictures, installHint } from "./install.js";
 import { checkOutput, checkOutputPattern, json, readBytes, samePath, saveText } from "./io.js";
 import { type Host, type OutputFact, documentFailure, envelope, failOnOf, inputFact, outputFact, printReport } from "./runtime.js";
 
-type ExportTarget = "pdf" | "pptx" | "png" | "svg" | "html" | "mp4";
+/** The package that read a presentation file, as the report names it. */
+const importedBy = ({ pptx, odp }: ImportResult) => ({ ...(pptx ? { pptx } : {}), ...(odp ? { odp } : {}) });
+type ExportTarget = "pdf" | "pptx" | "odp" | "png" | "svg" | "html" | "mp4";
 type Target = { kind: "deck"; format: DeckFormat } | { kind: "export"; format: ExportTarget; zip: boolean };
 
 const MD_INPUT = ["split", "title"] as const;
 const YAML_INPUT = ["aliases"] as const;
 const PPTX_INPUT = ["signals"] as const;
 const EXPORT_ONLY = ["slides", "include-hidden", "paginate", "keep-slides", "scale", "raster", "text", "charts", "diagrams", "provenance", "images", "body-text", "smart-art", "slide-numbers", "typefaces", "reader", "embed-fonts", "as", "date", "asset-dir", "offline", "click-seconds", "fps", "height", "fonts"] as const;
-const MEDIA: Record<string, string> = { svg: "image/svg+xml", png: "image/png", pdf: "application/pdf", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", zip: "application/zip", html: "text/html", mp4: "video/mp4" };
+const MEDIA: Record<string, string> = { svg: "image/svg+xml", png: "image/png", pdf: "application/pdf", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", odp: "application/vnd.oasis.opendocument.presentation", zip: "application/zip", html: "text/html", mp4: "video/mp4" };
 
 export const spec: CommandSpec = {
 	name: "convert",
 	usage: ["opf convert <input|-> <output|-> [--from <format>] [--to <format>] [--force] [--fail-on <level>] [format flags]"],
-	summary: "Convert a deck or a .pptx to another form: a deck form, PDF, PPTX, PNG or SVG per slide, a web page that presents itself, an MP4 video, a .zip of slides, or stdout.",
-	operands: ["<input> (a deck, a .pptx, or - for stdin)", "<output> (a file whose extension names the format, or - for stdout with --to)"],
+	summary: "Convert a deck, a .pptx or an .odp to another form: a deck form, PDF, PPTX, ODP, PNG or SVG per slide, a web page that presents itself, an MP4 video, a .zip of slides, or stdout.",
+	operands: ["<input> (a deck, a .pptx, an .odp, or - for stdin)", "<output> (a file whose extension names the format, or - for stdout with --to)"],
 	positional: [2, 2],
 	values: ["from", "to", "fail-on", "split", "title", "signals", "slides", "scale", "text", "charts", "diagrams", "provenance", "images", "body-text", "smart-art", "slide-numbers", "typefaces", "reader", "embed-fonts", "as", "date", "asset-dir", "click-seconds", "fps", "height"],
 	repeated: ["fonts"],
 	flags: ["force", "aliases", "schema-comment", "drop-unsupported", "include-hidden", "paginate", "keep-slides", "raster", "offline"],
-	help: `Formats. Input: .json, .opf.yaml/.yaml/.yml, .opf.md and a plain .md (OPF Markdown, an outline included), .pptx, or -
-(stdin: --from json|yaml|md|pptx, else text starting with { or [ is JSON). Output: .json, .opf.yaml/.yml, .opf.md, .pdf, .pptx,
+	help: `Formats. Input: .json, .opf.yaml/.yaml/.yml, .opf.md and a plain .md (OPF Markdown, an outline included), .pptx, .odp and .otp
+(LibreOffice Impress), or - (stdin: --from json|yaml|md|pptx|odp, else text starting with { or [ is JSON). Output: .json, .opf.yaml/.yml, .opf.md, .pdf, .pptx, .odp,
 .html (one page that presents the deck without a network, clips and speaker notes inside), .mp4 (a video of the whole deck at the times it sets, recorded with an installed Chrome or Edge), .png and .svg (one file per slide beside the output: slides/deck.png gives slides/deck-1.png, padded to the largest slide
 number written, so deck-01.png from ten slides; one selected slide is written to the output itself; {n} in the output is the
 slide number: slides/slide-{n}.png always numbers its files, even for one slide, and with --slides 2,5 writes slide-2.png and
 slide-5.png; any other {key}, and {n} in a single-file output, is exit 2), .zip (the slides as png, or svg with --to svg;
 entries named like slides/deck.png's files; with --to html an offline package: index.html, deck.opf.json,
-media/ and inventory.json with the SHA-256 of each file), or - (stdout: --to json|yaml|md|pdf|pptx|png|svg|html|mp4|zip; png and svg need exactly
+media/ and inventory.json with the SHA-256 of each file), or - (stdout: --to json|yaml|md|pdf|pptx|odp|png|svg|html|mp4|zip; png and svg need exactly
 one slide). --to that disagrees with the output's extension is refused.
 
 Flags, each only where its format is involved (otherwise exit 2):
@@ -55,7 +57,7 @@ Flags, each only where its format is involved (otherwise exit 2):
   Markdown output  --drop-unsupported             leave out what the dialect has no syntax for (listed as loss) instead of
                                                   embedding it as YAML in a fence
   pdf, png, svg    --slides <1,3-5>  --include-hidden
-  every export     --date <YYYY-MM-DD>  --fonts <dir>... (.ttf and .otf files)  --asset-dir <dir>  --offline
+  every export     --date <YYYY-MM-DD>  --fonts <dir|profile.json>... (.ttf and .otf files, or a font profile)  --asset-dir <dir>  --offline
                    --paginate                     split every slide that overflows, as opf paginate does. Without it a slide
                                                   of sibling blocks of one kind (eight timelines) that overflows continues on
                                                   further slides between whole blocks (slide-continued, report continued)
@@ -104,7 +106,7 @@ Flags, each only where its format is involved (otherwise exit 2):
 
 The deck is checked (format and references) first; findings at or above --fail-on (default error) write nothing (exit 1). An
 existing output needs --force. Drawing never loads system fonts; images and clips resolve next to the input unless --asset-dir,
-and those at https addresses are downloaded into the output unless --offline. PDF, PNG, SVG, HTML, MP4 and PPTX need the optional @openpresentation/opf-render (and opf-pptx for .pptx); a missing one is
+and those at https addresses are downloaded into the output unless --offline. PDF, PNG, SVG, HTML, MP4, PPTX and ODP need the optional @openpresentation/opf-render (and opf-pptx for .pptx, opf-odp for .odp); a missing one is
 exit 2 with the one command that installs it (see opf doctor). The report: { command, ok, input, outputs: [{ file, sha256,
 bytes, mediaType }], findings, counts, format, ... }, on stderr when the output is stdout.
 
@@ -112,6 +114,8 @@ Examples:
   opf convert deck.opf.md slides/deck.png --slides 1,3-5 --scale 2
   opf convert deck.opf.md "slides/slide-{n}.png"
   opf convert deck.pptx deck.opf.md --signals signals.json
+  opf convert deck.opf.json deck.odp
+  opf convert deck.odp deck.opf.json
   opf convert outline.md deck.opf.yaml
   opf convert deck.opf.json deck.opf.yaml --schema-comment
   opf convert deck.opf.json deck.pptx --typefaces safe
@@ -123,8 +127,8 @@ Examples:
   opf convert deck.opf.md - --to pdf > deck.pdf`,
 };
 
-const SOURCE_FORMATS = ["json", "yaml", "md", "markdown", "pptx"] as const;
-const TARGET_FORMATS = ["json", "yaml", "md", "markdown", "pdf", "pptx", "png", "svg", "html", "mp4", "zip"] as const;
+const SOURCE_FORMATS = ["json", "yaml", "md", "markdown", "pptx", "odp"] as const;
+const TARGET_FORMATS = ["json", "yaml", "md", "markdown", "pdf", "pptx", "odp", "png", "svg", "html", "mp4", "zip"] as const;
 
 /** The flags of `names` that were given. */
 const given = (options: Record<string, string | true>, repeated: Record<string, string[]>, names: readonly string[]) => names.filter((name) => options[name] !== undefined || repeated[name]?.length);
@@ -133,7 +137,7 @@ const flagList = (names: string[]) => names.map((name) => `--${name}`).join(", "
 function targetOf(output: string, to: (typeof TARGET_FORMATS)[number] | undefined): Target {
 	const deckTo = formatNamed(to);
 	if (output === "-") {
-		if (to === undefined) throw usage("Writing to stdout needs --to: json, yaml, md, pdf, pptx, png, svg, html, mp4 or zip.", "missing-value", { option: "--to" });
+		if (to === undefined) throw usage("Writing to stdout needs --to: json, yaml, md, pdf, pptx, odp, png, svg, html, mp4 or zip.", "missing-value", { option: "--to" });
 		if (deckTo) return { kind: "deck", format: deckTo };
 		return to === "zip" ? { kind: "export", format: "png", zip: true } : { kind: "export", format: to as ExportTarget, zip: false };
 	}
@@ -146,7 +150,7 @@ function targetOf(output: string, to: (typeof TARGET_FORMATS)[number] | undefine
 	const deck = exported ? undefined : namedFormatOf(output);
 	if (!exported && !deck) {
 		if (/\.md$/i.test(output)) throw usage(`Name a Markdown deck output .opf.md (${output} is a plain .md, which only an input may be).`, "invalid-output-name", { file: output });
-		throw usage(`opf convert writes .json, .opf.yaml, .yml, .opf.md, .pdf, .pptx, .png, .svg, .html, .mp4 or .zip files, or - with --to; ${output} is none of them.`, "invalid-output-name", { file: output });
+		throw usage(`opf convert writes .json, .opf.yaml, .yml, .opf.md, .pdf, .pptx, .odp, .png, .svg, .html, .mp4 or .zip files, or - with --to; ${output} is none of them.`, "invalid-output-name", { file: output });
 	}
 	const named = (exported ?? deck) as string;
 	if (to !== undefined && (deckTo ?? to) !== named) throw usage(`--to ${to} does not match the output ${output}, which is ${named === "markdown" ? "md" : named}.`, "invalid-value", { option: "--to" });
@@ -158,12 +162,14 @@ function targetOf(output: string, to: (typeof TARGET_FORMATS)[number] | undefine
 /** The format the install hint is for. */
 const hintFormat = (target: Extract<Target, { kind: "export" }>, raster: boolean): DoctorFormat => (target.format === "pdf" && raster ? "pdf-raster" : target.format);
 
-function sourceOf(input: string, raw: string, from: (typeof SOURCE_FORMATS)[number] | undefined): DeckFormat | "pptx" {
-	if (from === "pptx" || (from === undefined && input !== "-" && /\.pptx$/i.test(input))) return "pptx";
+function sourceOf(input: string, raw: string, from: (typeof SOURCE_FORMATS)[number] | undefined): DeckFormat | Importer["format"] {
+	if (from === "pptx" || from === "odp") return from;
+	const imported = from === undefined && input !== "-" ? importFormatOf(input) : undefined;
+	if (imported) return imported;
 	const format = formatNamed(from) ?? namedFormatOf(input, true);
 	if (format) return format;
 	if (/^[\s\uFEFF]*[[{]/.test(raw)) return "json";
-	throw usage(`Cannot tell the form of ${nameOf(input)}: JSON starts with { or [. Pass --from yaml|md|pptx (or --from json).`, "unknown-input-format", { file: nameOf(input) });
+	throw usage(`Cannot tell the form of ${nameOf(input)}: JSON starts with { or [. Pass --from yaml|md|pptx|odp (or --from json).`, "unknown-input-format", { file: nameOf(input) });
 }
 
 export async function run(args: string[], host: Host): Promise<void> {
@@ -190,7 +196,7 @@ export async function run(args: string[], host: Host): Promise<void> {
 
 	// Output-side scope, before anything is read.
 	const exportFlags = given(options, repeated, EXPORT_ONLY);
-	if (target.kind === "deck" && exportFlags.length) throw usage(`${flagList(exportFlags)} ${exportFlags.length === 1 ? "applies" : "apply"} to pdf, pptx, png, svg, html and mp4 outputs, not to a deck written as ${target.format === "markdown" ? "md" : target.format}.`, "option-not-applicable", { options: exportFlags.map((name) => `--${name}`) });
+	if (target.kind === "deck" && exportFlags.length) throw usage(`${flagList(exportFlags)} ${exportFlags.length === 1 ? "applies" : "apply"} to pdf, pptx, odp, png, svg, html and mp4 outputs, not to a deck written as ${target.format === "markdown" ? "md" : target.format}.`, "option-not-applicable", { options: exportFlags.map((name) => `--${name}`) });
 	if (options.paginate && options["keep-slides"]) throw usage("--paginate splits overflowing slides and --keep-slides draws every slide as written; choose one.", "invalid-value", { options: ["--paginate", "--keep-slides"] });
 	if (options["schema-comment"] && !(target.kind === "deck" && target.format === "yaml")) throw usage("--schema-comment applies to a YAML output.", "option-not-applicable", { option: "--schema-comment" });
 	if (options["drop-unsupported"] && !(target.kind === "deck" && target.format === "markdown")) throw usage("--drop-unsupported applies to a Markdown (.opf.md) output.", "option-not-applicable", { option: "--drop-unsupported" });
@@ -210,22 +216,23 @@ export async function run(args: string[], host: Host): Promise<void> {
 	scoped(MD_INPUT, sourceFormat === "markdown", "a Markdown input (.md, .opf.md or --from md)");
 	scoped(YAML_INPUT, sourceFormat === "yaml", "a YAML input");
 	scoped(PPTX_INPUT, sourceFormat === "pptx", "a .pptx input");
+	const importFormat = sourceFormat === "pptx" || sourceFormat === "odp" ? sourceFormat : undefined;
 	const inputReport = inputFact(input, bytes);
 	const context = { input: inputReport, opfVersion: host.opfVersion, cli: host.cliVersion };
 
 	try {
-		if (sourceFormat === "pptx" && target.kind === "export") return await exportDeck(bytes, input, output, target, options, repeated, failOn, context, undefined);
+		if (importFormat && target.kind === "export") return await exportDeck(bytes, input, output, target, options, repeated, failOn, context, undefined);
 		// The deck, read and checked, every finding located in its text.
 		let presentation: Presentation;
 		let findings: Finding[];
 		let signals: { version?: number } | undefined;
-		let importer: { package: string; version: string } | undefined;
-		if (sourceFormat === "pptx") {
-			const imported = await importPresentation(bytes, { catalogs: CLI_CATALOGS, signals: signalsFile !== undefined }, await loadPptx());
+		let importer: Pick<ImportResult, "pptx" | "odp"> | undefined;
+		if (sourceFormat === "pptx" || sourceFormat === "odp") {
+			const imported = await importPresentation(bytes, { catalogs: CLI_CATALOGS, signals: signalsFile !== undefined }, await loadImporter(sourceFormat));
 			presentation = imported.result.presentation;
 			findings = imported.result.findings;
 			signals = imported.result.signals;
-			importer = imported.result.pptx;
+			importer = importedBy(imported.result);
 		} else {
 			const report =
 				sourceFormat === "markdown"
@@ -270,12 +277,12 @@ export async function run(args: string[], host: Host): Promise<void> {
 			}
 		} else text = serialize(presentation, target.format, { schemaComment: options["schema-comment"] === true });
 		const planned = [outputFact(output, text, DECK_MEDIA[target.format])];
-		const extra = { format: target.format, ...(markdown ? { markdown } : {}), ...(importer ? { pptx: importer } : {}), opfVersion: host.opfVersion, cli: host.cliVersion };
+		const extra = { format: target.format, ...(markdown ? { markdown } : {}), ...importer, opfVersion: host.opfVersion, cli: host.cliVersion };
 		if (reaches(findings, failOn)) throw documentFailure("convert", `Findings at or above --fail-on ${failOn}; nothing was written.`, findings, { input: inputReport, outputs: planned.map((item) => ({ ...item, planned: true })) });
 		const toStdout = output === "-";
 		if (!toStdout) await checkOutput(output, options.force === true);
 		if (signalsFile !== undefined) await checkOutput(signalsFile, options.force === true);
-		const fences = target.format === "markdown" ? fenceWarning(text, sourceFormat === "pptx" ? undefined : { format: sourceFormat, raw }, toStdout ? "the output" : output) : undefined;
+		const fences = target.format === "markdown" ? fenceWarning(text, sourceFormat === "pptx" || sourceFormat === "odp" ? undefined : { format: sourceFormat, raw }, toStdout ? "the output" : output) : undefined;
 		if (fences) process.stderr.write(fences);
 		const outputs: OutputFact[] = [...planned];
 		if (toStdout) process.stdout.write(text);
@@ -287,12 +294,12 @@ export async function run(args: string[], host: Host): Promise<void> {
 		}
 		printReport(envelope("convert", { input: inputReport, outputs, findings, ...extra, written: true }), toStdout);
 	} catch (error) {
-		throw explainPeer(error, target, options.raster === true, sourceFormat === "pptx" ? undefined : raw, sourceFormat);
+		throw explainPeer(error, target, options.raster === true, importFormat ? undefined : raw, sourceFormat);
 	}
 }
 
 /** A missing or old peer, with the one command that installs what this conversion needs. */
-function explainPeer(error: unknown, target: Target, raster: boolean, raw: string | undefined, sourceFormat: DeckFormat | "pptx"): unknown {
+function explainPeer(error: unknown, target: Target, raster: boolean, raw: string | undefined, sourceFormat: DeckFormat | Importer["format"]): unknown {
 	if (!(error instanceof OPFApiError) || (error.code !== "peer-not-installed" && error.code !== "peer-too-old")) return error;
 	// Font packages the deck's faces need: the renderer named exactly those and their install line, so the format's whole list is not added.
 	if (Array.isArray(error.details?.packages)) return fromApiError(error);
@@ -302,7 +309,7 @@ function explainPeer(error: unknown, target: Target, raster: boolean, raw: strin
 	} catch {
 		// not JSON: no pictures known
 	}
-	const formats: DoctorFormat[] = [...(sourceFormat === "pptx" ? (["pptx-import"] as const) : []), ...(target.kind === "export" ? [hintFormat(target, raster)] : [])];
+	const formats: DoctorFormat[] = [...(sourceFormat === "pptx" || sourceFormat === "odp" ? [`${sourceFormat}-import` as const] : []), ...(target.kind === "export" ? [hintFormat(target, raster)] : [])];
 	const missing = [...new Set(formats.flatMap((format) => installHint(format, { pictures })?.missing ?? []))];
 	if (!missing.length) return fromApiError(error);
 	const install = installHint(formats.at(-1) as DoctorFormat, { pictures })?.install ?? "";
@@ -362,7 +369,7 @@ async function exportDeck(
 			paginate: options.paginate === true ? true : options["keep-slides"] === true ? false : undefined,
 			includeHidden: options["include-hidden"] === true ? true : undefined,
 			// Files are named by the deck, else the input file (`deck` for stdin), as the commands always named them.
-			...(toStdout ? { name: inputFile === "-" ? undefined : path.basename(inputFile).replace(/\.(opf\.)?(json|ya?ml|md)$|\.pptx$/i, "") } : {}),
+			...(toStdout ? { name: inputFile === "-" ? undefined : path.basename(inputFile).replace(/\.(opf\.)?(json|ya?ml|md)$|\.(pptx|odp|otp)$/i, "") } : {}),
 		}).filter(([, value]) => value !== undefined),
 	) as ConvertOptions;
 	let plan: ConversionPlan;
@@ -383,7 +390,7 @@ async function exportDeck(
 		...(file.pages === undefined ? {} : { pages: file.pages, slides: file.slides }),
 		...(file.entries === undefined ? {} : { entries: file.entries }),
 	});
-	if (toStdout && plan.files.length !== 1) throw usage(`stdout takes one file, but ${plan.files.length} slides were selected. Choose one slide with --slides, or --to zip, pdf or pptx.`);
+	if (toStdout && plan.files.length !== 1) throw usage(`stdout takes one file, but ${plan.files.length} slides were selected. Choose one slide with --slides, or --to zip, pdf, pptx or odp.`);
 	const outputs = plan.files.map((file) => outputFact(toStdout ? "-" : (file.path as string), file.bytes, file.type, factsOf(file)));
 	const exported = plan.exported;
 	const extra = {
@@ -391,9 +398,8 @@ async function exportDeck(
 		...(target.zip ? { zip: true } : {}),
 		opfVersion: context.opfVersion,
 		cli: context.cli,
-		...(exported ? { renderer: exported.renderer, ...(exported.pptx ? { pptx: exported.pptx } : {}) } : {}),
-		...(plan.imported && !exported?.pptx ? { pptx: plan.imported.pptx } : {}),
-		...(exported ? { fonts: exported.fonts, ...(exported.pagination ? { pagination: exported.pagination } : {}), ...(exported.continued ? { continued: exported.continued } : {}), ...(exported.pdf ? { pdf: exported.pdf } : {}), ...(target.format !== "pptx" ? { skippedHidden: exported.skippedHidden } : {}) } : {}),
+		...(exported ? { renderer: exported.renderer, ...(plan.imported ? importedBy(plan.imported) : {}), ...(exported.pptx ? { pptx: exported.pptx } : {}), ...(exported.odp ? { odp: exported.odp } : {}) } : {}),
+		...(exported ? { fonts: exported.fonts, ...(exported.pagination ? { pagination: exported.pagination } : {}), ...(exported.continued ? { continued: exported.continued } : {}), ...(exported.pdf ? { pdf: exported.pdf } : {}), ...(target.format !== "pptx" && target.format !== "odp" ? { skippedHidden: exported.skippedHidden } : {}) } : {}),
 		checks: { ...plan.check.checks, layout: "measured", fonts: "checked", nativeExport: target.format === "pptx" ? "checked" : "not-checked" },
 	};
 	if (reaches(findings, failOn)) throw documentFailure("convert", `Findings at or above --fail-on ${failOn}; nothing was written.`, findings, { input: context.input, outputs: outputs.map((item) => ({ ...item, planned: true })) });
