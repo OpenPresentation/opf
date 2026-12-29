@@ -23,6 +23,7 @@
       "!packages/javascript/src/generated",
       "!packages/render",
       "!packages/pptx",
+      "!packages/odp",
       "!packages/editor",
       "!**/dist",
       "!**/node_modules"

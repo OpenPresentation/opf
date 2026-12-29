@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {strToU8, zipSync} from 'fflate';
 import {fromOdp} from '../src/index.js';
-import {pictureData} from './helpers/inline-pictures.mjs';
+import {pictureData} from '../../pptx/test/helpers/inline-pictures.mjs';
 import {validate} from '@openpresentation/opf';
 
 const NS = 'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" xmlns:presentation="urn:oasis:names:tc:opendocument:xmlns:presentation:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:chart="urn:oasis:names:tc:opendocument:xmlns:chart:1.0"';
@@ -163,7 +163,7 @@ assert.deepEqual(byType('table'), [{type: 'table', table: {columns: ['Fix', 'Own
 assert.deepEqual(byType('chart'), [{type: 'chart', chart: {
   type: 'stacked-column',
   data: {columns: ['Category', 'Median', 'Worst'], rows: [['Import', 7, 12], ['Review', 5, null]]},
-  alt: 'Days per stage', axisTitles: {category: 'Stage'},
+  alt: 'Days per stage', legend: 'none', dataLabels: 'none', axisTitles: {category: 'Stage'},
 }}]);
 assert.equal(byType('image').length, 1);
 assert.match(byType('image')[0].image.src, /^data:image\/png;base64,/);
@@ -176,7 +176,7 @@ assert.deepEqual(byType('list'), [{type: 'list', list: ['First', 'Second'], numb
 assert.equal(three.title, 'Flow');
 assert.equal(three.blocks, undefined);
 const cm = (value, edge) => round(value / 2.54 / edge);
-const [draft, review, polyline, aside, connector, label, bent, loose, ...rest] = three.shapes;
+const [draft, review, polyline, connector, label, bent, loose, aside, ...rest] = three.shapes;
 assert.deepEqual(rest, []);
 assert.deepEqual(draft, {id: 'odp-3-a', x: cm(1, 10), y: cm(5, 5.625), width: cm(4, 10), height: cm(2, 5.625), shape: 'rect', fill: '#CCD6FF', stroke: {color: '#000000'}, text: 'Draft', align: 'start', verticalAlign: 'top'});
 // Text keeps its horizontal alignment: a frame's paragraphs align to the start by default (OpenDocument's default),
@@ -209,7 +209,7 @@ await assert.rejects(fromOdp(odp({'content.xml': strToU8('<!DOCTYPE x [<!ENTITY 
 await assert.rejects(fromOdp(odp(), {onDiagnostic: 'no'}), {code: 'invalid-options'});
 
 // A file LibreOffice wrote: the same deck as fromPptx reads from the PPTX it came from (text, lists, chart data, table, picture).
-const bytes = await readFile(new URL('./fixtures/libreoffice/first-deck-starter-libreoffice.odp', import.meta.url));
+const bytes = await readFile(new URL('../../pptx/test/fixtures/libreoffice/first-deck-starter-libreoffice.odp', import.meta.url));
 assert.equal(createHash('sha256').update(bytes).digest('hex'), '3935f6e5e4dc8e6d8f7f3d1f89cdebbadd710b05d91a736e439e96ba5a8ea7b4', 'the retained LibreOffice file is unchanged');
 const saved = await fromOdp(bytes);
 assert.equal(saved.name, 'Q3 customer onboarding review');

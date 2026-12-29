@@ -1,9 +1,10 @@
-// What the engine reads of opf-render and opf-pptx, whoever loads them: Node finds the installed packages (../node/peers.ts), a browser
+// What the engine reads of opf-render, opf-pptx and opf-odp, whoever loads them: Node finds the installed packages (../node/peers.ts), a browser
 // or a worker is given the modules (./memory.ts).
 import { OPFApiError } from "../api-errors.js";
 
 export const RENDER_PACKAGE = "@openpresentation/opf-render";
 export const PPTX_PACKAGE = "@openpresentation/opf-pptx";
+export const ODP_PACKAGE = "@openpresentation/opf-odp";
 /** The first opf-pptx that reads `bodyText` and `slideNumberFields`. An older one would ignore them silently. */
 export const PPTX_TEXT_OPTIONS_FROM = "0.22.0";
 
@@ -118,6 +119,10 @@ export interface PptxModule {
 	typefacesNotOfficeSafeMessage?(families: readonly string[]): string | undefined;
 	/** NT-09: the opf-pptx options a `reader` stands for. Absent from releases before NT-09. */
 	readerOptions?(reader: string): { typefaces?: string; slideNumberFields?: string; smartArt?: string; bodyText?: string };
+}
+export interface OdpModule {
+	toOdp(presentation: unknown, options?: Record<string, unknown>): Promise<Uint8Array>;
+	fromOdp(input: Uint8Array, options?: Record<string, unknown>): Promise<Record<string, unknown>>;
 }
 export interface Peer<T> {
 	module: T;

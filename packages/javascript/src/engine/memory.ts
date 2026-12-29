@@ -3,7 +3,7 @@
 import { OPFApiError } from "../api-errors.js";
 import type { EngineHost } from "./host.js";
 import { AssetError, type ImageResolver, MAX_PICTURE_BYTES, type Outcome, pictureOf, pictureReader, shown } from "./images.js";
-import { type Drawing, PPTX_PACKAGE, type Peer, type PptxModule, RENDER_PACKAGE, type RenderModule } from "./peers.js";
+import { type Drawing, ODP_PACKAGE, type OdpModule, PPTX_PACKAGE, type Peer, type PptxModule, RENDER_PACKAGE, type RenderModule } from "./peers.js";
 import type { Reporter } from "./reporter.js";
 
 /** The engines of a call, as the modules the caller imported. */
@@ -14,6 +14,8 @@ export interface ConvertEngines {
 	render?: object;
 	/** Reads and writes PowerPoint files: `import * as pptx from "@openpresentation/opf-pptx"`. */
 	pptx?: object;
+	/** Reads and writes LibreOffice files: `import * as odp from "@openpresentation/opf-odp"`. */
+	odp?: object;
 	/** With `/export-edge`: the PNG engine, `await loadRasterizer(wasm)`. */
 	rasterizer?: object;
 	/** For `raster: true`: `import * as pdfLib from "pdf-lib"`. */
@@ -96,13 +98,14 @@ function images(readPicture: ReadPicture | undefined, reporter: Reporter): Image
 /** `host` with the engines and the picture function of a call in place of its own. */
 export function withCallersOwn(host: EngineHost, options: { engines?: ConvertEngines; readPicture?: ReadPicture }): EngineHost {
 	const { engines, readPicture } = options ?? {};
-	if (engines !== undefined && (engines === null || typeof engines !== "object")) throw new OPFApiError("engines must be an object: { render, pptx, rasterizer, pdfLib }.", "invalid-option");
+	if (engines !== undefined && (engines === null || typeof engines !== "object")) throw new OPFApiError("engines must be an object: { render, pptx, odp, rasterizer, pdfLib }.", "invalid-option");
 	if (readPicture !== undefined && typeof readPicture !== "function") throw new OPFApiError("readPicture must be a function that gives the bytes of a file the deck names.", "invalid-option");
 	if (!engines && !readPicture) return host;
 	return {
 		...host,
 		...(engines?.render ? { loadRenderer: async () => drawing(engines) } : {}),
 		...(engines?.pptx ? { loadPptx: async () => moduleOf<PptxModule>(engines.pptx as object, PPTX_PACKAGE, "engines.pptx", ["toPptx", "fromPptx"]) } : {}),
+		...(engines?.odp ? { loadOdp: async () => moduleOf<OdpModule>(engines.odp as object, ODP_PACKAGE, "engines.odp", ["toOdp", "fromOdp"]) } : {}),
 		...(readPicture ? { images: (_assetDir, reporter) => images(readPicture, reporter) } : {}),
 	};
 }
@@ -122,6 +125,9 @@ export const memoryHost: EngineHost = {
 	},
 	async loadPptx() {
 		throw missing("the PowerPoint engine", 'engines.pptx, `import * as pptx from "@openpresentation/opf-pptx"`', PPTX_PACKAGE);
+	},
+	async loadOdp() {
+		throw missing("the LibreOffice engine", 'engines.odp, `import * as odp from "@openpresentation/opf-odp"`', ODP_PACKAGE);
 	},
 	presenters: { html: nodeOnly("html"), mp4: nodeOnly("mp4") },
 	listFonts: needsHandle,

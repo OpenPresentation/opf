@@ -22,6 +22,9 @@ importers:
       '@openpresentation/opf':
         specifier: workspace:*
         version: link:packages/javascript
+      '@openpresentation/opf-odp':
+        specifier: workspace:*
+        version: link:packages/odp
       '@openpresentation/opf-pptx':
         specifier: workspace:*
         version: link:packages/pptx
@@ -65,6 +68,9 @@ importers:
       '@expo-google-fonts/tinos':
         specifier: 0.4.2
         version: 0.4.2
+      '@openpresentation/opf-odp':
+        specifier: workspace:*
+        version: link:../odp
       '@openpresentation/opf-pptx':
         specifier: workspace:*
         version: link:../pptx
@@ -513,9 +519,7 @@ importers:
         specifier: 1.20261217.1
         version: 1.20261217.1
 
-  packages/photos: {}
-
-  packages/pptx:
+  packages/odp:
     dependencies:
       '@openpresentation/gallery':
         specifier: workspace:^
@@ -526,6 +530,51 @@ importers:
       '@rgrove/parse-xml':
         specifier: 5.2.0
         version: 5.2.0
+      fflate:
+        specifier: ^0.8.3
+        version: 0.8.4
+    devDependencies:
+      '@expo-google-fonts/arimo':
+        specifier: 0.4.3
+        version: 0.4.3
+      '@expo-google-fonts/caladea':
+        specifier: 0.4.2
+        version: 0.4.2
+      '@expo-google-fonts/cousine':
+        specifier: 0.4.3
+        version: 0.4.3
+      '@expo-google-fonts/gelasio':
+        specifier: 0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/noto-sans':
+        specifier: 0.4.2
+        version: 0.4.2
+      '@expo-google-fonts/roboto':
+        specifier: 0.4.3
+        version: 0.4.3
+      '@expo-google-fonts/roboto-mono':
+        specifier: 0.4.2
+        version: 0.4.2
+      '@expo-google-fonts/tinos':
+        specifier: 0.4.2
+        version: 0.4.2
+      '@openpresentation/opf-render':
+        specifier: workspace:*
+        version: link:../render
+      resvg-napi:
+        specifier: 0.15.2
+        version: 0.15.2
+
+  packages/photos: {}
+
+  packages/pptx:
+    dependencies:
+      '@openpresentation/gallery':
+        specifier: workspace:^
+        version: link:../gallery
+      '@openpresentation/opf':
+        specifier: workspace:^
+        version: link:../javascript
       fast-xml-parser:
         specifier: ^5.12.0
         version: 5.12.1
@@ -587,6 +636,9 @@ importers:
       '@openpresentation/opf-render':
         specifier: workspace:*
         version: link:../render
+      '@rgrove/parse-xml':
+        specifier: 5.2.0
+        version: 5.2.0
       esbuild:
         specifier: 0.28.2
         version: 0.28.2
