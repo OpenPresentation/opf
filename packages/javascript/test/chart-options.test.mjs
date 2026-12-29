@@ -46,7 +46,9 @@ describe("chart option support table", () => {
     assert.equal(chartOptionSupport({ kind: "bar", stacked: true }).dataLabels.defaultPosition, "center");
     assert.deepEqual(chartOptionSupport({ kind: "line" }).dataLabels.positions, ["above", "below", "left", "right", "center"]);
     assert.deepEqual(chartOptionSupport({ kind: "pie" }).dataLabels.positions, ["center", "inside-end", "outside-end"]);
-    for (const kind of ["area", "doughnut", "radar", "treemap", "funnel"]) assert.deepEqual(chartOptionSupport({ kind }).dataLabels.positions, [], kind);
+    // OPF 0.40: a doughnut's labels stand in the ring or around it.
+    assert.deepEqual([...chartOptionSupport({ kind: "doughnut" }).dataLabels.positions], ["center", "outside-end"]);
+    for (const kind of ["area", "radar", "treemap", "funnel"]) assert.deepEqual(chartOptionSupport({ kind }).dataLabels.positions, [], kind);
     // 0.38: a map labels a region at its label point (no position choice).
     assert.equal(chartOptionSupport({ kind: "map" }).dataLabels.supported, true);
     assert.deepEqual(chartOptionSupport({ kind: "map" }).dataLabels.positions, []);
@@ -111,7 +113,7 @@ describe("resolveChartOptions", () => {
     const ok = resolveChartOptions({ dataLabels: { position: "below" } }, chartOptionTarget("line"));
     assert.equal(ok.dataLabels.position, "below");
     assert.deepEqual(ok.diagnostics, []);
-    const doughnut = resolveChartOptions({ dataLabels: { position: "center" } }, chartOptionTarget("doughnut"));
+    const doughnut = resolveChartOptions({ dataLabels: { position: "inside-end" } }, chartOptionTarget("doughnut"));
     assert.equal(doughnut.dataLabels.position, null);
     assert.equal(doughnut.diagnostics.length, 1);
   });

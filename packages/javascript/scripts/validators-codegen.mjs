@@ -21,6 +21,8 @@
 // expression into the bundled `schemas` object, and the generated validators report the very objects `validate` reads.
 import { createRequire } from 'node:module';
 
+import { mergeEqualDeclarations } from './merge-equal.mjs';
+
 const require = createRequire(import.meta.url);
 const Ajv2020 = require('ajv/dist/2020.js').default;
 const addFormats = require('ajv-formats').default;
@@ -320,7 +322,7 @@ function generateSource(schemas) {
     replaced++;
   }
 
-  const body = standaloneCode(ajv, exportNames).replace(/^"use strict";/, '');
+  const { source: body } = mergeEqualDeclarations(standaloneCode(ajv, exportNames).replace(/^"use strict";/, ''));
   // Each helper is referred to once per validator scope (`const func3 = opfKeywordError;`); Ajv's own error literals are gone.
   for (const helper of [opfError, opfKeywordError, opfTypeError, opfPatternError, opfRequiredError, opfEnumError, opfAdditionalPropertyError, opfLimitError])
     if (!body.includes(`= ${helper.name};`)) throw new Error(`No error of the generated validators is built by ${helper.name}: Ajv's error reporting changed (see withErrorHelper).`);

@@ -91,6 +91,7 @@ function payloadFields(fields, state, base, payload, prefix = "") {
     field(fields, state, at("quote", "attribution"), payload.quote.attribution, `${prefix}Quote attribution`);
     field(fields, state, at("quote", "role"), payload.quote.role, `${prefix}Quote role`);
     if (isObject(payload.quote.photo)) field(fields, state, at("quote", "photo", "alt"), payload.quote.photo.alt, `${prefix}Quote photo alt text`, "alt");
+    if (isObject(payload.quote.logo)) field(fields, state, at("quote", "logo", "alt"), payload.quote.logo.alt, `${prefix}Quote logo alt text`, "alt");
     field(fields, state, at("quote", "source"), payload.quote.source, `${prefix}Quote source`);
   }
   const timeline = payload.timeline;

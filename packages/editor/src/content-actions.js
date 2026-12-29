@@ -156,6 +156,10 @@ export function setMetricTrend(editor, blockPath, trend, meta = {}) {
 export const METRIC_AGGREGATES = Object.freeze(["sum", "mean", "min", "max", "count", "first", "last"]);
 /** The directions of change that can be good news: `Metric.better`. */
 export const METRIC_BETTER = Object.freeze(["up", "down"]);
+/** OPF 0.40: whether a metric's label stands under its value or over it. */
+export const METRIC_ORDERS = Object.freeze(["value-first", "label-first"]);
+/** OPF 0.40: how a quote draws its quotation marks, and whether its credit stands under it or over it. */
+export const QUOTE_LOOKS = Object.freeze({ marks: Object.freeze(["inline", "none", "large"]), order: Object.freeze(["quote-first", "credit-first"]) });
 /** The comparisons of a metric's change (`MetricDelta`): none, the previous row, a baseline filter, a fixed number, a column that holds the change. */
 export const METRIC_CHANGES = Object.freeze(["none", "previous", "baseline", "value", "column"]);
 
@@ -222,6 +226,8 @@ export function readMetricData(presentation, blockPath, options = {}) {
     better: object ? metric.better : undefined,
     format: object ? metric.format : undefined,
     gauge: object && isObject(metric.gauge) ? metric.gauge : undefined,
+    color: object ? metric.color : undefined,
+    order: object ? metric.order : undefined,
     number: resolved?.value?.isNumber ? resolved.value.number : typeof metric === "number" ? metric : undefined,
     datasets: metricDatasets(presentation),
     resolved: resolved?.resolved === true,
@@ -234,18 +240,19 @@ export function readMetricData(presentation, blockPath, options = {}) {
 
 /**
  * Compute the patches that set a metric's link (`data`), the direction that is good (`better`) and its number `format`: `change` is
- * `{ data?, better?, format? }`, where a key set to `null` removes it and an absent key is left as it is. A bare value (`metric: 42`)
+ * `{ data?, better?, format?, gauge?, color?, order? }`, where a key set to `null` removes it and an absent key is left as it is. A bare value (`metric: 42`)
  * becomes `{ value: 42, ... }`. The link, `better` and `format` stay through every other edit of the metric.
  */
 export function prepareMetricData(presentation, blockPath, change) {
   const found = readMetricData(presentation, blockPath);
   if (!found) throw refuse("Choose a metric block to link it to data.", { path: blockPath });
-  if (!isObject(change)) throw fail("invalid-metric-data", "A change is { data?, better?, format? }.", { change });
+  if (!isObject(change)) throw fail("invalid-metric-data", "A change is { data?, better?, format?, gauge?, color?, order? }.", { change });
   if (change.better != null && !METRIC_BETTER.includes(change.better)) throw fail("invalid-metric-better", `A metric's better is one of ${METRIC_BETTER.join(", ")}, or null to remove it.`, { better: change.better });
   const parts = found.path.split(".");
   const metric = getValueAtPath(presentation, parts);
+  if (change.order != null && !METRIC_ORDERS.includes(change.order)) throw fail("invalid-metric-order", `A metric's order is one of ${METRIC_ORDERS.join(", ")}, or null to remove it.`, { order: change.order });
   if (change.gauge != null && (!isObject(change.gauge) || typeof change.gauge.max !== "number")) throw fail("invalid-metric-gauge", "A gauge is { min?, max, bands?, target? } with a number max, or null to remove it.", { gauge: change.gauge });
-  const keys = ["data", "better", "format", "gauge"].filter((key) => change[key] !== undefined);
+  const keys = ["data", "better", "format", "gauge", "color", "order"].filter((key) => change[key] !== undefined);
   let patches;
   if (found.scalar) {
     const set = keys.filter((key) => change[key] !== null);
@@ -259,10 +266,31 @@ export function prepareMetricData(presentation, blockPath, change) {
   }
   return finish(presentation, patches, { path: found.path, changed: patches.length > 0, lossless: true, loss: [] });
 }
-/** Set (or, with `null`, remove) a metric's `data`, `better`, `format` and `gauge` as one undoable step. */
+/** Set (or, with `null`, remove) a metric's `data`, `better`, `format`, `gauge`, `color` and `order` as one undoable step. */
 export function setMetricData(editor, blockPath, change, meta = {}) {
   requireEditor(editor);
   return apply(editor, prepareMetricData(editor.presentation, blockPath, change), meta, "metric-data");
+}
+
+/**
+ * Compute the patches that set how a quote is drawn (OPF 0.40): `change` is `{ marks?, order? }`, where a key set to `null` removes it. A quote
+ * written as a string becomes `{ text, ... }`.
+ */
+export function prepareQuoteLook(presentation, blockPath, change) {
+  const found = readBlockContent(presentation, blockPath);
+  if (!found || found.kind !== "quote") throw refuse("Choose a quote block to change how it is drawn.", { path: blockPath });
+  if (!isObject(change)) throw fail("invalid-quote-look", "A change is { marks?, order? }.", { change });
+  for (const [key, values] of Object.entries(QUOTE_LOOKS)) if (change[key] != null && !values.includes(change[key])) throw fail("invalid-quote-look", `A quote's ${key} is one of ${values.join(", ")}, or null to remove it.`, { [key]: change[key] });
+  const parts = [...found.path, "quote"], quote = found.owner.quote, keys = Object.keys(QUOTE_LOOKS).filter((key) => change[key] !== undefined);
+  const next = isObject(quote) && !Array.isArray(quote) ? structuredClone(quote) : { text: quote };
+  for (const key of keys) if (change[key] === null) delete next[key]; else next[key] = change[key];
+  const changed = keys.some((key) => (change[key] ?? undefined) !== (isObject(quote) ? quote[key] : undefined));
+  return finish(presentation, changed ? [{ op: "replace", path: opfPathToJsonPointer(parts), value: next }] : [], { path: parts.join("."), changed, lossless: true, loss: [] });
+}
+/** Set or remove a quote's `marks` and `order` as one undoable step. */
+export function setQuoteLook(editor, blockPath, change, meta = {}) {
+  requireEditor(editor);
+  return apply(editor, prepareQuoteLook(editor.presentation, blockPath, change), meta, "quote-look");
 }
 
 /** Compute the patches that write the computed numbers into the metric's written `value` and `delta` (the safe fix of `metric-data-stale`). */

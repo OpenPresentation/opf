@@ -21,6 +21,8 @@ export interface ChartComboLabelsInput {
   columns: readonly (readonly (ChartComboColumn | null)[])[];
   /** Per line series and category; null for a gap. */
   lines: readonly (readonly (ChartComboPoint | null)[])[];
+  /** OPF 0.40: the columns stand on one another, so a label stands inside its own part. */
+  stacked?: boolean;
   fontPx: number;
   /** The height of a label's line box. */
   lineHeight: number;
@@ -47,6 +49,7 @@ export interface ChartComboLabels {
 interface Rect {left: number; right: number; top: number; bottom: number}
 
 const COLUMN_POSITIONS: readonly ChartComboColumnPosition[] = ['outside-end', 'inside-end', 'inside-base', 'center'];
+const STACKED_POSITIONS: readonly ChartComboColumnPosition[] = ['center', 'inside-end', 'inside-base'];
 const POINT_POSITIONS: readonly ChartComboPointPosition[] = ['above', 'below', 'right', 'left'];
 
 const meets = (a: Rect, b: Rect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
@@ -113,9 +116,10 @@ export function chartComboLabels(input: ChartComboLabelsInput): ChartComboLabels
   };
 
   // One position for every column where one is clear, else each column's own first clear one.
-  const shared = COLUMN_POSITIONS.filter(position => labeled.every(column => columnClear(column, position)));
+  const allowed = input.stacked ? STACKED_POSITIONS : COLUMN_POSITIONS;
+  const shared = allowed.filter(position => labeled.every(column => columnClear(column, position)));
   const choices = shared.length ? shared.map(position => columns.map(points => points.map(column => column && column.label > 0 ? position : null)))
-    : [columns.map(points => points.map(column => column && column.label > 0 ? COLUMN_POSITIONS.find(position => columnClear(column, position)) ?? 'outside-end' : null))];
+    : [columns.map(points => points.map(column => column && column.label > 0 ? allowed.find(position => columnClear(column, position)) ?? (input.stacked ? 'center' : 'outside-end') : null))];
   const plans = choices.map((positions, rank) => ({columns: positions, rank, ...place(positions)}));
   const best = plans.reduce((found, plan) => plan.cost + plan.rank * 3 < found.cost + found.rank * 3 ? plan : found);
   return {columns: best.columns, lines: best.lines};

@@ -151,6 +151,7 @@ function toLines(kind: ContentKind, content: Json, options: ConvertOptions, loss
       // A text quote has one attribution line, `— Name, Title`: the role joins the attribution after a comma.
       const credit = joinText([quote.attribution, quote.role], ", "), source = runsOf(quote.source);
       if (quote.photo !== undefined) loss.note("quote photo");
+      if (quote.logo !== undefined) loss.note("quote logo");
       if (credit.length) lines.push(mergeRuns(["— ", ...credit]));
       if (plainOf(source)) lines.push(credit.length ? mergeRuns(["— ", ...source]) : source);
       return lines;

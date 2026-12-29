@@ -13,6 +13,7 @@ import { dataProvenance, unknownDataSourceDiagnostics, type DataGenerator, type 
 import { cellReading, tableRows } from './table.js';
 import { tableColorScaleDiagnostics } from './table-color-scale-range.js';
 import { isTimeLabel } from './chart-time-order.js';
+import { chartTakesStyle } from './chart-style.js';
 import { chartBandDiagnostics } from './chart-bands.js';
 import { chartErrorAmount, chartErrorAmountColumn, chartErrorAmountIsZero, chartErrorBarAxis, chartErrorBarLengths, chartErrorBarStroke, chartErrorBarsSupported, chartOffsetSupported, type ResolvedChartErrorBars } from './chart-error-bars.js';
 
@@ -1121,6 +1122,42 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
       if (typeof name === 'string' && labels?.has(name)) return;
       const shown = labels ? [...labels].slice(0, 12).map(entry => JSON.stringify(entry)).join(', ') : '';
       diagnostics.push({ code: 'chart-highlight-unknown-name', severity: 'error', path: at(marksPath, 'categories', index), message: `dataLabels.marks names category ${JSON.stringify(name)}, which no row of the chart data has as its label${shown ? `; the labels are ${shown}${labels!.size > 12 ? ', ...' : ''}` : ''}` });
+    });
+  }
+  // OPF 0.40: series[].forecastFrom names one of the categories.
+  if (record(chart) && Array.isArray(chart.series) && chartTakesStyle(chart.type)) {
+    const labels = out.map(row => (row[0] === null || row[0] === undefined ? '' : String(row[0])));
+    const listed = (values: readonly string[]): string => `${values.slice(0, 12).map(entry => JSON.stringify(entry)).join(', ')}${values.length > 12 ? ', ...' : ''}`;
+    chart.series.forEach((entry, index) => {
+      if (!record(entry) || typeof entry.name !== 'string') return;
+      const path = at(at(base, 'series'), String(index));
+      if (typeof entry.forecastFrom === 'string' && !labels.includes(entry.forecastFrom)) diagnostics.push({ code: 'chart-highlight-unknown-name', severity: 'error', path: at(path, 'forecastFrom'), message: `forecastFrom names ${JSON.stringify(entry.forecastFrom)}, which no row of the chart data has as its label${labels.length ? `; the labels are ${listed(labels)}` : ''}` });
+    });
+  }
+  // OPF 0.40: slices.pulled names category labels too; rings of several series have no slice to pull and no room around each ring.
+  if (record(chart) && ['pie', 'doughnut'].includes(chartOptionTarget(chart.type)?.kind ?? '')) {
+    const pulled: unknown[] = record(chart.slices) && Array.isArray(chart.slices.pulled) ? chart.slices.pulled : [];
+    const labels = new Set(out.map(row => (row[0] === null || row[0] === undefined ? '' : String(row[0]))));
+    pulled.forEach((name, index) => {
+      if (typeof name === 'string' && labels.has(name)) return;
+      const shown = [...labels].slice(0, 12).map(entry => JSON.stringify(entry)).join(', ');
+      diagnostics.push({ code: 'chart-highlight-unknown-name', severity: 'error', path: at(at(at(base, 'slices'), 'pulled'), index), message: `slices.pulled names ${JSON.stringify(name)}, which no row of the chart data has as its label${shown ? `; the labels are ${shown}${labels.size > 12 ? ', ...' : ''}` : ''}` });
+    });
+    if (series.length > 1) {
+      if (pulled.length) diagnostics.push({ code: 'chart-option-adapted', severity: 'warning', path: at(at(base, 'slices'), 'pulled'), message: `slices.pulled moves a slice of one ring; this chart draws ${series.length} rings, so no slice is pulled out` });
+      if (chartOptionTarget(chart.type)?.kind === 'doughnut' && record(chart.dataLabels) && chart.dataLabels.position === 'outside-end') diagnostics.push({ code: 'chart-option-adapted', severity: 'warning', path: at(at(base, 'dataLabels'), 'position'), message: `labels stand around a doughnut of one ring; this chart draws ${series.length} rings, so its labels sit inside them` });
+    }
+  }
+  // OPF 0.40: comparisons name two categories and a series, matched exactly.
+  if (record(chart) && Array.isArray(chart.comparisons)) {
+    const labels = out.map(row => (row[0] === null || row[0] === undefined ? '' : String(row[0]))), plotted = order.slice(x === undefined ? 1 : 2).map(index => String(names[index]));
+    const listed = (list: readonly string[]) => list.length ? `; use one of ${list.slice(0, 12).map(entry => JSON.stringify(entry)).join(', ')}${list.length > 12 ? ', ...' : ''}` : '';
+    chart.comparisons.forEach((entry: unknown, index: number) => {
+      if (!record(entry)) return;
+      const path = at(at(base, 'comparisons'), index);
+      for (const key of ['from', 'to'] as const) if (typeof entry[key] === 'string' && !labels.includes(entry[key])) diagnostics.push({ code: 'chart-highlight-unknown-name', severity: 'error', path: at(path, key), message: `comparisons names ${JSON.stringify(entry[key])}, which no row of the chart data has as its label${listed(labels)}` });
+      if (typeof entry.series === 'string' && !plotted.includes(entry.series)) diagnostics.push({ code: 'chart-highlight-unknown-name', severity: 'error', path: at(path, 'series'), message: `comparisons names the series ${JSON.stringify(entry.series)}, which the chart does not plot${listed(plotted)}` });
+      if (typeof entry.from === 'string' && entry.from === entry.to) diagnostics.push({ code: 'chart-option-adapted', severity: 'warning', path, message: `this comparison goes from ${JSON.stringify(entry.from)} to itself, so no bracket is drawn; name two different categories` });
     });
   }
   // FR-20: one color per category belongs to a chart of one series; with more, each series keeps its color (the engines ignore colorBy).

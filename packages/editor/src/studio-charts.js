@@ -54,6 +54,12 @@ examples(["bullet"], "How close are stores to the service goal?", {
   columns: ["Store", { name: "On time", format: "0%" }, { name: "Goal", format: "0%" }],
   rows: [["East", 0.92, 0.9], ["West", 0.81, 0.9], ["North", 0.87, 0.9]],
 }, "Only East exceeded the 90% target.", { mapping: { target: "Goal" }, bands: [{ to: 0.8 }, { to: 0.9 }, { to: 1 }] });
+examples(["pictogram"], "Most teams now review work every week", {
+  columns: ["Team", "People in ten"], rows: [["Design", 9], ["Engineering", 7], ["Sales", 5], ["Support", 3]],
+}, "Nine in ten designers review work weekly, and three in ten people in support.", { pictogram: { icon: "lucide:user", total: 10 } });
+examples(["radial-bar"], "Support leads on training", {
+  columns: ["Team", { name: "Trained", format: "0%" }], rows: [["Support", 0.92], ["Sales", 0.76], ["Product", 0.58], ["Finance", 0.41]],
+}, "92% of support is trained, and 41% of finance.", { highlight: { categories: ["Support"] } });
 examples(["box-and-whisker"], "How long did deliveries take?", {
   columns: ["Route", "Minutes"],
   rows: [["North", 12], ["North", 18], ["North", 21], ["North", 23], ["North", 26],

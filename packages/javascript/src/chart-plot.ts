@@ -12,6 +12,7 @@ import {chartNumber, formatDataNumber, numberFormatError, resolveChartData, type
 import {chartDrawPlan} from './chart-fallback.js';
 import {columnValueLabel, type ChartLayer, type ChartPlotInset} from './chart-layer.js';
 import {horizontalBarPlot} from './chart-marks.js';
+import {chartAxisFontPx} from './chart-style.js';
 import {chartLabelText, chartOptionTarget, resolveChartOptions} from './chart-options.js';
 import {groupNumber, groupsAxisTicks} from './number-grouping.js';
 import {formatNumber, formatPercentNumber} from './numerals.js';
@@ -256,11 +257,14 @@ export function chartPlotInset(chart: unknown, resolved: ResolvedChartData, comp
   if (!carved) return undefined;
   const {inner, options, fontPx, pad, lineHeight, rtl, width, legendWidth, legendManaged} = carved;
   const {box} = geometry;
+  // OPF 0.40: the axes' labels in their own size (axes.<axis>.labels); 0 where an axis has none.
+  const valuePx = chartAxisFontPx(chart, 'value', fontPx, geometry.scale), namePx = chartAxisFontPx(chart, 'category', fontPx, geometry.scale), nameLine = namePx * 1.5;
+  const tickText = (text: string) => valuePx ? geometry.measure(text, valuePx) : 0, nameText = (text: string) => namePx ? geometry.measure(text, namePx) : 0;
   const hidden = layer?.small?.valueAxis === false;
   const side = names.length > 1 && !legendManaged ? legendWidth(inner.width) + pad : 0;
   const right = inner.x + inner.width - pad - side;
   // A small chart without its value axis keeps a line above the tallest mark for its value label.
-  const top = inner.y + pad + (hidden ? lineHeight : lineHeight / 2);
+  const top = inner.y + pad + (hidden ? lineHeight : Math.max(lineHeight, valuePx * 1.5) / 2);
   const format = typeof plan.formats[1] === 'string' && plan.formats[1] !== '' && !numberFormatError(plan.formats[1]) ? plan.formats[1] : undefined;
   const percent = spec.percent === true;
   const ticks = axisScale.ticks;
@@ -269,8 +273,8 @@ export function chartPlotInset(chart: unknown, resolved: ResolvedChartData, comp
   // reservations above instead. Only reference placement calls this fallback for horizontal bars.
   if (horizontal) {
     const categories = plan.rows.map(row => String(row[0] ?? ''));
-    const longestWord = Math.max(0, ...categories.flatMap(name => categoryLabelLines(name).flatMap(line => line.split(BREAKABLE)).map(width))) + fontPx * 0.5;
-    const gutter = Math.min(Math.max(inner.width * 0.3, Math.min(inner.width * 0.4, longestWord)), Math.max(0, ...categories.map(name => categoryLabelWidth(name, width))) + fontPx * 0.5);
+    const longestWord = Math.max(0, ...categories.flatMap(name => categoryLabelLines(name).flatMap(line => line.split(BREAKABLE)).map(nameText))) + namePx * 0.5;
+    const gutter = Math.min(Math.max(inner.width * 0.3, Math.min(inner.width * 0.4, longestWord)), Math.max(0, ...categories.map(name => categoryLabelWidth(name, nameText))) + namePx * 0.5);
     // opf#1492: a small bar chart (no value axis) whose labels come from the dataLabels option keeps the widest label's room beyond the
     // longest bar, as the preview does (opf-render charts.js, labelRoom); horizontalBarPlot keeps it for a chart without options.
     let labelRoom = 0;
@@ -289,16 +293,16 @@ export function chartPlotInset(chart: unknown, resolved: ResolvedChartData, comp
     let x = inner.x + pad + gutter + pad / 2, plotWidth = Math.max(1, right - x - fontPx - labelRoom);
     // The composed scale is fixed, so one pass leaves both formatted end tick labels inside the chart.
     if (!hidden && format !== undefined && !percent) {
-      const first = width(tickLabel(ticks[0]!, false, format, undefined, geometry.language)) / 2;
-      const last = width(tickLabel(ticks.at(-1)!, false, format, undefined, geometry.language)) / 2;
+      const first = tickText(tickLabel(ticks[0]!, false, format, undefined, geometry.language)) / 2;
+      const last = tickText(tickLabel(ticks.at(-1)!, false, format, undefined, geometry.language)) / 2;
       const nextX = Math.max(x, inner.x + pad + first);
       plotWidth = Math.max(1, Math.min(x + plotWidth, inner.x + inner.width - pad - last) - nextX); x = nextX;
     }
-    const plotTop = inner.y + pad + lineHeight / 2, bottom = inner.y + inner.height - pad - (hidden ? 0 : lineHeight);
+    const plotTop = inner.y + pad + lineHeight / 2, bottom = inner.y + inner.height - pad - (hidden ? 0 : valuePx * 1.5);
     if (!(bottom - plotTop > 1)) return undefined;
     return {left: x - box.x, top: plotTop - box.y, right: box.x + box.width - (x + plotWidth), bottom: box.y + box.height - bottom};
   }
-  const tickWidth = hidden ? fontPx / 2 : Math.max(...ticks.map(tick => width(tickLabel(tick, percent, format, !percent && format === undefined && groupsAxisTicks(axis) ? {language: geometry.language} : undefined, geometry.language)))) + fontPx * 0.5;
+  const tickWidth = hidden || !valuePx ? fontPx / 2 : Math.max(...ticks.map(tick => tickText(tickLabel(tick, percent, format, !percent && format === undefined && groupsAxisTicks(axis) ? {language: geometry.language} : undefined, geometry.language)))) + fontPx * 0.5;
   // The end of the plot (the last category: the right, or the left right to left) keeps half a text size, or the end-label gutter.
   const end = Math.max(fontPx / 2, layer?.endLabels?.gutter ?? 0, layer?.stack?.names?.gutter ?? 0);
   const labels = plan.rows.map(row => row[0] === null || row[0] === undefined ? '' : String(row[0]));
@@ -306,7 +310,7 @@ export function chartPlotInset(chart: unknown, resolved: ResolvedChartData, comp
   // LH-125: a stacked area runs edge to edge (layer.stack.edge): its first and last categories stand on the plot's edges with their labels
   // centered on them, so the plot keeps half of each label's width beyond its edges (labels[0] is the leftmost).
   const edge = layer?.stack?.edge === true && labels.length >= 2;
-  const half = (text: string | undefined) => edge ? Math.min(categoryLabelWidth(text ?? '', width) / 2, box.width * 0.15) : 0;
+  const half = (text: string | undefined) => edge ? Math.min(categoryLabelWidth(text ?? '', nameText) / 2, box.width * 0.15) : 0;
   // The value axis side keeps its tick labels, the other side the end gutter; the plot's edge is that room past the padding.
   let secondaryWidth=0;
   const secondary=composed.secondaryValueAxis;
@@ -315,18 +319,19 @@ export function chartPlotInset(chart: unknown, resolved: ResolvedChartData, comp
     const secondaryScale=chartAxisScale(secondary);
     if(!secondaryScale)return undefined;
     const labels=secondaryScale.ticks.map(value=>tickLabel(value,false,format,!format&&groupsAxisTicks(secondary)?{language:geometry.language}:undefined,geometry.language));
-    secondaryWidth=Math.max(...labels.map(width))+fontPx*0.5;
+    const secondaryPx=chartAxisFontPx(chart,'secondary',fontPx,geometry.scale);
+    secondaryWidth=secondaryPx?Math.max(...labels.map(text=>geometry.measure(text,secondaryPx)))+secondaryPx*0.5:0;
   }
   const far=Math.max(end,secondaryWidth);
   const leftRoom = Math.max(rtl ? far : tickWidth, half(labels[0]) - pad), rightRoom = Math.max(rtl ? tickWidth : far, half(labels.at(-1)) - pad);
   const x = inner.x + pad + leftRoom;
   const plotWidth = Math.max(1, right - rightRoom - x);
-  const cap = Math.max(lineHeight + fontPx * 1.22, inner.height * 0.4);
+  const cap = Math.max(nameLine + namePx * 1.22, inner.height * 0.4);
   // The labels of an edge-to-edge plot sit on its n points: laid out as the centers of n bands over a plot one band wider.
   const pointBand = edge ? plotWidth / (labels.length - 1) : 0;
-  const {reserve} = categoryLabelPlan(labels, edge ? {x: x - pointBand / 2, width: plotWidth + pointBand} : {x, width: plotWidth}, cap, inner.x + pad, {width, fontPx, lineHeight});
+  const {reserve} = !namePx ? {reserve: valuePx * 0.75} : categoryLabelPlan(labels, edge ? {x: x - pointBand / 2, width: plotWidth + pointBand} : {x, width: plotWidth}, cap, inner.x + pad, {width: nameText, fontPx: namePx, lineHeight: nameLine});
   // An edge-to-edge area's labels sit a fifth of a text size lower, clear of the value axis's zero label under its first point.
-  const bottom = inner.y + inner.height - pad - reserve - (edge ? fontPx * 0.2 : 0);
+  const bottom = inner.y + inner.height - pad - reserve - (edge ? namePx * 0.2 : 0);
   if (!(bottom - top > 1)) return undefined;
   return {left: x - box.x, top: top - box.y, right: box.x + box.width - (x + plotWidth), bottom: box.y + box.height - bottom};
 }
@@ -415,16 +420,18 @@ function groups<T>(members: readonly T[], extent: (member: T) => [number, number
 export function chartXyPlotInset(chart: unknown, resolved: ResolvedChartData, names: readonly string[], composed: {valueAxis?: ChartValueAxis; layer?: ChartLayer}, geometry: ChartPlotGeometry): ChartPlotInset | undefined {
   if (!record(chart) || !resolved.ok) return undefined;
   const authored = typeof chart.type === 'string' ? chart.type.trim().toLowerCase() : '';
-  const carved = carvedBox(chart, authored, names, 0.6, false, resolved, composed, geometry);
+  // A connected scatter's legend keys are lines.
+  const carved = carvedBox(chart, authored, names, authored.startsWith('scatter-straight-lines') ? 1.4 : 0.6, false, resolved, composed, geometry);
   if (!carved) return undefined;
   const {inner, fontPx, pad, lineHeight, width, legendWidth, legendManaged} = carved;
-  const {box} = geometry, axis = composed.valueAxis, scale = chartAxisScale(axis);
+  const {box} = geometry, axis = composed.valueAxis ?? composed.layer?.numericAxes?.value, scale = chartAxisScale(axis);
+  const valuePx = chartAxisFontPx(chart, 'value', fontPx, geometry.scale), namePx = chartAxisFontPx(chart, 'category', fontPx, geometry.scale);
   const plan = chartDrawPlan(chart, resolved, {language: geometry.language}), given = plan.formats[plan.hasX ? 2 : 1];
   const format = typeof given === 'string' && given !== '' && !numberFormatError(given) ? given : undefined;
-  const tickWidth = scale ? Math.max(...scale.ticks.map(tick => width(tickLabel(tick, false, format, format === undefined && groupsAxisTicks(axis!) ? {language: geometry.language} : undefined, geometry.language)))) + fontPx * 0.5 : fontPx * 2;
+  const tickWidth = !valuePx ? fontPx * 0.5 : scale ? Math.max(...scale.ticks.map(tick => geometry.measure(tickLabel(tick, false, format, format === undefined && groupsAxisTicks(axis!) ? {language: geometry.language} : undefined, geometry.language), valuePx))) + valuePx * 0.5 : fontPx * 2;
   const side = names.length > 1 && !legendManaged ? legendWidth(inner.width) + pad : 0;
   const left = inner.x + pad + tickWidth, right = inner.x + inner.width - pad - side - fontPx;
-  const top = inner.y + pad + lineHeight / 2, bottom = inner.y + inner.height - pad - lineHeight;
+  const top = inner.y + pad + Math.max(lineHeight, valuePx * 1.5) / 2, bottom = inner.y + inner.height - pad - (namePx ? namePx * 1.5 : valuePx * 0.75);
   if (!(right - left > 1 && bottom - top > 1)) return undefined;
   return {left: left - box.x, top: top - box.y, right: box.x + box.width - right, bottom: box.y + box.height - bottom};
 }
