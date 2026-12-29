@@ -42,7 +42,10 @@ for (const [label, paints, indices] of [
 ]) {
   const result = await read(archive(paints));
   assert.deepEqual(result.paint.map(({option, path}) => ({option, path})), indices.map(index => ({option: `series.${index}.line.color`, path: `slides.0.charts.0.series.${index}.line.color`})), label);
-  assert.deepEqual(result.document, baseline.document, `${label}: current data/design/highlight/provenance and unrelated objects unchanged`);
+  // OPF 0.40: a line without a fill is a series drawn without its line.
+  const expected = structuredClone(baseline.document);
+  if (label === 'no fill') (expected.slides[0].chart ?? expected.slides[0].blocks.find(block => block.chart).chart).series = [{name: 'Demand', stroke: 'none'}];
+  assert.deepEqual(result.document, expected, `${label}: current data/design/highlight/provenance and unrelated objects unchanged`);
   for (const diagnostic of result.paint) {
     assert.ok(diagnostic.message.includes(diagnostic.option.includes('.0.') ? "'Demand'" : "'Supply'"), label);
     assert.match(diagnostic.message, /not retained as per-series formatting/);

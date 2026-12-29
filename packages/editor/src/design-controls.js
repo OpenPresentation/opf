@@ -486,7 +486,7 @@ export function createDesignControls(container, options = {}) {
   const built = {};
   for (const section of sections) built[section] = group(section);
   // RR-26: list levels, grouping, regions and images between content and design (content-controls.js).
-  const contentControls = built.selection || built["slide-content"] ? createContentControls({ editor, doc, h, selectField, run, nextId, getSlide, reselect, blockActions: options.blockActions }) : undefined;
+  const contentControls = built.selection || built["slide-content"] ? createContentControls({ editor, doc, h, selectField, checkField, run, nextId, getSlide, reselect, blockActions: options.blockActions }) : undefined;
 
   // --- look and language --------------------------------------------------------------------------
 
@@ -1365,7 +1365,7 @@ export function createDesignControls(container, options = {}) {
     // FR-06: the Data section of a metric: its link to a dataset, the change, the direction that is good and the number format.
     const metricData = createMetricDataControls({ editor, h, selectField, textField, button, run });
     // FR-07, part 3: the Gauge section of a metric: the toggle, the range, the target and the bands.
-    const metricGauge = createMetricGaugeControls({ editor, h, checkField, numberField, button, run });
+    const metricGauge = createMetricGaugeControls({ editor, h, checkField, numberField, selectField, textField, button, run });
     // FR-08: an embed's address, title, aspect ratio and preview (the editor never loads the page; the canvas draws its picture or card).
     const embedSet = (fields, done) => run(() => setEmbed(editor, dynamic.embedPath, fields), done);
     const embedSrc = textField("embed-src", "Address", { placeholder: "https://app.example.com/dashboard", help: "The page's https address. Enter applies.", onCommit: (value) => embedSet({ src: value }, "Embed address changed.") });
@@ -1393,7 +1393,7 @@ export function createDesignControls(container, options = {}) {
       if (/^https:\/\/[^\s/?#]/.test(address)) doc.defaultView?.open?.(address, "_blank", "noopener,noreferrer");
     }, { quiet: true, title: "Open the page in a new tab" });
     const embedBox = h("fieldset", { class: "opf-dc-fieldset", "data-role": "embed", hidden: true }, h("legend", {}, "Embed"), embedSrc.wrap, embedTitle.wrap, embedRatio.wrap, embedRatioNumber.wrap, embedPreview.wrap, embedOpen);
-    body.append(contentControls.nodes.arrange, contentControls.nodes.list, contentControls.nodes.align, convert.wrap, contentControls.nodes.metrics, trend.wrap, metricData.node, metricGauge.node, iconHost, chartType.wrap, replace.wrap, contentControls.nodes.image, contentControls.nodes.surface, contentControls.nodes.regionSurface, embedBox, advanced);
+    body.append(contentControls.nodes.arrange, contentControls.nodes.list, contentControls.nodes.align, contentControls.nodes.quote, contentControls.nodes.metric, convert.wrap, contentControls.nodes.metrics, trend.wrap, metricData.node, metricGauge.node, iconHost, chartType.wrap, replace.wrap, contentControls.nodes.image, contentControls.nodes.surface, contentControls.nodes.regionSurface, embedBox, advanced);
     dynamic.selection = { details, convert, replace, chartType, trend, metricData, metricGauge, iconPicker, pathChip, advanced, embed: { box: embedBox, src: embedSrc, title: embedTitle, ratio: embedRatio, ratioNumber: embedRatioNumber, preview: embedPreview } };
   }
 

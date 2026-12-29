@@ -63,7 +63,7 @@ One word has one meaning in every schema. A new key takes the existing word; a n
 | `edge` | Which side of a box something hugs | `top`, `bottom`, `start`, `end` |
 | `chip` | A filled shape behind a small mark (an icon, a number, the tag) | `"none"` or `{ shape, fill, color }` |
 | `surface` | The ground a block, group or region is drawn on | `"card"`, `"emphasis"`, `"none"` or an object |
-| `rule` | A line beside a title or a block | `"above"`, `"below"`, `"none"` or `{ position, length, width, color, gap }` |
+| `rule` | A line beside a title or a block | `"above"`, `"below"`, `"none"`, on a group `"between"`, or `{ position, length, width, color, gap }` |
 | `highlight` | The data that carries the message | an object that names it (`series`, `nodes`, `rows`, `lines`) |
 | `shape` | A PowerPoint preset shape name | |
 | `opacity` | 0 (clear) to 1 (solid) | |

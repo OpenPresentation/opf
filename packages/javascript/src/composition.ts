@@ -14,6 +14,9 @@ import {tableGrid,type TableCellStyle,type TableGridCell} from './table.js';
 import {absentIcon,plainLines,resolveTableLook,tableCellFill,tableCellLook,tableGap,type TableCellLook,type TableLook} from './table-look.js';
 import {inlineChartData,inlineTableData,resolveChartData,resolveTableData,tableCellDisplayValue,tableKeyText,type DataTableCell} from './chart-data.js';
 import {bulletPlot} from './chart-bullet.js';
+import {chartComparisons, chartQuadrants, comparisonsHeight, placeComparisons, placeQuadrants} from './chart-overlays.js';
+import {chartPictogram, PICTOGRAM_MAX_ICONS} from './chart-pictogram.js';
+import {chartRadialBars} from './chart-radial.js';
 import {placeBandLabels, placeBandLabelsBeside} from './chart-band-labels.js';
 import {chartBands} from './chart-bands.js';
 import {chartTextSize,chartValueAxis,chartComboAxes,shareSiblingChartAxes,type ChartValueAxis} from './chart-axis.js';
@@ -21,9 +24,9 @@ import {chartHeader,chartLayer,type ChartLayer} from './chart-layer.js';
 import {NUMBER_GROUPING_MIN} from './number-grouping.js';
 import {formatNumber,languageInEffect,localizeDigits} from './numerals.js';
 import {resolveMetric,type MetricRecord} from './metric-data.js';
-import {METRIC_GAUGE_BOWL_GAP,METRIC_GAUGE_MAX_WIDTH_PX,METRIC_GAUGE_MIN_WIDTH_PX,METRIC_GAUGE_THICKNESS,metricGaugeGeometry,metricGaugeInput,type MetricGaugeEnd,type MetricGaugeInput,type MetricGaugeLayout} from './metric-gauge.js';
+import {METRIC_GAUGE_BOWL_GAP,METRIC_GAUGE_MAX_WIDTH_PX,METRIC_GAUGE_MIN_WIDTH_PX,METRIC_GAUGE_RING_MAX_PX,METRIC_GAUGE_RING_THICKNESS,METRIC_GAUGE_THICKNESS,metricGaugeCount,metricGaugeGeometry,metricGaugeTrackFill,metricGaugeInput,type MetricGaugeEnd,type MetricGaugeInput,type MetricGaugeLayout} from './metric-gauge.js';
 import {chartNumberLanguage} from './chart-options.js';
-import {chartPlotInset,shareSiblingPlots} from './chart-plot.js';
+import {chartPlotInset, chartXyPlotInset,shareSiblingPlots} from './chart-plot.js';
 import {alignBarRows,besideEachOther,horizontalBarType,sameKeys,tableRowKeys} from './chart-rows.js';
 import {chartEndLabels,chartSliceLabels,refreshEndLabels} from './chart-direct-labels.js';
 import {resolveTableColorScale,type TableColorScaleColors} from './table-color-scale.js';
@@ -41,7 +44,7 @@ import {designIconLevels,designTableLevels,isTitleSlideLayout,itemAlignment,layo
 import {type ComposedDrawing,composeDrawing,drawingLuminance,parseDrawing} from './drawing.js';
 /** A picture drawn in the deck's colors (an asset's `drawing`): its marks, and the picture an engine draws from them. */
 export {DRAWING_COLORS,composeDrawing,drawingLuminance,drawingProblem,drawingSource,drawingSvg,parseDrawing,type ComposedDrawing,type Drawing,type DrawingColor,type DrawingMark,type DrawingPaint,type DrawingStop} from './drawing.js';
-import {normalizeBlockRule,normalizeTitleRule,type BlockRuleSpec,type RulePosition,type TitleRuleSpec} from './title-rule.js';
+import {normalizeBlockRule,normalizeTitleRule,type BlockRulePosition,type BlockRuleSpec,type RulePosition,type TitleRuleSpec} from './title-rule.js';
 import {visualReadingOrder} from './reading-order.js';
 import { distributeWins } from './block-place-checks.js';
 import {anchorFills,anchorWritten,isLayoutTemplate,keepAnchorWritten,layoutTemplate,layoutTemplateIssues,regionDiagram,regionListColumns,regionSequence,singleBlockRegion,stackedLayout,FILLING_KINDS,titleBesideTemplate,headingRowsAlone,withRegionRules,TITLE_BESIDE_SHARE,type LayoutTemplate,type LayoutRegion,type RegionAnchor,type RegionAnchorX,type RegionFlow,type RegionKind,type RegionRole} from './layout-template.js';
@@ -119,8 +122,8 @@ export {CODE_HIGHLIGHT_LANGUAGES, CODE_HIGHLIGHT_MAX_LENGTH, CODE_PANEL_BACKGROU
 export type {CodeRun, CodeSyntaxPalette, CodeSyntaxPaletteOptions, CodeSyntaxPaletteTheme, CodeToken, CodeTokenKind} from './code-syntax.js';
 export {METRIC_TREND_ARROW_GAP, METRIC_TREND_ARROW_SIZE, METRIC_TREND_MIN_CONTRAST, METRIC_TREND_SHAPES, METRIC_VALUE_MIN_CONTRAST, metricPillFill, metricTrendColor, metricTrendMark, metricTrendPoints, metricValueColor, metricSentimentColors} from './metric-trend.js';
 export type {MetricSentiment, MetricTrend, MetricTrendColorOptions, MetricTrendMark} from './metric-trend.js';
-export {blockArcPath, METRIC_GAUGE_BOWL_GAP, METRIC_GAUGE_MAX_WIDTH_PX, METRIC_GAUGE_MIN_WIDTH_PX, METRIC_GAUGE_TARGET_LENGTH, METRIC_GAUGE_TARGET_WIDTH_PX, METRIC_GAUGE_THICKNESS, METRIC_GAUGE_NEUTRAL_STEP, METRIC_GAUGE_TRACK_SHARE, METRIC_GAUGE_VALUE_DISTANCE, METRIC_GAUGE_VALUE_SHARE, metricGaugeAngle, metricGaugeDiagnostics, metricGaugeDrawing, metricGaugeGeometry, metricGaugeInput, metricGaugeNeutralContrasts, metricGaugeNumber, metricGaugePoint, metricGaugeShare, metricGaugeSpec, metricGaugeTrackFill, metricGaugeTrackFillFor, metricGaugeValueFill} from './metric-gauge.js';
-export type {MetricGaugeArc, MetricGaugeBand, MetricGaugeColors, MetricGaugeDrawing, MetricGaugeEnd, MetricGaugeInput, MetricGaugeLayout} from './metric-gauge.js';
+export {blockArcPath, metricGaugeCount, METRIC_GAUGE_STYLES, METRIC_GAUGE_BOWL_GAP, METRIC_GAUGE_MAX_WIDTH_PX, METRIC_GAUGE_MIN_WIDTH_PX, METRIC_GAUGE_TARGET_LENGTH, METRIC_GAUGE_TARGET_WIDTH_PX, METRIC_GAUGE_THICKNESS, METRIC_GAUGE_NEUTRAL_STEP, METRIC_GAUGE_TRACK_SHARE, METRIC_GAUGE_VALUE_DISTANCE, METRIC_GAUGE_VALUE_SHARE, metricGaugeAngle, metricGaugeDiagnostics, metricGaugeDrawing, metricGaugeGeometry, metricGaugeInput, metricGaugeNeutralContrasts, metricGaugeNumber, metricGaugePoint, metricGaugeShare, metricGaugeSpec, metricGaugeTrackFill, metricGaugeTrackFillFor, metricGaugeValueFill} from './metric-gauge.js';
+export type {MetricGaugeArc, MetricGaugeBand, MetricGaugeColors, MetricGaugeDrawing, MetricGaugeEnd, MetricGaugeInput, MetricGaugeLayout, MetricGaugeStyle} from './metric-gauge.js';
 export {TIMELINE_OUTLINE_MIN_CONTRAST, TIMELINE_STATUSES, TIMELINE_TEXT_MIN_CONTRAST, timelineBlockShape, timelineMarkerShapes, timelineTextColor} from './timeline-status.js';
 export type {TimelineMarkerShape, TimelineStatusColors} from './timeline-status.js';
 export {codeHighlightBands, codeHighlightColors, codeHighlightLines, codeLineNumbers} from './code-highlight.js';
@@ -269,7 +272,7 @@ export interface LayoutDiagnostic {
    * design.titleSlide.title.rule) on a slide without a title, or 'above' on a slide whose tag stands there, and a block's `rule` on a block
    * composition placed nowhere.
    */
-  code: "shape-anchor-missing" | "text-overflow" | "small-cell" | "unresolved-content" | "unsupported-image-treatment" | "numbering-adapted" | "region-unknown" | "region-kind" | "region-full" | "layout-unplaced" | "emphasis-ignored" | "icon-dropped" | "icon-chip-adapted" | "arrangement-adapted" | "chart-label-collision" | "timeline-period-short" | "shape-off-slide" | "chart-band-labels-in-legend" | "metric-gauge-dropped" | "surface-ignored" | "block-size-clamped" | "heading-gap-ignored" | "anchor-ignored" | "distribute-ignored" | "tracks-ignored" | "diagram-highlight-adapted" | "diagram-highlight-unknown-name" | "rule-not-drawn";
+  code: "shape-anchor-missing" | "text-overflow" | "small-cell" | "unresolved-content" | "unsupported-image-treatment" | "numbering-adapted" | "region-unknown" | "region-kind" | "region-full" | "layout-unplaced" | "emphasis-ignored" | "icon-dropped" | "icon-chip-adapted" | "arrangement-adapted" | "chart-label-collision" | "timeline-period-short" | "shape-off-slide" | "chart-band-labels-in-legend" | "metric-gauge-dropped" | "surface-ignored" | "block-size-clamped" | "heading-gap-ignored" | "anchor-ignored" | "distribute-ignored" | "tracks-ignored" | "diagram-highlight-adapted" | "diagram-highlight-unknown-name" | "rule-not-drawn" | "chart-option-adapted";
   path: string;
   message: string;
   /**
@@ -941,6 +944,8 @@ export interface ComposedIcon {
    */
   /** FR-16: the slide's heading mark (`slide.icon`). */
   mark?: true;
+  /** OPF 0.40: which of the icons at one `path` this is, from 0 (a gauge of icons draws one several times). */
+  index?: number;
   /** OPF 0.40: what the icon says, where it stands for text (an icon in a table cell). */
   alt?: string;
   chip: { cx: number; cy: number; radius: number; shape?: string; path?: string };
@@ -1241,7 +1246,7 @@ export interface ComposedGroup { path: string; box: LayoutBox; contentBox: Layou
 /** LH-130, FR-18: a rule drawn with a slide's title or subtitle (SlideComposition.titleRule, subtitleRule). */
 export interface ComposedTitleRule { path: string; box: LayoutBox; position: RulePosition; color?: unknown }
 /** FR-18: the hairline a block or group draws before or after itself (SlideComposition.blockRules); `path` is the block's. */
-export interface ComposedBlockRule { path: string; box: LayoutBox; position: RulePosition; color?: unknown }
+export interface ComposedBlockRule { path: string; box: LayoutBox; position: BlockRulePosition; /** OPF 0.40: an upright rule, between two blocks side by side. */ upright?: true; color?: unknown }
 /**
  * OPF 0.38 (F5): the chip behind the slide tag (design.tag.chip; SlideComposition.tagChip): `box` around the tag's text and its inset
  * (TAG_CHIP_INSET), `shape` its preset, `outline` the preset's filled path at `box` (core presetMask, drawn as is by the preview), and
@@ -2612,7 +2617,7 @@ function fitAtSizes<T extends {overflow:boolean}>(layout:(size:number)=>T,reques
 /** Photo diameter as a multiple of the footer font size, and the gap beside it as a multiple of that size (FA-12). */
 const PHOTO_RATIO = 3, PHOTO_GAP = .75;
 /** Every text field is a string or TextRun[] (FA-10; attribution, role and source since OPF 0.40). */
-export interface QuoteContent { text: string | readonly (string | RichTextRun)[]; attribution?: string | readonly (string | RichTextRun)[]; role?: string | readonly (string | RichTextRun)[]; photo?: unknown; source?: string | readonly (string | RichTextRun)[]; /** LH-132: how the photo is drawn; composeSlide decides when absent. */ portrait?: 'avatar' | 'side' }
+export interface QuoteContent { text: string | readonly (string | RichTextRun)[]; attribution?: string | readonly (string | RichTextRun)[]; role?: string | readonly (string | RichTextRun)[]; photo?: unknown; source?: string | readonly (string | RichTextRun)[]; /** LH-132: how the photo is drawn; composeSlide decides when absent. */ portrait?: 'avatar' | 'side'; /** OPF 0.40: the organization's logo, over the attribution. */ logo?: unknown; /** OPF 0.40: how the quotation marks are drawn; absent, `inline` (and a card's own mark). */ marks?: 'inline' | 'none' | 'large'; /** OPF 0.40: whether the credit goes over the quote. */ order?: 'quote-first' | 'credit-first' }
 /** Source and displayed-text ranges are half-open UTF-16 offsets. Added punctuation has no source range. */
 export interface QuoteTextSource {
   path: string;
@@ -2677,9 +2682,12 @@ export interface QuoteLayout {
    * color by both engines. Absent for every other quote.
    */
   rule?: LayoutBox;
+  /** OPF 0.40: the attributed organization's logo, over the attribution (`logo`); engines draw it whole in its box, at the start edge. */
+  logo?: { path: string; value: unknown; box: LayoutBox };
   /**
    * LH-78: the decorative quotation mark at the start edge of the top of a quote on a card (`markQuote`), drawn in the deck's primary color (against the
-   * card, as a metric's value is) by both engines, in the card's padding above the quote's text: it takes no room from the quote.
+   * card, as a metric's value is) by both engines, in the card's padding above the quote's text: it takes no room from the quote. OPF 0.40:
+   * or the one large mark of a quote whose `marks` is `large`, over the text, which gives it its room.
    */
   mark?: QuoteMark;
   diagnostics: QuoteLayoutDiagnostic[];
@@ -2710,6 +2718,8 @@ export interface QuoteLayoutOptions {
   direction?: TextDirection;
   /** Marker text for a rich body run by its dotted path (`<path>.text.<runIndex>`); composeSlide supplies the deck numbering. */
   citationMarker?: (runPath: string) => string | undefined;
+  /** OPF 0.40: the width of the quote's `logo` for its height; without it the logo is drawn in a frame QUOTE_LOGO.aspect wide. */
+  logoAspect?: number;
   /** BCP-47 tag of the deck language: it picks the quotation marks (`quoteMarksFor`). Without one the marks are English (“…”). */
   language?: string;
   /**
@@ -3015,7 +3025,7 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
   const photoValue = (quote as QuoteContent | null)?.photo;
   if (!quote || Array.isArray(quote) || (typeof quote.text !== 'string' && !Array.isArray(quote.text)) ||
     [quote.attribution, quote.role, quote.source].some(field => field !== undefined && typeof field !== 'string' && !Array.isArray(field)) ||
-    photoValue !== undefined && typeof photoValue !== 'string' && !(typeof photoValue === 'object' && photoValue !== null && typeof (photoValue as {src?:unknown}).src === 'string')) {
+    [photoValue, (quote as QuoteContent).logo].some(asset => asset !== undefined && typeof asset !== 'string' && !(typeof asset === 'object' && asset !== null && typeof (asset as {src?:unknown}).src === 'string'))) {
     throw new TypeError('Quote content must be a string or a text object (text a string or TextRun[]) with optional attribution/role/source (each a string or TextRun[]) and an asset photo.');
   }
   const richBody = Array.isArray(quote.text) ? quote.text as readonly (string | RichTextRun)[] : undefined;
@@ -3040,12 +3050,14 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
       const rtlSide = options.direction === 'rtl', {portrait: _side, portraitShare: _share, ...rest} = options;
       const text = layoutQuote({...(quote as QuoteContent), photo: undefined}, {x: rtlSide ? box.x : box.x + width + between, y: box.y, width: textWidth, height: box.height}, rest);
       const textHeight = text.bounds.height, content = Math.max(height, textHeight), top = box.y + Math.max(0, (box.height - content) / 2), shift = top - box.y + (content - textHeight) / 2;
-      if (shift > .01) for (const part of text.parts) { part.box = {...part.box, y: part.box.y + shift}; if (part.fit) part.fit = translateTextFit(part.fit, shift); }
+      if (shift > .01) moveQuote(text, shift);
       const frame = {x: rtlSide ? box.x + box.width - width : box.x, y: top + (content - height) / 2, width, height};
       const photo: QuotePhoto = {path: `${options.path ?? 'quote'}.photo`, value: photoValue, box: frame, shape: imageShape('roundRect', frame, {adj: Math.min(.5, CARD_RADIUS * scale / Math.min(width, height))}), focus: portraitFocus()};
       return {...text, bounds: {x: box.x, y: top, width: box.width, height: content}, photo};
     }
   }
+  const styled = quote as QuoteContent;
+  if (options.pull !== true && (styled.marks === 'large' || styled.logo !== undefined || styled.order === 'credit-first')) return layoutStyledQuote(styled, box, options);
   const path = options.path ?? 'quote';
   const diagnostics: QuoteLayoutDiagnostic[] = [], parts: QuoteTextPart[] = [];
   const report = (reason: QuoteLayoutDiagnostic['reason'], diagnosticPath: string, roles: QuoteTextPart['role'][], message: string) =>
@@ -3083,7 +3095,7 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
   const photoPath = `${path}.photo`, rtl = options.direction === 'rtl';
   const bodyPath = shorthand ? path : `${path}.text`;
   // WI-4 (P17): the body asks for the quote role size and fits down; the marks are the deck language's typographic pair.
-  const marks = quoteMarksFor(options.language);
+  const marks = styled.marks === 'none' || styled.marks === 'large' ? {open: '', close: ''} : quoteMarksFor(options.language);
   const body = add('body',`${marks.open}${quoteText}${marks.close}`,[source(bodyPath,quoteText,marks.open.length)],
     {x:box.x+18,y:box.y+18,width:box.width-36,height:box.height-(hasBlock?94:36)},
     options.bodySize ?? grownRoleSize(QUOTE_NOMINAL_SIZE,options.growth,Math.max(LONE_DISPLAY_SIZES.quote,options.message?messageCeiling('quote',quoteText)??0:0)),options.fontFamilies?.accent??options.fontFamilies?.heading??'sans-serif',pull?400:600,bodyPath,richBody?quoteBodyRuns(richBody,marks):undefined);
@@ -3252,6 +3264,81 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
   return {bounds,algorithm:'quote-flow-v1',textMeasurement:options.textMeasurement?'provided':'estimated',parts,...(photo?{photo}:{}),...(rule?{rule}:{}),diagnostics,overflow:diagnostics.length>0};
 }
 
+/** Move everything a laid-out quote draws down by `dy`. */
+function moveQuote(layout: QuoteLayout, dy: number): void {
+  const down = (box: LayoutBox): LayoutBox => ({...box, y: box.y + dy});
+  for (const part of layout.parts) { part.box = down(part.box); if (part.fit) part.fit = translateTextFit(part.fit, dy); }
+  if (layout.photo) layout.photo = {...layout.photo, box: down(layout.photo.box), shape: layout.photo.focus ? layout.photo.shape : imageShape('ellipse', down(layout.photo.box))};
+  if (layout.logo) layout.logo = {...layout.logo, box: down(layout.logo.box)};
+  if (layout.mark) layout.mark = {...layout.mark, box: down(layout.mark.box), fit: translateTextFit(layout.mark.fit, dy)};
+}
+/** OPF 0.40: a quote's logo: its height by the attribution's size, its greatest width as a share of the quote's, the room under it, and its frame where its size is unknown. */
+export const QUOTE_LOGO = { height: 2.75, width: 1 / 3, gap: .8, aspect: 3 } as const;
+/** OPF 0.40: the `large` mark: its ink is this many times the body's size high, with this much room under it, and it is at most `most` times the body's size. */
+export const QUOTE_LARGE_MARK = { ink: .95, gap: .3, most: 5 } as const;
+/**
+ * OPF 0.40: a quote with a `large` mark, a logo or its credit first. The quote is laid out as any other in the box less the room of the mark
+ * and the logo; its parts are then set one under the other: the mark over the text, the logo over the photo and the attribution, and that
+ * credit under the quote or, `credit-first`, over it.
+ */
+function layoutStyledQuote(quote: QuoteContent, box: LayoutBox, options: QuoteBodyOptions): QuoteLayout {
+  const {logo, order, ...rest} = quote, scale = options.scale ?? 1, path = options.path ?? 'quote', large = quote.marks === 'large', rtl = options.direction === 'rtl', inset = 18 * scale;
+  // `none` keeps the inner layout out of this function; it draws no marks, as `large` draws none in the text.
+  const plain: QuoteContent = large ? {...rest, marks: 'none'} : rest, open = quoteMarksFor(options.language).open, glyph = open === '„' || open === '‚' ? '“' : open;
+  const rooms = (layout: QuoteLayout) => {
+    const body = layout.parts.find(part => part.role === 'body')!, footer = layout.parts.find(part => part.role === 'footer'), size = body.fit?.fontSize ?? body.minFontSizePx, small = footer?.fit?.fontSize ?? footer?.requestedFontSize ?? Math.max(17 * scale, body.minFontSizePx);
+    let mark: {size: number; top: number; height: number; room: number; requestedStyle: TextStyle; style: TextStyle} | undefined, drawn: {width: number; height: number; room: number} | undefined;
+    if (large) {
+      const requestedStyle: TextStyle = {fontFamily: body.requestedStyle.fontFamily, fontWeight: 700, italic: false, path: `${path}.mark`}, style = resolveTextStyle({...requestedStyle}, options.textMeasurement);
+      // The ink of the glyph in em, from the top of its line: measured where the host can, else core's portable estimate.
+      const outline = measureTextOutline(glyph, 100, style, options.textMeasurement), top = outline?.height ? 1 + outline.y / 100 : QUOTE_MARK.ink.top, high = outline?.height ? outline.height / 100 : QUOTE_MARK.ink.bottom - QUOTE_MARK.ink.top;
+      const own = snapFontSizeDown(Math.min(QUOTE_LARGE_MARK.most, QUOTE_LARGE_MARK.ink / high) * size);
+      mark = {size: own, top: top * own, height: high * own, room: high * own + QUOTE_LARGE_MARK.gap * size, requestedStyle, style};
+    }
+    if (logo !== undefined) {
+      const aspect = options.logoAspect !== undefined && options.logoAspect > 0 ? options.logoAspect : QUOTE_LOGO.aspect, width = Math.min(QUOTE_LOGO.height * small * aspect, Math.max(1, box.width - 2 * inset) * QUOTE_LOGO.width), height = width / aspect;
+      drawn = {width, height, room: height + QUOTE_LOGO.gap * small};
+    }
+    return {mark, logo: drawn, total: (mark?.room ?? 0) + (drawn?.room ?? 0)};
+  };
+  // The room follows the sizes of the text, which can only be smaller in the box less that room.
+  const free = layoutQuote(plain, box, {...options, overflow: 'warn'}), least = Math.min(box.height, 1.22 * free.parts[0]!.minFontSizePx + 2 * inset);
+  let own = rooms(free);
+  const layout = layoutQuote(plain, {...box, height: Math.max(least, box.height - own.total)}, options);
+  own = rooms(layout);
+  const body = layout.parts.find(part => part.role === 'body')!, footer = layout.parts.find(part => part.role === 'footer');
+  const heightOf = (part: QuoteTextPart) => part.fit ? part.fit.placement?.height ?? ('richLines' in part.fit ? (part.fit as RichTextFit).height : part.fit.lines.length * part.fit.lineHeight) : part.box.height;
+  const credit = [...(footer ? [footer.box.y, footer.box.y + heightOf(footer)] : []), ...(layout.photo ? [layout.photo.box.y, layout.photo.box.y + layout.photo.box.height] : [])];
+  const creditTop = Math.min(...credit), creditHeight = credit.length ? Math.max(...credit) - creditTop : 0, bodyHeight = heightOf(body) + (body.fit ? displayDepth(body.fit) : 0);
+  let y = box.y + inset;
+  const setBody = () => {
+    if (own.mark) {
+      const {size, top, requestedStyle, style} = own.mark, area = {x: body.box.x, y: y - top, width: body.box.width, height: size * 1.3};
+      layout.mark = {path: `${path}.mark`, text: glyph, box: area, fit: fitText(glyph, area, size, size, textWidthMeasurer(style, options.textMeasurement), options.direction), style, requestedStyle};
+      y += own.mark.room;
+    }
+    const dy = y - body.box.y;
+    body.box = {...body.box, y}; if (body.fit) body.fit = translateTextFit(body.fit, dy);
+    y += bodyHeight;
+  };
+  const setCredit = () => {
+    if (own.logo) { layout.logo = {path: `${path}.logo`, value: logo, box: {x: rtl ? box.x + box.width - inset - own.logo.width : box.x + inset, y, width: own.logo.width, height: own.logo.height}}; y += credit.length ? own.logo.room : own.logo.height; }
+    if (!credit.length) return;
+    const dy = y - creditTop;
+    if (footer) { footer.box = {...footer.box, y: footer.box.y + dy}; if (footer.fit) footer.fit = translateTextFit(footer.fit, dy); }
+    if (layout.photo) { const frame = {...layout.photo.box, y: layout.photo.box.y + dy}; layout.photo = {...layout.photo, box: frame, shape: imageShape('ellipse', frame)}; }
+    y += creditHeight;
+  };
+  const credited = credit.length > 0 || own.logo !== undefined, between = () => { if (credited) y += inset; };
+  if (order === 'credit-first') { setCredit(); between(); setBody(); } else { setBody(); between(); setCredit(); }
+  const bottom = y;
+  if (bottom > box.y + box.height + .01 && !layout.diagnostics.length) {
+    layout.diagnostics.push({code: 'text-overflow', reason: 'part-outside-cell', path, parts: ['body'], message: 'The quote with its mark, logo and credit is taller than its cell; increase the cell size, shorten the text or leave one of them out.'});
+    if (options.overflow === 'error') throw new OPFCompositionError(layout.diagnostics);
+  }
+  return {...layout, bounds: {...box, height: bottom - box.y}, overflow: layout.diagnostics.length > 0};
+}
+
 /**
  * LH-78: a quote on a card draws a decorative quotation mark at the start edge of the card's top, in the primary color (QuoteLayout.mark), as
  * Claude Design draws one over each quote card: the language's opening mark (a low one, which sits at the baseline, is drawn as the high English
@@ -3303,9 +3390,13 @@ export interface MetricContent {
   trend?: 'up' | 'down' | 'flat';
   /** Whether the change is good news; colors the trend arrow and the delta text (see metricTrendColor). */
   sentiment?: MetricSentiment;
+  /** OPF 0.40: a ColorRef for the value, a unit on its line and the filled part of its gauge; engines resolve it. */
+  color?: unknown;
+  /** OPF 0.40: the label above the value, or above its gauge. */
+  order?: 'value-first' | 'label-first';
 }
 /** The text fields of a metric, each laid out as its own part. `sentiment` is metadata, not text. */
-type MetricTextRole = Exclude<keyof MetricContent, 'sentiment'>;
+type MetricTextRole = Exclude<keyof MetricContent, 'sentiment' | 'color' | 'order'>;
 /** Ranges address String(sourceValue), not the numeric token spelling in serialized JSON. */
 export interface MetricTextSource { path: string; value: string | number | readonly (string | RichTextRun)[]; start: number; end: number }
 export interface MetricTextPart {
@@ -3580,6 +3671,8 @@ const METRIC_ROLE_SIZES: Readonly<Record<MetricTextRole, number>> = {value: METR
  * most METRIC_GAUGE_VALUE_UNDER of the radius; when that fits nowhere either, the metric is laid out without its gauge (`gaugeDropped`).
  */
 function layoutGaugeMetric(value: string | number | MetricContent, box: LayoutBox, options: MetricLayoutOptions): MetricLayout {
+  if (typeof value === 'object' && value.order === 'label-first' && value.label) return layoutLabelledGauge(value, box, options);
+  if (options.gauge!.style) return layoutStyledGauge(value, box, options);
   const input = options.gauge!, {gauge: _input, ...plainOptions} = options;
   const scale = options.scale ?? 1, minimum = snapFontSizeUp((options.minFontSizePx ?? 16) * scale), gap = 8 * scale;
   const inner: MetricLayoutOptions = {...plainOptions, align: 'center', tile: false, band: false, eyebrow: false, deltaPill: false};
@@ -3592,8 +3685,7 @@ function layoutGaugeMetric(value: string | number | MetricContent, box: LayoutBo
   for (let radius = largest; radius >= smallest - 1e-9; radius *= .9) radii.push(radius);
   if (largest >= smallest - 1e-9 && radii[radii.length - 1]! > smallest + 1e-9) radii.push(smallest);
   const meets = (a: LayoutBox, b: LayoutBox) => a.x < b.x + b.width - .01 && b.x < a.x + a.width - .01 && a.y < b.y + b.height - .01 && b.y < a.y + a.height - .01;
-  // The sizes a value of `size` asks for: every role by the metric's proportions, none under the floor (layoutMetric fits each down from there).
-  const asked = (size: number) => ({...inner, [GAUGE_SIZES]: Object.fromEntries((Object.keys(METRIC_ROLE_SIZES) as MetricTextRole[]).map(role => [role, Math.max(minimum, size * METRIC_ROLE_SIZES[role] / METRIC_ROLE_VALUE_SIZE)]))} as MetricLayoutOptions);
+  const asked = (size: number) => gaugeSizes(inner, size, minimum);
   const valueSize = (layout: MetricLayout) => layout.parts[0]!.fit?.fontSize ?? 0;
   const lineBoxes = (part: MetricTextPart) => part.fit!.sourceLines.map((line, index) => ({x: part.linePositions[index]!.x, top: part.linePositions[index]!.baseline - .75 * part.fit!.fontSize, right: part.linePositions[index]!.x + line.width, baseline: part.linePositions[index]!.baseline}));
   const attempt = (radius: number, under: boolean): MetricLayout | undefined => {
@@ -3649,9 +3741,155 @@ function layoutGaugeMetric(value: string | number | MetricContent, box: LayoutBo
     return layout;
   };
   for (const under of [false, true]) for (const radius of radii) { const layout = attempt(radius, under); if (layout) return layout; }
-  const plain = layoutMetric(value, box, plainOptions), layout: MetricLayout = {...plain, gaugeDropped: true};
+  return withoutGauge(value, box, options);
+}
+const withoutGauge = (value: string | number | MetricContent, box: LayoutBox, {gauge: _gauge, ...options}: MetricLayoutOptions): MetricLayout => {
+  const plain = layoutMetric(value, box, options), layout: MetricLayout = {...plain, gaugeDropped: true};
   if (FIGURE_LINES.has(plain)) FIGURE_LINES.add(layout);
   return layout;
+};
+/** The options a gauge's text is measured with: each role by the metric's own proportions of a value of `size`, none under the floor. */
+const gaugeSizes = (options: MetricLayoutOptions, size: number, minimum: number): MetricLayoutOptions =>
+  ({...options, [GAUGE_SIZES]: Object.fromEntries((Object.keys(METRIC_ROLE_SIZES) as MetricTextRole[]).map(role => [role, Math.max(minimum, size * METRIC_ROLE_SIZES[role] / METRIC_ROLE_VALUE_SIZE)]))} as MetricLayoutOptions);
+/** Move the parts of a laid-out metric that `moves` picks by (`dx`, `dy`); the trend arrow goes with the part it stands before. */
+function moveMetricParts(layout: MetricLayout, moves: (part: MetricTextPart) => boolean, dx: number, dy: number): void {
+  const host = (['delta', 'label', 'description', 'trend'] as const).map(role => layout.parts.find(part => part.role === role && (part.visible || role === 'trend'))).find(Boolean);
+  if (layout.trendBox && host && moves(host)) layout.trendBox = {...layout.trendBox, x: layout.trendBox.x + dx, y: layout.trendBox.y + dy};
+  for (const part of layout.parts) if (moves(part)) {
+    part.box = {...part.box, x: part.box.x + dx, y: part.box.y + dy};
+    part.linePositions = part.linePositions.map(line => ({x: line.x + dx, baseline: line.baseline + dy}));
+    if (part.fit?.placement) part.fit = {...part.fit, placement: {...part.fit.placement, lines: part.fit.placement.lines.map(line => ({...line, x: line.x + dx, y: line.y + dy, baseline: line.baseline + dy, outline: line.outline ? {...line.outline, x: line.outline.x + dx, y: line.outline.y + dy} : null}))}};
+  }
+}
+/**
+ * OPF 0.40: metrics side by side whose gauges differ in height (a ring beside a bar) set their labels on one line, the lowest of them: each is
+ * moved down, never below what the lowest of the row draws. Only rows with a gauge that has a `style`, and only a label under its gauge.
+ */
+function alignGaugeRows(items: readonly ComposedItem[]): void {
+  const parentOf = (item: ComposedItem) => item.path.replace(/\.blocks\.\d+\.metric$/, ''), label = (item: ComposedItem) => item.metricLayout!.parts.find(part => part.role === 'label' && part.visible && part.fit);
+  const foot = (item: ComposedItem) => { const layout = item.metricLayout!; return Math.max(metricBottom(layout), layout.gauge ? layout.gauge.box.y + layout.gauge.box.height : -Infinity); };
+  const left = items.filter(item => item.field === 'metric' && item.metricLayout?.gauge && !item.metricLayout.overflow && !item.frameBox && !item.caption && record(item.value).order !== 'label-first');
+  while (left.length) {
+    const first = left.shift()!, row = [first];
+    for (let index = left.length - 1; index >= 0; index--) { const other = left[index]!; if (parentOf(other) === parentOf(first) && Math.min(other.box.y + other.box.height, first.box.y + first.box.height) - Math.max(other.box.y, first.box.y) > Math.min(other.box.height, first.box.height) / 2) row.push(...left.splice(index, 1)); }
+    if (row.length < 2 || !row.some(item => item.metricLayout!.gauge!.style)) continue;
+    const baseline = (item: ComposedItem) => label(item)?.linePositions[0]?.baseline, line = Math.max(...row.map(item => baseline(item) ?? -Infinity)), low = Math.max(...row.map(foot));
+    for (const item of row) {
+      const own = baseline(item), layout = item.metricLayout!, dy = own === undefined ? 0 : line - own;
+      if (dy <= .01 || foot(item) + dy > low + label(item)!.fit!.fontSize / 4) continue;
+      const down = <T extends { y: number }>(box: T): T => ({ ...box, y: box.y + dy }), gauge = layout.gauge!, moved: MetricLayout = { ...layout, parts: layout.parts.map(part => ({ ...part })), bounds: { ...layout.bounds, height: layout.bounds.height + dy } };
+      moveMetricParts(moved, () => true, 0, dy);
+      if (moved.deltaPill) moved.deltaPill = { ...moved.deltaPill, box: down(moved.deltaPill.box) };
+      moved.gauge = { ...gauge, center: down(gauge.center), box: down(gauge.box), ends: gauge.ends.map(end => ({ ...end, baseline: end.baseline + dy, box: down(end.box) })), ...(gauge.track ? { track: down(gauge.track) } : {}), ...(gauge.cells ? { cells: gauge.cells.map(down) } : {}) };
+      if (FIGURE_LINES.has(layout)) FIGURE_LINES.add(moved);
+      item.metricLayout = moved;
+      item.box = down(item.box);
+      item.text = moved.parts.find(part => part.role === 'value')?.fit;
+    }
+  }
+}
+const metricBottom = (layout: MetricLayout, parts: readonly MetricTextPart[] = layout.parts): number => Math.max(...parts.filter(part => part.visible && part.fit).map(part => part.box.y + (part.fit!.placement?.height ?? part.fit!.lines.length * part.fit!.lineHeight)));
+/** OPF 0.40: a gauge whose metric is `label-first`: the label over the gauge at the size it has under one, and the rest of the metric with its gauge below it. */
+function layoutLabelledGauge(value: MetricContent, box: LayoutBox, options: MetricLayoutOptions): MetricLayout {
+  const {label, order: _order, ...rest} = value, scale = options.scale ?? 1, minimum = snapFontSizeUp((options.minFontSizePx ?? 16) * scale), {gauge: _gauge, ...plain} = options;
+  let below = layoutGaugeMetric(rest, box, options);
+  const sized = below.parts[0]!.fit?.fontSize ?? minimum, area = {...box, height: 1e6};
+  const lead = layoutMetric({value: '0', label: label!}, area, {...gaugeSizes(plain, sized, minimum), align: options.gauge!.style === 'bar' || options.gauge!.style === 'icons' ? options.align : 'center', tile: false, band: false, eyebrow: false, deltaPill: false, display: undefined, growth: undefined} as MetricLayoutOptions);
+  const part = lead.parts.find(entry => entry.role === 'label')!, height = metricBottom(lead, [part]) - part.box.y + 12 * scale;
+  if (box.height - height > 0) below = layoutGaugeMetric(rest, {...box, y: box.y + height, height: box.height - height}, options);
+  if (!below.gauge || below.overflow || box.height <= height) return withoutGauge(value, box, options);
+  moveMetricParts(lead, entry => entry === part, 0, box.y - part.box.y);
+  const parts = [...below.parts, part].sort((a, b) => METRIC_TEXT_ROLES.indexOf(a.role) - METRIC_TEXT_ROLES.indexOf(b.role));
+  const layout: MetricLayout = {...below, parts, bounds: {...box, height: below.bounds.y + below.bounds.height - box.y}};
+  if (FIGURE_LINES.has(below)) FIGURE_LINES.add(layout);
+  return layout;
+}
+const METRIC_TEXT_ROLES: readonly MetricTextRole[] = ['value', 'unit', 'label', 'description', 'delta', 'trend'];
+/** OPF 0.40: the size of a gauge's bar and icons by the value's: the bar's height and length, and an icon's side. */
+export const METRIC_GAUGE_BAR = { height: 1 / 3, length: 4.2 } as const, METRIC_GAUGE_ICON = { side: .85, pitch: 1.05, least: 12, columns: 10 } as const;
+/**
+ * OPF 0.40: a metric whose gauge is a ring, a bar or icons (`gauge.style`). A ring holds the value (and a unit on its line) in its middle, at
+ * most half its radius, and is as large as the box allows while the other fields fit under it. A bar and icons stand under the value at sizes
+ * that follow it, the bar over its ends' labels, and the other fields follow under them. When none fits, the metric is drawn without its gauge.
+ */
+function layoutStyledGauge(value: string | number | MetricContent, box: LayoutBox, options: MetricLayoutOptions): MetricLayout {
+  const {gauge, ...plain} = options, input = gauge!, scale = options.scale ?? 1, minimum = snapFontSizeUp((options.minFontSizePx ?? 16) * scale), gap = 8 * scale, primaryGap = 12 * scale, rtl = options.direction === 'rtl';
+  const inner: MetricLayoutOptions = {...plain, tile: false, band: false, eyebrow: false, deltaPill: false};
+  delete inner.display; delete inner.tileFoot; delete inner.minimumSizes; delete inner.message;
+  const endStyle = resolveTextStyle({fontFamily: options.fontFamilies?.body ?? 'sans-serif', fontWeight: 500, italic: false, path: `${options.path ?? 'metric'}.gauge`}, options.textMeasurement);
+  // The value and a unit on its line; everything else stands under the gauge.
+  const figure = (layout: MetricLayout) => (part: MetricTextPart) => part.role === 'value' || part.role === 'unit' && layout.arrangement === 'inline-unit';
+  const oneLine = (layout: MetricLayout) => !layout.overflow && layout.parts[0]!.fit?.lines.length === 1 && layout.parts[0]!.linePositions.length === 1;
+  const finish = (laid: MetricLayout, drawn: Pick<MetricGaugeLayout, 'center' | 'radius' | 'thickness' | 'ends' | 'inBowl' | 'box'> & Partial<MetricGaugeLayout>): MetricLayout => {
+    const bottom = Math.max(drawn.box.y + drawn.box.height, metricBottom(laid), laid.trendBox ? laid.trendBox.y + laid.trendBox.height : -Infinity);
+    const layout: MetricLayout = {...laid, bounds: {...box, height: bottom - box.y}, gauge: {...metricGaugeGeometry(input, drawn.center, drawn.radius, scale), style: input.style!, ...drawn, endStyle}};
+    if (FIGURE_LINES.has(laid)) FIGURE_LINES.add(layout);
+    return layout;
+  };
+  if (input.style === 'ring') {
+    const largest = Math.min(box.width, box.height, METRIC_GAUGE_RING_MAX_PX * scale) / 2, smallest = METRIC_GAUGE_MIN_WIDTH_PX / 2 * scale, area = {...box, height: 1e6}, centered: MetricLayoutOptions = {...inner, align: 'center'};
+    delete centered.growth; delete centered.roleSizes; delete centered.proportional;
+    for (let radius = largest; radius >= smallest - 1e-9; radius = radius > smallest + 1e-9 ? Math.max(smallest, radius * .95) : 0) {
+      const thickness = radius * METRIC_GAUGE_RING_THICKNESS, room = radius - thickness - Math.max(gap / 2, radius * .06), center = {x: box.x + box.width / 2, y: box.y + radius};
+      let size = Math.max(minimum, snapFontSizeDown(radius / 2));
+      for (let step = 0; step < 40 && size >= minimum - 1e-9; step++, size = size > minimum + 1e-9 ? Math.max(minimum, snapFontSizeDown(size * .95)) : 0) {
+        const laid = layoutMetric(value, area, gaugeSizes(centered, size, minimum)), own = figure(laid), primary = laid.parts[0]!;
+        if (!oneLine(laid)) continue;
+        const parts = laid.parts.filter(own), left = primary.linePositions[0]!.x, right = Math.max(left + primary.fit!.sourceLines[0]!.width, ...parts.slice(1).map(part => part.box.x + part.box.width));
+        if (Math.hypot((right - left) / 2, .36 * primary.fit!.fontSize) > room) continue;
+        const rest = laid.parts.filter(part => !own(part) && part.visible), top = Math.min(...rest.map(part => part.box.y)), under = rest.length ? metricBottom(laid, rest) - top + primaryGap : 0;
+        if (2 * radius + under > box.height + .01) break;
+        moveMetricParts(laid, own, center.x - (left + right) / 2, center.y + .36 * primary.fit!.fontSize - primary.linePositions[0]!.baseline);
+        if (rest.length) moveMetricParts(laid, part => !own(part), 0, box.y + 2 * radius + primaryGap - top);
+        // As an arc's: a ring its cell cuts by its height sets the text smaller than asked, so composition scores the cell by it.
+        const ideal = Math.max(minimum, Math.min(box.width, METRIC_GAUGE_RING_MAX_PX * scale) / 4);
+        for (const part of laid.parts) part.requestedFontSize = Math.max(part.requestedFontSize, gridFontSize(Math.max(minimum, ideal * METRIC_ROLE_SIZES[part.role] / METRIC_ROLE_VALUE_SIZE), part.minFontSizePx));
+        return finish(laid, {center, radius, thickness, ends: [], inBowl: true, box: {x: center.x - radius, y: box.y, width: 2 * radius, height: 2 * radius}});
+      }
+    }
+    return withoutGauge(value, box, options);
+  }
+  const {count, filled} = metricGaugeCount(input), endLine = minimum * 1.22, endWidth = textWidthMeasurer(endStyle, options.textMeasurement);
+  // The rows of icons: at most METRIC_GAUGE_ICON.columns across, the largest icons first, full rows before a ragged one, a grid wider than high before a tall one, then fewer rows.
+  const grid = (side: number) => {
+    let best = {columns: 1, side: 0, score: 0};
+    for (let columns = Math.min(count, METRIC_GAUGE_ICON.columns); columns >= 1; columns--) {
+      const fits = Math.min(side, box.width / (columns * METRIC_GAUGE_ICON.pitch)), score = fits * (count % columns ? .7 : 1) * (columns < Math.ceil(count / columns) ? .4 : 1);
+      if (score > best.score + 1e-9) best = {columns, side: fits, score};
+    }
+    return best;
+  };
+  const bar = input.style === 'bar';
+  for (const share of bar ? [1] : [1, .8, .6, .45, .3]) {
+    let size = snapFontSizeDown(1e4);
+    for (let step = 0; step < 6; step++) {
+      const cells = grid(METRIC_GAUGE_ICON.side * share * Math.min(size, 160 * scale)), pitch = cells.side * METRIC_GAUGE_ICON.pitch, thickness = Math.min(size, 160 * scale) * METRIC_GAUGE_BAR.height;
+      const height = bar ? thickness + gap + endLine : pitch * Math.ceil(count / cells.columns);
+      const start = step ? undefined : Math.min(size, layoutMetric(value, {...box, height: 1e6}, inner).parts[0]!.fit?.fontSize ?? minimum);
+      if (start !== undefined) { size = start; continue; }
+      const room = box.height - height - primaryGap;
+      if (room <= 0) break;
+      const laid = layoutMetric(value, {...box, height: room}, inner), own = figure(laid), primary = laid.parts[0]!;
+      if (laid.overflow || !primary.fit) break;
+      if (primary.fit.fontSize < size - FONT_GRID_EPSILON) { size = primary.fit.fontSize; continue; }
+      if (!bar && cells.side < METRIC_GAUGE_ICON.least * scale) break;
+      const figureBottom = metricBottom(laid, laid.parts.filter(own)), top = figureBottom + primaryGap, factor = laid.alignment === 'right' ? 1 : laid.alignment === 'center' ? .5 : 0;
+      moveMetricParts(laid, part => !own(part), 0, height + primaryGap);
+      if (bar) {
+        const width = Math.min(box.width, Math.max(METRIC_GAUGE_MIN_WIDTH_PX * scale, size * METRIC_GAUGE_BAR.length)), track = {x: box.x + (box.width - width) * factor, y: top, width, height: thickness};
+        const ends = input.ends.map((text, index): MetricGaugeEnd => {
+          const wide = endWidth(text, minimum), left = (index === 0) !== rtl ? track.x : track.x + width - wide;
+          return {text, x: left + wide / 2, baseline: top + thickness + gap + minimum, fontSize: minimum, width: wide, box: {x: left, y: top + thickness + gap, width: wide, height: endLine}};
+        });
+        if (ends[0]!.width + ends[1]!.width + gap > width) break;
+        return finish(laid, {center: {x: track.x + width / 2, y: top + thickness / 2}, radius: width / 2, thickness, track, ends, inBowl: false, box: {...track, height}, ...(rtl ? {rtl: true as const} : {})});
+      }
+      const width = pitch * cells.columns, left = box.x + (box.width - width) * factor, inset = (pitch - cells.side) / 2;
+      const boxes = Array.from({length: count}, (_, index) => { const column = index % cells.columns; return {x: left + pitch * (rtl ? cells.columns - 1 - column : column) + inset, y: top + pitch * Math.floor(index / cells.columns) + inset, width: cells.side, height: cells.side}; });
+      return finish(laid, {center: {x: left + width / 2, y: top + height / 2}, radius: width / 2, thickness: 0, cells: boxes, filled, ...(input.icon ? {icon: input.icon} : {}), ends: [], inBowl: false, box: {x: left, y: top, width, height}, ...(rtl ? {rtl: true as const} : {})});
+    }
+  }
+  return withoutGauge(value, box, options);
 }
 
 /**
@@ -3697,7 +3935,8 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
     return plainLayout;
   }
   // LH-15: a band is start-aligned.
-  const requestedAlignment=options.band?'left':options.align??'center';
+  const labelFirst=(metric as MetricContent).order==='label-first',band=options.band&&!labelFirst;
+  const requestedAlignment=band?'left':options.align??'center';
   if (!['left','center','right'].includes(requestedAlignment)) throw new RangeError('Invalid metric alignment.');
   const sourcePath=options.path??'metric',parts:MetricTextPart[]=[],diagnostics:MetricLayoutDiagnostic[]=[];
   // opf#1593: the text under a lone figure grows past LONE_PLAIN_SIZES only as far as it stays on one line.
@@ -3850,7 +4089,7 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
     const unitWidth=unit&&measuredUnit?naturalWidth(unit,measuredUnit):0;
     const unitFit=unit&&measuredUnit&&unitWidth>0?place(unit,measuredUnit,unitWidth):measuredUnit;
     const inline=unitFit?.lines.length===1&&unitWidth>0&&unitWidth<=box.width*.35&&unitWidth+gap<box.width;
-    for (const arrangement of [...(options.band?['band']:[]),...(inline?['inline-unit','stacked']:['stacked'])] as MetricLayout['arrangement'][]) {
+    for (const arrangement of [...(band?['band']:[]),...(inline?['inline-unit','stacked']:['stacked'])] as MetricLayout['arrangement'][]) {
       // LH-15: a band that fits is kept.
       if (arrangement!=='band'&&selected?.arrangement==='band'&&!selected.overflow) continue;
       attempts++;
@@ -3880,7 +4119,7 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
       // LH-135: so does an eyebrow label.
       // LH-137: a pill above the value leads (after an eyebrow label), inset by its padding; a pill beside it leaves the stack and takes
       // room on the value's line.
-      const lead=[...(options.tile||options.eyebrow?metadata.filter(part=>part.role==='label'):[]),...(pillAbove?[pillAbove]:[])];
+      const lead=[...(options.tile||options.eyebrow||labelFirst?metadata.filter(part=>part.role==='label'):[]),...(pillAbove?[pillAbove]:[])];
       const tail=metadata.filter(part=>(arrangement!=='inline-unit'||part!==unit)&&!lead.includes(part)&&part!==pillBeside);
       const tailHeight=tail.reduce((sum,part)=>sum+occupied(measured.get(part)!),0)+Math.max(0,tail.length-1)*gap;
       const leadPad=(part:MetricTextPart)=>part===pillAbove?pillPadY(measured.get(part)!.fontSize):0;
@@ -7200,7 +7439,8 @@ function composeSlideAfresh(input: unknown, options: ComposeSlideOptions): Slide
  * its rule; LIST_RULE_WIDTH reference pixels thick unless the rule sets its thickness, centered in the space between the block and the
  * nearest item before it (`above`) or after it (`below`) that overlaps it across, never farther from the block than half the slide's gap
  * (half the gap where nothing is there). It takes no room: composition already leaves the gap between blocks. When the rule below one
- * block and the rule above the next fall in the same place, only the later block's is kept.
+ * block and the rule above the next fall in the same place, only the later block's is kept. OPF 0.40: a group's `between` draws one in each gap
+ * between its blocks (rulesBetween).
  */
 function addBlockRules(input: unknown, result: SlideComposition, options: ComposeSlideOptions): void {
   const wanted: { path: string; spec: BlockRuleSpec }[] = [];
@@ -7223,6 +7463,12 @@ function addBlockRules(input: unknown, result: SlideComposition, options: Compos
     const boxes = group ? [group.box] : result.items.filter(item => under(item, blockPath)).map(item => item.frameBox ?? item.box);
     // A block composition placed nowhere (hidden, or moved to another page) draws no rule; the author asked for one, so it is reported.
     if (!boxes.length) { result.diagnostics.push({ code: 'rule-not-drawn', path: `${blockPath}.rule`, message: "The block's rule is not drawn: the block is not drawn on this slide." }); continue; }
+    if (spec.position === 'between') {
+      const own = rulesBetween(result, blockPath, (spec.width ?? LIST_RULE_WIDTH) * scale, options.textMeasurement);
+      if (!own.length) result.diagnostics.push({ code: 'rule-not-drawn', path: `${blockPath}.rule`, message: "The block's rule is not drawn: 'between' needs a group with two or more blocks." });
+      rules.push(...own.map(line => ({ path: blockPath, ...line, position: 'between' as const, ...(spec.color !== undefined ? { color: spec.color } : {}) })));
+      continue;
+    }
     const top = Math.min(...boxes.map(box => box.y)), bottom = Math.max(...boxes.map(box => box.y + box.height));
     const [left, right] = blockLane(result, blockPath, Math.min(...boxes.map(box => box.x)), Math.max(...boxes.map(box => box.x + box.width)), top, bottom, gap);
     const others = result.items.filter(item => !under(item, blockPath)).map(item => item.frameBox ?? item.box).filter(box => Math.min(right, box.x + box.width) - Math.max(left, box.x) > 1);
@@ -7244,6 +7490,36 @@ function addBlockRules(input: unknown, result: SlideComposition, options: Compos
     rules.push(rule);
   }
   if (rules.length) result.blockRules = rules;
+}
+/**
+ * OPF 0.40: the rules between the blocks of the group at `path`: upright in the middle of the gap between two blocks side by side, as tall as
+ * what the blocks of that row draw, and horizontal between two rows (or stacked blocks), as wide as the group.
+ */
+function rulesBetween(result: SlideComposition, path: string, thickness: number, measurement?: TextMeasurement): Pick<ComposedBlockRule, 'box' | 'upright'>[] {
+  const union = (boxes: readonly LayoutBox[]): LayoutBox => { const x = Math.min(...boxes.map(box => box.x)), y = Math.min(...boxes.map(box => box.y)); return { x, y, width: Math.max(...boxes.map(box => box.x + box.width)) - x, height: Math.max(...boxes.map(box => box.y + box.height)) - y }; };
+  // What an item draws: its frame, else its text (a metric's with its gauge), else its box.
+  const drawn = (item: ComposedItem): LayoutBox => {
+    if (item.frameBox) return item.frameBox;
+    const metric = item.metricLayout;
+    if (metric) return union([...metric.parts.filter(part => part.visible && part.fit).map(part => ({ ...part.box, x: item.box.x, width: item.box.width })), ...(metric.gauge ? [metric.gauge.box] : [])]);
+    return item.quoteLayout?.bounds ?? (item.text ? textInkBox(item, measurement) : item.box);
+  };
+  const blocks = new Map<string, ComposedItem[]>();
+  for (const item of result.items) { const block = item.path.startsWith(`${path}.blocks.`) ? item.path.slice(path.length + 8).split('.')[0]! : undefined; if (block !== undefined) blocks.set(block, [...blocks.get(block) ?? [], item]); }
+  const cells = [...blocks.values()].map(items => ({ cell: union(items.map(item => item.frameBox ?? item.box)), ink: union(items.map(drawn)) }));
+  // The rows: blocks whose cells share a height, top to bottom.
+  const rows: (typeof cells)[] = [];
+  for (const entry of [...cells].sort((a, b) => a.cell.y - b.cell.y)) {
+    const row = rows.find(members => members.some(other => Math.min(other.cell.y + other.cell.height, entry.cell.y + entry.cell.height) - Math.max(other.cell.y, entry.cell.y) > .5));
+    if (row) row.push(entry); else rows.push([entry]);
+  }
+  const out: Pick<ComposedBlockRule, 'box' | 'upright'>[] = [], whole = cells.length ? union(cells.map(entry => entry.cell)) : undefined;
+  rows.forEach((row, index) => {
+    const ink = union(row.map(entry => entry.ink)), next = rows[index + 1], across = [...row].sort((a, b) => a.cell.x - b.cell.x);
+    across.slice(1).forEach((entry, at) => { const before = across[at]!.cell; out.push({ box: roundBox({ x: (before.x + before.width + entry.cell.x) / 2 - thickness / 2, y: ink.y, width: thickness, height: ink.height }), upright: true }); });
+    if (next) { const foot = Math.max(...row.map(entry => entry.cell.y + entry.cell.height)), top = Math.min(...next.map(entry => entry.cell.y)); out.push({ box: roundBox({ x: whole!.x, y: (foot + top) / 2 - thickness / 2, width: whole!.width, height: thickness }) }); }
+  });
+  return out;
 }
 /**
  * FR-18: the room a block has across, from `from` to `to` (its own extent) widened to its cell: the column tracks of its parent's flow
@@ -10217,7 +10493,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (flowed.length < 2 || quotes.length !== 1) return undefined;
     const entry = quotes[0]!, at = flowed.indexOf(entry), host = entry.host, quote = typeof host.quote === 'string' ? { text: host.quote } : record(host.quote);
     const position = at === flowed.length - 1 ? 'foot' : at === 0 && !useTemplate ? 'top' : undefined;
-    if (!position || (host.surface !== undefined && host.surface !== 'none') || host.region !== undefined || host.caption !== undefined || quote.photo !== undefined || fields.some(field => field !== 'quote' && host[field] !== undefined)) return undefined;
+    if (!position || (host.surface !== undefined && host.surface !== 'none') || host.region !== undefined || host.caption !== undefined || quote.photo !== undefined || quote.logo !== undefined || quote.marks === 'large' || quote.order === 'credit-first' || fields.some(field => field !== 'quote' && host[field] !== undefined)) return undefined;
     const text = contentText('quote', quote)?.trim();
     if (!text || [...text].length > QUOTE_PULL_MAX_CHARACTERS) return undefined;
     const others = flowed.filter((other: { host: Record<string, any> }) => other !== entry), entries = (other: Record<string, any>) => Array.isArray(other.list) ? other.list.length : Array.isArray(other.bullets) ? other.bullets.length : 0;
@@ -10644,11 +10920,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // LH-78: a quote beside other blocks starts at the lead size and fits in QUOTE_BESIDE_LINES lines (besideQuote); `bodySize` (px) refits
   // one at the size its sibling quotes share.
   const measureQuote = (node: Pending, box: LayoutBox, settings: Composition, floorFallback = false, bodySize?: number): QuoteLayout => {
+    const logo = record(node.value).logo, aspect = logo === undefined ? undefined : intrinsicImageAspect(logo, record(options.presentation).assets), logoAspect = aspect === undefined ? {} : {logoAspect: aspect};
     const lay = (share?: number) => layoutQuote(node.value as string | QuoteContent, acceptedBox(box), {
       fontFamilies:options.fontFamilies,textMeasurement:options.textMeasurement,scale,minFontSizePx:minFontPx(settings),path:node.path,direction:textDirection,floorFallback,
       ...(citationMarker?{citationMarker}:{}),...(deckLanguage()!==undefined?{language:deckLanguage()!}:{}),...grownOptions(node),...(messageNode(node)?{message:true}:{}),...(tightDisplay?{[TIGHT_DISPLAY]:true}:{}),
       ...(bodySize !== undefined ? {bodySize:bodySize / scale} : besideQuote(node) && ruleOn('quote-beside') ? {bodySize:LEAD_NOMINAL_SIZE,bodyLines:QUOTE_BESIDE_LINES} : {}),
       ...(share !== undefined ? {portrait:'side' as const,portraitShare:share} : {}),
+      ...logoAspect,
     });
     const portrait = quotePortrait(node, box);
     if (portrait !== 'automatic') return lay(portrait === 'side' ? QUOTE_PORTRAIT_SHARE : undefined);
@@ -12198,9 +12476,40 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (stack) ({layer, valueAxis} = stack);
       placeChartReferences();
     }
+    // OPF 0.40: quadrant lines and names, and the brackets of comparisons, over the plot both engines draw (chart-overlays.ts).
+    if (drawn.data.ok) {
+      const data = drawn.data, overlayGeometry = {scale, minFontSizePx: minFontPx(settings), measure: (text: string, size: number) => measure(text, size, 400), measureBold: (text: string, size: number) => measure(text, size, 700), direction: rtl ? 'rtl' as const : 'ltr' as const, ...(language !== undefined ? {language} : {})};
+      if (chartQuadrants(drawn.chart) && layer?.numericAxes?.category) {
+        const plot = layer.plot ?? chartXyPlotInset(drawn.chart, data, data.columns.slice(data.hasX ? 2 : 1).map(String), {layer}, {...overlayGeometry, box});
+        const quadrants = plot ? placeQuadrants(drawn.chart, layer.numericAxes, box, plot, overlayGeometry) : undefined;
+        if (quadrants) layer = {...layer, quadrants};
+      }
+      const compared = valueAxis ? chartComparisons(drawn.chart, data, language) : [];
+      if (compared.length && valueAxis) {
+        const plot = comparisonsHeight(drawn.chart, data, box, overlayGeometry) ? layer?.plot ?? chartPlotInset(drawn.chart, data, {valueAxis, ...(layer ? {layer} : {})}, {...overlayGeometry, box}) : undefined;
+        const labels = (drawn.chart as {dataLabels?: unknown}).dataLabels, labeled = Boolean(layer?.small?.labels) || labels !== undefined && labels !== 'none';
+        const comparisons = plot ? placeComparisons(drawn.chart, data, valueAxis, box, plot, {...overlayGeometry, labeled}) : [];
+        if (plot && comparisons.length) layer = {...layer, plot, comparisons};
+        else diagnostics.push({code: 'chart-option-adapted', path: node.path, message: 'The chart is too low for the brackets of its comparisons, so none is drawn; give it more height or fewer comparisons.'});
+      }
+    }
     // FR-07: a bullet chart's plot, which the preview draws and the PowerPoint export writes as its inner plot layout.
     const bullet = drawn.data.ok ? bulletPlot(drawn.chart, drawn.data, valueAxis, box, {scale, minFontSizePx: minFontPx(settings), measure: (text: string, size: number) => measure(text, size, 400), direction: rtl ? 'rtl' as const : 'ltr' as const, ...(language !== undefined ? {language} : {})}) : undefined;
     if (bullet) layer = {...layer, plot: bullet};
+    // OPF 0.40: the rings of a radial bar chart (chart-radial.ts).
+    const radial = chartRadialBars(drawn.chart, drawn.data, box, {scale, minFontSizePx: minFontPx(settings), measure: (text: string, size: number) => measure(text, size, 400), measureBold: (text: string, size: number) => measure(text, size, 700), ...(language !== undefined ? {language} : {})});
+    if (radial) {
+      layer = {...layer, radialBars: radial.bars};
+      if (radial.small) diagnostics.push({code: 'chart-option-adapted', path: node.path, message: `The names of this radial bar chart are small, because ${radial.bars.values.length} rings leave each little room; a bar chart holds more categories.`});
+    }
+    // OPF 0.40: a pictogram chart's rows of icons, which the preview draws and the PowerPoint export writes as its inner plot layout.
+    const pictogram = chartPictogram(drawn.chart, drawn.data, box, {scale, minFontSizePx: minFontPx(settings), measure: (text: string, size: number) => measure(text, size, 400), direction: rtl ? 'rtl' as const : 'ltr' as const, ...(language !== undefined ? {language} : {})});
+    if (pictogram) {
+      const written = record(record(drawn.chart).pictogram).icon, glyph = written === undefined ? undefined : resolvedIcon(written);
+      layer = {...layer, plot: pictogram.plot, pictogram: {...pictogram.pictogram, ...(glyph ? {icon: glyph.reference} : {}), ...(glyph?.parts ? {parts: glyph.parts} : {})}};
+      valueAxis = pictogram.valueAxis;
+      if (pictogram.raised !== undefined) diagnostics.push({code: 'chart-option-adapted', path: node.path, message: `A row of this pictogram chart needs more than ${PICTOGRAM_MAX_ICONS} icons when one icon stands for ${pictogram.raised}, so each stands for ${pictogram.pictogram.per}; set pictogram.per to choose the number.`});
+    }
     // FR-07 (owner, "1B"): the labels of labeled bands inside their bands, on the plot composition pins (the bullet's, a bar chart's, or the
     // category plot both engines lay out); the PowerPoint export writes them as data labels at the same boxes. When one does not fit or meets
     // a mark at both places, every band label of the chart goes to the legend (bands first), with a diagnostic.
@@ -13122,6 +13431,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       try { return need(); } finally { if (badged) badgeLists.add(node.path); if (numerals) numeralLists.set(node.path, numerals); chiplessLists.delete(node.path); }
     };
     let best = plainNeed();
+    // OPF 0.40: a quote's large mark and logo are drawing too: a quote grows as it would without them, while all of it fits LONE_METRIC_TARGET.
+    const drawnQuote = (): number => {
+      const value = record(node.value), large = value.marks === 'large';
+      if (node.field !== 'quote' || !large && value.logo === undefined) return 0;
+      const authored = node.value, { logo: _logo, ...plain } = value, whole = need();
+      node.value = large ? { ...plain, marks: 'none' } : plain;
+      try { return Math.max(0, whole - need()); } finally { node.value = authored; }
+    };
     // FR-25: a table that sets its row height grows its type as the same table with automatic rows does: tall rows are room for the text,
     // not text that already fills the body. A step that would make a row taller than it is at the role size is refused, so the authored
     // height holds.
@@ -13182,7 +13499,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // LH-114: with a pull line the block and the pull line are one stack at the top of the body (pullStack).
       return huggedCell({ ...cell, y: pullItem ? cell.y : cell.y + (cell.height - height) / 2, height }, cell);
     };
-    if ((ownRows ? automaticNeed() : best) >= (panel ? LONE_TARGET : LONE_FILL) * (inner.height + (prose ? headingRoom : 0))) {
+    if ((ownRows ? automaticNeed() : best - drawnQuote()) >= (panel ? LONE_TARGET : LONE_FILL) * (inner.height + (prose ? headingRoom : 0))) {
       if (fillsPanel()) { growPanel(); return wholePanel(); }
       if (ruled) return spreadCell();
       // DD-23: a lone table that fits its cell at its role size sits in its middle, as a grown one does, its rows stretched when it covers
@@ -13305,6 +13622,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
           if (quoteBody?.fit && quoteBody.fit.fontSize > LONE_DISPLAY_SIZES.quote * scale + FONT_GRID_EPSILON && linesSplitWord(quoteBody.text, quoteBody.fit.lines)) fits = false;
           // LH-188: nor does it take a step that adds a line ending in a stub (stubLine).
           if (quoteBody?.fit && quoteBody.fit.fontSize > LONE_DISPLAY_SIZES.quote * scale + FONT_GRID_EPSILON && quoteLines !== undefined && fitLines(quoteBody.fit) > quoteLines && stubLine(quoteBody.fit)) fits = false;
+          if (node.field === 'quote') { beside = drawnQuote(); if (beside && height > LONE_METRIC_TARGET * inner.height) fits = false; }
           if (fits && quoteBody?.fit) quoteLines = fitLines(quoteBody.fit);
         }
         if ((ownRows ? automaticNeed() : height) - beside > target * inner.height || !fits) break;
@@ -14792,13 +15110,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const hugQuoteCards = (): void => {
     // LH-78: every quote card of the slide draws its mark (markQuote) or none does: the cards of a row read alike. The mark is drawn
     // in the card's padding, so no card takes a size from its quote.
-    const carded = [...quoteHugs].filter(index => items[index]!.quoteLayout && items[index]!.frameBox && !items[index]!.quoteLayout!.overflow);
+    // OPF 0.40: a quote whose `marks` the author set draws those.
+    const carded = [...quoteHugs].filter(index => items[index]!.quoteLayout && items[index]!.frameBox && !items[index]!.quoteLayout!.overflow && record(items[index]!.value).marks === undefined);
     const marked = carded.map(index => markQuote(items[index]!.quoteLayout!, items[index]!.frameBox!, { scale, fontFamilies: options.fontFamilies, textMeasurement: options.textMeasurement, direction: textDirection, ...(deckLanguage() !== undefined ? { language: deckLanguage()! } : {}), path: items[index]!.path, ...(citationMarker ? { citationMarker } : {}) }));
     if (carded.length && marked.every(layout => layout.mark)) carded.forEach((index, at) => { const item = items[index]!; item.quoteLayout = marked[at]!; item.text = marked[at]!.parts.find(part => part.role === 'body')?.fit ?? item.text; });
     for (const index of quoteHugs) {
       const item = items[index]!, layout = item.quoteLayout, frame = item.frameBox;
       if (!layout || !frame || layout.overflow) continue;
-      const bottom = Math.max(layout.bounds.y + layout.bounds.height, ...layout.parts.map(part => part.box.y + part.box.height), ...(layout.photo ? [layout.photo.box.y + layout.photo.box.height] : []));
+      const bottom = Math.max(layout.bounds.y + layout.bounds.height, ...layout.parts.map(part => part.box.y + part.box.height), ...[layout.photo, layout.logo].flatMap(picture => picture ? [picture.box.y + picture.box.height] : []));
       item.frameBox = acceptedBox({ ...frame, height: Math.min(frame.height, bottom - frame.y + (item.box.y - frame.y)) });
     }
   };
@@ -16754,6 +17073,23 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         ...(icon.picture ? { picture: icon.picture } : {}), colors: { chip: glyph, glyph } });
     }
   }
+  alignGaugeRows(items);
+  // OPF 0.40: the icons of a gauge whose style is `icons`, with no chip: the ones up to the value in the gauge's value color, the rest in its
+  // track's gray. A picture, or an icon that does not resolve, leaves the gauge's own circles.
+  for (const item of items) {
+    const gauge = item.metricLayout?.gauge, icon = gauge?.icon === undefined ? undefined : resolvedIcon(gauge.icon);
+    if (!gauge?.cells || !icon?.parts) continue;
+    const ground = item.emphasis ? iconRoles.primary : item.frameBox ? cardGround ?? iconRoles.background : iconRoles.background, text = item.emphasis ? iconRoles.background : iconRoles.text;
+    const band = gauge.valueBand === undefined ? undefined : gauge.bands.find(entry => entry.index === gauge.valueBand)?.color, own = band ?? record(item.value).color;
+    const lit = own === undefined && item.emphasis ? { hex: text, role: 'tx1' } as IconPaint : chipColors(iconColors(iconRoles, slideDark), { shape: 'none', ...(own !== undefined ? { color: own } : {}) }, iconRoles, colorOf, ground).glyph;
+    const rest: IconPaint = { hex: metricGaugeTrackFill({ surface: ground, text }), role: 'tx1' };
+    item.metricLayout = { ...item.metricLayout!, gauge: { ...gauge, glyph: true } };
+    gauge.cells.forEach((cell, index) => {
+      const box = roundBox(cell), glyph = index < gauge.filled! ? lit : rest;
+      icons.push({ path: `${item.path}.gauge.icon`, owner: item.path, index, reference: icon.reference, chip: { cx: round(box.x + box.width / 2), cy: round(box.y + box.height / 2), radius: 0, shape: 'none' }, box,
+        parts: icon.parts!.map(part => ({ ...part, commands: placeIconCommands(part.commands, box), ...(part.stroke !== undefined ? { stroke: round(part.stroke * box.width / ICON_VIEWBOX) } : {}) })), colors: { chip: glyph, glyph } });
+    });
+  }
   // FR-16: the slide's heading mark, where its heading group finally sits: no chip; a one-color icon fills its square in the primary (the
   // text color where the primary reads under 3:1 on the slide), a multicolor SVG is contained in its box in its own colors. FR-12: a slide
   // `chip` with a shape draws a one-color mark on that chip, as a group's icon (addIcon); its `color` colors a chipless glyph.
@@ -16787,7 +17123,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (owner?.region !== undefined) return `its block, in the region \`${owner.region}\`,`;
     return regionParts(steps[0] ?? '') ? `its block, in the cell \`${steps[0]}\` of the slide's grid,` : 'the slide';
   };
-  const iconDiagnostics: LayoutDiagnostic[] = [], drawnIcons = new Set([...icons.map(icon => icon.path), ...items.flatMap(item => item.shapeIcon ? [item.shapeIcon.path] : [])]);
+  const iconDiagnostics: LayoutDiagnostic[] = [], drawnIcons = new Set([...icons.map(icon => icon.path), ...items.flatMap(item => item.shapeIcon ? [item.shapeIcon.path] : []), ...items.flatMap(item => item.chart?.layer?.pictogram?.parts ? [`${item.path}.pictogram.icon`] : [])]);
   const reported = new Set(diagnostics.filter(entry => entry.code === 'icon-dropped').map(entry => entry.path));
   for (const found of documentIcons(slide)) {
     const at = path + found.path.slice('slide'.length), value = found.value;
@@ -16797,6 +17133,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (found.path.startsWith('slide.shapes.') || drawnIcons.has(at) || drawnIcons.has(iconAt) || reported.has(at) || reported.has(iconAt) || !resolveIcon(options.presentation ?? {}, value, { darkBackground: options.darkBackground === true }).ok) continue;
     iconDiagnostics.push({ code: 'icon-dropped', path: at, message: iconAt === `${path}.icon`
       ? "The mark is not drawn: a slide's icon stands at the top of its heading group, and this slide has no tag, title or subtitle. Add a heading, or draw the mark as an overlay shape."
+      : /\.chart\.pictogram\.icon$/.test(at)
+      ? 'The icon is not drawn: a pictogram chart draws its icon in the colors of the chart, and this one has colors of its own, so the rows hold circles. Use an icon of one color.'
       : ruleOn('icons') || ruleOn('icon-floor')
       ? 'The icon is not drawn: icons draw on the first-level entries of an unnumbered list, on metrics, on groups and on shapes, and this one marks none of them here.'
       : `The icon is not drawn: ${roomFor(at)} has no room for its chip, even on the floor chip with its text one step smaller. The text keeps its size.` });
@@ -17211,7 +17549,7 @@ export {chartAxisFraction,chartAxisScale,limitedScale,niceScale,maxIntervalsFor,
 export type {ChartScale,ChartValueAxis,ChartAxisGeometry,WaterfallStep} from './chart-axis.js';
 export {CHART_AXIS_NAMES,chartAxisLimits,chartAxisTitle,chartSeriesEntries,withAxisTitles,withComboSeries} from './chart-series.js';
 export type {ChartAxisLimits,ChartAxisName,ChartSeriesEntry} from './chart-series.js';
-export {chartLabelsAtFoot,chartOptionSupport,chartOptionTarget,resolveChartOptions,dataLabelsForm,chartHighlightMarks,chartLabelMarks,formatChartLabelNumber,formatChartLabelPercent,chartNumberLanguage,chartLabelText,DEFAULT_CHART_LABEL_SEPARATOR} from './chart-options.js';
+export {chartLabelsAtFoot,chartOptionSupport,chartOptionTarget,resolveChartOptions,dataLabelsForm,chartDataLabelsForm,chartHighlightMarks,chartLabelMarks,formatChartLabelNumber,formatChartLabelPercent,chartNumberLanguage,chartLabelText,DEFAULT_CHART_LABEL_SEPARATOR} from './chart-options.js';
 export {groupNumber,groupsThousands,groupsAxisTicks,groupsDataRange,NUMBER_GROUPING_MIN,GROUPED_LABEL_CODE} from './number-grouping.js';
 export {formatNumber,formatPercentNumber,localizeDigits,localizeNumberText,localizeNumberParts,localizePatternNumber,numberLocale,numberingSystemOf,numberingSystemExtension,isSupportedNumberingSystem,supportedNumberingSystems,plainLanguageTag,languageInEffect,numeralScripts,asciiDigits,NUMERAL_SHAPES,numeralShapePrefix,type NumberLocale} from './numerals.js';
 export {NUMBER_LOCALES,NUMBER_SEPARATOR_OVERRIDES,NUMBERING_SYSTEMS,NUMBER_LOCALE_SOURCE} from './number-locale-data.js';
@@ -17225,6 +17563,9 @@ export {CHART_REFERENCE_TYPES,chartReferenceSources} from './chart-references.js
 export {CHART_BAND_TYPES,CHART_BAND_NEUTRAL_CONTRASTS,CHART_BAND_MUTED_CONTRAST,chartBandMutedColor,neutralFill as chartBandNeutral,CHART_BAND_COLOR_SHARE,CHART_BAND_COLOR_CONTRASTS,chartBands,chartBandMaximum,chartBandRanges,chartBandFill,chartBandFills,chartBandDiagnostics,BULLET_CHART_TYPE,BULLET_BAR_SHARE,BULLET_TARGET_SHARE,BULLET_TARGET_WIDTH_PX,BULLET_GAP_WIDTH} from './chart-bands.js';
 export type {ChartBandSpec,ChartBandRange,ChartBandColors,ChartBandDiagnostic} from './chart-bands.js';
 export {bulletPlot,bandLegendNames} from './chart-bullet.js';
+export {CHART_COMPARISON_ARROW,CHART_COMPARISON_TYPES,CHART_OVERLAY_LINE_WIDTH,chartComparisons,chartQuadrants,comparisonText,placeComparisons,placeQuadrants,quadrantNameOpacity,type ChartLayerComparison,type ChartLayerQuadrants} from './chart-overlays.js';
+export {RADIAL_BAR_CHART_TYPE,RADIAL_BAR_SWEEP,chartRadialBars,isRadialBarChart,radialBarFull,radialBarLabel,type ChartLayerRadialBars} from './chart-radial.js';
+export {PICTOGRAM_CHART_TYPE,PICTOGRAM_NAME_GAP,pictogramIconShare,PICTOGRAM_MAX_ICONS,chartPictogram,isPictogramChart,pictogramCounts,type ChartLayerPictogram} from './chart-pictogram.js';
 export {placeBandLabels,placeBandLabelsBeside,bandLabelColor,BAND_LABEL_PADDING,BAND_LABEL_MIN_CONTRAST,BAND_LABEL_BESIDE_LIMIT} from './chart-band-labels.js';
 export type {ChartBandLabel,ChartLayerBandLabels} from './chart-band-labels.js';
 export type {ChartPlotGeometry,SiblingPlotChart} from './chart-plot.js';
@@ -17243,7 +17584,9 @@ export type {ChartErrorAmount,ChartErrorBarAxis,ChartErrorBarStroke,ResolvedChar
 export type {ChartNumericAxes} from './chart-numeric-axes.js';
 export {chartHistogram,histogramBins,paretoPlan,scottBinCount,histogramEdgeDecimals,histogramEdgeFormat,histogramEdgeText,HISTOGRAM_LABEL_SLOT,HISTOGRAM_MIN_BINS} from './chart-histogram.js';
 export type {ChartLayerHistogram,HistogramBin} from './chart-histogram.js';
-export {CHART_FILLED_RADAR_OPACITY,chartLayer,chartHeader,chartHeaderCaption,chartRingLabels,smallChart,chartLayerDataLabels,SMALL_CHART_MAX_SERIES,SMALL_CHART_MAX_POINTS,CHART_HEADER_MAX_LEGEND,CHART_HEADER_LEGEND_ROWS,chartValueAxisHidden,chartBarGeometry,chartBarSeriesOffset,CHART_BAR_GAP_WIDTH} from './chart-layer.js';
+export {CHART_AXIS_LINE_WIDTH,CHART_MARKER_SIZE,CHART_SERIES_LINE_WIDTH,CHART_SERIES_OUTLINE_WIDTH,chartAxisFontPx,chartAxisStyle,chartSeriesColors,chartSeriesRole,chartSeriesStyles,chartTakesStyle,type ChartAxisStyle,type ChartLineStyle,type ChartSeriesRole,type ChartSeriesStyle} from './chart-style.js';
+export {CHART_BAR_GAP_WIDTH,CHART_BAR_MAX_GAP_WIDTH,CHART_DOUGHNUT_HOLE,CHART_PULLED_SLICE,chartBarCorner,chartBarGapWidth,chartBarGrouping,chartBarRadius,chartLabelFontPx,chartSliceForm,chartSliceRadius,type ChartSliceForm} from './chart-form.js';
+export {CHART_FILLED_RADAR_OPACITY,chartLayer,chartHeader,chartHeaderCaption,chartRingLabels,smallChart,chartLayerDataLabels,SMALL_CHART_MAX_SERIES,SMALL_CHART_MAX_POINTS,CHART_HEADER_MAX_LEGEND,CHART_HEADER_LEGEND_ROWS,chartValueAxisHidden,chartBarGeometry,chartBarSeriesOffset} from './chart-layer.js';
 export {chartRadarLayout,RADAR_BOTTOM_LEGEND_GAIN} from './chart-radar.js';
 export type {ChartLayerRadar} from './chart-radar.js';
 export type {ChartLayer,ChartBarGeometry,ChartLayerSmall,ChartLayerHeader,ChartLayerRing,ChartPlotInset,ChartHeaderLegendEntry,ChartLayerGeometry,ChartEndLabel,ChartLayerEndLabels,ChartSliceLabel,ChartLayerSlices} from './chart-layer.js';
@@ -17270,5 +17613,5 @@ export { bindRegions, blockKind, placedImageBlocks, regionAccepts, regionRoleRan
 export { cellBlocks, cellsInReadingOrder, gridCells, isGridCell, type CellBlock, type GridCell } from './grid-cells.js';
 export { allocateRows, gridFlowShape, LIST_WHOLE_ENTRIES, listColumnBreaks, listGridShape, shareHeights, type FlowShape, type RowDemand } from './template-geometry.js';
 export { THEME_DESIGN_KEYS, resolveFurnitureContent } from './design-hints.js';
-export { isTitleRule, normalizeBlockRule, normalizeTitleRule, RULE_BOUNDS, type BlockRuleSpec, type RulePosition, type TitleRuleSpec } from './title-rule.js';
+export { isTitleRule, normalizeBlockRule, normalizeTitleRule, RULE_BOUNDS, type BlockRulePosition, type BlockRuleSpec, type RulePosition, type TitleRuleSpec } from './title-rule.js';
 export { FEATURED_LABEL_MAX_CHARACTERS, FEATURED_LABEL_MAX_WORDS, FEATURED_MARK_MAX_CHARACTERS, FEATURED_MAX_CELLS, featuredCells, type FeaturedCells, type FeaturedKind } from './featured-cards.js';

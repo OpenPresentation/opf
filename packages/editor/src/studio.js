@@ -586,6 +586,12 @@ export function createStudio(ctx) {
     return true;
   }
   s.showTab = showTab;
+  /** Show a host's tab wherever the panels are now: hidden, or a phone's bottom sheet. */
+  function revealTab(id) {
+    if (root.dataset.panels === "hidden") s.togglePanels();
+    if (root.dataset.width === "narrow" && layout === "studio" && sheet !== "design") openSheet("design");
+    return showTab(id);
+  }
   for (const id of tabIds) {
     const { tab } = shell.tabs[id];
     listen(tab, "click", () => showTab(id));
@@ -602,7 +608,8 @@ export function createStudio(ctx) {
   for (const entry of Object.values(shell.tabs)) {
     if (!entry.host) continue;
     try {
-      const stop = entry.host.mount(entry.panel, ctx.handle);
+      const id = Object.keys(shell.tabs).find((name) => shell.tabs[name] === entry);
+      const stop = entry.host.mount(entry.panel, ctx.handle, { canvas: ctx.slots.canvas, show: () => revealTab(id) });
       if (typeof stop === "function") cleanups.push(stop);
     } catch (error) { ctx.report(error); }
   }

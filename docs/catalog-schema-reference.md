@@ -139,6 +139,8 @@ OPF documents usually reference these records with string ids such as `design.th
 | `marker` | no | `boolean` | Whether the chart type expects visible data markers. |
 | `radarStyle` | no | `enum:standard \| marker \| filled` | Open XML radarStyle value for radarChart mappings. |
 | `scatterStyle` | no | `enum:line \| lineMarker \| marker \| smooth \| smoothMarker` | Open XML scatterStyle value for scatterChart mappings. |
+| `pictureFormat` | no | `enum:stretch \| stack \| stackScale` | Open XML c:pictureFormat value of a barChart whose bars are filled with pictures, such as the 'stackScale' of a pictogram. |
+| `ringOf` | no | `enum:series \| category` | What one ring of a doughnutChart stands for: a series (the default) or a category, as in a radial bar chart. |
 | `composition` | no | `enum:single \| mixed \| extension` | Whether the chart maps to one standard chart element, multiple combined chart elements, or an Open XML extension chart. |
 | `extension` | no | `string` | Optional Open XML extension namespace or element hint for extension charts. |
 | `series` | no | `array<ref:OpenXmlChartMapping>` | Open XML chart elements used by mixed/composite chart types. |

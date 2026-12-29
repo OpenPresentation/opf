@@ -5,6 +5,7 @@
 // and one line saying what it does, so that many agents stay quiet.
 import { parsePointer, readPointer, resolveIdPointer } from "@openpresentation/opf/patch";
 import { OPFEditorError } from "./index.js";
+import { partBox } from "./slide-part-box.js";
 import { textRangeRects } from "./text-pointer.js";
 
 /** How many are drawn on one slide or card before the rest fold into "+3". */
@@ -135,17 +136,7 @@ export function createCollaboratorLayer(root, { read }) {
     const here = located(list, document).map((entry) => ({ ...entry, at: entry.at && slideOf(entry.at) === slideIndex ? entry.at : null, holds: entry.holds.filter((path) => slideOf(path) === slideIndex) })).filter((entry) => entry.at || entry.holds.length);
     const shown = here.length > SHOWN + 1 ? here.slice(0, SHOWN) : here;
     const position = (node, box) => Object.assign(node.style, { left: `${box.left - origin.left}px`, top: `${box.top - origin.top}px`, width: `${box.width}px`, height: `${box.height}px` });
-    /** The drawn box of a path: its own element, or everything drawn inside it. */
-    const boxOf = (path) => {
-      const tokens = parsePointer(path);
-      if (tokens.length <= 2) return slide;
-      const dotted = tokens.join("."), nodes = [...svg.querySelectorAll("[data-opf-path]")].filter((node) => node.dataset.opfPath === dotted || node.dataset.opfPath.startsWith(`${dotted}.`));
-      const boxes = nodes.map((node) => { const { opfBoxX: x, opfBoxY: y, opfBoxWidth: width, opfBoxHeight: height } = node.dataset, matrix = x === undefined ? null : svg.getScreenCTM();
-        return matrix ? { left: matrix.a * x + matrix.e, top: matrix.d * y + matrix.f, width: matrix.a * width, height: matrix.d * height } : node.getBoundingClientRect(); }).filter((box) => box.width && box.height);
-      if (!boxes.length) return tokens.length > 3 ? boxOf(path.slice(0, path.lastIndexOf("/"))) : null;
-      const left = Math.min(...boxes.map((box) => box.left)), top = Math.min(...boxes.map((box) => box.top));
-      return { left, top, width: Math.max(...boxes.map((box) => box.left + box.width)) - left, height: Math.max(...boxes.map((box) => box.top + box.height)) - top };
-    };
+    const boxOf = (path) => partBox(svg, path, slide);
     // Everyone at one part shares a row of names, and their frames lie around each other.
     const frames = new Map(), taken = [], flags = [];
     const frame = (box, one) => {

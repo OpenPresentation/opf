@@ -31,6 +31,7 @@ const PARTS = {
   'Thumbnail strip': { root: '.opf-thumbs', js: ['thumbnail-strip.js'], css: ['thumbnails.css'], types: 'thumbnail-strip.d.ts' },
   'Collaborators': { root: '.opf-collaborators', js: ['collaborators.js'], css: ['collaborators.css'], types: 'workspace.d.ts' },
   'Changes panel': { root: '.opf-changes', js: ['changes-panel.js', 'changes.js'], css: ['changes.css'], types: 'changes-panel.d.ts' },
+  'Comments': { root: '.opf-comments', js: ['comments-panel.js', 'comment-markers.js'], css: ['comments.css'], types: 'comments-panel.d.ts' },
   'Forms': { root: '.opf-form', js: ['object-form.js', 'deck-details.js'], css: ['forms.css'], types: 'object-form.d.ts' },
   'The element': { root: 'opf-editor', js: ['element.js'], css: ['expand.css'], types: 'element.d.ts' },
 };

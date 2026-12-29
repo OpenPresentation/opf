@@ -34,12 +34,12 @@ function embeddedWorkbook(entries,chartPart){
  }));
  return {chart, workbook, workbookPart:ref.path};
 }
-function workbookContext(entries,chartPart,level){
+function workbookContext(entries,chartPart,level,stated){
  const context=embeddedWorkbook(entries,chartPart);
  if(!context)return undefined;
  const {chart,workbook}=context;
  // The category range: c:cat/c:xVal references, or the chartex cx:strDim type="cat" formula.
- const category=find(chart,'cat')[0]??find(chart,'xVal')[0]??find(chart,'strDim').find(dim=>dim?.type==='cat'),formula=category?.strRef?.f??category?.multiLvlStrRef?.f??category?.numRef?.f??(category?.type==='cat'?category?.f:undefined);
+ const category=find(chart,'cat')[0]??find(chart,'xVal')[0]??find(chart,'strDim').find(dim=>dim?.type==='cat'),formula=stated??category?.strRef?.f??category?.multiLvlStrRef?.f??category?.numRef?.f??(category?.type==='cat'?category?.f:undefined);
  // Infer a heading only for one contiguous vertical category range with a row
  // above it. Other chart/workbook arrangements remain explicitly unrecovered.
  const range=/^(?:'((?:[^']|'')+)'|([^'!]+))!\$?([A-Z]+)\$?(\d+):\$?([A-Z]+)\$?(\d+)$/i.exec(text(formula));
@@ -93,9 +93,10 @@ export function pointSeriesWorkbookReader(entries, chartPart) {
   return values;
  };
 }
-export function readChartCategoryHeading(entries,chartPart,level){
+// `stated`: the range of the categories, where the part's own category references name something else (a radial bar chart's rings).
+export function readChartCategoryHeading(entries,chartPart,level,stated){
  try{
-  const context=workbookContext(entries,chartPart,level),cell=context?.cell;if(!cell||cell.f!==undefined)return undefined;
+  const context=workbookContext(entries,chartPart,level,stated),cell=context?.cell;if(!cell||cell.f!==undefined)return undefined;
   if(cell.t==='inlineStr')return richText(cell.is);
   if(cell.t==='s'){
    const value=text(cell.v);if(!/^\d+$/.test(value))return undefined;
@@ -126,6 +127,18 @@ export function writeChartCategoryHeading(entries,chartPart,heading,level){
   if(xml(workbook,ref.path)?.table?.ref?.split(':')[0]!==context.cellRef.replace(/^[A-Z]+/,context.firstColumn))continue;
   workbook[ref.path]=encoder.encode(table.replace(new RegExp(`(<tableColumn\\b[^>]*\\bid="${(level??0)+1}"[^>]*\\bname=")[^"]*(")`),(_match,prefix,suffix)=>`${prefix}${escape(heading)}${suffix}`));
  }
+ entries[context.workbookPart]=zipSync(workbook);
+}
+
+// OPF 0.40: cells of a generated chart's first sheet as formulas (`formulas`: cell reference to formula). Each keeps its value as the result.
+export function writeChartWorkbookFormulas(entries,chartPart,formulas){
+ const context=embeddedWorkbook(entries,chartPart);
+ if(!context)throw Error('Generated chart has no embedded workbook.');
+ const workbook=unzipSync(entries[context.workbookPart]),part='xl/worksheets/sheet1.xml';
+ if(!workbook[part])throw Error('Generated chart workbook has no sheet.');
+ let written=0;
+ workbook[part]=encoder.encode(decoder.decode(workbook[part]).replace(/(<c\b[^>]*\br="([A-Z]+\d+)"[^>]*>)(<v>)/g,(cell,open,reference,value)=>formulas.has(reference)?(written+=1,`${open}<f>${escape(formulas.get(reference))}</f>${value}`):cell));
+ if(written!==formulas.size)throw Error('Generated chart workbook cells are missing.');
  entries[context.workbookPart]=zipSync(workbook);
 }
 

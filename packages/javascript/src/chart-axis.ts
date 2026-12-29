@@ -7,6 +7,8 @@ import { chartOptionSupport, chartOptionTarget, resolveChartOptions } from './ch
 import {chartAxisLimits, type ChartAxisLimits} from './chart-series.js';
 import { chartNumber, resolveChartData, type ResolvedChartData } from './chart-data.js';
 import { chartDrawPlan } from './chart-fallback.js';
+import {chartBarGrouping} from './chart-form.js';
+import {chartAxisFontPx, chartAxisStyle, chartSteppedAxis} from './chart-style.js';
 import {chartReferences} from './chart-references.js';
 import {chartBandMaximum} from './chart-bands.js';
 import {chartErrorBarExtents} from './chart-error-bars.js';
@@ -445,8 +447,12 @@ export function chartValueAxis(chart: unknown, resolved: ResolvedChartData, geom
   const legendBand = options.legend === 'top' || options.legend === 'bottom' ? lineHeight + pad : 0;
   const titleBand = options.axisTitles.category ? lineHeight : 0;
   const length = spec.horizontal ? width * 0.7 - 2 * pad - fontPx : height - 2 * pad - lineHeight * 1.5 - legendBand - titleBand;
+  // OPF 0.40: the axis numbers' own size (`axes.value.labels`) decides how many fit, `axes.value.step` how far apart they stand, and `min` and `max` fix the ends.
+  const labelPx = chartAxisFontPx(chart, 'value', fontPx, scale) || fontPx;
   const target = chartOptionTarget(authored), limits = target && chartOptionSupport(target).axisLimits.value ? chartAxisLimits(chart, 'value') : {};
-  const fitted = limitedScale(dataMin, dataMax, chartIntervalsFor(Math.max(1, length), spec.horizontal ? 4 * fontPx : lineHeight * 1.2, scale), limits, { percent, labeled: geometry.labeled === true && spec.kind === 'line' });
+  const fitted = limitedScale(dataMin, dataMax, chartIntervalsFor(Math.max(1, length), spec.horizontal ? 4 * labelPx : labelPx * 1.8, scale), limits, { percent, labeled: geometry.labeled === true && spec.kind === 'line' });
+  const stepped = chartSteppedAxis(chart, 'value', fitted, dataMin, dataMax, percent);
+  if (stepped) return { min: stepped.min, max: stepped.max, majorUnit: stepped.step, ...(percent ? { percent: true as const } : {}) };
   // 0.35.2 (the gap above a column chart's plot): a column chart whose value axis is hidden and whose columns carry their value labels (the
   // small chart, LH-03) draws no tick, gridline or axis end, so nothing reads its scale and its round end (up to a quarter above the data,
   // LH-59) was only an empty band between the chart's heading and its tallest column. Its axis ends at the tallest column, which reaches
@@ -465,13 +471,20 @@ export function chartComboAxes(chart:unknown,resolved:ResolvedChartData,geometry
   const font=chartTextSize(geometry)*scale,lineHeight=font*1.5,pad=10*scale,options=resolveChartOptions(chart,chartOptionTarget('combo'));
   const legend=options.legend==='top'||options.legend==='bottom'?lineHeight+pad:0;
   const length=height-2*pad-lineHeight*1.5-legend-(options.axisTitles.category?lineHeight:0);
-  const intervals=chartIntervalsFor(Math.max(1,length),lineHeight*1.2,scale),refs=chartReferences(chart);
+  const intervalsOf=(axis:'value'|'secondary')=>chartIntervalsFor(Math.max(1,length),(chartAxisFontPx(chart,axis,font,scale)||font)*1.8,scale),refs=chartReferences(chart);
   const forAxis=(axis:'primary'|'secondary'):ChartValueAxis=>{
     const columns=resolved.combo!.flatMap((entry,index)=>entry.axis===axis?[index+1]:[]);
     const values=resolved.rows.flatMap(row=>columns.map(column=>chartNumber(row[column]))).filter((v):v is number=>v!==null);
+    // OPF 0.40: stacked columns reach their totals.
+    if(chartBarGrouping(chart,'clustered')==='stacked'){
+      const bars=resolved.combo!.flatMap((entry,index)=>entry.axis===axis&&entry.role==='bar'?[{values:resolved.rows.map(row=>chartNumber(row[index+1]))}]:[]);
+      values.push(...stackCategoryValues(bars,resolved.rows.length,'bar','stacked').flat().flatMap(point=>point?[point.to]:[]));
+    }
     if(resolved.combo!.some(entry=>entry.axis===axis&&entry.role==='bar'))values.push(0);
     values.push(...refs.filter(ref=>ref.axis===(axis==='primary'?'value':'secondary')).map(ref=>ref.value));
-    const fitted=limitedScale(values.length?Math.min(...values):0,values.length?Math.max(...values):1,intervals,chartAxisLimits(chart,axis==='primary'?'value':'secondary'),{endOnTick:true});
+    const name=axis==='primary'?'value':'secondary',low=values.length?Math.min(...values):0,high=values.length?Math.max(...values):1;
+    const fitted=limitedScale(low,high,intervalsOf(name),chartAxisLimits(chart,name),{endOnTick:true}),stepped=chartSteppedAxis(chart,name,fitted,low,high);
+    if(stepped)return {min:stepped.min,max:stepped.max,majorUnit:stepped.step};
     return {min:fitted.min,max:fitted.max,majorUnit:fitted.step};
   };
   return {value:forAxis('primary'),...(resolved.combo.some(entry=>entry.axis==='secondary')?{secondary:forAxis('secondary')}:{})};
@@ -498,8 +511,8 @@ export function shareSiblingChartAxes<T extends SiblingChart>(charts: readonly T
   const sets = new Map<string, T[]>();
   for (const item of charts) {
     const axis = item.chart?.valueAxis;
-    // An axis with a fixed end keeps it: the author chose that chart's range.
-    if (!axis || Object.keys(chartAxisLimits(item.value, 'value')).length) continue;
+    // An axis with a fixed end or a stated step keeps it: the author chose that chart's range.
+    if (!axis || Object.keys(chartAxisLimits(item.value, 'value')).length || chartAxisStyle(item.value, 'value')?.step !== undefined) continue;
     const type = typeof item.value === 'object' && item.value !== null ? (item.value as { type?: unknown }).type : undefined;
     const id = typeof type === 'string' ? type.trim().toLowerCase() : '';
     const resolved = resolveChartData(item.value, document);

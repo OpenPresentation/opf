@@ -495,7 +495,9 @@ export function documentIcons(input: unknown): { path: string; value: unknown }[
   const payload = (value: unknown, path: string, depth: number) => {
     if (!isRec(value) || depth > 40) return;
     add(value.icon, `${path}.icon`);
-    if (isRec(value.metric)) add(value.metric.icon, `${path}.metric.icon`);
+    if (isRec(value.metric)) { add(value.metric.icon, `${path}.metric.icon`); if (isRec(value.metric.gauge)) add(value.metric.gauge.icon, `${path}.metric.gauge.icon`); }
+    // OPF 0.40: the icon a pictogram chart repeats.
+    if (isRec(value.chart) && isRec(value.chart.pictogram)) add(value.chart.pictogram.icon, `${path}.chart.pictogram.icon`);
     if (Array.isArray(value.list)) value.list.forEach((entry, index) => { if (isRec(entry)) add(entry.icon, `${path}.list.${index}.icon`); });
     // OPF 0.40: the icons in a table's cells.
     if (isRec(value.table)) {

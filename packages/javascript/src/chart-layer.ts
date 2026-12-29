@@ -14,9 +14,14 @@
 // An explicit option always wins: `dataLabels: "none"` keeps the value axis and no labels, a value axis title keeps the value axis,
 // `legend` keeps the chart's own legend and draws no header row, `highlight` and `colors` keep their colors, and a payload `caption` replaces the
 // header caption. PPTX import does not write these defaults back as options (src/chart-options.js in opf-pptx).
-import { chartAxisTitle } from './chart-series.js';
-import {chartOptionTarget, chartLabelText, dataLabelsForm, formatChartLabelNumber} from './chart-options.js';
+import {chartOptionTarget, chartDataLabelsForm, chartLabelText, formatChartLabelNumber} from './chart-options.js';
+import {comparisonsHeight, type ChartLayerComparison, type ChartLayerQuadrants} from './chart-overlays.js';
+import type {ChartLayerPictogram} from './chart-pictogram.js';
+import type {ChartLayerRadialBars} from './chart-radial.js';
+import {chartAxisTitle} from './chart-series.js';
 import {chartTextSize} from './chart-axis.js';
+import {chartSeriesWithLabels, chartStatesSeriesColor, chartValueAxisAsked} from './chart-style.js';
+import {CHART_BAR_GAP_WIDTH, chartBarGapWidth, chartLabelFontPx} from './chart-form.js';
 import {chartBands} from './chart-bands.js';
 import type {ChartLayerBandLabels} from './chart-band-labels.js';
 import {groupsThousands} from './number-grouping.js';
@@ -125,6 +130,13 @@ export interface ChartLayer {
   rows?: ChartLayerRows;
   /** LH-107: a waterfall's bar roles, signed labels and dropped value axis (chart-marks.ts). */
   waterfall?: ChartLayerWaterfall;
+  /** OPF 0.40: the rows of icons of a pictogram chart (chart-pictogram.ts). */
+  pictogram?: ChartLayerPictogram;
+  /** OPF 0.40: the rings of a radial bar chart (chart-radial.ts). */
+  radialBars?: ChartLayerRadialBars;
+  /** OPF 0.40: the quadrant lines and names, and the brackets of comparisons (chart-overlays.ts). */
+  quadrants?: ChartLayerQuadrants;
+  comparisons?: ChartLayerComparison[];
   /** LH-108: a pie or one-series doughnut lists its categories and values beside it (chart-marks.ts). */
   valueList?: ChartLayerValueList;
   /** LH-182: a doughnut's square and its hole, which both engines fill with the surface (chart-marks.ts). */
@@ -277,11 +289,12 @@ export function smallChart(chart: unknown, data: ResolvedChartData, geometry?: C
   if (!spec?.clustered || spec.kind === 'area' || spec.kind === 'combo') return undefined;
   const seriesCount = data.columns.length - 1, count = data.rows.length;
   if (seriesCount < 1 || seriesCount > SMALL_CHART_MAX_SERIES || count < 1 || count > SMALL_CHART_MAX_POINTS) return undefined;
-  const labelsForm = dataLabelsForm(chart.dataLabels);
+  const labelsForm = chartDataLabelsForm(chart);
   if (labelsForm === false) return undefined;
   const values = data.rows.map(row => row.slice(1).map(chartNumber));
   if (!values.some(row => row.some(value => value !== null))) return undefined;
-  const explicit = chart.dataLabels !== undefined;
+  // OPF 0.40: labels of single series (series[].dataLabels) leave the others without a value, so the value axis stays.
+  const explicit = chart.dataLabels !== undefined || chartSeriesWithLabels(chart).length > 0;
   // An explicit label that does not show the value keeps the value axis, and so does a value axis title.
   const showsValue = !explicit || labelsForm === true || (record(labelsForm) && (typeof labelsForm.content === 'string' ? labelsForm.content === 'value' : !Array.isArray(labelsForm.content) || labelsForm.content.includes('value'))
     // 0.38: labels on some marks only (dataLabels.marks) leave the other marks without a value, so the value axis stays.
@@ -290,26 +303,26 @@ export function smallChart(chart: unknown, data: ResolvedChartData, geometry?: C
   if (geometry && !explicit) {
     const {box, scale} = geometry;
     const fontPx = chartTextSize({width: box.width, height: box.height, scale, minFontSizePx: geometry.minFontSizePx}) * scale;
-    const pad = 10 * scale;
+    const pad = 10 * scale, gapWidth = chartBarGapWidth(chart, seriesCount, 'clustered');
     const widest = Math.max(0, ...values.flatMap(row => row.flatMap((value, j) => value === null ? [] : [geometry.measure(columnValueLabel(data, j + 1, value, geometry.language), fontPx, 400)])));
     if (spec.horizontal) {
       // A bar's label sits past its end, one line tall: two series' labels sit a bar apart (the clustered slot, chartBarGeometry, LH-176),
       // one series' a category apart.
       const band = Math.max(1, box.height - 2 * pad - fontPx * 1.5) / count;
-      if (fontPx * 1.22 > (seriesCount > 1 ? chartBarGeometry(band, seriesCount, 'clustered').width : band)) return undefined;
+      if (fontPx * 1.22 > (seriesCount > 1 ? chartBarGeometry(band, seriesCount, 'clustered', gapWidth).width : band)) return undefined;
     } else {
       // A column label is centered on its column: two series' labels sit a column apart, one series' a category apart.
       const band = Math.max(1, box.width - 2 * pad) / count;
-      const room = seriesCount > 1 && spec.kind === 'bar' ? chartBarGeometry(band, seriesCount, 'clustered').width : band;
+      const room = seriesCount > 1 && spec.kind === 'bar' ? chartBarGeometry(band, seriesCount, 'clustered', gapWidth).width : band;
       if (widest + fontPx * 0.1 > room) return undefined;
     }
   }
-  const out: ChartLayerSmall = {labels: !explicit, valueAxis: !showsValue || titled};
+  const out: ChartLayerSmall = {labels: !explicit, valueAxis: !showsValue || titled || chartValueAxisAsked(chart)};
   // The accent goes to the last point that has a value; a highlight or authored colors keep their own colors. LH-105: only when the
   // categories run forward in time, where the last point is the latest one (chart-time-order.ts); the last of nominal categories (stages,
   // regions, products) is only the last one written, and emphasizing it would invent a message.
   const inTime = () => chartCategoriesInTime(data.rows.map(row => row[0]), {title: chartAxisTitle(chart, 'category') ?? label(data.columns[0]), language: geometry?.language, type: data.types?.[0]});
-  if (spec.kind === 'bar' && seriesCount === 1 && chart.highlight === undefined && chart.colors === undefined && inTime()) {
+  if (spec.kind === 'bar' && seriesCount === 1 && chart.highlight === undefined && chart.colors === undefined && !chartStatesSeriesColor(chart) && inTime()) {
     const last = values.map(row => row[0] !== null).lastIndexOf(true);
     if (last >= 0 && count > 1) out.emphasis = last;
   }
@@ -329,6 +342,12 @@ export function smallChart(chart: unknown, data: ResolvedChartData, geometry?: C
  * 1.4 wide, as is every key of a combo chart), 0.4 text sizes of space and its name, entries 0.8 text sizes apart, the metrics of the preview's legends.
  */
 export function chartHeader(chart: unknown, data: ResolvedChartData, geometry: ChartLayerGeometry, options: {legend?: boolean; bands?: boolean} = {}): ChartLayerHeader | undefined {
+  const header = headerRow(chart, data, geometry, options);
+  // OPF 0.40: the brackets of `comparisons` stand between the header row and the plot (chart-overlays.ts).
+  const brackets = [geometry.box.width, geometry.box.height, geometry.scale].every(size => Number.isFinite(size) && size > 0) ? comparisonsHeight(chart, data, geometry.box, geometry) : 0;
+  return brackets ? {...header, height: (header?.height ?? 0) + brackets} : header;
+}
+function headerRow(chart: unknown, data: ResolvedChartData, geometry: ChartLayerGeometry, options: {legend?: boolean; bands?: boolean}): ChartLayerHeader | undefined {
   if (!record(chart) || !data.ok) return undefined;
   const spec = categorySpec(chart);
   if (!spec || chart.legend !== undefined) return undefined;
@@ -409,13 +428,6 @@ export function chartHeader(chart: unknown, data: ResolvedChartData, geometry: C
   };
 }
 
-/**
- * LH-176: the gap between two categories' bars, as a percent of one bar's width (DrawingML `c:gapWidth`): 150 for clustered bars and
- * columns, 50 for stacked and 100% stacked ones. Their series overlap 0 (clustered: side by side) or 100 (stacked: on one another)
- * (`c:overlap`). The PPTX export writes these values and the preview draws its bars from {@link chartBarGeometry}, so both agree.
- */
-export const CHART_BAR_GAP_WIDTH = Object.freeze({clustered: 80, stacked: 50});
-
 /** The bars of one category band: each bar's width, the bars together, the offset of the first bar, and whether series sit side by side. */
 export interface ChartBarGeometry {
   /** The width of one bar (a column's width, a horizontal bar's height). */
@@ -434,12 +446,12 @@ export const CHART_FILLED_RADAR_OPACITY = 0.35;
  * LH-176: where the bars of one category sit in its `band` (the plot length over the category count), as PowerPoint lays out
  * {@link CHART_BAR_GAP_WIDTH}: a clustered band holds `seriesCount` bars side by side and a gap of 0.8 bar widths
  * (`width = band / (seriesCount + 0.8)`), a stacked band one bar and a gap of half its width (`width = band / 1.5`). The gap is split
- * evenly before and after the bars.
+ * evenly before and after the bars. OPF 0.40: `gapWidth` is the chart's own gap (`chartBarGapWidth`, from `chart.bars.width`).
  */
-export function chartBarGeometry(band: number, seriesCount: number, grouping: string | undefined): ChartBarGeometry {
+export function chartBarGeometry(band: number, seriesCount: number, grouping: string | undefined, gapWidth?: number): ChartBarGeometry {
   const clustered = grouping !== 'stacked' && grouping !== 'percentStacked';
   const bars = clustered ? Math.max(1, seriesCount) : 1;
-  const width = band / (bars + (clustered ? CHART_BAR_GAP_WIDTH.clustered : CHART_BAR_GAP_WIDTH.stacked) / 100);
+  const width = band / (bars + (gapWidth ?? (clustered ? CHART_BAR_GAP_WIDTH.clustered : CHART_BAR_GAP_WIDTH.stacked)) / 100);
   const group = width * bars;
   return {width, group, offset: (band - group) / 2, clustered};
 }
@@ -457,7 +469,7 @@ export function chartBarSeriesOffset(bar: ChartBarGeometry, series: number, coun
  * (a small chart's value labels, a horizontal stacked bar chart's segment values). Both engines read this one answer.
  */
 export function chartValueAxisHidden(layer: ChartLayer | undefined): boolean {
-  return layer?.small?.valueAxis === false || layer?.stack?.valueAxis === false;
+  return layer?.small?.valueAxis === false || layer?.stack?.valueAxis === false || layer?.pictogram !== undefined || layer?.radialBars !== undefined;
 }
 
 /** The chart layer of a chart item: its small-chart treatment and its header row, or undefined when it has neither. */
@@ -506,6 +518,8 @@ export function chartLayerDataLabels<T extends {dataLabels?: unknown; labelsAtFo
       ? {...resolved, dataLabels: undefined, dataLabelsOff: true}
       : {...resolved, dataLabels: {...(resolved.dataLabels as object), content: fit.content}};
   }
+  // OPF 0.40: a row of icons ends in its value.
+  if (layer?.pictogram?.labels && resolved.dataLabels === undefined) return {...resolved, active: true, dataLabels: {content: ['value'], position: 'outside-end', separator: ', '}};
   if (resolved.dataLabels !== undefined || !layer?.small?.labels) return resolved;
   return {...resolved, active: true, dataLabels: {content: ['value'], position: kind === 'line' ? 'above' : resolved.labelsAtFoot ? 'inside-base' : 'outside-end', separator: ', '}};
 }
