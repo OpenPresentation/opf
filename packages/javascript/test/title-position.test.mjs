@@ -1,4 +1,4 @@
-// OPF 0.35 design.title?.position: `top` (the default) or `start`, the heading group beside the body in a column of two fifths of the
+// OPF 0.35 design.title?.position: `top` (the default), `bottom` (OPF 0.40, with `width` and `hidden`: the last tests) or `start`, the heading group beside the body in a column of two fifths of the
 // content width on the reading side (titleBesideTemplate on a template, the automatic composition's own column otherwise).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -143,4 +143,75 @@ test('agenda-split resolves nowhere; the safe fix writes agenda and the title po
   const fixed = findings.reduce((document, finding) => applyPatch(document, finding.fixes[0].patch), deck);
   assert.equal(validate(fixed, { catalogs: [gallery] }).findings.filter((finding) => finding.ruleId === 'opf/unresolved-reference').length, 0);
   assert.deepEqual(fixed.slides.map((entry) => entry.design), [{ title: { position: 'start' } }, { surface: 'card', title: { position: 'start' } }, { title: { position: 'top' } }]);
+});
+
+const hint = (title, extra = {}) => slide({ design: { title }, ...extra });
+const foot = (box) => box.y + box.height;
+
+test('bottom (OPF 0.40): the heading group at the foot, the body in the height above it', () => {
+  for (const layout of [undefined, gallery.layouts.list, gallery.layouts['two-column']]) {
+    const options = layout ? { layout } : {};
+    const input = { subtitle: 'What we cover', tag: 'Plan' };
+    const low = composeSlide(hint({ position: 'bottom' }, input), options);
+    const name = layout?.name ?? 'automatic';
+    const heading = title(low), sub = low.items.find((item) => item.field === 'subtitle'), tag = low.items.find((item) => item.field === 'tag');
+    assert.ok(tag.box.y < heading.box.y && heading.box.y < sub.box.y, `${name}: tag, title, subtitle keep their order`);
+    assert.ok(near(foot(sub.box), 720 - padding, 2), `${name}: ${JSON.stringify(sub.box)}`);
+    assert.ok(body(low).length && body(low).every((item) => foot(item.box) <= tag.box.y + 0.5), `${name}: the body ends above the group`);
+    // Read first, wherever it stands.
+    assert.equal(low.items[0].field, 'tag', name);
+    assert.deepEqual(low.diagnostics, composeSlide(slide(input), options).diagnostics, name);
+  }
+  // A portrait canvas too.
+  const portrait = composeSlide(hint({ position: 'bottom' }), { width: 720, height: 1280 });
+  assert.ok(body(portrait).every((item) => foot(item.box) <= title(portrait).box.y + 0.5));
+});
+
+test('bottom: a cover and a title that shares its row with a body region keep their title', () => {
+  const cover = { title: 'Quarterly review', subtitle: 'Design options' };
+  assert.deepEqual(composeSlide({ ...cover, design: { title: { position: 'bottom' } } }).items, composeSlide(cover).items);
+  assert.deepEqual(composeSlide(hint({ position: 'bottom' }), { layout: rowCycle }).items.map((item) => item.box), composeSlide(slide(), { layout: rowCycle }).items.map((item) => item.box));
+});
+
+test('width (OPF 0.40): the share of a title beside its body, and nothing where the title is not beside it', () => {
+  for (const layout of [undefined, gallery.layouts.list]) {
+    const narrow = composeSlide(hint({ position: 'start', width: 0.28 }), layout ? { layout } : {});
+    const start = Math.min(...body(narrow).map((item) => item.box.x));
+    assert.ok(near(start, padding + (content - gap) * 0.28 + gap, 1), String(start));
+    assert.ok(title(narrow).box.width <= (content - gap) * 0.28 + 1);
+    // The engine's share, written out, draws as no width at all.
+    assert.deepEqual(composeSlide(hint({ position: 'start', width: 0.4 }), layout ? { layout } : {}).items.map((item) => item.box), composeSlide(hint({ position: 'start' }), layout ? { layout } : {}).items.map((item) => item.box));
+  }
+  assert.deepEqual(composeSlide(hint({ width: 0.28 })).items, composeSlide(slide()).items);
+});
+
+test('hidden (OPF 0.40): no heading on the slide, the body takes its room, and the title is still there for a reader', () => {
+  for (const layout of [undefined, gallery.layouts.list]) {
+    const options = layout ? { layout } : {};
+    const hidden = composeSlide(hint({ hidden: true }, { subtitle: 'What we cover' }), options);
+    assert.ok(hidden.items.every((item) => !HEADINGS.has(item.field)));
+    assert.deepEqual(hidden.hiddenHeadings.map((item) => item.field), ['title', 'subtitle']);
+    assert.ok(hidden.hiddenHeadings.every((item) => foot(item.box) <= 0), 'the headings stand above the slide');
+    const start = (result) => Math.min(...body(result).map((item) => item.box.y));
+    assert.ok(start(hidden) < start(composeSlide(slide({ subtitle: 'What we cover' }), options)));
+  }
+  assert.equal(composeSlide(slide()).hiddenHeadings, undefined);
+  // false on the slide shows a title the deck hides.
+  const deck = { design: { title: { hidden: true } } };
+  assert.equal(title(composeSlide(slide(), { presentation: deck })), undefined);
+  assert.ok(title(composeSlide(hint({ hidden: false }), { presentation: deck })));
+});
+
+test('hidden: a deck never hides the title of a title slide; the slide itself can', () => {
+  const cover = { title: 'Quarterly review', layout: 'cover' };
+  const presentation = { design: { title: { hidden: true } } }, layout = gallery.layouts.cover;
+  assert.ok(title(composeSlide(cover, { presentation, layout })));
+  assert.equal(title(composeSlide({ ...cover, design: { title: { hidden: true } } }, { presentation, layout })), undefined);
+});
+
+test('the schema takes bottom, hidden and a width from 0.15 to 0.6', () => {
+  const valid = (value) => validate({ slides: [hint(value)] }).valid;
+  for (const value of [{ position: 'bottom' }, { hidden: true }, { hidden: false }, { position: 'start', width: 0.15 }, { position: 'start', width: 0.6 }]) assert.ok(valid(value), JSON.stringify(value));
+  for (const value of [{ hidden: 'yes' }, { position: 'start', width: 0.1 }, { position: 'start', width: 0.61 }, { position: 'start', width: '28%' }]) assert.ok(!valid(value), JSON.stringify(value));
+  assert.ok(!validate({ slides: [slide({ design: { titleSlide: { title: { hidden: true } } } })] }).valid);
 });
