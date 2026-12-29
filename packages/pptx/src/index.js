@@ -42,7 +42,7 @@ import {attachCardTags,importCardFrames} from './card-provenance.js';
 import {attachSurfaceTags,importSurfaceShapes,surfaceName} from './surface-provenance.js';
 import {attachMediaTags,importMediaGroups,mediaCaption,mediaFrameRecord,mediaTextFingerprint} from './media-provenance.js';
 import {embedName, groupEmbedCards, importEmbeds, isEmbedCardGroup, tagEmbeds} from './embed-provenance.js';
-import {embedCardLayout, embedSite, embedTitle, embedValue, readableDocument} from '@openpresentation/opf';
+import {embedCardLayout, embedSite, embedTitle, embedValue, hasLocks, readableDocument} from '@openpresentation/opf';
 // RR-34: captions and footnote areas as tagged text boxes; citation markers round-trip through the tags and the marker runs.
 import {addCaption, addFootnotes, droppedHang, glyphAnchor, paragraphAnchor, withoutTrailingCharacters} from './annotation-export.js';
 import {attachAnnotationTags, captionValue, importAnnotations, restoreCitations} from './annotation-provenance.js';
@@ -129,6 +129,7 @@ import {
 } from "@openpresentation/opf";
 import {assetSource, clipLength, clipValue, selectViews, slideAdvance, slideClips, slideTransition} from "@openpresentation/opf";
 import {omittedComments, planComments, readComments, writeComments} from './comments.js';
+import {writeLocks} from './locks.js';
 import {importClips, mp4Seconds, mp4Size, readPlayback, tagClips, writePlayback} from "./playback-parts.js";
 import {checkFormat, checkImportedFormat, isValidFormat} from "./format-check.js";
 import {backgroundInFormat, inFormat, pictureItself} from './format-form.js';
@@ -8584,6 +8585,8 @@ async function normalizePptxZip(entries, context) {
     if (target !== path && Object.hasOwn(entries, target)) throw new OPFPptxError('packaging-failed', 'Normalized image paths collide.', {path, target});
     mediaRenames.set(path, target);
   }
+  // opf#1434: the locks of the deck, its slides and its blocks.
+  if (hasLocks(context.playback.presentation)) writeLocks(entries, context.playback.presentation, context.drawnObjects);
   try { writeComments(entries, context.comments, {drawn: context.drawnObjects}); }
   catch (error) { throw new OPFPptxError('packaging-failed', 'Comments could not be written.', {cause: errorMessage(error)}); }
   for (const path of Object.keys(entries).sort()) {

@@ -13,6 +13,7 @@ import { mountLiveClips } from "./live-clips.js";
 import { createSlideClock } from "./slide-clock.js";
 import { mountSlideTools } from "./slide-tools.js";
 import { clipLength } from "@openpresentation/opf";
+import { deckNames } from "./deck-names.js";
 
 export { DeckError } from "./deck-runtime.js";
 
@@ -1074,7 +1075,7 @@ export async function present(source, options = {}) {
       store = createDeckStore({ document: deck, renderOptions: options.renderOptions ?? {}, date, continuation, baseUrl });
     }
     abort.signal.throwIfAborted?.();
-    session.name = plainText(deck.name) || "Presentation";
+    session.name = plainText(deckNames(deck).name) || "Presentation";
     session.duration = Number(deck.duration);
     session.channelName = options.channel === false ? "" : (options.channel ?? deckChannelName(deck));
     const drawn = store;
@@ -1126,7 +1127,7 @@ export function mountShow(shell, { document: deck, index = 0, page = 0, fonts, r
   };
   const first = store(deck), cursor = cursorOf(first, index, page);
   const view = mountAudience({ doc, win, container: shell, session, embeds, shell, names, text });
-  Object.assign(session, { name: plainText(first.document.name) || "Presentation", duration: Number(first.document.duration), audienceHost: shell });
+  Object.assign(session, { name: plainText(deckNames(first.document).name) || "Presentation", duration: Number(first.document.duration), audienceHost: shell });
   session.channelName = channel === false ? "" : (channel ?? deckChannelName(first.document));
   const surface = new Surface({ role: "audience", doc, win, store: first, cursor, session, view, channelName: session.channelName });
   view.surface = surface;

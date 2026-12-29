@@ -64,6 +64,7 @@ export {
   DEFAULT_VARIABLE_DATE_FORMAT,
   OPFVariableError,
   coerceVariableValue,
+  deckNames,
   formatVariableNumber,
   hasContentVariables,
   isTemplate,
@@ -183,6 +184,8 @@ export type { ApplyPatchOptions, PatchResult } from './patch.js';
 // CE-04, CE-05: ids and id-addressed paths, the document hash behind `expectHash`, and what a patch reads and writes.
 export { assignIds, documentHash, idToken, isIdToken, OPFIdError, resolveIdPatch, resolveIdPointer, toIdPatch, toIdPointer, touches } from './ids.js';
 export type { AssignedId, AssignIdsContext, AssignIdsOptions, AssignIdsResult, IdErrorCode, PatchScope, PatchScopeKind, PatchTouch } from './ids.js';
+export { checkLocks, hasLocks, lockAt, OPFLockError } from './locks.js';
+export type { EffectiveLock, LockedChange, LockLevel, LockRefusal } from './locks.js';
 export { locateComments, moveComments } from './comments.js';
 export type { LocatedComment, MoveCommentsOptions } from './comments.js';
 export type { Comment, CommentReply } from './generated/types/presentation.js';
@@ -204,7 +207,10 @@ export type { EditOptions, EditResult } from './edit.js';
 export { DEFAULT_FIX_ROUNDS, FIX_REPAIR_CATEGORIES, fix, isSafePatch } from './fix.js';
 export type { AppliedFix, FixOptions, FixResult, ManualStep } from './fix.js';
 export { fill, fillRecords } from './fill.js';
-export type { FillOptions, FillRecord, FillResult, FilledDeck } from './fill.js';
+export type { FillOptions, FillRecord, FillResult, FilledDeck, MadeFrom } from './fill.js';
+// opf#1435: new numbers, or a newer template, in a deck that kept its variables.
+export { OPFRefreshError, refresh } from './refresh.js';
+export type { RefreshErrorCode, RefreshOptions, RefreshResult } from './refresh.js';
 export { assetsLast, format, keepAssetsLast, OPFFormatError } from './format.js';
 export type { FormatOptions } from './format.js';
 // OPF 0.39: embedded files belong in `assets`, and `assets` closes the file (the checks, `opf fix`, the importers and the editor).

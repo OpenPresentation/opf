@@ -30,6 +30,9 @@ This reference documents the author-facing shape of a complete `*.opf.json` pres
 | `design` | no | `ref:Design` | Optional design system covering theme, color scheme, font scheme, dimensions, background, logo, watermark, header, and footer applied to the deck. When omitted, engines use their default design configuration. |
 | `variables` | no | `ref:Variables` | Optional named variables: deck colors referenced as 'var:<id>' (the original use), and typed content variables (text, number, date, image, url, list) referenced inline as '{{<id>}}' or whole as 'var:<id>'. Variables a... |
 | `template` | no | `boolean` | Marks this document as a template: an incomplete OPF file. A template declares variables (top-level 'variables') and references them from content, and may leave required variables unfilled; validation then reports the... |
+| `version` | no | `integer` | A number raised with every change to this deck. On a template it lets a tool say that a deck was filled from version 3 and the template is now at 4: a filled deck records it as 'madeFrom.templateVersion' and does not... |
+| `madeFrom` | no | `ref:MadeFrom` |  |
+| `locked` | no | `ref:Locked` | Locks the whole deck: see Locked. Variables can still be filled in, and a slide opens itself again with 'locked': false. Slides cannot be added, deleted or moved in a locked deck. |
 | `narrative` | no | `ref:CatalogReference` | The deck's narrative plan, by reference: a bare narratives id ('classic-story') or 'name:id' for a record of a named catalogs group ('acme:founder-pitch'). The deck holds only this pointer; the plan (the arc, its beat... |
 | `slides` | yes | `array<ref:Slide>` | Ordered array of slides that make up the presentation. |
 | `references` | no | `array<ref:Reference>` | Sources that text runs cite with 'cite'. Ids are unique. A cited reference is listed in the footnote area of every slide that cites it, with a marker number assigned per deck in order of first use; a reference no run... |
@@ -406,6 +409,29 @@ _No named properties._
 | `darken` | no | `number` | Share of the way to black, 0 to 1. 0.25 is PowerPoint's "Darker 25%". |
 
 
+### Locked
+
+- Type: `enum:true | design | false`
+- Required fields: none
+- Purpose: What a tool lets people change. true: nothing but the values of the deck's variables. 'design': the words and numbers, but not the look, the kind of content or its place. false: everything, inside a part that is locked. The nearest setting counts: block, group, slide, deck. The editor, the command line and agents refuse a change to a locked part and say why; PowerPoint files carry the lock. Anyone can still take the setting out of the file, so a host that needs real protection checks edits on...
+
+_No named properties._
+
+
+### MadeFrom
+
+- Type: `object`
+- Required fields: none
+- Purpose: Where a filled deck came from: its template and its line of the data. 'opf fill' writes it, and 'opf refresh' reads it to bring in new numbers, or a newer version of the template, while every edit of the slides stays. The values themselves are in 'variables'. No tool refreshes a deck by itself.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `template` | no | `string` | The template's file, relative to this deck, or its web address. |
+| `templateVersion` | no | `integer` | The template's 'version' when this deck was filled. |
+| `data` | no | `string` | The data file the values came from, relative to this deck, or its web address. |
+| `row` | no | `oneOf:object / integer` | Which line of the data file belongs to this deck: the value of a column that differs in every line, such as { "client": "Globex" }, or the line's position from 1 when no column tells the lines apart. |
+
+
 ### Variables
 
 - Type: `object`
@@ -435,6 +461,7 @@ _No named properties._
 | `type` | yes | `const:"color"` | Variable kind. One of color, text, number, date, image, url or list. |
 | `value` | no | `ref:HexColor` | Hex color this variable resolves to. |
 | `required` | no | `boolean` | Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot:... |
+| `keep` | no | `boolean` | true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use. |
 | `label` | no | `string` | Optional short human label for forms and fill panels. |
 | `description` | no | `string` | Optional prose describing what the variable is for, surfaced by pickers, fill forms and agents. |
 | `example` | no | `ref:HexColor` | Illustrative color shown in fill forms and used when a template is previewed with examples. Never written to output. |
@@ -451,6 +478,7 @@ _No named properties._
 | `type` | yes | `const:"text"` | Variable kind. One of color, text, number, date, image, url or list. |
 | `value` | no | `oneOf:string / array<ref:TextRun>` | Text this variable resolves to: a plain string, or TextRun[] for rich text. |
 | `required` | no | `boolean` | Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot:... |
+| `keep` | no | `boolean` | true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use. |
 | `label` | no | `string` | Optional short human label for forms and fill panels. |
 | `description` | no | `string` | Optional prose describing what the variable is for, surfaced by pickers, fill forms and agents. |
 | `example` | no | `oneOf:string / array<ref:TextRun>` | Illustrative text shown in fill forms and used when a template is previewed with examples. Never written to output. |
@@ -470,6 +498,7 @@ _No named properties._
 | `type` | yes | `const:"number"` | Variable kind. One of color, text, number, date, image, url or list. |
 | `value` | no | `number` | Number this variable resolves to. |
 | `required` | no | `boolean` | Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot:... |
+| `keep` | no | `boolean` | true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use. |
 | `label` | no | `string` | Optional short human label for forms and fill panels. |
 | `description` | no | `string` | Optional prose describing what the variable is for, surfaced by pickers, fill forms and agents. |
 | `example` | no | `number` | Illustrative number shown in fill forms and used when a template is previewed with examples. Never written to output. |
@@ -496,6 +525,7 @@ _No named properties._
 | `type` | yes | `const:"date"` | Variable kind. One of color, text, number, date, image, url or list. |
 | `value` | no | `string` | ISO calendar date (YYYY-MM-DD) this variable resolves to. |
 | `required` | no | `boolean` | Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot:... |
+| `keep` | no | `boolean` | true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use. |
 | `label` | no | `string` | Optional short human label for forms and fill panels. |
 | `description` | no | `string` | Optional prose describing what the variable is for, surfaced by pickers, fill forms and agents. |
 | `example` | no | `string` | Illustrative ISO date shown in fill forms and used when a template is previewed with examples. Never written to output. |
@@ -514,6 +544,7 @@ _No named properties._
 | `type` | yes | `const:"image"` | Variable kind. One of color, text, number, date, image, url or list. |
 | `value` | no | `ref:Asset` | Image source this variable resolves to. |
 | `required` | no | `boolean` | Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot:... |
+| `keep` | no | `boolean` | true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use. |
 | `label` | no | `string` | Optional short human label for forms and fill panels. |
 | `description` | no | `string` | Optional prose describing what the variable is for, surfaced by pickers, fill forms and agents. |
 | `example` | no | `ref:Asset` | Illustrative image source shown in fill forms and used when a template is previewed with examples. Never written to output. |
@@ -531,6 +562,7 @@ _No named properties._
 | `type` | yes | `const:"url"` | Variable kind. One of color, text, number, date, image, url or list. |
 | `value` | no | `string` | Link target this variable resolves to. |
 | `required` | no | `boolean` | Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot:... |
+| `keep` | no | `boolean` | true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use. |
 | `label` | no | `string` | Optional short human label for forms and fill panels. |
 | `description` | no | `string` | Optional prose describing what the variable is for, surfaced by pickers, fill forms and agents. |
 | `example` | no | `string` | Illustrative link shown in fill forms and used when a template is previewed with examples. Never written to output. |
@@ -548,6 +580,7 @@ _No named properties._
 | `type` | yes | `const:"list"` | Variable kind. One of color, text, number, date, image, url or list. |
 | `value` | no | `array<string>` | Entries this variable resolves to. |
 | `required` | no | `boolean` | Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot:... |
+| `keep` | no | `boolean` | true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use. |
 | `label` | no | `string` | Optional short human label for forms and fill panels. |
 | `description` | no | `string` | Optional prose describing what the variable is for, surfaced by pickers, fill forms and agents. |
 | `example` | no | `array<string>` | Illustrative entries shown in fill forms and used when a template is previewed with examples. Never written to output. |
@@ -1187,6 +1220,7 @@ _No named properties._
 | `notes` | no | `string` | Speaker notes shown in presenter view. |
 | `section` | no | `string` | PowerPoint-style slide section label. Consecutive slides with the same value belong to the same section in presenter view, outlines, and PowerPoint section-aware exports. Also the slide-scoped built-in variable '{{sli... |
 | `hidden` | no | `boolean` | Whether the slide is hidden from the presented sequence. The player skips it, the PPTX export writes it as a hidden slide, and per-slide image and PDF output skips it unless the caller asks to include hidden slides (o... |
+| `locked` | no | `ref:Locked` | Locks this slide: see Locked. A locked slide cannot be deleted or moved. false opens the slide inside a locked deck. |
 | `composition` | no | `ref:Composition` |  |
 | `extensions` | no | `object` | Custom data passthrough for agent workflows at slide scope; ignored by the engine but preserved across read/write round-trips. Use for review state, generation provenance, or authoring conventions such as { "authoring... |
 
@@ -1286,6 +1320,7 @@ _No named properties._
 | `align` | no | `enum:start \| center \| end` | Text, quote, metric, shape and group blocks only. Horizontal alignment of this block's text. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and '... |
 | `anchor` | no | `ref:Anchor` | Where this block sits in its space. With top, middle or bottom the block takes the height it needs and sits there (a card hugs it). x moves a picture or a shape that is narrower than its space; text always fills the w... |
 | `hidden` | no | `boolean` | Shape blocks only. Keep the shape in the file but do not draw it (p:cNvPr hidden). Composition still gives it its room. A link on a hidden shape cannot be clicked and is a validation finding (opf/shape-link-hidden). |
+| `locked` | no | `ref:Locked` | Locks this block, or a group with everything in it: see Locked. A locked block cannot be deleted or moved. false opens the block inside a locked slide or group. |
 | `video` | no | `ref:VideoPayload` | Clip of a video item. Presence of this field infers type 'video'. Where it is not played, engines draw its 'preview', or a placeholder (a play badge with the clip's title or source as its caption) without one. See Vid... |
 | `views` | no | `ref:Views` | Views that share this frame, such as a moving 3D view and a diagram; the viewer switches between them. Presence of this field infers type 'views'. See Views. |
 | `embed` | no | `ref:EmbedPayload` | Embed payload: a live web page. Presence of this field infers type 'embed'. Takes a caption and none of the image options (fit, focus, aspectRatio, recolor, ...): the frame's proportions are EmbedPayload.aspectRatio.... |

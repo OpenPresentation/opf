@@ -1,7 +1,7 @@
 // opf#1865: a deck as one web page that presents itself, offline. The slides are drawn here, with the export's fonts, so the page carries the
 // drawings, their fonts and media and the slideshow (`web-page-player.js`, bundled into `web-page-runtime.js` by the build), and no renderer:
 // it opens from a disk, makes no request and shows every slide as the export drew it.
-import { selectViews, slideAdvance, slideTransition } from "@openpresentation/opf";
+import { deckNames, selectViews, slideAdvance, slideTransition } from "@openpresentation/opf";
 import { continuationPages, continueOverfull } from "@openpresentation/opf/pagination";
 import { parseDeckDocument, presentableIndexes, slideInfo, slideViewLabels, svgDimensions } from "./deck-runtime.js";
 import { mapClipsOfMarkup } from "./clip-sources.js";
@@ -74,7 +74,7 @@ export async function toWebPage(input, { fonts, renderOptions = {}, date, contin
     if (!subsets || !points?.size) return rule;
     return rule.replace(face[4], subsets.subsetDataUrl({ family: face[1], weight: Number(face[2]), italic: face[3] === "italic", dataUrl: face[4] }, points));
   }).join("\n");
-  const name = slideInfo({ slides: [{ title: deck.name }] }, 0), title = name.hasTitle ? name.title : "Presentation", language = typeof deck.language === "string" ? deck.language : "en";
+  const name = slideInfo({ slides: [{ title: deckNames(deck).name }] }, 0), title = name.hasTitle ? name.title : "Presentation", language = typeof deck.language === "string" ? deck.language : "en";
   const { width, height } = svgDimensions(slides[presentableIndexes(deck)[0]].pages[0]);
   const data = { name: title, language, ...(deck.duration === undefined ? {} : { duration: deck.duration }), slides, files: [...shared.keys()], media };
   // The page runs its own script and no other, and loads only what is in it or beside it.

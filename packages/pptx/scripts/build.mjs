@@ -17,6 +17,7 @@ await copyFile(new URL('src/surface-provenance.js', root), new URL('surface-prov
 await copyFile(new URL('src/embed-provenance.js', root), new URL('embed-provenance.js', dist));
 await copyFile(new URL('src/playback-parts.js', root), new URL('playback-parts.js', dist));
 await copyFile(new URL('src/comments.js', root), new URL('comments.js', dist));
+await copyFile(new URL('src/locks.js', root), new URL('locks.js', dist));
 await copyFile(new URL('src/clip-poster.js', root), new URL('clip-poster.js', dist));
 await copyFile(new URL('src/media-provenance.js', root), new URL('media-provenance.js', dist));
 await copyFile(new URL('src/heading-provenance.js', root), new URL('heading-provenance.js', dist));

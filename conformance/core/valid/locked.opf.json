@@ -1,0 +1,36 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Locks",
+  "locked": true,
+  "slides": [
+    {
+      "title": "Terms",
+      "blocks": [
+        {
+          "text": "Net 30 days."
+        }
+      ]
+    },
+    {
+      "title": "Open",
+      "locked": false,
+      "blocks": [
+        {
+          "locked": "design",
+          "blocks": [
+            {
+              "text": "A"
+            },
+            {
+              "text": "B",
+              "locked": false
+            }
+          ]
+        },
+        {
+          "text": "C"
+        }
+      ]
+    }
+  ]
+}

@@ -6768,7 +6768,7 @@ function entryBlocks(blocks: readonly unknown[]): boolean {
 // headings where its rows hug their content (CENTER). Siblings keep one size (LH-43). A stacked record (statement, quote, closing)
 // already centers its message.
 /** The slide fields that never hold a body icon: notes, overlays (`shapes`), design and the slide's metadata. */
-const NON_BODY_FIELDS = new Set(['id', 'language', 'type', 'beat', 'layout', 'design', 'shapes', 'notes', 'section', 'hidden', 'composition', 'extensions']);
+const NON_BODY_FIELDS = new Set(['id', 'language', 'type', 'beat', 'layout', 'design', 'shapes', 'notes', 'section', 'hidden', 'locked', 'composition', 'extensions']);
 /** LH-102: whether a body field of the slide (a list entry, a block, a metric) names an `icon`, read from the fields, not from its text. */
 function bodyIcons(input: unknown): boolean {
   const walk = (value: unknown): boolean => Array.isArray(value) ? value.some(walk)

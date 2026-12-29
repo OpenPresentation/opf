@@ -36,13 +36,13 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | catalog-studio | `catalogs` |
 | data-source-studio | `datasources` |
 | dataset-studio | `datasets` |
-| deck-studio | `$schema`, `id`, `name`, `description`, `filename`, `organization`, `speaker`, `author`, `takeaway`, `duration`, `keywords`, `design`, `slides`, `comments`, `extensions` |
+| deck-studio | `$schema`, `id`, `name`, `description`, `filename`, `organization`, `speaker`, `author`, `takeaway`, `duration`, `keywords`, `design`, `slides`, `comments`, `locked`, `extensions` |
 | icon-set-studio | `icons` |
 | language-studio | `language` |
 | narrative-studio | `narrative` |
 | purpose-studio | `purpose` |
 | reference-studio | `references` |
-| template-studio | `template` |
+| template-studio | `template`, `version`, `madeFrom` |
 | tone-studio | `tone` |
 | variable-studio | `variables` |
 
@@ -65,7 +65,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | narrative-studio | `beat` |
 | quote-studio | `quote` |
 | shape-studio | `shapes` |
-| slide-studio | `id`, `type`, `notes`, `section`, `hidden`, `extensions` |
+| slide-studio | `id`, `type`, `notes`, `section`, `hidden`, `locked`, `extensions` |
 | table-studio | `table` |
 | text-studio | `text` |
 | theme-studio | `design` |
@@ -109,7 +109,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | list-studio | `list`, `bullets`, `numbering`, `columns` |
 | metric-studio | `metric` |
 | quote-studio | `quote` |
-| shape-studio | `shape`, `hidden` |
+| shape-studio | `shape`, `hidden`, `locked` |
 | surface-studio | `surface` |
 | table-studio | `table` |
 | text-studio | `text` |
@@ -132,7 +132,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | connector-studio | `Connector`, `ConnectorEnd` |
 | data-source-studio | `DataSourceId`, `DataSource`, `DataSources`, `DataSourceChoice`, `DataQuery`, `DataRetrieved`, `DataVersion`, `DataSha256`, `DataGenerator` |
 | dataset-studio | `DataColumn`, `DatasetColumn`, `DatasetId`, `DatasetFields`, `Datasets`, `Dataset`, `DatasetRef`, `DataCondition`, `DataFilter`, `DataLink` |
-| deck-studio | `Organization`, `Speaker`, `Comment`, `CommentReply`, `DimensionPreset`, `Dimensions`, `FiniteNumber` |
+| deck-studio | `Organization`, `Speaker`, `Comment`, `CommentReply`, `Locked`, `DimensionPreset`, `Dimensions`, `FiniteNumber` |
 | diagram-studio | `Diagram`, `DiagramHighlight` |
 | effect-studio | `Shadow`, `InnerShadow`, `Glow`, `Reflection` |
 | embed-studio | `EmbedUrl`, `EmbedPayload` |
@@ -161,6 +161,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | timeline-studio | `Timeline`, `TimelineEvent` |
 | tone-studio | `Tone` |
 | typography-studio | `TextSpacingOption`, `TextAlignBlockOption`, `FontWeight`, `LetterSpacing`, `TextCaps`, `LineHeight`, `ParagraphSpacing`, `TitleStyle`, `TitleSlideTitleStyle`, `TitlePosition`, `TitleSlideStyle`, `SubtitleStyle`, `TitleRule`, `TagStyle`, `Caption` |
+| template-studio | `MadeFrom` |
 | variable-studio | `Variables`, `Variable`, `ColorVariable`, `TextVariable`, `NumberVariable`, `NumberFormat`, `DateVariable`, `ImageVariable`, `UrlVariable`, `ListVariable` |
 | video-studio | `VideoPayload`, `VideoTrim`, `Views`, `View` |
 | watermark-studio | `Watermark` |

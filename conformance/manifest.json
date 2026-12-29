@@ -1779,6 +1779,38 @@
       "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/mine" },
       "description": "A layout does not build on another layout.",
       "basis": "docs/extends.md"
+    },
+    {
+      "id": "core.valid.locked",
+      "file": "core/valid/locked.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A lock on the deck, a slide opened inside it, and a design lock on a group.",
+      "basis": "docs/locks.md"
+    },
+    {
+      "id": "core.invalid.locked-unknown-value",
+      "file": "core/invalid/locked-unknown-value.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/locked" },
+      "description": "A lock is true, \"design\" or false.",
+      "basis": "opf.schema.json#/$defs/Locked"
+    },
+    {
+      "id": "core.valid.made-from",
+      "file": "core/valid/made-from.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A filled deck that keeps its tokens, a value protected from a refresh, and where it came from.",
+      "basis": "docs/filled-decks.md"
+    },
+    {
+      "id": "core.invalid.made-from-row",
+      "file": "core/invalid/made-from-row.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/madeFrom/row" },
+      "description": "The row is a column's value or a line number from 1.",
+      "basis": "opf.schema.json#/$defs/MadeFrom"
     }
   ]
 }
