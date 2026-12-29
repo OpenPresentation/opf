@@ -995,7 +995,7 @@ function renderTiledImage(item, box, bound, options) {
 function renderImageBlock(item, bound, options) {
   const image = item.image;
   if (!image) throw new OPFRenderError("missing-image-geometry", "Image rendering requires a coordinated core build with image block geometry (ComposedItem.image).", { path: item.path });
-  const picture = renderImage(item, image.box, bound, { ...options, imageFit: image.fit, imageFocus: image.focus, imagePicture: image.picture });
+  const picture = renderImage(item, image.box, bound, { ...options, imageFit: image.fit, imageFocus: image.focus, imagePicture: image.picture, imageDrawing: image.drawing });
   const trace = options.trace && image.placement ? { "data-opf-image-placement": image.placement.edge } : {};
   const labels = (image.callouts ?? []).map(callout => tag('g', options.trace ? {'data-opf-image-callout': callout.path} : {},
     tag('rect', {x: stableNumber(callout.box.x), y: stableNumber(callout.box.y), width: stableNumber(callout.box.width), height: stableNumber(callout.box.height), fill: bound.design.colors.background}) +
@@ -1737,8 +1737,9 @@ function resolveBulletImage(bulletImage, bound, options) {
 // of the resolved source, for pictures a host imageResolver supplies) and
 // clipped to the box by a nested viewport. A logo keeps its anchor (`options.imageAnchor`).
 function renderImage(item, box, bound, options) {
-  const { asset, source, drawable, missingReference } = resolveImageSource(item, bound, options);
-  if (drawable) {
+  const { asset, source: file, drawable, missingReference } = resolveImageSource(item, bound, options), { imageDrawing } = options;
+  if (drawable || imageDrawing) {
+    const source = imageDrawing ? drawingSource(imageDrawing) : file;
     const fit = options.imageFit ?? "contain", focus = options.imageFocus;
     const attrs = { href: source, ...imageAccessibility(asset, options), ...traceAttrs(options, item.path), ...generatedAttrs(options) };
     if (fit === "cover" && focus && !options.imageAnchor && (focus.x !== 0.5 || focus.y !== 0.5)) {

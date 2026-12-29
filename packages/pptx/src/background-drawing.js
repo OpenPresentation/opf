@@ -1,17 +1,19 @@
-// A background that is a drawing in the deck's colors (core `backgroundImage.drawing`, an asset's `drawing`): its marks as native shapes.
+// Drawings in the deck's colors (an asset's `drawing`): a background's marks as native shapes, and an image block's.
 //
 // Each mark is one freeform (a:custGeom) filled and stroked in theme colors: an accent stays that accent, and a mark in the slide's text or
 // background color is written as tx1 or bg1, so a change of color scheme or of background style (Design > Variants) in PowerPoint
-// recolors the drawing with the slide. The shapes stand behind everything and move to the slide master or a layout (master-furniture.js),
+// recolors the drawing with the slide. A background's shapes stand behind everything and move to the slide master or a layout (master-furniture.js),
 // where they cannot be picked up by accident. Import knows them by name: the deck's record gives the background back.
 import {parseDrawing} from '@openpresentation/opf/composition';
 import {schemeColorValue} from './theme-colors.js';
 
 const EMU = 9525, CAPS = {round: 'rnd', square: 'sq', butt: 'flat'};
-const NAME = /^OPF background drawing(?: slides\.\d+)? \d+$/;
+const NAME = /^OPF background drawing(?: slides\.\d+)? \d+$/, MARK = /^OPF image drawing \d+ mark \d+$/;
 /** The name of a drawing's shape: on its slide, and on the master or layout it moves to (no `slide`). */
 export const drawingShapeName = (index, slide) => `OPF background drawing ${slide === undefined ? '' : `slides.${slide} `}${index}`;
 export const isDrawingShape = name => NAME.test(String(name));
+/** Whether a shape is a mark of any drawing: thin and partly clear, so no ground for the text on it. */
+export const isDrawingMark = name => isDrawingShape(name) || MARK.test(String(name));
 
 /**
  * The native marks of a picture background, or undefined when it is drawn as a picture: it has no drawing, or a setting (opacity, recolor,
@@ -54,14 +56,14 @@ export function boxGradient({from, to, stops}, {width, height}) {
   return {angle, stops: stops.map(stop => ({...stop, position: Math.max(0, Math.min(1, (stop.position - first) / (last - first || 1)))}))};
 }
 
-/** Draw the marks behind everything else on the slide; returns their names in paint order. */
-export function addBackgroundDrawing(slide, drawing, background, slideIndex, context) {
-  const place = background.picture.image, scale = place.width / drawing.width, {colors} = background.drawing;
+/** Draw the marks where `picture` (a background or an image block) places its drawing; returns their names in paint order. */
+function addMarks(slide, drawing, picture, nameOf, context) {
+  const place = picture.picture.image, scale = place.width / drawing.width, {colors} = picture.drawing;
   const color = name => schemeColorValue(name, colors[name], context, {vendor: true}) ?? colors[name].slice(1);
   const paint = ({color: name, opacity}) => ({color: color(name), transparency: Math.round((1 - opacity) * 100000) / 1000});
   return drawing.marks.map(({commands, fill, stroke}, index) => {
     // A gradient is laid over the mark's own box; the other marks keep the drawing's, which a line across the slide cannot leave empty.
-    const box = fill?.stops ? pathBox(commands) : {x: 0, y: 0, width: drawing.width, height: drawing.height}, objectName = drawingShapeName(index, slideIndex);
+    const box = fill?.stops ? pathBox(commands) : {x: 0, y: 0, width: drawing.width, height: drawing.height}, objectName = nameOf(index);
     const x = value => Math.round((value - box.x) * scale * EMU), y = value => Math.round((value - box.y) * scale * EMU), points = [];
     let start;
     commands.forEach(([kind, ...values], at) => {
@@ -81,6 +83,28 @@ export function addBackgroundDrawing(slide, drawing, background, slideIndex, con
     });
     return objectName;
   });
+}
+
+/** Draw a background's marks behind everything else on the slide; returns their names in paint order. */
+export const addBackgroundDrawing = (slide, drawing, background, slideIndex, context) => addMarks(slide, drawing, background, index => drawingShapeName(index, slideIndex), context);
+
+/** The native marks of an image block, or undefined when it is a picture: it has no drawing, or its frame or a mark's edge cuts something off. */
+export function nativeImageDrawing({drawing: composed, picture, box}) {
+  const drawing = composed && picture && parseDrawing(composed.svg), {image} = picture ?? {};
+  if (!drawing || image.x < box.x - .01 || image.y < box.y - .01 || image.x + image.width > box.x + box.width + .01 || image.y + image.height > box.y + box.height + .01) return undefined;
+  if (Math.abs(image.width / image.height * drawing.height / drawing.width - 1) > .001) return undefined;
+  const inside = ({x, y, width, height}) => x >= -1 && y >= -1 && x + width <= drawing.width + 1 && y + height <= drawing.height + 1;
+  return drawing.marks.every(mark => inside(pathBox(mark.commands))) ? drawing : undefined;
+}
+
+/**
+ * Draw an image block's marks over a clear panel `name` of the picture's size, which the package writer groups them with (the group an
+ * unavailable image's placeholder makes: image-provenance.js), so they select, move and scale as one picture.
+ */
+export function addImageDrawing(slide, drawing, image, name, context) {
+  const {x, y, width, height} = image.picture.image;
+  slide.addShape('rect', {x: x / 96, y: y / 96, w: width / 96, h: height / 96, fill: {type: 'none'}, line: {type: 'none'}, objectName: name});
+  addMarks(slide, drawing, image, index => `${name} mark ${index + 1}`, context);
 }
 
 /** How many shapes of a background drawing a slide shows: its own, its layout's and its master's. `relationships(path)` gives a part's by id. */

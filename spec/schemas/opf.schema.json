@@ -299,7 +299,7 @@
               "type": "object",
               "additionalProperties": false,
               "required": ["light"],
-              "description": "The picture as a drawing in the deck's colors, for a slide background. Each version is SVG text whose colors are names of the color scheme, written as CSS variables: var(--accent1) to var(--accent6), var(--light1), var(--light2), var(--dark1), var(--dark2), var(--background) and var(--text). The slide's own background shows wherever the drawing has nothing. It holds svg, g, path, rect, defs, linearGradient and stop elements only, without transforms or styles; where a version has anything else, 'src' is drawn.",
+              "description": "The picture as a drawing in the deck's colors, for a slide background or an image block. Each version is SVG text whose colors are names of the color scheme, written as CSS variables: var(--accent1) to var(--accent6), var(--light1), var(--light2), var(--dark1), var(--dark2), var(--background) and var(--text). The slide's own background shows wherever the drawing has nothing. It holds svg, g, path, rect, defs, linearGradient and stop elements only, without transforms or styles; where a version has anything else, 'src' is drawn.",
               "properties": {
                 "light": {
                   "type": "string",

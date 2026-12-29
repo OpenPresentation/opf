@@ -20,5 +20,11 @@ const pixel = async (number, x, y) => {
 assert.deepEqual([await pixel(1, 0.95, 0.95), await pixel(1, 0.6, 0.95)], ['#1F5AA6', '#F4F1EA']);
 assert.deepEqual([await pixel(2, 0.95, 0.95), await pixel(2, 0.6, 0.95)], ['#C2410C', '#2B3A4A']);
 assert.equal(await pixel(3, 0.95, 0.95), '#336699', 'a drawing that is refused leaves the picture');
+// An image block draws it too, whatever its file is, with the asset's alt text.
+deck.slides.push({ blocks: [{ image: { src: 'asset:corner', alt: 'A corner', fit: 'contain' } }], design: { background: 'light1' } });
+const block = toSvg(deck, 4, { strictAssets: true });
+assert.match(block, /aria-label="A corner"|<title>A corner</);
+assert.doesNotMatch(block, /cdn\.example/);
+assert.equal(await pixel(4, 0.85, 0.85), '#1F5AA6');
 assert.doesNotMatch(toSvg(deck, 1), /cdn\.example/, 'the picture the drawing replaces is not asked for');
 console.log('background drawing: slide colors, light and dark, and the picture when it is refused');

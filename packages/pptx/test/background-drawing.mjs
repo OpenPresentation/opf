@@ -1,4 +1,5 @@
-// A background drawing (an asset's `drawing`) is native shapes in theme colors on the slide's layout or master, and comes back on import.
+// A drawing (an asset's `drawing`) is native shapes in theme colors, a background's on the slide's layout or master and an image block's in a
+// group, and comes back on import.
 import assert from 'node:assert/strict';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {boxGradient} from '../dist/background-drawing.js';
@@ -75,6 +76,29 @@ for (const image of [{opacity: 0.5}, {recolor: 'grayscale'}, {alt: 'Hills'}]) {
   const tiled = {image: {src: 'asset:hills', fit: 'tile'}}, bytes = await toPptx(deck([slide({background: tiled})]), {onDiagnostic});
   assert.ok(Object.values(read(unzipSync(bytes), /ppt\/slide(?:s|Layouts|Masters)\/[^/]+\.xml$/)).some(xml => shapes(xml).length));
   assert.deepEqual((await fromPptx(bytes, {onDiagnostic})).slides[0].design.background, tiled);
+}
+// An image block: one group of native shapes over a clear panel, which is that block again on import, also after a change to the slide's text.
+{
+  const image = {src: 'asset:hills', alt: 'Hills', fit: 'contain'}, block = {title: 'Where we stand', blocks: [{image}, {bullets: ['One', 'Two']}]};
+  const input = deck([block, {...block, design: {variant: 'dark1'}}]), bytes = await toPptx(input, {onDiagnostic}), parts = unzipSync(bytes);
+  const [day, night] = [1, 2].map(number => strFromU8(parts[`ppt/slides/slide${number}.xml`]));
+  assert.match(day, /<p:grpSp><p:nvGrpSpPr><p:cNvPr id="\d+" name="OPF image drawing 1 group" descr="Hills"\/>/);
+  assert.equal(day.match(/name="OPF image drawing 1 mark \d+"/g).length, 2);
+  assert.match(day, /name="OPF image drawing 1 mark 1"[\s\S]*?<a:schemeClr val="accent1"><a:alpha val="40000"\/>/);
+  assert.match(night, /name="OPF image drawing 2 mark 1"[\s\S]*?<a:gradFill/);
+  assert.ok(Object.keys(parts).every(path => !/media\//.test(path)));
+  assert.deepEqual((await fromPptx(bytes, {onDiagnostic})).slides.map(({blocks}) => blocks[0]), [{image}, {image}]);
+  parts['ppt/slides/slide1.xml'] = strToU8(day.replace('>One<', '>Uno<'));
+  const edited = await fromPptx(zipSync(parts), {onDiagnostic});
+  assert.deepEqual([edited.slides[0].blocks[0], edited.slides[0].blocks[1].bullets], [{image}, ['Uno', 'Two']]);
+  assert.deepEqual(edited.assets.hills.drawing, {light, dark});
+}
+// What a group of shapes cannot do keeps the picture: a crop, a treatment, a mark past the drawing's edge.
+{
+  const wide = {src: 'https://cdn.example/a.svg', drawing: {light: svg('<path d="M-80 0H1600V900Z" fill="var(--accent1)"/>')}};
+  const blocks = [{image: {src: 'asset:hills', fit: 'cover'}}, {image: {src: 'asset:hills', fit: 'contain', opacity: 0.5}}, {image: {src: 'asset:wide', fit: 'contain'}}];
+  const parts = unzipSync(await toPptx({...deck(blocks.map(block => ({title: 'Where we stand', blocks: [block]}))), assets: {...assets, wide}}, {onDiagnostic}));
+  for (const xml of Object.values(read(parts, /ppt\/slides\/slide\d+\.xml$/))) assert.ok(xml.includes('<p:pic>') && !xml.includes('OPF image drawing'));
 }
 assert.deepEqual(report, []);
 

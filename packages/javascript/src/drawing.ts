@@ -22,7 +22,7 @@ export interface DrawingMark {
 }
 export interface Drawing { width: number; height: number; marks: DrawingMark[] }
 
-/** The drawing of a picture background as composed: the version for this slide and the slide's color for each name in it. */
+/** The drawing of a picture as composed: the version for this slide and the slide's color for each name in it. */
 export interface ComposedDrawing { svg: string; version: 'light' | 'dark'; colors: Partial<Record<DrawingColor, string>> }
 
 const MAX_LENGTH = 512 * 1024, MAX_MARKS = 400;

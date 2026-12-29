@@ -393,6 +393,14 @@
         "variant": "dark1",
         "background": "asset:soft-folds"
       }
+    },
+    {
+      "id": "drawing-picture",
+      "title": "The drawing as a picture",
+      "blocks": [
+        { "image": { "src": "asset:soft-folds", "alt": "Folds that rise to the right", "fit": "contain" } },
+        { "text": "In an image block it is one group of shapes." }
+      ]
     }
   ],
   "assets": {

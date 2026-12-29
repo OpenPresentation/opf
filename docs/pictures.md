@@ -42,8 +42,8 @@ Core bundles no library. The libraries named in the examples stand for the ones 
 
 ## Drawings in the deck's colors
 
-A picture background keeps its own colors. A drawing takes the deck's: it changes with the color scheme, and with the background of each
-slide (`light1`, `light2`, `dark2` or `dark1`).
+A picture keeps its own colors. A drawing takes the deck's: it changes with the color scheme, and with the background of each
+slide (`light1`, `light2`, `dark2` or `dark1`). It works as a slide's background and as a picture in an image block, overlay or card.
 
 ```json
 {
@@ -68,9 +68,11 @@ slide (`light1`, `light2`, `dark2` or `dark1`).
 - A drawing holds `path` and `rect`, in `g` or alone, with plain fills, lines and linear gradients (in `defs`, their points given as shares
   of the shape's box). No transforms, styles, text, filters or pictures. With anything else in it, or for a tool that knows no drawings,
   `src` is drawn; `opf validate` says why (`opf/asset-drawing`).
-- PowerPoint gets native shapes in theme colors on the slide's layout, so the drawing changes when someone picks another color scheme or
-  another background style there. With `opacity`, `recolor` or `alt` on the background, it is a picture in today's colors instead.
-- It is made for a whole slide: `fit: "tile"` draws it as `cover`.
+- PowerPoint gets native shapes in theme colors, so the drawing changes when someone picks another color scheme or another background
+  style there. A background's shapes stand on the slide's layout. An image block's are one group.
+- Some settings make it a picture in today's colors instead: `opacity`, `recolor` or `alt` on a background, and on an image block a
+  crop, a stroke, a `shape`, an overlay or callouts too. An overlay picture and a card's picture are always one.
+- As a background it is made for the whole slide: `fit: "tile"` draws it as `cover`.
 - The text on a drawing is measured against it, so it gets a scrim only where it needs one.
 
 A library's picture can have a `drawing` too. It then follows the deck as soon as the deck names it.

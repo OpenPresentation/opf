@@ -19,7 +19,7 @@ import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedC
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,seriesInOrder,tableDataRecord,tableCellEvidence,tableEnvironments} from './data-provenance.js';
 import {restoreChartLook} from './chart-look.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
-import {drawingSvg, minFontPx, paragraphDirection, paragraphDirectionAt, paretoPlan, categoryLabelPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
+import {drawingSource, minFontPx, paragraphDirection, paragraphDirectionAt, paretoPlan, categoryLabelPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
 import {attachChartexFallbacks,attachChartexParts,chartexFallbackName,chartFromChartex,CHARTEX_GRAPHIC_DATA_URI,funnelLabel} from './chartex.js';
 import {chartRegionSvg} from './preview-region.js';
 import {mapChartSlideSvg} from './map-chart.js';
@@ -68,7 +68,7 @@ import {INVALID_XML_CHARACTER, nativeSections, writeSectionList} from './section
 import {DEFAULT_DATE_FORMAT, attachFurnitureFields, zoneDateParts, dateFormatOfField, furniturePartFields, isBareSlideNumber, lineFields, nativeDateField, nativeFieldType} from './furniture-fields.js';
 import {attachNativePlaceholders, defaultPlaceholderGeometry, nativeDateText, nativeFurnitureParts, nativePlaceholderForPart, writeNativeMasters} from './native-furniture.js';
 import {liftMasterFurniture} from './master-furniture.js';
-import {addBackgroundDrawing, nativeDrawing, shownDrawingShapes} from './background-drawing.js';
+import {addBackgroundDrawing, addImageDrawing, nativeDrawing, nativeImageDrawing, shownDrawingShapes} from './background-drawing.js';
 import {decorationName, decorationReader, settleDecoration} from './master-decoration.js';
 import {nameLayouts} from './layout-names.js';
 import {gallery} from '@openpresentation/gallery';
@@ -4140,7 +4140,7 @@ async function addBlockSurface(slide, presentation, entry, surfaceContext, slide
     const image = item.image, effects = imageEffects(image, slideContext);
     const treated = Boolean(effects.strokeXml || effects.opacity !== null || effects.recolor || (effects.shape && effects.shape.preset !== 'rect'));
     const name = await addImagePicture(slide, presentation, item.value, {x: image.box.x / 96, y: image.box.y / 96, w: image.box.width / 96, h: image.box.height / 96}, item.path,
-      {...slideContext, slidePath: `slides.${slideIndex}`}, options, {fit: image.fit, focus: image.focus, effects: treated ? effects : null, shrink: false, role: 'surface', objectName: surfaceName(path, 'picture')});
+      {...slideContext, slidePath: `slides.${slideIndex}`}, options, {fit: image.fit, focus: image.focus, effects: treated ? effects : null, shrink: false, role: 'surface', objectName: surfaceName(path, 'picture'), drawing: image.drawing});
     if (name) context.surfaceTags.set(name, {v: 1, path, role: 'picture'});
   }
 }
@@ -4503,9 +4503,10 @@ async function addImagePayload(slide, presentation, asset, region, path, context
 // One native image picture at `box` (inches), fitted at packaging (src/image-provenance.js placeImages). `treatment` is
 // what OPF_IMAGE_V1 stores (the authored block fields); without it the picture is untagged. Returns the picture's object
 // name, or undefined when the source could not be embedded (the caller draws the unavailable-image panel).
-async function addImagePicture(slide, presentation, asset, box, path, context, options, {fit, focus, effects = null, shrink = true, treatment, alt, role = 'block', objectName, src, measured, hyperlink, unresolved} = {}) {
+async function addImagePicture(slide, presentation, asset, box, path, context, options, {fit, focus, effects = null, shrink = true, treatment, alt, role = 'block', objectName, src, measured, hyperlink, unresolved, drawing} = {}) {
   const outcome = { box, cover: fit === 'cover' };
-  const resolved = await resolveImage(asset, presentation, options, path, outcome);
+  // A drawing in the deck's colors is drawn in place of the asset's file (background-drawing.js); the asset still names and describes it.
+  const resolved = await resolveImage(drawing ? drawingSource(drawing) : asset, presentation, options, path, outcome);
   // RR-105: the picture's aspect ratio, read from the embedded source, for a caller that places something on the drawn picture.
   if (measured && typeof resolved?.data === 'string') measured.aspect = intrinsicImageAspect(resolved.data);
   if (!resolved) {
@@ -4731,19 +4732,26 @@ async function addImageItem(slide, presentation, item, slideIndex, context, opti
   // RR-94: every image block is tagged (an empty treatment when it has none), so an unchanged picture re-imports without a crop
   // diagnostic, and one authored from a relative path or URL records that source to give it back.
   const source = recordableImageSource(item.value);
+  // A drawing in the deck's colors is its marks as native shapes, grouped, unless a treatment applies to it as one picture.
+  const drawing = treated || image.callouts?.length ? undefined : nativeImageDrawing(image);
+  if (drawing) {
+    const panel = `OPF image drawing ${context.imagePlaceholders.size + 1}`;
+    context.imagePlaceholders.set(panel, assetAlt(item.value, presentation));
+    context.imagePlaceholderGroups.add(panel);
+    addImageDrawing(slide, drawing, image, panel, context);
+    recordImageBlock(panel, item, slideIndex, context);
+    return panel;
+  }
   const measured = {};
   // A plain contained picture in the flow is framed by the picture itself (0.14 content images); a treated or placed one
   // keeps core's frame (0.14 slide images), so its mask, line and overlay apply to that frame.
   const name = await addImagePicture(slide, presentation, item.value, box, item.path, { ...context, slidePath: `slides.${slideIndex}` }, options, {
-    fit: image.fit, focus: image.focus, effects: treated ? effects : null, shrink: !treated && !image.placement, treatment, src: source, measured
+    fit: image.fit, focus: image.focus, effects: treated ? effects : null, shrink: !treated && !image.placement, treatment, src: source, measured, drawing: image.drawing
   });
   if (!name) {
     const panel = addImagePlaceholder(slide, presentation, item.value, box, item.path, context, options);
     // opf-pptx#221: in full mode the panel records the authored image and the block's own fields, so import restores the block.
-    if (context.provenanceMode === 'full') {
-      const fields = Object.fromEntries(IMAGE_TREATMENT_KEYS.filter(key => block[key] !== undefined).map(key => [key, structuredClone(block[key])]));
-      context.imagePlaceholderTags.set(panel, {v: 1, slide: `slides.${slideIndex}`, path: item.path, image: structuredClone(pictureItself(item.value)), ...(Object.keys(fields).length ? {treatment: fields} : {})});
-    }
+    recordImageBlock(panel, item, slideIndex, context);
     // Unavailable pixels have no trustworthy native picture owner. Keep labels as ordinary editable text, without stale source restoration.
     const recorded = context.imagePlaceholderTags.get(panel);
     if (recorded?.image && typeof recorded.image === 'object') delete recorded.image.callouts;
@@ -4757,13 +4765,19 @@ async function addImageItem(slide, presentation, item, slideIndex, context, opti
   return name;
 }
 
+function recordImageBlock(panel, item, slideIndex, context) {
+  if (context.provenanceMode !== 'full') return;
+  const block = isPlainObject(item.payload) ? item.payload : {}, fields = Object.fromEntries(IMAGE_TREATMENT_KEYS.filter(key => block[key] !== undefined).map(key => [key, structuredClone(block[key])]));
+  context.imagePlaceholderTags.set(panel, {v: 1, slide: `slides.${slideIndex}`, path: item.path, image: structuredClone(pictureItself(item.value)), ...(Object.keys(fields).length ? {treatment: fields} : {})});
+}
+
 // FR-24: an overlay picture (core ComposedOverlayShape.picture): a native p:pic with the image block's treatment, named as an overlay shape is.
 async function addOverlayPicture(slide, presentation, entry, slideIndex, context, options) {
   // The entry's own keys over its picture's settings (`shape` and `adjust` are the entry's here: core lays the mask out as the frame's preset).
   const {image, value, path} = entry.picture, settings = entry.payload.image, authored = {...(isPlainObject(settings) ? settings : {}), ...entry.payload}, effects = imageEffects(image, context);
   const box = {x: image.box.x / 96, y: image.box.y / 96, w: image.box.width / 96, h: image.box.height / 96};
   const name = await addImagePicture(slide, presentation, value, box, entry.path, {...context, slidePath: `slides.${slideIndex}`}, options, {
-    fit: image.fit, focus: image.focus, effects: effects.strokeXml || effects.opacity !== null || effects.recolor || (effects.shape && effects.shape.preset !== 'rect') ? effects : null, shrink: false, role: 'overlay', objectName: `OPF shape ${entry.path}`,
+    fit: image.fit, focus: image.focus, effects: effects.strokeXml || effects.opacity !== null || effects.recolor || (effects.shape && effects.shape.preset !== 'rect') ? effects : null, shrink: false, role: 'overlay', objectName: `OPF shape ${entry.path}`, drawing: image.drawing,
     treatment: Object.fromEntries(OVERLAY_PICTURE_KEYS.filter(key => authored[key] !== undefined).map(key => [key, structuredClone(authored[key])])), src: recordableImageSource(value), ...(authored.alt !== undefined ? {alt: authored.alt} : {})
   });
   if (!name) return addImagePlaceholder(slide, presentation, value, box, path, context, options);
@@ -5038,13 +5052,13 @@ async function addBackgroundImage(slide, presentation, background, slideIndex, s
   const effects = imageEffects({ opacity: background.opacity, recolor: background.recolor }, slideContext);
   let owner = 'background', overlayName = backgroundOverlayName(slidePath);
   // Only the background's own alt text makes it meaningful (FA-22): a referenced asset's alt does not count.
-  const alt = background.alt, drawing = nativeDrawing(background), source = background.drawing ? `data:image/svg+xml,${encodeURIComponent(drawingSvg(background.drawing))}` : background.src;
+  const alt = background.alt, drawing = nativeDrawing(background), source = background.src;
   if (drawing) context.backgroundDrawings[slideIndex] = addBackgroundDrawing(slide, drawing, background, slideIndex, slideContext);
   else if (background.drawing || (typeof alt === 'string' && alt)) {
     const treatment = isPlainObject(authored) ? Object.fromEntries(BACKGROUND_IMAGE_KEYS.filter(key => key !== 'overlay' && authored[key] !== undefined).map(key => [key, structuredClone(authored[key])])) : {};
     const name = await addImagePicture(slide, presentation, source, box, background.path, { ...slideContext, slidePath }, options, {
       fit: background.fit, focus: background.focus, effects: background.opacity === undefined && !background.recolor ? null : effects, shrink: false,
-      treatment, alt: alt ?? '', role: 'background', objectName: backgroundImageName(slidePath)
+      treatment, alt: alt ?? '', role: 'background', objectName: backgroundImageName(slidePath), drawing: background.drawing
     });
     // addImagePicture reported the unresolved source once (opf-pptx#210).
     if (!name) { useFallbackBackground(slide, presentation, background, slideIndex, slideContext, context, options); return; }
@@ -8818,16 +8832,16 @@ function normalizePartBytes(path, bytes, context, mediaRenames, entries, imageMe
       // carries the accessible name the preview gives its group.
       const escapes={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;','\r':'&#13;','\n':'&#10;','\t':'&#9;'};
       const describe=description=>description.replace(/[&<>"'\r\n\t]/g,char=>escapes[char]);
-      xml=xml.replace(/<p:cNvPr id="(\d+)" name="(OPF image placeholder \d+)"(\/?)>/g,(node,id,name,close)=>{
+      xml=xml.replace(/<p:cNvPr id="(\d+)" name="(OPF image (?:placeholder|drawing) \d+)"(\/?)>/g,(node,id,name,close)=>{
         const description=context.imagePlaceholders.get(name);
-        if(description===undefined)return node;
+        if(!context.imagePlaceholders.has(name))return node;
         // opf-pptx#221: a grouped placeholder's accessible name is on its group (below), as the preview names its <g>. The empty panel
         // then has no alt text of its own, so it is marked decorative (the adec:decorative extension, "Mark as decorative"), or
         // PowerPoint's Accessibility Checker flags it. The text lines carry text and are not marked. The package writer writes this cNvPr self-closing.
         if(context.imagePlaceholderGroups.has(name))return close?writeFrameAlt(node,''):node;
         return `<p:cNvPr id="${id}" name="${name}" descr="${describe(description)}"${close}>`;
       });
-      xml=groupImagePlaceholders(xml,context.imagePlaceholderGroups,name=>describe(context.imagePlaceholders.get(name)));
+      xml=groupImagePlaceholders(xml,context.imagePlaceholderGroups,name=>context.imagePlaceholders.get(name),describe);
       xml=groupEmbedCards(xml,context.embedCards,name=>describe(context.embedCards.get(name)));
       xml=groupShapeIcons(xml,context.shapeIconGroups);
       xml = nativeSubtitles(nativeTitleEndMarks(nativeTitleAutofit(nativeBodyDefaults(xml, context.nativeBodies), context.nativeTitles, context.titleMargins), context.titleEndMarks), context.nativeSubtitles);
@@ -8868,11 +8882,11 @@ function normalizePartBytes(path, bytes, context, mediaRenames, entries, imageMe
 // one p:grpSp (CT_GroupShape: nvGrpSpPr, grpSpPr, members) named "<panel> group" with the accessible name as its descr. Its
 // transform is the identity (chOff/chExt equal off/ext, the members' union), so every member keeps its box and stays an
 // editable shape; tags and names stay on the members.
-function groupImagePlaceholders(xml,panels,description){
+function groupImagePlaceholders(xml,panels,description,escape){
   if(!panels.size)return xml;
   let next=Math.max(0,...[...xml.matchAll(/<p:cNvPr\b[^>]*\bid="(\d+)"/g)].map(match=>Number(match[1])))+1;
   const nameOf=shape=>shape.match(/<p:cNvPr\b[^>]*\bname="([^"]*)"/)?.[1]??'';
-  const memberOf=(panel,name)=>name.startsWith(`${panel} `)&&/^(?:text line|icon) \d+$/.test(name.slice(panel.length+1));
+  const memberOf=(panel,name)=>name.startsWith(`${panel} `)&&/^(?:text line|icon|mark) \d+$/.test(name.slice(panel.length+1));
   return xml.replace(/<p:sp>[\s\S]*?<\/p:sp>(?:<p:sp>[\s\S]*?<\/p:sp>)*/g,run=>{
     const shapes=run.match(/<p:sp>[\s\S]*?<\/p:sp>/g);
     let out='';
@@ -8885,7 +8899,9 @@ function groupImagePlaceholders(xml,panels,description){
       if(!boxes.length){out+=members.join('');continue;}
       const x=Math.min(...boxes.map(box=>box[0])),y=Math.min(...boxes.map(box=>box[1]));
       const cx=Math.max(...boxes.map(box=>box[0]+box[2]))-x,cy=Math.max(...boxes.map(box=>box[1]+box[3]))-y;
-      out+=`<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${next++}" name="${imagePlaceholderGroupName(panel)}" descr="${description(panel)}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>`+
+      const text=description(panel),id=next++,name=imagePlaceholderGroupName(panel);
+      const named=text===''?writeFrameAlt(`<p:cNvPr id="${id}" name="${name}"/>`,''):`<p:cNvPr id="${id}" name="${name}"${text===undefined?'':` descr="${escape(text)}"`}/>`;
+      out+=`<p:grpSp><p:nvGrpSpPr>${named}<p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>`+
         `<p:grpSpPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${cx}" cy="${cy}"/><a:chOff x="${x}" y="${y}"/><a:chExt cx="${cx}" cy="${cy}"/></a:xfrm></p:grpSpPr>${members.join('')}</p:grpSp>`;
     }
     return out;

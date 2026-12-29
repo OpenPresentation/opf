@@ -76,3 +76,14 @@ test("a library's drawing follows the deck, whatever tone its picture has", asyn
 	await expandPictures(deck, { catalogs, remember: true });
 	assert.equal(composeSlide(deck.slides[0], resolveSlideContext(deck, 0, {}).options).backgroundImage.drawing.version, 'dark', 'a deck drawn as written has it too');
 });
+
+test('an image block has the drawing of its asset, whole or cropped, in the colors of its slide', () => {
+	const compose = (image, design = {}) => {
+		const deck = { ...deckWith(), slides: [{ blocks: [{ image: { src: 'asset:hills', ...image } }], design }] };
+		return composeSlide(deck.slides[0], resolveSlideContext(deck, 0, {}).options).items.find((item) => item.image).image;
+	};
+	const whole = compose({ fit: 'contain' }), night = compose({ fit: 'contain' }, { variant: 'dark1' });
+	assert.deepEqual([whole.drawing.version, whole.drawing.colors, night.drawing.version, night.drawing.colors], ['light', { accent1: '#1F5AA6' }, 'dark', { text: '#F4F1EA' }]);
+	assert.ok(Math.abs(whole.picture.image.width / whole.picture.image.height - 16 / 9) < 0.001, 'the drawing gives the proportions of a file nobody read');
+	assert.equal(compose({ src }).drawing, undefined, 'the address alone has no drawing');
+});
