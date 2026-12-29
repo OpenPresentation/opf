@@ -43,8 +43,8 @@ for (const [language, expectedWords] of cases) {
     assert.equal(texts.length, 1, `${language}: one painted status word for event ${index}`);
     const properties = attrs(texts[0][1]);
     assert.equal(properties['data-opf-path'], `slides.1.blocks.0.timeline.${index}`, `${language}: generated word traces to its canonical event, not a fictitious text field`);
-    // Unicode directional isolates affect bidi ordering, not the visible word.
-    const visible = texts[0][2].replace(/<[^>]*>/g, '').replace(/[\u2066-\u2069]/g, '');
+    // Unicode direction marks affect bidi ordering, not the visible word.
+    const visible = texts[0][2].replace(/<[^>]*>/g, '').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
     assert.equal(visible, expectedWords[index], `${language}: actual SVG localized text`);
     assert.ok(Number(properties['font-size']) > 0 && properties.fill !== 'none', `${language}: the word has a painted font and fill`);
   }

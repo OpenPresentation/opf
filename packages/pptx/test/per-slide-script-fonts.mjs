@@ -101,7 +101,7 @@ const assertProfiles = (label, presentation, {xml}) => {
 };
 
 const thai = 'ภาษาไทยเป็นภาษาที่มีวรรณยุกต์';
-const inline = (slot, family) => ({major: 'Arial', minor: 'Arial', [slot]: {major: family, minor: family}});
+const inline = (slot, family) => ({heading: 'Arial', body: 'Arial', [slot]: {heading: family, body: family}});
 
 // 1. The opf-pptx#168 repro: Thai, slide 1 Angsana New, slide 2 DilleniaUPC.
 const repro = {name: 'Per-slide script font', language: 'th', design: {theme: 'studio', dimensions: 'widescreen'}, slides: [

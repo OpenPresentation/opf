@@ -44,10 +44,10 @@ export interface LanguageVocabulary {
   readonly ooxmlLang: string;
   /** Generated timeline labels; absent when this locale has no localized status vocabulary. */
   readonly timelineStatusWords?: Readonly<Record<'done' | 'current' | 'planned', string>>;
-  /** Default script fonts (major/minor) per target application. */
+  /** Default script fonts (heading and body) per target application. */
   readonly fonts: {
-    readonly powerpoint: { readonly major: string; readonly minor: string };
-    readonly google: { readonly major: string; readonly minor: string };
+    readonly powerpoint: { readonly heading: string; readonly body: string };
+    readonly google: { readonly heading: string; readonly body: string };
   };
 }
 /** The language tags engines know the script, direction, OOXML tag and default script fonts of. */

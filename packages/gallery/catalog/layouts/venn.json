@@ -1,5 +1,5 @@
 {
-  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
   "id": "venn",
   "name": "Venn",
   "summary": "One to seven overlapping sets, with one short label per set.",

@@ -40,7 +40,7 @@ const deck = () => ({
       blocks: [
         { chart: { type: "column", data: { columns: ["Quarter", { name: "Revenue", format: "$#,##0.0" }, "Costs"], rows: [["Q1", 12.4, 5], ["Q2", 18.1, 8]] } } },
         { chart: { type: "column", data: { dataset: "revenue", fields: ["Quarter", "Costs"] } } },
-        { table: { dataset: "revenue", fields: ["Quarter", "Revenue"] } },
+        { table: { data: { dataset: "revenue", fields: ["Quarter", "Revenue"] } } },
         { table: { columns: ["Region", { name: "Share", format: "0%" }, { value: "Growth", style: { align: "end" }, format: "0.0%" }], rows: [["EMEA", 0.4, 0.1], ["APAC", 0.6, { value: 0.2, format: "0%" }]] } },
         { chart: { type: "scatter", data: { columns: ["Label", "Spend", "Revenue", "Margin"], rows: [["A", 1, 10, 0.1], ["B", 2, 14, 0.2]] } } },
         { chart: { type: "column", data: { dataset: "revenue" }, mapping: { series: ["Costs"] } } },
@@ -241,10 +241,10 @@ assert.equal(typeof core.chartNumber, "function", "core exports chartNumber (RR-
     assert.deepEqual(editor.get("datasets.revenue.columns"), ["Quarter", { name: "Revenue", format: "$#,##0.0" }, "Spend", "Notes"]);
     assert.deepEqual(editor.get(`${C_FIELDS}.data.fields`), ["Quarter", "Spend"]);
     assert.deepEqual(editor.get(`${C_ALL}.mapping`), { series: ["Spend"] }, "another chart's mapping follows the rename");
-    assert.equal(editor.get(`${T_DATASET}.fields`).includes("Spend"), false, "a table that does not select the column is untouched");
+    assert.equal(editor.get(`${T_DATASET}.data.fields`).includes("Spend"), false, "a table that does not select the column is untouched");
   });
   step(editor, "rename a hidden column", () => grid.setGridCells(editor, T_DATASET, [{ ...header(1), text: "Sales" }]), () => {
-    assert.deepEqual(editor.get(`${T_DATASET}.fields`), ["Quarter", "Sales"]);
+    assert.deepEqual(editor.get(`${T_DATASET}.data.fields`), ["Quarter", "Sales"]);
     assert.deepEqual(editor.get("datasets.revenue.columns.1"), { name: "Sales", format: "$#,##0.0" }, "the format stays");
   });
 
@@ -270,7 +270,7 @@ assert.equal(typeof core.chartNumber, "function", "core exports chartNumber (RR-
     assert.deepEqual(editor.get("datasets.revenue.columns"), ["Quarter", { name: "Revenue", format: "$#,##0.0" }, "Costs", "Notes", "New column"]);
     assert.deepEqual(editor.get(`${C_FIELDS}.data.fields`), ["Quarter", "New column", "Costs"]);
     assert.deepEqual(editor.get("datasets.revenue.rows.0"), ["Q1", 12.4, 5, "first", null]);
-    assert.deepEqual(editor.get(`${T_DATASET}.fields`), ["Quarter", "Revenue"], "other items are untouched");
+    assert.deepEqual(editor.get(`${T_DATASET}.data.fields`), ["Quarter", "Revenue"], "other items are untouched");
   });
   step(editor, "two new columns get distinct names", () => grid.insertGridColumns(editor, C_FIELDS, 2, 2), () => {
     assert.deepEqual(editor.get(`${C_FIELDS}.data.fields`), ["Quarter", "Costs", "New column", "New column 2"]);
@@ -292,7 +292,7 @@ assert.equal(typeof core.chartNumber, "function", "core exports chartNumber (RR-
   step(editor, "delete an unused dataset column", () => grid.deleteGridColumns(editor, C_ALL, [3]), () => {
     assert.deepEqual(editor.get("datasets.revenue.columns"), ["Quarter", { name: "Revenue", format: "$#,##0.0" }, "Costs"]);
     assert.deepEqual(editor.get("datasets.revenue.rows.0"), ["Q1", 12.4, 5]);
-    assert.deepEqual(editor.get(`${T_ALL}.fields`), ["Quarter", "Revenue"]);
+    assert.deepEqual(editor.get(`${T_ALL}.data.fields`), ["Quarter", "Revenue"]);
   });
   step(editor, "insert a column into a whole dataset", () => grid.insertGridColumns(editor, C_ALL, 4, 1), () => {
     assert.equal(editor.get("datasets.revenue.columns.4"), "New column");
@@ -329,7 +329,7 @@ assert.equal(typeof core.chartNumber, "function", "core exports chartNumber (RR-
 
   // A missing dataset is reported, not thrown through the UI.
   const broken = deck();
-  broken.slides[0].blocks[2].table.dataset = "missing";
+  broken.slides[0].blocks[2].table.data.dataset = "missing";
   const target = grid.resolveDataGridTarget(broken, T_DATASET);
   assert.equal(target.editable, false);
   assert.match(target.reason, /dataset 'missing'/);
@@ -461,7 +461,7 @@ assert.equal(typeof core.chartNumber, "function", "core exports chartNumber (RR-
   // Importing into an existing id replaces its columns and rows and keeps its title and where it came from; the new provenance is merged in.
   const again = prepareDatasetImport(editor.presentation, ingest("Quarter,Revenue,Costs\nQ1,1,2\n", { as: "table" }), { id: "revenue" });
   assert.equal(again.replaced, true);
-  assert.deepEqual(again.content, { table: { dataset: "revenue" } });
+  assert.deepEqual(again.content, { table: { data: { dataset: "revenue" } } });
   editor.applyPatch([...again.patches, { op: "add", path: "/slides/2", value: { id: "t", title: "T", ...again.content } }]);
   assert.deepEqual(editor.get("datasets.revenue.rows"), [["Q1", "1", "2"]], "a CSV table keeps its cells as text");
   assert.deepEqual(editor.get("datasets.revenue.datasource"), { src: "./revenue.csv" });
@@ -495,7 +495,7 @@ assert.equal(typeof core.chartNumber, "function", "core exports chartNumber (RR-
 
   // Table style reads of a dataset table are refused with a reason; the panel treats that as "no inline table".
   assert.throws(() => tables.readTableStyle(editor.presentation, T_DATASET), (error) => error.code === "table-dataset-backed");
-  assert.equal(tables.parseTableCellPath(`${T_DATASET}.fields`), undefined);
+  assert.equal(tables.parseTableCellPath(`${T_DATASET}.data.fields`), undefined);
 
   // Block conversion of a dataset chart keeps the reference; a dataset table converts with the document.
   assert.doesNotThrow(() => tables.describeTableCell(editor.get(T_INLINE), { section: "header", row: 0, column: 1 }), "a DataColumn header describes without throwing");
@@ -573,7 +573,7 @@ assert.equal(typeof core.chartNumber, "function", "core exports chartNumber (RR-
   const incoming = (rows) => ({
     name: "Other", design: { theme: "night", fontScheme: "aptos" },
     datasets: { revenue: { columns: ["Quarter", "Revenue"], rows }, spare: { columns: ["X"], rows: [[1]] } },
-    slides: [{ id: "in", title: "In", blocks: [{ chart: { type: "column", data: { dataset: "revenue" }, mapping: { series: ["Revenue"] } } }, { table: { dataset: "revenue", fields: ["Quarter"] } }] }],
+    slides: [{ id: "in", title: "In", blocks: [{ chart: { type: "column", data: { dataset: "revenue" }, mapping: { series: ["Revenue"] } } }, { table: { data: { dataset: "revenue", fields: ["Quarter"] } } }] }],
   });
   const current = deck();
   // Different rows under a name the deck already uses: the incoming dataset is stored under a new id and the slide follows it.
@@ -583,7 +583,7 @@ assert.equal(typeof core.chartNumber, "function", "core exports chartNumber (RR-
   assert.deepEqual(merged.presentation.datasets["revenue-2"].rows, [["Q1", 1]], "the incoming dataset is kept under a free id");
   assert.equal(merged.presentation.datasets.spare, undefined, "a dataset no inserted slide uses is not copied");
   const inserted = merged.presentation.slides[1].blocks;
-  assert.deepEqual([inserted[0].chart.data, inserted[1].table.dataset], [{ dataset: "revenue-2" }, "revenue-2"], "every reference follows the new id");
+  assert.deepEqual([inserted[0].chart.data, inserted[1].table.data.dataset], [{ dataset: "revenue-2" }, "revenue-2"], "every reference follows the new id");
   // The same dataset under the same id is shared, not copied.
   const same = prepareOpfImport(current, { presentation: { ...incoming(current.datasets.revenue.rows), datasets: { revenue: current.datasets.revenue } } }, { mode: "insert", slideIndex: 0 });
   assert.deepEqual(Object.keys(same.presentation.datasets), ["revenue"], "an identical dataset is reused");
@@ -600,22 +600,22 @@ assert.equal(typeof core.chartNumber, "function", "core exports chartNumber (RR-
     name: "Other", design: { theme: "night", fontScheme: "aptos" },
     datasources: { warehouse: source, unused: { title: "No dataset names it" } },
     datasets: { feed: { columns: ["Quarter", "Revenue"], rows: [["Q1", 1]], datasource: "warehouse", retrieved: "2026-11-01" } },
-    slides: [{ id: "in", title: "In", blocks: [{ table: { dataset: "feed" } }, { chart: { type: "column", data: { columns: ["A", "B"], rows: [["x", 1]], datasource: "warehouse" } } }] }],
+    slides: [{ id: "in", title: "In", blocks: [{ table: { data: { dataset: "feed" } } }, { chart: { type: "column", data: { columns: ["A", "B"], rows: [["x", 1]], datasource: "warehouse" } } }] }],
   });
   const bare = { name: "Bare", design: { theme: "night", fontScheme: "aptos" }, slides: [{ id: "b", title: "B", blocks: [{ text: "x" }] }] };
   // A deck without data sources takes the ones the inserted slides use, and no more.
-  const first = prepareOpfImport(bare, { presentation: incoming({ connector: "postgres" }) }, { mode: "insert", slideIndex: 0 });
+  const first = prepareOpfImport(bare, { presentation: incoming({ kind: "postgres" }) }, { mode: "insert", slideIndex: 0 });
   assert.deepEqual(Object.keys(first.presentation.datasources), ["warehouse"], "the data source the dataset names comes along; the unused one does not");
   assert.equal(validate(first.presentation, { only: ["format"] }).valid, true, JSON.stringify(validate(first.presentation, { only: ["format"] }).findings));
   // The same id with other content: the incoming one is stored under a free id and the dataset and the inline data follow it.
-  const taken = { ...bare, datasources: { warehouse: { connector: "csv" } } };
-  const merged = prepareOpfImport(taken, { presentation: incoming({ connector: "postgres" }) }, { mode: "insert", slideIndex: 0 });
-  assert.deepEqual(merged.presentation.datasources, { warehouse: { connector: "csv" }, "warehouse-2": { connector: "postgres" } }, "the deck's own data source is untouched");
+  const taken = { ...bare, datasources: { warehouse: { kind: "csv" } } };
+  const merged = prepareOpfImport(taken, { presentation: incoming({ kind: "postgres" }) }, { mode: "insert", slideIndex: 0 });
+  assert.deepEqual(merged.presentation.datasources, { warehouse: { kind: "csv" }, "warehouse-2": { kind: "postgres" } }, "the deck's own data source is untouched");
   assert.equal(merged.presentation.datasets.feed.datasource, "warehouse-2");
   assert.equal(merged.presentation.slides[1].blocks[1].chart.data.datasource, "warehouse-2");
   assert.equal(validate(merged.presentation, { only: ["format"] }).valid, true);
   // The same data source under the same id is shared.
-  const same = prepareOpfImport(taken, { presentation: incoming({ connector: "csv" }) }, { mode: "insert", slideIndex: 0 });
+  const same = prepareOpfImport(taken, { presentation: incoming({ kind: "csv" }) }, { mode: "insert", slideIndex: 0 });
   assert.deepEqual(Object.keys(same.presentation.datasources), ["warehouse"]);
   assert.equal(same.presentation.datasets.feed.datasource, "warehouse");
 }

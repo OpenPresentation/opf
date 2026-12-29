@@ -223,10 +223,10 @@ describe('fonts are family-name strings', () => {
   test('resolveFontFamilies reads family names only', () => {
     assert.deepEqual(resolveFontFamilies({ heading: 'Inter', body: 'Lora', code: 'JetBrains Mono', accent: 'Impact' }), { heading: 'Inter', body: 'Lora', code: 'JetBrains Mono', accent: 'Impact' });
     assert.equal(resolveFontFamilies({ code: { family: 'JetBrains Mono' } }).code, 'Roboto Mono');
-    assert.equal(resolveFontFamilies({ heading: { family: 'Inter' }, major: 'Aptos Display' }).heading, 'Aptos Display');
+    assert.equal(resolveFontFamilies({ heading: { family: 'Inter' }, body: 'Aptos' }).heading, 'Aptos');
   });
   test('the font-scheme record takes code as a string; the two monospace records carry it', () => {
-    const base = { $schema: 'https://openpresentation.org/schema/opf-font-scheme/v1', id: 'team-mono', name: 'Team Mono', major: 'Inter', minor: 'Inter' };
+    const base = { $schema: 'https://openpresentation.org/schema/opf-font-scheme/v1', id: 'team-mono', name: 'Team Mono', heading: 'Inter', body: 'Inter' };
     assert.equal(validateCatalogRecord('fontSchemes', { ...base, code: 'JetBrains Mono' }).valid, true);
     assert.equal(validateCatalogRecord('fontSchemes', { ...base, code: { family: 'JetBrains Mono' } }).valid, false);
     assert.deepEqual(fontSchemes.filter((record) => record.code !== undefined).map((record) => [record.id, record.code]).sort(), [['consolas', 'Consolas'], ['courier-new', 'Courier New']]);
@@ -235,7 +235,7 @@ describe('fonts are family-name strings', () => {
 
 describe('FontScheme.app and scriptGroup', () => {
   test('app is powerpoint or google-slides, inline and in a record', () => {
-    const base = { $schema: 'https://openpresentation.org/schema/opf-font-scheme/v1', id: 'x', name: 'X', major: 'A', minor: 'B' };
+    const base = { $schema: 'https://openpresentation.org/schema/opf-font-scheme/v1', id: 'x', name: 'X', heading: 'A', body: 'B' };
     for (const app of ['powerpoint', 'google-slides']) {
       valid(deck({ design: { fontScheme: { id: 'aptos', app } } }));
       assert.equal(validateCatalogRecord('fontSchemes', { ...base, app }).valid, true, app);
@@ -254,7 +254,7 @@ describe('FontScheme.app and scriptGroup', () => {
     }
   });
   test('scriptGroup accepts latin, eastAsian and complexScript, and not the short names of 0.36', () => {
-    const base = { $schema: 'https://openpresentation.org/schema/opf-font-scheme/v1', id: 'x', name: 'X', major: 'A', minor: 'B' };
+    const base = { $schema: 'https://openpresentation.org/schema/opf-font-scheme/v1', id: 'x', name: 'X', heading: 'A', body: 'B' };
     for (const scriptGroup of ['latin', 'eastAsian', 'complexScript']) {
       valid(deck({ design: { fontScheme: { id: 'aptos', scriptGroup } } }));
       assert.equal(validateCatalogRecord('fontSchemes', { ...base, scriptGroup }).valid, true, scriptGroup);

@@ -140,18 +140,18 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/datasource-unknown": ex(
     "Name a data source that exists under `datasources`, add the one the dataset asks for, or write the data source inline as an object such as `{ \"src\": \"./data.csv\" }`. A string `datasource` is only ever an id.",
-    { datasources: { warehouse: { connector: "postgres" } }, datasets: { sales: { datasource: "wharehouse", columns: ["Quarter", "Revenue"], rows: [["Q1", 12]] } }, slides: [{ title: "Revenue", table: { dataset: "sales" } }] },
-    { datasources: { warehouse: { connector: "postgres" } }, datasets: { sales: { datasource: "warehouse", columns: ["Quarter", "Revenue"], rows: [["Q1", 12]] } }, slides: [{ title: "Revenue", table: { dataset: "sales" } }] },
+    { datasources: { warehouse: { kind: "postgres" } }, datasets: { sales: { datasource: "wharehouse", columns: ["Quarter", "Revenue"], rows: [["Q1", 12]] } }, slides: [{ title: "Revenue", table: { data: { dataset: "sales" } } }] },
+    { datasources: { warehouse: { kind: "postgres" } }, datasets: { sales: { datasource: "warehouse", columns: ["Quarter", "Revenue"], rows: [["Q1", 12]] } }, slides: [{ title: "Revenue", table: { data: { dataset: "sales" } } }] },
   ),
   "opf/dataset-field-unknown": ex(
     "Name only columns the dataset has. The message lists them.",
-    { datasets: { sales: { columns: ["Region", "Revenue"], rows: [["EMEA", 12]] } }, slides: [{ title: "Revenue", table: { dataset: "sales", fields: ["Regon"] } }] },
-    { datasets: { sales: { columns: ["Region", "Revenue"], rows: [["EMEA", 12]] } }, slides: [{ title: "Revenue", table: { dataset: "sales", fields: ["Region"] } }] },
+    { datasets: { sales: { columns: ["Region", "Revenue"], rows: [["EMEA", 12]] } }, slides: [{ title: "Revenue", table: { data: { dataset: "sales", fields: ["Regon"] } } }] },
+    { datasets: { sales: { columns: ["Region", "Revenue"], rows: [["EMEA", 12]] } }, slides: [{ title: "Revenue", table: { data: { dataset: "sales", fields: ["Region"] } } }] },
   ),
   "opf/data-column-duplicate": ex(
     "Rename one of the columns so every name is unique. Series, mappings and fields address columns by name.",
-    { datasets: { sales: { columns: ["Region", "Region"], rows: [["EMEA", 12]] } }, slides: [{ title: "Revenue", table: { dataset: "sales" } }] },
-    { datasets: { sales: { columns: ["Region", "Region-2"], rows: [["EMEA", 12]] } }, slides: [{ title: "Revenue", table: { dataset: "sales" } }] },
+    { datasets: { sales: { columns: ["Region", "Region"], rows: [["EMEA", 12]] } }, slides: [{ title: "Revenue", table: { data: { dataset: "sales" } } }] },
+    { datasets: { sales: { columns: ["Region", "Region-2"], rows: [["EMEA", 12]] } }, slides: [{ title: "Revenue", table: { data: { dataset: "sales" } } }] },
   ),
   "opf/chart-mapping-unknown-column": ex(
     "Name a column the chart data has in `mapping`. The message lists them.",

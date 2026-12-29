@@ -27,7 +27,7 @@ test('format-only and mixed file reporting preserve statuses without promoting e
 
 test('configured font catalogs prepare the same host-only family as the validation report',()=>{
   const dir=mkdtempSync(path.join(here,'../.validation-fonts-'));
-  try{const catalog={source:'pkg:validation-font-host',fontSchemes:{'only-here':{name:'Host mono',major:'Roboto Mono',minor:'Roboto Mono'}}};
+  try{const catalog={source:'pkg:validation-font-host',fontSchemes:{'only-here':{name:'Host mono',heading:'Roboto Mono',body:'Roboto Mono'}}};
     const deck={language:'en-US',catalogs:{brand:{source:catalog.source}},design:{fontScheme:'brand:only-here'},slides:[{title:'Host font',text:'Readable host-catalog content.'}]};
     writeFileSync(path.join(dir,'host.json'),JSON.stringify({catalogs:[catalog]}));
     const result=run(['validate','-','--config','host.json'],JSON.stringify(deck),dir);assert.equal(result.status,0,result.stderr||result.stdout);const report=JSON.parse(result.stdout);assert.equal(report.schemaValid,true);assert.equal(report.checks.layout,'measured');assert.equal(report.counts.error,0);

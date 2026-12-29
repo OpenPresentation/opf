@@ -32,7 +32,7 @@
     {
       "id": "revenue-table",
       "title": "EMEA revenue and plan",
-      "table": { "dataset": "revenue", "fields": ["Month", "Region", "Revenue", "On plan"] }
+      "table": { "data": { "dataset": "revenue", "fields": ["Month", "Region", "Revenue", "On plan"] } }
     },
     {
       "id": "inline-chart",

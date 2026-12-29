@@ -3,6 +3,7 @@
 // operation from a toolbar and a context menu: add (with a layout), duplicate, delete, hide, sections, split and merge. Each action is one
 // undoable session change from `slides.js`; the manager owns no document state, only the selection, and it announces every result in a
 // polite live region. Importing needs no DOM; mounting does.
+import { peopleDots } from "./collaborators.js";
 import {
   addSection, addSlide, duplicateSlides, hasSections, listSections, moveSection, moveSlides, moveSlidesBy, removeSection, removeSlides, renameSection, setHidden, setSection, slideTitle,
 } from "./slides.js";
@@ -60,7 +61,8 @@ const isMac = () => /Mac|iPhone|iPad/.test(globalThis.navigator?.platform ?? "")
  * (`"navigator"` or `"sorter"`), `toolbar` (an element to fill with the action buttons), `contentActions` (the RR-26 split and merge
  * functions: `{ splitSlideByBlocks, mergeSlides }`), `layoutOptions(presentation)` (layout choices for "Add slide with layout"), `onStatus(message)`
  * `autoRender` (false to skip the first draw), `pagesOf(presentation, index)` (LH-99: how many pages the export draws the slide on; a slide
- * that continues on two or more is drawn as a stack with its page count, and keeps its index) and `onError(error)`. Returns `{ render,
+ * that continues on two or more is drawn as a stack with its page count, and keeps its index) `openPanel(element, onClose)` (shows a question in the host's
+ * own panel and returns `{ close() }`; without it a question is a modal dialog) and `onError(error)`. Returns `{ render,
  * getSelection, setSelection, openLayoutPicker, destroy }`.
  */
 export function createSlideManager(container, options) {
@@ -126,6 +128,7 @@ export function createSlideManager(container, options) {
     focusIndex = Math.max(0, Math.min(slideCount - 1, focusIndex));
     // The current slide's section is never collapsed away from it.
     for (const section of sections) if (current() >= section.start && current() < section.start + section.count) collapsed.delete(sectionKey(sections, section));
+    for (const index of drawn.keys()) if (index >= slideCount) drawn.delete(index);
     const nodes = [];
     const sectionAtStart = new Map(sections.map((section) => [section.start, section]));
     const sectionOfIndex = (index) => sections.find((section) => index >= section.start && index < section.start + section.count);
@@ -136,18 +139,47 @@ export function createSlideManager(container, options) {
       if (owner && collapsed.has(sectionKey(sections, owner))) return;
       nodes.push(card(presentation, slide, index, slideCount));
     });
-    container.replaceChildren(...nodes);
+    // A long deck keeps the cards an edit left alone in place: only what changed is put in.
+    if (nodes.length === container.childNodes.length) {
+      const before = [...container.childNodes];
+      nodes.forEach((node, index) => { if (node !== before[index]) before[index].replaceWith(node); });
+    } else container.replaceChildren(...nodes);
     container.setAttribute("aria-label", variant === "sorter" ? "Slide sorter" : "Slides");
     if (hadFocus) container.querySelector(`.slide-card[data-index="${focusIndex}"]`)?.focus({ preventScroll: false });
     renderToolbar();
   }
+  /** The cards drawn last, by index, each with what it was drawn from. */
+  const drawn = new Map();
+  /** Who else is on each slide, by index (`setPeople`). */
+  let people = new Map();
   function card(presentation, slide, index, slideCount) {
+    const button = slideCard(presentation, slide, index, slideCount);
+    showPeople(index);
+    return button;
+  }
+  function showPeople(index) {
+    const kept = drawn.get(index), here = people.get(index), key = here ? JSON.stringify(here) : "";
+    if (!kept || (kept.people ?? "") === key) return;
+    kept.people = key;
+    kept.button.querySelector(".opf-people")?.remove();
+    const dots = peopleDots(doc, here);
+    if (dots) kept.button.querySelector(".thumbnail-content").append(dots);
+  }
+  function slideCard(presentation, slide, index, slideCount) {
     const selected = selection.has(index);
     const title = slideTitle(slide) || "Untitled slide";
     const hidden = slide.hidden === true;
     // WCAG 2.5.3 (label in name): the card has no aria-label. Its name is its own content (the number, the title and the "Hidden" badge;
     // the thumbnail is aria-hidden), so the name always contains the visible text. The position and the selection are the description.
     const position = `Slide ${index + 1} of ${slideCount}${selected && selection.size > 1 ? ", selected" : ""}`;
+    let html = "";
+    try { html = options.renderThumbnail?.(presentation, index) ?? ""; } catch { html = "Preview unavailable"; }
+    // LH-99: a slide the export continues on further pages is a stack of pages with its page count; it stays one card, at its index.
+    let pages = 1;
+    try { pages = Math.max(1, Math.trunc(Number(options.pagesOf?.(presentation, index) ?? 1)) || 1); } catch { pages = 1; }
+    const state = [title, hidden, position, selected, index === current(), index === focusIndex, pages, html], kept = drawn.get(index);
+    // The same card again, unless a host has filled an empty thumbnail since (Studio does, as the cards scroll in) or a drag has marked it.
+    if (kept && kept.button.className === "slide-card" && (html !== "" || !kept.thumbnail.hasChildNodes()) && state.every((value, at) => value === kept.state[at])) return kept.button;
     const button = el("button", {
       type: "button", class: "slide-card", draggable: "true", "data-index": index, "data-menu-label": `Slide ${index + 1} of ${slideCount}: ${title}`, "aria-current": String(index === current()),
       "aria-describedby": `${id}-${index}-position ${id}-hint`, "aria-keyshortcuts": "Alt+ArrowUp Alt+ArrowDown Delete", tabindex: index === focusIndex ? "0" : "-1",
@@ -158,16 +190,11 @@ export function createSlideManager(container, options) {
     // their dragstart and dragend bubble to the card.
     const number = el("span", { class: "thumbnail-number", draggable: "true", text: String(index + 1).padStart(2, "0") });
     const thumbnail = el("span", { class: "thumbnail", "aria-hidden": "true" });
-    let html = "";
-    try { html = options.renderThumbnail?.(presentation, index) ?? ""; } catch { html = "Preview unavailable"; }
     thumbnail.innerHTML = html;
     thumbnail.querySelectorAll("[tabindex]").forEach((node) => node.removeAttribute("tabindex"));
     const label = el("span", { class: "thumbnail-title", text: slideTitle(slide) || "Untitled slide" });
     const content = el("span", { class: "thumbnail-content", draggable: "true" }, thumbnail, label);
     if (hidden) content.append(" ", el("span", { class: "slide-badge", text: "Hidden" }));
-    // LH-99: a slide the export continues on further pages is a stack of pages with its page count; it stays one card, at its index.
-    let pages = 1;
-    try { pages = Math.max(1, Math.trunc(Number(options.pagesOf?.(presentation, index) ?? 1)) || 1); } catch { pages = 1; }
     if (pages > 1) {
       button.dataset.pages = String(pages);
       content.append(" ", el("span", { class: "slide-badge slide-pages", text: `${pages} pages` }));
@@ -180,6 +207,7 @@ export function createSlideManager(container, options) {
     button.addEventListener("contextmenu", (event) => { event.preventDefault(); if (!selection.has(index)) choose(index, {}); openMenu(event.clientX, event.clientY, button); });
     button.addEventListener("dragstart", (event) => dragStart(event, index, button));
     button.addEventListener("dragend", dragEnd);
+    drawn.set(index, { button, thumbnail, state });
     return button;
   }
   function sectionHeader(sections, section) {
@@ -474,9 +502,20 @@ export function createSlideManager(container, options) {
 
   // --- dialogs --------------------------------------------------------------------------------------
 
+  // A question of the list: in the host's side panel (`openPanel`), or in a modal dialog where there is none.
+  function asking(className, titleId) {
+    if (!options.openPanel) {
+      const element = el("dialog", { class: className, "aria-labelledby": titleId });
+      return { element, close: () => element.close(), open(closed) { doc.body.append(element); element.addEventListener("close", () => { element.remove(); closed(); }); element.showModal(); } };
+    }
+    const element = el("section", { class: className, "aria-labelledby": titleId });
+    let side = null;
+    element.addEventListener("keydown", (event) => { event.stopPropagation(); if (event.key === "Escape") { event.preventDefault(); side?.close(); } });
+    return { element, close: () => side?.close(), open(closed) { side = options.openPanel(element, closed); } };
+  }
   function ask(title, label, value = "", help = "") {
     return new Promise((resolve) => {
-      const dialog = el("dialog", { class: "opf-sm-dialog", "aria-labelledby": `${id}-ask-title` });
+      const dialog = asking("opf-sm-dialog", `${id}-ask-title`);
       const input = el("input", { type: "text", id: `${id}-ask-input`, value, autocomplete: "off", spellcheck: "false", maxlength: "120" });
       const form = el("form", { method: "dialog" },
         el("h2", { id: `${id}-ask-title`, text: title }),
@@ -484,8 +523,7 @@ export function createSlideManager(container, options) {
         help ? el("p", { class: "field-help", text: help }) : null,
         el("p", { class: "opf-sm-error", role: "alert" }),
         el("div", { class: "opf-sm-actions" }, el("button", { type: "button", class: "secondary", "data-cancel": "", text: "Cancel" }), el("button", { type: "submit", class: "primary", text: "OK" })));
-      dialog.append(form);
-      doc.body.append(dialog);
+      dialog.element.append(form);
       let result = null;
       form.addEventListener("submit", (event) => {
         event.preventDefault();
@@ -495,8 +533,7 @@ export function createSlideManager(container, options) {
         dialog.close();
       });
       form.querySelector("[data-cancel]").addEventListener("click", () => dialog.close());
-      dialog.addEventListener("close", () => { dialog.remove(); resolve(result); });
-      dialog.showModal();
+      dialog.open(() => resolve(result));
       input.select();
     });
   }
@@ -507,7 +544,7 @@ export function createSlideManager(container, options) {
     const choices = layoutChoices();
     if (!choices.length) { announce("No layouts are available"); return; }
     const opener = doc.activeElement;
-    const dialog = el("dialog", { class: "opf-sm-dialog opf-layout-dialog", "aria-labelledby": `${id}-layout-title` });
+    const dialog = asking("opf-sm-dialog opf-layout-dialog", `${id}-layout-title`);
     const filter = el("input", { type: "search", id: `${id}-layout-filter`, placeholder: "Filter layouts", autocomplete: "off" });
     const select = el("select", { id: `${id}-layout-list`, size: "9", "aria-label": "Layouts" });
     const detail = el("p", { class: "field-help", id: `${id}-layout-detail`, "aria-live": "polite" });
@@ -548,8 +585,7 @@ export function createSlideManager(container, options) {
       mode === "apply" ? null : el("label", { for: where.id, text: "Where" }), mode === "apply" ? null : where,
       el("p", { class: "opf-sm-error", role: "alert" }),
       el("div", { class: "opf-sm-actions" }, el("button", { type: "button", class: "secondary", "data-cancel": "", text: "Cancel" }), el("button", { type: "submit", class: "primary", text: mode === "apply" ? "Use layout" : "Add slide" })));
-    dialog.append(form);
-    doc.body.append(dialog);
+    dialog.element.append(form);
     filter.addEventListener("input", fill);
     select.addEventListener("change", describe);
     select.addEventListener("dblclick", () => form.requestSubmit());
@@ -568,9 +604,8 @@ export function createSlideManager(container, options) {
       } catch (error) { form.querySelector(".opf-sm-error").textContent = error.message; }
     });
     form.querySelector("[data-cancel]").addEventListener("click", () => dialog.close());
-    dialog.addEventListener("close", () => { dialog.remove(); if (!container.contains(doc.activeElement)) opener?.focus?.(); });
     fill();
-    dialog.showModal();
+    dialog.open(() => { if (!container.contains(doc.activeElement)) opener?.focus?.(); });
     filter.focus();
   }
 
@@ -683,10 +718,17 @@ export function createSlideManager(container, options) {
     toolbarButtons.duplicate.title = toolbarButtons.duplicate.getAttribute("aria-label");
     toolbarButtons.delete.setAttribute("aria-label", many ? `Delete ${list.length} slides` : "Delete slide");
     toolbarButtons.delete.title = toolbarButtons.delete.getAttribute("aria-label");
-    toolbarButtons.delete.disabled = list.length >= count();
+    // CE-10: off where the host's rule refuses it, with the reason as the tip.
+    const locked = (paths) => paths.map((path) => editor.canEdit?.(path)).find((answer) => answer?.allowed === false)?.reason;
+    const noDelete = locked(["/slides", ...list.map((index) => `/slides/${index}`)]), noHide = locked(list.map((index) => `/slides/${index}/hidden`)), noAdd = locked(["/slides"]);
+    toolbarButtons.delete.disabled = list.length >= count() || Boolean(noDelete);
+    if (noDelete) toolbarButtons.delete.title = noDelete;
+    toolbarButtons.duplicate.disabled = Boolean(noAdd);
+    if (noAdd) toolbarButtons.duplicate.title = noAdd;
+    toolbarButtons.hide.disabled = Boolean(noHide);
     const hideLabel = everyHidden ? (many ? "Show slides" : "Show slide") : (many ? "Hide slides" : "Hide slide");
     toolbarButtons.hide.setAttribute("aria-label", hideLabel);
-    toolbarButtons.hide.title = hideLabel;
+    toolbarButtons.hide.title = noHide ?? hideLabel;
     toolbarButtons.hide.replaceChildren(icon(everyHidden ? "show" : "hide"));
   }
 
@@ -697,6 +739,11 @@ export function createSlideManager(container, options) {
   if (options.autoRender !== false) render();
   return {
     render,
+    /** Show who else is on each slide: a map from slide index to `{ id, name, color, kind, owner?, status? }` lists. Only the cards that change are touched. */
+    setPeople(next) {
+      people = next;
+      for (const index of drawn.keys()) showPeople(index);
+    },
     getSelection: selectedList,
     setSelection(indices) {
       selection = new Set(indices);

@@ -19,6 +19,7 @@ export const PACKAGES = {
   '@openpresentation/gallery': 'packages/gallery',
   '@openpresentation/opf-render': 'packages/render',
   '@openpresentation/opf-pptx': 'packages/pptx',
+  '@openpresentation/opf-odp': 'packages/odp',
   '@openpresentation/opf-editor': 'packages/editor',
 };
 

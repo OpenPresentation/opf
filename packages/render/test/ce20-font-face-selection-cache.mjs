@@ -12,7 +12,7 @@ class ObservedAliases extends Map {
 }
 const face = (family, weight = 400, italic = false) => ({family, weight, italic});
 const families = (result) => [...new Set(result.map(entry => entry.family))].sort();
-const deck = (runs = 'Body') => ({name: 'Face selection', design: {fontScheme: {major: 'Requested', minor: 'Requested'}}, slides: [{title: 'Heading', text: runs}]});
+const deck = (runs = 'Body') => ({name: 'Face selection', design: {fontScheme: {heading: 'Requested', body: 'Requested'}}, slides: [{title: 'Heading', text: runs}]});
 const faces = [face('Chosen'), face('Chosen', 700), face('Chosen', 400, true), face('Other'), face('Other', 700), face('Other', 400, true)];
 
 // These schema-valid rich runs repeatedly request an alias while the layout fits
@@ -39,7 +39,7 @@ const faces = [face('Chosen'), face('Chosen', 700), face('Chosen', 400, true), f
   assert.deepEqual(families(analysis.faces(deck(), {}, registry)), ['Other'], 'changed aliases are current');
   registry.faces.push(face('Requested'), face('Requested', 700));
   assert.deepEqual(families(analysis.faces(deck(), {}, registry)), ['Requested'], 'newly held faces win over aliases');
-  const aptos = {name: 'Policy', design: {fontScheme: {major: 'Aptos Display', minor: 'Aptos'}}, slides: [{title: 'Heading', text: 'Body'}]};
+  const aptos = {name: 'Policy', design: {fontScheme: {heading: 'Aptos Display', body: 'Aptos'}}, slides: [{title: 'Heading', text: 'Body'}]};
   const policy = {faces: [face('Intos'), face('Intos Display', 700), ...faces], policy: 'none'};
   assert.deepEqual(families(analysis.faces(aptos, {}, policy)), ['Aptos', 'Aptos Display']);
   policy.policy = 'metric';
@@ -53,9 +53,9 @@ const faces = [face('Chosen'), face('Chosen', 700), face('Chosen', 400, true), f
 // Do not trim raw family keys: pickFace distinguishes a trailing space before
 // applying fallback. Italics, weights and symbol replacements keep their rules.
 {
-  const input = {name: 'Raw family', design: {fontScheme: {major: 'Chosen', minor: 'Chosen'}}, slides: [{text: [{text: 'Exact', fontFamily: 'Chosen'}, {text: 'Fallback', fontFamily: 'Chosen '}]}]};
+  const input = {name: 'Raw family', design: {fontScheme: {heading: 'Chosen', body: 'Chosen'}}, slides: [{text: [{text: 'Exact', fontFamily: 'Chosen'}, {text: 'Fallback', fontFamily: 'Chosen '}]}]};
   assert.deepEqual(families(presentationFaces(input, {}, {faces, fallbackFamily: 'Other'})), ['Chosen', 'Other']);
-  const symbols = {name: 'Symbols', design: {fontScheme: {major: 'Wingdings', minor: 'Wingdings'}}, slides: [{title: 'A', text: [{text: 'B', italic: true}, {text: 'C', bold: true}]}]};
+  const symbols = {name: 'Symbols', design: {fontScheme: {heading: 'Wingdings', body: 'Wingdings'}}, slides: [{title: 'A', text: [{text: 'B', italic: true}, {text: 'C', bold: true}]}]};
   assert.deepEqual(presentationFaces(symbols, {}, {faces: [face('Noto Sans Symbols 2')], policy: 'visual'}), [face('Noto Sans Symbols 2')]);
 }
 

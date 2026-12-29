@@ -37,7 +37,7 @@ describe("opf ingest --dataset", () => {
 	});
 
 	test("a re-import keeps what the dataset already declares, and a plain string column stays a plain string", async () => {
-		const before = { name: "Sales", language: "en-US", datasets: { sales: { columns: ["Month", { name: "Revenue", format: "$#,##0", type: "number", unit: "USD" }], rows: [["old", 1]] } }, slides: [{ title: "Sales", table: { dataset: "sales" } }] };
+		const before = { name: "Sales", language: "en-US", datasets: { sales: { columns: ["Month", { name: "Revenue", format: "$#,##0", type: "number", unit: "USD" }], rows: [["old", 1]] } }, slides: [{ title: "Sales", table: { data: { dataset: "sales" } } }] };
 		await writeFile(path.join(temp, "before.opf.json"), JSON.stringify(before));
 		await writeFile(path.join(temp, "again.csv"), "Month,Revenue,Region\n2026-09,11500,EMEA\n");
 		const after = JSON.parse(run(["ingest", "again.csv", "--as", "table", "--dataset", "sales", "--into", "before.opf.json"]).stdout);
@@ -52,7 +52,7 @@ describe("opf ingest --dataset", () => {
 });
 
 describe("data-cell-type", () => {
-	const broken = { name: "Typed", language: "en-US", datasets: { d: { columns: [{ name: "Month", type: "date" }, { name: "Revenue", type: "number" }], rows: [["2026-09", 11500], ["2026-10", "12100"], ["2026-11", "12%"]] } }, slides: [{ title: "Revenue", table: { dataset: "d" } }] };
+	const broken = { name: "Typed", language: "en-US", datasets: { d: { columns: [{ name: "Month", type: "date" }, { name: "Revenue", type: "number" }], rows: [["2026-09", 11500], ["2026-10", "12100"], ["2026-11", "12%"]] } }, slides: [{ title: "Revenue", table: { data: { dataset: "d" } } }] };
 
 	test("validate warns at the cell and fix --audits stores the convertible one, leaving the other", async () => {
 		await writeFile(path.join(temp, "broken.opf.json"), JSON.stringify(broken));

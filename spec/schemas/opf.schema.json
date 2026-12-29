@@ -551,7 +551,7 @@
         },
         "fontScheme": {
           "$ref": "#/$defs/CatalogReference",
-          "description": "Font-scheme reference (a bare id or 'name:id') for this language's script slot when targeting PowerPoint output. Its major/minor families fill the language's script slot (eastAsian or complexScript, chosen by 'script') unless the effective design font scheme sets that slot itself; the latin slot always follows the design font scheme. Without it, engines use the default script fonts of their language vocabulary."
+          "description": "Font-scheme reference (a bare id or 'name:id') for this language's script slot when targeting PowerPoint output. Its heading and body families fill the language's script slot (eastAsian or complexScript, chosen by 'script') unless the effective design font scheme sets that slot itself; the latin slot always follows the design font scheme. Without it, engines use the default script fonts of their language vocabulary."
         },
         "googleFontScheme": {
           "$ref": "#/$defs/CatalogReference",
@@ -1127,37 +1127,37 @@
     "FontScheme": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Typography selections used by the design system. The pair fields (major, minor) and refinement fields (type, app, scriptGroup) mirror font-scheme.schema.json (https://openpresentation.org/schema/opf-font-scheme/v1) so library records and inline OPF overrides are interchangeable on those fields.\n\nTwo parallel models are supported and may be mixed:\n- OOXML pairs (major, minor) - heading and body family names that round-trip directly to PowerPoint majorFont/minorFont entries.\n- Abstract roles (heading, body, accent, code) - OPF-specific font family names the engine maps onto the OOXML pair when serializing. Convenient for inline overrides and for adding accent/code roles that don't have a direct OOXML slot. Catalog records may also carry 'code' (for example the consolas and courier-new records); heading, body and accent are not part of the catalog record schema. A role is a family name only: weight, style and letter spacing come from the text styles, and PowerPoint has no numeric weight.\n\nIn design.fontScheme, 'id' resolves a fontSchemes record as the base; pair and role overrides on the same object take precedence over the resolved scheme. The string form of design.fontScheme is equivalent to setting only 'id'.",
+      "description": "The fonts of a design. Four roles, each a font family name: heading, body, accent and code. Weight, style and letter spacing come from the text styles.\n\nIn design.fontScheme, 'id' takes a fontSchemes record as the base, and every other field on the same object takes precedence over it. The string form of design.fontScheme is the same as setting only 'id'. A catalog record (font-scheme.schema.json, https://openpresentation.org/schema/opf-font-scheme/v1) has the same fields, so a record and an inline object are interchangeable.",
       "properties": {
         "id": {
           "$ref": "#/$defs/CatalogReference",
           "description": "Font-scheme reference (a bare id or 'name:id') resolved as the base; field overrides on the surrounding FontScheme object take precedence over the resolved scheme.",
           "examples": ["aptos", "tenorite", "seaford", "noto-sans", "figtree", "lora-figtree"]
         },
-        "major": {
+        "heading": {
           "type": "string",
-          "description": "Heading (major) font family — mirrors the OOXML majorFont entry. Pairs with 'minor'.",
+          "description": "Font family of titles and headings: the heading font of a PowerPoint theme (majorFont).",
           "examples": ["Aptos Display", "Calibri", "Microsoft YaHei", "Arial Black"]
         },
-        "minor": {
+        "body": {
           "type": "string",
-          "description": "Body (minor) font family — mirrors the OOXML minorFont entry. Pairs with 'major'.",
+          "description": "Font family of body text: the body font of a PowerPoint theme (minorFont).",
           "examples": ["Aptos", "Calibri", "Microsoft YaHei", "Arial"]
         },
         "eastAsian": {
           "type": "object",
           "additionalProperties": false,
           "minProperties": 1,
-          "description": "East Asian script fonts. Maps to the OOXML a:ea element of majorFont (major) and minorFont (minor), and to run-level a:ea. When set, they fill the eastAsian slot for every language; when omitted, the slot comes from this scheme's own major/minor when scriptGroup is 'eastAsian' and the scheme's languages list is empty or names the presentation language, then from the presentation language's font scheme for East Asian languages, and otherwise from the latin (major/minor) families. A missing 'major' or 'minor' falls back to the other.",
+          "description": "East Asian script fonts. PowerPoint's a:ea fonts, in the theme and on runs. When set, they fill the eastAsian slot for every language; when omitted, the slot comes from this scheme's own heading and body families when scriptGroup is 'eastAsian' and the scheme's languages list is empty or names the presentation language, then from the presentation language's font scheme for East Asian languages, and otherwise from the latin heading and body families. A missing 'heading' or 'body' falls back to the other.",
           "properties": {
-            "major": {
+            "heading": {
               "type": "string",
-              "description": "Heading (major) eastAsian font family — mirrors majorFont a:ea.",
+              "description": "Font family of East Asian text in titles and headings.",
               "examples": ["Noto Sans JP", "Meiryo", "Microsoft YaHei"]
             },
-            "minor": {
+            "body": {
               "type": "string",
-              "description": "Body (minor) eastAsian font family — mirrors minorFont a:ea.",
+              "description": "Font family of East Asian body text.",
               "examples": ["Noto Sans JP", "Meiryo", "Microsoft YaHei"]
             }
           }
@@ -1166,16 +1166,16 @@
           "type": "object",
           "additionalProperties": false,
           "minProperties": 1,
-          "description": "Complex-script fonts (for example Arabic, Hebrew, Indic and Thai). Maps to the OOXML a:cs element of majorFont (major) and minorFont (minor), and to run-level a:cs. When set, they fill the complexScript slot for every language; when omitted, the slot comes from this scheme's own major/minor when scriptGroup is 'complexScript' and the scheme's languages list is empty or names the presentation language, then from the presentation language's font scheme for complex-script languages, and otherwise from the latin (major/minor) families. A missing 'major' or 'minor' falls back to the other.",
+          "description": "Complex-script fonts (for example Arabic, Hebrew, Indic and Thai). PowerPoint's a:cs fonts, in the theme and on runs. When set, they fill the complexScript slot for every language; when omitted, the slot comes from this scheme's own heading and body families when scriptGroup is 'complexScript' and the scheme's languages list is empty or names the presentation language, then from the presentation language's font scheme for complex-script languages, and otherwise from the latin heading and body families. A missing 'heading' or 'body' falls back to the other.",
           "properties": {
-            "major": {
+            "heading": {
               "type": "string",
-              "description": "Heading (major) complexScript font family — mirrors majorFont a:cs.",
+              "description": "Font family of complex-script text in titles and headings.",
               "examples": ["Noto Sans Arabic", "Arial", "Mangal"]
             },
-            "minor": {
+            "body": {
               "type": "string",
-              "description": "Body (minor) complexScript font family — mirrors minorFont a:cs.",
+              "description": "Font family of complex-script body text.",
               "examples": ["Noto Sans Arabic", "Arial", "Mangal"]
             }
           }
@@ -1193,23 +1193,15 @@
         "scriptGroup": {
           "type": "string",
           "enum": ["latin", "eastAsian", "complexScript"],
-          "description": "The script group this scheme is intended for: 'latin' for Latin-script content and every script outside the other two groups (Cyrillic and Greek too), 'eastAsian' for East Asian scripts, 'complexScript' for Complex Scripts (Arabic, Hebrew, Indic, Thai). The names match the 'eastAsian' and 'complexScript' slot keys. As the design font scheme, an 'eastAsian' or 'complexScript' scheme also fills that script slot with its own major/minor families when its languages list is empty or names the presentation language."
-        },
-        "heading": {
-          "type": "string",
-          "description": "Abstract role: font family name used for slide titles and headings. Maps onto the OOXML major slot when serializing."
-        },
-        "body": {
-          "type": "string",
-          "description": "Abstract role: font family name used for body copy. Maps onto the OOXML minor slot when serializing."
+          "description": "The script group this scheme is intended for: 'latin' for Latin-script content and every script outside the other two groups (Cyrillic and Greek too), 'eastAsian' for East Asian scripts, 'complexScript' for Complex Scripts (Arabic, Hebrew, Indic, Thai). The names match the 'eastAsian' and 'complexScript' slot keys. As the design font scheme, an 'eastAsian' or 'complexScript' scheme also fills that script slot with its own heading and body families when its languages list is empty or names the presentation language."
         },
         "accent": {
           "type": "string",
-          "description": "Abstract role: font family name used for accent text. When set, the slide tag (eyebrow) and the quote body use this family instead of the body and heading families; nothing else changes. resolveFontFamilies() returns it as accent only when the scheme defines it. No direct OOXML slot: PPTX export writes it on those runs, and the theme fonts stay major/minor."
+          "description": "Font family of accent text. When set, the slide tag (eyebrow) and the quote body use this family instead of the body and heading families; nothing else changes. resolveFontFamilies() returns it as accent only when the scheme defines it. A PowerPoint theme has no accent font, so PPTX export writes it on those runs."
         },
         "code": {
           "type": "string",
-          "description": "Abstract role: monospaced font family name used for code blocks and for inline code runs (TextRun.code). No direct OOXML slot. Resolution: this override, then the resolved font-scheme record's 'code' (for example Consolas for the consolas scheme), then the engine fallback Roboto Mono. Heading and body families are never used as the code fallback."
+          "description": "Monospaced font family of code blocks and inline code runs (TextRun.code). A PowerPoint theme has no code font, so PPTX export writes it on those runs. Resolution: this override, then the resolved font-scheme record's 'code' (for example Consolas for the consolas scheme), then the engine fallback Roboto Mono. Heading and body families are never used as the code fallback."
         }
       }
     },
@@ -2054,7 +2046,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["background"],
-      "description": "A variant of the deck's single color scheme, as a mapping over its twelve slots (PowerPoint's clrMap): 'background' is the slot the slide background and the role bg1 take, and with it the other roles: light1 maps bg1 = light1, tx1 = dark1, bg2 = light2, tx2 = dark2; dark1 maps bg1 = dark1, tx1 = light1, bg2 = dark2, tx2 = light2; light2 and dark2 make that slot both the background and the alternate surface (light2: bg1 = bg2 = light2, tx1 = dark1, tx2 = dark2; dark2: bg1 = bg2 = dark2, tx1 = light1, tx2 = light2), which is how a slide with that theme background has always been drawn. An accent background (accent1 to accent6) is both bg1 and bg2, with the text family (light1 and light2, or dark1 and dark2) that reads better on it; see ColorVariantSlot. Text, secondary text, the card surface and every neutral (borders, gridlines, chart axis, code panel) follow the map. The PowerPoint export writes it as the master's clrMap, or a slide's clrMapOvr.",
+      "description": "A variant of the deck's single color scheme, as a mapping over its twelve slots (PowerPoint's clrMap): 'background' is the slot the slide background and the role bg1 take, and with it the other roles: light1 maps bg1 = light1, tx1 = dark1, bg2 = light2, tx2 = dark2; dark1 maps bg1 = dark1, tx1 = light1, bg2 = dark2, tx2 = light2; light2 maps bg1 = light2, tx1 = dark1, bg2 = light1, tx2 = dark2, so cards are light1 on the light2 slide; dark2 makes that slot both the background and the alternate surface (bg1 = bg2 = dark2, tx1 = light1, tx2 = light2). An accent background (accent1 to accent6) is both bg1 and bg2, with the text family (light1 and light2, or dark1 and dark2) that reads better on it; see ColorVariantSlot. Text, secondary text, the card surface and every neutral (borders, gridlines, chart axis, code panel) follow the map. The PowerPoint export writes it as the master's clrMap, or a slide's clrMapOvr.",
       "properties": {
         "background": {
           "$ref": "#/$defs/ColorVariantSlot",
@@ -4480,7 +4472,7 @@
         },
         "composition": {
           "$ref": "#/$defs/Composition",
-          "description": "Arrangement within this group. Only minFontSizePx, maxFontSizePx and overflow inherit from the parent; strict overflow cannot be weakened."
+          "description": "Arrangement within this group. Only minFontSize, maxFontSize and overflow inherit from the parent; strict overflow cannot be weakened."
         },
         "fontWeight": {
           "$ref": "#/$defs/FontWeight",
@@ -5370,7 +5362,7 @@
               "type": "number",
               "exclusiveMinimum": 0,
               "maximum": 4000,
-              "description": "Run font size in points, the unit presenters know from PowerPoint, up to PowerPoint's largest run size of 4000 points. One point is 4/3 reference pixels at a 720-pixel short edge, so 12 points corresponds to 16 reference pixels (composition.minFontSizePx: 16). Other fields state their own units, including inches, reference pixels, fractional geometry and chart data-axis values."
+              "description": "Run font size in points, the unit presenters know from PowerPoint, up to PowerPoint's largest run size of 4000 points. One point is 4/3 reference pixels at a 720-pixel short edge, so 12 points corresponds to 16 reference pixels (the default composition.minFontSize). Other fields state their own units, including inches, reference pixels, fractional geometry and chart data-axis values."
             },
             "fontFamily": {
               "type": "string",
@@ -5682,7 +5674,7 @@
           "type": "number",
           "exclusiveMinimum": 0,
           "maximum": 4000,
-          "description": "The size of the header or footer text in points, as a run's fontSize and with its bounds (engine default 9.75, which is 13 reference pixels). A size under the readability floor (composition.minFontSizePx, 12 points by default) is drawn at the floor, so the default footer is 12 points unless the slide lowers the floor."
+          "description": "The size of the header or footer text in points, as a run's fontSize and with its bounds (engine default 9.75, which is 13 reference pixels). A size under the readability floor (composition.minFontSize, 12 points by default) is drawn at the floor, so the default footer is 12 points unless the slide lowers the floor."
         },
         "fontWeight": {
           "$ref": "#/$defs/FontWeight",
@@ -5715,7 +5707,7 @@
           "type": "number",
           "exclusiveMinimum": 0,
           "maximum": 4000,
-          "description": "The tag's size in points, as a run's fontSize and with its bounds (engine default 16.5, which is 22 reference pixels). A size under the readability floor (composition.minFontSizePx, 12 points by default) is drawn at the floor, and validation warns (opf/tag-size-raised)."
+          "description": "The tag's size in points, as a run's fontSize and with its bounds (engine default 16.5, which is 22 reference pixels). A size under the readability floor (composition.minFontSize, 12 points by default) is drawn at the floor, and validation warns (opf/tag-size-raised)."
         },
         "fontWeight": {
           "$ref": "#/$defs/FontWeight",
@@ -6286,15 +6278,14 @@
     },
     "Table": {
       "type": "object",
-      "description": "Table content, inline or dataset-backed. An inline table has 'rows' (required) and optional 'columns'. A dataset-backed table has 'dataset' (required) and optional 'fields', and no 'rows' or 'columns': it takes its headers, rows and column formats from the dataset (per-cell styles need an inline table).",
+      "description": "Table content, inline or dataset-backed. An inline table has 'rows' (required) and optional 'columns'. A dataset-backed table has 'data' ({ \"dataset\", \"fields\" }) and no 'rows' or 'columns': it takes its headers, rows and column formats from the dataset (per-cell styles need an inline table).",
       "additionalProperties": false,
-      "if": { "required": ["dataset"] },
+      "if": { "required": ["data"] },
       "then": {
         "properties": { "rows": false, "columns": false }
       },
       "else": {
-        "required": ["rows"],
-        "properties": { "fields": false }
+        "required": ["rows"]
       },
       "properties": {
         "columns": {
@@ -6352,13 +6343,9 @@
             ]
           ]
         },
-        "dataset": {
-          "$ref": "#/$defs/DatasetId",
-          "description": "Id of a top-level dataset that supplies this table's headers, rows and column formats. Excludes 'rows' and 'columns'. An unknown id is a 'dataset-unknown' error."
-        },
-        "fields": {
-          "$ref": "#/$defs/DatasetFields",
-          "description": "Dataset tables only: the dataset columns to show, by name and in order. Absent shows every column. An unknown name is a 'dataset-field-unknown' error."
+        "data": {
+          "$ref": "#/$defs/DatasetRef",
+          "description": "The top-level dataset that supplies this table's headers, rows and column formats, and optionally the columns to show ('fields', by name and in order). Excludes 'rows' and 'columns'. An unknown id is a 'dataset-unknown' error, an unknown name a 'dataset-field-unknown' error."
         },
         "alt": {
           "type": "string",
@@ -6535,7 +6522,7 @@
     "DataSource": {
       "type": "object",
       "additionalProperties": false,
-      "description": "A place data comes from: what it is and on what terms, not what was taken from it or when (that is the dataset's). Engines never read, fetch or refresh it; they keep it through editing, export and re-import. It never holds credentials: no password, token or key in 'src' or anywhere else (opf/datasource-credentials warns about a user and password in 'src' and a key or token in its query string); a host keeps secrets in its own store and names the connection in 'connector' or 'extensions'.",
+      "description": "A place data comes from: what it is and on what terms, not what was taken from it or when (that is the dataset's). Engines never read, fetch or refresh it; they keep it through editing, export and re-import. It never holds credentials: no password, token or key in 'src' or anywhere else (opf/datasource-credentials warns about a user and password in 'src' and a key or token in its query string); a host keeps secrets in its own store and names the connection in 'kind' or 'extensions'.",
       "properties": {
         "title": {
           "type": "string",
@@ -6547,7 +6534,7 @@
           "description": "Free-form note about the data source.",
           "examples": ["Finance export, unaudited"]
         },
-        "connector": {
+        "kind": {
           "type": "string",
           "description": "The kind of data source, in the host's or the author's words: a name a tool recognizes, such as 'csv', 'xlsx', 'postgres', 'bigquery' or 'rest'. Engines do not interpret it. It also says what language a dataset's 'query' is written in.",
           "examples": ["xlsx", "postgres", "rest"]
@@ -6573,7 +6560,7 @@
           "description": "Custom data passthrough, for example the connection settings a host owns; ignored by the engine but preserved across read/write round-trips. Never credentials."
         }
       },
-      "examples": [{ "title": "Finance warehouse", "connector": "postgres", "src": "postgres://warehouse.acme.com/finance", "license": "Internal use only", "refreshEvery": "P1D" }]
+      "examples": [{ "title": "Finance warehouse", "kind": "postgres", "src": "postgres://warehouse.acme.com/finance", "license": "Internal use only", "refreshEvery": "P1D" }]
     },
     "DataSources": {
       "type": "object",
@@ -6582,8 +6569,8 @@
       "additionalProperties": { "$ref": "#/$defs/DataSource" },
       "examples": [
         {
-          "warehouse": { "title": "Finance warehouse", "connector": "postgres", "src": "postgres://warehouse.acme.com/finance", "refreshEvery": "P1D" },
-          "forecast": { "title": "FY26 forecast workbook", "connector": "xlsx", "src": "https://example.com/revenue.xlsx", "license": "CC-BY-4.0" }
+          "warehouse": { "title": "Finance warehouse", "kind": "postgres", "src": "postgres://warehouse.acme.com/finance", "refreshEvery": "P1D" },
+          "forecast": { "title": "FY26 forecast workbook", "kind": "xlsx", "src": "https://example.com/revenue.xlsx", "license": "CC-BY-4.0" }
         }
       ]
     },
@@ -6709,7 +6696,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["dataset"],
-      "description": "Chart data taken from a top-level dataset. Engines inline it before plotting; 'chart.mapping' names columns after the 'fields' selection.",
+      "description": "A chart's or table's data taken from a top-level dataset. Engines inline it before drawing; 'chart.mapping' and 'table.colorScale' name columns after the 'fields' selection.",
       "properties": {
         "dataset": {
           "$ref": "#/$defs/DatasetId",
@@ -7085,9 +7072,9 @@
                 }
               ]
             },
-            { "const": false }
+            { "const": "none" }
           ],
-          "description": "The catalog bare ids come from: its source and the records of it this document embeds. false turns off the catalog fallback for bare ids.",
+          "description": "The catalog bare ids come from: its source and the records of it this document embeds. \"none\" turns off the catalog fallback for bare ids.",
           "examples": [
             {
               "source": "https://www.pptx.gallery",
@@ -7095,7 +7082,7 @@
                 "two-column": { "name": "Two column", "regions": [{ "name": "title" }, { "direction": "row", "regions": [{ "name": "primary", "accepts": ["text"] }, { "name": "secondary", "accepts": ["text"] }] }] }
               }
             },
-            false
+            "none"
           ]
         },
         "custom": {
@@ -7135,7 +7122,7 @@
         "source": { "$ref": "#/$defs/CatalogSource" },
         "layouts": {
           "$ref": "#/$defs/CatalogRecords",
-          "description": "Layout records keyed by id, each with the fields of https://openpresentation.org/schema/opf-layout/v2. Referenced from Slide.layout."
+          "description": "Layout records keyed by id, each with the fields of https://openpresentation.org/schema/opf-layout/v1. Referenced from Slide.layout."
         },
         "themes": {
           "$ref": "#/$defs/CatalogRecords",
@@ -7463,7 +7450,7 @@
     "Composition": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow (not mode, columns, weights, anchor, distribute or tracks). Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, headingGap, minFontSizePx, maxFontSizePx and overflow rather than mode, columns, weights, anchor, distribute or tracks (the record, its splits and its regions take anchor themselves).",
+      "description": "Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSize, maxFontSize and overflow (not mode, columns, weights, anchor, distribute or tracks). Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, headingGap, minFontSize, maxFontSize and overflow rather than mode, columns, weights, anchor, distribute or tracks (the record, its splits and its regions take anchor themselves).",
       "properties": {
         "mode": {
           "type": "string",
@@ -7512,17 +7499,17 @@
           },
           "description": "Relative track sizes: columns for row/grid/auto, rows for column. Omitted tracks have weight 1; extra weights are ignored."
         },
-        "minFontSizePx": {
+        "minFontSize": {
           "type": "number",
-          "minimum": 8,
-          "maximum": 32,
-          "description": "Minimum readable text size in reference pixels at a 720-pixel canvas short edge. Default 16. Overflow is diagnosed when text cannot fit at this size."
+          "minimum": 6,
+          "maximum": 24,
+          "description": "Smallest text size in points, as every font size, on a slide 7.5 inches (720 reference pixels) on its short edge. Default 12. Overflow is diagnosed when text cannot fit at this size."
         },
-        "maxFontSizePx": {
+        "maxFontSize": {
           "type": "number",
-          "minimum": 8,
-          "maximum": 200,
-          "description": "Largest body text size in reference pixels at a 720-pixel canvas short edge: paragraphs, lists, quotes, metrics and timelines are never set larger, their growth included (headings, tables, code and charts keep their sizes). Never lowers text under minFontSizePx. paginate writes it on the pages after the first, so the pages of one slide share its type sizes."
+          "minimum": 6,
+          "maximum": 150,
+          "description": "Largest body text size in points on a slide 7.5 inches (720 reference pixels) on its short edge: paragraphs, lists, quotes, metrics and timelines are never set larger, their growth included (headings, tables, code and charts keep their sizes). Never lowers text under minFontSize. paginate writes it on the pages after the first, so the pages of one slide share its type sizes."
         },
         "overflow": {
           "type": "string",

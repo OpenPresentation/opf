@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { startWorkspacePage, deck } from './support/workspace-page.mjs';
 
 // CE-29 in a real browser: the Design quick menu (src/design-menu.js) mounted on a bare page with the package stylesheet and the gallery catalog.
-// It opens the editor's one panel (src/panel.js): a dialog with a header and Close, a segmented switch of four tabs (Theme, Colors, Fonts, Layout;
+// It opens the editor's one panel (src/panel.js): a dialog with a header and Close, a segmented switch of five tabs (Theme, Colors, Background, Fonts, Layout;
 // a tablist driven by the arrow keys), one section at a time whose choices are a menu of menuitemradio rows, and a foot that says what the last
 // choice did with Undo. Covers the structure and ARIA, the current choice marked, the tabs and the rows by keyboard, applying a theme, color scheme,
 // font scheme and layout (one undoable edit with source "design-menu", the panel stays open, the foot's Undo), following external changes and
@@ -74,7 +74,7 @@ try {
   assert.equal(await dialog().isVisible(), true);
   assert.equal(await ev(() => document.querySelector('.opf-design-menu-popover').classList.contains('opf-panel')), true, 'the one panel of the editor');
   assert.equal(await page.getByRole('tablist', { name: 'Design' }).isVisible(), true);
-  assert.deepEqual(await tabLabels(), ['Theme', 'Colors', 'Fonts', 'Layout']);
+  assert.deepEqual(await tabLabels(), ['Theme', 'Colors', 'Background', 'Fonts', 'Layout']);
   assert.equal(await tab('Theme').getAttribute('aria-selected'), 'true');
   assert.equal(await page.getByRole('tab', { name: 'Theme Night', exact: true }).count(), 1, 'a tab\'s name also says the current choice');
   assert.equal(await tab('Theme').getAttribute('aria-selected'), 'true', 'the panel opens on Theme');
@@ -83,7 +83,8 @@ try {
   assert.equal(await menu('Theme').getByRole('menuitemradio').count(), 6, 'the six gallery themes: studio, night and gazette, then minimal, classic and bold');
   assert.match(await page.locator('.opf-design-menu-group[data-active] .opf-design-menu-group-label').innerText(), /^THEME · 6$/i, 'a small label over the choices');
   await tab('Colors').click();
-  assert.equal(await menu('Colors').getByRole('menuitemradio').count(), 16);
+  const schemeCount = await ev(() => Object.keys(window.opfWs.gallery.colorSchemes).length);
+  assert.equal(await menu('Colors').getByRole('menuitemradio').count(), schemeCount, 'every gallery color scheme');
   await tab('Layout').click();
   const layoutIds = await ev(() => Object.keys(window.opfWs.gallery.layouts));
   const layoutChoices = await menu('This slide: Layout').getByRole('menuitemradio').evaluateAll(nodes => nodes.map(node => node.dataset.value));
@@ -167,7 +168,7 @@ try {
     const tabs = [...list.querySelectorAll('[role=tab]')];
     return { label: list.getAttribute('aria-label'), selected: tabs.filter((t) => t.getAttribute('aria-selected') === 'true').map((t) => t.tabIndex), others: tabs.filter((t) => t.getAttribute('aria-selected') !== 'true').map((t) => t.tabIndex), controls: tabs.every((t) => document.getElementById(document.getElementById(t.getAttribute('aria-controls'))?.getAttribute('aria-labelledby'))?.closest('[role=tab]') === t) };
   });
-  assert.deepEqual(tablist, { label: 'Design', selected: [0], others: [-1, -1, -1], controls: true }, 'one tab in the Tab order; each tab controls its labelled tabpanel');
+  assert.deepEqual(tablist, { label: 'Design', selected: [0], others: [-1, -1, -1, -1], controls: true }, 'one tab in the Tab order; each tab controls its labelled tabpanel');
   // Tab and Shift+Tab move through the panel; past the last control the focus leaves and the popover closes.
   await page.keyboard.press('Shift+Tab');
   assert.equal(await ev(() => document.activeElement.getAttribute('aria-label')), 'Close', 'Shift+Tab from the tab reaches Close');
@@ -199,6 +200,9 @@ try {
   // ---- applying a theme: one undoable edit, the panel stays open, the foot says it with Undo ------------------------------------------------------
   await trigger().click();
   assert.match(await foot().innerText(), /A theme sets colors, fonts and backgrounds together/, 'the Theme section has a hint in its foot');
+  await tab('Background').click();
+  assert.match(await foot().innerText(), /switch between dark and light with the background/, 'and so does Background');
+  await tab('Theme').click();
   await radio('Theme', 'Gazette').click();
   assert.equal(await dialog().isVisible(), true, 'the panel stays open to try more');
   let d = await doc();
@@ -246,6 +250,21 @@ try {
   await ev(() => window.t.session.undo());
   assert.equal((await doc()).slides[0].layout, 'text');
   assert.equal((await ev(() => window.t.sources)).filter((name) => name === 'design-menu').length, 5, 'one design-menu edit per choice');
+  // Background: PowerPoint's four styles in its order. A choice writes the slot for the deck and takes the plain color that would hide it along.
+  await ev(() => window.t.session.applyPatch([{ op: 'add', path: '/design/background', value: '#101820' }], { source: 'host' }));
+  await tab('Background').click();
+  assert.deepEqual(await menu('Background').getByRole('menuitemradio').evaluateAll((nodes) => nodes.map((node) => [node.dataset.value, node.textContent.trim()])), [['light1', 'Light 1'], ['light2', 'Light 2'], ['dark2', 'Dark 2'], ['dark1', 'Dark 1']]);
+  assert.equal(await ev(() => [...document.querySelectorAll('.opf-design-menu-tab-label')].every((node) => node.offsetWidth <= node.parentElement.clientWidth)), true, 'no tab name is cut off');
+  await radio('Background', 'Light 2').click();
+  d = await doc();
+  assert.deepEqual([d.design.variant, d.design.background], ['light2', undefined]);
+  assert.deepEqual(await checkedIn('background'), ['light2']);
+  assert.match((await ev(() => window.t.status)).at(-1), /^Background set to Light 2\./);
+  await foot().getByRole('button', { name: 'Undo' }).click();
+  d = await doc();
+  assert.deepEqual([d.design.variant, d.design.background], [undefined, '#101820'], 'one undo step');
+  await ev(() => window.t.session.undo());
+  await tab('Layout').click();
   // The layout section follows the slide the host shows.
   await ev(() => { window.t.slide = 1; window.t.menu.refresh(); });
   assert.deepEqual(await checkedIn('layout'), [], 'slide 2 has no layout of its own');
@@ -447,16 +466,16 @@ try {
   assert.ok(swatches.every((color) => /^rgb/.test(color)));
   assert.equal(await ev(() => getComputedStyle(document.querySelector('[data-section=colors] .opf-design-menu-list')).gridTemplateColumns.split(' ').length), 2, 'two columns');
   const cut = await ev(() => { const names = [...document.querySelectorAll('[data-section=colors].opf-design-menu-item .opf-design-menu-label')]; return { count: names.length, width: document.querySelector('.opf-design-menu-popover').getBoundingClientRect().width, cut: names.filter((name) => name.scrollWidth > name.clientWidth).map((name) => name.textContent) }; });
-  assert.deepEqual(cut, { count: 16, width: 360, cut: [] }, 'none of the 16 color scheme names is truncated at 360px');
+  assert.deepEqual(cut, { count: await ev(() => Object.keys(window.opfWs.gallery.colorSchemes).length), width: 360, cut: [] }, 'no color scheme name is truncated at 360px');
   await tab('Layout').click();
   assert.equal(await ev(() => getComputedStyle(document.querySelector('[data-section=layout] .opf-design-menu-list')).gridTemplateColumns.split(' ').length), 3, 'three columns of layouts');
   assert.ok(await radio('This slide: Layout', 'Metrics').locator('.opf-design-menu-thumb-block[data-shape="metrics"]').count() >= 1, 'a schematic drawn from the layout\'s regions');
   await tab('Fonts').click();
   // Every row asks for its own face (the browser draws it where this computer has it or the editor loaded it), the UI font after it.
-  const faces = await ev(() => [...document.querySelectorAll('[data-section=fonts].opf-design-menu-item')].map((row) => ({ major: row.dataset.major, name: getComputedStyle(row.querySelector('.opf-design-menu-label')).fontFamily, sample: getComputedStyle(row.querySelector('.opf-design-menu-sample')).fontFamily })));
+  const faces = await ev(() => [...document.querySelectorAll('[data-section=fonts].opf-design-menu-item')].map((row) => ({ heading: row.dataset.heading, name: getComputedStyle(row.querySelector('.opf-design-menu-label')).fontFamily, sample: getComputedStyle(row.querySelector('.opf-design-menu-sample')).fontFamily })));
   assert.equal(faces.length, 42);
   const unquote = (value) => value.split(',')[0].trim().replace(/^["']|["']$/g, '');
-  assert.deepEqual(faces.filter((row) => unquote(row.name) !== row.major || unquote(row.sample) !== row.major), [], 'each row names its own family first in its computed font-family, the name and the "Ag"');
+  assert.deepEqual(faces.filter((row) => unquote(row.name) !== row.heading || unquote(row.sample) !== row.heading), [], 'each row names its own family first in its computed font-family, the name and the "Ag"');
   assert.ok(faces.every((row) => /Inter|system-ui|sans-serif/.test(row.name.split(',').slice(1).join(','))), 'then the UI font');
   assert.match(await radio('Fonts', 'Consolas').locator('.opf-design-menu-label').evaluate((node) => node.style.fontFamily), /^"Consolas", var\(--opf-ui-font\)$/, 'whether or not a face of that family is loaded in the document');
   assert.match(await foot().innerText(), /A name is drawn in its own face where that face is available here\.$/);
@@ -479,7 +498,7 @@ try {
   await mount({ options: { labels: { trigger: 'Aspect', title: 'Look', theme: 'Skin', colors: 'Palette', fonts: 'Type', layout: 'Slide layout', layoutTab: 'Slide', more: 'All options' } }, applied: true });
   await page.getByRole('button', { name: 'Aspect', exact: true }).click();
   assert.equal(await page.getByRole('dialog', { name: 'Look' }).isVisible(), true);
-  assert.deepEqual(await tabLabels(), ['Skin', 'Palette', 'Type', 'Slide']);
+  assert.deepEqual(await tabLabels(), ['Skin', 'Palette', 'Background', 'Type', 'Slide']);
   await tab('Slide').click();
   assert.equal(await menu('Slide layout').count(), 1);
   await tab('Skin').click();
@@ -509,7 +528,7 @@ try {
   await mount();
   await trigger().click();
   await page.addScriptTag({ content: axeSource });
-  for (const name of ['Theme', 'Colors', 'Fonts', 'Layout']) {
+  for (const name of ['Theme', 'Colors', 'Background', 'Fonts', 'Layout']) {
     await tab(name).click();
     const axe = await ev(async () => { const result = await window.axe.run('.opf-design-menu'); return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`); });
     assert.deepEqual(axe, [], `no axe violations (contrast included) on ${name}`);
@@ -524,7 +543,7 @@ try {
   await page.emulateMedia({ colorScheme: 'dark' });
   await ev(() => document.documentElement.classList.add('dark'));
   await trigger().click();
-  for (const name of ['Theme', 'Colors', 'Fonts', 'Layout']) {
+  for (const name of ['Theme', 'Colors', 'Background', 'Fonts', 'Layout']) {
     await tab(name).click();
     const axe = await ev(async () => { const result = await window.axe.run('.opf-design-menu-popover'); return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`); });
     assert.deepEqual(axe, [], `no axe violations in dark (contrast included) on ${name}`);
@@ -555,7 +574,7 @@ try {
     for (let node = row; node && node !== popover; node = node.parentElement) if (/(auto|scroll)/.test(getComputedStyle(node).overflowY)) scrollers += 1;
     return { shown, scrollers, tabs: [...popover.querySelectorAll('[role=tab]')].filter((tab) => !tab.hidden).map((tab) => tab.dataset.section) };
   });
-  assert.deepEqual(sections, { shown: ['theme'], scrollers: 1, tabs: ['theme', 'colors', 'fonts', 'layout'] });
+  assert.deepEqual(sections, { shown: ['theme'], scrollers: 1, tabs: ['theme', 'colors', 'background', 'fonts', 'layout'] });
   await tab('Colors').click();
   assert.deepEqual(await ev(() => [...document.querySelectorAll('.opf-design-menu-group')].filter((group) => group.getClientRects().length).map((group) => group.dataset.section)), ['colors']);
   assert.ok((await box('[role=tab][data-section=colors]')).height >= 44 - 0.5, 'tabs are 44px in the sheet');
@@ -568,7 +587,7 @@ try {
   }));
   assert.deepEqual(await ev(() => [document.activeElement.getAttribute('role'), document.activeElement.dataset.section]), ['tab', 'colors'], 'a relayout of the open sheet keeps the focus on the tab');
   await page.keyboard.press('ArrowRight');
-  assert.equal(await ev(() => document.activeElement.dataset.section), 'fonts', 'the arrow keys move along the switch');
+  assert.equal(await ev(() => document.activeElement.dataset.section), 'background', 'the arrow keys move along the switch');
   const sheetAxe = await ev(async () => { const result = await window.axe.run('.opf-design-menu-popover'); return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`); });
   assert.deepEqual(sheetAxe, [], 'no axe violations in the sheet');
   // The sheet keeps the focus: Tab goes round.
@@ -659,7 +678,7 @@ try {
   const tb = await trigger.boundingBox(); assert.ok(tb.height >= 43.5 && tb.width >= 43.5, `the button is 44px (${JSON.stringify(tb)})`);
   await trigger.tap();
   const sizes = [];
-  for (const name of ['Theme', 'Colors', 'Fonts', 'Layout']) {
+  for (const name of ['Theme', 'Colors', 'Background', 'Fonts', 'Layout']) {
     await touch.page.getByRole('tab', { name: new RegExp(`^${name}( |$)`) }).tap();
     sizes.push(...await tev(() => [...document.querySelectorAll('.opf-design-menu-item, .opf-panel-close, [role=tab], .opf-design-menu-filter')].filter((node) => node.getClientRects().length).map((node) => ({ name: node.textContent.trim() || node.getAttribute('aria-label') || node.className, h: node.getBoundingClientRect().height, w: node.getBoundingClientRect().width }))));
   }

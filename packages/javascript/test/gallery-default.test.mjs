@@ -30,7 +30,7 @@ test("the default catalogs are the gallery package's catalog and its icon sets (
 });
 
 test("core reads the catalog schema the gallery targets", () => {
-  assert.equal(CATALOG_SCHEMA, 4);
+  assert.equal(CATALOG_SCHEMA, 5);
   assert.equal(GALLERY_CATALOG_SCHEMA, CATALOG_SCHEMA);
   assert.equal(galleryManifest.opf.catalogSchema, CATALOG_SCHEMA, "published gallery package opf.catalogSchema");
 });

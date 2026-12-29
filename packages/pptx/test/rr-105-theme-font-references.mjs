@@ -38,7 +38,7 @@ const part = (out, path) => strFromU8(out.entries[path]);
 // 2. A deck: titles name the heading slot, body text, lists and tables the body slot; no slide names a theme family by name. Chart text
 // names the body slot too (FF-08 writes the deck's body face into every chart text element; a name kept the old face after a theme font
 // change), with its East Asian and complex-script copies of that face naming their slots.
-const deck = {design: {fontScheme: {major: 'Montserrat', minor: 'Work Sans'}}, slides: [
+const deck = {design: {fontScheme: {heading: 'Montserrat', body: 'Work Sans'}}, slides: [
   {title: 'Quarterly results show steady growth in every region', list: ['First point', 'Second point'], notes: 'Speaker notes'},
   {title: 'A table', table: {columns: ['Metric', 'Value'], rows: [['Growth', '24%'], ['Margin', '31%']]}},
   {title: 'A chart', chart: {type: 'column', data: {columns: ['Quarter', 'Sales'], rows: [['Q1', 10], ['Q2', 14], ['Q3', 18]]}}},
@@ -88,7 +88,7 @@ const deck = {design: {fontScheme: {major: 'Montserrat', minor: 'Work Sans'}}, s
   const imported = async bytes => { const diagnostics = []; const value = await fromPptx(bytes, {onDiagnostic: item => diagnostics.push(item)}); return {value, diagnostics}; };
   const unchanged = await imported(out.bytes), changed = await imported(rewrite(out.entries, fontsChanged));
   assert.deepEqual(unchanged.value.design.fontScheme, themed.design.fontScheme, 'an unchanged theme returns the authored font scheme');
-  assert.deepEqual(changed.value.design.fontScheme, {major: 'Georgia', minor: 'Courier New'}, 'the new theme faces are the deck font scheme');
+  assert.deepEqual(changed.value.design.fontScheme, {heading: 'Georgia', body: 'Courier New'}, 'the new theme faces are the deck font scheme');
   assert.deepEqual({...changed.value.design, fontScheme: undefined}, {...unchanged.value.design, fontScheme: undefined}, 'the rest of the design is restored');
   assert.deepEqual(changed.value.slides, unchanged.value.slides, 'slides, tables and lists import as authored, without direct families');
   assert.ok(!JSON.stringify(changed.value.slides).includes('Courier New'));
@@ -96,7 +96,7 @@ const deck = {design: {fontScheme: {major: 'Montserrat', minor: 'Work Sans'}}, s
   assert.ok(!changed.diagnostics.some(item => item.code === 'table-data-provenance-changed'), 'the table reads against the exported theme faces');
   // A catalog font scheme keeps its id (its code face) under the new faces.
   const aptos = await exported({...themed, design: {fontScheme: 'aptos'}});
-  assert.deepEqual((await imported(rewrite(aptos.entries, fontsChanged))).value.design.fontScheme, {id: 'aptos', major: 'Georgia', minor: 'Courier New'});
+  assert.deepEqual((await imported(rewrite(aptos.entries, fontsChanged))).value.design.fontScheme, {id: 'aptos', heading: 'Georgia', body: 'Courier New'});
   // Literal faces (no reference on any slide): the theme change does not restyle them, so the font scheme is not rewritten.
   const theme = themeFontSlots(part(out, 'ppt/theme/theme1.xml'));
   const literal = (path, xml) => fontsChanged(path, path.includes('/slides/') ? xml.replace(/typeface="\+(m[jn])-(lt|ea|cs)"/g, (match, key, slot) => `typeface="${theme[key][slot] ?? ''}"`) : xml);

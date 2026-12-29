@@ -3,6 +3,7 @@ import {paragraphLevel} from './xml-text.js';
 import { withDisplayedNumbers } from './numbered-list.js';
 import { withoutLineMarks } from './line-mark.js';
 import { unbindNoBreak } from '@openpresentation/opf/composition';
+import {upgradeTag} from './legacy-tags.js';
 
 // Native shape tags are standard PresentationML customer data. Uppercase hex
 // protects case-sensitive source from PowerPoint's case-insensitive Tags API.
@@ -109,7 +110,8 @@ export function attachTextTags(entries, records, tagName, prefix, kind, {picture
       if (descr !== undefined) shape = shape.replace(/<p:cNvPr\b([^>]*?)(\/?)>/, (_match, attributes, close) => `<p:cNvPr${attributes} descr="${descr.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}"${close}>`);
       shape = shape.replace(/<p:nvPr\s*\/>/,'<p:nvPr></p:nvPr>');
       if (!shape.includes('</p:nvPr>')) throw new Error(`Generated ${kind} shape has no native application properties.`);
-      return shape.replace('</p:nvPr>',`<p:custDataLst><p:tags r:id="${id}"/></p:custDataLst></p:nvPr>`);
+      // CT_ApplicationNonVisualDrawingProps: customer data comes before extLst. PowerPoint drops it from a video when it comes after.
+      return shape.replace(/(?=(?:<p:extLst>(?:(?!<\/p:nvPr>)[\s\S])*)?<\/p:nvPr>)/,`<p:custDataLst><p:tags r:id="${id}"/></p:custDataLst>`);
     });
     entries[path] = enc.encode(xml);
     entries[relPath] = enc.encode(rels);
@@ -229,7 +231,7 @@ export function importCodeGroups(shapes, paragraphs, relationships, entries, rep
       catch { report({code:'invalid-code-provenance',message:'Unreadable code tags; visible native shapes were retained.'}); continue; }
       for (const tag of tags) {
         try {
-          const data = unhex(tag.val);
+          const data = upgradeTag(unhex(tag.val), 'code');
           if (data.v !== 1 || typeof data.group !== 'string' || !/^\d+$/.test(data.group)) throw new Error('Invalid code identity.');
           const group = groups.get(data.group) ?? [];
           group.push({data,shape,index,text:paragraphs[index].map(p=>p.text).join('\n')});groups.set(data.group,group);

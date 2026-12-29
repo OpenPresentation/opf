@@ -36,9 +36,10 @@ try {
   await page.addScriptTag({content:bundle});await page.context().setOffline(true);
   const presentation=()=>page.evaluate(()=>editor.presentation);
   const visibleSelection=async input=>{
-    const state=await input.evaluate(node=>({color:getComputedStyle(node).color,selectionColor:getComputedStyle(node,'::selection').color,start:node.selectionStart,end:node.selectionEnd,length:node.value.length}));
+    const state=await input.evaluate(node=>({color:getComputedStyle(node).color,selectionColor:getComputedStyle(node,'::selection').color,start:node.selectionStart,end:node.selectionEnd,length:node.value.length,drawn:getComputedStyle(document.querySelector('[data-canvas-editing]')).opacity}));
     assert.equal(state.start,0);assert.equal(state.end,state.length);assert.ok(state.length>0);
-    assert.notEqual(state.color,'rgba(0, 0, 0, 0)');assert.equal(state.selectionColor,state.color,'Selected code must stay visible while its canonical SVG is hidden');
+    // The code is edited on its drawing: the input's own text is transparent and the drawn code, with its colors, stays visible under it.
+    assert.equal(state.color,'rgba(0, 0, 0, 0)');assert.equal(state.selectionColor,state.color);assert.equal(state.drawn,'1','Selected code must stay visible: its canonical SVG is not hidden');
     return state;
   };
   for(const dimensions of [{width:1280,height:720},{width:540,height:960}]) {
@@ -60,7 +61,7 @@ try {
     assert.equal((await presentation()).slides[0].code.filename,'src/Renamed.ts');
     await enter(body);input=page.getByRole('textbox',{name:'Edit source inline',exact:true});await input.press('ArrowRight');await input.press('Tab');
     assert.ok((await input.inputValue()).endsWith('\t'),'Tab inserts a literal source tab');await input.press('Escape');assert.equal((await presentation()).slides[0].code.source,editedSource);
-    const beforePagination=await presentation();await page.getByRole('button',{name:'Paginate',exact:true}).click();assert.equal((await presentation()).slides[0].composition.minFontSizePx,24);
+    const beforePagination=await presentation();await page.getByRole('button',{name:'Paginate',exact:true}).click();assert.equal((await presentation()).slides[0].composition.minFontSize,18);
     await page.getByRole('button',{name:'Undo',exact:true}).click();assert.deepEqual(await presentation(),beforePagination);
     await page.getByRole('button',{name:'Redo',exact:true}).click();const accepted=await presentation();
     // Selecting source text must not expose invalid rich-formatting operations.

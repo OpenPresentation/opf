@@ -5,7 +5,7 @@ import {toSvg} from '@openpresentation/opf-render';
 import {fromPptx, toPptx} from '../dist/index.js';
 
 const chart = {type: 'area', dataLabels: 'all', data: {columns: ['Month', 'Visits'], rows: [['Jul', 1200], ['Aug', 1350], ['Sep', 1480], ['Oct', null], ['Nov', 1610]]}};
-const labelX = (svg, text) => Number([...svg.matchAll(/<text[^>]* x="([\d.]+)"[^>]*>([^<]*)</g)].find(([, , found]) => found.replace(/[\u2066-\u2069]/g, '') === text)?.[1]);
+const labelX = (svg, text) => Number([...svg.matchAll(/<text[^>]* x="([\d.]+)"[^>]*>([^<]*)</g)].find(([, , found]) => found.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '') === text)?.[1]);
 for (const [language, side] of [['en-US', 1], ['ar', -1]]) {
   const deck = {language, slides: [{title: 'Visits', chart}]};
   const bytes = await toPptx(deck), parts = unzipSync(bytes), xml = strFromU8(parts['ppt/charts/chart1.xml']);

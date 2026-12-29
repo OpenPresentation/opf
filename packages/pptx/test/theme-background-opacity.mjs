@@ -5,6 +5,7 @@ import { validate } from '@openpresentation/opf';
 import { gallery } from '@openpresentation/gallery';
 import { toSvg } from '@openpresentation/opf-render';
 import { toPptx, fromPptx } from '../dist/index.js';
+import { unzipDrawn } from './helpers/drawn-colors.mjs';
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '', parseAttributeValue: false });
 const catalogs = [gallery], options = { catalogs };
@@ -25,7 +26,8 @@ for (const [slot, color] of Object.entries(slots)) {
     assert.equal(Number(backgrounds[0].opacity), opacity ?? 1, 'the public SVG retains actual background opacity');
 
     const bytes = await toPptx(source, options), parts = unzipSync(bytes);
-    const xml = strFromU8(parts['ppt/slides/slide1.xml']);
+    // The background the slide shows: its own, or the master's where it only repeats that.
+    const xml = strFromU8(unzipDrawn(new Uint8Array(bytes))['ppt/slides/slide1.xml']);
     const native = parser.parse(xml)['p:sld']['p:cSld']['p:bg']['p:bgPr']['a:solidFill'];
     const scheme = native['a:schemeClr'];
     assert.ok(scheme, 'opacity does not rasterize the background or replace its native theme reference');

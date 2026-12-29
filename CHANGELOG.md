@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 0.39.1 (2026-12-29)
+
+- opf#1967: `opf validate` reports shrunken body text sooner. `opf/text-shrunk` (info) appears when text is drawn at 85% of its normal size or less, for example a list at 24 px instead of 32 px; before, only under 70%.
+- opf#1968: importing an unchanged PowerPoint export of slides with cards no longer reports `import/content-card-reflow`. The cards already came back as written. The message stays for slides whose content or design could not be restored.
+- The `opf-export` skill lists four more differences in Keynote: a doughnut with two series shows one ring, a background picture's opacity and a pattern background's transparency are ignored, and a wide picture used as a bullet is drawn at its full width.
+- Diagrams, gauges and cards stay visible on every background, the way PowerPoint draws its own:
+- The nodes of a diagram keep the scheme's first accent and have a thin outline in `light1` on every background. The outline used to be the slide's background color, so a diagram on a slide in its own color showed only its text. The front cards of a hierarchy are `light1` with `dark1` text, and the lines of a tree take the text color where the accent is hard to see (under 3:1).
+- The value arc of a gauge has the same `light1` outline, like the slices of a PowerPoint doughnut chart.
+- On the `light2` variant cards are `light1` instead of the slide's own color: its map is now `bg2 = light1`. PowerPoint files that carry the earlier map still import as `light2`.
+- `arrangementPaint` (`@openpresentation/opf/composition`) takes the color scheme as a fifth argument, and `metricGaugeDrawing` takes `light`, the scheme's `light1`. New: `arrangementText`, the text color on a node and the fill under it.
+- A word in a named color (`positive`, `negative`, ...) in a diagram is made readable against its node, not against the slide.
+- A metric's value, and a unit on its line, is drawn in the text color instead of the primary color, in the preview and in PowerPoint, so the number is as readable on a dark slide or card as on a light one.
+- A PowerPoint file written for Keynote (`reader: "keynote"`, `--reader keynote`) shows a see-through slide background in its right color. Keynote lays such a background on black, so it came out much darker. The new `toPptx` option `backgroundOpacity: "mixed"` does this on its own ([#1418](https://github.com/OpenPresentation/opf/issues/1418)).
+- Converting several decks with one fonts handle gives each deck the same pictures as converting it alone. The words in an SVG picture that names a font OPF does not hold took a font of a deck converted before, and were bold in a deck that uses only bold text ([#1989](https://github.com/OpenPresentation/opf/issues/1989)).
+- A PowerPoint file exported by OPF 0.36 or 0.37 opens again as the deck it was made from. Since 0.38, a deck that used `listBullet`, `listStyle`, `imageFit`, a code block's `highlight` list or its own layout records lost that record on import: its theme, logo and layouts were dropped, and code blocks and tables came back as loose shapes or cells. The importer and `opf fix` now share one table of settings that moved.
+
 ## 0.39.0 (2026-12-28)
 
 - A chart's reference line can cross the whole plot: `referenceLines: [{ "value": 60, "label": "Target", "span": "plot" }]` draws it from edge to edge, in the preview and as an editable line in PowerPoint; without `span` it runs between the middles of the first and the last category, as before ([#1630](https://github.com/OpenPresentation/opf/issues/1630)).

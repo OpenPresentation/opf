@@ -103,7 +103,7 @@ let cases = 0;
     const nodes = lineNodes(toSvg(rtlDeck, slide + 1, {fonts, trace: true}), path);
     const anchors = nodes.map((node, index) => {
       const place = placed[index], glyphs = place.width - (place.hang ?? 0), anchor = item.box.x + item.box.width * factor;
-      assert.ok(!/\s⁩?$/.test(node.text) || !place.hang, 'the hanging whitespace is not drawn');
+      assert.ok(!/\s\u202c?$/.test(node.text) || !place.hang, 'the hanging whitespace is not drawn');
       near(Number(node.x), place.x + (place.hang ?? 0) + glyphs * factor, 'drawn at the glyphs of the placed line');
       if (node.textLength !== undefined) near(Number(node.textLength), glyphs, 'its textLength is the glyphs\' advance');
       return Number(node.x) - anchor;

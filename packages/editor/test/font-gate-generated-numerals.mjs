@@ -28,8 +28,8 @@ const fetchLocal = async (url) => {
 };
 const fonts = await browserFonts.loadFonts({ faces: eagerFaces, document: domDocument, fetch: fetchLocal, substitutionPolicy: "visual", fallbackFamily: "Roboto", scriptBaseUrl: "https://fonts.example/pack/" });
 const gate = fontGate(fonts);
-const deck = (language) => ({ language, design: { fontScheme: { id: "x-roboto", major: "Roboto", minor: "Roboto" } }, slides: [{ title: "T", metric: { value: 1000, label: "L" } }, { title: "T", metric: { value: 999, label: "L" } }] });
-const drawn = (svg) => [...svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map((match) => match[1].replace(/<[^>]+>/g, "").replace(/[⁦-⁩]/g, ""));
+const deck = (language) => ({ language, design: { fontScheme: { id: "x-roboto", heading: "Roboto", body: "Roboto" } }, slides: [{ title: "T", metric: { value: 1000, label: "L" } }, { title: "T", metric: { value: 999, label: "L" } }] });
+const drawn = (svg) => [...svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map((match) => match[1].replace(/<[^>]+>/g, "").replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ""));
 
 const latin = deck("ar-SA-u-nu-latn");
 assert.ok(!gate.pending(latin).some((name) => /arabic/.test(name)), "Latin digits need no Arabic face");

@@ -1,4 +1,4 @@
-// LH-149 (half steps of the type scale for fitted body text), LH-144 (the pages of one paginated slide share its sizes: composition.maxFontSizePx),
+// LH-149 (half steps of the type scale for fitted body text), LH-144 (the pages of one paginated slide share its sizes: composition.maxFontSize),
 // LH-150 (a ratio such as "4.6 / 5" never breaks at its slash) and LH-151 (text-contrast judges a metric value in the color the engines draw).
 import { gallery } from '@openpresentation/gallery';
 import assert from 'node:assert/strict';
@@ -67,11 +67,11 @@ describe('LH-149: jointly sized siblings take the half steps of the type scale',
   });
 });
 
-describe('LH-144: composition.maxFontSizePx caps the body, and paginate passes the first page sizes along', () => {
+describe('LH-144: composition.maxFontSize caps the body, and paginate passes the first page sizes along', () => {
   test('a lone paragraph that grows to fill the body stops at the cap', () => {
     const slide = { title: 'Why it matters', text: 'One short message.' };
     const grown = composeSlide(slide);
-    const capped = composeSlide({ ...slide, composition: { maxFontSizePx: 28 } });
+    const capped = composeSlide({ ...slide, composition: { maxFontSize: 21 } });
     assert.ok(px(grown, bodyItems(grown)[0].text.fontSize) > 28, 'the lone paragraph grows without a cap');
     assert.equal(px(capped, bodyItems(capped)[0].text.fontSize), 28);
   });
@@ -84,7 +84,7 @@ describe('LH-144: composition.maxFontSizePx caps the body, and paginate passes t
       ['quote', { title: 'Voice', quote: { text: 'It just works.', attribution: 'A customer' } }, (item) => largest(item.quoteLayout)],
       ['metric', { title: 'Growth', metric: { value: '42%', label: 'Growth' } }, (item) => largest(item.metricLayout)],
     ]) {
-      const result = composeSlide({ ...slide, composition: { maxFontSizePx: 24 } });
+      const result = composeSlide({ ...slide, composition: { maxFontSize: 18 } });
       const item = bodyItems(result)[0];
       assert.ok(px(result, sizeOf(item)) <= 24 + 1e-6, `${name}: ${px(result, sizeOf(item))}`);
       assert.ok(!result.diagnostics.some((entry) => entry.code === 'text-overflow'), name);
@@ -93,9 +93,9 @@ describe('LH-144: composition.maxFontSizePx caps the body, and paginate passes t
 
   test('the cap never takes text under the readability floor, and headings keep their sizes', () => {
     const slide = { title: 'Plan', text: 'One short message.' };
-    const result = composeSlide({ ...slide, composition: { maxFontSizePx: 10, minFontSizePx: 16 } });
+    const result = composeSlide({ ...slide, composition: { maxFontSize: 7.5, minFontSize: 12 } });
     assert.equal(px(result, bodyItems(result)[0].text.fontSize), 16);
-    const plain = composeSlide({ ...slide, composition: { minFontSizePx: 16 } });
+    const plain = composeSlide({ ...slide, composition: { minFontSize: 12 } });
     assert.equal(result.items.find((item) => item.field === 'title').text.fontSize, plain.items.find((item) => item.field === 'title').text.fontSize);
   });
 
@@ -109,13 +109,13 @@ describe('LH-144: composition.maxFontSizePx caps the body, and paginate passes t
       return Math.max(...bodyItems(result).map((item) => px(result, largest(item.timelineLayout))));
     });
     for (const [page, size] of sizes.entries()) assert.ok(size <= sizes[0] + 1e-6, `page ${page + 1} draws ${size} px, page 1 ${sizes[0]} px: ${sizes}`);
-    assert.equal(presentation.slides[0].composition?.maxFontSizePx, undefined, 'the first page is the slide as written');
-    for (const slide of presentation.slides.slice(1)) assert.equal(slide.composition.maxFontSizePx, sizes[0]);
+    assert.equal(presentation.slides[0].composition?.maxFontSize, undefined, 'the first page is the slide as written');
+    for (const slide of presentation.slides.slice(1)) assert.equal(slide.composition.maxFontSize, sizes[0] * .75);
     assert.ok(validate(presentation, { only: ['format'] }).valid, 'the pages are valid OPF');
   });
 
   test('an invalid cap is refused', () => {
-    assert.throws(() => composeSlide({ title: 'T', text: 'x', composition: { maxFontSizePx: 4 } }), /maxFontSizePx/);
+    assert.throws(() => composeSlide({ title: 'T', text: 'x', composition: { maxFontSize: 3 } }), /maxFontSize/);
   });
 });
 
@@ -163,13 +163,15 @@ describe('LH-151: text-contrast judges a metric value in the color the engines d
   const metrics = { layout: 'two-column', title: 'Two peer columns of metric', blocks: [{ metric: { value: '84%', label: 'Task completion', description: 'Up from 68% at baseline' } }, { metric: { value: '6.2', unit: 'min', label: 'Median task time', description: 'Down from 9.4 min before the pilot' } }] };
   const contrast = (design, slide) => validate({ language: 'en-US', ...(design ? { design } : {}), slides: [slide] }, { only: ['text-contrast'], catalogs: [gallery] }).findings;
 
-  test('a value on a dark card is drawn in the light text color (metricValueColor), so it has no warning', () => {
+  test('a value on a dark card is drawn in the light text color, so it has no warning', () => {
     assert.deepEqual(contrast(undefined, metrics).map((finding) => finding.path), []);
     assert.deepEqual(contrast(undefined, { title: 'Scorecard', layout: 'scorecard', blocks: metrics.blocks.concat(metrics.blocks) }).map((finding) => finding.path), []);
   });
 
-  test('a value that really is unreadable still warns', () => {
-    const findings = contrast({ background: '#FFFFFF', colorScheme: { accent1: '#E8EEF4', dark1: '#1F2937', light1: '#FFFFFF' } }, metrics);
+  test('a value is text, so a pale accent has no warning and a pale text color has one', () => {
+    const design = (accent1, dark1) => ({ background: '#FFFFFF', colorScheme: { accent1, dark1, light1: '#FFFFFF' } });
+    assert.deepEqual(contrast(design('#E8EEF4', '#1F2937'), metrics).map((finding) => finding.path).filter((path) => /metric/u.test(path)), []);
+    const findings = contrast(design('#1F2937', '#E8EEF4'), metrics);
     assert.ok(findings.some((finding) => /metric\/value$/u.test(finding.path)), JSON.stringify(findings.map((finding) => finding.path)));
   });
 });

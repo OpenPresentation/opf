@@ -424,7 +424,7 @@ test('large columns compute metric and table extrema without a spread-call limit
   }
   assert.equal(validate({
     datasets: data,
-    slides: [{ title: 'Scale', table: { dataset: 'n', colorScale: { columns: ['V'], colors: ['accent1', 'accent2', 'accent3'] } } }],
+    slides: [{ title: 'Scale', table: { data: { dataset: 'n' }, colorScale: { columns: ['V'], colors: ['accent1', 'accent2', 'accent3'] } } }],
   }, { only: ['format'] }).valid, true);
 });
 

@@ -161,7 +161,7 @@ A deck without a theme uses **Studio**. Set `design.theme` to `"night"` for dark
 
 - **Put on a slide:** Text, lists, [charts](docs/chart-options.md), [tables](docs/chart-table-data.md), big numbers, quotes, timelines, code, [diagrams](docs/diagrams.md), [shapes](docs/shapes.md), [icons](docs/icons.md), [pictures](docs/pictures.md) and video.
 - **Export to:** PowerPoint, PDF, PNG, SVG, a web page that presents itself, or an MP4 video.
-- **Bring in:** An existing PowerPoint file, [Markdown](docs/markdown.md), or [CSV and JSON data](docs/data-import.md).
+- **Bring in:** An existing PowerPoint file, [Markdown](docs/markdown.md), a [Marp, Slidev or reveal.js deck](docs/marp-slidev-reveal.md), or [CSV and JSON data](docs/data-import.md).
 - **Reuse:** [Templates with blanks](docs/templates-and-variables.md) that fill from your data, and a catalog of layouts, themes, color schemes, fonts and story outlines.
 - **Check:** [`opf validate`](docs/validate.md) names what is wrong and where, down to text that won't fit, and `opf fix` makes the safe repairs.
 
@@ -248,7 +248,7 @@ await opf.save(deck, "review.opf.yaml");
 await opf.convert(deck, "review.pptx");
 ```
 
-Validation and layout run in a browser too. `open`, `save` and `convert` need Node, Bun or Deno. More: [OPF in Node](docs/node.md), the [package guide](packages/javascript/README.md) and the [live editor](docs/live-editor.md).
+Validation and layout run in a browser too, and so do `open` and `convert` on decks in memory, also on [edge servers](docs/node.md#exports-without-a-file-system). File names and `save` need Node, Bun or Deno. More: [OPF in Node](docs/node.md), the [package guide](packages/javascript/README.md) and the [live editor](docs/live-editor.md).
 
 Name your files `deck.opf.json`, `deck.opf.yaml` or `deck.opf.md`. Avoid a bare `.opf`, because other programs already use that extension.
 
@@ -270,7 +270,7 @@ Seven packages, released together at one version:
 
 - **Start:** [your first deck](docs/first-deck/README.md), [developer quickstart](docs/quickstart.md), [how OPF works](docs/how-opf-works.md), [examples](docs/examples.md)
 - **Look things up:** [schema reference](docs/schema-reference.md), [the schema itself](spec/schemas/opf.schema.json), [content on a slide](docs/content-payloads.md), [catalog records](docs/catalog-schema-reference.md), [command line](docs/cli.md)
-- **Design:** [slide design principles](docs/slide-design-principles.md), [how design settings combine](docs/design-resolution.md), [layout rules](docs/dynamic-composition.md), [slide sizes](docs/slide-sizes.md)
+- **Design:** [slide design principles](docs/slide-design-principles.md), [how design settings combine](docs/design-resolution.md), [layout rules](docs/dynamic-composition.md), [slide sizes](docs/slide-sizes.md), [your own fonts](docs/custom-fonts.md)
 - **More on content:** [SmartArt](docs/smartart.md), [shape effects](docs/shape-effects.md), [footnotes and citations](docs/footnotes-citations-captions.md), [review comments](docs/comments.md), [converting content](docs/conversions.md), [YAML](docs/yaml.md)
 - **Build a tool on OPF:** [conformance tests](docs/conformance.md), [governance](docs/governance.md), [optional HTTP API contract](spec/openapi.yaml)
 

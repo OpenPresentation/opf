@@ -6,7 +6,7 @@
 
 - [ ] Spec/schema (`spec/schemas/`)
 - [ ] Catalogs (`packages/gallery/catalog/`, `@openpresentation/gallery`)
-- [ ] Package code (`packages/javascript`, `cli`, `render`, `pptx`, `editor`, `gallery`)
+- [ ] Package code (`packages/javascript`, `cli`, `render`, `pptx`, `odp`, `editor`, `gallery`)
 - [ ] Docs (`docs/`, `README.md`, examples)
 - [ ] Other (CI, tooling, chore)
 

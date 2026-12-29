@@ -20,7 +20,7 @@ const DEFAULT_TAG = "opf-editor";
  * `expand`, `dirty`, `save` and `review-open` among them.
  */
 export const OPF_EDITOR_EVENTS = Object.freeze([
-  "mounted", "ready", "change", "selection", "zoom", "layout", "command", "layoutStudio", "cursor", "slide", "view", "source", "checking", "fonts",
+  "mounted", "ready", "change", "selection", "zoom", "layout", "command", "layoutStudio", "cursor", "presence", "slide", "view", "source", "checking", "fonts",
   "geometry", "sync", "render", "draft", "commit", "cancel", "status", "error", "kept", "rename", "export", "persistence", "review", "review-goto",
   "review-focus", "panel", "destroy", "deckName", "expand", "dirty", "save", "review-open", "link", "readOnly",
 ]);

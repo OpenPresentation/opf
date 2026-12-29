@@ -28,18 +28,19 @@ import {
 const HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 const STYLE_ID = "opf-crop-style";
 const CSS = `
-.opf-crop-pill{position:absolute;pointer-events:auto;z-index:3;min-height:32px;padding:5px 12px;font:600 12px/1.2 system-ui,sans-serif;color:#fff;background:#4b3fb4;border:1px solid #fff;border-radius:16px;box-shadow:0 2px 8px #0004;cursor:pointer}
+.opf-crop-pill{position:absolute;pointer-events:auto;z-index:3;min-height:32px;padding:5px 12px;font:600 12px/1.2 system-ui,sans-serif;color:#fff;background:#2563eb;border:1px solid #fff;border-radius:16px;box-shadow:0 2px 8px #0004;cursor:pointer}
 .opf-crop-pill:focus-visible{outline:3px solid #ffd45a;outline-offset:2px}
 .opf-crop-pill[hidden]{display:none}
 .opf-crop{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;background:rgba(22,20,31,.94);color:#f4f2fa;font:13px/1.45 system-ui,sans-serif;pointer-events:auto;touch-action:none;overflow:hidden}
 .opf-crop[data-fullscreen]{position:fixed;z-index:2147483000}
+.opf-crop[data-area]{z-index:30}
 .opf-crop *{box-sizing:border-box}
 .opf-crop-stage{position:relative;overflow:hidden;flex:1 1 auto;min-height:120px;display:flex;align-items:center;justify-content:center;padding:12px}
 .opf-crop-box{position:relative;flex:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:visible}
 .opf-crop-box>img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .opf-crop-rect{position:absolute;box-shadow:0 0 0 9999px rgba(8,6,16,.62);outline:2px solid #fff;cursor:move;touch-action:none;background-image:linear-gradient(to right,transparent calc(33.33% - .5px),#fff6 calc(33.33% - .5px),#fff6 calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),#fff6 calc(66.66% - .5px),#fff6 calc(66.66% + .5px),transparent calc(66.66% + .5px)),linear-gradient(to bottom,transparent calc(33.33% - .5px),#fff6 calc(33.33% - .5px),#fff6 calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),#fff6 calc(66.66% - .5px),#fff6 calc(66.66% + .5px),transparent calc(66.66% + .5px))}
 .opf-crop-rect:focus-visible{outline:3px solid #ffd45a;outline-offset:1px}
-.opf-crop-handle{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;background:#fff;border:2px solid #4b3fb4;border-radius:3px;touch-action:none}
+.opf-crop-handle{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;background:#fff;border:2px solid #2563eb;border-radius:3px;touch-action:none}
 .opf-crop-handle::after{content:"";position:absolute;inset:-12px}
 .opf-crop-handle[data-handle=nw]{left:0;top:0}.opf-crop-handle[data-handle=n]{left:50%;top:0}.opf-crop-handle[data-handle=ne]{left:100%;top:0}.opf-crop-handle[data-handle=e]{left:100%;top:50%}.opf-crop-handle[data-handle=se]{left:100%;top:100%}.opf-crop-handle[data-handle=s]{left:50%;top:100%}.opf-crop-handle[data-handle=sw]{left:0;top:100%}.opf-crop-handle[data-handle=w]{left:0;top:50%}
 @media (pointer:coarse){.opf-crop-handle{width:22px;height:22px;margin:-11px 0 0 -11px}.opf-crop-handle::after{inset:-11px}}
@@ -56,10 +57,10 @@ const CSS = `
 .opf-crop label{display:inline-flex;align-items:center;gap:6px;font-size:12px}
 .opf-crop select,.opf-crop input[type=number]{min-height:34px;padding:4px 8px;font:inherit;color:#f4f2fa;background:#171524;border:1px solid #55507a;border-radius:6px}
 .opf-crop input[type=number]{width:84px}
-.opf-crop input[type=range]{width:min(220px,50vw);accent-color:#9d92f2}
+.opf-crop input[type=range]{width:min(220px,50vw);accent-color:#93b4f8}
 .opf-crop button{min-height:34px;padding:5px 12px;font:inherit;font-weight:600;color:#f4f2fa;background:#37335a;border:1px solid #5b5686;border-radius:6px;cursor:pointer}
-.opf-crop button[aria-pressed=true]{background:#6559cf;border-color:#a79cf6}
-.opf-crop button.opf-crop-apply{background:#6559cf;border-color:#a79cf6}
+.opf-crop button[aria-pressed=true]{background:#2563eb;border-color:#93b4f8}
+.opf-crop button.opf-crop-apply{background:#2563eb;border-color:#93b4f8}
 .opf-crop button:disabled{opacity:.5;cursor:default}
 .opf-crop button:focus-visible,.opf-crop select:focus-visible,.opf-crop input:focus-visible{outline:3px solid #ffd45a;outline-offset:2px}
 .opf-crop details{font-size:12px}.opf-crop summary{cursor:pointer;min-height:28px;display:flex;align-items:center}
@@ -95,7 +96,8 @@ const dimensions = (rect) => `${Math.round(rect.width)} × ${Math.round(rect.hei
  * Create the crop tool for a canvas. `root` is the canvas root (positioned), `overlay` its overlay layer (the pill goes
  * there). Options: `editor`, `getImageElement(path)` (the traced `<image>` of a picture, for the frame's shape and the
  * pill's position), `beforeOpen()` (finish an inline edit; return false to stop), `onCommit({ path })`, `onCancel()`,
- * `report(error)`, `fullscreen` (true, false, or omitted: a screen at most 900px wide, or a short canvas, gets a full-screen layer).
+ * `report(error)`, `fullscreen` (true, false, or omitted: a screen at most 900px wide, or a short canvas, gets a full-screen layer),
+ * `area` (an element: the layer then fills it instead of the screen, and is a part of the page, not a modal).
  */
 export function createImageCropper(root, overlay, options) {
   const { editor } = options;
@@ -159,8 +161,9 @@ export function createImageCropper(root, overlay, options) {
     });
     pill.hidden = true;
     const fullscreen = options.fullscreen ?? (win.matchMedia?.("(max-width: 900px)").matches || root.clientHeight < 460);
-    const layer = h(doc, "div", { class: "opf-crop", role: "dialog", "aria-modal": "true", "aria-label": "Crop picture", "data-tool": s.tool, "data-opf-component": "image-cropper" });
-    if (fullscreen) {
+    const layer = h(doc, "div", { class: "opf-crop", role: options.area ? "group" : "dialog", "aria-modal": options.area ? undefined : "true", "aria-label": "Crop picture", "data-tool": s.tool, "data-opf-component": "image-cropper" });
+    if (fullscreen && options.area) layer.setAttribute("data-area", "");
+    else if (fullscreen) {
       layer.setAttribute("data-fullscreen", "");
       s.scrollLock = doc.documentElement.style.overflow;
       doc.documentElement.style.overflow = "hidden";
@@ -204,7 +207,7 @@ export function createImageCropper(root, overlay, options) {
     const bar = h(doc, "div", { class: "opf-crop-bar" }, optionsRow, exact, readout, announce, errorLine, h(doc, "div", { class: "opf-crop-row" }, actions));
     layer.append(stage, bar);
     // Full screen: a layer inside the canvas could not rise above the host page's own fixed bars, so it goes on the body.
-    (fullscreen ? doc.body : root).append(layer);
+    (fullscreen ? options.area ?? doc.body : root).append(layer);
     s.layer = layer;
     s.box = box;
     s.rectEl = rectEl;
@@ -393,7 +396,7 @@ export function createImageCropper(root, overlay, options) {
       } else if (event.key === "Enter" && !/^(BUTTON|SELECT|SUMMARY)$/.test(event.target.tagName)) {
         event.preventDefault();
         applyButton.click();
-      } else if (event.key === "Tab") {
+      } else if (event.key === "Tab" && !options.area) {
         // The layer is modal: Tab stays inside it.
         const focusable = [...layer.querySelectorAll("button:not([disabled]):not([hidden]),select,input,summary,[tabindex='0']")].filter((node) => node.offsetParent !== null || node === rectEl);
         if (!focusable.length) return;

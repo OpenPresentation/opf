@@ -1,5 +1,5 @@
 {
-  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
   "id": "cycle",
   "name": "Cycle",
   "summary": "Steps that repeat, as a loop of nodes with arrows beside the title.",

@@ -52,7 +52,7 @@ for(const source of cases){
 }
 
 test('strictly fewer fit failures still outrank an equal-font joined arrangement',()=>{
-  const slide=sampleSlide(layouts['org-chart'],5,'long');slide.composition={minFontSizePx:16,maxFontSizePx:16};
+  const slide=sampleSlide(layouts['org-chart'],5,'long');slide.composition={minFontSize:12,maxFontSize:12};
   const selected=composeSlide(slide,{layout:layouts['org-chart'],recompose:false});
   assert.equal(fitFindings(selected).length,4);
   assert.equal(bodies(selected).filter(item=>item.region===undefined).length,4);
@@ -61,7 +61,7 @@ test('strictly fewer fit failures still outrank an equal-font joined arrangement
 });
 
 test('equal fit failures without font dominance keep the joined arrangement',()=>{
-  const slide=sampleSlide(layouts['org-chart'],5,'long');slide.composition={minFontSizePx:22,maxFontSizePx:22};
+  const slide=sampleSlide(layouts['org-chart'],5,'long');slide.composition={minFontSize:16.5,maxFontSize:16.5};
   const selected=composeSlide(slide,{layout:layouts['org-chart'],recompose:false});
   assert.equal(fitFindings(selected).length,5);
   assert.equal(geometryUnplaced(selected),0);

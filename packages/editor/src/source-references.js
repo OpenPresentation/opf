@@ -94,7 +94,7 @@ export function factsOf(deck) {
     }
   }
   if (isObject(deck.datasources)) {
-    for (const [id, source] of Object.entries(deck.datasources)) out.datasources.push({ id, title: stringOf(source?.title) ?? "", detail: stringOf(source?.connector) ?? stringOf(source?.src) ?? "" });
+    for (const [id, source] of Object.entries(deck.datasources)) out.datasources.push({ id, title: stringOf(source?.title) ?? "", detail: stringOf(source?.kind) ?? stringOf(source?.src) ?? "" });
   }
   if (isObject(deck.variables)) {
     for (const [id, variable] of Object.entries(deck.variables)) {
@@ -164,7 +164,7 @@ export function valueAt(value, path) {
 }
 
 /**
- * What a column field reads its names from: `{ dataset }` (the id of the dataset: a `dataset` beside the field, or the chart's `data.dataset`) or
+ * What a column field reads its names from: `{ dataset }` (the id of the dataset: a `dataset` beside the field, or the chart's or table's `data.dataset`) or
  * `{ inline }` (the `columns` of the chart's own `data`), looking outward from the field; null when the draft says neither. `read(path)` gives a
  * value of the document.
  */
@@ -175,7 +175,7 @@ export function columnSourceFor(site, read) {
     if (typeof direct === "string") return { dataset: direct };
     const via = read([...owner, "data", "dataset"]);
     if (typeof via === "string") {
-      // Chart mappings see the projected columns. The data.fields list
+      // Chart mappings and table color scales see the projected columns. The data.fields list
       // itself is handled above and can still pick any original column.
       const fields = read([...owner, "data", "fields"]);
       return Array.isArray(fields) ? { dataset: via, fields } : { dataset: via };

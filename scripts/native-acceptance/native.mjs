@@ -28,6 +28,7 @@ import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { nativeSlides } from '../changelog-fragments.mjs';
+import { judgedByLook } from './apps/impress/from-libreoffice.mjs';
 import { buildRun, iso, runFile, writeRun } from './apps/keynote/run-file.mjs';
 import { classifyRun, UnusableRun } from './core/classify/classify.mjs';
 import { applyReview, flagCurrentDefects, reviewCandidates } from './core/classify/review.mjs';
@@ -670,9 +671,12 @@ export async function runNative(argv, deps = {}) {
   }
 
   // e. round trip, compare, classify, sheets
-  const results = () => readJson(path.join(runDir, 'run.json')).files.map((entry) => readJson(path.join(runDir, entry.result)));
+  // Impress: only the files judged by their look (apps/impress/from-libreoffice.mjs); the LibreOffice runner grades the others itself.
+  const only = target === 'impress' ? judgedByLook : () => true;
+  const results = () => readJson(path.join(runDir, 'run.json')).files.map((entry) => readJson(path.join(runDir, entry.result))).filter(only);
   let classified;
   try {
+    if (results().length === 0) throw new Error('no file of this run is judged by its look (a qualification deck in the opf font profile)');
     await step('round trip', (entry) => {
       const pending = results().filter((result) => !result.verbs.resave.import || (result.verbs.edits ?? []).some((edit) => !edit.import));
       if (pending.length === 0) {
@@ -696,7 +700,7 @@ export async function runNative(argv, deps = {}) {
       if (!previewRoot) throw new Error('no OPF previews: pass --previews <folder of <deck>/slide-<n>.png>');
       let root = previewRoot;
       if (target === 'impress') root = impressPreviews(runDir, previewRoot, all);
-      const summary = await compareRun(runDir, { preview: root });
+      const summary = await compareRun(runDir, { preview: root, only });
       entry.message = `${summary.compared} slide(s) compared, ${summary.unpaired} without a pair`;
     });
     const { known, note } = knownFor(target, d.knownDir);
@@ -709,7 +713,7 @@ export async function runNative(argv, deps = {}) {
       checkReleaseFiles({ runDir, run, results: results(), exports, look });
     }
     classified = await step('classify', (entry) => {
-      const value = classifyRun({ runDir, known, baseline: baseline ? readBaseline(baseline.file) : null, options: { look: lookForTarget(target, look, manifest), exports } });
+      const value = classifyRun({ runDir, known, baseline: baseline ? readBaseline(baseline.file) : null, options: { look: lookForTarget(target, look, manifest), exports, only } });
       entry.message = `known records: ${known.records.length}; baseline: ${baseline ? `runs/${baseline.version}/${target}.json` : 'none'}`;
       return options.release ? flagCurrentDefects(value, known, options.release) : value;
     });

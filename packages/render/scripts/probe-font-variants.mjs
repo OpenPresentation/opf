@@ -30,7 +30,7 @@ for(const weight of [400,500,600,700,800]){
 
 // Explicit legacy-family requests expose the existing native bold-bit risk
 // independently of a future change to preferred-family lookup.
-const source={design:{fontScheme:{id:'variant-audit',major:'Roboto ExtraBold',minor:'Roboto SemiBold'}},
+const source={design:{fontScheme:{id:'variant-audit',heading:'Roboto ExtraBold',body:'Roboto SemiBold'}},
   slides:[{metric:{value:123,label:'Exact weight metadata',description:'Existing explicit family request'}}]};
 const original=JSON.stringify(source),bytes=await toPptx(source,{fonts});
 assert.equal(JSON.stringify(source),original);

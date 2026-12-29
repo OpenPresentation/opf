@@ -39,7 +39,7 @@ const deck = {
   slides: [{ id: 's', title: 'Data', blocks: [
     { chart: { type: 'column', data: { dataset: 'revenue', fields: ['Quarter', 'Revenue', 'Costs'] } } },
     { chart: { type: 'column', data: { columns: ['Quarter', { name: 'Revenue', format: '$#,##0.0' }, 'Costs'], rows: [['Q1', 12.4, 5], ['Q2', 18.1, 8]] } } },
-    { table: { dataset: 'revenue' } },
+    { table: { data: { dataset: 'revenue' } } },
   ] }],
 };
 

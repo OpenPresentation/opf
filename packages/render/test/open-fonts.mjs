@@ -107,7 +107,7 @@ for (const [name, family, repository] of [['raleway', 'Raleway', 'googlefonts/Ra
 // registry.
 const strict = (await loadFonts({pack: 'office'})).registry;
 const selected = new Set(SCHEME_FAMILIES);
-for (const record of Object.values(defaultCatalog.fontSchemes)) for (const family of [record.major, record.minor]) if (fontPolicyFor(family)?.licenseClass === 'open' && !/^Noto /.test(family)) selected.add(family);
+for (const record of Object.values(defaultCatalog.fontSchemes)) for (const family of [record.heading, record.body]) if (fontPolicyFor(family)?.licenseClass === 'open' && !/^Noto /.test(family)) selected.add(family);
 for (const family of SCHEME_FAMILIES) assert.ok(selected.has(family) || family === 'Source Sans Pro', `${family} is selected by a font scheme`);
 const NEW_FAMILIES = ['Barlow', 'Anton', 'Figtree', 'Work Sans', 'EB Garamond', 'Archivo Narrow', 'Libre Caslon Text', 'Bitter', 'Raleway', 'Playfair Display', 'Inter', 'DM Sans', 'Lato'];
 assert.deepEqual(byName('@expo-google-fonts/bitter').reservedFontNames, ['Bitter Pro']);
@@ -191,7 +191,7 @@ assert.equal(defaults.fontFiles.length, 164);
 assert.equal((await loadFonts({pack: 'base'})).embeddedFonts.length, 9);
 const schemeDocument = family => ({
   design: {fontScheme: 'x-open'},
-  catalogs: {custom: {fontSchemes: {'x-open': {name: family, app: 'google-slides', scriptGroup: 'latin', languages: [], major: family, minor: family, textSample: 'x', type: 'sans-serif'}}}},
+  catalogs: {custom: {fontSchemes: {'x-open': {name: family, app: 'google-slides', scriptGroup: 'latin', languages: [], heading: family, body: family, textSample: 'x', type: 'sans-serif'}}}},
   slides: [{title: 'Quarterly review', text: 'Revenue grew in every region.'}],
 });
 const embeddedFamilies = svg => [...new Set([...svg.matchAll(/font-family:"([^"]+)"/g)].map(match => match[1]))].sort();

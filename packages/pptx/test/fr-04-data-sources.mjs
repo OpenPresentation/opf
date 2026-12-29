@@ -8,8 +8,8 @@ import {fromPptx, toPptx} from '../dist/index.js';
 
 const SHA = '9f2c41b1d1b6e0a8a56e7c3d2f4b8a90c1e3d5f7a9b0c2d4e6f8a0b1c3d5e07a';
 const datasources = {
-  warehouse: {title: 'Finance warehouse', description: 'Nightly export', connector: 'postgres', src: 'postgres://warehouse.example.com/finance', license: 'Internal use only', refreshEvery: 'P1D', extensions: {'com.example': {pool: 2}}},
-  forecast: {connector: 'xlsx', src: 'https://example.com/revenue.xlsx', license: 'CC-BY-4.0'},
+  warehouse: {title: 'Finance warehouse', description: 'Nightly export', kind: 'postgres', src: 'postgres://warehouse.example.com/finance', license: 'Internal use only', refreshEvery: 'P1D', extensions: {'com.example': {pool: 2}}},
+  forecast: {kind: 'xlsx', src: 'https://example.com/revenue.xlsx', license: 'CC-BY-4.0'},
   spare: {title: 'Not used by any dataset'},
 };
 const datasets = {
@@ -17,7 +17,7 @@ const datasets = {
     title: 'Revenue', columns: ['Quarter', {name: 'Revenue', format: '$#,##0.0'}], rows: [['Q1', 12.4], ['Q2', 18]],
     datasource: 'warehouse', query: 'SELECT quarter, revenue FROM revenue', retrieved: '2026-11-01T09:30:00Z', version: 'r42', sha256: SHA, generator: {type: 'model', name: 'metricgen 2.1'},
   },
-  costs: {columns: ['Quarter', 'Costs'], rows: [['Q1', 8], ['Q2', 11]], datasource: {src: './costs.csv', connector: 'csv'}, query: "'Q3 plan'!A1:B9", retrieved: '2026-11-01'},
+  costs: {columns: ['Quarter', 'Costs'], rows: [['Q1', 8], ['Q2', 11]], datasource: {src: './costs.csv', kind: 'csv'}, query: "'Q3 plan'!A1:B9", retrieved: '2026-11-01'},
 };
 const deck = {
   name: 'Data sources',
@@ -25,7 +25,7 @@ const deck = {
   datasets,
   slides: [
     {title: 'Dataset chart', chart: {type: 'column', data: {dataset: 'revenue'}}},
-    {title: 'Dataset table', table: {dataset: 'costs'}},
+    {title: 'Dataset table', table: {data: {dataset: 'costs'}}},
     {title: 'Inline chart', chart: {type: 'line', data: {columns: ['Quarter', {name: 'Margin', format: '0%'}], rows: [['Q1', 0.31], ['Q2', 0.34]], datasource: 'forecast', query: 'FY26!A1:B3', retrieved: '2026-11-02', version: 'r1', sha256: SHA, generator: {type: 'human', name: 'Avery Chen'}}}},
     {title: 'Inline chart with an inline data source', chart: {type: 'column', data: {columns: ['A', 'B'], rows: [['x', 1], ['y', 2]], datasource: {src: './inline.csv'}}}},
   ],
@@ -52,7 +52,7 @@ const slidePayloads = (document) => document.slides.map(slide => slide.chart ?? 
   assert.deepEqual(back.datasets, datasets, 'every dataset returns with its provenance keys');
   const [datasetChart, datasetTable, inlineChart, inlineSource] = slidePayloads(back);
   assert.deepEqual(datasetChart.data, {dataset: 'revenue'}, 'the dataset reference returns');
-  assert.deepEqual(datasetTable, {dataset: 'costs'});
+  assert.deepEqual(datasetTable, {data: {dataset: 'costs'}});
   assert.deepEqual(inlineChart.data, deck.slides[2].chart.data, 'inline chart data returns with its six keys and a data source by id');
   assert.deepEqual(inlineSource.data, deck.slides[3].chart.data, 'inline chart data returns with an inline data source');
 }
@@ -77,7 +77,7 @@ const slidePayloads = (document) => document.slides.map(slide => slide.chart ?? 
 
 {
   // Only data sources, no datasets: the map still returns.
-  const only = {name: 'Only', datasources: {warehouse: {connector: 'postgres'}}, slides: [{title: 'x', text: 'y'}]};
+  const only = {name: 'Only', datasources: {warehouse: {kind: 'postgres'}}, slides: [{title: 'x', text: 'y'}]};
   const {bytes} = await exported(only);
   const {deck: back} = await imported(bytes);
   assert.deepEqual(back.datasources, only.datasources);

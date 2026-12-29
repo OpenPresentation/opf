@@ -69,15 +69,16 @@ export function readChartLook(xml) {
         const [pointForm, pointSolid] = paint(point['c:spPr']);
         points.push({key: `${index}:${point?.['c:idx']?.val}`, form: pointForm, solid: pointSolid});
       }
-      const shown = block => {
+      const shown = (block, inherited) => {
         if (!object(block) || on(block['c:delete'])) return null;
         // A save switches on percent and bubble size where the chart has neither, which shows nothing.
         const content = ['c:showVal', 'c:showCatName', 'c:showSerName', ...(/^c:(?:pie|doughnut|ofPie)/.test(name) ? ['c:showPercent'] : []), ...(name === 'c:bubbleChart' ? ['c:showBubbleSize'] : [])].filter(key => on(block[key]));
-        return content.length ? [content, block['c:dLblPos']?.val ?? defaultLabelPosition(name, group), text(block['c:separator'])] : null;
+        return content.length ? [content, block['c:dLblPos']?.val ?? defaultLabelPosition(name, group), text(block['c:separator']) ?? inherited] : null;
       };
       const block = node?.['c:dLbls'] ?? group?.['c:dLbls'], whole = shown(block);
+      // A save drops the separator of a point's label where the series states the same one.
       // A point whose own label is the series' label again says nothing more.
-      const single = array(block?.['c:dLbl']).map(point => [String(point?.['c:idx']?.val), shown(point)]).filter(([, label]) => canonical(label) !== canonical(whole));
+      const single = array(block?.['c:dLbl']).map(point => [String(point?.['c:idx']?.val), shown(point, text(block['c:separator']))]).filter(([, label]) => canonical(label) !== canonical(whole));
       labels.push([whole, single]);
     });
     const legend = chart['c:legend'];
@@ -141,9 +142,10 @@ function changedColors(chart, stated, recorded, look, mapping) {
 
 /**
  * The imported chart with the keys its record states, each while the part shows it as exported: `{chart, kept}`, `kept` the keys that
- * returned (or, for colors, that the part now shows). `mapping` is the slide's color map. The rest is reported.
+ * returned (or, for colors, that the part now shows). `mapping` is the slide's color map, and `authored` the data a highlight names its
+ * points by, where the chart's own has other names (an XY part holds none). The rest is reported.
  */
-export function restoreChartLook(chart, record, xml, {report, mapping} = {}) {
+export function restoreChartLook(chart, record, xml, {report, mapping, authored} = {}) {
   if (!object(chart) || !object(record?.options)) return {chart, kept: []};
   const {options} = record, look = readChartLook(xml), next = {...chart}, kept = [], changed = [];
   for (const key of ['dataLabels', 'legend']) if (options[key] !== undefined) {
@@ -162,7 +164,7 @@ export function restoreChartLook(chart, record, xml, {report, mapping} = {}) {
     // Points painted one by one have no field of their own on a chart colored by series.
     if (colors && !same && SERIES_COLORED.test(chart.type) && chart.colorBy !== 'category' && canonical(recorded.points) !== canonical(now[1])) changed.push('colors of single points');
   }
-  if (kept.length && !isValidFormat({slides: [{title: 'Data', chart: next}]})) {
+  if (kept.length && !isValidFormat({slides: [{title: 'Data', chart: authored ? {...next, data: authored} : next}]})) {
     report?.({code: 'invalid-data-provenance', message: 'The colors, data labels or legend recorded at export do not form a valid chart; the chart imports what it shows.'});
     return {chart, kept: []};
   }

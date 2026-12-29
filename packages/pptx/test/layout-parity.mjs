@@ -128,9 +128,9 @@ assert.equal(badge.geometry, 'ellipse');
 assert.equal(play.geometry, 'triangle');
 assert.equal(play.rotation, String(90 * 60000));
 // The default deck is light (DD-07b: studio's light1 ground, bg1 = lt1, bg2 = lt2): the frame is the surface role (bg2), the badge the accent,
-// the play mark the light background role that reads on the accent.
+// the play mark the light slot that reads on the accent, which stays when the slide gets another background style.
 const slot = name => ENGINE_DEFAULT_COLOR_SCHEME[name].slice(1).toUpperCase();
-assert.deepEqual(play.fill, {hex: slot('light1'), role: 'bg1'});
+assert.deepEqual(play.fill, {hex: slot('light1'), role: 'lt1'});
 assert.deepEqual(frame.fill, {hex: slot('light2'), role: 'bg2'});
 assert.deepEqual(badge.fill, {hex: slot('accent1'), role: 'accent1'});
 for (const shape of [frame, badge]) assert.ok(mediaSvg.includes(`fill="#${shape.fill.hex}"`), `Preview uses media fill ${shape.fill.hex}`);

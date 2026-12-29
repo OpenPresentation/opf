@@ -44,7 +44,7 @@ describe("pptx typefaces", () => {
     // Without the function the default export still runs, with no note.
     assert.deepEqual(await exportWith({}, spy({ typefaces: false }).peer), []);
     assert.throws(() => resolveExportOptions({ format: "pptx", typefaces: "office" }), /typefaces must be one of: selected, safe/);
-    assert.throws(() => resolveExportOptions({ format: "png", typefaces: "safe" }), /apply to format pptx/);
+    assert.throws(() => resolveExportOptions({ format: "png", typefaces: "safe" }), /apply to formats pptx and potx/);
   });
 });
 

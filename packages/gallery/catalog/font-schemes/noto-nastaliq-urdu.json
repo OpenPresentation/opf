@@ -8,8 +8,8 @@
     "ur",
     "pa-Arab"
   ],
-  "major": "Noto Nastaliq Urdu",
-  "minor": "Noto Nastaliq Urdu",
+  "heading": "Noto Nastaliq Urdu",
+  "body": "Noto Nastaliq Urdu",
   "textSample": "یہ خوبصورت ہے",
   "type": "sans-serif",
   "description": "Noto Nastaliq Urdu is a sans serif OPF font scheme for complex script presentations, using Noto Nastaliq Urdu for both headings and body text."

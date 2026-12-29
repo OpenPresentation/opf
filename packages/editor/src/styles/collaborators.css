@@ -1,0 +1,24 @@
+/* Other people and AI agents in the deck (src/collaborators.js). --opf-person is the color the host gave that person or agent. */
+.opf-collaborators { position: absolute; inset: 0; z-index: 6; pointer-events: none; font: 500 11px/18px var(--opf-ui-font); }
+.opf-collaborators > * { position: absolute; box-sizing: border-box; }
+.opf-collaborator-frame { border: 2px solid var(--opf-person); border-radius: 3px; }
+.opf-collaborator-frame[data-kind="agent"] { border-style: dashed; }
+.opf-collaborator-names { z-index: 1; display: flex; gap: 3px; white-space: nowrap; }
+.opf-collaborator-label { display: inline-block; max-width: 260px; overflow: hidden; padding: 0 6px; border: 1px solid var(--opf-person); border-radius: 3px; background: color-mix(in srgb, var(--opf-person) 14%, var(--opf-ui-surface)); color: var(--opf-ui-fg); text-overflow: ellipsis; }
+.opf-collaborator-label[data-kind="agent"] { border-style: dashed; }
+.opf-collaborator-range { background: color-mix(in srgb, var(--opf-person) 28%, transparent); }
+.opf-collaborator-caret { background: var(--opf-person); }
+.opf-collaborator-pointer { display: flex; transition: opacity 0.4s; }
+.opf-collaborator-pointer svg { flex: none; fill: var(--opf-person); stroke: var(--opf-ui-surface); stroke-width: 1.5; }
+.opf-collaborator-pointer .opf-collaborator-label { margin-top: 13px; }
+.opf-collaborator-pointer[data-idle="true"] { opacity: 0.35; }
+.opf-collaborator-more { padding: 0 7px; border: 1px solid var(--opf-ui-border-strong); border-radius: 9px; background: var(--opf-ui-surface); color: var(--opf-ui-fg); pointer-events: auto; }
+.opf-people { display: flex; align-items: center; gap: 3px; margin-top: 5px; }
+.opf-people-dot { flex: none; box-sizing: border-box; width: 9px; height: 9px; border: 2px solid var(--opf-person); border-radius: 50%; background: var(--opf-person); }
+.opf-people-dot[data-kind="agent"] { border-radius: 2px; background: transparent; }
+.opf-people-more { font: 500 10px/12px var(--opf-ui-mono); color: var(--opf-ui-muted-fg); }
+.slide-sorter .opf-people { position: absolute; top: 10px; left: 12px; margin: 0; }
+.opf-source-code .cm-line.opf-source-decoration-person { position: relative; box-shadow: inset 3px 0 var(--opf-decoration-color); background: color-mix(in srgb, var(--opf-decoration-color) 8%, transparent); }
+.opf-source-code .cm-line.opf-source-decoration-agent { position: relative; background: linear-gradient(var(--opf-decoration-color) 55%, transparent 0) 0 0 / 3px 8px repeat-y, color-mix(in srgb, var(--opf-decoration-color) 8%, transparent); }
+.opf-source-code .cm-line:is(.opf-source-decoration-person, .opf-source-decoration-agent)[data-label]::after { content: attr(data-label); position: absolute; right: 8px; top: 0; padding: 0 6px; border-radius: 3px; background: color-mix(in srgb, var(--opf-decoration-color) 14%, var(--opf-ui-surface)); color: var(--opf-ui-fg); font: 500 11px/18px var(--opf-ui-font); text-indent: 0; white-space: nowrap; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .opf-collaborator-pointer { transition: none; } }

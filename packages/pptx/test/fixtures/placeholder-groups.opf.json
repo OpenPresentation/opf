@@ -4,7 +4,7 @@
   "description": "RR-83 cross-engine fixture: explicit nested content groups, including a chart beside a group of its supporting blocks on each side (what design.chartPrimary drew before OPF 0.35), preserve every leaf across core, SVG and native PPTX. Self-contained with no host catalog.",
   "language": "en",
   "catalogs": {
-    "default": false
+    "default": "none"
   },
   "slides": [
     {

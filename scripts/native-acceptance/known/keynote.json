@@ -440,7 +440,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1298",
       "skill": true,
@@ -450,7 +450,7 @@
       "id": "kn-rtl-table",
       "title": "Right-to-left table",
       "feature": "tables",
-      "sees": "Only the first column, clipped at the left edge (PowerPoint draws all three)",
+      "sees": "All columns are drawn, but the table sits one table width too far left, over what is beside it (PowerPoint draws it in its frame)",
       "workaround": "None measured that keeps PowerPoint's right-to-left table; an opt-in route is undecided",
       "workaroundTried": null,
       "whose": "application",
@@ -463,6 +463,10 @@
         {
           "deck": "lang-rtl",
           "slide": 2
+        },
+        {
+          "deck": "combinations",
+          "slide": 1
         }
       ],
       "firstSeen": {
@@ -471,13 +475,13 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1298",
       "finding": "LG-02",
       "skill": true,
       "status": "open",
-      "note": "Keynote 16.0 with OPF 0.36.0 (finding LG-02) draws all three columns, but anchors the table by its right edge at the frame's left edge, so it is drawn left of its frame, over the block beside it (lang-rtl 1 and 2). Whether Keynote or OPF changed is pending the 0.35.1 control run. The row text describes Keynote 15.1.1."
+      "note": "Keynote 15.1.1 drew only the first column, clipped at the left edge. Keynote 16.0 (since OPF 0.36.0, finding LG-02) draws all three columns, but anchors the table by its right edge at the frame's left edge (lang-rtl 1 and 2, combinations 1)."
     },
     {
       "id": "kn-extended-chart",
@@ -508,7 +512,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -575,7 +579,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -606,7 +610,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -633,7 +637,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1418",
       "skill": true,
@@ -661,7 +665,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -688,7 +692,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -716,7 +720,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -763,7 +767,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "finding": "QC-02",
@@ -808,6 +812,10 @@
         {
           "deck": "bands-and-bullet",
           "slide": 4
+        },
+        {
+          "deck": "combinations",
+          "slide": 3
         }
       ],
       "firstSeen": {
@@ -816,7 +824,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1541",
       "skill": true,
@@ -889,6 +897,18 @@
         {
           "deck": "m-charts",
           "slide": 5
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 35
+        },
+        {
+          "deck": "coverage-design",
+          "slide": 57
+        },
+        {
+          "deck": "combinations",
+          "slide": 2
         }
       ],
       "firstSeen": {
@@ -897,12 +917,12 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
       "status": "open",
-      "note": "Keynote 16.0 with OPF 0.36.0: the label is still dropped; the collision with a bar value is gone on coverage-charts 16, inferred only because the highlight form (MX-03) moves the bars."
+      "note": "Keynote 16.0 with OPF 0.36.0: the label is still dropped; the collision with a bar value is gone on coverage-charts 16, inferred only because the highlight form (MX-03) moves the bars. On coverage-design 57 (OPF 0.39.0) the chart has no legend, so the name of the line is nowhere on the slide."
     },
     {
       "id": "kn-direct-line-labels",
@@ -937,7 +957,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -969,7 +989,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -997,6 +1017,10 @@
         {
           "deck": "coverage-overlays",
           "slide": 4
+        },
+        {
+          "deck": "combinations",
+          "slide": 4
         }
       ],
       "firstSeen": {
@@ -1005,7 +1029,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -1040,7 +1064,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -1072,7 +1096,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -1141,6 +1165,10 @@
           "deck": "full-feature-tour",
           "slide": 2,
           "variant": "reader-keynote"
+        },
+        {
+          "deck": "combinations",
+          "slide": 2
         }
       ],
       "firstSeen": {
@@ -1149,7 +1177,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -1565,6 +1593,26 @@
         {
           "deck": "example-fa5dcfd704b0ed9b05fcb789",
           "slide": 3
+        },
+        {
+          "deck": "coverage-design",
+          "slide": 57
+        },
+        {
+          "deck": "combinations",
+          "slide": 3
+        },
+        {
+          "deck": "example-e553b32b64505f9b89f39989",
+          "slide": 1
+        },
+        {
+          "deck": "example-e553b32b64505f9b89f39989",
+          "slide": 2
+        },
+        {
+          "deck": "m-negative-bars",
+          "slide": 8
         }
       ],
       "firstSeen": {
@@ -1573,7 +1621,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -1608,7 +1656,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -1947,6 +1995,18 @@
         {
           "deck": "example-8040998da786bfd2f641a1fe",
           "slide": 9
+        },
+        {
+          "deck": "coverage-design",
+          "slide": 57
+        },
+        {
+          "deck": "combinations",
+          "slide": 2
+        },
+        {
+          "deck": "combinations",
+          "slide": 3
         }
       ],
       "firstSeen": {
@@ -1955,7 +2015,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -1999,7 +2059,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -2154,6 +2214,10 @@
         {
           "deck": "example-1847d495136b5c0735843dd8",
           "slide": 3
+        },
+        {
+          "deck": "combinations",
+          "slide": 6
         }
       ],
       "firstSeen": {
@@ -2162,7 +2226,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -2193,7 +2257,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": true,
@@ -2239,12 +2303,12 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1298",
       "skill": true,
       "status": "open",
-      "note": "Aptos and Aptos Display are the default theme's fonts; on a Mac without Office Keynote draws Latin text in Helvetica and Helvetica Bold. Findings LY-01, LY-02, LG-01, SW-01, MX-07, MX-08, RT-06 and QT-01 are its effects (59 of the round's 100 wrong slides). A font the deck chose itself is named the same way (Roboto, Roboto Mono, Open Sans, Noto Naskh Arabic in the round). --typefaces safe removed the banner and the lines in the round's font test. The first round (Keynote 15.1.1, OPF 0.34.0) recorded the effect in the quote row. The captured text for Nirmala UI and Segoe UI sometimes reads Ul. The two spellings refer to the same fonts in the warning pictures."
+      "note": "Aptos and Aptos Display are the default theme's fonts; on a Mac without Office Keynote draws Latin text in Helvetica and Helvetica Bold. Findings LY-01, LY-02, LG-01, SW-01, MX-07, MX-08, RT-06 and QT-01 are its effects (59 of the round's 100 wrong slides). A font the deck chose itself is named the same way (Roboto, Roboto Mono, Open Sans, Noto Naskh Arabic in the round). --typefaces safe removed the banner and the lines in the round's font test. The first round (Keynote 15.1.1, OPF 0.34.0) recorded the effect in the quote row. The captured text for Nirmala UI and Segoe UI sometimes reads Ul. The two spellings refer to the same fonts in the warning pictures. Findings EX-08 (a pull quote past the right edge, full-feature-tour 5) and EX-09 (card lines past the card) of the example decks are effects too; so is EX-12: a face named for its weight (Roboto SemiBold, duration-timeline 1) is drawn in regular Helvetica, so the text loses its weight."
     },
     {
       "id": "kn-hidden-slide-numbering",
@@ -2271,7 +2335,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QC-04",
@@ -2292,6 +2356,14 @@
         {
           "deck": "compliance-readiness-review",
           "slide": 8
+        },
+        {
+          "deck": "combinations",
+          "slide": 2
+        },
+        {
+          "deck": "combinations",
+          "slide": 7
         }
       ],
       "firstSeen": {
@@ -2300,7 +2372,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QC-03",
@@ -2329,6 +2401,10 @@
         {
           "deck": "coverage-charts",
           "slide": 33
+        },
+        {
+          "deck": "example-e553b32b64505f9b89f39989",
+          "slide": 3
         }
       ],
       "firstSeen": {
@@ -2337,7 +2413,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "MX-05",
@@ -2357,6 +2433,14 @@
         {
           "deck": "m-negative-bars",
           "slide": 5
+        },
+        {
+          "deck": "layouts-lots",
+          "slide": 31
+        },
+        {
+          "deck": "layouts-lots",
+          "slide": 36
         }
       ],
       "firstSeen": {
@@ -2365,7 +2449,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "MX-04",
@@ -2397,7 +2481,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QC-05",
@@ -2511,14 +2595,14 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.36.0"
       },
       "issue": "OpenPresentation/opf#1477",
       "finding": "RT-01",
       "importError": "invalid-chart-cache",
       "skill": false,
-      "status": "open",
-      "note": "Importer rule is not new: #1477 reproduces it without Keynote on 0.35.1, 0.36.0 and main; a 0.35.1 deck with a gap fails too. 0.36.0 M13 newly exposes it."
+      "status": "retired",
+      "note": "Importer rule is not new: #1477 reproduces it without Keynote on 0.35.1, 0.36.0 and main; a 0.35.1 deck with a gap fails too. 0.36.0 M13 newly exposes it. Fixed in the importer. Every Keynote round since OPF 0.37.0 read this deck's copy back without an error (74 to 111 files each, 0.39.0 included, none failed), so a failure would be new."
     },
     {
       "id": "kn-import-missing-value",
@@ -2545,14 +2629,14 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.36.0"
       },
       "issue": "OpenPresentation/opf#1477",
       "finding": "QC-01",
       "importError": "invalid-chart-cache",
       "skill": false,
-      "status": "open",
-      "note": "See #1477: reproduced on 0.35.1, 0.36.0 and main without Keynote."
+      "status": "retired",
+      "note": "See #1477: reproduced on 0.35.1, 0.36.0 and main without Keynote. Fixed in the importer. Every Keynote round since OPF 0.37.0 read this deck's copy back without an error (74 to 111 files each, 0.39.0 included, none failed), so a failure would be new."
     },
     {
       "id": "kn-highlight-legend-twice",
@@ -2587,7 +2671,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "MX-03",
@@ -2605,32 +2689,6 @@
       "grade": "small",
       "where": [
         {
-          "deck": "m-text-flush",
-          "slide": 1
-        },
-        {
-          "deck": "m-text-flush",
-          "slide": 3
-        },
-        {
-          "deck": "m-text-flush",
-          "slide": 4
-        },
-        {
-          "deck": "m-text-flush",
-          "slide": 6
-        },
-        {
-          "deck": "m-text-flush",
-          "variant": "native",
-          "slide": 1
-        },
-        {
-          "deck": "m-text-flush",
-          "variant": "native",
-          "slide": 6
-        },
-        {
           "deck": "m-text-flush-rtl",
           "slide": 4
         },
@@ -2645,13 +2703,13 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "MX-01",
       "skill": false,
       "status": "open",
-      "note": "No longer shows on m-text-flush-rtl 6 and 7 with OPF 0.38.2."
+      "note": "The export stopped writing the trailing space (opf#1493), and the lines of m-text-flush end flush with OPF 0.39.1, in the default and the native variant. A right-to-left deck still writes that space (opf#1458): m-text-flush-rtl 4 and 5 end about 4 and 12 px off."
     },
     {
       "id": "kn-native-note-at-foot",
@@ -2680,13 +2738,13 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.0"
       },
       "issue": "OpenPresentation/opf#1481",
       "finding": "SW-02",
       "skill": false,
-      "status": "open",
-      "note": "Cause proved (#1481): native-body.js lines 102-103 use the layout region box; y 572.1 vs 475.4 in default; not a 0.36.0 regression (inferred from 0.34.2). 2026-11-27 (Keynote 16.0, OPF 0.37.0): on layout-sampler~native-body slide 24 the note now sits under the table as in the preview (score 0.096 in 0.36.0, 0.048 now); not re-checked on its other place."
+      "status": "retired",
+      "note": "Cause proved (#1481): native-body.js lines 102-103 use the layout region box; y 572.1 vs 475.4 in default; not a 0.36.0 regression (inferred from 0.34.2). 2026-11-27 (Keynote 16.0, OPF 0.37.0): on layout-sampler~native-body slide 24 the note now sits under the table as in the preview (score 0.096 in 0.36.0, 0.048 now); not re-checked on its other place. With OPF 0.39.1 layout-sampler 24 is right; retired. sweep-tables, with the same cause, was not in the run."
     },
     {
       "id": "kn-import-colon-categories",
@@ -2732,13 +2790,14 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.36.0"
       },
       "issue": "OpenPresentation/opf#1478",
       "finding": "RT-02",
       "importError": "unsupported-chart-cache",
       "skill": false,
-      "status": "open"
+      "status": "retired",
+      "note": "Fixed in the importer. Every Keynote round since OPF 0.37.0 read this deck's copy back without an error (74 to 111 files each, 0.39.0 included, none failed), so a failure would be new."
     },
     {
       "id": "kn-import-colon-categories-layouts",
@@ -2784,13 +2843,14 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.36.0"
       },
       "issue": "OpenPresentation/opf#1478",
       "finding": "LY-05",
       "importError": "unsupported-chart-cache",
       "skill": false,
-      "status": "open"
+      "status": "retired",
+      "note": "Fixed in the importer. Every Keynote round since OPF 0.37.0 read this deck's copy back without an error (74 to 111 files each, 0.39.0 included, none failed), so a failure would be new."
     },
     {
       "id": "kn-import-tags-dropped",
@@ -2814,8 +2874,8 @@
       "issue": "OpenPresentation/opf#1480",
       "finding": "RT-04",
       "skill": false,
-      "status": "open",
-      "note": "Correction (#1480): chart header loss Month -> Category is not caused by the tags; Keynote rewrites the embedded workbook without cell A1."
+      "status": "retired",
+      "note": "Correction (#1480): chart header loss Month -> Category is not caused by the tags; Keynote rewrites the embedded workbook without cell A1. Retired with OPF 0.39.1: the import rebuilds blocks from the shape names. In the 96 files of the Keynote round every title, metric, quote and table came back, and 327 of 330 lists, 14 of 15 code blocks and 17 of 20 timelines. Diagrams and videos still come back as pictures or loose text."
     },
     {
       "id": "kn-title-overprints",
@@ -2920,7 +2980,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "LY-01",
@@ -2979,7 +3039,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "LY-02",
@@ -3102,7 +3162,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "LG-01",
@@ -3181,7 +3241,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "MX-07",
@@ -3214,7 +3274,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "MX-08",
@@ -3242,7 +3302,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "RT-06",
@@ -3286,7 +3346,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QT-01",
@@ -3396,7 +3456,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1479",
       "finding": "LY-04",
@@ -3425,12 +3485,13 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.0"
       },
       "issue": null,
       "finding": "MX-02",
       "skill": false,
-      "status": "open"
+      "status": "retired",
+      "note": "Finding EX-07 (names under a column chart with a line hang below the frame) had the same cause. The export of 2026-12-27 writes an inner plot area (c:layoutTarget inner) for both. The slide's score fell from 0.126 to 0.027; look at the picture in the next round and retire this record if the names are whole. Looked at with OPF 0.39.1: the names are whole; retired."
     },
     {
       "id": "kn-general-one-decimal",
@@ -3453,7 +3514,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QC-07",
@@ -3481,7 +3542,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QC-08",
@@ -3509,7 +3570,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QC-09",
@@ -3541,7 +3602,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QC-10",
@@ -3569,7 +3630,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "RT-09",
@@ -3667,7 +3728,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "LY-06",
@@ -3729,7 +3790,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QS-01",
@@ -3817,7 +3878,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QS-02",
@@ -3845,7 +3906,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QS-03",
@@ -3873,7 +3934,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QS-04",
@@ -3901,7 +3962,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QS-05",
@@ -3929,7 +3990,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QS-06",
@@ -3957,7 +4018,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QS-07",
@@ -3989,7 +4050,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "QS-08",
@@ -4018,7 +4079,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "LG-04",
@@ -4046,7 +4107,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "finding": "RT-08",
@@ -4071,7 +4132,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": false,
@@ -4095,7 +4156,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "skill": false,
       "status": "open",
@@ -4132,7 +4193,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "skill": false,
       "status": "open",
@@ -4172,7 +4233,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "skill": false,
       "status": "open"
@@ -4221,6 +4282,10 @@
         {
           "deck": "coverage-charts",
           "slide": 34
+        },
+        {
+          "deck": "example-e553b32b64505f9b89f39989",
+          "slide": 2
         }
       ],
       "firstSeen": {
@@ -4229,7 +4294,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "note": "The file places bars between the tick marks (crossBetween \"between\"). Slide 29 had the usual spacing in OPF 0.38.0, before the export wrote a label entry for each bar.",
@@ -4261,7 +4326,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.4"
+        "opf": "0.39.1"
       },
       "issue": null,
       "note": "The file writes the step (majorUnit) and the maximum. The values are drawn at the right place.",
@@ -4315,6 +4380,268 @@
       "note": "Seen on the same check deck, with the 0.38.1 export too. PowerPoint shows the values.",
       "skill": true,
       "status": "open"
+    },
+    {
+      "id": "kn-reference-line-span",
+      "title": "Reference line across the whole plot of a bar chart",
+      "feature": "charts",
+      "sees": "The line stops at the middle of the first and the last group of bars. It is drawn at the right value.",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 35
+        }
+      ],
+      "note": "The file extends the line half a category at both ends (a trend line with forward and backward 0.5), and Keynote leaves that part out.",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.39.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.39.1"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-video-poster",
+      "title": "Video with a preview picture",
+      "feature": "pictures",
+      "sees": "The still picture of the video is a frame of the clip, not the preview picture. The frame's size and place are right.",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-playback",
+          "slide": 1
+        },
+        {
+          "deck": "coverage-playback",
+          "slide": 3
+        },
+        {
+          "deck": "coverage-playback",
+          "slide": 4
+        }
+      ],
+      "warning": "Poster frames for imported movies may look different.",
+      "note": "The file holds the preview as the poster picture. The warning names every slide with a video. Playback was not checked.",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.39.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.39.1"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-video-path-frame",
+      "title": "Video named by its path, without a preview picture",
+      "feature": "pictures",
+      "sees": "A frame of the clip, where OPF's preview draws the media placeholder (a play badge with the path). The frame's size and place are right.",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-playback",
+          "slide": 9
+        }
+      ],
+      "note": "The placeholder is what OPF draws for a clip without a preview (docs/content-payloads.md). The export puts the clip into the file, and Keynote shows a frame of it. Playback was not checked.",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.39.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.39.1"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-two-ring-doughnut",
+      "title": "Doughnut chart with two series",
+      "feature": "charts",
+      "sees": "Only one ring; the second series is not drawn, though Keynote keeps its numbers",
+      "workaround": "Use one doughnut for each series, or a bar chart",
+      "workaroundTried": false,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [],
+      "located": false,
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.36.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.36.0"
+      },
+      "issue": null,
+      "finding": "EX-01",
+      "skill": true,
+      "status": "open",
+      "note": "Seen on 11 example decks of the 0.36.0 round. The examples have changed since and none has two rings now."
+    },
+    {
+      "id": "kn-picture-background-opacity",
+      "title": "Background picture with an opacity",
+      "feature": "pictures",
+      "sees": "The picture at full strength, over which text can be hard to read",
+      "workaround": "Use a picture that is already pale",
+      "workaroundTried": false,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "example-bcb1c44491b372188f87aaee",
+          "slide": 4
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.36.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.36.0"
+      },
+      "issue": null,
+      "finding": "EX-02",
+      "skill": true,
+      "status": "open",
+      "note": "examples/technical/design-backgrounds.opf.json. Seen on 70 slides of 11 example decks in the 0.36.0 round; the export still writes the opacity as a:alphaModFix, which Keynote ignores on a background picture."
+    },
+    {
+      "id": "kn-pattern-background-opacity",
+      "title": "Pattern background with see-through colors",
+      "feature": "pictures",
+      "sees": "The pattern at full strength, behind all text",
+      "workaround": "Use pale colors without transparency",
+      "workaroundTried": false,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "example-bcb1c44491b372188f87aaee",
+          "slide": 5
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.36.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.36.0"
+      },
+      "issue": null,
+      "finding": "EX-03",
+      "skill": true,
+      "status": "open",
+      "note": "examples/technical/design-backgrounds.opf.json. Seen on 65 slides of 11 example decks in the 0.36.0 round; the export still writes the transparency on both pattern colors."
+    },
+    {
+      "id": "kn-wide-picture-bullet",
+      "title": "Picture bullet from a wide picture, such as a logo",
+      "feature": "lists",
+      "sees": "The bullet as wide as the picture, which pushes the text to the right and can push it off the slide",
+      "workaround": "Use a square picture",
+      "workaroundTried": false,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [],
+      "located": false,
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.36.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.36.0"
+      },
+      "issue": null,
+      "finding": "EX-04",
+      "skill": true,
+      "status": "open",
+      "note": "Seen on 39 example decks of the 0.36.0 round, with a 320 x 96 logo as the bullet. The examples have changed since and none has such a bullet now."
+    },
+    {
+      "id": "kn-line-groups-edge-to-edge",
+      "title": "Line chart with a reference series, or an area chart",
+      "feature": "charts",
+      "sees": "The lines run from edge to edge of the plot area, where OPF keeps half a category free on both sides",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "explicit-chart-reference-lines",
+          "slide": 1
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 1
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 2
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 3
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 4
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 5
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 6
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 7
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 13
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.36.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.39.1"
+      },
+      "issue": null,
+      "finding": "EX-10",
+      "skill": false,
+      "status": "open",
+      "note": "Keynote ignores crossBetween \"between\" on area charts and on a second line group; a chart with one line group is not affected. Seen on 13 slides of 7 example decks in the 0.36.0 round. Also on coverage-charts 13 (OPF 0.39.1), where the first and last value labels are cut at the plot edges (\"1,200\" reads \"200\")."
     }
   ]
 }

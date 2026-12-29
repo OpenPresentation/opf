@@ -1,5 +1,5 @@
 /**
- * OPF 0.37 to 0.39: the keys and values that were renamed, in one table that validation and `fix` both read (0.37 renamed eight keys of 0.36
+ * OPF 0.37 to 0.40: the keys and values that were renamed, in one table that validation and `fix` both read (0.37 renamed eight keys of 0.36
  * for consistency; 0.39 renamed the list payload `items` to `list`, the search words `tags` to `keywords` and a speaker's `title` to `role`, and the numbering style `arabic` to `numbers`; 0.38 replaced `emphasis` and `design.contentBox` with `surface`, mapping their values; and renamed `design.contentAlignment` to `align`, FR-17). Before 1.0 OPF
  * keeps no alias, so a deck that still writes the old name fails its schema; validation says what the name became and offers the safe
  * fix that renames it (`rename-key`, `rename-value`). Nothing else in core accepts an old name. The PowerPoint importer passes the records
@@ -13,6 +13,7 @@ import { isGridCell } from "./grid-cells.js";
 import { movedDesign, titleKeysMoved } from "./title-keys.js";
 import { resolveReference, type CatalogOptions } from "./catalog-refs.js";
 import { resolveDesignRecords } from "./design-records.js";
+import { movedOwner } from "./format-moves.js";
 
 /** One renamed key: where it applies is decided by the segments of its path (several old names are also valid keys elsewhere). */
 export interface KeyRename {
@@ -93,6 +94,9 @@ const speakerFieldAt = (segments: readonly string[]): boolean => {
   return at[0] === "speaker" && (at.length === 2 || (at.length === 3 && /^\d+$/.test(at[1]!)));
 };
 
+/** OPF 0.40: whether `segments` is a field of a data source: a named one of the deck, or one written where the data is. */
+const dataSourceFieldAt = (segments: readonly string[]): boolean => (segments[0] === "datasources" && segments.length === 3) || segments.at(-2) === "datasource";
+
 /**
  * OPF 0.39: where `items` was a list payload: on a slide, on a block (or a block of a group), and in a grid cell of a slide. Any other
  * `items` is somebody else's word (a JSON Schema, a row of authored data).
@@ -110,8 +114,6 @@ const listPayloadAt = (segments: readonly string[]): boolean => {
 export const KEY_RENAMES: readonly KeyRename[] = Object.freeze([
   { from: "languageFamily", to: "scriptGroup", note: 'Its values are "latin", "eastAsian" and "complexScript"; "ea" and "cs" are no longer accepted.' },
   { from: "organizationId", to: "organization" },
-  { from: "minFontSize", to: "minFontSizePx", note: "The numbers are unchanged: reference pixels." },
-  { from: "maxFontSize", to: "maxFontSizePx", note: "The numbers are unchanged: reference pixels." },
   { from: "url", to: "link", at: (segments) => segments.at(-3) === "references", note: 'A reference link is an http or https address, a "mailto:" or a "tel:" link.' },
   { from: "tone", to: "appearance", at: (segments) => segments.at(-2) === "background" },
   { from: "line", to: "lineSeries", at: (segments) => segments.at(-2) === "chart" },
@@ -122,6 +124,7 @@ export const KEY_RENAMES: readonly KeyRename[] = Object.freeze([
   { from: "title", to: "role", since: "0.39", at: speakerFieldAt, note: 'A text that shows it says {{speaker.role}}.' },
   { from: "items", to: "list", since: "0.39", at: listPayloadAt, note: 'Its entries are unchanged, and "bullets" keeps its name.' },
   { from: "tags", to: "keywords", since: "0.39", at: searchWordsAt, note: 'The search words of a deck or a catalog record; a slide\'s "tag", the words over its title, keeps its name.' },
+  { from: "connector", to: "kind", since: "0.40", at: dataSourceFieldAt, note: "Its value is unchanged." },
 ]);
 
 /** OPF 0.39: the built-in `speaker.title` (or `speaker.<id>.title`) in a text, whole tokens only; an escaped `\\{{` is literal text. */
@@ -137,6 +140,26 @@ export const renamedSince = (entry: KeyRename): string => entry.since ?? "0.37";
 export function renamedKeyAt(segments: readonly string[]): KeyRename | undefined {
   const name = segments.at(-1);
   return name === undefined ? undefined : KEY_RENAMES.find((entry) => entry.from === name && (entry.at === undefined || entry.at(segments)));
+}
+
+/** The data registries: only the fields of a data source are the format's, never a column, a cell or a query. */
+const REGISTRIES: ReadonlySet<string> = new Set(["datasets", "datasources"]);
+
+/**
+ * A deck's `datasets` or `datasources` map (`name`) with the renamed fields of its data sources, as `opf fix` writes them; the same object
+ * when none is old.
+ */
+function renameRegistryKeys<T>(registry: T, name: "datasets" | "datasources"): T {
+  if (!isRecord(registry)) return registry;
+  let changed = false;
+  const entries = Object.entries(registry).map(([id, entry]): [string, unknown] => {
+    const source = name === "datasources" ? entry : isRecord(entry) ? entry.datasource : undefined;
+    if (!isRecord(source) || !Object.hasOwn(source, "connector") || Object.hasOwn(source, "kind")) return [id, entry];
+    changed = true;
+    const next = Object.fromEntries(Object.entries(source).map(([key, value]) => [key === "connector" ? "kind" : key, value]));
+    return [id, name === "datasources" ? next : { ...(entry as object), datasource: next }];
+  });
+  return (changed ? Object.fromEntries(entries) : registry) as T;
 }
 
 /** Opaque data and registries whose entries contain no renamed fields (an icon set's `keywords` is a map of icon names). */
@@ -185,7 +208,7 @@ export const LOOKS_LIKE_HOST_AND_PATH = /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+(:\d+)?
  * Applies the safe rewrites of the table to a record the importer restored: every renamed key of a record `value` (a whole record or any
  * part of one) is renamed in place of the old one unless the new key is already there, a font scheme's short `scriptGroup` values
  * are written long, and the numbering style "arabic" is written "numbers". Returns the same object when nothing needs rewriting (nothing is copied), else a rewritten copy; the input is never
- * mutated. A text that shows a renamed built-in variable is rewritten with it (`renameBuiltinTokens`). `segments` is the path of `value` inside its record, for the keys whose rename depends on where they sit, and `root` the whole
+ * mutated. A setting that moved to another place or form moves with it (format-moves.ts). A text that shows a renamed built-in variable is rewritten with it (`renameBuiltinTokens`). `segments` is the path of `value` inside its record, for the keys whose rename depends on where they sit, and `root` the whole
  * record (a deck, or a theme or layout record), whose design a mapped value may depend on (0.38's `emphasis: false`).
  */
 export function renameRecordKeys<T>(value: T, segments: readonly string[] = [], root: unknown = value): T {
@@ -200,6 +223,9 @@ export function renameRecordKeys<T>(value: T, segments: readonly string[] = [], 
     return (changed ? next : value) as T;
   }
   if (!isRecord(value) || authoredChartRow(segments)) return value;
+  // A layout record's title region and flat title keys, wherever the record is stored (a catalog, or a slide's own copy).
+  const layout = Array.isArray(value.regions) && !segments.includes("regions") ? titleKeysMoved(value) : undefined;
+  if (layout) return renameRecordKeys(layout, segments, root) as T;
   const dictionary = catalogDictionary(segments);
   let changed = false;
   const entries: [string, unknown][] = [];
@@ -210,11 +236,10 @@ export function renameRecordKeys<T>(value: T, segments: readonly string[] = [], 
     const name = rename && !Object.hasOwn(value, rename.to) && mapped !== undefined ? rename.to : key;
     // The flat title keys move into design.title, including the title rule for a layout record.
     const layoutDesign = segments.at(-2) === "layouts" || (segments.length === 0 && Array.isArray(value.regions));
-    const moved = !dictionary && key === "design"
-      ? movedDesign(child, layoutDesign)
-      : segments.at(-1) === "layouts" ? titleKeysMoved(child) : undefined;
+    const moved = !dictionary && key === "design" ? movedDesign(child, layoutDesign) : undefined;
     let rewritten = name !== key && rename?.value
       ? mapped
+      : !dictionary && REGISTRIES.has(key) && segments.length === 0 ? renameRegistryKeys(child, key as "datasets" | "datasources")
       : !dictionary && OPAQUE_KEYS.has(key) ? child : renameRecordKeys(moved ?? child, path, root);
     if (!dictionary && name === "scriptGroup") {
       const long = renamedScriptGroupValue(rewritten);
@@ -224,5 +249,7 @@ export function renameRecordKeys<T>(value: T, segments: readonly string[] = [], 
     if (name !== key || rewritten !== child) changed = true;
     entries.push([name, rewritten]);
   }
-  return (changed ? Object.fromEntries(entries) : value) as T;
+  // First what only changed its name, then what moved to another place or form (format-moves.ts), as the releases did it.
+  const renamed = changed ? Object.fromEntries(entries) : value;
+  return (dictionary && segments.length !== 1 ? renamed : movedOwner(renamed, segments)) as T;
 }

@@ -191,8 +191,8 @@ const referenceRules: ValidationRuleInfo[] = [
 const typographyRules: ValidationRuleInfo[] = [
 	rule('run-weight-bold', 'content', 'warning', "A run's bold and fontWeight disagree.", "A run's `fontWeight` (100 to 900) decides its face, and `bold` true is weight 700. A run that sets both, with bold true under 600 or bold false from 600, says two weights; the fontWeight wins.", { standard: SCHEMA }),
 	rule('text-option-ignored', 'content', 'warning', 'A text option has nothing to act on.', "An overlay shape's text keys (anchor, padding, textDirection, fontWeight, letterSpacing, caps, lineHeight, paragraphSpacing) set its text, and a slide's design.tag sets its tag; without the text or the tag they do nothing. An author's letterSpacing is dropped on stacked text, which sets one letter a line, and on text of a script the engine's own letter spacing leaves alone (a joined script such as Arabic, whose joining it would break, or full-width text).", { standard: SCHEMA }),
-	rule('header-footer-size-raised', 'content', 'warning', "The header's or footer's size is under the readability floor.", "design.footer.fontSize and design.header.fontSize are in points; a size under the slide's readability floor (composition.minFontSizePx, 16 reference pixels or 12 points by default) is drawn at the floor, so the text is larger than written.", { standard: SCHEMA, approximations: "Checks the slide's and the deck's design.header and design.footer on the slides that draw them against the slide's own composition.minFontSizePx; a size a theme or layout record sets, and a floor they set, are not checked." }),
-	rule('tag-size-raised', 'content', 'warning', "The tag's size is under the readability floor.", "design.tag.fontSize is in points; a size under the slide's readability floor (composition.minFontSizePx, 16 reference pixels or 12 points by default) is drawn at the floor, so the tag is larger than written.", { standard: SCHEMA, approximations: "Checks the slide's and the deck's design.tag against the slide's own composition.minFontSizePx; a size a theme or layout record sets, and a floor they set, are not checked." }),
+	rule('header-footer-size-raised', 'content', 'warning', "The header's or footer's size is under the readability floor.", "design.footer.fontSize and design.header.fontSize are in points; a size under the slide's readability floor (composition.minFontSize, 12 points by default) is drawn at the floor, so the text is larger than written.", { standard: SCHEMA, approximations: "Checks the slide's and the deck's design.header and design.footer on the slides that draw them against the slide's own composition.minFontSize; a size a theme or layout record sets, and a floor they set, are not checked." }),
+	rule('tag-size-raised', 'content', 'warning', "The tag's size is under the readability floor.", "design.tag.fontSize is in points; a size under the slide's readability floor (composition.minFontSize, 12 points by default) is drawn at the floor, so the tag is larger than written.", { standard: SCHEMA, approximations: "Checks the slide's and the deck's design.tag against the slide's own composition.minFontSize; a size a theme or layout record sets, and a floor they set, are not checked." }),
 ];
 
 const policyRules: ValidationRuleInfo[] = [
@@ -224,7 +224,7 @@ const dataRules: ValidationRuleInfo[] = [
 	rule('metric-unit-repeated', 'content', 'warning', "A metric's unit is already printed by its number format.", "The unit is printed after the value, so a format that already writes the same text as a prefix or suffix draws it twice.", { standard: SCHEMA }),
 	rule('number-format-scale', 'content', 'warning', 'A number format ends its digits with commas that do not scale the number.', 'In Excel each comma after the last digit divides the number by 1,000, so `0.0,,"M"` shows 1284500 as 1.3M. OPF does not scale a number by its format: the commas are printed or dropped and the full number is drawn beside the letter.', { standard: 'Excel number format codes, as far as OPF supports them' }),
 	rule('metric-format-unscaled', 'content', 'warning', "A metric's number format prints K, M or B without scaling the number.", "A letter in a number format is text, so $#,##0.0M draws 1250000 as $1,250,000.0M, a million times too much. Excel's scaling commas are not read either. The format `short` scales the number and writes the letter.", { standard: SCHEMA }),
-	rule('datasource-credentials', 'content', 'warning', 'A data source holds a credential.', 'A data source says where data lives and never holds credentials. A `src` with a user and password, or a query parameter named like a key or a token, writes a secret into a document that is shared, versioned and exported. Keep the secret in the host\'s own store and name the connection in `connector` or `extensions`.', { standard: SCHEMA }),
+	rule('datasource-credentials', 'content', 'warning', 'A data source holds a credential.', 'A data source says where data lives and never holds credentials. A `src` with a user and password, or a query parameter named like a key or a token, writes a secret into a document that is shared, versioned and exported. Keep the secret in the host\'s own store and name the connection in `kind` or `extensions`.', { standard: SCHEMA }),
 	rule('dataset-stale', 'content', 'warning', 'A dataset is older than its data source says it should be.', 'A data source may say how often it is meant to be taken again (`refreshEvery`, an ISO 8601 duration). Given a date to check as of, a dataset whose `retrieved` is older than that is reported. Core has no clock, so without a date nothing is reported, and no engine takes the data again.', { standard: SCHEMA }),
 	rule('chart-mapping-adapted', 'content', 'warning', 'A chart mapping entry is ignored.', 'A mapping that names a column the chart type cannot use is left out of the chart.', { standard: SCHEMA }),
 	rule('chart-highlight-adapted', 'content', 'warning', 'A chart highlight is adapted by the chart type.', 'A highlight the chart type cannot show as authored (a category highlight on a chart without categories, for example) is adapted by every engine, so the emphasis is not exactly what was written.', { standard: SCHEMA }),
@@ -555,7 +555,7 @@ export const outsideRule = rule(
 	'warning',
 	'Text uses a font family that is not in the deck\'s font scheme.',
 	'The font scheme is the deck\'s font choice. A run that names another family will not follow a font-scheme change, may be missing on the viewer\'s machine, and breaks the deck\'s typographic consistency.',
-	{ approximations: 'Compares the run\'s fontFamily (case-insensitively) with the heading, body, code and accent families of the slide\'s resolved font scheme and the scheme\'s major/minor fonts. Families that the host substitutes are still different names here.' },
+	{ approximations: 'Compares the run\'s fontFamily (case-insensitively) with the heading, body, code and accent families of the slide\'s resolved font scheme. Families that the host substitutes are still different names here.' },
 );
 export const resolutionRule = rule(
 	'image-resolution',
@@ -620,8 +620,8 @@ export const languageTagRule = rule(
 
 // rules-layout-findings.ts (LH-19, LH-31): info findings that read the composed geometry and the slide sequence.
 
-/** `opf/text-shrunk`: a fitted size below this fraction of its role's starting size. */
-export const SHRUNK_RATIO = 0.7;
+/** `opf/text-shrunk`: a fitted size at or below this fraction of its role's starting size. A list at 32 px that is drawn at 24 px (75%) is reported. */
+export const SHRUNK_RATIO = 0.85;
 /** `opf/centered-body`: a centered paragraph or list is reported past this many lines or characters. */
 export const CENTERED_BODY_LINES = 2, CENTERED_BODY_CHARACTERS = 120;
 /** `opf/centered-body`: a text of at most this many characters is a short note, whatever it wraps to in a narrow cell. */
@@ -637,8 +637,8 @@ export const textShrunkRule = rule(
 	'text-shrunk',
 	'layout',
 	'info',
-	`Text is fitted far below its role's starting size (under ${SHRUNK_RATIO * 100}%).`,
-	'Composition starts each type role at a size meant to be read across a room (prose 28 px, a list 32 px, a table 25 px, a quote 40 px, code 22 px on the 720 px reference slide) and shrinks text that does not fit. Text that ends far below that size still fits, but the slide carries more than it can show at a comfortable size; it is usually two slides.',
+	`Text is fitted well below its role's starting size (${SHRUNK_RATIO * 100}% or less).`,
+	'Composition starts each type role at a size meant to be read across a room (prose 28 px, a list 32 px, a table 25 px, a quote 40 px, code 22 px on the 720 px reference slide) and shrinks text that does not fit. Text that ends well below that size still fits, but the slide carries more than it can show at a comfortable size; it is usually two slides.',
 	{
 		cost: 'composition',
 		standard: `The type roles of composition (docs/dynamic-composition.md); the fitted size composeSlide computed, compared with ${SHRUNK_RATIO} of the role size.`,

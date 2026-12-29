@@ -22,8 +22,7 @@ const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const npm = (args, cwd) => { const { command, args: argv, options } = spawnSpec(['npm', ...args]); return execFileSync(command, argv, { ...options, cwd, encoding: 'utf8', maxBuffer: 5 * 1024 * 1024 }); };
 try {
   const candidateManifest=JSON.parse(await readFile(path.join(root,'package.json'),'utf8'));
-  assert.match(candidateManifest.dependencies['@rgrove/parse-xml'],/^\d+\.\d+\.\d+$/,'fromOdp requires the pinned production XML parser, not a dev dependency.');
-  assert.equal(candidateManifest.devDependencies?.['@rgrove/parse-xml'],undefined,'No dev parser may disguise the runtime dependency.');
+  assert.equal(candidateManifest.dependencies['@rgrove/parse-xml'],undefined,'Only the tests read with this XML parser: opening .odp files, which needed it, is @openpresentation/opf-odp.');
   const packed = packWorkspacePackage('@openpresentation/opf-pptx', temporary);
   const coreName = '@openpresentation/opf', galleryName = '@openpresentation/gallery', renderName = '@openpresentation/opf-render';
   const core = packWorkspacePackage(coreName, temporary), gallery = packWorkspacePackage(galleryName, temporary);
@@ -52,7 +51,6 @@ try {
   assert.equal(candidateEntry.integrity,packed.integrity,'Installed candidate comes from the packed tarball');
   assert.ok(!candidateEntry.link && candidateEntry.resolved.startsWith('file:') && candidateEntry.resolved.endsWith(packed.filename),'Candidate is the tarball, not a source directory alias');
   for(const item of [core,gallery])assert.equal(productionLock.packages['node_modules/'+item.name].integrity,item.integrity,`${item.name} comes from its packed tarball`);
-  assert.equal(productionLock.packages['node_modules/@rgrove/parse-xml'].dev,undefined,'Runtime parser is not a dev-only lock entry');
   for(const {path:file} of packed.files){
     assert.ok(!path.isAbsolute(file)&&!file.split(/[/\\]/).includes('..'));
     const bytes=await readFile(path.join(installed,file));
@@ -70,21 +68,12 @@ import {createHash} from 'node:crypto';
 import {toPptx,fromPptx} from '@openpresentation/opf-pptx';
 import {validate} from '@openpresentation/opf';
 const require = createRequire(import.meta.url);
-for(const name of ['image-size','pptxgenjs','pptxgenjs-plus','@node-projects/jszip','@openpresentation/opf-render']) assert.throws(()=>require.resolve(name),{code:'MODULE_NOT_FOUND'});
+for(const name of ['image-size','pptxgenjs','pptxgenjs-plus','@node-projects/jszip','@rgrove/parse-xml','@openpresentation/opf-render']) assert.throws(()=>require.resolve(name),{code:'MODULE_NOT_FOUND'});
 const pkg = new URL('./', import.meta.resolve('@openpresentation/opf-pptx/package.json'));
 const modules=await realpath(new URL('./node_modules/',import.meta.url));
 const installedRoot=await realpath(pkg);
 assert.equal(installedRoot,await realpath(new URL('./node_modules/@openpresentation/opf-pptx/',import.meta.url)),'Candidate imports from this isolated consumer');
 assert.ok(installedRoot.startsWith(modules+path.sep));
-const installedManifest=JSON.parse(await readFile(new URL('package.json',pkg),'utf8'));
-const parserVersion=installedManifest.dependencies['@rgrove/parse-xml'];
-const packageRequire=createRequire(new URL('dist/index.js',pkg));
-const parserFile=await realpath(packageRequire.resolve('@rgrove/parse-xml'));
-const parserRoot=await realpath(new URL('./node_modules/@rgrove/parse-xml/',import.meta.url));
-assert.ok(parserRoot.startsWith(modules+path.sep));
-assert.ok(parserFile.startsWith(parserRoot+path.sep),'The parser cannot escape into source/ancestor modules');
-const parserManifest=JSON.parse(await readFile(path.join(parserRoot,'package.json'),'utf8'));
-assert.equal(parserManifest.version,parserVersion);
 const input = {name:'Installed package',slides:[
  {title:'Editable output',table:{columns:['Item','Value'],rows:[['Quality',42]]}},
  {title:'Metric',metric:{value:'42%',label:'Measured outcome'}},
@@ -101,8 +90,8 @@ assert.ok(JSON.stringify(restored).includes('Quality'));
 // FF-57: the quote re-imports as a quote payload, so its attribution and source are separate fields.
 assert.ok(JSON.stringify(restored.slides[2].quote ?? restored.slides[2].blocks).includes(JSON.stringify(input.slides[2].quote)),'Installed quote payload');
 for(const text of ['42%','approve(change)','Pilot','Rollout']) assert.ok(JSON.stringify(restored).includes(text), 'Installed payload text: '+text);
-await writeFile('production-identity.json',JSON.stringify({installedRoot,parserFile,parserVersion:parserManifest.version,sourceAliases:false,productionOnlyInstall:true,exportBytes:bytes.byteLength,slides:restored.slides.length}));
-console.log('Packed consumer: isolated production parser, no shipped third-party code, absent unused dependencies, table/metric/quote/code/timeline export/reimport and schema validation pass.');
+await writeFile('production-identity.json',JSON.stringify({installedRoot,sourceAliases:false,productionOnlyInstall:true,exportBytes:bytes.byteLength,slides:restored.slides.length}));
+console.log('Packed consumer: isolated production install, no shipped third-party code, absent unused dependencies, table/metric/quote/code/timeline export/reimport and schema validation pass.');
 `);
   process.stdout.write(execFileSync(process.execPath, ['verify.mjs'], { cwd: consumer, encoding: 'utf8' }));
   const productionIdentity=JSON.parse(await readFile(path.join(consumer,'production-identity.json'),'utf8'));

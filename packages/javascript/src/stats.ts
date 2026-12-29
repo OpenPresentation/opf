@@ -574,11 +574,12 @@ function compute(presentation: unknown, options: StatsOptions): PresentationStat
         slideTables++;
         const table = node.table;
         let rows = 0, columns = 0, dataset: string | null = null;
-        if (typeof table.dataset === 'string') {
-          dataset = table.dataset; datasetBackedTables++; bump(datasetUse, dataset);
+        const data = isRecord(table.data) ? table.data : {};
+        if (typeof data.dataset === 'string') {
+          dataset = data.dataset; datasetBackedTables++; bump(datasetUse, dataset);
           const source: Rec | undefined = isRecord(deck.datasets) && isRecord(deck.datasets[dataset]) ? (deck.datasets[dataset] as Rec) : undefined;
           rows = Array.isArray(source?.rows) ? source.rows.length : 0;
-          columns = Array.isArray(table.fields) ? table.fields.length : Array.isArray(source?.columns) ? source.columns.length : 0;
+          columns = Array.isArray(data.fields) ? data.fields.length : Array.isArray(source?.columns) ? source.columns.length : 0;
         } else {
           const body = bodyRowsOf(table).map((row) => row.cells);
           rows = Array.isArray(table.rows) ? table.rows.length : 0;

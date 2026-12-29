@@ -9,8 +9,8 @@
     "ur",
     "ps"
   ],
-  "major": "Traditional Arabic",
-  "minor": "Traditional Arabic",
+  "heading": "Traditional Arabic",
+  "body": "Traditional Arabic",
   "textSample": "هذه مدرسة جميلة",
   "type": "sans-serif",
   "description": "Traditional Arabic is a sans serif OPF font scheme for complex script presentations, using Traditional Arabic for both headings and body text."

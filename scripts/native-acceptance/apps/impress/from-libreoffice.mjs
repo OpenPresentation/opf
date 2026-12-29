@@ -37,6 +37,16 @@ export const TARGET = 'impress';
 /** The width of LibreOffice's slide pictures for a case without OPF's preview (the compare step's width). */
 export const PICTURE_WIDTH = 1280;
 
+/** The font profile the baseline is judged in (docs/libreoffice.md, "Fonts"). The stock profile is for information only. */
+export const JUDGED_PROFILE = 'opf';
+
+/**
+ * Whether the compare and classify steps judge a result by how it looks: a deck of the qualification manifest (its input is
+ * "q-<deck>...", and OPF drew a preview of it) in the judged font profile. LibreOffice's own cases have no preview. An export
+ * written for another reader ("reader-keynote" replaces the fonts with that application's) is not meant to match the preview.
+ */
+export const judgedByLook = ({ fonts, file }) => fonts === JUDGED_PROFILE && file.path.startsWith('q-') && !/^reader-/u.test(file.variant);
+
 /** UTC date-time without milliseconds. */
 export const utc = (date = new Date()) => date.toISOString().replace(/\.\d{3}Z$/u, 'Z');
 

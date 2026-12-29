@@ -1,0 +1,13 @@
+{
+  "design": {
+    "fontScheme": {
+      "heading": "Georgia",
+      "body": "Arial"
+    }
+  },
+  "slides": [
+    {
+      "title": "Hello"
+    }
+  ]
+}

@@ -42,12 +42,13 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-/** The seven published packages, the private integration package and the photographs (DD-10, private until its first publish), in dependency order (also the output order). */
+/** The eight published packages, the private integration package and the photographs (DD-10, private until its first publish), in dependency order (also the output order). */
 export const PACKAGES = [
   { id: "gallery", dir: "packages/gallery", name: "@openpresentation/gallery" },
   { id: "core", dir: "packages/javascript", name: "@openpresentation/opf" },
   { id: "render", dir: "packages/render", name: "@openpresentation/opf-render" },
   { id: "pptx", dir: "packages/pptx", name: "@openpresentation/opf-pptx" },
+  { id: "odp", dir: "packages/odp", name: "@openpresentation/opf-odp" },
   { id: "editor", dir: "packages/editor", name: "@openpresentation/opf-editor" },
   { id: "cli", dir: "packages/cli", name: "@openpresentation/cli" },
   { id: "mcp", dir: "packages/mcp", name: "@openpresentation/mcp" },
@@ -60,7 +61,7 @@ export const PACKAGE_IDS = PACKAGES.map((pkg) => pkg.id);
  * MR-30: the legs of each package job per tier, [kind, count]. `tests` is the package's `test` script (full) or
  * `test:contract` (contract) split into `count` shards by scripts/ci-test-shards.mjs; `playground` and `browser` are the
  * quarantine runner's browser suites (scripts/quarantine.mjs run-suite <kind> --shard i/n), which only a changed package
- * (tier full) runs. core, cli, mcp, gallery and integration have one `tests` leg whatever the tier (they have no contract suite).
+ * (tier full) runs. core, cli, mcp, odp, gallery and integration have one `tests` leg whatever the tier (they have no contract suite).
  * opf#1319: the counts are sized from the weights of run 43550563504 (scripts/ci-test-weights.json, written by
  * scripts/ci-test-weights.mjs; scripts/ci-leg-minutes.mjs prints the planned minutes of every leg, about 70 s of setup plus the
  * shard's tests, plus 100 s of extra steps on `tests 1/n`): render full 4 x 326 s of 1205, contract 3; pptx full 6 x 372 s of
@@ -82,6 +83,7 @@ export const LEG_PLAN = Object.freeze({
   integration: { full: [["tests", 1]], contract: [["tests", 1]] },
   render: { full: [["tests", 5], ["browser", 1]], contract: [["tests", 4]] },
   pptx: { full: [["tests", 8], ["browser", 1]], contract: [["tests", 7]] },
+  odp: { full: [["tests", 1]], contract: [["tests", 1]] },
   editor: { full: [["tests", 2], ["playground", 4], ["browser", 4]], contract: [["tests", 2]] },
 });
 
@@ -119,13 +121,14 @@ export const JOB_SHAPE = Object.freeze({
   mcp: { browser: true, timeout: 20, buildDeps: "@openpresentation/mcp", reuse: true, artifacts: "packages/mcp/artifacts/**" },
   render: { browser: true, timeout: 30, buildDeps: "@openpresentation/opf-render", artifacts: "packages/render/artifacts/**" },
   pptx: { browser: true, timeout: 30, buildDeps: "@openpresentation/opf-pptx", artifacts: "packages/pptx/artifacts/**" },
+  odp: { timeout: 20, buildDeps: "@openpresentation/opf-odp", reuse: true },
   editor: { browser: true, timeout: 30, buildDeps: "@openpresentation/opf-editor", artifacts: "packages/editor/artifacts/**" },
   integration: { history: true, timeout: 25, buildDeps: "@openpresentation/integration", reuse: true },
   goldens: { browser: true, timeout: 20, buildDeps: "@openpresentation/opf-render", artifacts: "packages/render/artifacts/golden/**" },
 });
 
 /** The order of the legs in the matrix (and of the checks in a pull request). */
-export const JOB_ORDER = ["lint", "gates", "core", "cli", "mcp", "render", "pptx", "editor", "integration", "goldens"];
+export const JOB_ORDER = ["lint", "gates", "core", "cli", "mcp", "render", "pptx", "odp", "editor", "integration", "goldens"];
 
 /**
  * The legs of one job at one tier, with everything the single matrix job needs:
@@ -176,8 +179,9 @@ export const TARGET_GRAPH = Object.freeze({
   core: ["gallery"],
   render: ["core", "gallery"],
   pptx: ["core", "gallery", "render"],
+  odp: ["core", "gallery", "render"],
   editor: ["core", "gallery", "render", "pptx"],
-  cli: ["core", "gallery", "render", "pptx"],
+  cli: ["core", "gallery", "render", "pptx", "odp"],
   // The MCP server bundles the editor into its deck view (packages/mcp/app), so an editor change rebuilds and tests it.
   mcp: ["core", "gallery", "render", "cli", "editor"],
   integration: ["gallery", "core", "render", "pptx"],

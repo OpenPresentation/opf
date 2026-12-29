@@ -718,3 +718,28 @@ test('mergeOutcomes: a diagram still live in the copy carries its layout and nod
   const diagram = result.slides[0].objects[1];
   assert.deepEqual([diagram.kind, diagram.outcome, diagram.alt, diagram.details], ['diagram', 'native', 'Pyramid of 3 levels', { nodes: 3, match: 'name', label: 'diagram', layoutId: PYRAMID, layout: 'Basic Pyramid', altFrom: 'copy' }]);
 });
+
+test('a letterboxed picture is native while the copy keeps its negative crop, and changed when the frame shrank or the crop did', () => {
+  const deck = (crop) => makePptx({ slides: [{ shapes: [pic(3, 'OPF image 1', { crop })] }] });
+  const outcome = (crop) => find(objectOutcomes(deck({ t: -50000, b: -50000 }), deck(crop)).objects, 'OPF image 1');
+  assert.equal(outcome({ t: -50000, b: -50000 }).outcome, 'native');
+  assert.equal(outcome({ t: -49995, b: -49995 }).outcome, 'native', "an application's rounding");
+  assert.match(outcome(undefined).how, /^letterbox .* became a frame sized to the image$/);
+  assert.match(outcome({ t: -20000, b: -20000 }).how, /^crop changed t -50000, b -50000 -> t -20000, b -20000$/);
+});
+
+test("a combination chart's series are compared by name, and their order in either sequence", () => {
+  const deck = (...groups) => makePptx({ slides: [{ charts: { rChart1: { groups } }, shapes: [chartFrame(3, 'OPF chart 1', [40, 120, 400, 200])] }] });
+  const bars = (...series) => ({ type: 'barChart', series });
+  const line = (...series) => ({ type: 'lineChart', grouping: 'standard', series });
+  const [a, b, c] = ['A', 'B', 'C'].map((name) => (order, points = 3) => ({ name, order, points }));
+  // C stands first in c:order, as a chart drawn over its ranges is written.
+  const before = deck(bars(a(1), b(2)), line(c(0)));
+  const chart = (after) => find(objectOutcomes(before, after).objects, 'OPF chart 1');
+  assert.equal(chart(before).outcome, 'native');
+  assert.equal(chart(deck(bars(a(0), b(1)), line(c(2)))).outcome, 'native', 'c:order numbered anew, the groups in the same sequence');
+  assert.doesNotMatch(chart(deck(line(c(0)), bars(a(1), b(2)))).how, /series/, 'the groups in another sequence, c:order kept');
+  assert.match(chart(deck(bars(b(0), a(1)), line(c(2)))).how, /^series order C, A, B -> B, A, C$/);
+  assert.match(chart(deck(bars(a(1), b(2)), line({ ...c(0), name: 'D' }))).how, /series names differ/);
+  assert.match(chart(deck(bars(a(1), b(2, 4)), line(c(0)))).how, /series points \[3,3,3\] -> \[3,4,3\]/);
+});

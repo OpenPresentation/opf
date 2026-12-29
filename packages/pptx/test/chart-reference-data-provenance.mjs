@@ -68,7 +68,7 @@ test('an edit of a plotted value is still detected with a theme-colored referenc
   // South stays in the authored series (North and East moved to the added series); 28 is its cached value.
   const {chart, diagnostics} = await roundTrip(deck(issue), xml => xml.replace('<c:v>28</c:v>', '<c:v>29</c:v>'));
   assert.equal(provenanceChanged(diagnostics).length, 1);
-  assert.equal(chart.highlight, undefined);
+  assert.deepEqual(chart.highlight, issue.highlight);
   assert.equal(chart.data.rows[1][1], 29);
   assert.deepEqual(chart.referenceLines.map(line => line.value), [30]);
 });
@@ -76,7 +76,7 @@ test('an edit of a plotted value is still detected with a theme-colored referenc
 test('an edit of a highlighted point, held by the added series, is still detected', async () => {
   const {chart, diagnostics} = await roundTrip(deck(issue), xml => xml.replace('<c:v>42</c:v>', '<c:v>43</c:v>'));
   assert.equal(provenanceChanged(diagnostics).length, 1);
-  assert.equal(chart.highlight, undefined);
+  assert.deepEqual(chart.highlight, issue.highlight);
   assert.equal(chart.data.rows[0][1], 43);
 });
 

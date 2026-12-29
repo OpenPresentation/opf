@@ -141,8 +141,8 @@
       "fontSchemes": {
         "fixture-fonts": {
           "name": "Fixture Fonts",
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         }
       },
       "audiences": {
