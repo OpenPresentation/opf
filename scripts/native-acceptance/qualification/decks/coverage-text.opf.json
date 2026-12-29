@@ -1042,6 +1042,65 @@
           }
         ]
       }
+    },
+    {
+      "id": "math-alone",
+      "type": "math",
+      "title": "An equation that stands alone",
+      "math": "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}"
+    },
+    {
+      "id": "math-in-text",
+      "title": [
+        "Months a customer stays, ",
+        {
+          "math": "\\frac{1}{c}"
+        }
+      ],
+      "text": [
+        "At a monthly loss of ",
+        {
+          "math": "c = 0.02",
+          "color": "light1"
+        },
+        " a customer stays ",
+        {
+          "math": "\\frac{1}{c}",
+          "fontSize": 32
+        },
+        " = 50 months."
+      ]
+    },
+    {
+      "id": "math-blocks",
+      "title": "Equations beside a list",
+      "blocks": [
+        {
+          "type": "math",
+          "math": "f(x) = \\begin{cases} x^2 & \\text{if } x \\ge 0 \\\\ -x & \\text{otherwise} \\end{cases}"
+        },
+        {
+          "list": [
+            [
+              "Sum ",
+              {
+                "math": "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}"
+              }
+            ],
+            [
+              "Limit ",
+              {
+                "math": "\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1",
+                "color": {
+                  "color": "accent2",
+                  "darken": 0.25
+                }
+              }
+            ],
+            "No equation here"
+          ]
+        }
+      ]
     }
   ],
   "references": [

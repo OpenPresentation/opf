@@ -1,8 +1,9 @@
 // Shared helpers for the pure content conversions (`@openpresentation/opf/convert`). Internal module.
+import { mathToText, parseMath } from "../math.js";
 import { validate } from "../validator.js";
 
 /** Content fields a payload can hold; a block with exactly one of them is a convertible leaf. */
-export const CONTENT_KEYS = ["text", "list", "bullets", "image", "video", "views", "embed", "chart", "table", "code", "metric", "quote", "timeline", "diagram"] as const;
+export const CONTENT_KEYS = ["text", "list", "bullets", "image", "video", "views", "embed", "chart", "table", "code", "metric", "quote", "timeline", "diagram", "math"] as const;
 export type ContentKey = (typeof CONTENT_KEYS)[number];
 /** Slide-only fields: a payload that has any of them is a slide, not a block. */
 export const SLIDE_ONLY_KEYS = ["title", "subtitle", "tag", "layout", "design", "notes", "section", "hidden", "beat"] as const;
@@ -97,8 +98,10 @@ export const FORMATTING = ["bold", "italic", "underline", "strikethrough", "colo
 // Annotations are run metadata too, but are not Markdown character-format syntax.
 const RUN_METADATA = [...FORMATTING, "cite", "footnote"] as const;
 export type Run = string | Obj;
-export const isPlainRun = (run: Run): boolean => typeof run === "string" || (isRecord(run) && !RUN_METADATA.some((key) => run[key] !== undefined));
-export const runText = (run: Run): string => (typeof run === "string" ? run : (run.text ?? ""));
+export const isPlainRun = (run: Run): boolean => typeof run === "string" || (isRecord(run) && run.math === undefined && !RUN_METADATA.some((key) => run[key] !== undefined));
+/** The text of a run; an equation reads as its words ("(a)/(b)"), and is moved whole. */
+export const runText = (run: Run): string => (typeof run === "string" ? run : typeof run.math === "string" ? mathWords(run.math) : (run.text ?? ""));
+const mathWords = (source: string): string => { const { node, issue } = parseMath(source); return issue ? source : mathToText(node); };
 export const runsOf = (value: unknown): Run[] => (typeof value === "string" ? [value] : Array.isArray(value) ? (value as Run[]) : []);
 export const plainOf = (value: unknown): string => runsOf(value).map(runText).join("");
 export const hasFormatting = (value: unknown): boolean => runsOf(value).some((run) => !isPlainRun(run));
@@ -108,6 +111,7 @@ const NEWLINE = /\r\n|\r|\n/;
 export function splitRuns(runs: Run[]): Run[][] {
   const lines: Run[][] = [[]];
   for (const run of runs) {
+    if (typeof run !== "string" && run.math !== undefined) { lines.at(-1)!.push(run); continue; }
     const parts = runText(run).split(NEWLINE);
     parts.forEach((part, index) => {
       if (index > 0) lines.push([]);
@@ -136,7 +140,7 @@ export function sliceText(value: unknown, start: number, end: number): string | 
   for (const run of runsOf(value)) {
     const text = runText(run), cut = text.slice(Math.max(0, start - at), Math.max(0, end - at));
     at += text.length;
-    if (cut) part.push(typeof run === "string" ? cut : { ...run, text: cut });
+    if (cut) part.push(typeof run === "string" ? cut : run.math !== undefined ? run : { ...run, text: cut });
   }
   return lineValue(part);
 }

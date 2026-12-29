@@ -66,18 +66,19 @@ describe("edit", () => {
 });
 
 describe("fill", () => {
+  // opf#1435: without `flatten` a filled deck keeps its variables (test/refresh.test.mjs).
   const template = { name: "Hello", variables: { who: { type: "text", label: "Who" }, team: { type: "text", value: "Core" } }, slides: [{ id: "s", title: "Hello {{who}}", text: "{{team}}" }] };
 
   test("one deck per CSV row, JSON object or record; combine joins them", () => {
-    const rows = node.fill(template, "who,team\nAda,\nBob,Docs\n");
+    const rows = node.fill(template, "who,team\nAda,\nBob,Docs\n", { flatten: true });
     assert.deepEqual(rows.decks.map((item) => item.presentation.slides[0].title), ["Hello Ada", "Hello Bob"]);
     assert.deepEqual(rows.decks.map((item) => item.presentation.slides[0].text), ["Core", "Docs"], "a blank cell keeps the declared value");
     assert.deepEqual(rows.decks.map((item) => item.index), [1, 2]);
     assert.equal(rows.complete, true);
-    assert.equal(node.fill(template, '{"who":"Cy"}').decks[0].presentation.slides[0].title, "Hello Cy");
+    assert.equal(node.fill(template, '{"who":"Cy"}', { flatten: true }).decks[0].presentation.slides[0].title, "Hello Cy");
     assert.equal(node.fill(template, [{ who: "Di" }, { who: "Ed" }]).decks.length, 2);
-    assert.equal(node.fill(template, { who: "Fay" }).decks[0].presentation.slides[0].title, "Hello Fay");
-    const combined = node.fill(template, "who\nAda\nBob\n", { combine: true }).presentation;
+    assert.equal(node.fill(template, { who: "Fay" }, { flatten: true }).decks[0].presentation.slides[0].title, "Hello Fay");
+    const combined = node.fill(template, "who\nAda\nBob\n", { combine: true, flatten: true }).presentation;
     assert.deepEqual(combined.slides.map((slide) => slide.id), ["s", "s-2"]);
     assert.deepEqual(node.fillRecords("a\tb\n1\t2\n", { format: "tsv" }), [{ a: "1", b: "2" }]);
   });
@@ -88,14 +89,14 @@ describe("fill", () => {
     assert.ok(missing.diagnostics.some((entry) => entry.severity === "error" && entry.id === "who"));
     assert.equal(node.fill(template, undefined, { partial: true }).diagnostics.some((entry) => entry.severity === "error"), false);
     const withExample = { ...template, variables: { ...template.variables, who: { ...template.variables.who, example: "Grace" } } };
-    assert.equal(node.fill(withExample, undefined, { examples: true }).decks[0].presentation.slides[0].title, "Hello Grace");
+    assert.equal(node.fill(withExample, undefined, { examples: true, flatten: true }).decks[0].presentation.slides[0].title, "Hello Grace");
     assert.throws(() => node.fill(template, "who\n"), node.OPFDataImportError);
     assert.throws(() => node.fill("not a template"), TypeError);
   });
 
   test("the browser build has the same function", () => {
     assert.equal(browser.fill, node.fill);
-    assert.equal(browser.fill(template, { who: "Ada" }).decks[0].presentation.slides[0].title, "Hello Ada");
+    assert.equal(browser.fill(template, { who: "Ada" }, { flatten: true }).decks[0].presentation.slides[0].title, "Hello Ada");
   });
 });
 

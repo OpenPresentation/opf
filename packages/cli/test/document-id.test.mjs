@@ -55,7 +55,7 @@ describe("opf fill gives each filled deck its own id", () => {
     assert.match(b.id, UUID_PATTERN);
     assert.notEqual(a.id, b.id);
     assert.notEqual(a.id, "template-id");
-    assert.equal(a.name, "Review for Northwind");
+    assert.deepEqual([a.name, a.variables.client.value], ["Review for {{client}}", "Northwind"], "a filled deck keeps its tokens beside the values");
     const combined = path.join(temp, "combined.opf.json");
     assert.equal(run(["fill", source, data, combined, "--combine"]).status, 0);
     assert.match((await readJson(combined)).id, UUID_PATTERN);

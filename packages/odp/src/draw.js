@@ -50,7 +50,7 @@ export class SlideDrawing extends SlideObjects {
     return element('draw:line', { 'draw:style-name': this.graphic(this.look(paint)), 'svg:x1': cm(x1), 'svg:y1': cm(y1), 'svg:x2': cm(x2), 'svg:y2': cm(y2) });
   }
 
-  outline({ kind, radius, even, straight, commands, box, matrix, paint, text }) {
+  outline({ kind, radius, even, straight, commands, box, matrix, paint, text, alt }) {
     const content = text ? this.words(text) : '', inner = text ? {
       'fo:padding-left': cm(Math.max(0, text.box.x - box.x)), 'fo:padding-right': cm(Math.max(0, box.x + box.width - text.box.x - text.box.width)), 'fo:padding-top': cm(Math.max(0, text.box.y - box.y)), 'fo:padding-bottom': '0cm',
       'draw:textarea-vertical-align': 'top', 'draw:textarea-horizontal-align': 'justify', 'draw:auto-grow-height': 'false', 'draw:auto-grow-width': 'false', 'fo:wrap-option': 'wrap',
@@ -65,7 +65,7 @@ export class SlideDrawing extends SlideObjects {
     if (straight && kind === 'ellipse') return element('draw:ellipse', values);
     // An outline of no width or height (a route that runs straight) still needs a box to be measured in.
     const width = Math.max(box.width, 1), height = Math.max(box.height, 1), viewBox = `0 0 ${Math.round(width * 100)} ${Math.round(height * 100)}`;
-    return element('draw:path', { ...values, 'svg:width': cm(width), 'svg:height': cm(height), 'svg:viewBox': viewBox, 'svg:d': commandsData(commands, box) });
+    return element('draw:path', { ...values, 'svg:width': cm(width), 'svg:height': cm(height), 'svg:viewBox': viewBox, 'svg:d': commandsData(commands, box) }, alt ? element('svg:title', {}, escapeXml(alt)) : '');
   }
 
   group(alt, objects) { return element('draw:g', {}, (alt ? element('svg:title', {}, escapeXml(alt)) : '') + objects.join('')); }
@@ -76,8 +76,8 @@ export class SlideDrawing extends SlideObjects {
   textFrame(text) { return this.frame({ ...text, xml: this.words(text) }); }
 
   /** A text frame. `presentation` makes it the slide's title, subtitle or outline, which LibreOffice takes only with a style of that family. */
-  frame({ xml, box, matrix, presentation }) {
-    const style = this.graphic({ ...PLAIN, 'draw:auto-grow-height': 'true', 'draw:auto-grow-width': 'false', 'draw:textarea-vertical-align': 'top', 'fo:min-height': cm(box.height), 'fo:wrap-option': 'wrap' }, undefined, presentation ? 'presentation' : 'graphic');
+  frame({ xml, box, matrix, presentation, oneLine }) {
+    const style = this.graphic({ ...PLAIN, 'draw:auto-grow-height': 'true', 'draw:auto-grow-width': oneLine ? 'true' : 'false', 'draw:textarea-vertical-align': 'top', ...(oneLine ? { 'draw:textarea-horizontal-align': 'left' } : {}), 'fo:min-height': cm(box.height), 'fo:wrap-option': oneLine ? 'no-wrap' : 'wrap' }, undefined, presentation ? 'presentation' : 'graphic');
     return element('draw:frame', { [presentation ? 'presentation:style-name' : 'draw:style-name']: style, ...place(box, matrix), 'presentation:class': presentation, 'presentation:user-transformed': presentation && 'true' }, element('draw:text-box', { 'fo:min-height': cm(box.height) }, xml));
   }
 

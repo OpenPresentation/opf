@@ -2,7 +2,8 @@
 // sheet that puts every part where OPF draws it. Internal module of the Marp, Slidev and reveal.js writers.
 import { type Obj, type Run, isRecord, own, plainOf, runText, runsOf } from "../convert/shared.js";
 import { codeSpan, escapeInline, escapeLineStart } from "../markdown/inline.js";
-import { isDark } from "./css.js";
+import { mathBox } from "../math-layout.js";
+import { cssColor, isDark } from "./css.js";
 import { type Box, type DrawnLine, type Panel, around, bottom, boundsOf, cutSvg, drawnRun, linesOf, panelAt, panelOf, pathOf, right, smallCaps, within } from "./drawn.js";
 import { type HtmlElement, elementsOf, isElement } from "./html.js";
 
@@ -69,6 +70,7 @@ class Writer {
   private readonly pictures = new Map<string, Obj>();
   private readonly prefix: string;
   private names = 0;
+  private readonly equations = new Map<Item, number>();
   private kinds = new Map<string, number>();
   constructor(private readonly host: PageHost) {
     this.prefix = `slides.${host.index}`;
@@ -628,14 +630,27 @@ class Writer {
     return runs.map((run, index) => this.run(run, item, lineBreak, markdown, runText(runs[index + 1] ?? "")[0] ?? "", runText(runs[index - 1] ?? "").at(-1) ?? "")).join("");
   }
 
+  /** opf#509: an equation in a line. Marp and Slidev set `$…$` themselves; reveal.js has no equations of its own and gets the drawing. */
+  private equation(run: Obj, item: Item, markdown: boolean): string {
+    // A Slidev page reads {{ as code; LaTeX reads { { the same way.
+    const tex = String(run.math).replace(/\s*\n\s*/g, " ").trim().replace(/\{(?=\{)/g, "{ "), box = mathBox(String(run.math), false);
+    const nth = this.equations.get(item) ?? 0, drawn = nodesWith(this.nodesOf(item.path), nth), em = (value: number) => `${Math.round(value * 1000) / 1000}em`;
+    this.equations.set(item, nth + 1);
+    const classes = [...(run.color !== undefined && drawn?.fill ? [this.host.ink(drawn.fill)] : []), ...(run.fontSize !== undefined && drawn ? [this.sized(drawn.size)] : [])];
+    const out = markdown ? `$${tex}$` : box.d === undefined ? `<i>${escapeHtml(box.words)}</i>`
+      : `<svg data-math="${attribute(String(run.math))}" role="img" aria-label="${attribute(box.words)}" viewBox="0 ${-box.ascent} ${box.width} ${box.ascent + box.descent}" fill="currentColor" style="width: ${em(box.width)}; height: ${em(box.ascent + box.descent)}; vertical-align: ${em(-box.descent)}; overflow: visible"><path d="${box.d}"/></svg>`;
+    return classes.length ? `<span class="${classes.join(" ")}">${out}</span>` : out;
+  }
+
   private run(run: Run, item: Item, lineBreak: string, markdown: boolean, after: string, before: string): string {
-    const plain = (text: string) => text.replace(/ {2,}/g, (spaces) => `${"\u00a0".repeat(spaces.length - 1)} `).split("\n").map((line) => (markdown ? escapeInline(line).replace(/\$/g, "\\$").replace(/<(?=[^a-z/!]|$)/gi, "&lt;").replace(/&(?=#?\w+;)/g, "&amp;") : escapeHtml(line))).join(lineBreak);
+    const plain = (text: string) => text.replace(/ {2,}/g, (spaces) => `${"\u00a0".repeat(spaces.length - 1)} `).split("\n").map((line) => (markdown ? escapeInline(line).replace(/(?<!\\)\$/g, "\\$").replace(/<(?=[^a-z/!]|$)/gi, "&lt;").replace(/&(?=#?\w+;)/g, "&amp;") : escapeHtml(line))).join(lineBreak);
     if (typeof run === "string") {
       // Words without a look of their own may stand beside words that most of the block looks like.
       const word = run.trim().split("\n")[0]!, drawn = this.base && word ? drawnRun(item.lines, word) : undefined;
       if (!drawn || (drawn.weight === this.base!.weight && Math.abs(drawn.size - this.base!.size) < 0.1) || run.trim().includes("\n")) return plain(run);
       return this.run({ text: run, fontSize: drawn.size } as Run, item, lineBreak, markdown, after, before);
     }
+    if (typeof run.math === "string") return this.equation(run, item, markdown);
     const text = runText(run), lead = /^\s*/.exec(text)![0], core = text.slice(lead.length).trimEnd(), trail = text.slice(lead.length + core.length);
     if (!core) return plain(text);
     // Stars next to a letter or inside punctuation do not close in Markdown; a tag always does.
@@ -674,6 +689,14 @@ class Writer {
     this.rule(`.${name}`, { "font-size": px(size) });
     return name;
   }
+}
+
+/** The color and size the nth equation of a block is drawn with. */
+function nodesWith(nodes: readonly HtmlElement[], nth: number): { fill?: string; size: number } | undefined {
+  const node = nodes.flatMap((from) => [from, ...elementsOf(from)]).filter((from) => from.attrs["data-opf-segment"] === "math")[nth];
+  if (!node) return undefined;
+  const fill = cssColor(node.attrs.fill);
+  return { ...(fill ? { fill } : {}), size: Number(/scale\(([\d.]+)\)/.exec(node.attrs.transform ?? "")?.[1] ?? node.attrs["font-size"] ?? 16) };
 }
 
 const TEXTS = new Set(["title", "subtitle", "tag", "text", "list", "bullets", "quote", "metric", "code", "table"]);

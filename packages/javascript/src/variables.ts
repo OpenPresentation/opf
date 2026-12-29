@@ -948,8 +948,9 @@ function reduceLogo(id: string, logo: LogoReference | { error: string }, path: s
   return context.shape ? { kind: "keep" } : { kind: "omit" };
 }
 
-const skippedKeys = new Set(["extensions"]);
-const skippedRootKeys = new Set(["comments", "variables", "catalogs", "$schema", "template"]);
+// opf#509: `{{` is LaTeX in an equation, not a token.
+const skippedKeys = new Set(["extensions", "math"]);
+const skippedRootKeys = new Set(["comments", "variables", "catalogs", "$schema", "template", "madeFrom"]);
 
 /** A group inside a slide: a block that holds `blocks`, at any depth under a slide (never the slide itself). */
 const groupPathPattern = /^\/slides\/\d+\/.+/;
@@ -1359,6 +1360,52 @@ export function resolveVariables(presentation: unknown, values: VariableValues =
     return { presentation, diagnostics: [], unfilled: built.unfilled, examplesUsed: [], complete: built.unfilled.length === 0 };
   }
   return finish(presentation, built, options);
+}
+
+/** opf#1435: a variable's `translations` as the document writes them: a date's entries are formats, every other kind's are values. */
+const writtenTranslations = (kind: VariableKind, entries: readonly VariableTranslation[]): Record<string, unknown> =>
+  Object.fromEntries(entries.map(({ tag, value, format }) => [tag, kind === "date" ? { format } : { value }]));
+
+/**
+ * opf#1435: `resolveVariables`, and beside its concrete deck the deck that keeps its variables and tokens: `filled` is the document as
+ * written, with every value that was given (and with `examples` every example that was used) stored in `variables`. Resolving `filled`
+ * gives `presentation`. A complete deck is no longer marked as a template.
+ */
+export function fillVariables(presentation: Record<string, unknown>, values: VariableValues, options: ResolveVariablesOptions): ResolveVariablesResult & { filled: Record<string, unknown> } {
+  const resolved = resolveVariables(presentation, values, options);
+  const filled: Record<string, unknown> = { ...presentation };
+  if (resolved.complete) delete filled.template;
+  if (!isRecord(presentation.variables)) return { ...resolved, filled };
+  const { effective } = plan(presentation, values, options).context;
+  filled.variables = Object.fromEntries(
+    Object.entries(presentation.variables).map(([id, entry]) => {
+      const found = effective.get(id);
+      if (!found) return [id, entry];
+      const translated = found.translations !== found.declaration.translations;
+      const given = found.provided || found.status === "example";
+      if (!given && !translated) return [id, entry];
+      if (!isRecord(entry)) return [id, found.value];
+      const { translations: _translations, ...rest } = entry;
+      const next: Record<string, unknown> = translated ? rest : { ...entry };
+      if (given) next.value = found.value;
+      if (translated && found.translations) next.translations = writtenTranslations(found.declaration.kind, found.translations);
+      return [id, next];
+    }),
+  );
+  return { ...resolved, filled };
+}
+
+/**
+ * opf#1435: the deck's `name`, `description` and `filename` as readers see them: a filled deck keeps "Review for {{client}}" in its file, and a
+ * window title, a PDF's title or a file name says "Review for Globex". A variable without a value shows its example, else its token.
+ */
+export function deckNames(presentation: unknown): { name?: string; description?: string; filename?: string } {
+  if (!isRecord(presentation)) return {};
+  const names = Object.fromEntries((["name", "description", "filename"] as const).flatMap((key) => (typeof presentation[key] === "string" ? [[key, presentation[key]]] : []))) as { name?: string; description?: string; filename?: string };
+  if (!Object.values(names).some((value) => value.includes("{{"))) return names;
+  const { template: _template, slides: _slides, assets: _assets, ...rest } = presentation;
+  const shown = resolveVariables(rest, {}, { examples: true, partial: true }).presentation;
+  return Object.fromEntries(Object.keys(names).flatMap((key) => (typeof shown[key] === "string" ? [[key, shown[key]]] : [])));
 }
 
 /**
