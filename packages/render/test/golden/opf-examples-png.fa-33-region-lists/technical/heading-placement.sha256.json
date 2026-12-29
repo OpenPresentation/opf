@@ -2,22 +2,22 @@
   "deck": "technical/heading-placement.opf.json",
   "entries": {
     "technical/heading-placement.opf.json#0": {
-      "sha256": "7bed9a5d09762de88298a67d75127ba4c8a219f676c794622ccd5b29abf7bbf8"
+      "sha256": "b23cacf9bafcf12ba6891eae2b7a7caa07e47d2ff85cd9f59c4fc443177c82ab"
     },
     "technical/heading-placement.opf.json#1": {
-      "sha256": "350e5ecb5ceacb655cd3c040eacde2bb56404d69403d9c9b621f048f3ee8b38f"
+      "sha256": "1c0d1c52b6bf3f8305d75c0031ab7d736393e36aa2b1780cbd55aee84b3360c8"
     },
     "technical/heading-placement.opf.json#2": {
-      "sha256": "02385b88371e077db7f5e086f7e905a7061cb3a0eacc2ab8a02550594d35add1"
+      "sha256": "eed026aab8590c69943638b03be54ad6f066f38b304482b4410ded32a14133e0"
     },
     "technical/heading-placement.opf.json#3": {
-      "sha256": "55c148e04826ff33595ec04e88b9799f5fea09a8147775081ca20e9f97699364"
+      "sha256": "91870633060503f7d4ebe9b974dd78ba5def1b8875a14d4a4855b4ff72e1f440"
     },
     "technical/heading-placement.opf.json#4": {
-      "sha256": "8f9f78347289dd56b4b0db9f94d305082d0fdbedc3c4da3cfdb7ddbfa74848a9"
+      "sha256": "a0f9bc278be2451fd4c00e91cab7711dc0d049e74b10e1a4e9c86bd37787f1a8"
     },
     "technical/heading-placement.opf.json#5": {
-      "sha256": "6422a97906461b1938c009527aef8c204af4584150966f94128f4c3398b99c9e"
+      "sha256": "5048a3c42b0ac0012e5f8655dfded0ac2cfad2e2693f9eee00eab36abe944bd3"
     }
   }
 }

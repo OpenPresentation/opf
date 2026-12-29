@@ -2,7 +2,7 @@
   "deck": "generated/industries/consulting-margin-recovery-plan.opf.json",
   "entries": {
     "generated/industries/consulting-margin-recovery-plan.opf.json#0": {
-      "sha256": "5e17b55d07e5584407aa27602e7dce858032ec0b24e753d71bcbbe714a19b4d5"
+      "sha256": "ade0369ab34d2f6a206cbd834042eda3df6b5fdb04723fce61b1e5c1f3a76280"
     },
     "generated/industries/consulting-margin-recovery-plan.opf.json#1": {
       "sha256": "e5f72a1a05214bfead59b8987292cb87c049a536ba1d0e24dbc23fa56b7bdff3"
@@ -14,16 +14,16 @@
       "sha256": "32bd27d467a9e1386308482db1a30f847308ae9fb4f8fff61e0df2bda4a9af61"
     },
     "generated/industries/consulting-margin-recovery-plan.opf.json#4": {
-      "sha256": "99df94d2266618aec87a346305dee882440de7be3fc71c41f75574339de367a6"
+      "sha256": "bd07398f3a8da061a4c4efc66ada1963171c8f2e155c194e60ae8bd14a9cf69a"
     },
     "generated/industries/consulting-margin-recovery-plan.opf.json#5": {
-      "sha256": "0cb37db0d1adb48cec6954661da361199536e23585a0e58bd1bb669161a39a85"
+      "sha256": "6274c566c393c0514eba5d0915591909e17102e4ceba1fa135c7db329f65eb2c"
     },
     "generated/industries/consulting-margin-recovery-plan.opf.json#6": {
       "sha256": "f6b59afad434f325c0a281b762cb1373df456f46f5929ab9533f730d220ae896"
     },
     "generated/industries/consulting-margin-recovery-plan.opf.json#7": {
-      "sha256": "be6fbb078e4ba0e5221c0b4c69fdf54915f36779ac9e5445c0c6d9604ebffc9e"
+      "sha256": "40e2f1d4011aec37577a13de11467edbc19dc4de7519850504a3fc64de749473"
     }
   }
 }

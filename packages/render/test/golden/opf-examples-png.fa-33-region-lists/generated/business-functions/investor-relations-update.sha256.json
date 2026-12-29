@@ -2,19 +2,19 @@
   "deck": "generated/business-functions/investor-relations-update.opf.json",
   "entries": {
     "generated/business-functions/investor-relations-update.opf.json#0": {
-      "sha256": "eb6772d7531453c4ddc9db5f23b5674a1d661bf5add02b064457063ae42a2a76"
+      "sha256": "de27042e8244b3c317b2492b092540b25bdebcbe57ac2446ea83a7bb5b12ddc7"
     },
     "generated/business-functions/investor-relations-update.opf.json#1": {
-      "sha256": "d42ad94682a78250d42f69c0b69d6371951394f5dafbf5a8315cf649a590708c"
+      "sha256": "5ebcd3012c43937e9f4c662a9ce74b0931abc0cfcd0d50b8dbefd25c090e0f7a"
     },
     "generated/business-functions/investor-relations-update.opf.json#2": {
-      "sha256": "5873a04b74f65c5215cfd84f06aa9a0c9616756c2f4188fa7cc9b75a888895e3"
+      "sha256": "f28cabfaa74089ff82bcf33049da38b5e30c47e4034fe7d410b4dcaba4d380fd"
     },
     "generated/business-functions/investor-relations-update.opf.json#3": {
-      "sha256": "236d641edf750f4d8e14894862ab9f28ca68982a05487dc478504d32310337f1"
+      "sha256": "1e0950f162388fa1ae9783c16bad8f1b8f3348ce87750f63b3501e050ad7feaa"
     },
     "generated/business-functions/investor-relations-update.opf.json#4": {
-      "sha256": "2083e2ba4d77fc02fc6be03778b4307cb00fe7d667864b3436d87d137ab2021a"
+      "sha256": "bc6eb2b95f9ab0d96a338232b5073171dc78a98ad38d390f11e9e1739540a586"
     },
     "generated/business-functions/investor-relations-update.opf.json#5": {
       "sha256": "e6c48a1a4b06e51c97ddaf912fd6c7b15d659bb776fe2e46f5157c1a73097f3f"
@@ -23,7 +23,7 @@
       "sha256": "e9e95f2a5159083f5069068bf659cd5f2b6be5a7ba88f45dc1204cefdfedfdc1"
     },
     "generated/business-functions/investor-relations-update.opf.json#7": {
-      "sha256": "b0e3bea2b4fe5a046bc8b5abc93b085f5dbe85c9facaa375cfb56b8f21e4da84"
+      "sha256": "a0875a92885d481811340ef4bcbf58aaba014887357c042d443d925c58f702fb"
     }
   }
 }

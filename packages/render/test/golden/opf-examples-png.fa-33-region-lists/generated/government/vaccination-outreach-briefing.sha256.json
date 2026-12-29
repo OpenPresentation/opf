@@ -2,25 +2,25 @@
   "deck": "generated/government/vaccination-outreach-briefing.opf.json",
   "entries": {
     "generated/government/vaccination-outreach-briefing.opf.json#0": {
-      "sha256": "0b4ca0eb64472c763ae94883c9605ab1513fb59bfe3a93c704e9eccf52143cb1"
+      "sha256": "b9559793a08d3e437090a34d49359480061905e938629952d554b1a20d4ed568"
     },
     "generated/government/vaccination-outreach-briefing.opf.json#1": {
       "sha256": "8b2f7cc3248a7d73efb680a55e9b3cf3b161d9da125d0a24eb7901b6f0fdb8bf"
     },
     "generated/government/vaccination-outreach-briefing.opf.json#2": {
-      "sha256": "5a9d78d158f5e26a8741dd930c8fcec3f60a0df37b1e52b41cd5a78d0c2aefd7"
+      "sha256": "c5b7c2a007ddf2310251ff6b5c1914d3e2316ed0909461c284bcfa58dd5cddac"
     },
     "generated/government/vaccination-outreach-briefing.opf.json#3": {
-      "sha256": "d64bbf41954bd724413171693136dbeea7f2b2abaecf530c326ebd2b728e3471"
+      "sha256": "4136228d930df1e5beac876e2bfd0215d45824f803fc09ea782898b280195a36"
     },
     "generated/government/vaccination-outreach-briefing.opf.json#4": {
-      "sha256": "df9bf04dac960b46b86c39d5bfa1a63922359dfd4c29e67b05b2428a064f2e81"
+      "sha256": "942cc97c6020455d720ddcd543aef464ae36bee8894d89c7cc949960a3a23ae2"
     },
     "generated/government/vaccination-outreach-briefing.opf.json#5": {
-      "sha256": "349fe5c85b5d2948dbdcb0d35c4cbc2bf5bc70857e900f408b3f4db001b5c068"
+      "sha256": "60d97a3c699620b87dbbf483c03fbbfe115f12661283165e0251be811eb2235b"
     },
     "generated/government/vaccination-outreach-briefing.opf.json#6": {
-      "sha256": "9fdeace1e1ceca4bc2352e8e039087db53b80cb467de126b28f249e628f7fb8d"
+      "sha256": "93ab6c274131910925ca997e5e2e7d9f7b6094c12e027cadf9ebda4e38f541b4"
     },
     "generated/government/vaccination-outreach-briefing.opf.json#7": {
       "sha256": "13d161099ea6dbde5eabaa83268f00344f1e8ef8faf9f0cae8bc2c6b3e5267ab"
@@ -29,7 +29,7 @@
       "sha256": "5969ea0edd5cfb4cab3203647023b37db1fb307d865f5fb6bf45b35f996713a2"
     },
     "generated/government/vaccination-outreach-briefing.opf.json#9": {
-      "sha256": "6070771227b627d8ed918f45f33fa9a37c35d348cf51408f5830cdd798bfa4b7"
+      "sha256": "13ebcb8303322820995a2ad4c69d66092b3c0b4bd102f6b5d313af3f8548c852"
     }
   }
 }
