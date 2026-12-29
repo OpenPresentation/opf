@@ -60,6 +60,8 @@
 // same colors, but for that value (92 example decks compared color by color and in PowerPoint with the previous export).
 // White cards on the light2 variant re-pinned the two catalog exports: slideLayout11.xml and slideLayout16.xml (the light2 layouts) say bg2="lt1" in
 // their overrideClrMapping, and no other part differs; the rest are unchanged.
+// opf#922 re-pinned the right-to-left SVG: its isolate marks are embedding marks now, for Safari. With the old marks put back, the drawing is the
+// previous one byte for byte (fc9f1406...).
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -73,7 +75,7 @@ const BEFORE = {
   'metrics.svg': 'ba8ace36dbd54bcbd1993695c4b3cf7c68ec166514ab2f6116163658fb195798',
   'rtl.pptx': 'ac0a4f68729154d195378fb7810ee3c5164e4cab13720d726553d3fa77322319',
   'rtl.pptx-default': 'c350d1c9365293c90fc5030aafd67091d928d5e84b16f0a97be56789cbe5a3d6',
-  'rtl.svg': 'fc9f14069e997142811a64177614927c0a90e34135588eeaf6e914f7f1966316',
+  'rtl.svg': 'f7bf83fc2c5ac827706eb4dba48ec2160e4c80e30934bf412bded72b0c761ec4',
 };
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const now = {};

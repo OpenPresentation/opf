@@ -98,7 +98,7 @@ try {
       await page.evaluate((i) => cv.setSlide(i), index);
       const path = `slides.${index}.title`, where = `${language} ${align}`;
       const target = page.locator(`[data-canvas-target][data-opf-path="${path}"] text`);
-      const drawnLines = () => target.evaluateAll((nodes) => nodes.map((node) => node.textContent.replace(/[\u2066-\u2069]/g, '').trim()));
+      const drawnLines = () => target.evaluateAll((nodes) => nodes.map((node) => node.textContent.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim()));
       const paint = () => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const state = () => page.evaluate(() => inputState());
       const point = (needle, k, side) => page.evaluate((args) => charPoint(...args), [path, needle, k, side]);

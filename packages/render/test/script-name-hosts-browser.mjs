@@ -34,7 +34,7 @@ const rowOf = family => rows.find(row => row.family === family);
 const symbolTables = new Map(coreSymbols.SYMBOL_FONT_ENCODINGS.families.map(entry => [entry.family, entry]));
 const decodeUnicode = value => String.fromCodePoint(...value.split('+').map(part => parseInt(part, 16)));
 const mappedText = (name, codes) => codes.split(' ').map(code => decodeUnicode(symbolTables.get(name).codes.find(item => item.code === parseInt(code, 16)).unicode)).join('');
-const squash = text => text.replace(/[\s︎️⁦-⁩]+/g, '');
+const squash = text => text.replace(/[\s︎️\u200e\u200f\u202a-\u202e\u2066-\u2069]+/g, '');
 const packageOf = family => BUNDLED_FONT_MANIFEST.packages.find(pkg => pkg.faces.some(face => face.family === family));
 const nameDeck = (name, sample) => ({
   $schema: 'https://openpresentation.org/schema/opf/v1', name: `Script name fixture ${name} ${sample.id}`, ...(sample.language ? {language: sample.language} : {}),
@@ -121,7 +121,7 @@ try {
             const runFamily = clean(get('font-family') ?? ''), weight = Number(get('font-weight') ?? 400), size = Number(get('font-size'));
             const accepted = element.hasAttribute('textLength') ? Number(element.getAttribute('textLength')) : null;
             const box = element.getBBox();
-            const letters = [...element.textContent].map((character, index) => [character, index]).filter(([character]) => !/[⁦-⁩]/.test(character));
+            const letters = [...element.textContent].map((character, index) => [character, index]).filter(([character]) => !/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/.test(character));
             const order = letters.length > 1 ? [element.getStartPositionOfChar(letters[0][1]).x, element.getStartPositionOfChar(letters.at(-1)[1]).x] : null;
             if (accepted !== null) element.removeAttribute('textLength');
             const natural = element.getComputedTextLength();

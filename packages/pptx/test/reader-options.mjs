@@ -9,7 +9,7 @@ import {strFromU8, unzipSync} from 'fflate';
 import {OPFPptxError, READERS, fromPptx, readerOptions} from '../dist/index.js';
 
 let checks = 0;
-const KEYNOTE = {typefaces: 'safe', slideNumberFields: 'static', smartArt: 'shapes', backgroundOpacity: 'mixed'};
+const KEYNOTE = {typefaces: 'safe', slideNumberFields: 'static', smartArt: 'shapes', backgroundOpacity: 'mixed', mixedCharts: 'picture'};
 
 // The documented sets, each a new object.
 {

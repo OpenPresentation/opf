@@ -9,7 +9,7 @@ function withoutTags(bytes, edit = xml => xml) {
   const kept = Object.entries(unzipSync(bytes)).filter(([path]) => !path.startsWith('ppt/tags/')).map(([path, data]) => {
     if (!/\.(?:xml|rels)$/.test(path)) return [path, data];
     const xml = strFromU8(data).replace(/<p:custDataLst>[\s\S]*?<\/p:custDataLst>/g, '').replace(/<Relationship [^>]*relationships\/tags"[^>]*\/>/g, '').replace(/<Override [^>]*\/ppt\/tags\/[^>]*\/>/g, '');
-    return [path, strToU8(path === 'ppt/slides/slide1.xml' ? edit(xml) : xml)];
+    return [path, strToU8(/^ppt\/slides\/slide\d+\.xml$/.test(path) ? edit(xml) : xml)];
   });
   return zipSync(Object.fromEntries(kept));
 }
@@ -17,6 +17,25 @@ const read = async (slides, edit) => {
   const findings = [], deck = await fromPptx(withoutTags(await toPptx({slides}), edit), {onDiagnostic: finding => findings.push(finding)});
   return {slides: deck.slides, findings};
 };
+/**
+ * The slide text as Keynote 16.0 saves it (measured 2026-12-28): no alt text, sizes in whole points, a run's look as the paragraph's
+ * default run properties with a bare run below it, and a first-level bullet in the shape's list style.
+ */
+function savedByKeynote(xml) {
+  return xml.replace(/<p:(sp|cxnSp|graphicFrame)>[\s\S]*?<\/p:\1>/g, shape => {
+    const text = shape.replace(/ descr="[^"]*"/g, '').replace(/<a:p>[\s\S]*?<\/a:p>/g, paragraph => {
+      const run = /<a:rPr\b([^>]*?)(?:\/>|>([\s\S]*?)<\/a:rPr>)/.exec(paragraph);
+      if (!run) return paragraph;
+      const look = `<a:defRPr${run[1].replace(/sz="(\d+)"/, (_, size) => `sz="${Math.floor(size / 100) * 100}"`)}>${run[2] ?? ''}</a:defRPr>`;
+      const bare = paragraph.replace(/<a:rPr\b[^>]*?(?:\/>|>[\s\S]*?<\/a:rPr>)/g, '<a:rPr/>').replace(/<a:endParaRPr\b[^>]*?(?:\/>|>[\s\S]*?<\/a:endParaRPr>)/g, '');
+      return bare.includes('<a:pPr') ? bare.replace(/<a:pPr\b([^>]*?)(?:\/>|>([\s\S]*?)<\/a:pPr>)/, (_, attributes, inner) => `<a:pPr${attributes}>${inner ?? ''}${look}</a:pPr>`)
+        : bare.replace('<a:p>', `<a:p><a:pPr>${look}</a:pPr>`);
+    });
+    const bullet = /<a:pPr\b([^>]*)>([\s\S]*?)<\/a:pPr>/.exec(text);
+    if (!bullet?.[0].includes('<a:buChar') || bullet[1].includes('lvl=')) return text;
+    return text.replace(bullet[0], '<a:pPr/>').replace(/<a:lstStyle\s*\/>/, () => `<a:lstStyle><a:lvl1pPr${bullet[1]}>${bullet[2]}</a:lvl1pPr></a:lstStyle>`);
+  });
+}
 const content = slide => (slide.blocks ?? [slide]).map(({region: _region, type: _type, ...block}) => block);
 const sentence = 'A paragraph of body text that is long enough to wrap over a couple of lines on this slide, so that there are several boxes to join together again.';
 
@@ -41,6 +60,14 @@ for (const [index, own] of blocks.entries()) {
 }
 assert.equal(findings.filter(finding => finding.code === 'structure-from-names').length, blocks.length);
 assert.match(findings.find(finding => finding.code === 'structure-from-names').message, /1 title, 1 subtitle, 1 metric came back from the names/);
+
+// The same decks as Keynote really saves them. A run's own look is the paragraph's there, so the marked word is left out.
+const kept = blocks.slice(0, -1), saved = await read(kept.map(own => ({title, subtitle: 'For the board', blocks: own})), savedByKeynote);
+for (const [index, own] of kept.entries()) {
+  assert.equal(saved.slides[index].title, title);
+  assert.equal(saved.slides[index].subtitle, 'For the board');
+  assert.deepEqual(content(saved.slides[index]), own, `slide ${index + 1} comes back from Keynote as its block`);
+}
 
 // A drawing per entry says which lines belong together, also where no bullet does.
 const cycle = await read([{title: 'How a round runs', layout: 'cycle', list: ['Plan the round', 'Run the pilot', 'Measure the result', 'Adjust the plan']}]);

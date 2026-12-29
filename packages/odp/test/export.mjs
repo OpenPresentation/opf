@@ -12,7 +12,7 @@ const catalogs = [gallery];
 
 async function save(deck, options = {}) {
   const diagnostics = [];
-  const fonts = await loadFonts({ pack: 'office', presentation: deck, catalogs });
+  const fonts = await loadFonts({ pack: 'office', scripts: 'auto', presentation: deck, catalogs });
   const bytes = await toOdp(deck, { fonts, catalogs, onDiagnostic: (item) => diagnostics.push(item), ...options });
   const files = unzipSync(bytes);
   const xml = (name) => strFromU8(files[name]);
@@ -191,4 +191,21 @@ function minimalMp4() {
     ...box('mdat', [0, 0, 0, 0]),
   ]);
 }
+
+// Hebrew and Arabic: the marks the renderer draws a line with (an embedding, or an isolate for each piece of a mixed line, opf#922) become the
+// paragraph's writing direction and never reach the text; a direction mark the deck wrote itself stays.
+for (const [language, title, item, phrase] of [
+  ['he-IL', 'ירידה של -3.5% או +16% בשנה.', 'טווח 5 - 10 ימים, 20-30 איש', 'הצוות עבר ל-PowerPoint ב-2026.'],
+  ['ar-SA', 'انخفاض -3.5% أو +16% هذا العام.', 'من 5 - 10 أيام، 20-30 شخصا', 'انتقل الفريق إلى PowerPoint في 2026.'],
+]) {
+  const saved = await save({ name: language, language, slides: [{ title, blocks: [{ list: [item, phrase, [{ text: item, bold: true }, ` ${title}`]] }, { table: { columns: [phrase, title], rows: [[item, '+16%']] } }] }, { title: phrase, text: `${item}\u200e!` }] });
+  const plain = saved.content.replace(/<text:s\/>/g, ' ').replace(/<text:line-break\/>/g, ' ').replace(/<[^>]*>/g, '');
+  for (const words of [title, item, phrase]) assert.ok(plain.includes(words), `${language}: "${words}" is written as authored`);
+  assert.doesNotMatch(plain, /[\u202a-\u202e\u2066-\u2069]/, `${language}: no mark of the drawing is left in the text`);
+  assert.ok(plain.includes(`${item}\u200e!`), `${language}: a mark of the deck itself stays`);
+  assert.match(saved.content, /style:writing-mode="rl-tb"/, `${language}: the paragraphs run right to left`);
+  const back = await fromOdp(saved.bytes);
+  assert.ok(JSON.stringify(back.presentation ?? back).includes(phrase), `${language}: the text opens again`);
+}
+
 console.log('odp-export: ok');

@@ -15,7 +15,7 @@ const texts = {
   ar: ['الخيار أ: تجربة مركزة\nفريقان لمدة ستة أسابيع. تكلفة إعداد منخفضة وخط أساس واضح لقراءة النتيجة.', 'الخيار ب: إطلاق واسع\nكل الفرق لمدة ثلاثة أشهر. انتشار أوسع مع حاجة أكبر إلى التنسيق.'],
 };
 // A right-to-left line wraps its text in direction isolates (U+2066 to U+2069): the words are what is inside them.
-const plain = (text) => text.replace(/[\u2066-\u2069\u200E\u200F]/g, '');
+const plain = (text) => text.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
 let checked = 0;
 for (const language of ['en-US', 'ar']) {
   const deck = {name: 'Run-in and marks', language, design: {fontScheme: 'roboto'}, slides: [

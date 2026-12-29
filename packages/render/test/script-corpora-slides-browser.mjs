@@ -67,7 +67,7 @@ try {
       const content = text.textContent, letters = [];
       let offset = 0;
       for (const character of content) {
-        if (!/[⁦-⁩\s]/u.test(character)) letters.push([character, offset]);
+        if (!/[\u200e\u200f\u202a-\u202e\u2066-\u2069\s]/u.test(character)) letters.push([character, offset]);
         offset += character.length;
       }
       if (letters.length < 2) continue;
