@@ -32,7 +32,7 @@ const segmentKind:'text'|'tab'|undefined=focusedCode.parts[0]?.fit?.sourceLines[
 const accepted:CodeLayout|undefined=result.items[0]?.codeLayout;
 const metric:MetricLayout=layoutMetric({value:42,unit:'ms',delta:0,trend:'flat'},{x:0,y:0,width:600,height:400},{minFontSizePx:32});
 const focusedMetric:FocusedMetric=metric;
-const originalScalar:string|number|undefined=focusedMetric.parts[0]?.sources[0]?.value;
+const originalScalar:string|number|readonly unknown[]|undefined=focusedMetric.parts[0]?.sources[0]?.value;
 // @ts-expect-error Unit follows the string field in the schema.
 layoutMetric({value:42,unit:1},{x:0,y:0,width:600,height:400});
 const scoreVersion:'grid-score-v9'|undefined=explanation?.algorithm;

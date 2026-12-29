@@ -546,7 +546,7 @@ function compute(presentation: unknown, options: StatsOptions): PresentationStat
       if (isRecord(node.extensions)) for (const key of Object.keys(node.extensions)) extensions.add(key);
       run(node.text); run(node.list); run(node.bullets);
       caption(node);
-      if (node.quote !== undefined) { const quote = node.quote; if (isRecord(quote)) { run(quote.text); run(quote.attribution); run(quote.source); } else run(quote); }
+      if (node.quote !== undefined) { const quote = node.quote; if (isRecord(quote)) { run(quote.text); run(quote.attribution); run(quote.role); run(quote.source); } else run(quote); }
       if (isRecord(node.metric)) { run(node.metric.value); run(node.metric.label); run(node.metric.description); run(node.metric.unit); run(node.metric.delta); }
       if (node.timeline !== undefined) {
         const timeline = node.timeline, events = Array.isArray(timeline) ? timeline : isRecord(timeline) && Array.isArray(timeline.events) ? timeline.events : [];

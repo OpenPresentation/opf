@@ -38,7 +38,8 @@ code, metric, quote or timeline payload (a diagram takes one), on a group, or on
 footnote text, where no engine draws a marker). Each is reported under its code as the rule id
 (`opf/cite-unknown-reference`), and the `references` category adds the warning `opf/unused-reference` for a
 reference no run cites. Markers are supported in the slide `tag`, `title` and `subtitle` when they are
-`TextRun[]` (FA-10), and in `text`, `bullets`, list item (`text`, `description`) and `quote.text` runs; that is
+`TextRun[]` (FA-10), and in `text`, `bullets`, list item (`text`, `description`), quote (`text`, `attribution`, `role`, `source`), metric (`label`,
+`description`) and timeline (`description`, an event's `what` and `description`) runs; that is
 the "unsupported location" boundary, chosen so the engines never silently drop a marker (vetoable).
 
 ## Numbering

@@ -87,8 +87,9 @@ function cellOf(block: unknown): { kind: 'group' | 'metric'; label?: string; mar
         const text = plain(node.text), metric = record(node.metric);
         if (text !== undefined) { if (label === undefined && !marks.length) label = text; if ([...text].length <= FEATURED_MARK_MAX_CHARACTERS) marks.push(text); }
         if (node.metric !== undefined) {
-          if (label === undefined && !marks.length && typeof metric.label === 'string') label = metric.label;
-          for (const field of ['label', 'description']) if (typeof metric[field] === 'string' && [...metric[field]].length <= FEATURED_MARK_MAX_CHARACTERS) marks.push(metric[field]);
+          const texts = [plain(metric.label), plain(metric.description)];
+          if (label === undefined && !marks.length && texts[0] !== undefined) label = texts[0];
+          for (const text of texts) if (text !== undefined && [...text].length <= FEATURED_MARK_MAX_CHARACTERS) marks.push(text);
         }
         if (node.text === undefined && node.metric === undefined && label === undefined) label = '';
       }
@@ -97,8 +98,8 @@ function cellOf(block: unknown): { kind: 'group' | 'metric'; label?: string; mar
     return { kind: 'group', ...(label ? { label } : {}), marks };
   }
   if (host.metric !== undefined && Object.keys(host).every(key => ['metric', 'region', 'id', 'type', 'surface', 'composition'].includes(key))) {
-    const metric = record(host.metric), marks = ['label', 'description'].flatMap(field => typeof metric[field] === 'string' && [...metric[field]].length <= FEATURED_MARK_MAX_CHARACTERS ? [metric[field] as string] : []);
-    return { kind: 'metric', ...(typeof metric.label === 'string' ? { label: metric.label } : {}), marks };
+    const metric = record(host.metric), label = plain(metric.label), marks = [label, plain(metric.description)].filter((text): text is string => text !== undefined && [...text].length <= FEATURED_MARK_MAX_CHARACTERS);
+    return { kind: 'metric', ...(label !== undefined ? { label } : {}), marks };
   }
   return undefined;
 }

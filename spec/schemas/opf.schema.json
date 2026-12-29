@@ -5139,14 +5139,20 @@
           "examples": ["This changed how our team handles reviews.", ["Cut review time by ", { "text": "40%", "bold": true }, { "text": " in a quarter", "cite": "acme-case-study" }]]
         },
         "attribution": {
-          "type": "string",
-          "description": "Person or organization credited for the quote. Drawn after the quote text, in the secondary text color (textSecondary).",
-          "examples": ["Priya Raman", "Acme Corp"]
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "$ref": "#/$defs/TextRun" } }
+          ],
+          "description": "Person or organization credited for the quote: a string, or TextRun[] for inline rich text (a bold name, a link). Drawn after the quote text, in the secondary text color (textSecondary) unless a run sets its own.",
+          "examples": ["Priya Raman", "Acme Corp", [{ "text": "Priya Raman", "bold": true }]]
         },
         "role": {
-          "type": "string",
-          "description": "Title and organization of the attributed person. Drawn on its own line under the attribution; without an attribution it stands alone. It does not replace the attribution, so the person's name belongs in 'attribution'.",
-          "examples": ["VP Operations, Acme", "Head of Platform"]
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "$ref": "#/$defs/TextRun" } }
+          ],
+          "description": "Title and organization of the attributed person: a string, or TextRun[] for inline rich text. Drawn on its own line under the attribution; without an attribution it stands alone. It does not replace the attribution, so the person's name belongs in 'attribution'.",
+          "examples": ["VP Operations, Acme", "Head of Platform", ["VP Operations, ", { "text": "Acme", "link": "https://acme.com" }]]
         },
         "photo": {
           "$ref": "#/$defs/Asset",
@@ -5160,9 +5166,12 @@
           "examples": ["side", "avatar"]
         },
         "source": {
-          "type": "string",
-          "description": "Optional quote source, citation, or URL. Follows the attribution and role after ' - '.",
-          "examples": ["Customer interview, March 2026", "https://acme.com/case-study"]
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "$ref": "#/$defs/TextRun" } }
+          ],
+          "description": "Optional quote source, citation, or URL: a string, or TextRun[] for inline rich text (a link, an italic title). Follows the attribution and role after ' - '.",
+          "examples": ["Customer interview, March 2026", "https://acme.com/case-study", [{ "text": "Customer case study", "link": "https://acme.com/case-study" }]]
         }
       }
     },
@@ -5225,14 +5234,20 @@
           "examples": [42, "$12.4M", "98%"]
         },
         "label": {
-          "type": "string",
-          "description": "Metric label.",
-          "examples": ["Revenue", "Retention", "Latency"]
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "$ref": "#/$defs/TextRun" } }
+          ],
+          "description": "Metric label: a string, or TextRun[] for inline rich text (a bold word, a color, a footnote marker).",
+          "examples": ["Revenue", "Retention", "Latency", ["Revenue, ", { "text": "Europe", "bold": true }]]
         },
         "description": {
-          "type": "string",
-          "description": "Optional supporting context for the metric.",
-          "examples": ["Recognized revenue for the quarter.", "Median API latency across production traffic."]
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "$ref": "#/$defs/TextRun" } }
+          ],
+          "description": "Optional supporting context for the metric: a string, or TextRun[] for inline rich text (a bold word, a link, a citation).",
+          "examples": ["Recognized revenue for the quarter.", "Median API latency across production traffic.", ["Up from ", { "text": "$9.8M", "bold": true }, " a year ago"]]
         },
         "unit": {
           "type": "string",
@@ -5373,9 +5388,12 @@
               "examples": ["Rollout Plan", "Migration Path"]
             },
             "description": {
-              "type": "string",
-              "description": "Optional timeline-level context.",
-              "examples": ["Major milestones for the regional rollout."]
+              "oneOf": [
+                { "type": "string" },
+                { "type": "array", "items": { "$ref": "#/$defs/TextRun" } }
+              ],
+              "description": "Optional timeline-level context: a string, or TextRun[] for inline rich text.",
+              "examples": ["Major milestones for the regional rollout.", ["Milestones for the ", { "text": "regional", "bold": true }, " rollout."]]
             },
             "events": {
               "type": "array",
@@ -5412,14 +5430,20 @@
           "examples": [1, 4, 0.5]
         },
         "what": {
-          "type": "string",
-          "description": "Short event label.",
-          "examples": ["Pilot", "Rollout", "Scale"]
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "$ref": "#/$defs/TextRun" } }
+          ],
+          "description": "Short event label: a string, or TextRun[] for inline rich text (a bold word, a color, a link).",
+          "examples": ["Pilot", "Rollout", "Scale", ["Launch in ", { "text": "Europe", "color": "accent2" }]]
         },
         "description": {
-          "type": "string",
-          "description": "Optional event detail.",
-          "examples": ["Launch with the first operations team."]
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "$ref": "#/$defs/TextRun" } }
+          ],
+          "description": "Optional event detail: a string, or TextRun[] for inline rich text (a bold word, a link, a citation).",
+          "examples": ["Launch with the first operations team.", ["Signed off by ", { "text": "operations", "bold": true }]]
         },
         "status": {
           "type": "string",

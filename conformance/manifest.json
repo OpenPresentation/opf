@@ -509,6 +509,14 @@
       "basis": "opf.schema.json#/$defs/Chart/properties/series"
     },
     {
+      "id": "core.valid.key-styled-small-text",
+      "file": "core/valid/key-styled-small-text.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "The texts of a quote, a metric's label and description and a timeline's texts are a string or text runs, which can cite and carry footnotes.",
+      "basis": "opf.schema.json#/$defs/TimelineEvent/properties/what"
+    },
+    {
       "id": "core.valid.key-chart-reference-line-dash-presets",
       "file": "core/valid/key-chart-reference-line-dash-presets.opf.json",
       "levels": ["reader", "writer"],
@@ -1411,6 +1419,14 @@
       "expect": { "valid": false, "errorAt": "/slides/0/chart/line" },
       "description": "0.36 spelling: a combo chart names the columns it draws as lines with `line`. OPF 0.40 writes `series: [{ name, draw: \"line\" }]`; `opf fix` moves it.",
       "basis": "opf.schema.json#/$defs/Chart/properties/series"
+    },
+    {
+      "id": "core.invalid.key-timeline-when-runs",
+      "file": "core/invalid/key-timeline-when-runs.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/timeline/0/when" },
+      "description": "The date label of a timeline event is plain text.",
+      "basis": "opf.schema.json#/$defs/TimelineEvent/properties/when"
     },
     {
       "id": "core.invalid.key-chart-axes-old",
