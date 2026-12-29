@@ -24,8 +24,8 @@ const decoder = new TextDecoder('utf-8', {fatal: true}), array = value => value 
 const hex = value => String(value).replace(/^#/, '').slice(0, 6).toUpperCase();
 const EMU = 914400;
 
-/** The shape name of an icon's part: `OPF icon <path> <role>`. */
-export const iconShapeName = (path, role) => `OPF icon ${path} ${role}`;
+/** The shape name of an icon's part: `OPF icon <path> <role>`; an icon drawn several times (a gauge's, OPF 0.40) says which one: `OPF icon <path> <n> <role>`. */
+export const iconShapeName = (path, role, index) => `OPF icon ${path} ${index === undefined ? '' : `${index + 1} `}${role}`;
 
 /**
  * A core IconPaint as a package writer color: the theme slot it names where the deck theme holds that exact color (the primary as accent1,
@@ -81,11 +81,11 @@ export async function addIcons(slide, icons, context, tags, addPicture) {
     const record = {v: 1, path: icon.path, owner: icon.owner, reference: icon.reference, ...(icon.looks ? {looks: icon.looks} : {}), ...(isObject(icon.written) ? {icon: icon.written} : {}), ...(icon.shapePadding !== undefined ? {shapePadding: icon.shapePadding} : {})};
     const box = {x: icon.box.x / 96, y: icon.box.y / 96, w: icon.box.width / 96, h: icon.box.height / 96};
     if (icon.picture) {
-      const name = iconShapeName(icon.path, 'picture');
+      const name = iconShapeName(icon.path, 'picture', icon.index);
       if (await addPicture(icon, box, name)) tags.set(name, {...record, role: 'picture'});
       continue;
     }
-    const chip = iconShapeName(icon.path, 'chip'), glyph = iconColor(icon.colors.glyph, context);
+    const chip = iconShapeName(icon.path, 'chip', icon.index), glyph = iconColor(icon.colors.glyph, context);
     // FR-12: the chip is core's preset (`chip.shape`, the ellipse by default) at its default adjustments, as core outlines it; `none` draws
     // no chip (an author's chipless glyph, or the icon of a shape, which is its own ground).
     if (icon.chip.shape !== 'none') {
@@ -94,7 +94,7 @@ export async function addIcons(slide, icons, context, tags, addPicture) {
       tags.set(chip, {...record, role: 'chip'});
     }
     for (const [index, part] of (icon.parts ?? []).entries()) {
-      const name = iconShapeName(icon.path, `glyph ${index}`);
+      const name = iconShapeName(icon.path, `glyph ${index}`, icon.index);
       // The geometry spans the glyph's square (the 24-unit icon box), so a straight-line icon never has an empty side.
       slide.addShape('custGeom', {...box, pathW: Math.round(box.w * EMU), pathH: Math.round(box.h * EMU), paths: [geometryPoints(part.commands, icon.box)],
         fill: part.fill ? {color: glyph} : {type: 'none'},
@@ -287,18 +287,22 @@ export function groupTableIcons(xml, tables, alts = new Map()) {
   return xml;
 }
 
-/** OPF 0.40: import: the members of each exported table-and-icons group back on the slide itself, where the group puts them (moved or resized as one). */
-export function ungroupTableIcons(xml) {
-  if (!xml.includes('name="OPF table ')) return xml;
+/** The members of each group whose name `pattern` matches back on the slide itself, where the group puts them (moved or resized as one), through `take(members, name)`. */
+export function ungroupObjects(xml, pattern, take = members => members) {
   return xml.replace(/<p:grpSp>((?:(?!<p:grpSp>)[\s\S])*?)<\/p:grpSp>/g, (group, inner) => {
-    if (!/^OPF table \d+ group$/.test(nameOfPart(inner))) return group;
+    if (!pattern.test(nameOfPart(inner))) return group;
     const properties = /^\s*<p:nvGrpSpPr>[\s\S]*?<\/p:nvGrpSpPr>\s*<p:grpSpPr\b[^>]*>[\s\S]*?<\/p:grpSpPr>/.exec(inner)?.[0];
     const own = properties && BOX.exec(properties)?.slice(1).map(Number), child = properties && /<a:chOff x="(-?\d+)" y="(-?\d+)"\s*\/>\s*<a:chExt cx="(\d+)" cy="(\d+)"\s*\/>/.exec(properties)?.slice(1).map(Number);
     if (!own || !child || !child[2] || !child[3]) return group;
     const scaleX = own[2] / child[2], scaleY = own[3] / child[3], members = inner.slice(properties.length);
-    if (own.every((value, index) => value === child[index])) return members;
-    return members.replace(new RegExp(BOX, 'g'), (_match, x, y, cx, cy) => `<a:off x="${Math.round(own[0] + (x - child[0]) * scaleX)}" y="${Math.round(own[1] + (y - child[1]) * scaleY)}"/><a:ext cx="${Math.round(cx * scaleX)}" cy="${Math.round(cy * scaleY)}"/>`);
+    return take(own.every((value, index) => value === child[index]) ? members
+      : members.replace(new RegExp(BOX, 'g'), (_match, x, y, cx, cy) => `<a:off x="${Math.round(own[0] + (x - child[0]) * scaleX)}" y="${Math.round(own[1] + (y - child[1]) * scaleY)}"/><a:ext cx="${Math.round(cx * scaleX)}" cy="${Math.round(cy * scaleY)}"/>`), nameOfPart(inner));
   });
+}
+
+/** OPF 0.40: import: the members of each exported table-and-icons group back on the slide itself. */
+export function ungroupTableIcons(xml) {
+  return xml.includes('name="OPF table ') ? ungroupObjects(xml, /^OPF table \d+ group$/) : xml;
 }
 
 /** FR-12: whether a native group is an exported shape-and-icon group with an identity transform (its members keep their boxes). */

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-chart-type/v1",
+  "id": "pictogram",
+  "name": "Pictogram",
+  "summary": "A row of icons per category, filled up to its value: counts of people, stores or machines an audience can see one by one.",
+  "mappings": {
+    "openxml": {
+      "element": "barChart",
+      "barDir": "bar",
+      "grouping": "clustered",
+      "pictureFormat": "stackScale",
+      "composition": "single",
+      "notes": "A clustered c:barChart whose bars are filled with a picture of the icon, stacked and scaled (c:pictureFormat stackScale, c:pictureStackUnit the value one icon stands for). With a total, a second series behind the first holds the full row, filled with the same icon in gray."
+    }
+  },
+  "group": "Bar",
+  "groupSort": 4,
+  "series": 1,
+  "complexity": "simple"
+}

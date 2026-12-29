@@ -285,6 +285,8 @@ The **center** of the shape sits on the chosen point. For bars and columns, `sta
 
 The classic two-dimensional category, scatter, pie and doughnut planners share a pinned native inner plot with SVG. Unsupported 3-D, combo, radar, chartex and table-aligned-row plots are explicit `opf/shape-anchor-missing` findings and draw no attached shape. Missing/ambiguous series or categories and null/unplotted values produce the same located finding. Qualification against actual native point coordinates is required before release; source agreement alone does not prove native placement. See [the portable example](../examples/technical/chart-point-overlays.opf.json).
 
+In PowerPoint, a shape at a chart point is in one group with its chart (OPF 0.40), so the two move and resize together. It stays on the slide where another object lies between the two and touches it, or where the shape has an `icon`.
+
 The editor's `setOverlayAnchor(editor, path, at)` and `prepareOverlayAnchor(presentation, path, at)` replace the placement atomically. `listChartPointTargets` supplies indexed choices. The selected-shape controls expose chart, point, series and edge; every change supports Undo/Redo. A native scatter chart does not carry source category names: use a numeric point index when that attachment must survive native import. Native import restores an attachment only when its current chart point still resolves; otherwise it keeps the current native shape position and reports the lost attachment.
 
 ### Layers

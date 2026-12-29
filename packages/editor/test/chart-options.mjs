@@ -31,9 +31,12 @@ assert.equal(parseChartPath("not a path ["), undefined);
 const plain = { layer: undefined };
 for (const type of ["column", "bar", "stacked-column", "line", "area", "pie", "doughnut", "scatter", "radar", "histogram", "pareto", "waterfall", "funnel", "treemap", "box-and-whisker", "world"]) {
   const { fields } = readChartOptions({ type, data }, undefined, plain);
-  assert.deepEqual(fields, (({ axisTitles, axisLimits, legend, dataLabels, highlight }) => ({ axisTitles, axisLimits, legend, dataLabels, highlight }))(chartOptionSupport(chartOptionTarget(type))), `${type}: the fields are core's support table`);
+  const known = ({ axisTitles, axisLimits, legend, dataLabels, highlight }) => ({ axisTitles, axisLimits, legend, dataLabels, highlight });
+  assert.deepEqual(known(fields), known(chartOptionSupport(chartOptionTarget(type))), `${type}: the fields are core's support table`);
 }
-assert.deepEqual(readChartOptions({ type: "column", data }, undefined, plain).state, {
+// (The looks of OPF 0.40, `bars` and so on, are in chart-form.mjs, chart-pictogram.mjs and chart-style.mjs.)
+const { alt, decorative, colors, highlight, axisTitles, axisLimits, legend, dataLabels } = readChartOptions({ type: "column", data }, undefined, plain).state;
+assert.deepEqual({ alt, decorative, colors, highlight, axisTitles, axisLimits, legend, dataLabels }, {
   alt: "", decorative: false,
   axisTitles: { category: "", value: "", secondary: "" },
   axisLimits: { category: { min: null, max: null }, value: { min: null, max: null }, secondary: { min: null, max: null } }, legend: "default",
@@ -164,8 +167,8 @@ assert.equal(readChartOptions({ type: "treemap", data, dataLabels: "none" }).sta
   setChartOptions(pie, C, { dataLabels: { content: ["category", "percent"], position: "center" } });
   assert.deepEqual(pie.get(`${C}.dataLabels`), { content: ["category", "percent"], position: "center" });
   const doughnut = session("doughnut");
-  setChartOptions(doughnut, C, { dataLabels: { content: ["percent"], position: "center" } });
-  assert.deepEqual(doughnut.get(`${C}.dataLabels`), { content: ["percent"] }, "a doughnut has no label position choice");
+  setChartOptions(doughnut, C, { dataLabels: { content: ["percent"], position: "above" } });
+  assert.deepEqual(doughnut.get(`${C}.dataLabels`), { content: ["percent"] }, "a doughnut sets its labels in the ring or around it");
   const stacked = session("stacked-column");
   setChartOptions(stacked, C, { dataLabels: { position: "outside-end" } });
   assert.equal(stacked.get(`${C}.dataLabels`), 'all', "a stacked column has no outside-end");

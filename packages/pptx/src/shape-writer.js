@@ -28,7 +28,7 @@ const isPoint = point => point !== null && typeof point === 'object' && (point.c
 
 const BOX = {
   objectName: value => isText(value) && value !== '', x: isPlace, y: isPlace, w: isExtent, h: isExtent, fill: isFill, line: isLine, rotate: isAngle, flipH: isFlag, flipV: isFlag,
-  rectRadius: isLength, angleRange: value => Array.isArray(value) && value.length === 2 && value.every(isAngle), arcThicknessRatio: isLength,
+  rectRadius: isLength, adjust: value => value !== null && typeof value === 'object' && Object.entries(value).every(([name, entry]) => /^adj\d?$/.test(name) && Number.isSafeInteger(entry)), angleRange: value => Array.isArray(value) && value.length === 2 && value.every(isAngle), arcThicknessRatio: isLength,
 };
 const SHAPE_OPTIONS = {
   ...BOX, hyperlink: isLink, pathW: isSize, pathH: isSize, paths: value => Array.isArray(value) && value.every(path => Array.isArray(path) && path.every(isPoint)),
@@ -84,9 +84,10 @@ export function textWriterPlan(text, options = {}) {
   return {plan: {shape, options: {...options, line: options.line ?? {}}, text: runs}};
 }
 
-function geometryXml(shape, {rectRadius, angleRange, arcThicknessRatio, paths, pathW, pathH}, width, height) {
+function geometryXml(shape, {rectRadius, adjust, angleRange, arcThicknessRatio, paths, pathW, pathH}, width, height) {
   if (shape !== 'custGeom') {
     const adjustments = rectRadius !== undefined ? `<a:gd name="adj" fmla="val ${Math.round(rectRadius * EMU_PER_INCH * 100000 / Math.min(width, height))}"/>`
+      : adjust ? Object.entries(adjust).map(([name, value]) => `<a:gd name="${name}" fmla="val ${value}"/>`).join('')
       : !angleRange ? '' : angleRange.map((angle, index) => `<a:gd name="adj${index + 1}" fmla="val ${degrees(angle)}" />`).join('') + (arcThicknessRatio ? `<a:gd name="adj3" fmla="val ${Math.round(arcThicknessRatio * 50000)}" />` : '');
     return `<a:prstGeom prst="${shape}"><a:avLst>${adjustments}</a:avLst></a:prstGeom>`;
   }

@@ -57,10 +57,15 @@ await copyFile(new URL('src/chart-highlight.js', root), new URL('chart-highlight
 await copyFile(new URL('src/chart-xy.js', root), new URL('chart-xy.js', dist));
 await copyFile(new URL('src/chart-stock.js', root), new URL('chart-stock.js', dist));
 await copyFile(new URL('src/chart-error-bars.js', root), new URL('chart-error-bars.js', dist));
+await copyFile(new URL('src/chart-form.js', root), new URL('chart-form.js', dist));
+await copyFile(new URL('src/chart-style.js', root), new URL('chart-style.js', dist));
+await copyFile(new URL('src/chart-pictogram.js', root), new URL('chart-pictogram.js', dist));
+await copyFile(new URL('src/chart-radial.js', root), new URL('chart-radial.js', dist));
 await copyFile(new URL('src/chart-point-series.js', root), new URL('chart-point-series.js', dist));
 await copyFile(new URL('src/chart-pictures.js', root), new URL('chart-pictures.js', dist));
 await copyFile(new URL('src/chart-layer.js', root), new URL('chart-layer.js', dist));
 await copyFile(new URL('src/chart-direct-labels.js', root), new URL('chart-direct-labels.js', dist));
+await copyFile(new URL('src/chart-overlays.js', root), new URL('chart-overlays.js', dist));
 await copyFile(new URL('src/chart-marks.js', root), new URL('chart-marks.js', dist));
 await copyFile(new URL('src/chart-references.js', root), new URL('chart-references.js', dist));
 await copyFile(new URL('src/step-badges.js', root), new URL('step-badges.js', dist));

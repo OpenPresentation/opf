@@ -1,3 +1,4 @@
+import {ungroupChartOverlays} from './chart-overlays.js';
 import {ungroupTableIcons} from './icons.js';
 import {isDrawingShape, shownDrawingShapes} from './background-drawing.js';
 import {nativeRunStyleEvidence, hasSourceRunStyles} from './source-run-styles.js';
@@ -435,9 +436,9 @@ function inheritedBackground(entries, rels) {
 // `saved` (import only): also the background hashes of the crop forms a PowerPoint save leaves (withCropEdges), which the export never stores,
 // and that of an inherited background as files before 0.40 recorded it (nothing on the slide).
 function nativeSlide(entries, path, includeRunStyles = true, {saved = false} = {}) {
-  // OPF 0.40: a table and the icons of its cells are read as the importer reads them, on the slide itself (icons.js).
+  // OPF 0.40: a table and the icons of its cells, and a chart and its overlays, are read as the importer reads them, on the slide itself.
   // A cut picture the package holds as a shape counts as the picture it is, as the import reads it.
-  const root = parser.parse(picturesFromCutShapes(ungroupTableIcons(dec.decode(entries[path]))))?.['p:sld'];
+  const root = parser.parse(picturesFromCutShapes(ungroupChartOverlays(ungroupTableIcons(dec.decode(entries[path]))).xml))?.['p:sld'];
   const cSld = root?.['p:cSld'], tree = cSld?.['p:spTree'];
   const rels = relationships(entries, path);
   // FA-23: an image background with alt text is a back picture and its overlay is a shape (src/image-provenance.js); both

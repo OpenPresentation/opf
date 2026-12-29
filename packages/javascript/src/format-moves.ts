@@ -149,7 +149,7 @@ function slotOfRole(role: string, scheme: Rec): string {
  * Whether the object at `segments` is a content block, a slide or an overlay entry: what 0.39 wrote a shape's or a picture's settings on.
  * A map of catalog records is not one: its keys are ids, and the layouts "image" and "path" are two records.
  */
-const holdsContent: FormatMove["at"] = (segments) => !["surface", "card", "chip", "shape", "image", "connector", "background", "layouts"].includes(segments.at(-1) ?? "") && segments.at(-3) !== "catalogs";
+const holdsContent: FormatMove["at"] = (segments) => !["surface", "card", "chip", "shape", "image", "connector", "background", "marker", "layouts"].includes(segments.at(-1) ?? "") && segments.at(-3) !== "catalogs";
 /** The settings of a shape, which 0.39 wrote beside `shape` (or beside `path`, an outline of its own). */
 export const SHAPE_SETTINGS: readonly string[] = ["adjust", "aspectRatio", "fill", "stroke", "opacity", "style", "rotate", "flip", "verticalAlign", "padding", "textDirection", "textCurve", "alt", "decorative", "link", "shadow", "innerShadow", "glow", "softEdge", "reflection", "blur"];
 /** The settings of a picture, which 0.39 wrote beside `image`, in the order `image` lists them. */

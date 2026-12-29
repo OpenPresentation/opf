@@ -124,6 +124,15 @@ function deck(c, colorScheme, named = c, text = () => c) {
 			covers: ["TableSectionStyle.fill", "TableSectionStyle.color"],
 			slide: { title: "Table style", table: { style: { preset: "lines", header: { fill: c, color: text("Table style", c) } }, columns: ["Region", "Q1"], rows: [["North", 3], ["South", 2]] } },
 		},
+		{
+			covers: ["ChartAxis.labels.color", "ChartSeries.fill", "ChartSeries.dataLabels.color", "ChartSeries.dataLabels.chip"],
+			slide: { title: "Chart axes and series", chart: { type: "column", data: { columns: ["Quarter", "Plan", "Actual"], rows: [["Q1", 3, 4], ["Q2", 4, 5]] }, axes: { value: { labels: { color: text("Chart axes and series") } } }, series: [{ name: "Plan", fill: c }, { name: "Actual", dataLabels: { color: text("Chart axes and series"), chip: "light1" } }] } },
+		},
+		{
+			covers: ["ChartSeries.marker.fill", "ChartDataLabels.color", "ChartDataLabels.chip"],
+			slide: { title: "Chart labels", chart: { type: "line", data: { columns: ["Quarter", "Plan"], rows: [["Q1", 3], ["Q2", 4]] }, series: [{ name: "Plan", marker: { shape: "square", fill: c } }], dataLabels: { color: "dark1", chip: c } } },
+		},
+		{ covers: ["Metric.color"], slide: { title: "Metric", metric: { value: "42%", label: "Share", color: text("Metric") } } },
 		{ covers: ["DiagramHighlight.color", "DiagramHighlight.mutedColor"], slide: { title: "Diagram", diagram: { source: "flowchart LR\n  Build --> Ship", highlight: { nodes: ["Ship"], color: c, mutedColor: c } } } },
 		{ covers: ["ListItem.color"], slide: { title: "Steps", layout: "process", list: [{ text: "Order", color: c }, "Pack", "Ship"] } },
 		{ covers: ["TextRun.color"], slide: { title: "Runs", text: [{ text: "Churn up", color: text("Runs") }, " this quarter"] } },

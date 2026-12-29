@@ -579,6 +579,326 @@
       ]
     },
     {
+      "title": "Rings with bands, a target and a full turn",
+      "blocks": [
+        {
+          "metric": {
+            "value": 72,
+            "label": "Ring",
+            "unit": "%",
+            "gauge": {
+              "min": 0,
+              "max": 100,
+              "style": "ring",
+              "target": 80,
+              "bands": [
+                {
+                  "to": 50,
+                  "color": "negative"
+                },
+                {
+                  "to": 75,
+                  "color": "accent2"
+                },
+                {
+                  "to": 100,
+                  "color": "positive"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "metric": {
+            "value": 100,
+            "label": "Full ring",
+            "unit": "%",
+            "gauge": {
+              "min": 0,
+              "max": 100,
+              "style": "ring"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "The default arc beside bars",
+      "blocks": [
+        {
+          "metric": {
+            "value": 72,
+            "label": "Budget used",
+            "unit": "%",
+            "gauge": {
+              "min": 0,
+              "max": 100,
+              "style": "bar"
+            }
+          }
+        },
+        {
+          "metric": {
+            "value": 72,
+            "label": "Bar",
+            "unit": "%",
+            "gauge": {
+              "min": 0,
+              "max": 100,
+              "style": "bar",
+              "target": 80,
+              "bands": [
+                {
+                  "to": 50
+                },
+                {
+                  "to": 75
+                },
+                {
+                  "to": 100
+                }
+              ]
+            }
+          }
+        },
+        {
+          "metric": {
+            "value": 72,
+            "label": "Arc",
+            "unit": "%",
+            "order": "value-first",
+            "gauge": {
+              "min": 0,
+              "max": 100,
+              "style": "arc"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Icons, and circles without one",
+      "blocks": [
+        {
+          "metric": {
+            "value": 7,
+            "label": "Teams on plan",
+            "gauge": {
+              "min": 0,
+              "max": 10,
+              "style": "icons",
+              "icon": "lucide:user"
+            }
+          }
+        },
+        {
+          "metric": {
+            "value": 4,
+            "label": "Circles",
+            "gauge": {
+              "min": 0,
+              "max": 10,
+              "style": "icons"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Metrics in their own colors",
+      "blocks": [
+        {
+          "metric": {
+            "value": "$4.2M",
+            "label": "Revenue",
+            "color": "positive",
+            "delta": "+12%",
+            "trend": "up"
+          }
+        },
+        {
+          "metric": {
+            "value": "18%",
+            "label": "Churn",
+            "color": "negative"
+          }
+        },
+        {
+          "metric": {
+            "value": "310",
+            "label": "Headcount",
+            "color": "text"
+          }
+        },
+        {
+          "metric": {
+            "value": 41,
+            "label": "Risk",
+            "unit": "%",
+            "color": "#B45309",
+            "gauge": {
+              "min": 0,
+              "max": 100,
+              "style": "ring"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Labels on top, lines between",
+      "blocks": [
+        {
+          "composition": {
+            "mode": "row"
+          },
+          "blocks": [
+            {
+              "metric": {
+                "value": "$4.2M",
+                "label": "Revenue",
+                "order": "label-first"
+              }
+            },
+            {
+              "metric": {
+                "value": "38%",
+                "label": "Gross margin",
+                "order": "label-first"
+              }
+            },
+            {
+              "metric": {
+                "value": "310",
+                "label": "Headcount",
+                "order": "label-first"
+              }
+            }
+          ],
+          "rule": "between"
+        }
+      ]
+    },
+    {
+      "title": "A line between two stacked blocks",
+      "blocks": [
+        {
+          "rule": {
+            "position": "between",
+            "width": 2,
+            "color": "accent1"
+          },
+          "composition": {
+            "mode": "column"
+          },
+          "blocks": [
+            {
+              "text": "The first block"
+            },
+            {
+              "text": "The second block"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Labels on top of gauges",
+      "blocks": [
+        {
+          "metric": {
+            "value": 72,
+            "label": "Uptime",
+            "unit": "%",
+            "order": "label-first",
+            "gauge": {
+              "min": 0,
+              "max": 100,
+              "style": "bar"
+            }
+          }
+        },
+        {
+          "metric": {
+            "value": 72,
+            "label": "Uptime",
+            "unit": "%",
+            "order": "label-first",
+            "gauge": {
+              "min": 0,
+              "max": 100,
+              "style": "ring"
+            }
+          }
+        },
+        {
+          "metric": {
+            "value": 72,
+            "label": "Uptime",
+            "unit": "%",
+            "order": "label-first",
+            "gauge": {
+              "min": 0,
+              "max": 100
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "A quote with every default written out",
+      "quote": {
+        "text": "The defaults draw what they always drew.",
+        "attribution": "Dana Ruiz",
+        "marks": "inline",
+        "order": "quote-first"
+      }
+    },
+    {
+      "title": "A quote without marks",
+      "quote": {
+        "text": "They cut our month-end close from nine days to three, and the team got its evenings back.",
+        "attribution": "Dana Ruiz",
+        "role": "Controller, Northwind",
+        "marks": "none"
+      }
+    },
+    {
+      "title": "A quote under one large mark",
+      "quote": {
+        "text": "They cut our month-end close from nine days to three, and the team got its evenings back.",
+        "attribution": "Dana Ruiz",
+        "role": "Controller, Northwind",
+        "marks": "large"
+      }
+    },
+    {
+      "title": "A quote with its speaker's logo",
+      "quote": {
+        "text": "They cut our month-end close from nine days to three, and the team got its evenings back.",
+        "attribution": "Dana Ruiz",
+        "role": "Controller, Northwind",
+        "logo": {
+          "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgNjAiPjxjaXJjbGUgY3g9IjMwIiBjeT0iMzAiIHI9IjI0IiBmaWxsPSIjMEY3NjZFIi8+PHBhdGggZD0iTTIwIDMwbDggOCAxNC0xNiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiLz48dGV4dCB4PSI2NiIgeT0iNDEiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1zaXplPSIzMiIgZmlsbD0iIzEzNEU0QSI+Tm9ydGh3aW5kPC90ZXh0Pjwvc3ZnPg==",
+          "alt": "Northwind logo"
+        }
+      }
+    },
+    {
+      "title": "A quote with its credit first",
+      "quote": {
+        "text": "They cut our month-end close from nine days to three, and the team got its evenings back.",
+        "attribution": "Dana Ruiz",
+        "role": "Controller, Northwind",
+        "logo": {
+          "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgNjAiPjxjaXJjbGUgY3g9IjMwIiBjeT0iMzAiIHI9IjI0IiBmaWxsPSIjMEY3NjZFIi8+PHBhdGggZD0iTTIwIDMwbDggOCAxNC0xNiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiLz48dGV4dCB4PSI2NiIgeT0iNDEiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1zaXplPSIzMiIgZmlsbD0iIzEzNEU0QSI+Tm9ydGh3aW5kPC90ZXh0Pjwvc3ZnPg==",
+          "alt": "Northwind logo"
+        },
+        "marks": "large",
+        "order": "credit-first"
+      }
+    },
+    {
       "id": "quote-credit-runs",
       "title": "A quote whose credit is formatted",
       "quote": {
@@ -725,7 +1045,11 @@
     }
   ],
   "references": [
-    { "id": "yearbook", "text": "Yearbook of the reading panel, 2026", "link": "https://openpresentation.org" }
+    {
+      "id": "yearbook",
+      "text": "Yearbook of the reading panel, 2026",
+      "link": "https://openpresentation.org"
+    }
   ],
   "datasets": {
     "arr": {

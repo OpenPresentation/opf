@@ -14,7 +14,7 @@ import {officeSafeTypeface, safeMeasurement, sameMetrics, typefaceClasses, unsaf
 import {PICTURE_SCALE, defaultSlideRasterizer, pictureDeck} from './picture-slides.js';
 import {giveNotesMastersOwnThemes, giveSlidesScriptMasters} from './master-themes.js';
 import {PACKAGE_WRITER,PackageWriter} from './package-writer.js';
-import {pointSeriesWorkbookReader,readChartCategoryHeading,writeChartCategoryHeading,writeChartWorkbookFormats,repairChartWorkbookRanges} from './chart-workbook.js';
+import {pointSeriesWorkbookReader,readChartCategoryHeading,writeChartCategoryHeading,writeChartWorkbookFormats,writeChartWorkbookFormulas,repairChartWorkbookRanges} from './chart-workbook.js';
 import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedColumns,inlineChartData,inlineTableData,isDatasetRef,numericRanges,resolveChartData} from './chart-data.js';
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,seriesInOrder,tableDataRecord,tableCellEvidence,tableEnvironments} from './data-provenance.js';
 import {restoreChartLook} from './chart-look.js';
@@ -26,9 +26,14 @@ import {mapChartSlideSvg} from './map-chart.js';
 import {applyDoughnutRings,applyRingLabels,chartDrawPlan,chartFallbackAdaptation} from './chart-fallback.js';
 import {applyFrameAlt,readFrameAlt,writeFrameAlt} from './frame-alt.js';
 import {authoredChartAlt,authoredTableAlt,chartAlt,generatedChartAlts,logoAlt,photoAlt,tableAlt} from './default-alt.js';
+import {applyPictogramPictures,applyPictogramSeries,pictogramPoints,readNativePictogram,readPictogramPictures,totalSeries} from './chart-pictogram.js';
+import {applyChartStyle, applySeriesLabels, chartStyleFromClassic} from './chart-style.js';
+import {applyLabelStyle,applyRoundedBars,applySliceForm,chartFormFromClassic,pictureRelationships,readRoundedBars} from './chart-form.js';
 import {applyDataLabels,chartOptionsFromClassic,chartTargetFor,classicColorBy,classicChartOptions,noWrapDataLabels,reportChartOptionDiagnostics,resolveChartOptionsFor} from './chart-options.js';
 import {applyChartLayerLayout,chartEmphasisPlan,chartFocusPlan,chartLayerOptions,withoutLayerDefaults} from './chart-layer.js';
 import {applyEndLabels,applySliceLabels,directLabelDefaults} from './chart-direct-labels.js';
+import {applyRadialRings,radialFormulas,radialSeries,readRadialRings,withRadialRings} from './chart-radial.js';
+import {addChartOverlays,groupChartCallouts,groupChartOverlays,readChartOverlays,ungroupChartOverlays} from './chart-overlays.js';
 import {addChartMarks,applyStackValueDeletes,attachChartMarkTags,importChartMarks} from './chart-marks.js';
 import {assertReferenceExportBudget,referenceChartTypes,applyReferenceSeries,readNativeReferences,addReferenceOverlays,attachReferenceTags,importReferenceOverlays,ordinaryMixedGroups,sealReferenceBindings,coalesceOrdinaryLines,REFERENCE_URI} from './chart-references.js';
 import {addSteps,addStepMarks,attachStepTags,importStepShapes,restoreStepNumbers,stepFrames} from './step-badges.js';
@@ -55,11 +60,11 @@ import {attachNativeLanguageTags,nativeLanguageReadView,onlyNativeLanguageTags} 
 import {attachTimelineTags,timelineManifest,importTimelineGroups} from './timeline-provenance.js';
 import {attachImageCalloutTags,importImageCallouts} from './image-callout-provenance.js';
 import {importNamedGroups, tagsAreGone, themeInks} from './names-import.js';
-import {unwrapQuote,attachQuoteTags,quoteManifest,importQuoteGroups,quotePhotoName} from './quote-provenance.js';
+import {unwrapQuote, attachQuoteTags, quoteManifest, importQuoteGroups, quotePhotoName, quoteLogoName} from './quote-provenance.js';
 import {attachFurnitureTags, furnitureManifest, importFurniture, logoShape, staticDateFallback, stampFurnitureImageKeys} from './furniture-provenance.js';
 import {restoreRunColors} from './run-colors.js';
 import {followOwnText, followSignal, followStyles, inheritPlainBackgrounds, pinChartLabels, pinTableStyle, pinToGrounds, withDerivedColors} from './color-map-follow.js';
-import {curvedTexts, exportedShape, overlayGroups, pictureShadow, importNativeShape, importNativeConnectors, importOverlayPicture, loadShapeGeometry, nativeColorResolver, nativeShapeNames, readDrawnShapes, settleLayers, shapeAlign, shapeRole, shapeText} from './shape-import.js';
+import {curvedTexts, exportedShape, overlayGroups, pictureShadow, importNativeShape, importNativeConnectors, importOverlayPicture, loadShapeGeometry, nativeColorResolver, nativeShapeNames, readDrawnShapes, settleLayers, shapeAlign, shapeRole, shapeText, readColor} from './shape-import.js';
 import {assembleOverlayShapes, restoreShapes} from './shape-restore.js';
 import {joinWrappedText, rejoinDetachedSpace} from './content-topology.js';
 import {restoreEntryIds, usedIdsOf} from './entry-ids.js';
@@ -108,11 +113,12 @@ import { DIAGRAM_BASELINE_SHARE, DIAGRAM_MIN_PITCH, diagramShapes, writeDiagramG
 import { chartPaletteSchemes, applyChartSchemeColors, chartPaletteAlphas, applyChartSeriesAlpha } from './chart-scheme-colors.js';
 import { rasterMetadata, pictureTransform, normalizeImageOrientation } from './image-geometry.js';
 import {
-  backgroundSettings, isPlacedPicture, resolveDecoration, CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, documentIcons, ensureDiagrams, ensureIcons, expandPictures, parseIconReference, resolveIcon, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, funnelLabelContrastDiagnostic, funnelStepColors, chartHighlightAuthored, chartHighlightScheme, chartLabelMarks, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers,
+  backgroundSettings, isPlacedPicture, resolveDecoration, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, documentIcons, ensureDiagrams, ensureIcons, expandPictures, parseIconReference, resolveIcon, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, funnelLabelContrastDiagnostic, funnelStepColors, chartHighlightAuthored, chartHighlightScheme, chartLabelMarks, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers,
   ENGINE_DEFAULT_FONT_SCHEME, arrangementText, bindNoBreak, unbindNoBreak, defaultSlideBackground, fitImage, fitText, intrinsicImageAspect, itemAlignment, pictureOverlay, layoutTable, layoutWatermark, metricPillFill, metricSentimentColors, metricTrendMark, metricValueColor, metricGaugeDrawing, resolveCanvasDimensions, resolveColorRoles, resolveFontFamilies,
   chartCircleSquare, chartNumberLanguage, chartPlotInset, chartRadarPlotInset, chartXyPlotInset, chartAreaLabels, chartAreaLabelSpans, chartBarGeometry, chartBarSeriesOffset, chartComboLabels, chartLabelText, columnValueLabel, stackCategoryValues, chartBubbleExportScale, chartBubbleRadii, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineBlockShape, timelineMarkerShapes, timelineTextColor, tokenizeCode, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, chartTextBackdrop, slideChartBackdrop,
   timelineStatusWordsFor,
   tableGap, tableCellFill,
+  colorContrast, metricGaugeTrackFill, pictogramIconShare, CHART_PULLED_SLICE, CHART_SERIES_OUTLINE_WIDTH, chartAxisFontPx, chartAxisStyle, chartSeriesColors, chartSeriesStyles, chartTakesStyle, chartBarCorner, chartBarGapWidth, chartBarGrouping, chartBarRadius, chartLabelFontPx, chartSliceForm, chartSliceRadius, formatChartLabelPercent,
 } from "@openpresentation/opf/composition";
 import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_GAP_WIDTH, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
 import { chartErrorBarColor, chartErrorBarsSupported, chartMapPlan, chartOffsetSupported, chartSeriesEntries, withComboSeries } from "@openpresentation/opf/composition";
@@ -495,6 +501,9 @@ async function writeDeck(input, options) {
   context.metricTags = new Map();
   context.metricDescriptions = new Map();
   context.chartHeadings = new Map();
+  context.roundedBars = new Map();
+  // OPF 0.40: the icons of the pictogram charts, per chart part (src/chart-pictogram.js).
+  context.pictograms = new Map();
   context.frameAlts = new Map();
   context.chartFonts = new Map();
   context.chartPalettes = new Map();
@@ -587,6 +596,10 @@ async function writeDeck(input, options) {
   context.overlayGroups = [];
   // OPF 0.40: the tables with icons in their cells, frame name to table path, and what each icon says, by its path (groupTableIcons).
   context.tableIconGroups = new Map();
+  context.chartOverlayGroups = new Map();
+  // OPF 0.40 (opf#1955): the frame of each chart by its path, and the overlay shapes that stand at a point of a chart, by name.
+  context.chartFrames = new Map();
+  context.chartCallouts = new Map();
   context.iconAlts = new Map();
   // opf#1415: text boxes whose whole text is one link (a footer social line), by object name: the link is the shape's click link.
   context.linkedTextShapes = new Map();
@@ -647,6 +660,8 @@ export async function fromPptx(input, options = {}) {
   return keepParsedXml(() => readDeck(input, options));
 }
 
+const BAR_RADII = Symbol('rounded bars'), CHART_OVERLAYS = Symbol('chart overlays');
+
 /** A PowerPoint template (.potx) as a deck that starts from it: its design, its slide layouts as embedded layouts, and a title slide (src/template-import.js). */
 export async function fromPotx(input, options = {}) {
   if (options.slides !== undefined && !['none', 'keep'].includes(options.slides)) throw new OPFPptxError('invalid-slides-option', "fromPotx: `slides` is 'none' or 'keep'.", {path: 'options.slides'});
@@ -681,6 +696,18 @@ async function readPackage(entries, options) {
   checkCatalogs('fromPptx', options.catalogs);
   // opf#1541: the pictures an export for Keynote put beside its live charts are taken off first, so the slides read as they were sealed.
   readChartPictures(entries, decodeText, encodeText);
+  // OPF 0.40: rounded bars, which an OPF export fills with pictures, are read as the plain bars they stand for (src/chart-form.js).
+  const barRadii = new Map();
+  for (const path of Object.keys(entries)) {
+    if (!/^ppt\/charts\/chart\d+\.xml$/.test(path)) continue;
+    const xml = decodeText(entries[path]);
+    if (!xml.includes('<c:pictureOptions>')) continue;
+    const relationships = parseRelationships(entries, path), pictureOf = id => entries[relationships.get(id)?.path], plain = readRoundedBars(readPictogramPictures(xml, pictureOf), pictureOf);
+    if (plain.xml !== xml) entries[path] = encodeText(plain.xml);
+    if (plain.radius !== undefined) barRadii.set(path, plain.radius);
+  }
+  // A symbol key: it is no part of the package, so nothing that walks the parts meets it.
+  entries[BAR_RADII] = barRadii;
   // opf#1415: series an OPF export split off for the legend are joined back first, so every later step reads the authored chart.
   for (const path of Object.keys(entries)) {
     if (!/^ppt\/charts\/chart\d+\.xml$/.test(path)) continue;
@@ -694,11 +721,14 @@ async function readPackage(entries, options) {
     if (read !== xml) entries[path] = encodeText(read);
   }
   readPlainCharacters(entries, decodeText, encodeText);
-  // OPF 0.40: a table exported in one group with the icons of its cells is read as a table on the slide.
+  // OPF 0.40: a table exported in one group with the icons of its cells is read as a table on the slide, and a chart with its overlays as a chart.
+  const overlays = new Map();
+  entries[CHART_OVERLAYS] = overlays;
   for (const path of Object.keys(entries)) {
     if (!/^ppt\/slides\/slide\d+\.xml$/.test(path)) continue;
-    const xml = decodeText(entries[path]), loose = ungroupTableIcons(xml);
-    if (loose !== xml) entries[path] = encodeText(loose);
+    const xml = decodeText(entries[path]), loose = ungroupChartOverlays(ungroupTableIcons(xml));
+    if (loose.xml !== xml) entries[path] = encodeText(loose.xml);
+    for (const [name, overlay] of loose.overlays) overlays.set(`${path} ${name}`, overlay);
   }
   const presentationDoc = parseRequiredXml(entries, "ppt/presentation.xml");
   const presentationRoot = presentationDoc["p:presentation"];
@@ -2222,14 +2252,18 @@ function importGraphicFrame(entries, frame, slidePath, relationships, importedTa
     // opf#1847: the stated colors, data labels and legend return while the part shows them as exported (src/chart-look.js).
     let keptLook = [];
     const looked = stored?.options && restored && part && entries[part] ? restore('chart', restored, () => {
-      const {chart: next, kept} = restoreChartLook({...restored, data: imported.data}, stored, decodeText(entries[part]), {report: diagnostic => data.report?.('chart', diagnostic), mapping: data.referenceContext?.colors?.mapping, authored: isDatasetRef(restored.data) ? undefined : restored.data});
+      // On the data the part shows, without the mapping, which names the recorded columns.
+      const {mapping, ...shown} = restored;
+      const {chart: next, kept} = restoreChartLook({...shown, data: imported.data}, stored, decodeText(entries[part]), {report: diagnostic => data.report?.('chart', diagnostic), mapping: data.referenceContext?.colors?.mapping, authored: isDatasetRef(restored.data) ? undefined : restored.data});
       keptLook = kept;
-      return {...next, data: restored.data, ...(kept.includes('dataLabels') ? {[statedLabels]: true} : {})};
+      return {...next, data: restored.data, ...(mapping === undefined ? {} : {mapping}), ...(kept.includes('dataLabels') ? {[statedLabels]: true} : {})};
     }) : restored;
     flushNotes(({option}) => !keptLook.includes(/^series\.\d+\.line\.color$/.test(String(option)) ? 'colors' : String(option).split('.')[0]));
     let chart = looked?.type === 'combo' ? elideComboDefault(looked, data.datasets) : looked;
     const references=[...(referenceState.references??[]),...(data.referenceOverlays?.get(part)??[])].sort((a,b)=>a.index-b.index).map(({index:_index,...ref})=>ref);
     if(chart&&references.length)chart={...chart,referenceLines:references};
+    // OPF 0.40: the quadrants and comparisons its group shows, over the data the part shows (src/chart-overlays.js).
+    if(chart&&part&&entries[part])chart={...chart,...readChartOverlays(entries[CHART_OVERLAYS]?.get(`${slidePath} ${name}`),decodeText(entries[part]),{...chart,data:imported.data,mapping:undefined},stored?.options)};
     // FA-09: the frame's descr (or PowerPoint's decorative marker) is the chart's text alternative.
     // RR-105 (#1290): the description OPF generates when no alt was authored is not an alt (src/default-alt.js).
     const alt = chart ? authoredChartAlt(readFrameAlt(frame["p:nvGraphicFramePr"]?.["p:cNvPr"]), [...generatedChartAlts(chart, {datasets: data.datasets}), ...(stored?.data ? generatedChartAlts({...chart, data: stored.data}, {datasets: data.datasets}) : [])]) : undefined;
@@ -2749,9 +2783,13 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
   if (!relationship?.path || !entries[relationship.path]) return null;
   // FR-07: the owned band group and bullet target are read (and set aside) first; the rest is an ordinary chart.
   const banded=readNativeBands(decodeText(entries[relationship.path]));
-  const parsed=banded.xml===decodeText(entries[relationship.path])?parseRequiredXml(entries, relationship.path):undefined;
-  const refs=readNativeReferences(banded.xml,{...referenceContext,report,...(parsed?{parsed}:{})});
-  Object.assign(referenceState,{xml:refs.xml,references:refs.references});
+  // OPF 0.40: so are the total's series and the icons of a pictogram chart.
+  // And the rings of a radial bar chart are read as the bars of their values.
+  const rings=readRadialRings(banded.xml);
+  const icons=readNativePictogram(rings.xml);
+  const parsed=icons.xml===decodeText(entries[relationship.path])?parseRequiredXml(entries, relationship.path):undefined;
+  const refs=readNativeReferences(icons.xml,{...referenceContext,report,...(parsed?{parsed}:{})});
+  Object.assign(referenceState,{xml:refs.xml,references:refs.references,barRadius:entries[BAR_RADII]?.get(relationship.path)});
   const doc=refs.doc;
   const plotArea = doc["c:chartSpace"]?.["c:chart"]?.["c:plotArea"];
   if (!plotArea) return null;
@@ -2791,11 +2829,23 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
     // LH-108, LH-109: a chart whose value list or series names were drawn as tagged shapes (`marked`) has no legend by default.
     const stacked = {'stacked-column': 'bar', '100pct-stacked-column': 'bar', 'stacked-area': 'area', '100pct-stacked-area': 'area'}[chartNode.type];
     const direct = marked || ((!nativeLegend || stacked !== undefined) && directLabelDefaults(chartNode.node, stacked ?? (String(chartNode.type).includes('line') ? 'line' : chartNode.type)));
-    const {options, notes} = chartOptionsFromClassic(doc["c:chartSpace"], {layer: {header: headerCaption || headerLegend, headerLegend, radarLegend, direct},chartNode: chartNode.node, target: chartTargetFor(chartNode.type), seriesCount: series.length, circular: chartNode.type === 'pie' || chartNode.type === 'doughnut', scatter: xyChart, seriesFormats: valueCodes,
+    const {options, notes} = chartOptionsFromClassic(doc["c:chartSpace"], {readColor: solid => readColor(solid, {mapping: referenceContext?.colors?.mapping}),layer: {header: headerCaption || headerLegend, headerLegend, radarLegend, direct},chartNode: chartNode.node, target: chartTargetFor(chartNode.type), seriesCount: series.length, circular: chartNode.type === 'pie' || chartNode.type === 'doughnut', scatter: xyChart, seriesFormats: valueCodes,
       ...(combo ? {combo: {lineNode: combo.lines[0]?.node, secondaryValueAxis: secondaryValueAxisOf(plotArea, combo)}} : {})});
     for (const note of notes) report?.(note);
     // FR-20: a one-series column or bar chart colored by category (c:varyColors with a c:dPt per bar).
     Object.assign(options, classicColorBy(chartNode.node, {target: chartTargetFor(chartNode.type), seriesCount: series.length}) ?? {});
+    // OPF 0.40: the form of the bars and slices (src/chart-form.js).
+    if (!mixed) Object.assign(options, chartFormFromClassic(chartNode.node, {type: chartNode.type, combo: Boolean(combo), seriesCount: combo ? asArray(combo.bar['c:ser']).length : series.length, gapWidth: chartBarGapWidth, radius: referenceState.barRadius,
+      names: (chart?.data?.rows ?? []).map(row => row[0] === null || row[0] === undefined ? '' : String(row[0]))}));
+    // OPF 0.40: the form of the axes and of single series (src/chart-style.js).
+    if (!mixed && !coalesced && chartTakesStyle(chartNode.type) && (chart?.data?.columns?.length ?? 0) > series.length) {
+      const lined = new Set((combo ? combo.lines : /line/.test(chartNode.type) || xyChart ? [chartNode] : []).flatMap(({node}) => asArray(node['c:ser']))), width = chartNode.type === 'bubble' ? 2 : 1, columns = chart.data.columns.slice(-series.length * width).filter((_, index) => index % width === 0);
+      const looks = chartStyleFromClassic(plotArea, {series: series.map((ser, index) => ({ser, name: columns[index], line: chartNode.type !== 'bubble' && lined.has(ser)})), axisIds: asArray(chartNode.node['c:axId']).map(axis => axis?.val),
+        categories: chart.data.rows.map(row => row[0] === null || row[0] === undefined ? '' : String(row[0])), xy: xyChart, markers: Boolean(combo) || /markers$/.test(chartNode.type)});
+      // Beside the titles the axes show and the lines a combo chart names.
+      if (looks.axes) options.axes = Object.fromEntries(['category', 'value', 'secondary'].map(name => [name, {...options.axes?.[name], ...looks.axes[name]}]).filter(([, axis]) => Object.keys(axis).length));
+      if (looks.series) options.series = withComboSeries([...looks.series, ...(chart.series ?? []).filter(entry => !looks.series.some(({name}) => name === entry.name))], {lines: namesOf(chart, 'draw', 'line'), secondary: namesOf(chart, 'axis', 'secondary')});
+    }
     for (const note of budget.notes?.values() ?? []) report?.(note);
     if (budget.rejected?.length) report?.({code: 'chart-value-not-numeric', option: 'data', message: `${budget.rejected.length} cached chart ${budget.rejected.length === 1 ? 'value is' : 'values are'} not a number (first at ${budget.rejected[0]}) and ${budget.rejected.length === 1 ? 'imports as a gap' : 'import as gaps'}, never as a guessed value.`});
     // LH-03: the value labels an export of a small chart writes by default are not an option. LH-105: every chart area is unfilled now, so
@@ -2847,13 +2897,13 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
   const read = withOptions({
     type: chartNode.type,
     data: {
-      columns: formattedColumns([readChartCategoryHeading(entries,relationship.path) ?? "Category", ...names], [undefined, ...valueCodes], report),
+      columns: formattedColumns([readChartCategoryHeading(entries,relationship.path,undefined,rings.categories) ?? "Category", ...names], [undefined, ...valueCodes], report),
       rows
     },
     ...(comboSeries ? comboFields(comboSeries, names, report) : {})
   });
   const extended = read && !comboSeries ? withNativeErrorBarsAndOffset(read, series, {xy: false, group: chartNode.node, legend: nativeLegend, scale: referenceContext?.scale ?? 1, report}) : read;
-  return extended ? withNativeBands(extended, banded, report) : extended;
+  return !extended ? extended : rings.radial ? withRadialRings(extended) : icons.pictogram ? withNativePictogram(extended, icons.pictogram) : withNativeBands(extended, banded, report);
 }
 
 /**
@@ -2910,6 +2960,13 @@ function withNativeErrorBarsAndOffset(chart, series, {xy, group, legend, scale =
   return {...next, errorBars: entries.slice(0, 8)};
 }
 
+// OPF 0.40: a pictogram chart is read as the bar chart of its values; its bars, labels and hidden axis are the type's own. The labels come back as
+// they were written, or as `none` where the part shows no value.
+function withNativePictogram(chart, {options, labels, shown}) {
+  const {bars: _bars, dataLabels: _labels, legend: _legend, type: _type, ...rest} = chart;
+  return {type: 'pictogram', ...rest, ...(Object.keys(options).length ? {pictogram: options} : {}), ...(!shown ? {dataLabels: 'none'} : labels === undefined || labels === 'none' ? {} : {dataLabels: labels})};
+}
+
 // FR-07: the bands and a bullet chart's target as the part now holds them (readNativeBands): a horizontal bar chart with a target scatter is a
 // bullet chart whose target column follows its measure. A recorded chart whose caches are unchanged is restored from its record instead.
 function withNativeBands(chart, banded, report) {
@@ -2945,6 +3002,7 @@ function secondaryValueAxisOf(plotArea, combo) {
   return asArray(plotArea["c:valAx"]).find(axis => ids.has(String(axis?.["c:axId"]?.val)));
 }
 
+const namesOf = (chart, key, value) => chartSeriesEntries(chart).filter(entry => entry[key] === value).map(entry => entry.name);
 // `series` of an imported combo chart: its lines and its secondary axis by series name (elideComboDefault drops an entry that only states the default).
 // Combo lines always draw markers in OPF; a native line without markers is reported, never silently changed.
 function comboFields(comboSeries, names, report) {
@@ -4726,6 +4784,8 @@ async function addOverlayShapes(slide, geometry, slideIndex, context, deck, laye
   deck.overlayGroups.push(...overlayGroupMembers(geometry.overlayShapes ?? [], layer));
   // The back layer (overlay shapes with layer back) goes before the content shapes in the shape tree; the front layer and every connector after.
   for (const entry of (geometry.overlayShapes ?? []).filter(entry => (entry.kind === 'shape' && entry.layer === 'back' ? 'back' : 'front') === layer)) {
+    // A shape at a point of a chart moves with it, in one group. One with an icon is a group of its own already.
+    if (entry.attachedTo?.chartPoint && !entry.shapeIcon) deck.chartCallouts.set(`OPF shape ${entry.path}`, entry.attachedTo.ref);
     if (entry.picture) { await overlayPicture(entry); continue; }
     if (entry.kind === 'shape') { await addShapeItem(slide, entry, slideIndex, context, deck, addPicture); continue; }
     if (!entry.paths?.length) continue;
@@ -5415,21 +5475,22 @@ function areaLabels(chart, chartData, {content, separator}, plot, region, edge, 
 function comboLabels(chart, chartData, {content, separator}, plot, region, {valueAxis, secondaryValueAxis}, textSize, {scale, fill, surface, context, options, presentation}) {
   const data = resolveChartData(isDatasetRef(chart?.data) ? inlineChartData(chart, presentation) : chart, presentation);
   if (!data.ok || !valueAxis) return undefined;
-  const width = plot.w * region.w * 96, height = plot.h * region.h * 96, fontPx = textSize / 75, lineHeight = fontPx * 1.5, count = data.rows.length, first = data.columns.length - chartData.series.length;
+  const width = plot.w * region.w * 96, height = plot.h * region.h * 96, fontPx = chartLabelFontPx(chart, scale) ?? textSize / 75, lineHeight = fontPx * 1.5, count = data.rows.length, first = data.columns.length - chartData.series.length;
   const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
   const language = chartNumberLanguage(chart, typeof presentation?.language === 'string' ? presentation.language : presentation?.language?.bcp47);
   const rtl = context.direction === 'rtl', band = width / Math.max(1, count), left = row => (rtl ? count - 1 - row : row) * band;
-  const at = (value, axis) => (axis.max - value) / (axis.max - axis.min) * height, base = Math.min(valueAxis.max, Math.max(valueAxis.min, 0));
+  const at = (value, axis) => (axis.max - value) / (axis.max - axis.min) * height;
   const indexes = role => chartData.series.flatMap((_, index) => chartData.combo[index].role === role ? [index] : []);
-  const bars = indexes('bar'), lines = indexes('line'), geometry = chartBarGeometry(band, bars.length, 'clustered');
+  const bars = indexes('bar'), lines = indexes('line'), grouping = chartBarGrouping(chart, 'clustered'), geometry = chartBarGeometry(band, bars.length, grouping, chartBarGapWidth(chart, bars.length, grouping));
+  const stacks = stackCategoryValues(bars.map(index => chartData.series[index]), count, 'bar', grouping), clamp = value => Math.min(valueAxis.max, Math.max(valueAxis.min, value));
   const points = (index, make) => Array.from({length: count}, (_, row) => {
     const value = chartData.series[index].values[row];
     return typeof value === 'number' ? make(value, row, measure(chartLabelText({category: String(data.rows[row][0] ?? ''), value: columnValueLabel(data, first + index, value, language)}, content, separator), fontPx)) : null;
   });
   const placed = chartComboLabels({
-    columns: bars.map((index, j) => points(index, (value, row, label) => ({x: left(row) + geometry.offset + chartBarSeriesOffset(geometry, j, bars.length, rtl) + geometry.width / 2, width: geometry.width, end: at(value, valueAxis), base: at(base, valueAxis), label}))),
+    columns: bars.map((index, j) => points(index, (value, row, label) => ({x: left(row) + geometry.offset + chartBarSeriesOffset(geometry, j, bars.length, rtl) + geometry.width / 2, width: geometry.width, end: at(stacks[j][row].to, valueAxis), base: at(clamp(stacks[j][row].from), valueAxis), label}))),
     lines: lines.map(index => points(index, (value, row, label) => ({x: left(row) + band / 2, y: at(value, chartData.combo[index].axis === 'secondary' ? secondaryValueAxis ?? valueAxis : valueAxis), label}))),
-    fontPx, lineHeight, marker: 4 * scale, top: -lineHeight, bottom: height,
+    stacked: grouping === 'stacked', fontPx, lineHeight, marker: 4 * scale, top: -lineHeight, bottom: height,
   });
   return chartData.series.map((_, index) => {
     const bar = bars.indexOf(index);
@@ -5443,23 +5504,25 @@ function comboLabels(chart, chartData, {content, separator}, plot, region, {valu
 function crossedLabels(chart, chartData, labels, lines, plot, region, axes, textSize, {scale, context, options, presentation}) {
   const data = resolveChartData(isDatasetRef(chart?.data) ? inlineChartData(chart, presentation) : chart, presentation);
   if (!data.ok || !axes?.valueAxis || plot?.target !== 'inner') return undefined;
-  const count = data.rows.length, first = data.columns.length - chartData.series.length, fontPx = textSize / 75;
+  const count = data.rows.length, first = data.columns.length - chartData.series.length, fontPx = chartLabelFontPx(chart, scale) ?? textSize / 75;
   const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
   const language = chartNumberLanguage(chart, typeof presentation?.language === 'string' ? presentation.language : presentation?.language?.bcp47);
   const box = {x: (region.x + plot.x * region.w) * 96, y: (region.y + plot.y * region.h) * 96, width: plot.w * region.w * 96, height: plot.h * region.h * 96};
   const rtl = context.direction === 'rtl', band = box.width / count, height = fontPx * 1.5, gap = 4 * scale + fontPx * 0.25;
   const native = lines.filter(line => line.native && line.strokeWidth > 0);
   const roles = chartData.series.map((_, j) => chartData.combo?.[j]?.role ?? (chartData.type === 'bar' ? 'bar' : 'line'));
-  const bars = roles.flatMap((role, j) => role === 'bar' ? [j] : []), bar = bars.length ? chartBarGeometry(band, bars.length, 'clustered') : undefined;
+  const bars = roles.flatMap((role, j) => role === 'bar' ? [j] : []), grouping = chartBarGrouping(chart, 'clustered'), bar = bars.length ? chartBarGeometry(band, bars.length, grouping, chartBarGapWidth(chart, bars.length, grouping)) : undefined;
+  const stacks = stackCategoryValues(bars.map(index => chartData.series[index]), count, 'bar', grouping);
   return chartData.series.map((entry, j) => position => {
     const axis = chartData.combo?.[j]?.axis === 'secondary' ? axes.secondaryValueAxis : axes.valueAxis;
     if (!axis) return [];
     return Array.from({length: count}, (_, row) => row).flatMap(row => {
       const value = entry.values[row];
       if (typeof value !== 'number') return [];
+      const end = roles[j] === 'bar' ? stacks[bars.indexOf(j)][row].to : value;
       const text = chartLabelText({category: String(data.rows[row][0] ?? ''), value: columnValueLabel(data, first + j, value, language)}, labels?.content ?? ['value'], labels?.separator ?? ', ');
       const width = measure(text, fontPx) + fontPx * 0.5, slot = (rtl ? count - 1 - row : row) * band + box.x;
-      const at = box.y + (axis.max - Math.min(axis.max, Math.max(axis.min, value))) / (axis.max - axis.min) * box.height;
+      const at = box.y + (axis.max - Math.min(axis.max, Math.max(axis.min, end))) / (axis.max - axis.min) * box.height;
       const center = roles[j] === 'bar' ? slot + bar.offset + chartBarSeriesOffset(bar, bars.indexOf(j), bars.length, rtl) + bar.width / 2 : slot + band / 2;
       const x = position === 'l' ? center - gap - width : position === 'r' ? center + gap : center - width / 2;
       const y = position === 'outEnd' ? value < 0 ? at : at - height : position === 'b' ? at + gap : position === 't' ? at - gap - height : at - height / 2;
@@ -5483,6 +5546,44 @@ function crossedLabels(chart, chartData, labels, lines, plot, region, axes, text
   });
 }
 
+// OPF 0.40: the bars of a chart with rounded ones, `{radius, corner, bars}` (src/chart-form.js applyRoundedBars), on the plot the export
+// writes. `fill(series, row)` is the color of a bar as the slide draws it (RRGGBB or RRGGBBAA).
+function roundedBars(chart, chartData, plot, region, valueAxis, {scale, fill}) {
+  const radius = chartBarRadius(chart, chartData.combo ? 'clustered' : chartData.spec.grouping ?? 'clustered');
+  if (!radius || !valueAxis || chartData.type !== 'bar' && !chartData.combo) return undefined;
+  const horizontal = chartData.barDir === 'bar' && !chartData.combo, count = chartData.pointCount, width = (plot?.w ?? 0.9) * region.w * 96, height = (plot?.h ?? 0.8) * region.h * 96;
+  const roles = chartData.series.map((_, index) => chartData.combo?.[index]?.role ?? 'bar'), series = roles.filter(role => role === 'bar').length;
+  const {width: thickness} = chartBarGeometry((horizontal ? height : width) / Math.max(1, count), series, 'clustered', chartBarGapWidth(chart, series, 'clustered'));
+  const share = value => (Math.min(valueAxis.max, Math.max(valueAxis.min, value)) - valueAxis.min) / (valueAxis.max - valueAxis.min);
+  const bars = chartData.series.map((entry, index) => roles[index] !== 'bar' ? null : entry.values.map((value, row) => {
+    if (typeof value !== 'number') return null;
+    const length = Math.abs(share(value) - share(0)) * (horizontal ? width : height), box = horizontal ? {width: length, height: thickness} : {width: thickness, height: length};
+    const corner = chartBarCorner(radius * scale, box, horizontal), color = fill(index, row);
+    if (!(corner > 0.05)) return null;
+    return {...box, corner, direction: horizontal ? value < 0 ? 'left' : 'right' : value < 0 ? 'down' : 'up', hex: color.slice(0, 6), alpha: color.length === 8 ? Number.parseInt(color.slice(6), 16) / 255 : 1};
+  }));
+  return bars.some(entry => entry?.some(Boolean)) ? {radius, bars} : undefined;
+}
+
+// OPF 0.40: the labels around a ring (`dataLabels.position: "outside-end"` on a doughnut), as the shift of each label from the middle of its
+// slice, where PowerPoint sets it, to the place the preview gives it (render drawSliceLabel), in fractions of the chart's frame.
+function ringLabelShifts(chart, chartData, labels, form, plot, region, textSize, {scale, context, options, presentation}) {
+  const data = resolveChartData(isDatasetRef(chart?.data) ? inlineChartData(chart, presentation) : chart, presentation);
+  if (!data.ok || !plot) return undefined;
+  const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
+  const language = chartNumberLanguage(chart, typeof presentation?.language === 'string' ? presentation.language : presentation?.language?.bcp47);
+  const width = region.w * 96, height = region.h * 96, fontPx = chartLabelFontPx(chart, scale) ?? textSize / 75, radius = plot.h * height / 2;
+  const values = chartData.series[0].values.map(value => Math.abs(typeof value === 'number' ? value : 0)), total = values.reduce((sum, value) => sum + value, 0);
+  let start = (form.startAngle - 90) * Math.PI / 180;
+  return values.map((value, row) => {
+    const share = total ? value / total : 0, middle = start + share * Math.PI, cos = Math.cos(middle), sin = Math.sin(middle);
+    start += share * Math.PI * 2;
+    const text = chartLabelText({category: String(data.rows[row][0] ?? ''), value: columnValueLabel(data, 1, typeof chartData.series[0].values[row] === 'number' ? chartData.series[0].values[row] : 0, language), percent: formatChartLabelPercent(share, language)}, labels.content, labels.separator);
+    const half = ((measure(text, fontPx) + fontPx * 0.5) * Math.abs(cos) + fontPx * 1.5 * Math.abs(sin)) / 2, away = radius * (1 - form.hole) / 2 + half + fontPx * 0.25;
+    return {shift: Number((away * cos / width).toFixed(4)), drop: Number((away * sin / height).toFixed(4))};
+  });
+}
+
 // opf#1904: the plot of a scatter, bubble or radar chart as the preview lays it out, an inset from the chart's box in pixels. A radar's is
 // the square around its web.
 function ownPlotInset(chart, chartData, layer, valueAxis, region, {scale, context, options, presentation}) {
@@ -5503,7 +5604,9 @@ function bubbleScale(chart, chartData, layer, valueAxis, region, tools) {
   const inset = ownPlotInset(chart, chartData, layer, valueAxis, region, tools), width = region.w * 96, height = region.h * 96;
   if (!inset) return undefined;
   const [radius] = chartBubbleRadii(undefined, 1, width - inset.left - inset.right, height - inset.top - inset.bottom);
-  return chartBubbleExportScale(radius * 2, width, height);
+  // OPF 0.40: PowerPoint draws an outline inside the bubble's size, the preview centered on its edge.
+  const outline = Math.max(0, ...(chartTakesStyle(chart?.type) ? chartSeriesStyles(chart, chartData.series.map(entry => String(entry.name ?? '')), []) ?? [] : []).map(style => !style || style.stroke === false || (style.stroke === undefined && !style.hollow) ? 0 : (style.stroke?.width ?? CHART_SERIES_OUTLINE_WIDTH) * tools.scale));
+  return chartBubbleExportScale(radius * 2 + outline, width, height);
 }
 
 // opf#1430: a pie's or doughnut's plot area is the square the preview draws it in (layoutTarget inner), as a doughnut's and a pie's beside
@@ -5588,6 +5691,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   // LH-105: no chart has a panel; the chart area (and a chartex chart's) is unfilled.
   const fill = {color:null,transparency};
   const objectName = `OPF chart ${context.chartHeadings.size + 1}`;
+  context.chartFrames?.set(path, objectName);
   const circular = chartData.type === 'pie' || chartData.type === 'doughnut';
   const textSize = chartTextHundredths(context, region);
   // RR-54: the columns' number formats (Excel codes per exported series) for the caches, labels, value axis and workbook.
@@ -5624,11 +5728,13 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   // `colors` over them), adjusted for the chart panel like the preview does. A color that is still an unadjusted theme accent (or a
   // `chart.colors` scheme slot or role) is written as a schemeClr, so re-theming in PowerPoint recolors the series.
   const colorContext = {roles: context.roles, variables: context.variables, accents: context.roles.map?.accents};
-  const preferredPalette = chartSeriesPalette(context.colorScheme, chart.colors, colorContext);
+  // OPF 0.40: a series' own color (series[].fill, a line's series[].stroke.color) takes its entry in the chart's colors.
+  const plottedNames = (chartData.type === 'scatter' ? chartData.series.slice(1) : chartData.series).map(entry => String(entry.name ?? '')), statedColors = chartSeriesColors(chart, plottedNames);
+  const preferredPalette = chartSeriesPalette(context.colorScheme, statedColors, colorContext);
   // WI-5 (P18, D3) and LH-55: every series from the scheme reaches 4.5:1 on a dark panel, as the preview draws it; a lifted color is written as srgbClr.
   // LH-105: ordinary series are softened towards the backdrop (core softenChartPalette), written as srgbClr; the full-strength palette is
   // kept for the emphasis and the names at the line ends.
-  const legibleSeries = chartSchemeSeries(chart.colors, context.colorScheme, colorContext);
+  const legibleSeries = chartSchemeSeries(statedColors, context.colorScheme, colorContext);
   // FR-20: authored colors are written as written unless the chart asks for colorContrast: adjust.
   const asWritten = chartColorsAsWritten(chart);
   // FR-20 (owner, 2026-12-19): on a surface of several colors (or a picture) adjust shades against every one of them (or keeps the color).
@@ -5642,7 +5748,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   // preview draws it; a moved step is an sRGB literal (the paletteSchemes reset below).
   const slicePalette = slicePlan?.colors ?? (chartData.chartex?.layoutId === 'funnel' ? funnelStepColors(panelFill, adjustedPalette, legibleSeries) : adjustedPalette);
   const palette = slicePalette.map(color=>normalizeHex(color));
-  const paletteSchemes = chartPaletteSchemes(chart.colors, preferredPalette, strongPalette.map(hex => `#${hex}`), (reference, hex) => schemeColorValue(reference, `#${hex}`, context), context.roles.map?.accents,
+  const paletteSchemes = chartPaletteSchemes(statedColors, preferredPalette, strongPalette.map(hex => `#${hex}`), (reference, hex) => schemeColorValue(reference, `#${hex}`, context), context.roles.map?.accents,
     chartSoftColors(panelFill, preferredPalette, {legible: legibleSeries, asWritten, ...backdrop}));
   slicePalette.forEach((color, index) => { if (color !== adjustedPalette[index]) paletteSchemes[index] = undefined; });
   Object.assign(context.chartHeadings.get(objectName), {palette, paletteSchemes, circular, ...(layer?.rings ? {ringNames: layer.rings} : {}),
@@ -5676,7 +5782,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   // 0.38: a stock chart's up and down bars have one fill each (CT_UpDownBars has no c:dPt), so it takes no highlight in either engine
   // (core drops it with chart-option-adapted) and no derived emphasis.
   const stockChart = chartData.spec.stock === true;
-  const highlightPlan = chartData.chartex || stockChart ? undefined : chartHighlightPlan({options: chartOptions, data: chartData.resolved, kind: chartTargetFor(chart.type)?.kind, panelFill, labelColor: markLabelColor, primary: highlightPrimary, ...(bandMuted && !highlightAuthored.mutedColor ? {muted: bandMuted} : {}), authored: highlightAuthored,
+  const highlightPlan = chartData.chartex || stockChart ? undefined : chartHighlightPlan({options: chartOptions, data: chartData.resolved, kind: chartData.spec.pictogram || chartData.spec.radial ? 'bar' : chartTargetFor(chart.type)?.kind, panelFill, labelColor: markLabelColor, primary: highlightPrimary, ...(bandMuted && !highlightAuthored.mutedColor ? {muted: bandMuted} : {}), authored: highlightAuthored,
     schemeFor: hex => highlightAuthored.color ? (highlightColorRef && /^[A-Za-z]/.test(highlightColorRef) && normalizeHex(hex) === normalizeHex(highlightAuthored.color) ? schemeColorValue(highlightColorRef, hex, context) : undefined) : schemeColorValue(highlightScheme.highlight ? 'highlight' : 'primary', hex, context),
     // 0.38: the related color as a theme color when highlight.relatedColor, or the scheme's own `related`, names a slot or role.
     relatedSchemeFor: hex => relatedColorRef && /^[A-Za-z]/.test(relatedColorRef) && normalizeHex(hex) === normalizeHex(highlightAuthored.relatedColor) ? schemeColorValue(relatedColorRef, hex, context) : undefined});
@@ -5788,6 +5894,8 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     : ['left', 'right'].includes(chart?.legend) && !chartData.combo && !chartData.offset && showLegend ? chart.legend
     : plainLegend ? 'right' : undefined;
   let categoryNames, previewed = false;
+  // OPF 0.40: the category names' own size (axes.category.labels); 0 where the axis has none.
+  const namePx = chartAxisFontPx(chart, 'category', textSize / 75, scale);
   // opf#1415: a column, bar, line or area chart below a header row, and a small column or bar chart (no value axis, labeled marks) with or
   // without one, has the preview's plot (previewPlot): the plot starts where the preview's does under the heading, and the label of
   // the tallest column (or longest bar) keeps the room the preview gives it. opf#1554: so does a chart with negative values, whose category
@@ -5819,6 +5927,13 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   else if (circular) {
     const plotBox = circularPlot(chart, chartData, layer, layerXml.layout.plot, region, {scale, context, options, presentation});
     if (plotBox) layerXml.layout.plot = plotBox;
+    // OPF 0.40: PowerPoint fills a written plot with the ring and draws a pulled slice outside it (16.0 build 20625), so the plot is the
+    // smaller ring the preview draws.
+    const pulled = chart.slices?.pulled !== undefined && layerXml.layout.plot ? chartSliceForm(chart, chartData.resolved.rows, chartData.series.length) : undefined;
+    if (pulled?.pulled.length) {
+      const {x, y, w, h} = layerXml.layout.plot, share = chartSliceRadius(1, pulled), cut = value => Number(value.toFixed(4));
+      layerXml.layout.plot = {...layerXml.layout.plot, x: cut(x + w * (1 - share) / 2), y: cut(y + h * (1 - share) / 2), w: cut(w * share), h: cut(h * share)};
+    }
   }
   // opf#1492 (PowerPoint 2026-11-25): a 100% stacked bar chart's inner plot ends with the axis label "100%" centered on its right edge, and
   // PowerPoint keeps that label inside the chart frame with a margin of its own (about 8 px at 1280 wide) by moving the whole plot left (2.3 px
@@ -5879,7 +5994,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     // Under its own plot PowerPoint makes room for the category names; under this fixed one it slants, cuts or drops them. They are written
     // as the preview sets them.
     if (previewed && chartData.barDir !== 'bar') {
-      categoryNames = categoryNamePlan(chartData, plot, layer, region, {fontPx, pad, context, options});
+      categoryNames = categoryNamePlan(chartData, plot, layer, region, {fontPx: namePx, pad, context, options});
       if (categoryNames) plot.h = categoryNames.height;
     }
     layerXml.layout.legend = {x: Number((left / frameW).toFixed(4)), y: Number(((frameH + top - height) / 2 / frameH).toFixed(4)), w: Number((width / frameW).toFixed(4)), h: Number((height / frameH).toFixed(4))};
@@ -5887,7 +6002,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   // opf#1910: without a side legend too, names the preview turns are written turned. Left to itself under the fixed plot, Keynote drew three of
   // twelve such names, flat, the first cut off at the slide's edge (Keynote 16.0, 2026-12-26). Names the preview keeps flat stay PowerPoint's own.
   else if (['bar', 'line', 'area'].includes(chartData.type) && !chartData.combo && chartData.barDir !== 'bar' && layerXml.layout.plot?.target === 'inner' && !(chart?.legend === 'none' && !chartOptions.dataLabels)) {
-    const plan = categoryNamePlan(chartData, layerXml.layout.plot, layer, region, {fontPx: textSize / 75, pad: 10 * scale, context, options});
+    const plan = categoryNamePlan(chartData, layerXml.layout.plot, layer, region, {fontPx: namePx, pad: 10 * scale, context, options});
     if (plan?.turned) {
       categoryNames = plan;
       // Charts side by side share the lower edge of their plots: a plot only gets shorter here.
@@ -5913,7 +6028,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   // PowerPoint's own gap (c:lblOffset 100) puts the names 7 to 9 px lower than the preview under a plot written as the preview draws it (measured).
   // Names that stand upright keep it. So does a chart with `legend: "none"` and no data labels, as in the charts whose export the reference Name measurement pins (above).
   const flatNames = !(chart?.legend === 'none' && !chartOptions.dataLabels) && ['bar', 'line', 'area'].includes(chartData.type) && chartData.barDir !== 'bar' && !chartData.combo && !circular && layerXml.layout.plot?.target === 'inner'
-    && !categoryNames && !categoryNamePlan(chartData, layerXml.layout.plot, layer, region, {fontPx: textSize / 75, pad: 10 * scale, context, options});
+    && !categoryNames && !categoryNamePlan(chartData, layerXml.layout.plot, layer, region, {fontPx: namePx, pad: 10 * scale, context, options});
   if (flatNames) layerXml.layout.nameGap = 0;
   // Without a full data record the import could not give the whole names back: then they are written whole.
   if (categoryNames?.shown && context.dataRecords && context.provenanceMode === 'full') {
@@ -5924,6 +6039,85 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   if (chartData.type === 'area' && chartOptions.dataLabels && layerXml.layout.plot?.target === 'inner') context.chartHeadings.get(objectName).areaLabels = areaLabels(chart, chartData, chartOptions.dataLabels, layerXml.layout.plot, region, layer?.stack?.edge === true, chartLayout?.valueAxis, textSize, {context, options, presentation});
   if (chartData.combo?.length === chartData.series.length && !chartData.paretoCombo && chartOptions.dataLabels?.placed && layerXml.layout.plot?.target === 'inner') context.chartHeadings.get(objectName).comboLabels = comboLabels(chart, chartData, chartOptions.dataLabels, layerXml.layout.plot, region, chartLayout ?? {}, textSize, {
     scale, fill: (index, row) => normalizeHex(highlight?.pointFills(index)?.[row] ?? palette[index % palette.length]).slice(0, 6), surface: normalizeHex(panelFill).slice(0, 6), context, options, presentation});
+  // OPF 0.40: the form of bars and slices, and the labels' own size, color and box (src/chart-form.js).
+  const heading = context.chartHeadings.get(objectName), chartRef = (value, contrast) => value === undefined ? undefined : resolveExportColor(value, {...textColorContext(context), roles: context.roles, namedColorContrast: undefined, ...contrast}).slice(0, 6);
+  // A named color keeps 4.5:1 as text, on the panel or on the box behind the label; as the box it is drawn as it is.
+  const chartInk = (value, ground = normalizeHex(panelFill).slice(0, 6)) => chartRef(value, {namedColorContrast: 4.5, namedColorGround: ground});
+  if (circular) {
+    const form = chartSliceForm(chart, chartData.resolved.rows, chartData.series.length);
+    if (chart.slices !== undefined) heading.slices = {...form, explosion: Math.round(CHART_PULLED_SLICE * 100)};
+    if (chartData.type === 'doughnut' && chartData.series.length === 1 && chartOptions.dataLabels?.position === 'outside-end')
+      heading.ringPlaces = ringLabelShifts(chart, chartData, chartOptions.dataLabels, form, layerXml.layout.plot, region, textSize, {scale, context, options, presentation});
+  }
+  const rounded = roundedBars(chart, chartData, layerXml.layout.plot, region, chartLayout?.valueAxis, {scale, fill: (index, row) => normalizeHex(highlight?.pointFills(index)?.[row] ?? palette[(colorByCategory ? row : index) % palette.length])});
+  if (rounded) heading.rounded = rounded;
+  const labelStyleOf = ({fontSize, color, chip}) => {
+    const box = chartRef(chip);
+    return fontSize === undefined && color === undefined && chip === undefined ? undefined : {
+      ...(fontSize === undefined ? {} : {size: Math.round(fontSize * 100 * scale)}), ...(box === undefined ? {} : {chip: box}),
+      ...(color !== undefined ? {color: chartInk(color, box)} : box === undefined ? {} : {color: normalizeHex(textColorForFill(`#${box}`, `#${markLabelColor}`, labelBackground))}),
+    };
+  };
+  if (chartOptions.dataLabels) {
+    const labelStyle = labelStyleOf(chartOptions.dataLabels);
+    if (labelStyle) heading.labelStyle = labelStyle;
+  }
+  // OPF 0.40: the look of the axes and of single series (src/chart-style.js).
+  if (chartTakesStyle(chart.type) && !chartData.chartex && !chartData.paretoCombo) {
+    const axes = Object.fromEntries(['category', 'value', 'secondary'].map(axis => [axis, chartAxisStyle(chart, axis)])), series = chartSeriesStyles(chart, plottedNames, chartData.series[0]?.labels ?? []);
+    if (series || Object.values(axes).some(Boolean)) {
+      const hexColor = value => value.length === 8 ? `<a:srgbClr val="${value.slice(0, 6)}"><a:alpha val="${Math.round(parseInt(value.slice(6), 16) / 255 * 100000)}"/></a:srgbClr>` : `<a:srgbClr val="${value}"/>`;
+      const paint = reference => {
+        const hex = resolveChartColors([reference], context.colorScheme, colorContext)[0], value = hex && normalizeHex(hex);
+        const name = value?.length === 6 && typeof reference === 'string' && /^[A-Za-z]/.test(reference.trim()) ? schemeColorValue(reference.trim(), hex, context) : undefined;
+        return name ? `<a:schemeClr val="${name}"/>` : value ? hexColor(value) : undefined;
+      };
+      const labels = chartOptions.dataLabels ? series?.map(style => style?.dataLabels && labelStyleOf({...chartOptions.dataLabels, ...style.dataLabels})) : undefined;
+      heading.chartStyle = {axes, series, gridColor: hexColor(gridColor), lineColor: hexColor(axisLineColor), paint, ink: reference => { const own = paint(reference), text = chartInk(reference); return own && text === normalizeHex(resolveChartColors([reference], context.colorScheme, colorContext)[0] ?? '').slice(0, 6) ? own : hexColor(text); }, scale};
+      if (labels?.some(Boolean)) heading.seriesLabels = labels;
+      // A label on a bar or area contrasts with what is seen there: a see-through fill over the chart's surface, or the surface alone.
+      if (series?.some(style => style && (style.hollow || style.opacity !== undefined || style.forecastFrom !== undefined))) {
+        const surface = normalizeHex(panelFill).slice(0, 6), channel = (hex, at) => Number.parseInt(hex.slice(at, at + 2), 16);
+        const seen = (hex, style) => style?.hollow ? surface : style?.opacity === undefined ? hex : [0, 2, 4].map(at => Math.round(channel(hex, at) * style.opacity + channel(surface, at) * (1 - style.opacity)).toString(16).padStart(2, '0')).join('').toUpperCase();
+        const fills = highlight ? highlight.seriesFills : palette;
+        heading.seenFills = plottedNames.map((_, index) => seen(fills[index % fills.length].slice(0, 6), series[index]));
+        heading.seenPoints = index => {
+          const style = series[index], own = highlight?.pointFills(index);
+          return !own && style?.forecastFrom === undefined ? undefined : Array.from({length: chartData.pointCount}, (_, row) => row >= (style?.forecastFrom ?? Infinity) ? surface : own ? seen(own[row], style) : heading.seenFills[index]);
+        };
+      }
+    }
+  }
+  // OPF 0.40: a pictogram chart's rows of icons (src/chart-pictogram.js).
+  const icons = chartData.spec.pictogram ? layer?.pictogram : undefined;
+  if (icons) {
+    const values = chartData.series[0].values.map(value => typeof value === 'number' ? value : null), width = region.w * 96, height = (layerXml.layout.plot?.h ?? 1) * region.h * 96;
+    const rowColor = row => normalizeHex(highlight?.pointFills(0)?.[row] ?? palette[(colorByCategory ? row : 0) % palette.length]), rest = icons.rest ? normalizeHex(metricGaugeTrackFill({surface: `#${normalizeHex(panelFill).slice(0, 6)}`, text: `#${markLabelColor}`})) : undefined;
+    const strong = strongPalette[0].slice(0, 6), readable = !highlight && !colorByCategory && (colorContrast(`#${strong}`, `#${normalizeHex(panelFill).slice(0, 6)}`) ?? 0) >= 4.5;
+    // PowerPoint sets a label about a quarter of the chart text size after the bar's end.
+    const beyond = icons.labels ? icons.labels.gap - textSize / 75 * 0.25 : 0, toward = context.direction === 'rtl' ? -1 : 1;
+    heading.pictogram = {
+      record: {unit: icons.per, icons: icons.icons, ...(typeof chart.pictogram?.icon === 'string' ? {icon: chart.pictogram.icon} : {}), ...(typeof chart.pictogram?.per === 'number' ? {per: chart.pictogram.per} : {}),
+        ...(typeof chart.pictogram?.total === 'number' ? {total: chart.pictogram.total} : {}), ...(chart.dataLabels === undefined ? {} : {labels: chart.dataLabels})},
+      gapWidth: Math.min(500, Math.max(0, Math.round((height / Math.max(1, values.length) / icons.step - 1) * 100))), ...(rest ? {rest: rest.slice(0, 6)} : {}),
+      ...(colorByCategory ? {points: values.map((_, row) => rowColor(row).slice(0, 6))} : {}),
+      ...(icons.labels ? {labels: {size: Math.round(icons.labels.fontSize * 75), color: heading.labelStyle?.color ?? (readable ? strong : markLabelColor.slice(0, 6)),
+        // The values stand after the full row, which starts from where PowerPoint sets them: the end of the row's own bar.
+        ...(icons.rest ? {shifts: values.map(value => value === null ? 0 : Number((toward * ((icons.icons - Math.max(0, value) / icons.per) * icons.step + beyond) / width).toFixed(4)))} : {})}} : {}),
+    };
+    // PowerPoint's widest gap leaves a bar a sixth of its row: over an icon's height in a long row of small icons.
+    const thick = height / Math.max(1, values.length) / 6 / icons.step;
+    heading.icons = {step: icons.step, ...(thick > 1 ? {tall: Number(thick.toFixed(4))} : {}), parts: icons.parts, share: pictogramIconShare(icons), per: icons.per, colors: values.map((_, row) => rowColor(row)), ...(rest ? {rest} : {})};
+    if (heading.numberFormats && icons.rest) heading.numberFormats = {...heading.numberFormats, series: [heading.numberFormats.series[0], heading.numberFormats.series[0]]};
+  }
+  // OPF 0.40: a radial bar chart's rings (src/chart-radial.js); their labels stand in one group with the chart.
+  const rings = chartData.spec.radial ? layer?.radialBars : undefined;
+  if (rings) {
+    const share = value => Number(value.toFixed(5)), width = region.w * 96, height = region.h * 96, surface = normalizeHex(panelFill).slice(0, 6);
+    heading.radial = {full: rings.full, ...(colorByCategory ? {points: rings.values.map((_, row) => normalizeHex(palette[row % palette.length]).slice(0, 6))} : {}), values: rings.values, plot: {x: share((rings.cx - rings.radius) / width - region.x / region.w), y: share((rings.cy - rings.radius) / height - region.y / region.h), w: share(2 * rings.radius / width), h: share(2 * rings.radius / height)},
+      hole: rings.hole, gap: Math.round(rings.gap * 9525), track: normalizeHex(metricGaugeTrackFill({surface: `#${surface}`, text: `#${markLabelColor}`})).slice(0, 6), surface};
+    if (heading.numberFormats) heading.numberFormats = {...heading.numberFormats, series: [0, 1, 2].map(() => heading.numberFormats.series[0])};
+  }
   if (chartData.spec.bubble) context.chartHeadings.get(objectName).bubbleScale = bubbleScale(chart, chartData, layer, chartLayout?.valueAxis, region, {scale, context, options, presentation});
   const chartOptionsXml = {
     objectName,
@@ -5971,9 +6165,9 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     barDir: chartData.barDir,
     barGrouping: chartData.barGrouping,
     // LH-176: core's gap width (clustered 150%, stacked 50%), the preview's bar geometry (chartBarGeometry), written explicitly.
-    ...(chartData.type === "bar" ? {barGapWidthPct: chartData.spec.bullet ? BULLET_GAP_WIDTH : histogramClassic || chartData.paretoCombo ? 6 : /tacked/.test(chartData.barGrouping ?? "") ? CHART_BAR_GAP_WIDTH.stacked : CHART_BAR_GAP_WIDTH.clustered} : {}),
+    ...(chartData.type === "bar" ? {barGapWidthPct: chartData.spec.bullet ? BULLET_GAP_WIDTH : histogramClassic || chartData.paretoCombo ? 6 : chartBarGapWidth(chart, chartData.combo ? chartData.combo.filter(entry => entry.role === 'bar').length : chartData.series.length, chartData.combo ? chartBarGrouping(chart, 'clustered') : /tacked/.test(chartData.barGrouping ?? "") ? 'stacked' : 'clustered')} : {}),
     // FR-07: a right-to-left bullet chart runs its value axis from the right, so its category names stand at the right.
-    ...(chartData.spec.bullet && context.direction === 'rtl' ? {valAxisOrientation: 'maxMin'} : {}),
+    ...((chartData.spec.bullet || chartData.spec.pictogram) && context.direction === 'rtl' ? {valAxisOrientation: 'maxMin'} : {}),
     // Right to left (RR-05): column, line and area charts reverse their categories (c:catAx orientation maxMin), which also moves the
     // value axis to the right, as the preview draws them. Bar charts keep their vertical category axis.
     ...(context.direction === 'rtl' && !chartData.paretoCombo && ((chartData.type === 'bar' && chartData.barDir === 'col') || chartData.type === 'line' || chartData.type === 'area') ? { catAxisOrientation: 'maxMin' } : {}),
@@ -5987,6 +6181,8 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
       ...(chartLayout?.valueAxis?.min < 0 ? {catAxisLabelPos: 'low'} : {}) } : {}),
     // RR-105: explicit negative references keep vertical category names in the preview's lower gutter.
     // Labels move independently of the unchanged zero crossing, bounds and hidden secondary category axis.
+    // OPF 0.40: with quadrants, the numbers stay at the edges of the plot, as the preview draws them, not on a line at zero inside it.
+    ...(layer?.quadrants ? {...(layer.numericAxes?.value.min < 0 ? {catAxisLabelPos: 'low'} : {}), ...(layer.numericAxes?.category?.min < 0 ? {valAxisLabelPos: 'low'} : {})} : {}),
     ...(layer?.references?.lines?.length && ['category', 'combo'].includes(chartData.spec.family) && chartData.barDir !== 'bar' && chartLayout?.valueAxis?.min < 0 ? {catAxisLabelPos: 'low'} : {}),
     ...(percent ? { valAxisLabelFormatCode: '0%' } : {}),
     ...(chartData.spec.markers === undefined ? {} : { lineDataSymbol: chartData.spec.markers ? 'circle' : 'none' }),
@@ -6039,20 +6235,26 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   const refInfo=referenceLines.length?{key:objectName,height:region.h*96,lines:referenceLines,primaryCount:chartData.series.length,...(platedLabels?{platedLabels}:{}),...(bands?{bandCount:bands.series.length}:{}),color:labelColor,labelColor:markLabelColor,surface:normalizeHex(panelFill).slice(0,6),font:context.fonts.body,context:{...context},textSize,hidden:[]}:undefined;
   if(refInfo&&!referenceLines.some(l=>l.native))assertReferenceExportBudget(chartData.series,referenceLines,{key:objectName,path:path+'.referenceLines',multiAxisOverlays:chartData.combo?.some(entry=>entry.axis==='secondary')??false});
   if(refInfo)context.chartHeadings.get(objectName).references=refInfo;
-  const comboArgs=chartData.combo?.length&&chartData.combo.length===chartData.series.length?comboChart(chartData,chartOptionsXml,{palette,chartOptions,labelColor,font:context.fonts.body,textSize}):undefined;
+  const comboArgs=chartData.combo?.length&&chartData.combo.length===chartData.series.length?comboChart(chartData,chartOptionsXml,{palette,chartOptions,labelColor,font:context.fonts.body,textSize,grouping:chartBarGrouping(chart,'clustered')}):undefined;
   if (comboArgs && chartData.paretoCombo) comboArgs[1].valAxes = [
     {valAxisMinVal: histogram?.valueAxis?.min, valAxisMaxVal: histogram?.valueAxis?.max, valAxisMajorUnit: histogram?.valueAxis?.majorUnit},
     {...comboArgs[1].valAxes?.[1], valAxisMinVal: 0, valAxisMaxVal: 1, ...(histogram?.percentUnit ? {valAxisMajorUnit: histogram.percentUnit} : {})},
   ];
   const secondary=chartLayout?.secondaryValueAxis;
   if(comboArgs&&secondary)comboArgs[1].valAxes=[{valAxisMinVal:chartLayout.valueAxis.min,valAxisMaxVal:chartLayout.valueAxis.max,valAxisMajorUnit:chartLayout.valueAxis.majorUnit},{...comboArgs[1].valAxes?.[1],valAxisMinVal:secondary.min,valAxisMaxVal:secondary.max,valAxisMajorUnit:secondary.majorUnit}];
+  // OPF 0.40: quadrants and comparisons, in one group with the chart (src/chart-overlays.js).
+  const addOverlays = phase => addChartOverlays(slide, chart, layer, phase, {name: objectName, font: context.fonts.body, groups: context.chartOverlayGroups,
+    grid: {x: chartOptionsXml.catGridLine?.style !== 'none', y: chartOptionsXml.valGridLine?.style !== 'none'},
+    paint: {text: markLabelColor, strong: row => highlight?.marks.categories[row] === true, surface: panelFill.slice(0, 7), varied: context.chartTextBackdrop !== undefined, accent: palette[0], onAccent: normalizeHex(textColorForFill(`#${normalizeHex(palette[0]).slice(0, 6)}`, `#${markLabelColor}`, labelBackground))}});
   if(referenceLines.some(l=>l.native)){
+    addOverlays('under');
     // LH-110: an absent option is left out, not written as undefined: the package writer spreads the first type's options over the chart's for
     // the axes, so barDir undefined on a line chart replaced the chart's 'col' and laid the axes out as for a horizontal bar (category
     // axis left, value axis bottom), which Keynote refuses to open.
     const base=comboArgs?.[0]??[{type:chartData.type,data:chartData.series,options:Object.fromEntries(Object.entries({lineDataSymbol:chartOptionsXml.lineDataSymbol,barDir:chartData.barDir,barGrouping:chartData.barGrouping}).filter(([,value])=>value!==undefined))}];
     slide.addChart(bandTypes(referenceChartTypes(base,chartData.series,referenceLines,{key:objectName,path:path+'.referenceLines',reserved:[chartData.heading]})),bandOptions(comboArgs?.[1]??chartOptionsXml));
     addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});
+    addOverlays('over');
     return;
   }
   if(comboArgs){slide.addChart(...comboArgs);addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});return;}
@@ -6065,10 +6267,12 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
       onSeries: index => normalizeHex(textColorForFill(`#${(highlight ? highlight.seriesFills : palette)[index % (highlight ? highlight.seriesFills : palette).length]}`, `#${markLabelColor}`, labelBackground)),
       hole: row => normalizeHex(chartSeriesLabelColor(panelFill, `#${(highlight?.pointFills(0) ?? palette)[row % (highlight?.pointFills(0) ?? palette).length]}`))}} : undefined;
   if (marks) addChartMarks(slide, layer, 'under', marks);
+  addOverlays('under');
   if (bands || targetSeries) slide.addChart(bandTypes([{type: chartData.type, data: targetSeries ? [...chartData.series, targetSeries] : chartData.series, options: Object.fromEntries(Object.entries({barDir: chartData.barDir, barGrouping: chartData.barGrouping, lineDataSymbol: chartOptionsXml.lineDataSymbol}).filter(([, value]) => value !== undefined))}]), bandOptions(chartOptionsXml));
   // 0.38: a bubble chart is generated as the package writer's bubble type from the same scatter data, with each Y series' sizes.
-  else slide.addChart(chartData.spec.bubble ? 'bubble' : chartData.type, chartData.levels ? chartData.series.map((entry) => ({...entry, labels: [...chartData.levels].reverse()})) : chartData.series, chartOptionsXml);
+  else slide.addChart(chartData.spec.bubble ? 'bubble' : chartData.type, chartData.levels ? chartData.series.map((entry) => ({...entry, labels: [...chartData.levels].reverse()})) : rings ? radialSeries(chartData.series, rings.full) : icons?.rest ? [chartData.series[0], totalSeries(chartData.series, icons.icons * icons.per)] : chartData.series, chartOptionsXml);
   if (marks) addChartMarks(slide, layer, 'over', marks);
+  addOverlays('over');
   addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});
 }
 
@@ -6077,14 +6281,14 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
 // maximum of a deleted second c:catAx). Each series keeps its palette color by its index in the whole chart (the package writer restarts
 // the color cycle per chart type), and the embedded workbook holds every series. The secondary axis has no gridlines and only
 // its own title; applyComboConstruct puts the line groups into schema order afterwards.
-function comboChart(chartData, options, {palette, chartOptions, labelColor, font, textSize}) {
+function comboChart(chartData, options, {palette, chartOptions, labelColor, font, textSize, grouping = 'clustered'}) {
   const series = chartData.series.map((entry, index) => ({...entry, color: palette[index % palette.length]}));
   const part = (role, axis) => series.filter((_, index) => chartData.combo[index].role === role && (role === 'bar' || chartData.combo[index].axis === axis));
   const bars = part('bar'), primaryLines = part('line', 'primary'), secondaryLines = part('line', 'secondary');
   const lineOptions = {lineDataSymbol: chartData.paretoCombo ? 'none' : 'circle'};
   const types = [
     // The column group's own color list: with one column series, a longer list would make the package writer color each column (c:dPt, RR-36).
-    ...(bars.length ? [{type: 'bar', data: bars, options: {barDir: 'col', barGrouping: 'clustered', chartColors: bars.map((entry) => entry.color)}}] : []),
+    ...(bars.length ? [{type: 'bar', data: bars, options: {barDir: 'col', barGrouping: grouping, chartColors: bars.map((entry) => entry.color)}}] : []),
     ...(primaryLines.length ? [{type: 'line', data: primaryLines, options: lineOptions}] : []),
     ...(secondaryLines.length ? [{type: 'line', data: secondaryLines, options: {...lineOptions, secondaryValAxis: true, secondaryCatAxis: true}}] : []),
   ];
@@ -7081,7 +7285,9 @@ function addMetricPayload(slide,value,layout,context,path,options,presentation) 
   const group=String(context.metricTags.size+1);
   // FR-07, part 3: a gauge's native parts (core metricGaugeDrawing), drawn under the text; the manifest records their evidence.
   const backdropHex=context.cardFill??`#${normalizeHex(context.colors.background)}`;
-  const gauge=layout.gauge?addMetricGauge(slide,layout.gauge,group,context,backdropHex):undefined;
+  // OPF 0.40: the metric's own color, for the value and the filled part of its gauge.
+  const own=value?.color,ownHex=own===undefined?undefined:`#${normalizeHex(exportTextColor(own,context,normalizeHex(context.colors.accent),normalizeHex(backdropHex)))}`;
+  const gauge=layout.gauge?addMetricGauge(slide,layout.gauge,group,context,backdropHex,ownHex):undefined;
   const manifest=metricManifest(value,layout,group,link,gauge?.evidence);
   // RR-07, LH-53: a trend adds one native arrow shape where core placed it (before the delta; the trend word is not drawn) and colors
   // the delta text. LH-54: a metric in a card is colored against the card fill (context.cardFill), as the preview does.
@@ -7097,9 +7303,11 @@ function addMetricPayload(slide,value,layout,context,path,options,presentation) 
   const ownSentiment=metricSentimentColors(context.colorScheme??{},name=>resolveColorRefValue(name,colorContext(context)));
   const neutral=ownSentiment.neutral??context.roles.neutrals?.trendNeutral?.hex;
   const trendMark=metricTrendMark(layout,{background:pillFill??backdrop,...ownSentiment,...(neutral ? {neutral} : {})});
-  // The value is written in the slide's text color, so it reads on every background style of PowerPoint; an accent stays the same on all four.
+  // The value is written in the slide's text color, so it reads on every background style of PowerPoint; an accent stays the same on all four. OPF 0.40: its own
+  // `color` replaces it, also for a unit on its line (LH-53).
+  const valueColor=ownHex!==undefined?nativeColor(own,ownHex,context):context.textColor;
   // LH-135: a label drawn as the metric's eyebrow is written in the eyebrow's color (eyebrowColor), capitals and letterSpacing as the tag's.
-  const partColor=part=>trendMark&&(part.role==='trend'||part.role==='delta')?trendMark.color.slice(1):layout.eyebrow&&part.role==='label'?pptxColor(eyebrowColor(context)):context.textColor;
+  const partColor=part=>trendMark&&(part.role==='trend'||part.role==='delta')?trendMark.color.slice(1):part.role==='value'||part.role==='unit'&&layout.arrangement==='inline-unit'?valueColor:layout.eyebrow&&part.role==='label'?pptxColor(eyebrowColor(context)):context.textColor;
   for (const [partIndex,part] of layout.parts.entries()) {
     const invalid=/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/u.exec(part.text);
     if (invalid) throw new OPFPptxError('invalid-metric-text',`Metric text contains U+${invalid[0].codePointAt(0).toString(16).toUpperCase().padStart(4,'0')} at UTF-16 offset ${invalid.index}, which XML cannot represent; edit that character before exporting.`,{path:part.path});
@@ -7163,12 +7371,18 @@ function gaugeFills(fill, theme) {
 // color; the ends' labels text boxes centered under the track's ends in the secondary text color. Each is named `OPF metric <group> <part>`
 // and tagged into the metric's group as generated decoration (role 'mark' with its part name). Returns the tags to set and the evidence the
 // manifest records: [part, preset, adj1, adj2, fill] for each arc, and the target's two end points in EMU.
-function addMetricGauge(slide,gauge,group,context,backdrop) {
+function addMetricGauge(slide,gauge,group,context,backdrop,own) {
   const text=`#${normalizeHex(context.colors.text)}`,resolve=name=>`#${resolveExportColor(name, markColorContext({...context, fallback: context.colors.text})).slice(0,6)}`.toUpperCase();
-  const drawing=metricGaugeDrawing(gauge,{surface:backdrop,text,primary:`#${normalizeHex(context.colors.accent)}`,muted:`#${normalizeHex(context.colors.mutedText)}`,light:context.colorScheme.light1??ENGINE_DEFAULT_COLOR_SCHEME.light1,resolve});
+  const drawing=metricGaugeDrawing(gauge,{surface:backdrop,text,primary:own??`#${normalizeHex(context.colors.accent)}`,muted:`#${normalizeHex(context.colors.mutedText)}`,light:context.colorScheme.light1??ENGINE_DEFAULT_COLOR_SCHEME.light1,resolve});
   const parts=[],arcs=[],angle=degrees=>Math.round((degrees>360?degrees-360:degrees)*60000);
   for (const arc of drawing.arcs) {
     const objectName=`OPF metric ${group} ${arc.part}`,fill=arc.fill.slice(1).toUpperCase();
+    // OPF 0.40: a whole ring, a bar's parts and a circle. The evidence of one is its adjustment and its width by its height, in thousandths.
+    if (arc.shape) {
+      slide.addShape(arc.shape,{objectName,x:arc.frame.x/96,y:arc.frame.y/96,w:arc.frame.width/96,h:arc.frame.height/96,...(arc.shape==='donut'?{adjust:{adj:Math.round(arc.adj*100000)}}:arc.shape==='roundRect'?{rectRadius:arc.adj*Math.min(arc.frame.width,arc.frame.height)/96}:{}),fill:{color:fill},line:{type:'none'}});
+      parts.push([objectName,arc.part]);arcs.push([arc.part,arc.shape,arc.adj===undefined?0:Math.round(arc.adj*100000),Math.round(arc.frame.width/arc.frame.height*1000),fill]);
+      continue;
+    }
     slide.addShape('blockArc',{objectName,x:arc.frame.x/96,y:arc.frame.y/96,w:arc.frame.width/96,h:arc.frame.height/96,angleRange:[arc.adjust.adj1,arc.adjust.adj2],arcThicknessRatio:arc.adjust.adj3*2,fill:{color:fill},line:arc.line?{color:arc.line.color.slice(1),width:arc.line.width*.75}:{type:'none'}});
     parts.push([objectName,arc.part]);arcs.push([arc.part,'blockArc',angle(arc.adjust.adj1),angle(arc.adjust.adj2),fill]);
   }
@@ -7185,7 +7399,7 @@ function addMetricGauge(slide,gauge,group,context,backdrop) {
       ...nativeFontOptions(gauge.endStyle),color:color.slice(1),align:'center',fit:'none',wrap:false,lineSpacingMultiple:1,objectName});
     parts.push([objectName,part]);
   }
-  return {parts,evidence:{arcs,...(target?{target}:{})}};
+  return {parts,evidence:{arcs,...(gauge.glyph?{icons:gauge.cells.length}:{}),...(target?{target}:{})}};
 }
 
 async function addQuotePayload(slide, presentation, value, layout, context, options, path) {
@@ -7211,7 +7425,8 @@ async function addQuotePayload(slide, presentation, value, layout, context, opti
     });
   }
   if (layout.photo) await addQuotePhoto(slide, presentation, layout.photo, group, context, options, value?.attribution);
-  // LH-78: a quote card's decorative mark, one native text box in the primary color (against the card, as a metric's value is) where core placed it,
+  if (layout.logo) await addQuoteLogo(slide, presentation, layout.logo, group, context, options);
+  // LH-78: a quote card's decorative mark (OPF 0.40: or the one large mark of `marks`), one native text box in the primary color (against the card, as a metric's value is) where core placed it,
   // tagged into the quote's group as decoration (role 'mark') so an unchanged export imports back with the quote.
   if (layout.mark) {
     const mark = layout.mark, backdrop = context.cardFill ?? `#${normalizeHex(context.colors.background)}`, textHex = `#${normalizeHex(context.colors.text)}`;
@@ -7253,6 +7468,23 @@ async function addFramedPhoto(slide, presentation, photo, objectName, context, o
   context.pictureText.set(objectName, pictureText(alt, photo.value, presentation));
   slide.addImage({ ...resolved, objectName, ...box, altText: alt });
   return true;
+}
+
+// OPF 0.40: the organization's logo is a native picture in core's box, whole (an SVG as a picture over its PNG), tagged into the quote's group.
+async function addQuoteLogo(slide, presentation, logo, group, context, options) {
+  const box = { x: logo.box.x / 96, y: logo.box.y / 96, w: logo.box.width / 96, h: logo.box.height / 96 }, outcome = { box };
+  const resolved = await resolveImage(logo.value, presentation, options, logo.path, outcome);
+  if (!resolved) {
+    if (!outcome.reported) options.onDiagnostic?.({code: 'unresolved-asset', path: logo.path, reason: 'unresolved-source', message: 'The quote logo needs an embedded raster, a declared asset or a host imageResolver; the logo exports as the unavailable-image placeholder. Remote images are never fetched.'});
+    addImagePlaceholder(slide, presentation, logo.value, box, logo.path, context, options);
+    return;
+  }
+  const objectName = quoteLogoName(group), alt = assetAlt(logo.value, presentation) ?? logoAlt(undefined);
+  if (outcome.svg) context.svgPictures.set(objectName, outcome.svg);
+  context.quotePhotos.set(objectName, { region: box, mode: 'contain', path: logo.path });
+  context.quoteTags.set(objectName, { v: 1, role: 'logo', group });
+  context.pictureText.set(objectName, pictureText(alt, logo.value, presentation));
+  slide.addImage({ ...resolved, objectName, ...box, altText: alt });
 }
 
 function addTimelinePayload(slide, value, layout, context, options, path) {
@@ -8458,6 +8690,10 @@ async function normalizePptxZip(entries, context) {
       // LH-81: the header caption, legend and plot area at the positions core gave them.
       if(layerLayout)entries[chartPart]=encodeText(applyChartLayerLayout(decodeText(entries[chartPart]),layerLayout));
       entries[chartPart]=encodeText(omitEmptyNumberPoints(applyDoughnutRings(applyChartConstruct(decodeText(entries[chartPart]),spec,context.chartHeadings.get(name)),context.chartHeadings.get(name).rings)));
+      // OPF 0.40: the hole, the first slice's angle and the pulled slices (src/chart-form.js). The rounded bars follow in the finished part.
+      const {slices,rounded,labelStyle,ringPlaces}=context.chartHeadings.get(name);
+      if(slices)entries[chartPart]=encodeText(applySliceForm(decodeText(entries[chartPart]),slices));
+      if(rounded)context.roundedBars.set(chartPart,rounded);
       // 0.38: a stock chart's line group becomes its c:stockChart (src/chart-stock.js).
       const {stock}=context.chartHeadings.get(name);
       if(stock)entries[chartPart]=encodeText(applyStockConstruct(decodeText(entries[chartPart]),stock));
@@ -8467,7 +8703,8 @@ async function normalizePptxZip(entries, context) {
         catch(error){throw new OPFPptxError('packaging-failed',`Chart highlight could not be written: ${errorMessage(error)}`);}
       }else{
         // RR-89: series that keep a theme accent (or a chart.colors scheme slot) are written as theme colors.
-        const {palette,paletteSchemes,circular,colorBy}=context.chartHeadings.get(name);
+        const {palette,paletteSchemes,circular,colorBy,pictogram,radial}=context.chartHeadings.get(name),points=(pictogram??radial)?.points;
+        if(points)entries[chartPart]=encodeText(pictogramPoints(decodeText(entries[chartPart]),points));
         // FR-20: a chart colored by category says so (c:varyColors), and each bar's c:dPt takes its palette color's theme color.
         if(colorBy)entries[chartPart]=encodeText(decodeText(entries[chartPart]).replace(/(<c:barChart>[\s\S]*?)<c:varyColors val="0"\/>/,'$1<c:varyColors val="1"/>'));
         if(paletteSchemes)entries[chartPart]=encodeText(applyChartSchemeColors(decodeText(entries[chartPart]),palette,paletteSchemes,{circular:circular||colorBy==='category'}));
@@ -8490,7 +8727,7 @@ async function normalizePptxZip(entries, context) {
       // 0.38: a bubble chart's or connected scatter's labels name their points (src/chart-xy.js); every other chart keeps applyDataLabels.
       const {xy}=context.chartHeadings.get(name);
       if(xy&&chartOptions?.dataLabels)entries[chartPart]=encodeText(applyPointNameLabels(decodeText(entries[chartPart]),{...xy,labels:chartOptions.dataLabels,labelColor:markLabelColor,size:textSize,font:context.chartFonts.get(name)?.body??'Arial',plan:highlight,labeled:context.chartHeadings.get(name).labeled,...(spec?.bubble?{sizes:xy.sizes}:{})}));
-      else if(chartOptions?.dataLabels)entries[chartPart]=encodeText(applyDataLabels(decodeText(entries[chartPart]),{areaLabels:context.chartHeadings.get(name).areaLabels,comboLabels:context.chartHeadings.get(name).comboLabels,resolved:ringed?{...chartOptions,dataLabels:{...chartOptions.dataLabels,position:null}}:chartOptions,kind:ringed?'doughnut':optionKind,palette:context.chartPalettes.get(name),labelColor:markLabelColor,background:labelBackground,font:context.chartFonts.get(name)?.body??'Arial',textSize,pointCount,highlight}));
+      else if(chartOptions?.dataLabels)entries[chartPart]=encodeText(applyDataLabels(decodeText(entries[chartPart]),{ringPlaces,areaLabels:context.chartHeadings.get(name).areaLabels,comboLabels:context.chartHeadings.get(name).comboLabels,resolved:ringed?{...chartOptions,dataLabels:{...chartOptions.dataLabels,position:null}}:chartOptions,kind:ringed?'doughnut':optionKind,palette:context.chartHeadings.get(name).seenFills??context.chartPalettes.get(name),labelColor:markLabelColor,background:labelBackground,font:context.chartFonts.get(name)?.body??'Arial',textSize,pointCount,highlight:context.chartHeadings.get(name).seenPoints?{pointFills:context.chartHeadings.get(name).seenPoints}:highlight}));
       // 0.38: a plain scatter's dataLabels.marks 'highlighted': the labels of the points the highlight does not name are deleted (src/chart-xy.js).
       if(!xy&&chartOptions?.dataLabels&&context.chartHeadings.get(name).labeled)entries[chartPart]=encodeText(deleteUnmarkedLabels(decodeText(entries[chartPart]),{labeled:context.chartHeadings.get(name).labeled,points:pointCount}));
       // LH-109: the segment values that do not fit their segments are hidden, point by point.
@@ -8501,6 +8738,10 @@ async function normalizePptxZip(entries, context) {
       // LH-92: each ring of a nested-ring doughnut names its series on the slice core chose, after the data labels it may join.
       const {ringNames,palette:slicePalette}=context.chartHeadings.get(name);
       if(ringNames)entries[chartPart]=encodeText(applyRingLabels(decodeText(entries[chartPart]),ringNames,{labels:chartOptions?.dataLabels,fills:series=>highlight?.pointFills(series)??Array.from({length:pointCount},(_,row)=>slicePalette[row%slicePalette.length]),labelColor:markLabelColor,background:labelBackground,size:textSize,font:context.chartFonts.get(name)?.body??'Arial'}));
+      if(labelStyle)entries[chartPart]=encodeText(applyLabelStyle(decodeText(entries[chartPart]),labelStyle,textSize));
+      // OPF 0.40: the labels of single series in their own look.
+      const {seriesLabels,chartStyle}=context.chartHeadings.get(name);
+      if(seriesLabels)entries[chartPart]=encodeText(applySeriesLabels(decodeText(entries[chartPart]),seriesLabels,(block,style)=>applyLabelStyle(block,style,textSize)));
       // LH-105: the series names at the line ends and the category names on the slices, in place of a legend (src/chart-direct-labels.js).
       const {endLabels,sliceLabels}=context.chartHeadings.get(name);
       if(endLabels)entries[chartPart]=encodeText(applyEndLabels(decodeText(entries[chartPart]),{...endLabels,size:textSize,font:context.chartFonts.get(name)?.body??'Arial'}));
@@ -8518,6 +8759,10 @@ async function normalizePptxZip(entries, context) {
       }
       // 0.38: the error bars and the offset layer, after every other rewrite of the series by position (src/chart-error-bars.js).
       const {errorBars,offset}=context.chartHeadings.get(name);
+      const {pictogram,icons,radial}=context.chartHeadings.get(name);
+      if(radial){entries[chartPart]=encodeText(applyRadialRings(decodeText(entries[chartPart]),radial));writeChartWorkbookFormulas(entries,chartPart,radialFormulas(radial.values,radial.full));}
+      if(pictogram){entries[chartPart]=encodeText(applyPictogramSeries(decodeText(entries[chartPart]),pictogram));context.pictograms.set(chartPart,icons);}
+      if(chartStyle)entries[chartPart]=encodeText(applyChartStyle(decodeText(entries[chartPart]),chartStyle));
       if(errorBars)entries[chartPart]=encodeText(applyChartErrorBars(decodeText(entries[chartPart]),errorBars));
       if(offset)entries[chartPart]=encodeText(applyChartOffset(decodeText(entries[chartPart]),{labels:Boolean(chartOptions?.dataLabels)}));
     }
@@ -8842,6 +9087,29 @@ async function normalizePptxZip(entries, context) {
     splitCharts.add(path);
   }
 
+  // OPF 0.40: rounded bars are pictures (src/chart-form.js), written once every record has sealed the chart's plain bars. A picture two bars
+  // share is one part.
+  if (context.roundedBars.size || context.pictograms.size) {
+    const pictures = new Map();
+    const store = bytes => {
+      const key = mediaKey(bytes);
+      if (!pictures.has(key)) {
+        const name = `chart-bar${pictures.size + 1}.png`;
+        pictures.set(key, name);
+        output[`ppt/media/${name}`] = [bytes, {level: 0, mtime: context.zipDate}];
+      }
+      return pictures.get(key);
+    };
+    for (const [part, form] of [...context.roundedBars, ...context.pictograms]) {
+      if (!output[part]) continue;
+      const relsPath = relationshipsPathForPart(part), rels = pictureRelationships(output[relsPath] && decodeText(output[relsPath][0]), store);
+      const xml = (context.pictograms.has(part) ? applyPictogramPictures : applyRoundedBars)(decodeText(output[part][0]), form, bytes => rels.add(bytes));
+      output[part] = [encodeText(xml), output[part][1]];
+      output[relsPath] = [encodeText(rels.xml()), {level: context.compressionLevel, mtime: context.zipDate}];
+    }
+    const types = decodeText(output['[Content_Types].xml'][0]);
+    if (pictures.size && !/<Default\b[^>]*\bExtension="png"/i.test(types)) output['[Content_Types].xml'] = [encodeText(types.replace(/(<Types\b[^>]*>)/, '$1<Default Extension="png" ContentType="image/png"/>')), output['[Content_Types].xml'][1]];
+  }
   // opf#1541, opf#1494: for Keynote, a picture beside each live chart Keynote draws wrong: one that mixes chart groups for its bands,
   // target or reference lines, or whose colored points became series of their own (above).
   const pictures = new Map();
@@ -8919,7 +9187,7 @@ function normalizePartBytes(path, bytes, context, mediaRenames, entries, imageMe
         const text = context.pictureText.get(picture.match(/<p:cNvPr\b[^>]*\bname="([^"]+)"/)?.[1]);
         if (text) picture = writePictureText(picture, text);
         // Image pictures were placed with the slide's other pictures (placeImages); quote photos are fitted here.
-        const placement = context.quotePhotos.get(picture.match(/name="(OPF quote photo \d+|OPF arrangement [^"]* picture \d+)"/)?.[1]);
+        const placement = context.quotePhotos.get(picture.match(/name="(OPF quote (?:photo|logo) \d+|OPF arrangement [^"]* picture \d+)"/)?.[1]);
         if (!placement) return picture;
         const id = picture.match(/<a:blip\b[^>]*r:embed="([^"]+)"/)?.[1];
         const dimensions = imageMetadata.get(relationships.get(id)?.path);
@@ -8972,6 +9240,8 @@ function normalizePartBytes(path, bytes, context, mediaRenames, entries, imageMe
       xml=groupImagePlaceholders(xml,context.imagePlaceholderGroups,name=>context.imagePlaceholders.get(name),describe);
       xml=groupEmbedCards(xml,context.embedCards,name=>describe(context.embedCards.get(name)));
       xml=groupShapeIcons(xml,context.shapeIconGroups);
+      xml=groupChartOverlays(xml,context.chartOverlayGroups);
+      xml=groupChartCallouts(xml,context.chartCallouts,context.chartFrames);
       xml=groupTableIcons(xml,context.tableIconGroups,context.iconAlts);
       // The overlay entries of one `group` as one native group.
       xml=groupOverlays(xml,context.overlayGroups);

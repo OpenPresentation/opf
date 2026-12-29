@@ -1311,7 +1311,7 @@ _No named properties._
 | `paragraphSpacing` | no | `ref:ParagraphSpacing` | Blocks with 'text'. Extra space before each paragraph after the first, as a multiple of the size; without it none. |
 | `surface` | no | `ref:Surface` | The surface this block or group is drawn on, in its cell and behind its content, which is inset by the surface's padding: 'card', 'emphasis', 'none' or a SurfaceStyle. It replaces the design's surface (design.surface)... |
 | `icon` | no | `ref:Icon` | On a group: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one; its look (color, size, chip) is also the default of the icons inside the group. On a list or... |
-| `rule` | no | `ref:BlockRule` | A rule in the gap before ('above') or after ('below') this block or group, as wide as the block's cell: a separator between stacked blocks, such as notes or sections. On a block in a row it spans that block's column o... |
+| `rule` | no | `ref:BlockRule` | A rule in the gap before ('above') or after ('below') this block or group, as wide as the block's cell, or 'between' the blocks of this group: a separator between stacked blocks, such as notes or sections. On a block... |
 
 
 ### Shape
@@ -1435,16 +1435,19 @@ _No named properties._
 
 - Type: `object`
 - Required fields: `text`
-- Purpose: Quote content with optional attribution metadata. Use 'text' for the quoted text, 'attribution' for the credited person or organization, 'role' for that person's title and organization, 'photo' for their headshot and 'source' for a citation or URL. A string value in a quote field is shorthand for { "text": value }.
+- Purpose: Quote content with optional attribution metadata. Use 'text' for the quoted text, 'attribution' for the credited person or organization, 'role' for that person's title and organization, 'photo' for their headshot, 'logo' for their organization's logo, 'source' for a citation or URL, 'marks' for the quotation marks and 'order' to put the credit first. A string value in a quote field is shorthand for { "text": value }.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `text` | yes | `oneOf:string / array<ref:TextRun>` | Quoted text: a string, or TextRun[] for inline rich text (a colored phrase, bold, a link, or a citation or footnote marker). The engine draws the surrounding quotation marks. |
+| `text` | yes | `oneOf:string / array<ref:TextRun>` | Quoted text: a string, or TextRun[] for inline rich text (a colored phrase, bold, a link, or a citation or footnote marker). The engine draws the quotation marks (see 'marks'). |
 | `attribution` | no | `oneOf:string / array<ref:TextRun>` | Person or organization credited for the quote: a string, or TextRun[] for inline rich text (a bold name, a link). Drawn after the quote text, in the secondary text color (textSecondary) unless a run sets its own. |
 | `role` | no | `oneOf:string / array<ref:TextRun>` | Title and organization of the attributed person: a string, or TextRun[] for inline rich text. Drawn on its own line under the attribution; without an attribution it stands alone. It does not replace the attribution, s... |
 | `photo` | no | `ref:Asset` | Headshot of the attributed person, drawn as a circle beside the attribution and role lines (on the logical start side: left in a left-to-right deck, right in a right-to-left deck), or as a tall portrait beside the quo... |
 | `portrait` | no | `enum:avatar \| side` | How the `photo` is drawn. 'side' draws it as a tall picture at the start of the quote (about a quarter of its width, rounded, cropped around the upper third), the quote text beside it and centered against it; 'avatar'... |
 | `source` | no | `oneOf:string / array<ref:TextRun>` | Optional quote source, citation, or URL: a string, or TextRun[] for inline rich text (a link, an italic title). Follows the attribution and role after ' - '. |
+| `logo` | no | `ref:Asset` | Logo of the attributed organization (OPF 0.40), drawn whole, never cropped, over the attribution. It is up to twice the attribution's size high and no wider than a third of the quote. Give it alt text (validate's opf/... |
+| `marks` | no | `enum:inline \| none \| large` | The quotation marks (OPF 0.40). 'inline' draws the pair of the deck's language around the text, 'none' draws no marks, and 'large' draws one large opening mark in the primary color over the text and no others. Without... |
+| `order` | no | `enum:quote-first \| credit-first` | Whether the quote or its credit (the logo, photo, attribution, role and source) comes first (OPF 0.40). 'credit-first' draws the credit above the quote. |
 
 
 ### Code
@@ -1465,7 +1468,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: `value`
-- Purpose: Metric content with optional display metadata. Use 'value' for the primary value, 'label' for the metric name, 'description' for supporting context, 'unit' for a suffix/currency marker, 'delta' for change, 'trend' for direction, and 'sentiment' for whether the change is good news, 'format' for how a number value is written, 'better' for which direction of change is good news, 'data' to compute the value and the change from a dataset of this deck, and 'gauge' to draw the value on an arc agains...
+- Purpose: Metric content with optional display metadata. Use 'value' for the primary value, 'label' for the metric name, 'description' for supporting context, 'unit' for a suffix/currency marker, 'delta' for change, 'trend' for direction, and 'sentiment' for whether the change is good news, 'format' for how a number value is written, 'better' for which direction of change is good news, 'data' to compute the value and the change from a dataset of this deck, 'gauge' to draw the value on an arc, a ring, a...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -1480,7 +1483,9 @@ _No named properties._
 | `format` | no | `ref:NumberFormat` | How a number 'value' is written, the same pattern language as a number variable, a dataset column and a table cell ('0.0%', '$#,##0'), or 'short' in place of the digits to write a big number with K, M or B: 1250000 is... |
 | `data` | no | `ref:MetricData` | Computes the value and, optionally, the change from a dataset of this deck. While it resolves, engines draw the computed numbers; 'value' and 'delta' are then the last computed numbers, kept for readers that do not co... |
 | `better` | no | `enum:up \| down` | Which direction of change is good news. Without 'sentiment', an up trend is positive and a down trend negative when 'better' is "up" (the default), and the reverse when it is "down"; a flat trend is neutral. An explic... |
-| `gauge` | no | `ref:MetricGauge` | Draws the metric as a gauge: its value on a half-circle arc from 'min' (left) to 'max' (right), over optional bands, with an optional target tick, and the metric's text under the arc (the value inside the arc's bowl w... |
+| `gauge` | no | `ref:MetricGauge` | Draws the metric as a gauge: its value on a half-circle arc from 'min' (left) to 'max' (right), or on a ring, a bar or a row of icons ('style', OPF 0.40), over optional bands, with an optional target tick, and the met... |
+| `color` | no | `ref:ColorRef` | The color of the number, its unit beside it and the filled part of its gauge (OPF 0.40). Default: the primary color, or the text color where the primary is too faint on the slide. A named color such as 'negative' foll... |
+| `order` | no | `enum:value-first \| label-first` | Whether the value or the label comes first (OPF 0.40). 'label-first' draws the label above the value, or above its gauge. A layout that draws its metrics as tiles puts the label first either way. |
 
 
 ### Diagram
@@ -1728,9 +1733,9 @@ _No named properties._
 
 ### BlockRule
 
-- Type: `oneOf:enum:above | below / object`
+- Type: `oneOf:enum:above | below | between / object`
 - Required fields: none
-- Purpose: A horizontal rule (a 1-pixel hairline by default) drawn with a block (OPF 0.38): 'above' draws it in the gap before the block, 'below' in the gap after it, centered in the space composition leaves between the block and its neighbor, as wide as the block's cell. It takes no room of its own, so it has no length (it is always the cell's width) and no gap (it is always centered in the gap that is there). With no neighbor on that side it draws half a gap from the block; when the rule below one blo...
+- Purpose: A rule (a 1-pixel hairline by default) drawn with a block (OPF 0.38): 'above' draws it in the gap before the block, 'below' in the gap after it, centered in the space composition leaves between the block and its neighbor, as wide as the block's cell. It takes no room of its own, so it has no length (it is always the cell's width) and no gap (it is always centered in the gap that is there). With no neighbor on that side it draws half a gap from the block; when the rule below one block and the...
 
 _No named properties._
 
@@ -1885,21 +1890,93 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `type` | yes | `enum:100pct-stacked-area \| 100pct-stacked-bar \| 100pct-stacked-column \| area \| bar \| box-and-whisker \| bubble \| bullet \| column \| combo \| doughnut \| filled-radar \| funnel \| histogram \| line \| line-with-markers \| pareto \| pie \| radar \| radar-with-markers \| scatter \| scatter-straight-lines \| scatter-straight-lines-with-markers \| stacked-area \| stacked-bar \| stacked-column \| stacked-line \| stacked-line-with-markers \| stock \| sunburst \| treemap \| waterfall \| world` | Chart type, an engine vocabulary validated directly (no catalog lookup); each engine maps a type to its own chart model, and labels and picker groups are catalog display metadata. Category charts (column, bar, line, a... |
+| `type` | yes | `enum:100pct-stacked-area \| 100pct-stacked-bar \| 100pct-stacked-column \| area \| bar \| box-and-whisker \| bubble \| bullet \| column \| combo \| doughnut \| filled-radar \| funnel \| histogram \| line \| line-with-markers \| pareto \| pictogram \| pie \| radar \| radar-with-markers \| radial-bar \| scatter \| scatter-straight-lines \| scatter-straight-lines-with-markers \| stacked-area \| stacked-bar \| stacked-column \| stacked-line \| stacked-line-with-markers \| stock \| sunburst \| treemap \| waterfall \| world` | Chart type, an engine vocabulary validated directly (no catalog lookup); each engine maps a type to its own chart model, and labels and picker groups are catalog display metadata. Category charts (column, bar, line, a... |
 | `data` | yes | `oneOf:ref:ChartData / ref:DatasetRef` | Chart data. Inline data uses a tabular columns/rows shape; renderers convert rows to chart series internally. A DatasetRef ({ "dataset": "<id>" }) plots a top-level dataset instead. Data from a spreadsheet or file is... |
 | `mapping` | no | `ref:ChartMapping` | Optional column mapping by name: which column is the category, which is the X column of an XY chart, which columns are plotted, in order, and the columns some types read besides their series (a bubble's size, a bullet... |
-| `series` | no | `array<ref:ChartSeries>` | How single series are drawn, one entry per series that needs one; a series without an entry keeps the chart type's own look. The order of the entries means nothing: 'mapping.series' orders the plotted columns. An entr... |
+| `series` | no | `array<ref:ChartSeries>` | How single series are drawn, one entry per series that needs one: as columns or a line in a combo chart, and their line, fill, markers, forecast part and labels; a series without an entry keeps the chart type's own lo... |
 | `referenceLines` | no | `array<ref:ChartReferenceLine>` | Explicit numeric references on the chart's value axis, supported on the chart types with one value axis for every series: column, bar, line, line-with-markers, area and combo. A non-empty list on any other type (the s... |
+| `quadrants` | no | `ref:ChartQuadrants` | Two lines that divide a scatter or bubble chart into four named fields (OPF 0.40). On any other type it is ignored with a 'chart-option-adapted' warning. |
+| `comparisons` | no | `array<ref:ChartComparison>` | Brackets above the chart that state how much the value changed from one category to another (OPF 0.40). For column, stacked column, line, area and stacked area charts; on any other type they are ignored with a 'chart-... |
 | `bands` | no | `array<ref:ChartBand>` | Ranges of the value axis shaded behind the data, in increasing order: each band runs from the previous band's 'to' (the first from the axis minimum) to its own 'to'. Colors come from the scheme's neutrals, darkest fir... |
-| `axes` | no | `ref:ChartAxes` | The axes of the chart, one entry per axis: its title and, on an axis of numbers, where it starts and ends. Absent: no titles, and ends chosen from the data. A setting the chart type has no axis for (a title on a pie,... |
+| `axes` | no | `ref:ChartAxes` | The axes of the chart, one entry per axis: its title, its gridlines, labels and line, and, on an axis of numbers, where it starts and ends and the step between its numbers. Absent: no titles, ends and steps chosen fro... |
 | `legend` | no | `enum:none \| top \| bottom \| left \| right` | Optional legend position. 'none' hides the legend. Absent leaves it to the engines: a line chart of two to four series names its series at the line ends and a pie or one-series doughnut names its slices, with no legen... |
 | `dataLabels` | no | `oneOf:enum:none \| all \| highlighted \| related / ref:ChartDataLabels` | Optional data labels. "all" shows value labels on every mark at each type's default position (the same as { marks: "all" }), "highlighted" on the highlighted marks only (the same as { marks: "highlighted" }), "related... |
 | `alt` | no | `string` | Text alternative for the chart: what the data shows (the point and the key numbers), not 'a chart' or 'bar chart'. The preview exposes it as the chart's accessible name (role img with aria-label) and the PowerPoint ex... |
 | `colors` | no | `array<ref:ColorRef>` | Optional series colors, by position: entry i replaces palette color i, the color of series i (the i-th plotted value column), of slice or category i on a pie, doughnut, treemap or funnel chart, of top-level branch i o... |
+| `bars` | no | `ref:ChartBars` | The form of a column or bar chart's bars (OPF 0.40): how wide they are, rounded ends, and a combo's columns stacked. Absent keeps square bars of the default width. A part the type cannot draw is ignored with a 'chart-... |
+| `slices` | no | `ref:ChartSlices` | The form of a pie's or doughnut's slices (OPF 0.40): the size of the hole, where the first slice starts, and slices pulled out. On any other type it is ignored with a 'chart-option-adapted' warning. |
+| `pictogram` | no | `ref:ChartPictogram` | The icons of a 'pictogram' chart (OPF 0.40): which icon a row repeats, what one icon stands for, and how many a full row holds. On any other type it is ignored with a 'chart-option-adapted' warning. |
 | `colorBy` | no | `enum:series \| category` | What one color stands for. 'series' (the default for every type that has series): each series takes one color, every mark of it alike. 'category': a column or bar chart of one series colors each category's bar with it... |
 | `colorContrast` | no | `enum:as-written \| adjust` | What the engines do with an authored color ('colors', 'highlight.color') that has under 3:1 contrast against what the chart stands on: the card it sits in, else its block, group or region surface, else the slide backg... |
 | `highlight` | no | `ref:ChartHighlight` | Optional emphasis: the series and/or categories that carry the message. The engines draw the highlighted marks in the deck's primary (accent) color and every other mark in a muted neutral derived from the theme (a lig... |
 | `errorBars` | no | `array<ref:ChartErrorBars>` | Optional error bars: a line from each point of a series to an amount above and below it (or, along an XY chart's X axis, to its left and right), drawn under the series' marks. Use them for a margin of error or a range... |
+
+
+### ChartBars
+
+- Type: `object`
+- Required fields: none
+- Purpose: How a chart draws its bars and columns (see Chart.bars).
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `width` | no | `number` | The share of a category's space its bars fill together, 1 leaving no gap. Absent: a stacked bar fills two thirds, a lone bar five ninths, two bars side by side five sevenths. PowerPoint's widest gap is five bars, so o... |
+| `radius` | no | `number` | Radius of the corners at the bars' value end, in reference pixels; at most half a bar's thickness is drawn. Absent or 0: square. Supported on bars that stand side by side (column, bar, and a combo's unstacked columns)... |
+| `arrange` | no | `enum:side-by-side \| stacked` | Combo charts only: whether the column series stand side by side or on one another. Every other type says it by its name ('column', 'stacked-column'). |
+
+
+### ChartSlices
+
+- Type: `object`
+- Required fields: none
+- Purpose: How a pie or doughnut chart draws its slices (see Chart.slices).
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `hole` | no | `number` | The hole of a doughnut as a share of its width, drawn to a whole percent. On a pie it is ignored with a 'chart-option-adapted' warning. |
+| `startAngle` | no | `number` | Where the first slice starts, in degrees clockwise from the top, drawn to a whole degree. The slices follow clockwise in data order. |
+| `pulled` | no | `array<string>` | The slices drawn a little apart from the others, by category label as text, as 'highlight.categories' names them. The chart shrinks a little to keep them in its place. A name no row has is a 'chart-highlight-unknown-n... |
+
+
+### ChartQuadrants
+
+- Type: `object`
+- Required fields: none
+- Purpose: The four fields of a scatter or bubble chart (see Chart.quadrants). An empty object draws the two lines in the middle of the axes.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `x` | no | `number` | Where the upright line stands on the horizontal axis, which grows to hold it. Default: the middle of the axis. |
+| `y` | no | `number` | Where the level line stands on the value axis, which grows to hold it. Default: the middle of the axis. |
+| `names` | no | `array<string>` | The names of the fields in reading order: top left, top right, bottom left, bottom right. Each stands in the outer corner of its field; an empty string leaves one without a name. |
+
+
+### ChartComparison
+
+- Type: `object`
+- Required fields: `from`, `to`
+- Purpose: The change between two categories of a chart, drawn as a bracket with a label (see Chart.comparisons).
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `from` | yes | `string` | The category the change starts at, matched exactly. |
+| `to` | yes | `string` | The category it ends at, where the arrow points. |
+| `series` | no | `string` | The series whose values are compared. Default: the first series, or the whole stack of a stacked chart. |
+| `as` | no | `enum:percentage \| difference` | What the label states: the change in percent of the first value (+63%), or the difference in the units of the data (+20). A change from zero or from a negative value has no percentage and is stated as a difference. |
+| `label` | no | `string` | Text of your own in place of the computed change. It does not follow the data. |
+
+
+### ChartPictogram
+
+- Type: `object`
+- Required fields: none
+- Purpose: The icons of a pictogram chart (see Chart.pictogram). A value between two whole icons draws part of the last one.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `icon` | no | `ref:IconReference` | The icon every row repeats, such as "lucide:user". Default: a filled circle. A multicolor icon cannot take the colors of the chart, so the icon must have one color; any other is drawn as filled circles. |
+| `per` | no | `number` | What one icon stands for, in the units of the data: 1000 draws 4,500 as four and a half icons. Absent: 1 while no row needs more than 20 icons, else the round number that keeps the longest row within 20. A number that... |
+| `total` | no | `integer` | The icons a full row holds. Each row is filled up to its value and the rest are gray, so the reader sees the share. A row whose value needs more icons makes every row longer. Absent: each row ends at its value. |
 
 
 ### ChartErrorBars
@@ -1952,6 +2029,10 @@ _No named properties._
 | `title` | no | `string` | The title of the axis. Supported on the chart types that have a category/value (or X/Y) axis pair: column, bar, line, area, stock, the XY types, and the histogram, pareto, waterfall and box-and-whisker constructs; the... |
 | `min` | no | `number` | The number the axis starts at, in the data's own unit (0.2 for 20%). Absent: chosen from the data. For the value axes of column, bar, line, area (and their stacked forms), stock, bullet, combo and XY charts, and the c... |
 | `max` | no | `number` | The number the axis ends at, for the same axes and in the same unit as 'min'. Absent: chosen from the data. A 'max' below the highest plotted value is not used, and neither end is when 'min' is not the smaller; each i... |
+| `gridlines` | no | `anyOf:enum:none \| solid \| dot \| dash \| longDash \| dashDot \| longDashDot \| longDashDotDot \| sysDot \| sysDash \| sysDashDot \| sysDashDotDot / ref:ChartLineStroke` | The lines across the plot at the axis's numbers (between its categories on a category axis). "none" draws none; a dash name such as "dot" is { "dash": "dot" }. Default: thin solid lines on the value axis, none on the... |
+| `labels` | no | `anyOf:const:"none" / object` | The numbers or names along the axis. "none" leaves them out and gives their room to the plot. Default: the chart text size and its quiet text color. |
+| `step` | no | `number` | The distance between two numbers on the axis, in the data's own unit; on a 100% stacked chart in percent. The axis then starts and ends on such a number, unless 'min' or 'max' fixes that end; the numbers count from th... |
+| `line` | no | `ref:ChartLineStroke` | The line of the axis itself, or 'none'. Default: a thin line, 4/3 reference pixels (1 point). |
 
 
 ### ChartSeries
@@ -1965,6 +2046,13 @@ _No named properties._
 | `name` | yes | `string` | The series: the name of its data column, matched exactly. |
 | `draw` | no | `enum:column \| line` | Combo charts only (type 'combo'): whether the series is drawn as clustered columns or as a line with markers. Absent on every series: the last plotted series is the line (the last one that is not 'column') and the oth... |
 | `axis` | no | `enum:value \| secondary` | Combo charts only: the value axis a line series is plotted against. 'secondary' is a second axis at the end of the plot (the right; the left in a right-to-left deck) with its own scale; its tick labels use the number... |
+| `stroke` | no | `ref:ChartLineStroke` | The line of a line series, or the outline of its bars, area or bubbles. A color here is the color of a line series in the legend too. Default on a line: the series color, 8/3 reference pixels (2 points), solid; defaul... |
+| `forecastFrom` | no | `string` | The category from which on the values are a forecast. A line is dashed from the point before it, and a column or bar from there on is drawn as an outline. For line and bar series over categories. |
+| `curve` | no | `enum:straight \| smooth` | How a line series joins its points. A smooth curve can rise or fall past the values between two points. |
+| `marker` | no | `anyOf:enum:none \| circle \| square \| diamond / object` | The mark at each point of a line or scatter series: a shape name, which is { "shape": }, or an object. Default: what the chart type draws. |
+| `fill` | no | `anyOf:const:"none" / ref:ColorRef` | The color of the series' bars, area, bubbles or points, over the chart's 'colors'; "none" leaves bars, an area or bubbles as outlines. A line takes its color from 'stroke'. |
+| `opacity` | no | `number` | How solid the series is drawn, from 0 (invisible) to 1. |
+| `dataLabels` | no | `object` | The look of this series' data labels, over the chart's own 'dataLabels'. In a chart that states no data labels, or 'none', it labels this series alone. |
 
 
 ### ChartHighlight
@@ -1995,6 +2083,9 @@ _No named properties._
 | `content` | no | `oneOf:enum:value \| percent \| category / array<enum:value \| percent \| category>` | Which parts a label shows. Defaults to ['value']. 'percent' is the share of the total and exists only on pie and doughnut charts. 'category' is the row's category: its name on most types; the X value on a plain scatte... |
 | `position` | no | `enum:auto \| center \| inside-end \| inside-base \| outside-end \| above \| below \| left \| right` | Where a label sits relative to its mark. 'auto' (the default) is the type's default: outside-end for clustered columns and bars (inside-base when the chart has 'errorBars', so the bars do not cross the labels), pie sl... |
 | `separator` | no | `string` | Text between the parts of a label that shows more than one. Defaults to ', '. |
+| `fontSize` | no | `number` | Size of the labels in points (OPF 0.40). Absent: the chart text size, which follows the chart's size. On the types drawn by PowerPoint's newer chart engine (histogram, pareto, waterfall, funnel, treemap, sunburst, box... |
+| `color` | no | `ref:ColorRef` | Text color of the labels (OPF 0.40), drawn as written. Absent: the engines choose the color that reads on what each label stands on. |
+| `chip` | no | `ref:ColorRef` | Color of a rounded box behind each label (OPF 0.40). Absent: no box. Without a 'color' the text takes the color that reads on the box. |
 | `marks` | no | `oneOf:enum:all \| highlighted \| related / object` | Which marks carry a label: a tier of the chart's 'highlight', or the tier plus marks named here. A label never changes a mark's color: 'highlight' says what the story is about, 'marks' says which numbers the reader ne... |
 
 
@@ -2280,14 +2371,16 @@ _No named properties._
 
 - Type: `object`
 - Required fields: `max`
-- Purpose: A metric's gauge (see Metric.gauge): the range its value is drawn against, with optional bands and a target.
+- Purpose: A metric's gauge (see Metric.gauge): the range its value is drawn against and how it is drawn ('style'), with optional bands and a target.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `min` | no | `ref:FiniteNumber` | The value at the arc's start (its left end). |
-| `max` | yes | `ref:FiniteNumber` | The value at the arc's end (its right end). Must be greater than 'min' ('metric-gauge-range' warning otherwise, and no gauge is drawn). |
-| `bands` | no | `array<ref:ChartBand>` | Ranges of the gauge shaded along its arc, as a chart's bands: each from the previous 'to' (the first from 'min') to its own 'to'. A band without a color is a neutral; a band with one is a light tint of it, and the val... |
-| `target` | no | `ref:FiniteNumber` | A value marked by a tick across the arc. A target outside 'min' to 'max' is not drawn ('metric-gauge-range' warning). |
+| `style` | no | `enum:arc \| ring \| bar \| icons` | How the gauge is drawn (OPF 0.40). 'arc': a half circle with the value in its bowl. 'ring': a full circle filled clockwise from the top, the value in its middle. 'bar': a straight bar filled from the start, under the... |
+| `icon` | no | `ref:IconReference` | The icon the 'icons' style repeats (OPF 0.40), such as "lucide:user". Default: a filled circle. The other styles draw no icon. A multicolor icon cannot be drawn gray, so the icon must have one color; any other is draw... |
+| `min` | no | `ref:FiniteNumber` | The value at the gauge's start: the left end of an arc, the top of a ring, the start of a bar. |
+| `max` | yes | `ref:FiniteNumber` | The value at the gauge's end: the right end of an arc, a full turn of a ring, the end of a bar. Must be greater than 'min' ('metric-gauge-range' warning otherwise, and no gauge is drawn). |
+| `bands` | no | `array<ref:ChartBand>` | Ranges of the gauge shaded along it, as a chart's bands: each from the previous 'to' (the first from 'min') to its own 'to'. A band without a color is a neutral; a band with one is a light tint of it, and the value ta... |
+| `target` | no | `ref:FiniteNumber` | A value marked by a tick across the gauge (the 'icons' style draws none). A target outside 'min' to 'max' is not drawn ('metric-gauge-range' warning). |
 
 
 ### MetricData
