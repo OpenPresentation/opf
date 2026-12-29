@@ -63,7 +63,7 @@
     "playwright": "1.66.1",
     "tsup": "^9.0.0",
     "typescript": "~5.9.3",
-    "workerd": "1.20261217.1"
+    "workerd": "1.20261223.1"
   },
   "peerDependencies": {
     "@openpresentation/opf-render": "workspace:^"

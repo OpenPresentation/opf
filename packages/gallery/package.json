@@ -87,10 +87,10 @@
     "@material-symbols/svg-400": "0.51.0",
     "@phosphor-icons/core": "2.1.1",
     "healthicons": "3.1.0",
-    "paper": "0.12.18",
+    "paper": "0.17.1",
     "resvg-napi": "0.15.2",
-    "@tabler/icons": "3.60.0",
-    "lucide-static": "1.72.0",
+    "@tabler/icons": "3.62.0",
+    "lucide-static": "1.96.0",
     "typescript": "~5.9.3"
   }
 }

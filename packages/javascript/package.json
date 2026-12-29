@@ -220,7 +220,7 @@
     "sharp": "0.35.6",
     "tsup": "^9.0.0",
     "typescript": "~5.9.3",
-    "workerd": "1.20261217.1"
+    "workerd": "1.20261223.1"
   },
   "peerDependencies": {
     "@openpresentation/opf-odp": "^0.39.1",
