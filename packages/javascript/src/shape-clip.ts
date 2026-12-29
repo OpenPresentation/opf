@@ -65,7 +65,10 @@ function cutLine(line: Point[], edges: Edge[], closed: boolean): Point[][] {
       if (a < 0) start = Math.max(start, a / (a - b)); else if (b < 0) end = Math.min(end, a / (a - b));
     }
     if (end - start <= EDGE) { current = undefined; continue; }
-    if (!current || start > 0) pieces.push(current = [between(from, to, start)]);
+    if (!current || start > 0) {
+      current = [between(from, to, start)];
+      pieces.push(current);
+    }
     current.push(between(from, to, end));
     if (end < 1) current = undefined;
   }
