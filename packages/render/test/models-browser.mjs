@@ -15,6 +15,7 @@ const deck = {
     {id: 'lid', title: 'Its lid', model: {src, alt: 'The lid', view: {turn: 60, tilt: 20, zoom: 2, at: 'Lid'}, labels: {Lid: 'Steel lid'}}},
     {id: 'inside', title: 'What is inside', model: {src, alt: 'The device apart', view: {turn: 30, tilt: 15}, labels: {Battery: '20-hour battery'}, apart: 'click'}},
     {id: 'words', title: 'Words only', text: 'No model here.'},
+    {id: 'later', title: 'After a click', reveal: 'blocks', blocks: [{text: 'First the words.'}, {model: {src, alt: 'The device', labels: {Lid: 'Steel lid'}}}]},
     {id: 'gone', title: 'Not there', model: {src: 'media/gone.glb', alt: 'Another device'}},
   ],
 };
@@ -67,6 +68,12 @@ try {
   await until(() => shownLabels().join() === '20-hour battery');
   await page.evaluate(() => session.next());
   await until(() => !stage());
+  await page.evaluate(() => session.next());
+  await page.evaluate(() => session.next());
+  await until(() => stage());
+  assert.equal(await page.evaluate(() => stage().offsetParent !== null || shownLabels().length > 0), false, 'a model that a click brings is not there before it');
+  await page.evaluate(() => session.next());
+  await until(() => stage().offsetParent !== null && shownLabels().join() === 'Steel lid');
   await page.evaluate(() => session.next());
   await page.waitForTimeout(800);
   assert.match(await page.evaluate(() => player.textContent), /Another device/, 'a model that is not there is a sign with its name');

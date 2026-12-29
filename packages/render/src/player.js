@@ -476,11 +476,11 @@ function mountAudience({ doc, win, container, session, embeds, models, prepared,
       clock.stop();
       if (!carried) view.stage?.clear();
       const { width, height } = drawInto(parts.slide, svg, doc);
-      if (carried || !moves) view.showModels();
       view.afterClip = undefined;
       if (change.moved && view.paused) { view.paused = false; view.holds.delete("paused"); clock.release("paused"); }
       showSteps(parts.slide, revealSteps(svg), cursor.step);
       view.steps = revealSteps(svg);
+      if (carried || !moves) view.showModels();
       view.clips = mountLiveClips({
         host: parts.slide, svg: parts.slide.firstElementChild, baseUrl: store.baseUrl, ...(store.address ? { resolve: store.address } : {}), document: doc, autoplay: false,
         onstate: () => view.showPlayback(), onend: (clip) => view.clipEnded(clip), onerror: (clip, message) => session.report("clip-failed", message, clip.path),
@@ -538,6 +538,7 @@ function mountAudience({ doc, win, container, session, embeds, models, prepared,
       if (shows) parts.live.textContent = wordsOf(arriving.parts);
       view.clips?.place();
       view.live?.place?.();
+      view.stage?.step();
       for (const entry of view.clips?.clips ?? []) {
         const now = shownNow(entry.area);
         if (!now && entry.playing) entry.pause();

@@ -121,7 +121,7 @@ export function createModelStage({ document: doc, read, file, reduced = () => fa
     renderer.clear();
     renderer.setScissorTest(true);
     for (const entry of entries) {
-      if (!entry.now) continue;
+      if (!entry.now || entry.away) continue;
       const { now } = entry, turn = (now.turn * Math.PI) / 180, tilt = (now.tilt * Math.PI) / 180, k = h / height;
       camera.aspect = width / height;
       camera.near = now.distance * 0.02;
@@ -194,7 +194,7 @@ export function createModelStage({ document: doc, read, file, reduced = () => fa
     last = time;
     let more = false;
     for (const entry of entries) {
-      if (!entry.now) continue;
+      if (!entry.now || entry.away) continue;
       entry.settling = false;
       const { flight } = entry;
       if (flight) {
@@ -278,6 +278,11 @@ export function createModelStage({ document: doc, read, file, reduced = () => fa
     for (const { node } of entry.labels ?? []) node.remove();
     entry.group.style.visibility = "";
   }
+  const onSlide = (entry) => entry.area.getClientRects().length > 0;
+  function leave(entry, away) {
+    entry.away = away;
+    for (const node of [entry.box, ...entry.labels.map((label) => label.node)]) node.style.display = away ? "none" : "";
+  }
   /** One model of the slide, from the moment its file is there. */
   function enter(entry, model, from) {
     entry.model = model;
@@ -296,7 +301,10 @@ export function createModelStage({ document: doc, read, file, reduced = () => fa
     entry.box = controls(entry);
     layer.append(entry.box);
     entry.group.style.visibility = "hidden";
-    if (entry.value.apart === "auto" && model.shape.comesApart) { entry.open = true; entry.paint(); fly(entry, goal(entry, 1), from ? FLIGHT : APART); }
+    entry.away = false;
+    // A click brings it later (the slide's `reveal`): until then nothing of it is there.
+    if (!onSlide(entry)) leave(entry, true);
+    else if (entry.value.apart === "auto" && model.shape.comesApart) { entry.open = true; entry.paint(); fly(entry, goal(entry, 1), from ? FLIGHT : APART); }
     else if (from) fly(entry, start, FLIGHT);
     last = win.performance.now();
     draw();
@@ -307,12 +315,12 @@ export function createModelStage({ document: doc, read, file, reduced = () => fa
     carries(svg) {
       let slide = svg;
       if (typeof svg === "string") { const template = doc.createElement("template"); template.innerHTML = svg; slide = template.content; }
-      return modelsOfSvg(slide).some(({ value }) => entries.some((entry) => entry.now && entry.value.src === value.src));
+      return modelsOfSvg(slide).some(({ value }) => entries.some((entry) => entry.now && !entry.away && entry.value.src === value.src));
     },
     show(svg, after) {
       if (destroyed || current === svg) return;
       current = svg;
-      const turn = ++visit, before = entries.filter((entry) => entry.now);
+      const turn = ++visit, before = entries.filter((entry) => entry.now && !entry.away);
       for (const entry of entries) off(entry);
       entries = modelsOfSvg(svg);
       if (!entries.length) { stage.clear(); return; }
@@ -331,9 +339,23 @@ export function createModelStage({ document: doc, read, file, reduced = () => fa
       }
       draw();
     },
+    /** A click showed or took away parts of the slide. */
+    step() {
+      for (const entry of entries) {
+        if (!entry.now || entry.away === !onSlide(entry)) continue;
+        leave(entry, !entry.away);
+        entry.flight = undefined;
+        entry.open = false;
+        entry.now = goal(entry, 0);
+        if (!entry.away && entry.value.apart === "auto" && entry.model.shape.comesApart) { entry.open = true; fly(entry, goal(entry, 1), APART); }
+        entry.paint();
+      }
+      draw();
+      wake();
+    },
     clear() { current = undefined; visit++; for (const entry of entries) off(entry); entries = []; win.cancelAnimationFrame(frameRequest); frameRequest = 0; layer.remove(); },
     freeze() {
-      if (!entries.some((entry) => entry.now)) return undefined;
+      if (!entries.some((entry) => entry.now && !entry.away)) return undefined;
       const still = layer.cloneNode(false), copy = doc.createElement("canvas");
       still.removeAttribute("data-opf-live-models");
       copy.width = canvas.width; copy.height = canvas.height;

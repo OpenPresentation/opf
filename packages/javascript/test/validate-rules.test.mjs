@@ -37,7 +37,7 @@ test('every rule has a stable id, a category, a cost, a rationale and an entry i
 	// FR-12 added chip-unsupported-payload, chip-unused and icon-chip-adapted.
 	// OPF 0.38 added chart-stock-series, diagram-highlight-adapted and diagram-highlight-unknown-name; FR-18 rule-not-drawn, and header-footer-size-raised (the header's and footer's text style).
 	// OPF 0.38.1 (shaded map) added chart-map-unknown-place.
-	assert.equal(validationRules.length, 165);
+	assert.equal(validationRules.length, 166);
 	const seen = new Set();
 	for (const info of validationRules) {
 		assert.match(info.id, /^opf\/[a-z][a-z0-9-]*$/);

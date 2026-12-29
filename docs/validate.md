@@ -357,8 +357,8 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/background-monotony`](#opfbackground-monotony) | Layout | info | composition | 8 or more slides in a row are drawn on one background tone. |
 | [`opf/variable-overflow`](#opfvariable-overflow) | Layout | warning | composition | A variable's value is longer than the room its declaration allows. |
 | [`opf/embed-credentials`](#opfembed-credentials) | Content | warning | structure | An embed address carries what looks like a credential. |
-| [`opf/model-file-type`](#opfmodel-file-type) | Content | warning | structure | A 3D model is not a .glb file. |
 | [`opf/video-data-uri`](#opfvideo-data-uri) | Content | warning | structure | A clip is written into the document as a data URI. |
+| [`opf/model-file-type`](#opfmodel-file-type) | Content | warning | structure | A 3D model is not a .glb file. |
 | [`opf/run-weight-bold`](#opfrun-weight-bold) | Content | warning | structure | A run's bold and fontWeight disagree. |
 | [`opf/text-option-ignored`](#opftext-option-ignored) | Content | warning | structure | A text option has nothing to act on. |
 | [`opf/header-footer-size-raised`](#opfheader-footer-size-raised) | Content | warning | structure | The header's or footer's size is under the readability floor. |
@@ -1446,6 +1446,14 @@ Default severity: **warning**. Cost: structure. An embed address carries what lo
 
 **Approximations.** Matches the parameter names by word, not by letters: `api_key` and `accessToken` match, `monkey` does not. The value is never read, and nothing is fetched.
 
+### `opf/video-data-uri`
+
+Default severity: **warning**. Cost: structure. A clip is written into the document as a data URI.
+
+**Why.** A clip in the document makes it large and slow to open, compare and send, so no engine plays it: the slide shows its `preview`. Keep the clip as a file beside the document or at an https address.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
 ### `opf/model-file-type`
 
 Default severity: **warning**. Cost: structure. A 3D model is not a .glb file.
@@ -1455,14 +1463,6 @@ Default severity: **warning**. Cost: structure. A 3D model is not a .glb file.
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
 **Approximations.** Reads the ending of the address only; the file is not opened.
-
-### `opf/video-data-uri`
-
-Default severity: **warning**. Cost: structure. A clip is written into the document as a data URI.
-
-**Why.** A clip in the document makes it large and slow to open, compare and send, so no engine plays it: the slide shows its `preview`. Keep the clip as a file beside the document or at an https address.
-
-**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
 ### `opf/run-weight-bold`
 
