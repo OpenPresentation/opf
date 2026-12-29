@@ -53,6 +53,20 @@ function drawnLines(target, path, source) {
   return lines;
 }
 
+/** Whether the drawn lines of a target are the input's text, so the text can be edited on its drawing. Text with nothing drawn is not. */
+export function tracesInput({target, path, source}) {
+  const lines = drawnLines(target, path, source);
+  if (!lines?.length) return false;
+  // Every character that is not white space is on a drawn line.
+  const text = textInputMap(source).text;
+  let at = 0;
+  for (const line of lines) {
+    if (text.slice(at, line.start).trim()) return false;
+    at = line.end;
+  }
+  return !text.slice(at).trim();
+}
+
 /**
  * Width in CSS pixels at which the input's own wrapping breaks its value where the canvas drew the line breaks.
  *

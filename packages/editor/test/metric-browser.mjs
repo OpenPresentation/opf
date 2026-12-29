@@ -104,10 +104,11 @@ try {
     const input=page.getByRole('textbox',{name:'Edit description inline',exact:true});
     const selection=await input.evaluate(node=>{
       const style=getComputedStyle(node),svg=document.querySelector('#canvas svg');
-      return {color:style.color,selectionColor:getComputedStyle(node,'::selection').color,start:node.selectionStart,end:node.selectionEnd,length:node.value.length,alignment:style.textAlign,lineHeight:parseFloat(style.lineHeight),width:parseFloat(style.width),scale:svg.getBoundingClientRect().width/svg.viewBox.baseVal.width};
+      return {drawn:getComputedStyle(document.querySelector('[data-canvas-editing]')).opacity,color:style.color,selectionColor:getComputedStyle(node,'::selection').color,start:node.selectionStart,end:node.selectionEnd,length:node.value.length,alignment:style.textAlign,lineHeight:parseFloat(style.lineHeight),width:parseFloat(style.width),scale:svg.getBoundingClientRect().width/svg.viewBox.baseVal.width};
     });
     assert.equal(selection.start,0);assert.equal(selection.end,selection.length);
-    assert.notEqual(selection.color,'rgba(0, 0, 0, 0)');assert.equal(selection.color,selection.selectionColor);
+    // The text is edited on its drawing: the input's own is transparent and the drawn one stays visible under it.
+    assert.equal(selection.color,'rgba(0, 0, 0, 0)');assert.equal(selection.color,selection.selectionColor);assert.equal(selection.drawn,'1');
     assert.equal(selection.alignment,side);
     const part=geometry.parts.find(p=>p.role==='description');
     assert.ok(Math.abs(selection.lineHeight/selection.scale-part.fit.lineHeight)<.01);

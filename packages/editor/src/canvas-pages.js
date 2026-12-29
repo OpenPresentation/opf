@@ -63,7 +63,7 @@ export function createCanvasPages(root, { labels: custom, onChange } = {}) {
   const paint = () => {
     for (const [index, button] of [...buttons.children].entries()) {
       button.setAttribute("aria-pressed", String(index === page));
-      button.style.background = index === page ? "#7765d0" : "transparent";
+      button.style.background = index === page ? ACCENT : "transparent";
       button.style.color = index === page ? "#fff" : "inherit";
     }
   };
@@ -135,3 +135,5 @@ export function createCanvasPages(root, { labels: custom, onChange } = {}) {
     destroy() { bar.remove(); layer.remove(); },
   };
 }
+
+import { ACCENT } from "./canvas-look.js";
