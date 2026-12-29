@@ -34,14 +34,14 @@ A payload is a block, a slide or region that holds one content field, or a group
 | text | timeline | when plain | `blank lines`, `text formatting`. Lines like `2024 — Launch`, `Q1 2026: Pilot`, `Jan - Kickoff`, `2026-03` give `when`; an indented line is the previous event's description; `looseWhen: true` also splits `Label: text` |
 | text | table | when plain | Markdown pipe tables (the separator row makes the headings), tab-separated lines, or `delimiter`/`header` options. Refused without that structure or with uneven rows |
 | list | text | when plain, no descriptions, levels in order | `list nesting levels (renumbered...)` for gaps in levels; `list item descriptions (kept as indented lines)`. Levels are written as 2-space indentation |
-| list | timeline | no when the list nests | `list nesting levels`, `text formatting` (of the date label). `2024 — Launch` gives `when`; an item's description is the event's description |
+| list | timeline | no when the list nests | `list nesting levels`, `text formatting` (of the date label). `2024 — Launch` gives `when`; an item's description, `phase`, `color` and `icon` are the event's; loses `list item pictures`, `list item highlight` |
 | list | table | yes without nesting | `list nesting levels`. One column, or text and description when any item has one; no headings are invented |
 | quote | text | yes | text, then `— attribution, role` (the role joins the attribution after a comma), then `— source` (the source line is plain when there is no attribution or role); loses the `quote photo` |
 | metric | text | no with a trend or sentiment | `metric trend`, `metric sentiment` |
 | code | text | yes with `fences: "auto"` (default) | A fenced block keeps the language and file name; with `fences: "never"` the loss is `code language`, `code filename` |
-| timeline | text | yes | `timeline name`, `timeline description` for the metadata a text cannot hold; `when: what`, then the description indented |
-| timeline | list | yes | `timeline name`, `timeline description`; `when: what` is the item text, the description its description |
-| timeline | table | yes | `timeline name`, `timeline description`. Columns `When`, `What`, `Description` only for the fields used |
+| timeline | text | yes without a look | `timeline name`, `timeline description`, `timeline look` (`style`, `marker`, `bleed`), `timeline columns`, and `timeline event status`, `duration`, `start`, `phase`, `icon` or `color` for what a text cannot hold; `when: what`, then the description indented |
+| timeline | list | yes without a look | As for text, but an event's `phase`, `icon` and `color` are the item's; `when: what` is the item text, the description its description |
+| timeline | table | yes without a look | As for text. Columns `When`, `What`, `Description` only for the fields used |
 | chart | table | no | `chart type`. Only inline `columns` and `rows`, or a dataset; a chart without them is refused |
 | table | chart | yes | Refused unless every column has a plain label and every value after the first column is a number, a numeric string or empty; type `column` |
 | table | list | no | `column headings`; `table columns beyond the second (joined into the description)`; `cell styles`. First column is the item, the other columns the description. Merged cells are refused |

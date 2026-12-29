@@ -411,7 +411,7 @@ function collectSamples(context: RuleSlide): TextSample[] {
 				parts.push({
 					path: typeof part.path === 'string' && part.path.startsWith('slides.') ? pointerOfDotted(part.path) : itemPath,
 					sizePx: part.fit.fontSize / scale,
-					color: role === 'footer' ? itemDesign.colors.mutedText : valueColor && valueRole(role) ? valueColor : item.timelineLayout ? timelineTextColor(part as { status?: 'done' | 'current' | 'planned' }, { background: itemDesign.colors.background, primary: itemDesign.colors.primary, text: itemDesign.colors.text, mutedText: itemDesign.colors.mutedText }) : itemDesign.colors.text,
+					color: role === 'footer' ? itemDesign.colors.mutedText : typeof part.paint?.hex === 'string' ? part.paint.hex : valueColor && valueRole(role) ? valueColor : item.timelineLayout ? timelineTextColor(part as { status?: 'done' | 'current' | 'planned' }, { background: itemDesign.colors.background, primary: itemDesign.colors.primary, text: itemDesign.colors.text, mutedText: itemDesign.colors.mutedText }) : itemDesign.colors.text,
 					label: item.field === 'quote' ? (role === 'footer' ? 'Quote attribution' : 'Quote') : item.field === 'metric' ? (role === 'value' ? 'Metric value' : 'Metric label') : 'Timeline text',
 					...(ownValueColor !== undefined && valueRole(role) ? { colorPath: `${itemPath}/color` } : {}),
 				});

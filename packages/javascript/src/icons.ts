@@ -499,6 +499,8 @@ export function documentIcons(input: unknown): { path: string; value: unknown }[
     // OPF 0.40: the icon a pictogram chart repeats.
     if (isRec(value.chart) && isRec(value.chart.pictogram)) add(value.chart.pictogram.icon, `${path}.chart.pictogram.icon`);
     if (Array.isArray(value.list)) value.list.forEach((entry, index) => { if (isRec(entry)) add(entry.icon, `${path}.list.${index}.icon`); });
+    const timeline = value.timeline, events = Array.isArray(timeline) ? timeline : isRec(timeline) ? timeline.events : undefined;
+    if (Array.isArray(events)) events.forEach((event, index) => { if (isRec(event)) add(event.icon, `${path}.timeline.${Array.isArray(timeline) ? '' : 'events.'}${index}.icon`); });
     // OPF 0.40: the icons in a table's cells.
     if (isRec(value.table)) {
       const cells = (row: readonly unknown[], at: string) => { row.forEach((cell, index) => { if (isRec(cell)) add(cell.icon, `${at}.${index}.icon`); }); };

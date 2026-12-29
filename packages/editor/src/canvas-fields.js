@@ -64,11 +64,14 @@ export function createCanvasDraft(presentation, path, value) {
 
 /** The progress states of a timeline event (`TimelineEvent.status`). */
 export const TIMELINE_STATUS_CHOICES = Object.freeze(["done", "current", "planned"]);
+/** The fixed choices of a timeline's own look (`Timeline.style`, `Timeline.marker`). */
+export const TIMELINE_LOOK_CHOICES = Object.freeze({ style: ["line", "stems", "gantt"], marker: ["dot", "ring", "badge"] });
 /** The trends of a metric (`Metric.trend`); LH-123 edits them from the arrow drawn for the trend. */
 export const METRIC_TREND_CHOICES = Object.freeze(["up", "down", "flat"]);
 /** The fixed choices of a form field, or undefined for free text: an event's `status` inside a timeline payload, a metric's `trend`. */
 export function fieldChoices(field) {
   const segments = splitOpfPath(field.path);
+  if (segments.at(-2) === "timeline" && Object.hasOwn(TIMELINE_LOOK_CHOICES, segments.at(-1))) return TIMELINE_LOOK_CHOICES[segments.at(-1)];
   if (segments.at(-1) === "trend" && segments.at(-2) === "metric") return METRIC_TREND_CHOICES;
   return segments.at(-1) === "status" && segments.at(-3) === "timeline"
     ? TIMELINE_STATUS_CHOICES
@@ -83,14 +86,16 @@ export function isDiagramSource(field) {
 }
 /**
  * A blank copy of `value`'s shape for the "Add" button: texts empty, numbers 0, booleans false, `type`, `mode` and
- * `language` kept. A timeline event's `status` is left out, so a new event starts with no status instead of a copy.
+ * `language` kept. What says how one entry looks (LOOK_KEYS) is left out, so a new event starts with no status, phase or color instead of a copy.
  */
+/** What says how one entry looks (an event's status, phase, start and color, an entry's icon, picture and highlight): a new entry starts without them. */
+const LOOK_KEYS = new Set(["status", "phase", "start", "color", "icon", "highlight"]);
 export function emptyLike(value, key = "") {
   if (Array.isArray(value)) return value.map((child) => emptyLike(child));
   if (value && typeof value === "object")
     return Object.fromEntries(
       Object.entries(value)
-        .filter(([name]) => name !== "status")
+        .filter(([name]) => !LOOK_KEYS.has(name))
         .map(([name, child]) => [name, emptyLike(child, name)]),
     );
   if (typeof value === "number") return 0;

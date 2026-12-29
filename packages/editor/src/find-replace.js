@@ -98,11 +98,14 @@ function payloadFields(fields, state, base, payload, prefix = "") {
   const events = Array.isArray(timeline) ? timeline : isObject(timeline) ? timeline.events : undefined;
   const timelineBase = Array.isArray(timeline) ? at("timeline") : at("timeline", "events");
   if (isObject(timeline)) field(fields, state, at("timeline", "name"), timeline.name, `${prefix}Timeline name`);
+  if (isObject(timeline) && Array.isArray(timeline.columns))
+    timeline.columns.forEach((column, index) => field(fields, state, at("timeline", "columns", String(index)), column, `${prefix}Timeline column ${index + 1}`, "timeline"));
   if (Array.isArray(events)) {
     events.forEach((event, index) => {
       if (!isObject(event)) return;
       field(fields, state, [...timelineBase, String(index), "when"], event.when, `${prefix}Timeline event ${index + 1} date`, "timeline");
       field(fields, state, [...timelineBase, String(index), "what"], event.what, `${prefix}Timeline event ${index + 1}`, "timeline");
+      field(fields, state, [...timelineBase, String(index), "phase"], event.phase, `${prefix}Timeline event ${index + 1} phase`, "timeline");
     });
   }
   const chart = payload.chart;

@@ -135,6 +135,7 @@ function deck(c, colorScheme, named = c, text = () => c) {
 		{ covers: ["Metric.color"], slide: { title: "Metric", metric: { value: "42%", label: "Share", color: text("Metric") } } },
 		{ covers: ["DiagramHighlight.color", "DiagramHighlight.mutedColor"], slide: { title: "Diagram", diagram: { source: "flowchart LR\n  Build --> Ship", highlight: { nodes: ["Ship"], color: c, mutedColor: c } } } },
 		{ covers: ["ListItem.color"], slide: { title: "Steps", layout: "process", list: [{ text: "Order", color: c }, "Pack", "Ship"] } },
+		{ covers: ["TimelineEvent.color"], slide: { title: "Dates", timeline: { style: "gantt", events: [{ what: "Order", color: c, start: 1, duration: 2 }, { what: "Ship", duration: 1 }] } } },
 		{ covers: ["TextRun.color"], slide: { title: "Runs", text: [{ text: "Churn up", color: text("Runs") }, " this quarter"] } },
 	];
 	return { covers: slides.flatMap((entry) => entry.covers), document: { name: "Every position", language: "en-US", assets: { pixel }, design: { theme: "studio", colorScheme }, slides: slides.map((entry) => entry.slide) } };

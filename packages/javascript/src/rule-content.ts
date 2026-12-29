@@ -122,11 +122,14 @@ export function textValues(slide: Rec, slidePath: string): TextValue[] {
 		const timeline = node.timeline,
 			events = Array.isArray(timeline) ? timeline : Array.isArray(rec(timeline).events) ? rec(timeline).events : [];
 		if (typeof rec(timeline).name === 'string') push(at('timeline', 'name'), rec(timeline).name, 'timeline', 'timeline');
+		if (Array.isArray(rec(timeline).columns)) (rec(timeline).columns as unknown[]).forEach((column, index) => { push(at('timeline', 'columns', index), column, 'timeline', 'timeline'); });
 		if (Array.isArray(rec(timeline).description)) push(at('timeline', 'description'), rec(timeline).description, 'timeline', 'timeline');
 		events.forEach((event: Rec, index: number) => {
 			const base = Array.isArray(timeline) ? ['timeline', index] : ['timeline', 'events', index];
 			push(at(...base, 'when'), event?.when, 'timeline', 'timeline');
 			push(at(...base, 'what'), event?.what, 'timeline', 'timeline');
+			// A phase is drawn once over the events that follow each other with its name.
+			if (event?.phase !== undefined && event.phase !== events[index - 1]?.phase) push(at(...base, 'phase'), event.phase, 'timeline', 'timeline');
 			if (Array.isArray(event?.description)) push(at(...base, 'description'), event.description, 'timeline', 'timeline');
 		});
 	}

@@ -36,6 +36,7 @@ import {
   tableToList,
   tableToMetrics,
   tableToTextLines,
+  noteTimeline,
   tableToTimeline,
   textLinesToTable,
   timelineToTable,
@@ -174,12 +175,7 @@ function toLines(kind: ContentKind, content: Json, options: ConvertOptions, loss
     }
     case "timeline": {
       const events: Json[] = Array.isArray(content) ? content : content.events;
-      if (!Array.isArray(content)) {
-        if (content.name) loss.note("timeline name");
-        if (content.description) loss.note("timeline description");
-      }
-      if (events.some((event) => event.status)) loss.note("timeline event status");
-      if (events.some((event) => event.duration !== undefined)) loss.note("timeline event duration");
+      noteTimeline(content, events, loss);
       const lines: Run[][] = [];
       for (const event of events) {
         lines.push(mergeRuns([...(event.when ? [`${event.when}: `] : []), ...runsOf(event.what)]));
@@ -290,31 +286,36 @@ function eventFrom(value: Json, options: ConvertOptions, loss: Loss): Obj {
 
 // --- direct pairs ------------------------------------------------------------------------------
 
+/** An event's icon has a name and a color; a list icon's size and chip belong to the list. */
+const eventIcon = (icon: Json): Json => (isRecord(icon) ? { name: icon.name, ...(icon.color === undefined ? {} : { color: icon.color }) } : icon);
+
 function listToTimeline(items: Json[], options: ConvertOptions, loss: Loss): Field {
   if (!items.length) throw refuse("A timeline needs at least one event, and this list has no items.");
   const events = items.map((item) => {
     const object = isRecord(item);
     if (object && (item.level ?? 0) > 0) loss.note("list nesting levels");
+    if (object && item.image !== undefined) loss.note("list item pictures");
+    if (object && item.highlight !== undefined) loss.note("list item highlight");
     const event = eventFrom(object ? item.text : item, options, loss);
+    if (object) for (const key of LIST_EVENT_FIELDS) if (item[key] !== undefined) event[key] = key === "icon" ? eventIcon(item.icon) : clone(item[key]);
     if (object && plainOf(item.description) !== "") event.description = clone(item.description);
     return event;
   });
   return { key: "timeline", value: events };
 }
 
+/** The fields an event and a list entry share: a diagram draws them on the entry's node. */
+const LIST_EVENT_FIELDS = ["phase", "icon", "color"] as const;
+
 function timelineToList(timeline: Json, loss: Loss): Field {
   const events: Json[] = Array.isArray(timeline) ? timeline : timeline.events;
-  if (!Array.isArray(timeline)) {
-    if (timeline.name) loss.note("timeline name");
-    if (timeline.description) loss.note("timeline description");
-  }
-  if (events.some((event) => event.status)) loss.note("timeline event status");
-  if (events.some((event) => event.duration !== undefined)) loss.note("timeline event duration");
+  noteTimeline(timeline, events, loss, LIST_EVENT_FIELDS);
   return {
     key: "list",
     value: events.map((event) => {
       const text = event.when ? lineValue(mergeRuns([`${event.when}: `, ...runsOf(event.what)])) : event.what;
-      return event.description ? { text, description: event.description } : text;
+      const own = Object.fromEntries(LIST_EVENT_FIELDS.filter((key) => event[key] !== undefined).map((key) => [key, clone(event[key])]));
+      return event.description || Object.keys(own).length ? { text, ...(event.description ? { description: event.description } : {}), ...own } : text;
     }),
   };
 }

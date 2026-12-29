@@ -2,7 +2,7 @@
   "description": "FA-21: gzip budget (bytes) of each catalog-free core entry, bundled by scripts/check-catalog-free.mjs (esbuild, browser ESM, minified, gzip level 9). The budget is the measured size plus 3% headroom; the content entries (examples, docs, repo-readme) have none. No entry carries catalog data: the pptx.gallery catalog is @openpresentation/gallery (RR-78). `measured` is the size when it was last updated.",
   "entries": {
     "browser": 1019023,
-    "composition": 482264,
+    "composition": 499915,
     "convert": 793288,
     "data": 29171,
     "deck": 831327,
@@ -40,8 +40,8 @@
       "gzip": 989342
     },
     "composition": {
-      "minified": 1320197,
-      "gzip": 468217
+      "minified": 1361056,
+      "gzip": 485354
     },
     "convert": {
       "minified": 2340000,
