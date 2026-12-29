@@ -1775,7 +1775,9 @@ function diagramMeasure(memo: TextMeasurement | undefined, body: string, code: s
  * Picture geometry of one image block in its region (FA-22): the frame (the frame area, then the aspect ratio), the mask,
  * the line, opacity, recolor and overlay: the treatments 0.14 drew on the slide picture, applied to image blocks.
  */
-function composeImage(host: Record<string, any>, hostPath: string, region: LayoutBox, frameArea: LayoutBox, context: { fit?: ImageFitOption; scale: number; mirrorSide: (side: string) => string; diagnostics: LayoutDiagnostic[]; assets: unknown; drawing?: (source: string) => ComposedDrawing | undefined; placement?: ComposedPlacement; anchor?: RegionAnchor; beside?: boolean; callout?: (text: string, box: LayoutBox, path: string) => ComposedImageCallout; canvas?: { width: number; height: number }; ownFrame?: boolean; anchorX?: RegionAnchorX; rtl?: boolean }): ComposedImage {
+function composeImage(host: Record<string, any>, hostPath: string, region: LayoutBox, frameArea: LayoutBox, context: { fit?: ImageFitOption; radius?: number; scale: number; mirrorSide: (side: string) => string; diagnostics: LayoutDiagnostic[]; assets: unknown; drawing?: (source: string) => ComposedDrawing | undefined; placement?: ComposedPlacement; anchor?: RegionAnchor; beside?: boolean; callout?: (text: string, box: LayoutBox, path: string) => ComposedImageCallout; canvas?: { width: number; height: number }; ownFrame?: boolean; anchorX?: RegionAnchorX; rtl?: boolean }): ComposedImage {
+  // OPF 0.40: design.image.radius rounds the frame of a block that names no shape of its own; a vector picture shown whole keeps its corners.
+  const rounded = host.shape === undefined && context.radius ? context.radius : 0;
   const kindName = isPresetShape(host.shape) ? host.shape : 'rect';
   const { scale } = context;
   const requested: ImageFitOption = (IMAGE_FITS as readonly unknown[]).includes(host.fit) ? host.fit : context.fit ?? 'cover';
@@ -1805,7 +1807,8 @@ function composeImage(host: Record<string, any>, hostPath: string, region: Layou
   box = roundBox(box);
   const focus = authoredFocus(host.focus) ?? (pictureAspect ? defaultImageFocus(box, fit, pictureAspect) : imageFocus(undefined));
   // E7: a rounded frame that reaches the slide's edge draws no rounded corner on that edge: a bled picture is square where it bleeds.
-  const shape = edgeSquaredMask(imageShape(kindName, box, record(host.adjust)), box, context.canvas);
+  const corner = rounded && !(size?.svg && fit === 'contain') ? { adj: Math.min(.5, rounded * scale / Math.min(box.width, box.height)) } : undefined;
+  const shape = edgeSquaredMask(corner ? imageShape('roundRect', box, corner) : imageShape(kindName, box, record(host.adjust)), box, context.canvas);
   const result: ComposedImage = { region: roundBox(region), box, fit, ...(requested === 'auto' ? { autoFit: true as const } : {}), focus, shape, ...(drawing ? { drawing } : {}) };
   // SH-02: the picture's line takes the whole stroke vocabulary; a stroke without a color is the slide's neutral line (engines' border color).
   const stroke = host.stroke === undefined ? undefined : composeStroke(host.stroke, scale, { width: PICTURE_STROKE_WIDTH, join: 'miter' });
@@ -7326,6 +7329,11 @@ function composeGrid(input: unknown, options: ComposeSlideOptions): SlideComposi
   }
   return result;
 }
+/** Whether `box` lies partly in and partly outside `area`, by more than a pixel on both sides of an edge. */
+const crossesEdge = (box: LayoutBox, area: LayoutBox): boolean => {
+  const meets = box.x < area.x + area.width - 1 && box.x + box.width > area.x + 1 && box.y < area.y + area.height - 1 && box.y + box.height > area.y + 1;
+  return meets && !(box.x >= area.x - 1 && box.x + box.width <= area.x + area.width + 1 && box.y >= area.y - 1 && box.y + box.height <= area.y + area.height + 1);
+};
 /** FR-26: the slide's `design.decoration`, from the first design that has one (resolveDecoration). */
 const slideDecoration = (slide: unknown, options: ComposeSlideOptions) => resolveDecoration(record(slide).design, record(options.layout).design, record(options.presentation).design, options.themeDesign);
 function composeSlideOnce(input: unknown, options: ComposeSlideOptions): SlideComposition {
@@ -9717,7 +9725,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const drawn = composeOverlayShapes({ shapes: decoration.entries }, overlayOnto, { ...placing, entryPath: index => `${root}design.decoration.${index}` }).filter((entry): entry is ComposedOverlayShape => entry.kind === 'shape');
       evenShapeText(drawn);
       alignShapeIcons(drawn);
-      if (drawn.length) overlayOnto.decoration = drawn.map(entry => ({ ...entry, layer: 'back' as const }));
+      // opf#1961: the decoration of a theme that stands its titles beside the body (a tinted title column) belongs to that arrangement: on a
+      // slide whose content crosses an edge of it (a title that stays on top, a picture at the title's side), it is not drawn.
+      const crossed = decoration.source === 'theme' && record(record(options.themeDesign).title).position === 'start' && drawn.some(entry => overlayOnto.items.some(item => crossesEdge(item.frameBox ?? item.box, entry.shape.box)));
+      if (drawn.length && !crossed) overlayOnto.decoration = drawn.map(entry => ({ ...entry, layer: 'back' as const }));
     }
     const overlayShapes = composeOverlayShapes(slide, overlayOnto, placing);
     evenShapeText(overlayShapes.filter((entry): entry is ComposedOverlayShape => entry.kind === 'shape'));
@@ -9774,7 +9785,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   // FR-15: the anchor.x of the template region being composed (placeRegion sets it): where its pictures shown whole and videos sit across.
   let regionAnchorX: RegionAnchorX | undefined;
-  const imageContext = (placement?: ComposedPlacement, anchor?: RegionAnchor, settings: Composition = composition) => ({ callout: (text: string, box: LayoutBox, at: string) => fitImageCallout(text, box, at, settings), fit: hints.imageFit ?? (!placement && autoComposition() ? 'contain' as const : undefined), scale, mirrorSide, diagnostics: imageDiagnostics, assets, drawing: drawingFor, canvas: { width, height }, ...(placement ? { placement } : {}), ...(anchor ? { anchor } : {}), ...(anchor && regionAnchorX ? { anchorX: regionAnchorX, rtl } : {}) });
+  const imageContext = (placement?: ComposedPlacement, anchor?: RegionAnchor, settings: Composition = composition) => ({ callout: (text: string, box: LayoutBox, at: string) => fitImageCallout(text, box, at, settings), fit: hints.imageFit ?? (!placement && autoComposition() ? 'contain' as const : undefined), ...(hints.imageRadius ? { radius: hints.imageRadius } : {}), scale, mirrorSide, diagnostics: imageDiagnostics, assets, drawing: drawingFor, canvas: { width, height }, ...(placement ? { placement } : {}), ...(anchor ? { anchor } : {}), ...(anchor && regionAnchorX ? { anchorX: regionAnchorX, rtl } : {}) });
   // FA-22 placement. The top-level image nodes are the image blocks of `blocks` (not groups) or the root image; promoted
   // regions have none. The n-th takes its own placement, else the n-th layout image placeholder's (FA-26: image regions are
   // counted in reading order through placeholder groups, and only a top-level one carries a placement). Each band takes its
@@ -16647,7 +16658,17 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // FR-12: `ground`, the color behind a chipless glyph (`chip.shape: none`): the emphasis surface's primary or the slide's background.
   // #1626: `card`, the chip sits on an icon card (the card neutral, roles.neutrals.card, is its ground) rather than on the slide.
   const cardGround = (iconRoles as Partial<Pick<ResolvedColorRoles, 'neutrals'>>).neutrals?.card.hex;
-  const addIcon = (path: string, owner: string, icon: ResolvedIcon, cx: number, cy: number, diameter: number, onSurface: boolean, ground?: string, own?: IconChipSpec, card = false) => {
+  // The color of what a group's or a metric's icon is drawn on: its own surface, the design's card, or undefined on the slide and on the
+  // emphasis surface (whose color is the primary).
+  const cardFill = (style: Record<string, unknown> | undefined): string | undefined =>
+    style?.fill === 'none' ? undefined : normalizeHexColor(colorOf(style?.fill ?? style?.variant)) ?? cardGround;
+  const behindIcon = (placed: readonly ComposedItem[]): string | undefined => {
+    const item = placed.find(entry => entry.frameBox && !entry.emphasis);
+    if (!item) return undefined;
+    const surface = item.blockSurface === undefined ? 'card' : blockSurfaces[item.blockSurface]?.surface;
+    return surface === 'emphasis' ? undefined : cardFill(surface === 'card' || surface === undefined ? cardStyle as Record<string, unknown> | undefined : surface);
+  };
+  const addIcon = (path: string, owner: string, icon: ResolvedIcon, cx: number, cy: number, diameter: number, onSurface: boolean, ground?: string, own?: IconChipSpec, card = false, on?: string) => {
     const written = own ?? chipAt(path), shape = written?.shape, none = shape === 'none';
     // FR-12: a chipless glyph fills the chip's square; a picture icon always does.
     const side = icon.picture || none ? diameter : diameter * ICON_GLYPH, box = roundBox({ x: cx - side / 2, y: cy - side / 2, width: side, height: side }), unit = side / ICON_VIEWBOX;
@@ -16667,9 +16688,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // color: that pair reads on any ground.
     const under = card ? cardGround ?? iconRoles.background : onSurface && !slideDark ? iconRoles.primary : iconRoles.background;
     const fillHex = own === undefined && written?.fill !== undefined && written.color === undefined && chipFieldPath(path, 'fill')?.endsWith('.theme') ? normalizeHexColor(colorOf(written.fill)) : undefined;
-    const spec = fillHex !== undefined && (colorContrast(fillHex, under) ?? 0) < ICON_MIN_CONTRAST ? { ...written, fill: undefined } : written;
+    // The same for a theme's glyph color, against what the glyph is drawn on: its chip, or without one the card (its own fill or background)
+    // or the slide. Where it reads under 3:1 there, the glyph takes its default color, as if the theme set none.
+    const glyphHex = own === undefined && written?.color !== undefined && chipFieldPath(path, 'color')?.endsWith('.theme') ? normalizeHexColor(colorOf(written.color)) : undefined;
+    const drawnCard = on ?? (card ? cardFill(cardStyle as Record<string, unknown> | undefined) ?? iconRoles.background : under);
+    const glyphOn = none ? drawnCard : normalizeHexColor(written?.fill === undefined ? undefined : colorOf(written.fill)) ?? base.chip.hex;
+    const plain = glyphHex !== undefined && (colorContrast(glyphHex, glyphOn) ?? 0) < ICON_MIN_CONTRAST;
+    const spec = fillHex !== undefined && (colorContrast(fillHex, under) ?? 0) < ICON_MIN_CONTRAST ? { ...written, fill: undefined } : plain ? { ...written, color: undefined } : written;
     const paints = solid && !none && seat !== undefined ? groundChipColors(iconRoles, seat, spec, colorOf)
-      : chipColors(base, spec, iconRoles, colorOf, ground ?? (onSurface && !slideDark ? iconRoles.primary : iconRoles.background));
+      : chipColors(base, spec, iconRoles, colorOf, plain && none ? drawnCard : ground ?? (onSurface && !slideDark ? iconRoles.primary : iconRoles.background));
     // The primary that a theme names is still a color OPF chose for the slide, not one its author wrote (chipOnPicture reads the role).
     const colors = fillHex !== undefined && spec?.fill === 'primary' ? { ...paints, chip: { hex: paints.chip.hex, role: 'primary' as const } } : paints;
     icons.push({ path, owner, reference: icon.reference, chip: { cx: round(cx), cy: round(cy), radius: round(diameter / 2), ...(shape !== undefined && (none || isPresetShape(shape)) && shape !== 'ellipse' ? { shape } : {}), ...(outline ? { path: outline } : {}) }, box,
@@ -16685,7 +16712,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // LH-165: an icon card's chip is drawn with or without the rule `icons` (resolvedIcon), solid in the primary with the glyph in the color
       // that reads on it (iconColors' dark pair) on light and dark slides alike: a light tint would barely show on the card surface.
       const card = cardLists.has(item.path), icon = (card ? resolvedIcon : iconFor)(record(values[entry.index]).icon);
-      if (icon) addIcon(`${item.path}.${entry.index}.icon`, `${item.path}.${entry.index}`, icon, entry.icon.cx, entry.icon.cy, entry.icon.diameter, card ? !slideDark : item.emphasis === true, card ? iconRoles.background : undefined, undefined, card);
+      if (icon) addIcon(`${item.path}.${entry.index}.icon`, `${item.path}.${entry.index}`, icon, entry.icon.cx, entry.icon.cy, entry.icon.diameter, card ? !slideDark : item.emphasis === true, card ? iconRoles.background : undefined, undefined, card, card ? undefined : behindIcon([item]));
     }
   }
   for (const pending of pendingIcons) {
@@ -16698,14 +16725,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const left = Math.min(...area.map(box => box.x)), right = Math.max(...area.map(box => box.x + box.width)), top = Math.min(...area.map(box => box.y));
       const align = item.metricLayout?.alignment ?? item.alignment ?? 'center';
       const cx = align === 'left' ? left + r : align === 'right' ? right - r : (left + right) / 2;
-      addIcon(pending.path, pending.owner, pending.icon, cx, top - lift - r, pending.diameter, item.emphasis === true);
+      addIcon(pending.path, pending.owner, pending.icon, cx, top - lift - r, pending.diameter, item.emphasis === true, undefined, undefined, false, behindIcon(placed));
       continue;
     }
     // The group's items and the eyebrows drawn over them (its own, LH-152, and its paragraphs', LH-50), which sit in the bands above them.
     const under = items.filter(item => placed.includes(item) || (item.eyebrow && item.path.startsWith(`${pending.owner}.`)));
     const outer = under.map(item => pending.carded ? item.box : item.frameBox ?? item.box);
     const left = Math.min(...outer.map(box => box.x)), right = Math.max(...outer.map(box => box.x + box.width)), top = Math.min(...outer.map(box => box.y));
-    addIcon(pending.path, pending.owner, pending.icon, rtl ? right - r : left + r, top - lift - r, pending.diameter, placed.some(item => item.emphasis === true));
+    addIcon(pending.path, pending.owner, pending.icon, rtl ? right - r : left + r, top - lift - r, pending.diameter, placed.some(item => item.emphasis === true), undefined, undefined, false, behindIcon(placed));
   }
   // OPF 0.40: the icons in table cells, with no chip, over the cell they stand in: the primary where it reads on the cell, a gray of
   // the text color for one that says "no" (absentIcon), or the color the cell writes.

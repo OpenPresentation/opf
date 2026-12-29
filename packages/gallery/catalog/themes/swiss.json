@@ -1,0 +1,90 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-theme/v1",
+  "id": "swiss",
+  "name": "Swiss",
+  "summary": "A poster theme: near-white, black and one red, tight bold type under a heavy rule.",
+  "description": "Near-white slides in tight, bold Inter with a heavy black rule above the title, no cards or shadows, and one vermilion for icons, labels and section slides. For strategy decks and design-led teams.",
+  "colorScheme": "ink-vermilion",
+  "fontScheme": "inter",
+  "background": "light1",
+  "backgrounds": {
+    "cover": "light1",
+    "section": "accent1",
+    "quote": "light1",
+    "closing": "light1"
+  },
+  "dimensions": "widescreen",
+  "design": {
+    "title": {
+      "fontWeight": 700,
+      "fontSize": 44,
+      "letterSpacing": -0.03,
+      "rule": {
+        "position": "above",
+        "length": "full",
+        "width": 4,
+        "color": "text"
+      }
+    },
+    "card": {
+      "radius": 0,
+      "fill": "none",
+      "stroke": "none",
+      "padding": 0
+    },
+    "icon": {
+      "size": 56,
+      "chip": "none",
+      "color": "accent1"
+    },
+    "tag": {
+      "caps": "none",
+      "letterSpacing": 0,
+      "color": "accent1"
+    },
+    "list": {
+      "style": "rows"
+    },
+    "titleSlide": {
+      "title": {
+        "fontSize": 84,
+        "fontWeight": 700,
+        "letterSpacing": -0.04,
+        "rule": {
+          "position": "above",
+          "length": "full",
+          "width": 8,
+          "color": "text"
+        }
+      }
+    }
+  },
+  "variants": [
+    {
+      "id": "light",
+      "name": "Near-white",
+      "variant": "light1"
+    },
+    {
+      "id": "red",
+      "name": "Vermilion",
+      "variant": "accent1"
+    },
+    {
+      "id": "dark",
+      "name": "Black",
+      "variant": "dark1"
+    },
+    {
+      "id": "dark-alt",
+      "name": "Dark panel",
+      "variant": "dark2"
+    }
+  ],
+  "keywords": [
+    "minimal",
+    "bold",
+    "grid",
+    "light"
+  ]
+}

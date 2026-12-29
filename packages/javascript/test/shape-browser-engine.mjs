@@ -46,7 +46,7 @@ const numbers = (d) => d.match(/-?\d+(\.\d+)?/g).map(Number), outline = (d) => d
 frames.forEach(([host, box], index) => {
   const { paths: [mine], ...rest } = early[index], { paths: [theirs, ...more], ...other } = composeShape(host, box, { scale: 1, aspect: 0 });
   assert.deepEqual([rest, more, { ...mine, d: outline(mine.d) }], [other, [], { ...theirs, d: outline(theirs.d) }]);
-  numbers(mine.d).forEach((value, at) => assert.ok(Math.abs(value - numbers(theirs.d)[at]) < 0.0011));
+  numbers(mine.d).forEach((value, at) => { assert.ok(Math.abs(value - numbers(theirs.d)[at]) < 0.0011); });
 });
 assert.deepEqual(shapesPending(deck), []);
 assert.deepEqual(await ensureShapes(deck), []);

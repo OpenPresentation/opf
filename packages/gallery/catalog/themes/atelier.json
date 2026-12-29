@@ -1,0 +1,83 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-theme/v1",
+  "id": "atelier",
+  "name": "Atelier",
+  "summary": "A centered theme: a fine serif, wide small capitals and solid dark cards in oxblood tones.",
+  "description": "Everything is centered: Libre Caslon titles without a rule, wide capital labels, and solid dark cards on a pale ground, with deep oxblood section and quote slides. For brands, hospitality, property and culture.",
+  "colorScheme": "oxblood",
+  "fontScheme": "caslon-work",
+  "background": "light1",
+  "backgrounds": {
+    "cover": "light2",
+    "section": "dark2",
+    "quote": "dark2",
+    "closing": "light2"
+  },
+  "dimensions": "widescreen",
+  "design": {
+    "title": {
+      "fontWeight": 400,
+      "align": "center",
+      "fontSize": 40,
+      "rule": "none"
+    },
+    "align": "center",
+    "card": {
+      "radius": 2,
+      "variant": "dark2"
+    },
+    "icon": {
+      "size": 48,
+      "chip": "none",
+      "color": "accent2"
+    },
+    "tag": {
+      "caps": "all",
+      "letterSpacing": 0.16,
+      "color": "accent1",
+      "fontWeight": 400
+    },
+    "list": {
+      "style": "rows"
+    },
+    "titleSlide": {
+      "title": {
+        "fontSize": 68,
+        "fontWeight": 400,
+        "align": "center",
+        "rule": "none"
+      },
+      "subtitle": {
+        "align": "center"
+      }
+    }
+  },
+  "variants": [
+    {
+      "id": "light",
+      "name": "Pale",
+      "variant": "light1"
+    },
+    {
+      "id": "light-alt",
+      "name": "Blush",
+      "variant": "light2"
+    },
+    {
+      "id": "dark",
+      "name": "Oxblood",
+      "variant": "dark2"
+    },
+    {
+      "id": "ink",
+      "name": "Ink",
+      "variant": "dark1"
+    }
+  ],
+  "keywords": [
+    "elegant",
+    "centered",
+    "serif",
+    "brand"
+  ]
+}

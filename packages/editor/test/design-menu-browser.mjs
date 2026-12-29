@@ -17,7 +17,7 @@ const checks = [];
 const mark = (name) => checks.push(name);
 const entry = `import { createDesignMenu } from './src/design-menu.js'; window.opfDm = { createDesignMenu };`;
 const BODY = '<div id="other" style="padding:8px"><button id="outside" type="button">Outside</button></div><div id="bar" style="display:flex;gap:8px;padding:8px"></div>';
-// The deck names night, the second of the six gallery themes (the shared fixture's studio is the first), so the keyboard checks move both ways.
+// The deck names night, the second of the gallery themes (the shared fixture's studio is the first), so the keyboard checks move both ways.
 const source = (extra = {}) => deck(3, { design: { theme: 'night', fontScheme: 'roboto' }, ...extra, slides: [{ id: 's1', title: 'One', text: 'Words', layout: 'text' }, { id: 's2', title: 'Two', text: 'Words' }, { id: 's3', title: 'Three', text: 'Words' }] });
 
 const app = await startWorkspacePage({ bundle: { extraEntry: entry }, body: BODY });
@@ -80,8 +80,8 @@ try {
   assert.equal(await tab('Theme').getAttribute('aria-selected'), 'true', 'the panel opens on Theme');
   assert.equal(await page.getByRole('tabpanel', { name: 'Theme' }).isVisible(), true, 'the tabpanel is named by its tab');
   assert.deepEqual(await ev(() => [...document.querySelectorAll('.opf-design-menu-group')].filter((group) => group.getClientRects().length).map((group) => group.dataset.section)), ['theme'], 'one section at a time');
-  assert.equal(await menu('Theme').getByRole('menuitemradio').count(), 6, 'the six gallery themes: studio, night and gazette, then minimal, classic and bold');
-  assert.match(await page.locator('.opf-design-menu-group[data-active] .opf-design-menu-group-label').innerText(), /^THEME · 6$/i, 'a small label over the choices');
+  assert.equal(await menu('Theme').getByRole('menuitemradio').count(), 12, 'the twelve gallery themes: studio, night and gazette, then minimal, classic and bold, then the six business themes');
+  assert.match(await page.locator('.opf-design-menu-group[data-active] .opf-design-menu-group-label').innerText(), /^THEME · 12$/i, 'a small label over the choices');
   await tab('Colors').click();
   const schemeCount = await ev(() => Object.keys(window.opfWs.gallery.colorSchemes).length);
   assert.equal(await menu('Colors').getByRole('menuitemradio').count(), schemeCount, 'every gallery color scheme');
@@ -121,11 +121,13 @@ try {
   assert.equal(await focusedValue(), 'minimal');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
-  assert.equal(await focusedValue(), 'bold', 'the last theme row');
+  assert.equal(await focusedValue(), 'bold');
+  for (let step = 0; step < 6; step += 1) await page.keyboard.press('ArrowDown');
+  assert.equal(await focusedValue(), 'signal', 'the last theme row');
   await page.keyboard.press('ArrowDown');
   assert.equal(await focusedValue(), 'More design options…', 'past the last row is the More row');
   await page.keyboard.press('ArrowUp');
-  assert.equal(await focusedValue(), 'bold');
+  assert.equal(await focusedValue(), 'signal');
   await page.keyboard.press('Home');
   assert.equal(await focusedValue(), 'studio');
   await page.keyboard.press('ArrowUp');
@@ -293,8 +295,8 @@ try {
   const fonts = await ev(() => [...document.querySelectorAll('.opf-design-menu-font-group')].map((group) => [group.querySelector('.opf-panel-label').textContent, group.querySelectorAll('[role=menuitemradio]').length]));
   assert.deepEqual(fonts.map(([label]) => label), ['In use', 'Sans serif', 'Serif', 'Monospace'], 'the scheme in use first, then by type');
   assert.deepEqual(fonts[0], ['In use', 1]);
-  assert.equal(fonts.reduce((sum, [, count]) => sum + count, 0), 42, 'an English deck lists the 42 Latin schemes, not every one in the catalog');
-  assert.equal(await page.getByRole('textbox', { name: 'Filter fonts' }).getAttribute('placeholder'), 'Filter 42 fonts');
+  assert.equal(fonts.reduce((sum, [, count]) => sum + count, 0), 44, 'an English deck lists the 44 Latin schemes, not every one in the catalog');
+  assert.equal(await page.getByRole('textbox', { name: 'Filter fonts' }).getAttribute('placeholder'), 'Filter 44 fonts');
   assert.match(await foot().innerText(), /^Fonts for English/, 'the foot names the language');
   assert.equal(await menu('Fonts').getByRole('group', { name: 'Monospace' }).getByRole('menuitemradio').count(), 2);
   await page.getByRole('textbox', { name: 'Filter fonts' }).fill('consol');
@@ -307,7 +309,7 @@ try {
   await page.keyboard.press('Escape');
   assert.equal(await dialog().isVisible(), true, 'Escape in the filter clears it, the panel stays');
   assert.equal(await page.getByRole('textbox', { name: 'Filter fonts' }).inputValue(), '');
-  assert.equal(await menu('Fonts').getByRole('menuitemradio').count(), 42);
+  assert.equal(await menu('Fonts').getByRole('menuitemradio').count(), 44);
   await page.keyboard.press('Escape');
   // A Japanese deck lists the schemes for Japanese (and keeps the one in use).
   await mount({ deck: { ...source(), language: 'ja' } });
@@ -335,7 +337,7 @@ try {
   assert.equal(await ev(() => document.querySelector('.opf-design-menu-empty').hidden), false, 'with no catalog the menu says there is nothing to offer');
   assert.match(await page.locator('.opf-design-menu-empty').innerText(), /No design choices/);
   await ev(() => { window.t.cats = [window.opfWs.gallery]; window.t.menu.refresh(); });
-  assert.equal(await menu('Theme').getByRole('menuitemradio').count(), 6, 'the choices come back with the catalog');
+  assert.equal(await menu('Theme').getByRole('menuitemradio').count(), 12, 'the choices come back with the catalog');
   assert.equal(await ev(() => document.querySelector('.opf-design-menu-empty').hidden), true);
   await page.keyboard.press('Escape');
   mark('external change and refresh');
@@ -382,7 +384,7 @@ try {
   await trigger().click();
   assert.equal(await page.getByRole('button', { name: 'More design options…' }).count(), 0, 'no row without onOpenPanel');
   await page.keyboard.press('End');
-  assert.equal(await focusedValue(), 'bold', 'End is the last choice');
+  assert.equal(await focusedValue(), 'signal', 'End is the last choice');
   await page.keyboard.press('Escape');
   mark('onOpenPanel');
 
@@ -473,7 +475,7 @@ try {
   await tab('Fonts').click();
   // Every row asks for its own face (the browser draws it where this computer has it or the editor loaded it), the UI font after it.
   const faces = await ev(() => [...document.querySelectorAll('[data-section=fonts].opf-design-menu-item')].map((row) => ({ heading: row.dataset.heading, name: getComputedStyle(row.querySelector('.opf-design-menu-label')).fontFamily, sample: getComputedStyle(row.querySelector('.opf-design-menu-sample')).fontFamily })));
-  assert.equal(faces.length, 42);
+  assert.equal(faces.length, 44);
   const unquote = (value) => value.split(',')[0].trim().replace(/^["']|["']$/g, '');
   assert.deepEqual(faces.filter((row) => unquote(row.name) !== row.heading || unquote(row.sample) !== row.heading), [], 'each row names its own family first in its computed font-family, the name and the "Ag"');
   assert.ok(faces.every((row) => /Inter|system-ui|sans-serif/.test(row.name.split(',').slice(1).join(','))), 'then the UI font');

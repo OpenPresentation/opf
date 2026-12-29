@@ -1,0 +1,87 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-theme/v1",
+  "id": "keynote",
+  "name": "Keynote",
+  "summary": "A stage theme: near-black slides, large light type and thin outlined cards.",
+  "description": "Near-black slides with large, light DM Sans, panels with a thin outline and wide corners, rounded pictures and one bright accent. For product launches and talks on a big screen.",
+  "colorScheme": "midnight",
+  "fontScheme": "dm-sans",
+  "background": "dark1",
+  "backgrounds": {
+    "cover": "dark1",
+    "section": "dark1",
+    "quote": "dark2",
+    "closing": "dark1"
+  },
+  "dimensions": "widescreen",
+  "design": {
+    "title": {
+      "fontWeight": 400,
+      "fontSize": 40,
+      "letterSpacing": -0.02
+    },
+    "card": {
+      "radius": 20,
+      "fill": "dark2",
+      "stroke": {
+        "color": "accent6",
+        "width": 1
+      }
+    },
+    "image": {
+      "radius": 20
+    },
+    "icon": {
+      "size": 56,
+      "chip": "none",
+      "color": "accent1"
+    },
+    "tag": {
+      "caps": "none",
+      "letterSpacing": 0,
+      "color": "accent1"
+    },
+    "list": {
+      "bullet": {
+        "color": "primary",
+        "size": 1.2
+      }
+    },
+    "titleSlide": {
+      "title": {
+        "fontSize": 76,
+        "fontWeight": 400,
+        "letterSpacing": -0.03,
+        "rule": "none"
+      }
+    }
+  },
+  "variants": [
+    {
+      "id": "dark",
+      "name": "Near-black",
+      "variant": "dark1"
+    },
+    {
+      "id": "dark-alt",
+      "name": "Panel",
+      "variant": "dark2"
+    },
+    {
+      "id": "light",
+      "name": "Light",
+      "variant": "light1"
+    },
+    {
+      "id": "light-alt",
+      "name": "Light panel",
+      "variant": "light2"
+    }
+  ],
+  "keywords": [
+    "dark",
+    "stage",
+    "launch",
+    "modern"
+  ]
+}

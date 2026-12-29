@@ -49,7 +49,7 @@ import {addCaption, addFootnotes, droppedHang, glyphAnchor, paragraphAnchor, wit
 import {attachAnnotationTags, captionValue, importAnnotations, restoreCitations} from './annotation-provenance.js';
 import {attachHeadingTags,importHeadingGroups} from './heading-provenance.js';
 import {writeThemeFontReferences} from './theme-font-references.js';
-import {cleanBase,headingValue,joinRichLines,mappedLook} from './rich-heading.js';
+import {cleanBase,headingValue,joinRichLines,mappedLook,settleHeadingLook} from './rich-heading.js';
 import {attachPlainTextTags,importPlainTextGroups} from './text-provenance.js';
 import {attachNativeLanguageTags,nativeLanguageReadView,onlyNativeLanguageTags} from './native-language-provenance.js';
 import {attachTimelineTags,timelineManifest,importTimelineGroups} from './timeline-provenance.js';
@@ -921,8 +921,14 @@ async function readPackage(entries, options) {
   applyShapes(imported, furnitureContexts, restoredGroups, slideProvenance, options.onDiagnostic);
   applyRunColors(imported, slideProvenance, restoredGroups, report, options, furnitureContexts);
   settleShapes(imported, furnitureContexts, options);
-  const records = furnitureContexts.map((_, index) => { const {options: core} = resolveCoreSlideContext(imported, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {}); return [core.layout?.design, core.themeDesign]; });
-  settleDecoration(imported, furnitureContexts.map(context => inFormat({slides: [{design: {decoration: context.decoration}}]}).slides[0].design.decoration), index => resolveDecoration(undefined, records[index][0], imported.design, records[index][1])?.entries ?? []);
+  const contexts = furnitureContexts.map((_, index) => resolveCoreSlideContext(imported, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {}));
+  const records = contexts.map(({options: core}) => [core.layout?.design, core.themeDesign]);
+  settleHeadingLook(imported, contexts);
+  settleDecoration(imported, furnitureContexts.map(context => inFormat({slides: [{design: {decoration: context.decoration}}]}).slides[0].design.decoration), index => {
+    const {source, entries = []} = resolveDecoration(undefined, records[index][0], imported.design, records[index][1]) ?? {};
+    // opf#1961: the decoration of a theme with its titles beside the body is not drawn where a slide's content crosses it, as core composes the slide.
+    return source === 'theme' && records[index][1].title?.position === 'start' && !composeSlide(contexts[index].slide, contexts[index].options).decoration ? [] : entries;
+  });
   restoreSlotFills(imported, slideProvenance, options);
   restoreDeckBackgroundStyle(imported, entries, presentationRels);
   dropImpliedVariants(imported, options, statedVariants);

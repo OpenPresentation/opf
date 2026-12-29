@@ -6,7 +6,7 @@ import { OPFEditorError, getValueAtPath, opfPathToJsonPointer } from "./index.js
 import { catalogRecordLabel, mergeCatalogs } from "./catalogs.js";
 
 /** Composition's short names for keys a design writes inside an object. */
-const WRITTEN_AT = { imageFit: "image.fit", listBullet: "list.bullet", listStyle: "list.style" };
+const WRITTEN_AT = { imageFit: "image.fit", imageRadius: "image.radius", listBullet: "list.bullet", listStyle: "list.style" };
 const SOURCES = { slide: "This slide", layout: "Layout", deck: "Deck", theme: "Theme", default: "Default" };
 
 /**

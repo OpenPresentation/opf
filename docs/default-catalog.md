@@ -238,6 +238,9 @@ the engines read only `design.variant`. Light and dark are therefore variants of
 theme: `design.theme: "dark"` is an unresolved reference (`opf/unresolved-reference`). Use the dark theme `night`, or a theme with
 a dark variant, for example `{ "theme": "studio", "variant": "dark2" }` (studio's ink).
 
+The six business themes of OPF 0.40 (`boardroom`, `sidebar`, `keynote`, `swiss`, `atelier`, `signal`) list three or four variants each, and set `backgrounds`, so their covers, sections,
+quotes and closings follow the theme rather than the layout.
+
 ### Furniture is off; a theme has one mark (DD-06)
 
 No default sets page furniture. The engine draws no header, footer, slide number, section label, logo tile or watermark

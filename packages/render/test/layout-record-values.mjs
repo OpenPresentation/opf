@@ -15,7 +15,7 @@ import { payload, templateDeck } from './layout-template-fixture.mjs';
 const KEPT = {
   // decisions.md, "Title keys", row "Gallery record defaults": `align: "start"` stays on the records that set it (a metric centers by
   // default, and a deck's centered body must not reach these title slides and beside layouts), although their probe slides draw the same; LH-200's cover-top and cover-middle keep the cover's.
-  align: { value: 'start', records: ['agenda-beside', 'closing', 'cover', 'cover-middle', 'cover-split', 'cover-top', 'list-beside', 'section', 'section-picture'], row: 'Gallery record defaults' },
+  align: { value: 'start', records: ['agenda-beside', 'cover', 'cover-middle', 'cover-split', 'cover-top', 'list-beside', 'section', 'section-picture'], row: 'Gallery record defaults' },
 };
 
 const PROBE_KINDS = ['image', 'list', 'metric', 'text'];

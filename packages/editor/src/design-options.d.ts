@@ -14,6 +14,7 @@ export type DesignOptionId =
   | "list.bullet"
   | "surface"
   | "image.fit"
+  | "image.radius"
   | "accentFont"
   | "logo"
   | "watermark"

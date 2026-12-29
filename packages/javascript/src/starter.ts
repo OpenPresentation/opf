@@ -2,8 +2,8 @@
 // Seven slides on the default theme that name a layout and nothing else: no colors, sizes, header or footer. The words say what
 // goes where, so a person or a model replaces them; the sample numbers and the chart data are stand-ins too.
 //
-// A picture is one `image` block away: slide 1 (`cover`), slide 2 (`agenda-beside`) and slide 3 (`hero`) each have a `media`
-// region that stays empty here, because core bundles no photographs.
+// The first three slides show a photograph each. Core bundles no photographs: the deck names their public copies on media.opf.gallery
+// (@openpresentation/photos, CC0 or public domain). Without a connection their places stay empty and the words stand as they are.
 import type { Presentation } from "./types.js";
 
 /** What a starter deck is named when the caller gives no name. */
@@ -12,6 +12,12 @@ export const STARTER_NAME = "Untitled presentation";
 /** The cover title of a starter deck when the caller gives none: it says how long a title should be. */
 export const STARTER_TITLE = "Your title in two to five words";
 
+/** The photographs of the starter: the unchanged files of packages/photos, with the alt text and the focal point of their records. */
+const photo = (file: string, alt: string, x: number, y: number) => ({ image: { src: `https://media.opf.gallery/starter-photos/${file}.jpg`, alt, focus: { x, y } } });
+const DUNES = () => photo("dunes-below-peaks.335f8b0a6740", "Sunset light on dunes and snowy peaks under pink clouds.", 0.3, 0.45);
+const STAIRS = () => photo("worn-stone-stairs.facfba0d2892", "Worn stone steps curving up through a medieval passage.", 0.4, 0.55);
+const LEAF = () => photo("leaf-veins.15141c2153a4", "A large green leaf with a pale midrib and fine veins, filling the frame.", 0.5, 0.5);
+
 export interface StarterDeckOptions {
   /** The deck's name. Default: `title` when one is given, else "Untitled presentation". */
   name?: string;
@@ -19,6 +25,8 @@ export interface StarterDeckOptions {
   title?: string;
   /** The deck's BCP 47 language. Default "en-US". The placeholder words are English whatever the language. */
   language?: string;
+  /** False leaves the three photographs out, for a host that cannot load pictures from the web. Default true. */
+  pictures?: boolean;
 }
 
 /**
@@ -28,13 +36,14 @@ export interface StarterDeckOptions {
 export function starterDeck(options: StarterDeckOptions = {}): Presentation {
   const name = options.name ?? options.title ?? STARTER_NAME;
   const title = options.title ?? STARTER_TITLE;
+  const pictures = options.pictures !== false;
   const deck = {
     $schema: "https://openpresentation.org/schema/opf/v1",
     name,
     language: options.language ?? "en-US",
     design: { theme: "studio" },
     slides: [
-      { id: "cover", layout: "cover", title, subtitle: "One line that says who this is for and what they will decide" },
+      { id: "cover", layout: "cover", title, subtitle: "One line that says who this is for and what they will decide", ...(pictures ? { blocks: [DUNES()] } : {}) },
       {
         id: "agenda",
         layout: "agenda-beside",
@@ -48,6 +57,7 @@ export function starterDeck(options: StarterDeckOptions = {}): Presentation {
               { text: "What comes next", description: "The decision you ask for" },
             ],
           },
+          ...(pictures ? [STAIRS()] : []),
         ],
       },
       {
@@ -57,6 +67,7 @@ export function starterDeck(options: StarterDeckOptions = {}): Presentation {
         blocks: [
           { region: "lead", text: "Explain it in one or two short sentences, reason first." },
           { region: "body", list: ["An example the audience already knows", "A fact that supports it", "What changes if it is true"] },
+          ...(pictures ? [LEAF()] : []),
         ],
       },
       {

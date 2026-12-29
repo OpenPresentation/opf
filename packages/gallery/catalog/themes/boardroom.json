@@ -1,0 +1,88 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-theme/v1",
+  "id": "boardroom",
+  "name": "Boardroom",
+  "summary": "A board paper theme: ivory, navy and brass, serif titles over a fine rule, and square cards.",
+  "description": "Ivory slides in EB Garamond and Figtree, with a hairline brass rule under every title, square cards without outlines and open ruled lists. The cover stays on ivory; the closing turns navy. For board papers, investor updates and annual reviews.",
+  "colorScheme": "navy-brass",
+  "fontScheme": "garamond-figtree",
+  "background": "light1",
+  "backgrounds": {
+    "cover": "light1",
+    "section": "light2",
+    "quote": "light1",
+    "closing": "dark2"
+  },
+  "dimensions": "widescreen",
+  "design": {
+    "title": {
+      "fontWeight": 400,
+      "color": "accent1",
+      "rule": {
+        "position": "below",
+        "length": "full",
+        "width": 1,
+        "color": "accent2"
+      }
+    },
+    "card": {
+      "radius": 0,
+      "fill": "light2",
+      "stroke": "none"
+    },
+    "icon": {
+      "size": 48,
+      "chip": "none",
+      "color": "accent2"
+    },
+    "tag": {
+      "caps": "small",
+      "letterSpacing": 0.06,
+      "color": "accent4"
+    },
+    "list": {
+      "style": "rows"
+    },
+    "titleSlide": {
+      "title": {
+        "fontSize": 68,
+        "fontWeight": 400,
+        "color": "text",
+        "rule": {
+          "position": "below",
+          "length": 120,
+          "width": 2,
+          "color": "accent2"
+        }
+      }
+    }
+  },
+  "variants": [
+    {
+      "id": "light",
+      "name": "Ivory",
+      "variant": "light1"
+    },
+    {
+      "id": "light-alt",
+      "name": "Ivory card",
+      "variant": "light2"
+    },
+    {
+      "id": "navy",
+      "name": "Navy",
+      "variant": "dark2"
+    },
+    {
+      "id": "ink",
+      "name": "Ink",
+      "variant": "dark1"
+    }
+  ],
+  "keywords": [
+    "business",
+    "formal",
+    "serif",
+    "light"
+  ]
+}

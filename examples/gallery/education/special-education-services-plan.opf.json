@@ -629,7 +629,6 @@
             "title": {
               "rule": "above"
             },
-            "align": "start",
             "image": {
               "fit": "contain"
             },

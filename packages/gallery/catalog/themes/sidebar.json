@@ -1,0 +1,98 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-theme/v1",
+  "id": "sidebar",
+  "name": "Sidebar",
+  "summary": "A consulting theme: the title stands in a tinted column at the side, the content beside it.",
+  "description": "Near-white slides with a tinted column that holds the title, and the content in the wider column beside it, set in DM Sans on petrol and amber. Cards are open, with a petrol bar at the start. Covers, sections, quotes and closings fill the slide. For working papers and analysis.",
+  "colorScheme": "petrol-amber",
+  "fontScheme": "dm-sans",
+  "background": "light1",
+  "backgrounds": {
+    "cover": "dark2",
+    "section": "dark2",
+    "quote": "light2",
+    "closing": "dark2"
+  },
+  "dimensions": "widescreen",
+  "design": {
+    "title": {
+      "position": "start",
+      "width": 0.38,
+      "fontWeight": 600,
+      "fontSize": 36
+    },
+    "decoration": [
+      {
+        "x": 0,
+        "y": 0,
+        "width": 0.385,
+        "height": 1,
+        "shape": {
+          "name": "rectangle",
+          "fill": "light2",
+          "stroke": "none"
+        }
+      }
+    ],
+    "card": {
+      "radius": 0,
+      "fill": "none",
+      "stroke": "none",
+      "bar": {
+        "edge": "start",
+        "width": 4,
+        "color": "accent1"
+      }
+    },
+    "icon": {
+      "size": 52,
+      "chip": {
+        "shape": "ellipse",
+        "fill": "accent1",
+        "color": "light1"
+      }
+    },
+    "tag": {
+      "caps": "none",
+      "letterSpacing": 0,
+      "color": "accent1"
+    },
+    "list": {
+      "style": "rows"
+    },
+    "titleSlide": {
+      "title": {
+        "fontSize": 60,
+        "fontWeight": 600
+      }
+    }
+  },
+  "variants": [
+    {
+      "id": "light",
+      "name": "Near-white",
+      "variant": "light1"
+    },
+    {
+      "id": "petrol",
+      "name": "Petrol",
+      "variant": "accent1"
+    },
+    {
+      "id": "dark",
+      "name": "Deep petrol",
+      "variant": "dark2"
+    },
+    {
+      "id": "ink",
+      "name": "Ink",
+      "variant": "dark1"
+    }
+  ],
+  "keywords": [
+    "business",
+    "consulting",
+    "side-title",
+    "light"
+  ]
+}

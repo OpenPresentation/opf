@@ -1124,7 +1124,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 				const named = title?.trim();
 				const name = named || STARTER_TITLE;
 				// Core's starter (DD-08), the deck opf create writes: a title names the deck and its cover slide.
-				const deck = (found ? structuredClone(found.deck) : starterDeck(named ? { title: named } : { name })) as unknown as Record<string, unknown>;
+				const deck = (found ? structuredClone(found.deck) : starterDeck({ ...(named ? { title: named } : { name }), pictures: false })) as unknown as Record<string, unknown>;
 				// A title with an example renames the example deck (its slides keep their own titles).
 				if (found && named) deck.name = named;
 				const viewer = await viewerKey(session, deck.id, deck.name);

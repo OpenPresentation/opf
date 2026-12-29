@@ -330,7 +330,7 @@ const FACTORS = [
   {id: 'socials', levels: ['none', 'profiles'], slots: 1}
 ];
 assert.equal(FACTORS.length, 14, 'the matrix covers the 14 gallery dimensions');
-assert.equal(FACTORS[1].levels.length, 6, 'the catalog has six themes: studio, night, gazette, minimal, classic and bold (dark is a variant of each, gallery 4)');
+assert.equal(FACTORS[1].levels.length, 12, 'the catalog has twelve themes: studio, night, gazette, minimal, classic, bold and the six business themes of opf#1961 (dark is a variant of each, gallery 4)');
 
 // ---------------------------------------------------------------------------
 // Seeded pairwise covering array (AETG-style greedy, best of several restarts),

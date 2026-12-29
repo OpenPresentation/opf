@@ -317,7 +317,7 @@ describe('anchor', () => {
 describe('design keys: theme level and precedence', () => {
   test('the five keys a theme may carry rank below the layout and the deck, as every design key and heading style field', () => {
     // OPF 0.38: one order for every design key and style field (title, titleSlide, subtitle, tag): slide, layout record, deck, theme.
-    assert.deepEqual([...THEME_DESIGN_KEYS], ['align', 'surface', 'imageFit', 'listBullet', 'listStyle']);
+    assert.deepEqual([...THEME_DESIGN_KEYS], ['align', 'surface', 'imageFit', 'imageRadius', 'listBullet', 'listStyle']);
     const layout = { design: { surface: 'none', title: { align: 'end' } } };
     const theme = { design: { surface: 'card', title: { align: 'center' }, mirror: true } };
     const fromLayout = resolveDesignHints({ layout, theme, presentation: { design: { surface: 'card' } } });

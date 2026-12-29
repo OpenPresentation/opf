@@ -4,7 +4,7 @@
 import { BUNDLED_FONT_MANIFEST } from "./font-manifest.js";
 import { OPFFontError } from "./font-registry.js";
 import { SCRIPT_FONT_REPLACEMENTS, glyphFallbackFamilies, scriptOfCharacter, scriptsOfText } from "./script-fonts.js";
-import { MAX_COMPOSITION_DEPTH, languageInEffect, numeralScripts, quoteLanguage, resolveScriptFonts, timelineStatusWordsFor } from "@openpresentation/opf/composition";
+import { MAX_COMPOSITION_DEPTH, languageInEffect, numeralScripts, quoteLanguage, resolveReference, resolveScriptFonts, timelineStatusWordsFor } from "@openpresentation/opf/composition";
 import { createFontAnalysis } from "./lazy-fonts.js";
 import { SYMBOL_SCRIPT, isSymbolEncodedFamily } from "./symbol-fonts.js";
 
@@ -94,6 +94,24 @@ export function* drawnStrings(presentation) {
     if (SECTION_TOKEN.test(text)) undrawnSlide.delete("section");
   }
   yield* walkStrings(presentation, undrawn, undrawnRoot, undrawnSlide);
+}
+
+/** The strings the deck's own text does not show: the bullet characters and shape texts that the `design` of its themes and layout records draws. */
+function* recordStrings(presentation, renderOptions) {
+  if (!renderOptions?.catalogs || !Array.isArray(presentation?.slides)) return;
+  const seen = new Set();
+  const design = function* (kind, reference) {
+    if (typeof reference !== "string" || seen.has(`${kind} ${reference}`)) return;
+    seen.add(`${kind} ${reference}`);
+    const own = resolveReference(presentation, kind, reference, { catalogs: renderOptions.catalogs })?.record?.design;
+    if (typeof own?.list?.bullet?.character === "string") yield own.list.bullet.character;
+    if (Array.isArray(own?.decoration)) yield* walkStrings(own.decoration.map(entry => entry?.text), new Set(UNDRAWN_KEYS), new Set(), new Set());
+  };
+  yield* design("themes", presentation.design?.theme ?? "studio");
+  for (const slide of presentation.slides) {
+    yield* design("themes", slide?.design?.theme);
+    yield* design("layouts", slide?.layout);
+  }
 }
 
 // Generated words are measured before the guarded status rule decides whether they draw. Source enum values alone do not cover them.
@@ -196,8 +214,8 @@ function* namedFontFamilies(value, key) {
  * What a preview of the presentation draws: its script profile, the scripts of its text (the renderer's own
  * itemization, so language-dependent punctuation counts), the scripts its font schemes need (`design`, for example
  * Jpan for a Yu Gothic scheme) and the CJK characters that a glyph fallback might have to draw with another CJK face.
- * The text decides, so a document is analyzed without resolving its layouts and catalogs; `renderOptions` (the host's
- * `toSvg` options) matter only for font schemes the host supplies in `renderOptions.catalogs`, which then resolve
+ * The text decides, so only the bullets and shape texts of its themes and layouts are read from the catalogs; `renderOptions` (the host's
+ * `toSvg` options) matter only for those and for font schemes the host supplies in `renderOptions.catalogs`, which then resolve
  * like the renderer resolves them; a document that then does not resolve throws what `toSvg` throws for it.
  */
 export function analyzePresentationScripts(presentation, profile, renderOptions, memory = createScriptAnalysis()) {
@@ -207,7 +225,7 @@ export function analyzePresentationScripts(presentation, profile, renderOptions,
   // Han-only text in a deck whose language is not CJK draws with the scheme's own CJK face when the scheme names one.
   const itemizing = design.han && !cjkKeys.includes(profile?.script) ? { ...profile, script: design.han } : profile;
   const scan = memory.scanner(itemizing);
-  for (const text of drawnStrings(presentation)) {
+  for (const strings of [drawnStrings(presentation), recordStrings(presentation, renderOptions)]) for (const text of strings) {
     const found = scan(text);
     for (const script of found.scripts) scripts.add(script);
     for (const character of found.cjk) cjk.add(character);

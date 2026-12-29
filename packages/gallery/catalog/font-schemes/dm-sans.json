@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
+  "id": "dm-sans",
+  "name": "DM Sans",
+  "scriptGroup": "latin",
+  "languages": [],
+  "heading": "DM Sans",
+  "body": "DM Sans",
+  "textSample": "Large, calm and clear",
+  "type": "sans-serif",
+  "summary": "DM Sans for both headings and body text.",
+  "description": "DM Sans is a low-contrast geometric sans that stays calm at large sizes; one family keeps hierarchy to size and weight.",
+  "keywords": [
+    "latin",
+    "one-family",
+    "sans-heading",
+    "sans-body",
+    "geometric"
+  ]
+}
