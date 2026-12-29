@@ -19,6 +19,7 @@
 //                 rule of the small chart's labels (LH-111): about a dozen bars of a half-width chart, more on a wide one.
 //
 // A histogram or Pareto chart over a category column (one bar per row) keeps its rows; only its value labels follow the fit rule.
+import { chartAxisTitle } from './chart-series.js';
 import {chartNumber, type ResolvedChartData} from './chart-data.js';
 import {chartIntervalsFor, chartTextSize, niceScale, type ChartValueAxis} from './chart-axis.js';
 import {chartLabelText, chartOptionTarget, resolveChartOptions} from './chart-options.js';
@@ -157,8 +158,7 @@ export function chartHistogram(chart: unknown, data: ResolvedChartData, geometry
   // A lone value column plots bin counts, which always group their thousands; a category column's values group by the column's rule.
   const group = hasCategories ? columnGroups(data, column) : true;
   const language = geometry.language;
-  const titles = record(chart.axisTitles) ? chart.axisTitles : {};
-  const titled = typeof titles.value === 'string' && titles.value.trim() !== '';
+  const titled = chartAxisTitle(chart, 'value') !== undefined;
   const percentRoom = target.kind === 'pareto' ? geometry.measure('100%', fontPx, 400) + fontPx : 0;
   // The plot width for the tallest bar's tick label (the axis ends a quarter above the data at most).
   const plotWidth = (top: number) => Math.max(1, box.width - 2 * pad - (geometry.measure(valueLabel(Math.ceil(top * 1.25), format, group ? {language} : undefined, language), fontPx, 400) + fontPx * 0.5) - fontPx / 2 - percentRoom - (titled ? fontPx * 1.5 : 0));
@@ -192,7 +192,7 @@ export function chartHistogram(chart: unknown, data: ResolvedChartData, geometry
   // as core's column axis is (chartValueAxis): the padding, the top margin and one line of category labels, less a category axis title.
   if (counts.length) {
     const lineHeight = fontPx * 1.5;
-    const titleBand = typeof titles.category === 'string' && titles.category.trim() !== '' ? lineHeight : 0;
+    const titleBand = chartAxisTitle(chart, 'category') !== undefined ? lineHeight : 0;
     const length = Math.max(1, box.height - 2 * pad - lineHeight * 1.5 - titleBand);
     const fitted = niceScale(Math.min(0, ...counts), Math.max(...counts), chartIntervalsFor(length, lineHeight * 1.2, scale));
     if ([fitted.min, fitted.max, fitted.step].every(Number.isFinite) && fitted.step > 0 && (fitted.max - fitted.min) / fitted.step <= 1000) out.valueAxis = {min: fitted.min, max: fitted.max, majorUnit: fitted.step};

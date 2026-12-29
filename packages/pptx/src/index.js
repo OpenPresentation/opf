@@ -113,7 +113,7 @@ import {
   tableGap, tableCellFill,
 } from "@openpresentation/opf/composition";
 import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_GAP_WIDTH, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
-import { chartErrorBarColor, chartErrorBarsSupported, chartMapPlan, chartOffsetSupported } from "@openpresentation/opf/composition";
+import { chartErrorBarColor, chartErrorBarsSupported, chartMapPlan, chartOffsetSupported, chartSeriesEntries, withComboSeries } from "@openpresentation/opf/composition";
 import { bandPlan, bandChartType, bandAxisOptions, applyChartBands, applyBulletTarget, readNativeBands } from "./chart-bands.js";
 import { colorContext, markColorContext, textColorContext, resolveColorRefValue, resolveExportColor, resolveVariableColors } from "./color-ref.js";
 import { strToU8, unzipSync, zipSync } from "fflate";
@@ -2920,7 +2920,7 @@ function secondaryValueAxisOf(plotArea, combo) {
   return asArray(plotArea["c:valAx"]).find(axis => ids.has(String(axis?.["c:axId"]?.val)));
 }
 
-// `lineSeries` and `secondaryAxis` of an imported combo chart by series name (elideComboDefault drops a `lineSeries` that is the default).
+// `series` of an imported combo chart: its lines and its secondary axis by series name (elideComboDefault drops an entry that only states the default).
 // Combo lines always draw markers in OPF; a native line without markers is reported, never silently changed.
 function comboFields(comboSeries, names, report) {
   const allLines=comboSeries.every(e=>e.role==='line');
@@ -2930,17 +2930,20 @@ function comboFields(comboSeries, names, report) {
   if (unmarked.length) report?.({option: 'line', message: `The combo chart's line ${unmarked.length === 1 ? 'series' : 'series'} ${unmarked.map(name => `'${name}'`).join(', ')} ${unmarked.length === 1 ? 'has' : 'have'} no markers; OPF combo lines always draw markers, so ${unmarked.length === 1 ? 'it imports' : 'they import'} with markers.`});
   if(comboSeries.every(e=>e.role==='line'))report?.({option:'type',message:`Native line groups with incompatible axes/grouping require an OPF combo: the first current series '${names[0]}' becomes primary-axis columns to satisfy its required column role; remaining line/axis roles are retained where expressible. All current data columns and source order are preserved.`});
   if (new Set(line).size !== line.length || new Set(names).size !== names.length) {
-    report?.({option: 'lineSeries', message: 'Two series of the combo chart share a name, so which of them is a line cannot be said by name; the chart imports with its default line (the last series).'});
+    report?.({option: 'series', message: 'Two series of the combo chart share a name, so which of them is a line cannot be said by name; the chart imports with its default line (the last series).'});
     return {};
   }
-  return {...(line.length ? {lineSeries: line} : {}), ...(secondaryAxis.length ? {secondaryAxis} : {})};
+  const entries = withComboSeries(undefined, {lines: line, secondary: secondaryAxis});
+  return entries ? {series: entries} : {};
 }
 
-// An imported combo chart writes `line` only when it differs from the default (the last plotted series), judged on the final
-// data (a restored data record can order the columns differently from the native series).
+// An imported combo chart says which series are lines only when they differ from the default (the last plotted series) or use the
+// secondary axis, judged on the final data (a restored data record can order the columns differently from the native series).
 function elideComboDefault(chart, datasets) {
-  if (!Array.isArray(chart.lineSeries)) return chart;
-  const {lineSeries: line, ...rest} = chart;
+  const entries = chartSeriesEntries(chart), line = entries.filter(entry => entry.draw === 'line').map(entry => entry.name);
+  if (!line.length || entries.some(entry => entry.axis === 'secondary')) return chart;
+  const {series, ...rest} = chart, others = withComboSeries(series);
+  if (others) rest.series = others;
   const resolved = resolveChartData(rest, {datasets: datasets ?? {}});
   if (!resolved.ok || !Array.isArray(resolved.combo)) return chart;
   const defaults = resolved.columns.slice(1).filter((_, index) => resolved.combo[index]?.role === 'line');

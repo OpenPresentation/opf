@@ -53,7 +53,7 @@ describe("LH-154: axis titles of a horizontal stacked bar chart get their own ba
   };
 
   test("a value axis title takes a band under the tick row, a category axis title one at the start", () => {
-    const value = plotOf({ axisTitles: { value: "Requests" } }).plot, category = plotOf({ axisTitles: { category: "Region" } }).plot, both = plotOf({ axisTitles: { value: "Requests", category: "Region" } }).plot;
+    const value = plotOf({ axes: { value: { title: "Requests" } } }).plot, category = plotOf({ axes: { category: { title: "Region" } } }).plot, both = plotOf({ axes: { value: { title: "Requests" }, category: { title: "Region" } } }).plot;
     assert.ok(value && category && both, "the plots are pinned");
     assert.ok(value.bottom - category.bottom > 10, `the value title leaves a text line more under the plot (${value.bottom} vs ${category.bottom})`);
     assert.ok(category.left - value.left > 10, `the category title leaves a text line more before the plot (${category.left} vs ${value.left})`);

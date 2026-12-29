@@ -121,9 +121,9 @@
               ],
               "size": "Sales"
             },
-            "axisTitles": {
-              "category": "Average markdown",
-              "value": "Margin"
+            "axes": {
+              "category": { "title": "Average markdown" },
+              "value": { "title": "Margin" }
             },
             "highlight": {
               "categories": [
@@ -248,9 +248,9 @@
                 ]
               ]
             },
-            "axisTitles": {
-              "category": "Sales",
-              "value": "Margin"
+            "axes": {
+              "category": { "title": "Sales" },
+              "value": { "title": "Margin" }
             },
             "highlight": {
               "categories": [
@@ -313,9 +313,9 @@
                 ]
               ]
             },
-            "axisTitles": {
-              "category": "Sales",
-              "value": "Profit"
+            "axes": {
+              "category": { "title": "Sales" },
+              "value": { "title": "Profit" }
             },
             "highlight": {
               "categories": [
@@ -429,9 +429,9 @@
                 ]
               ]
             },
-            "axisTitles": {
-              "category": "Sales per quarter",
-              "value": "Profit per quarter"
+            "axes": {
+              "category": { "title": "Sales per quarter" },
+              "value": { "title": "Profit per quarter" }
             },
             "highlight": {
               "categories": [

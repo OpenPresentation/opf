@@ -178,6 +178,10 @@ const nested = (keys: string[], value: Rec, into: string, what: string): Moved =
   help: `OPF 0.40 writes every setting of ${what} inside "${into}". It draws the same; the fix moves ${keys.length > 1 ? "them" : "it"}.`,
 });
 
+/** `owner` with the key `from` replaced, in its place, by `into`; the keys in `without` go. */
+const keyAt = (owner: Rec, from: string, into: Rec, without: readonly string[]): Rec =>
+  Object.fromEntries(Object.entries(owner).flatMap(([key, value]) => key === from ? Object.entries(into) : without.includes(key) ? [] : [[key, value]]));
+
 const BACKGROUND_SLOTS: readonly unknown[] = ["light1", "light2", "dark1", "dark2"];
 /** What 0.39 wrote as `{ "type": ... }` in the form a shape's fill has; undefined for a value of no known type. */
 function backgroundOf(old: Rec): unknown {
@@ -347,6 +351,51 @@ export const FORMAT_MOVES: readonly FormatMove[] = Object.freeze([
         title: "Move to data",
         message: "A table's dataset and fields are now data: { dataset, fields } (OPF 0.40).",
         help: "OPF 0.40 writes a table's shared data the way a chart does: data: { dataset, fields }. It draws the same; the fix moves both keys.",
+      };
+    },
+  },
+  {
+    // OPF 0.40: a chart's axis titles sit in the axis they name.
+    at: (segments) => segments.at(-1) === "chart",
+    move(owner) {
+      const { axisTitles, ...rest } = owner;
+      if (!isRecord(axisTitles)) return undefined;
+      const axes: Rec = isRecord(rest.axes) ? { ...rest.axes } : {};
+      for (const name of ["category", "value", "secondary"]) {
+        const title = axisTitles[name], axis = axes[name];
+        if (title === undefined || (isRecord(axis) && axis.title !== undefined)) continue;
+        axes[name] = { title, ...(isRecord(axis) ? axis : {}) };
+      }
+      return {
+        keys: ["axisTitles"],
+        value: keyAt(owner, "axisTitles", Object.keys(axes).length ? { axes } : {}, ["axes"]),
+        id: "wrap-in-axes",
+        title: "Move to axes",
+        message: "A chart's axisTitles is now axes, with the title inside each axis (OPF 0.40).",
+        help: 'OPF 0.40 describes each axis in one place: axes: { value: { title: "Revenue" } }. It draws the same; the fix moves the titles.',
+      };
+    },
+  },
+  {
+    // OPF 0.40: how a combo chart draws a series sits in the series' own entry.
+    at: (segments) => segments.at(-1) === "chart",
+    move(owner) {
+      const names = (value: unknown): string[] => Array.isArray(value) ? [...new Set(value.filter((name): name is string => typeof name === "string"))] : [];
+      const lines = names(owner.lineSeries), secondary = names(owner.secondaryAxis), keys = ["lineSeries", "secondaryAxis"].filter((key) => Array.isArray(owner[key]));
+      if (!keys.length) return undefined;
+      const series: unknown[] = Array.isArray(owner.series) ? [...owner.series] : [];
+      for (const name of new Set([...lines, ...secondary])) {
+        const at = series.findIndex((entry) => isRecord(entry) && entry.name === name), entry = at < 0 ? {} : series[at] as Rec;
+        const next = { name, ...(lines.includes(name) ? { draw: "line" } : {}), ...(secondary.includes(name) ? { axis: "secondary" } : {}), ...entry };
+        if (at < 0) series.push(next); else series[at] = next;
+      }
+      return {
+        keys,
+        value: keyAt(owner, keys[0]!, series.length ? { series } : {}, ["series", ...keys]),
+        id: "list-in-series",
+        title: "Move to series",
+        message: `${words(keys)} ${keys.length > 1 ? "are" : "is"} now series, with one entry for each series it names (OPF 0.40).`,
+        help: 'OPF 0.40 says how a combo chart draws a series in one place: series: [{ name: "Margin", draw: "line", axis: "secondary" }]. A series without an entry is drawn as before. It draws the same; the fix moves the names.',
       };
     },
   },

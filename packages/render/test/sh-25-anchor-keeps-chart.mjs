@@ -18,7 +18,7 @@ const charts=[
  ['doughnut',{type:'doughnut',data}],
  ['scatter',{type:'scatter',data:scatter}],
  ['scatter, formatted X axis',{type:'scatter',data:{...scatter,columns:[{name:'Spend',format:'$#,##0'},'Revenue','Margin']}}],
- ['scatter, legend at the top and axis titles',{type:'scatter',data:scatter,legend:'top',axisTitles:{category:'Spend',value:'Revenue'}}],
+ ['scatter, legend at the top and axis titles',{type:'scatter',data:scatter,legend:'top',axes:{category: { title: 'Spend' }, value: { title: 'Revenue' }}}],
  ['column',{type:'column',data}],
  // FR-20 (E5): a horizontal bar chart with chart options takes its anchor on the plot the preview lays out for it.
  ['bar, no legend, colors',{type:'bar',data,legend:'none',colors:['#5B8C85']}],

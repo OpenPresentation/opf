@@ -102,18 +102,18 @@ const money = { name: 'Revenue', format: '$#,##0.0' };
 const rows = [['Q1', 12.4, 0.31], ['Q2', 18.1, 0.34], ['Q3', 21.75, 0.4]];
 {
   // LH-03: a small chart whose labels show the value drops its value axis; a value axis title keeps it, so the ticks are drawn.
-  const formatted = chartDoc({ type: 'column', dataLabels: { content: ['value'] }, axisTitles: { value: 'Amount' }, data: { columns: ['Quarter', money, { name: 'Margin', format: '0%' }], rows } });
+  const formatted = chartDoc({ type: 'column', dataLabels: { content: ['value'] }, axes: { value: { title: 'Amount' } }, data: { columns: ['Quarter', money, { name: 'Margin', format: '0%' }], rows } });
   const svg = render(formatted);
   const shown = words(svg);
   for (const label of ['$12.4', '$18.1', '$21.8', '31%', '34%', '40%']) assert.ok(shown.includes(label), `${label} is a data label (${shown.join(' | ')})`);
   // The value axis takes the first plotted series' format: Revenue, so dollars with one decimal.
   assert.ok(shown.includes('$0.0') && shown.includes('$20.0'), `value ticks are dollars (${shown.join(' | ')})`);
   assert.ok(!shown.includes('12.4') && !shown.includes('20'), 'no General label or tick remains');
-  const general = words(render(chartDoc({ type: 'column', dataLabels: { content: ['value'] }, axisTitles: { value: 'Amount' }, data: { columns: ['Quarter', 'Revenue', 'Margin'], rows } })));
+  const general = words(render(chartDoc({ type: 'column', dataLabels: { content: ['value'] }, axes: { value: { title: 'Amount' } }, data: { columns: ['Quarter', 'Revenue', 'Margin'], rows } })));
   assert.ok(general.includes('12.4') && general.includes('20') && general.includes('0.31'), 'without a format the labels and ticks are General');
   // Lines, scatter, pie (the percent label stays a percent, the value takes the format) and the chartex constructs.
   for (const type of ['line', 'area', 'bar', 'radar']) {
-    const shownType = words(render(chartDoc({ type, dataLabels: { content: ['value'] }, axisTitles: { value: 'Amount' }, data: { columns: ['Quarter', money], rows: rows.map((row) => row.slice(0, 2)) } })));
+    const shownType = words(render(chartDoc({ type, dataLabels: { content: ['value'] }, axes: { value: { title: 'Amount' } }, data: { columns: ['Quarter', money], rows: rows.map((row) => row.slice(0, 2)) } })));
     assert.ok(shownType.includes('$12.4'), `${type}: label formatted`);
     assert.ok(shownType.some((word) => /^\$\d+\.0$/.test(word)), `${type}: tick formatted`);
   }

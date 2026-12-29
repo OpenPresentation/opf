@@ -38,6 +38,7 @@ function syntheticCase(source) {
   source.document.slides.forEach((slide, index) => {
     const num = index + 1,
       chart = slide.chart,
+      stated = (name) => chart.series?.find((entry) => entry.name === name) ?? {},
       columns = chart.data.columns.map((c) => (typeof c === "string" ? c : c.name)),
       rows = chart.data.rows,
       refs = chart.referenceLines ?? [],
@@ -52,10 +53,10 @@ function syntheticCase(source) {
         values: rows.map((r) => r[j + 1]),
         column: String.fromCharCode(66 + j),
         helper: null,
-        axis: chart.secondaryAxis?.includes(name) ? "secondary" : "value",
+        axis: stated(name).axis === "secondary" ? "secondary" : "value",
         kind:
           chart.type === "combo"
-            ? chart.lineSeries?.includes(name)
+            ? stated(name).draw === "line"
               ? "line"
               : "bar"
             : chart.type.startsWith("line")

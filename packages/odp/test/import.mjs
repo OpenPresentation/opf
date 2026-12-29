@@ -163,7 +163,7 @@ assert.deepEqual(byType('table'), [{type: 'table', table: {columns: ['Fix', 'Own
 assert.deepEqual(byType('chart'), [{type: 'chart', chart: {
   type: 'stacked-column',
   data: {columns: ['Category', 'Median', 'Worst'], rows: [['Import', 7, 12], ['Review', 5, null]]},
-  alt: 'Days per stage', legend: 'none', dataLabels: 'none', axisTitles: {category: 'Stage'},
+  alt: 'Days per stage', legend: 'none', dataLabels: 'none', axes: {category: { title: 'Stage' }},
 }}]);
 assert.equal(byType('image').length, 1);
 assert.match(byType('image')[0].image.src, /^data:image\/png;base64,/);

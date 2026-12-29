@@ -34,7 +34,7 @@ const plan = (editor) => readChartOptions(editor.get(C), editor.presentation).co
 
 // 2. Reading: the fields offer a secondary axis title on combo charts; the series come in data order with their plan.
 {
-  const editor = session({ lineSeries: ["Revenue"], secondaryAxis: ["Revenue"], axisTitles: { secondary: "Revenue ($M)" } });
+  const editor = session({ series: [{ name: "Revenue", draw: "line", axis: "secondary" }], axes: { secondary: { title: "Revenue ($M)" } } });
   const read = readChartOptions(editor.get(C), editor.presentation);
   assert.equal(read.fields.axisTitles.secondary, true);
   assert.equal(read.state.axisTitles.secondary, "Revenue ($M)");
@@ -43,28 +43,26 @@ const plan = (editor) => readChartOptions(editor.get(C), editor.presentation).co
   assert.equal(readChartOptions({ type: "column", data }).fields.axisTitles.secondary, false);
 }
 
-// 3. Editing lines and the secondary axis: one undoable patch each; `line` only when it differs from the default.
+// 3. Editing lines and the secondary axis: one undoable patch each, written into `series`.
 {
   const editor = session();
   const svgBefore = toSvg(editor.presentation, 1, { trace: true });
   setChartOptions(editor, C, { secondaryAxis: ["Margin"] });
-  assert.deepEqual(editor.get(C).secondaryAxis, ["Margin"]);
-  assert.equal(editor.get(C).lineSeries, undefined, "the default line is not written");
+  assert.deepEqual(editor.get(C).series, [{ name: "Margin", draw: "line", axis: "secondary" }]);
   setChartOptions(editor, C, { axisTitles: { secondary: "Margin" } });
-  assert.deepEqual(editor.get(C).axisTitles, { secondary: "Margin" });
+  assert.deepEqual(editor.get(C).axes, { secondary: { title: "Margin" } });
   setChartOptions(editor, C, { lineSeries: ["Cost", "Margin"] });
-  assert.deepEqual(editor.get(C).lineSeries, ["Cost", "Margin"]);
+  assert.deepEqual(editor.get(C).series, [{ name: "Margin", draw: "line", axis: "secondary" }, { name: "Cost", draw: "line" }]);
   assert.deepEqual(plan(editor), ["Revenue:bar/primary", "Cost:line/primary", "Margin:line/secondary"]);
   assert.equal(adapted(editor.presentation).counts.warning, 0, JSON.stringify(adapted(editor.presentation).findings));
   // A series that stops being a line leaves the secondary axis, and the secondary title goes with the last secondary line.
   setChartOptions(editor, C, { lineSeries: ["Cost"] });
-  assert.deepEqual(editor.get(C).lineSeries, ["Cost"]);
-  assert.equal(editor.get(C).secondaryAxis, undefined);
-  assert.equal(editor.get(C).axisTitles, undefined, "no secondary axis, no secondary title");
+  assert.deepEqual(editor.get(C).series, [{ name: "Cost", draw: "line" }]);
+  assert.equal(editor.get(C).axes, undefined, "no secondary axis, no secondary title");
   // Undo walks back each change.
   editor.undo();
-  assert.deepEqual(editor.get(C).secondaryAxis, ["Margin"]);
-  assert.deepEqual(editor.get(C).axisTitles, { secondary: "Margin" });
+  assert.deepEqual(editor.get(C).series, [{ name: "Margin", draw: "line", axis: "secondary" }, { name: "Cost", draw: "line" }]);
+  assert.deepEqual(editor.get(C).axes, { secondary: { title: "Margin" } });
   editor.undo(); editor.undo(); editor.undo();
   assert.deepEqual(editor.get(C), deck({}).slides[0].blocks[0].chart);
   assert.equal(toSvg(editor.presentation, 1, { trace: true }), svgBefore, "undo restores the preview");
@@ -78,21 +76,20 @@ const plan = (editor) => readChartOptions(editor.get(C), editor.presentation).co
   assert.throws(() => prepareChartOptions(editor.presentation, C, { lineSeries: ["Profit"] }), /not a plotted series/);
   // Only a line can use the secondary axis: a column name is dropped.
   const prepared = prepareChartOptions(editor.presentation, C, { secondaryAxis: ["Revenue", "Margin"] });
-  assert.deepEqual(prepared.patches, [{ op: "add", path: "/slides/0/blocks/0/chart/secondaryAxis", value: ["Margin"] }]);
+  assert.deepEqual(prepared.patches, [{ op: "add", path: "/slides/0/blocks/0/chart/series", value: [{ name: "Margin", draw: "line", axis: "secondary" }] }]);
 }
 
-// 5. Switching away from combo removes line, secondaryAxis and the secondary title.
+// 5. Switching away from combo removes the line and axis settings and the secondary axis.
 {
-  const editor = session({ lineSeries: ["Cost", "Margin"], secondaryAxis: ["Margin"], axisTitles: { value: "Revenue", secondary: "Margin" } });
+  const editor = session({ series: [{ name: "Cost", draw: "line" }, { name: "Margin", draw: "line", axis: "secondary" }], axes: { value: { title: "Revenue" }, secondary: { title: "Margin" } } });
   switchDimension(editor, "charts", "line", { slideIndex: 0 });
   const chart = editor.get(C);
   assert.equal(chart.type, "line");
-  assert.equal(chart.lineSeries, undefined);
-  assert.equal(chart.secondaryAxis, undefined);
-  assert.deepEqual(chart.axisTitles, { value: "Revenue" });
+  assert.equal(chart.series, undefined);
+  assert.deepEqual(chart.axes, { value: { title: "Revenue" } });
   assert.equal(adapted(editor.presentation).counts.warning, 0);
   editor.undo();
-  assert.deepEqual(editor.get(C).secondaryAxis, ["Margin"]);
+  assert.deepEqual(editor.get(C).series, [{ name: "Cost", draw: "line" }, { name: "Margin", draw: "line", axis: "secondary" }]);
 }
 
 // 6. The edited chart exports natively and imports back.
@@ -103,8 +100,8 @@ const plan = (editor) => readChartOptions(editor.get(C), editor.presentation).co
   const imported = (await pptx.fromPptx(bytes)).slides[0];
   const chart = imported.chart ?? imported.blocks?.find((block) => block.chart)?.chart;
   assert.equal(chart.type, "combo");
-  assert.deepEqual(chart.secondaryAxis, ["Margin"]);
-  assert.equal(chart.axisTitles.secondary, "Margin");
+  assert.deepEqual(chart.series, [{ name: "Margin", draw: "line", axis: "secondary" }]);
+  assert.equal(chart.axes.secondary.title, "Margin");
 }
 
 console.log("Combo charts (editor): picker, series lines and secondary axis, secondary title, refusals, switch-away cleanup, export.");

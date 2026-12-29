@@ -31,11 +31,12 @@ assert.equal(parseChartPath("not a path ["), undefined);
 const plain = { layer: undefined };
 for (const type of ["column", "bar", "stacked-column", "line", "area", "pie", "doughnut", "scatter", "radar", "histogram", "pareto", "waterfall", "funnel", "treemap", "box-and-whisker", "world"]) {
   const { fields } = readChartOptions({ type, data }, undefined, plain);
-  assert.deepEqual(fields, (({ axisTitles, legend, dataLabels, highlight }) => ({ axisTitles, legend, dataLabels, highlight }))(chartOptionSupport(chartOptionTarget(type))), `${type}: the fields are core's support table`);
+  assert.deepEqual(fields, (({ axisTitles, axisLimits, legend, dataLabels, highlight }) => ({ axisTitles, axisLimits, legend, dataLabels, highlight }))(chartOptionSupport(chartOptionTarget(type))), `${type}: the fields are core's support table`);
 }
 assert.deepEqual(readChartOptions({ type: "column", data }, undefined, plain).state, {
   alt: "", decorative: false,
-  axisTitles: { category: "", value: "", secondary: "" }, legend: "default",
+  axisTitles: { category: "", value: "", secondary: "" },
+  axisLimits: { category: { min: null, max: null }, value: { min: null, max: null }, secondary: { min: null, max: null } }, legend: "default",
   dataLabels: { on: false, explicit: false, content: ["value"], position: "auto", separator: ", " },
   highlight: { series: [], categories: [] },
   colors: [],
@@ -59,22 +60,22 @@ assert.equal(readChartOptions({ type: "treemap", data, dataLabels: "none" }).sta
   const beforeSvg = svg(before);
   const change = setChartOptions(editor, C, { axisTitles: { category: "Quarter", value: "Revenue ($M)" } });
   assert.equal(change.changed, true);
-  assert.deepEqual(editor.get(`${C}.axisTitles`), { category: "Quarter", value: "Revenue ($M)" });
+  assert.deepEqual(editor.get(`${C}.axes`), { category: { title: "Quarter" }, value: { title: "Revenue ($M)" } });
   assert.equal(editor.snapshot().undoDepth, 1);
   assert.equal(validate(editor.presentation, { only: ["format"] }).valid, true);
   assert.notEqual(svg(editor.presentation), beforeSvg, "the preview draws the titles");
-  assert.match(svg(editor.presentation), /data-opf-path="slides\.0\.blocks\.0\.chart\.axisTitles\.value"/);
+  assert.match(svg(editor.presentation), /data-opf-path="slides\.0\.blocks\.0\.chart\.axes\.value\.title"/);
   const bytes = await pptx.toPptx(structuredClone(editor.presentation), { strictAssets: true, catalogs: [defaultCatalog] });
   const back = await pptx.fromPptx(bytes);
   const block = (back.slides?.[0]?.blocks ?? []).find((entry) => entry.chart) ?? back.slides?.[0];
-  assert.deepEqual(block.chart.axisTitles, { category: "Quarter", value: "Revenue ($M)" }, "the titles survive the PPTX round trip");
+  assert.deepEqual(block.chart.axes, { category: { title: "Quarter" }, value: { title: "Revenue ($M)" } }, "the titles survive the PPTX round trip");
   // Editing one title keeps the other; an empty title removes it; removing the last removes the field.
   setChartOptions(editor, C, { axisTitles: { category: "Period" } });
-  assert.deepEqual(editor.get(`${C}.axisTitles`), { category: "Period", value: "Revenue ($M)" });
+  assert.deepEqual(editor.get(`${C}.axes`), { category: { title: "Period" }, value: { title: "Revenue ($M)" } });
   setChartOptions(editor, C, { axisTitles: { value: "  " } });
-  assert.deepEqual(editor.get(`${C}.axisTitles`), { category: "Period" });
+  assert.deepEqual(editor.get(`${C}.axes`), { category: { title: "Period" } });
   setChartOptions(editor, C, { axisTitles: { category: "" } });
-  assert.equal(editor.get(`${C}.axisTitles`), undefined);
+  assert.equal(editor.get(`${C}.axes`), undefined);
   assert.equal(setChartOptions(editor, C, { axisTitles: { category: "" } }).changed, false, "removing nothing is a no-op");
   while (editor.snapshot().undoDepth) editor.undo();
   assert.deepEqual(editor.presentation, before);
@@ -86,7 +87,26 @@ assert.equal(readChartOptions({ type: "treemap", data, dataLabels: "none" }).sta
   const editor = session("pie");
   const change = setChartOptions(editor, C, { axisTitles: { category: "x", value: "y" } });
   assert.equal(change.changed, false);
-  assert.equal(editor.get(`${C}.axisTitles`), undefined);
+  assert.equal(editor.get(`${C}.axes`), undefined);
+}
+
+// Axis ends (OPF 0.40): one patch each, beside the title; `null` leaves an end to the data; the export carries them.
+{
+  const editor = session();
+  const before = editor.presentation;
+  setChartOptions(editor, C, { axisTitles: { value: "Revenue" }, axisLimits: { value: { min: 0, max: 50 } } });
+  assert.deepEqual(editor.get(`${C}.axes`), { value: { title: "Revenue", min: 0, max: 50 } });
+  assert.equal(editor.snapshot().undoDepth, 1);
+  assert.deepEqual(readChartOptions(editor.get(C)).state.axisLimits.value, { min: 0, max: 50 });
+  const back = await pptx.fromPptx(await pptx.toPptx(structuredClone(editor.presentation), { strictAssets: true, catalogs: [defaultCatalog] }));
+  assert.deepEqual(((back.slides?.[0]?.blocks ?? []).find((entry) => entry.chart) ?? back.slides?.[0]).chart.axes, { value: { title: "Revenue", min: 0, max: 50 } });
+  assert.throws(() => setChartOptions(editor, C, { axisLimits: { value: { min: 60 } } }), /must start below where it ends/);
+  assert.throws(() => setChartOptions(editor, C, { axisLimits: { value: { max: "ten" } } }), /is a number, or null/);
+  setChartOptions(editor, C, { axisLimits: { value: { min: null } } });
+  assert.deepEqual(editor.get(`${C}.axes`), { value: { title: "Revenue", max: 50 } });
+  assert.equal(setChartOptions(editor, C, { axisLimits: { category: { min: 1 } } }).changed, false, "an axis of names has no ends to fix");
+  while (editor.snapshot().undoDepth) editor.undo();
+  assert.deepEqual(editor.presentation, before);
 }
 
 // Legend.

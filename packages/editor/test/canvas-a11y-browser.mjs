@@ -53,7 +53,7 @@ const deck = {design: {fontScheme: 'roboto'}, assets: {cover: png}, slides: [
   // Charts that draw labels as their own editing targets (a container with targets inside it): nested-interactive, below.
   {title: 'Chart slide', composition: {mode: 'grid', columns: 2}, blocks: [
     {chart: {type: 'waterfall', data: {columns: ['Step', 'Value'], rows: [['Start', 100], ['Expansion', 24], ['Churn', -8], ['End', 116]]}}},
-    {chart: {type: 'combo', lineSeries: ['Margin'], secondaryAxis: ['Margin'], data: {columns: ['Quarter', 'Revenue', 'Margin'], rows: [['Q1', 12.4, 0.31], ['Q2', 18.1, 0.34]]}}},
+    {chart: {type: 'combo', series: [{ name: 'Margin', draw: 'line', axis: 'secondary' }], data: {columns: ['Quarter', 'Revenue', 'Margin'], rows: [['Q1', 12.4, 0.31], ['Q2', 18.1, 0.34]]}}},
   ]},
   {title: 'Order flow', blocks: [
     {diagram: {source: 'flowchart LR\n  A[Order] --> B{In stock?}\n  B -->|Yes| C[Ship]\n  B -->|No| D[Review]', alt: 'Ship available orders and review the rest.'}},

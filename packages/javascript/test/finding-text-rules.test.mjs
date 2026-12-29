@@ -114,7 +114,7 @@ const GOLDEN = {
   "layout-monotony": ["Slides 1 to 5 (5 in a row) all use layout `list`, so they look alike.", "give some of them the layout their content asks for (a comparison, a chart, a statement, a picture), or merge or split slides."],
   "background-monotony": ["Slides 1 to 8 (8 in a row) are drawn on one background tone, so the deck reads as one long page.", "give one of them another ground: a section, statement or quote slide, a picture that fills the slide, or a dark or tint `design.variant`."],
   "many-words": ["Slide 1 carries 49 words, more than 40; the audience reads it instead of listening.", "keep the point on the slide and move the detail to the speaker notes, split it, or show it as a statement or numbers slide."],
-  "chart-dual-axis": ["\"Margin\" is on a second value axis, so two scales share one plot and its crossings mean nothing.", "show the secondary series in a chart of its own beside this one, or drop `secondaryAxis` when the series share a unit."],
+  "chart-dual-axis": ["\"Margin\" is on a second value axis, so two scales share one plot and its crossings mean nothing.", "show the secondary series in a chart of its own beside this one, or drop `\"axis\": \"secondary\"` when the series share a unit."],
   "variable-group-omitted": ["A group on slide 1 is left out when `quote` has no value, with its pictures, cards and other text.", "give it a value to draw the group, or move what should always show out of the group."],
   "chart-pie-many-slices": ["This chart has 6 slices, more than 5; the small ones are hard to compare and to label.", "compare the parts with bars (`type: \"bar\"`), or group the smallest into one \"Other\" slice."],
 };
