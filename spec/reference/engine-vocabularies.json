@@ -18,9 +18,11 @@
     "line",
     "line-with-markers",
     "pareto",
+    "pictogram",
     "pie",
     "radar",
     "radar-with-markers",
+    "radial-bar",
     "scatter",
     "scatter-straight-lines",
     "scatter-straight-lines-with-markers",
@@ -98,12 +100,12 @@
       "ooxmlLang": "af-ZA",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -114,12 +116,12 @@
       "ooxmlLang": "sq-AL",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -130,12 +132,12 @@
       "ooxmlLang": "am-ET",
       "fonts": {
         "powerpoint": {
-          "major": "Ebrima",
-          "minor": "Ebrima"
+          "heading": "Ebrima",
+          "body": "Ebrima"
         },
         "google": {
-          "major": "Noto Sans Ethiopic",
-          "minor": "Noto Sans Ethiopic"
+          "heading": "Noto Sans Ethiopic",
+          "body": "Noto Sans Ethiopic"
         }
       }
     },
@@ -146,12 +148,12 @@
       "ooxmlLang": "ar-SA",
       "fonts": {
         "powerpoint": {
-          "major": "Times New Roman",
-          "minor": "Arial"
+          "heading": "Times New Roman",
+          "body": "Arial"
         },
         "google": {
-          "major": "Noto Naskh Arabic",
-          "minor": "Noto Naskh Arabic"
+          "heading": "Noto Naskh Arabic",
+          "body": "Noto Naskh Arabic"
         }
       },
       "timelineStatusWords": {
@@ -167,12 +169,12 @@
       "ooxmlLang": "hy-AM",
       "fonts": {
         "powerpoint": {
-          "major": "Sylfaen",
-          "minor": "Sylfaen"
+          "heading": "Sylfaen",
+          "body": "Sylfaen"
         },
         "google": {
-          "major": "Noto Sans Armenian",
-          "minor": "Noto Sans Armenian"
+          "heading": "Noto Sans Armenian",
+          "body": "Noto Sans Armenian"
         }
       }
     },
@@ -183,12 +185,12 @@
       "ooxmlLang": "ay-BO",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -199,12 +201,12 @@
       "ooxmlLang": "az-Latn-AZ",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -215,12 +217,12 @@
       "ooxmlLang": "bn-BD",
       "fonts": {
         "powerpoint": {
-          "major": "Nirmala UI",
-          "minor": "Nirmala UI"
+          "heading": "Nirmala UI",
+          "body": "Nirmala UI"
         },
         "google": {
-          "major": "Noto Sans Bengali",
-          "minor": "Noto Sans Bengali"
+          "heading": "Noto Sans Bengali",
+          "body": "Noto Sans Bengali"
         }
       }
     },
@@ -231,12 +233,12 @@
       "ooxmlLang": "tzm-Latn-DZ",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -247,12 +249,12 @@
       "ooxmlLang": "bs-Latn-BA",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -263,12 +265,12 @@
       "ooxmlLang": "bg-BG",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Noto Sans",
-          "minor": "Noto Sans"
+          "heading": "Noto Sans",
+          "body": "Noto Sans"
         }
       }
     },
@@ -279,12 +281,12 @@
       "ooxmlLang": "ca-ES",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -295,12 +297,12 @@
       "ooxmlLang": "ceb-PH",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -311,12 +313,12 @@
       "ooxmlLang": "zh-CN",
       "fonts": {
         "powerpoint": {
-          "major": "Microsoft YaHei",
-          "minor": "Microsoft YaHei"
+          "heading": "Microsoft YaHei",
+          "body": "Microsoft YaHei"
         },
         "google": {
-          "major": "Noto Sans SC",
-          "minor": "Noto Sans SC"
+          "heading": "Noto Sans SC",
+          "body": "Noto Sans SC"
         }
       },
       "timelineStatusWords": {
@@ -332,12 +334,12 @@
       "ooxmlLang": "zh-TW",
       "fonts": {
         "powerpoint": {
-          "major": "Microsoft JhengHei",
-          "minor": "Microsoft JhengHei"
+          "heading": "Microsoft JhengHei",
+          "body": "Microsoft JhengHei"
         },
         "google": {
-          "major": "Noto Sans TC",
-          "minor": "Noto Sans TC"
+          "heading": "Noto Sans TC",
+          "body": "Noto Sans TC"
         }
       },
       "timelineStatusWords": {
@@ -353,12 +355,12 @@
       "ooxmlLang": "bn-BD",
       "fonts": {
         "powerpoint": {
-          "major": "Nirmala UI",
-          "minor": "Nirmala UI"
+          "heading": "Nirmala UI",
+          "body": "Nirmala UI"
         },
         "google": {
-          "major": "Noto Sans Bengali",
-          "minor": "Noto Sans Bengali"
+          "heading": "Noto Sans Bengali",
+          "body": "Noto Sans Bengali"
         }
       }
     },
@@ -369,12 +371,12 @@
       "ooxmlLang": "hr-HR",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -385,12 +387,12 @@
       "ooxmlLang": "cs-CZ",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       },
       "timelineStatusWords": {
@@ -406,12 +408,12 @@
       "ooxmlLang": "da-DK",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       },
       "timelineStatusWords": {
@@ -427,12 +429,12 @@
       "ooxmlLang": "nl-NL",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       },
       "timelineStatusWords": {
@@ -448,12 +450,12 @@
       "ooxmlLang": "en-US",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       },
       "timelineStatusWords": {
@@ -469,12 +471,12 @@
       "ooxmlLang": "en-AU",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -485,12 +487,12 @@
       "ooxmlLang": "en-CA",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -501,12 +503,12 @@
       "ooxmlLang": "en-GB",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -517,12 +519,12 @@
       "ooxmlLang": "en-IN",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -533,12 +535,12 @@
       "ooxmlLang": "en-US",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -549,12 +551,12 @@
       "ooxmlLang": "et-EE",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -565,12 +567,12 @@
       "ooxmlLang": "fil-PH",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -581,12 +583,12 @@
       "ooxmlLang": "fi-FI",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       },
       "timelineStatusWords": {
@@ -602,12 +604,12 @@
       "ooxmlLang": "fr-FR",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       },
       "timelineStatusWords": {
@@ -623,12 +625,12 @@
       "ooxmlLang": "ff-Latn-SN",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -639,12 +641,12 @@
       "ooxmlLang": "gl-ES",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -655,12 +657,12 @@
       "ooxmlLang": "ka-GE",
       "fonts": {
         "powerpoint": {
-          "major": "Sylfaen",
-          "minor": "Sylfaen"
+          "heading": "Sylfaen",
+          "body": "Sylfaen"
         },
         "google": {
-          "major": "Noto Sans Georgian",
-          "minor": "Noto Sans Georgian"
+          "heading": "Noto Sans Georgian",
+          "body": "Noto Sans Georgian"
         }
       }
     },
@@ -671,12 +673,12 @@
       "ooxmlLang": "de-DE",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       },
       "timelineStatusWords": {
@@ -692,12 +694,12 @@
       "ooxmlLang": "el-GR",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Noto Sans",
-          "minor": "Noto Sans"
+          "heading": "Noto Sans",
+          "body": "Noto Sans"
         }
       },
       "timelineStatusWords": {
@@ -713,12 +715,12 @@
       "ooxmlLang": "gu-IN",
       "fonts": {
         "powerpoint": {
-          "major": "Nirmala UI",
-          "minor": "Nirmala UI"
+          "heading": "Nirmala UI",
+          "body": "Nirmala UI"
         },
         "google": {
-          "major": "Noto Sans Gujarati",
-          "minor": "Noto Sans Gujarati"
+          "heading": "Noto Sans Gujarati",
+          "body": "Noto Sans Gujarati"
         }
       }
     },
@@ -729,12 +731,12 @@
       "ooxmlLang": "ha-Latn-NG",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -745,12 +747,12 @@
       "ooxmlLang": "he-IL",
       "fonts": {
         "powerpoint": {
-          "major": "Segoe UI",
-          "minor": "Segoe UI"
+          "heading": "Segoe UI",
+          "body": "Segoe UI"
         },
         "google": {
-          "major": "Noto Sans Hebrew",
-          "minor": "Noto Sans Hebrew"
+          "heading": "Noto Sans Hebrew",
+          "body": "Noto Sans Hebrew"
         }
       },
       "timelineStatusWords": {
@@ -766,12 +768,12 @@
       "ooxmlLang": "hi-IN",
       "fonts": {
         "powerpoint": {
-          "major": "Nirmala UI",
-          "minor": "Nirmala UI"
+          "heading": "Nirmala UI",
+          "body": "Nirmala UI"
         },
         "google": {
-          "major": "Noto Sans Devanagari",
-          "minor": "Noto Sans Devanagari"
+          "heading": "Noto Sans Devanagari",
+          "body": "Noto Sans Devanagari"
         }
       },
       "timelineStatusWords": {
@@ -787,12 +789,12 @@
       "ooxmlLang": "hu-HU",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -803,12 +805,12 @@
       "ooxmlLang": "ig-NG",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -819,12 +821,12 @@
       "ooxmlLang": "id-ID",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       },
       "timelineStatusWords": {
@@ -840,12 +842,12 @@
       "ooxmlLang": "it-IT",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       },
       "timelineStatusWords": {
@@ -861,12 +863,12 @@
       "ooxmlLang": "ja-JP",
       "fonts": {
         "powerpoint": {
-          "major": "Yu Gothic",
-          "minor": "Yu Gothic"
+          "heading": "Yu Gothic",
+          "body": "Yu Gothic"
         },
         "google": {
-          "major": "Noto Sans JP",
-          "minor": "Noto Sans JP"
+          "heading": "Noto Sans JP",
+          "body": "Noto Sans JP"
         }
       },
       "timelineStatusWords": {
@@ -882,12 +884,12 @@
       "ooxmlLang": "kn-IN",
       "fonts": {
         "powerpoint": {
-          "major": "Nirmala UI",
-          "minor": "Nirmala UI"
+          "heading": "Nirmala UI",
+          "body": "Nirmala UI"
         },
         "google": {
-          "major": "Noto Sans Kannada",
-          "minor": "Noto Sans Kannada"
+          "heading": "Noto Sans Kannada",
+          "body": "Noto Sans Kannada"
         }
       }
     },
@@ -898,12 +900,12 @@
       "ooxmlLang": "kk-KZ",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Noto Sans",
-          "minor": "Noto Sans"
+          "heading": "Noto Sans",
+          "body": "Noto Sans"
         }
       }
     },
@@ -914,12 +916,12 @@
       "ooxmlLang": "km-KH",
       "fonts": {
         "powerpoint": {
-          "major": "Leelawadee UI",
-          "minor": "Leelawadee UI"
+          "heading": "Leelawadee UI",
+          "body": "Leelawadee UI"
         },
         "google": {
-          "major": "Noto Sans Khmer",
-          "minor": "Noto Sans Khmer"
+          "heading": "Noto Sans Khmer",
+          "body": "Noto Sans Khmer"
         }
       }
     },
@@ -930,12 +932,12 @@
       "ooxmlLang": "rw-RW",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -946,12 +948,12 @@
       "ooxmlLang": "ko-KR",
       "fonts": {
         "powerpoint": {
-          "major": "Malgun Gothic",
-          "minor": "Malgun Gothic"
+          "heading": "Malgun Gothic",
+          "body": "Malgun Gothic"
         },
         "google": {
-          "major": "Noto Sans KR",
-          "minor": "Noto Sans KR"
+          "heading": "Noto Sans KR",
+          "body": "Noto Sans KR"
         }
       },
       "timelineStatusWords": {
@@ -967,12 +969,12 @@
       "ooxmlLang": "kmr-TR",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -983,12 +985,12 @@
       "ooxmlLang": "lv-LV",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -999,12 +1001,12 @@
       "ooxmlLang": "lt-LT",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -1015,12 +1017,12 @@
       "ooxmlLang": "mk-MK",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Noto Sans",
-          "minor": "Noto Sans"
+          "heading": "Noto Sans",
+          "body": "Noto Sans"
         }
       }
     },
@@ -1031,12 +1033,12 @@
       "ooxmlLang": "mg-MG",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -1047,12 +1049,12 @@
       "ooxmlLang": "ms-MY",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -1063,12 +1065,12 @@
       "ooxmlLang": "ml-IN",
       "fonts": {
         "powerpoint": {
-          "major": "Nirmala UI",
-          "minor": "Nirmala UI"
+          "heading": "Nirmala UI",
+          "body": "Nirmala UI"
         },
         "google": {
-          "major": "Noto Sans Malayalam",
-          "minor": "Noto Sans Malayalam"
+          "heading": "Noto Sans Malayalam",
+          "body": "Noto Sans Malayalam"
         }
       }
     },
@@ -1079,12 +1081,12 @@
       "ooxmlLang": "mi-NZ",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -1095,12 +1097,12 @@
       "ooxmlLang": "mr-IN",
       "fonts": {
         "powerpoint": {
-          "major": "Nirmala UI",
-          "minor": "Nirmala UI"
+          "heading": "Nirmala UI",
+          "body": "Nirmala UI"
         },
         "google": {
-          "major": "Noto Sans Devanagari",
-          "minor": "Noto Sans Devanagari"
+          "heading": "Noto Sans Devanagari",
+          "body": "Noto Sans Devanagari"
         }
       }
     },
@@ -1111,12 +1113,12 @@
       "ooxmlLang": "mn-MN",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Noto Sans Mongolian",
-          "minor": "Noto Sans Mongolian"
+          "heading": "Noto Sans Mongolian",
+          "body": "Noto Sans Mongolian"
         }
       }
     },
@@ -1127,12 +1129,12 @@
       "ooxmlLang": "ne-NP",
       "fonts": {
         "powerpoint": {
-          "major": "Nirmala UI",
-          "minor": "Nirmala UI"
+          "heading": "Nirmala UI",
+          "body": "Nirmala UI"
         },
         "google": {
-          "major": "Noto Sans Devanagari",
-          "minor": "Noto Sans Devanagari"
+          "heading": "Noto Sans Devanagari",
+          "body": "Noto Sans Devanagari"
         }
       }
     },
@@ -1143,12 +1145,12 @@
       "ooxmlLang": "nb-NO",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       },
       "timelineStatusWords": {
@@ -1164,12 +1166,12 @@
       "ooxmlLang": "or-IN",
       "fonts": {
         "powerpoint": {
-          "major": "Nirmala UI",
-          "minor": "Nirmala UI"
+          "heading": "Nirmala UI",
+          "body": "Nirmala UI"
         },
         "google": {
-          "major": "Noto Sans Oriya",
-          "minor": "Noto Sans Oriya"
+          "heading": "Noto Sans Oriya",
+          "body": "Noto Sans Oriya"
         }
       }
     },
@@ -1180,12 +1182,12 @@
       "ooxmlLang": "om-ET",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -1196,12 +1198,12 @@
       "ooxmlLang": "ps-AF",
       "fonts": {
         "powerpoint": {
-          "major": "Times New Roman",
-          "minor": "Arial"
+          "heading": "Times New Roman",
+          "body": "Arial"
         },
         "google": {
-          "major": "Noto Naskh Arabic",
-          "minor": "Noto Naskh Arabic"
+          "heading": "Noto Naskh Arabic",
+          "body": "Noto Naskh Arabic"
         }
       }
     },
@@ -1212,12 +1214,12 @@
       "ooxmlLang": "fa-IR",
       "fonts": {
         "powerpoint": {
-          "major": "Times New Roman",
-          "minor": "Arial"
+          "heading": "Times New Roman",
+          "body": "Arial"
         },
         "google": {
-          "major": "Noto Naskh Arabic",
-          "minor": "Noto Naskh Arabic"
+          "heading": "Noto Naskh Arabic",
+          "body": "Noto Naskh Arabic"
         }
       }
     },
@@ -1228,12 +1230,12 @@
       "ooxmlLang": "pl-PL",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       },
       "timelineStatusWords": {
@@ -1249,12 +1251,12 @@
       "ooxmlLang": "pt-BR",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       },
       "timelineStatusWords": {
@@ -1270,12 +1272,12 @@
       "ooxmlLang": "pa-IN",
       "fonts": {
         "powerpoint": {
-          "major": "Nirmala UI",
-          "minor": "Nirmala UI"
+          "heading": "Nirmala UI",
+          "body": "Nirmala UI"
         },
         "google": {
-          "major": "Noto Sans Gurmukhi",
-          "minor": "Noto Sans Gurmukhi"
+          "heading": "Noto Sans Gurmukhi",
+          "body": "Noto Sans Gurmukhi"
         }
       }
     },
@@ -1286,12 +1288,12 @@
       "ooxmlLang": "pa-Arab-PK",
       "fonts": {
         "powerpoint": {
-          "major": "Times New Roman",
-          "minor": "Arial"
+          "heading": "Times New Roman",
+          "body": "Arial"
         },
         "google": {
-          "major": "Noto Nastaliq Urdu",
-          "minor": "Noto Nastaliq Urdu"
+          "heading": "Noto Nastaliq Urdu",
+          "body": "Noto Nastaliq Urdu"
         }
       }
     },
@@ -1302,12 +1304,12 @@
       "ooxmlLang": "ro-RO",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -1318,12 +1320,12 @@
       "ooxmlLang": "ru-RU",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Noto Sans",
-          "minor": "Noto Sans"
+          "heading": "Noto Sans",
+          "body": "Noto Sans"
         }
       },
       "timelineStatusWords": {
@@ -1339,12 +1341,12 @@
       "ooxmlLang": "sr-Cyrl-RS",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Noto Sans",
-          "minor": "Noto Sans"
+          "heading": "Noto Sans",
+          "body": "Noto Sans"
         }
       }
     },
@@ -1355,12 +1357,12 @@
       "ooxmlLang": "sr-Latn-RS",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -1371,12 +1373,12 @@
       "ooxmlLang": "sn-Latn-ZW",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -1387,12 +1389,12 @@
       "ooxmlLang": "sk-SK",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -1403,12 +1405,12 @@
       "ooxmlLang": "sl-SI",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -1419,12 +1421,12 @@
       "ooxmlLang": "so-SO",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -1435,12 +1437,12 @@
       "ooxmlLang": "es-ES",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       },
       "timelineStatusWords": {
@@ -1456,12 +1458,12 @@
       "ooxmlLang": "sw-KE",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -1472,12 +1474,12 @@
       "ooxmlLang": "sv-SE",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       },
       "timelineStatusWords": {
@@ -1493,12 +1495,12 @@
       "ooxmlLang": "fil-PH",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -1509,12 +1511,12 @@
       "ooxmlLang": "tg-Cyrl-TJ",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Noto Sans",
-          "minor": "Noto Sans"
+          "heading": "Noto Sans",
+          "body": "Noto Sans"
         }
       }
     },
@@ -1525,12 +1527,12 @@
       "ooxmlLang": "ta-IN",
       "fonts": {
         "powerpoint": {
-          "major": "Nirmala UI",
-          "minor": "Nirmala UI"
+          "heading": "Nirmala UI",
+          "body": "Nirmala UI"
         },
         "google": {
-          "major": "Noto Sans Tamil",
-          "minor": "Noto Sans Tamil"
+          "heading": "Noto Sans Tamil",
+          "body": "Noto Sans Tamil"
         }
       }
     },
@@ -1541,12 +1543,12 @@
       "ooxmlLang": "te-IN",
       "fonts": {
         "powerpoint": {
-          "major": "Nirmala UI",
-          "minor": "Nirmala UI"
+          "heading": "Nirmala UI",
+          "body": "Nirmala UI"
         },
         "google": {
-          "major": "Noto Sans Telugu",
-          "minor": "Noto Sans Telugu"
+          "heading": "Noto Sans Telugu",
+          "body": "Noto Sans Telugu"
         }
       }
     },
@@ -1557,12 +1559,12 @@
       "ooxmlLang": "th-TH",
       "fonts": {
         "powerpoint": {
-          "major": "Leelawadee UI",
-          "minor": "Leelawadee UI"
+          "heading": "Leelawadee UI",
+          "body": "Leelawadee UI"
         },
         "google": {
-          "major": "Noto Sans Thai",
-          "minor": "Noto Sans Thai"
+          "heading": "Noto Sans Thai",
+          "body": "Noto Sans Thai"
         }
       },
       "timelineStatusWords": {
@@ -1578,12 +1580,12 @@
       "ooxmlLang": "tr-TR",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       },
       "timelineStatusWords": {
@@ -1599,12 +1601,12 @@
       "ooxmlLang": "uk-UA",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Noto Sans",
-          "minor": "Noto Sans"
+          "heading": "Noto Sans",
+          "body": "Noto Sans"
         }
       },
       "timelineStatusWords": {
@@ -1620,12 +1622,12 @@
       "ooxmlLang": "ur-PK",
       "fonts": {
         "powerpoint": {
-          "major": "Times New Roman",
-          "minor": "Arial"
+          "heading": "Times New Roman",
+          "body": "Arial"
         },
         "google": {
-          "major": "Noto Nastaliq Urdu",
-          "minor": "Noto Nastaliq Urdu"
+          "heading": "Noto Nastaliq Urdu",
+          "body": "Noto Nastaliq Urdu"
         }
       }
     },
@@ -1636,12 +1638,12 @@
       "ooxmlLang": "uz-Latn-UZ",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -1652,12 +1654,12 @@
       "ooxmlLang": "vi-VN",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       },
       "timelineStatusWords": {
@@ -1673,12 +1675,12 @@
       "ooxmlLang": "xh-ZA",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -1689,12 +1691,12 @@
       "ooxmlLang": "yo-NG",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     },
@@ -1705,12 +1707,12 @@
       "ooxmlLang": "zu-ZA",
       "fonts": {
         "powerpoint": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         },
         "google": {
-          "major": "Roboto",
-          "minor": "Roboto"
+          "heading": "Roboto",
+          "body": "Roboto"
         }
       }
     }

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Title placement",
+  "slides": [
+    {
+      "title": "The new office opens in May",
+      "list": [
+        "240 desks",
+        "Two floors"
+      ],
+      "design": {
+        "title": {
+          "position": "bottom"
+        }
+      }
+    },
+    {
+      "title": "What changes for customers",
+      "list": [
+        "One login",
+        "One bill"
+      ],
+      "design": {
+        "title": {
+          "position": "start",
+          "width": 0.28
+        }
+      }
+    },
+    {
+      "title": "Revenue by quarter",
+      "list": [
+        "Q1",
+        "Q2"
+      ],
+      "design": {
+        "title": {
+          "hidden": true
+        }
+      }
+    }
+  ]
+}

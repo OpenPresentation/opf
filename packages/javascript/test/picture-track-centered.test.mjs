@@ -10,7 +10,7 @@ const paragraph = 'The pilot cut review time by a third, so we can widen it to t
 for (const [name, first] of [['a list and a text', { list: ['Faster reviews', 'Fewer handoffs'] }], ['two texts', { text: 'Ship the pilot in March.' }]]) {
   for (const direction of ['ltr', 'rtl']) {
     test(`${name} beside a picture track stack in the middle of their column (${direction})`, () => {
-      const result = composeSlide({ title: 'Picture and stack', blocks: [{ image: svg(1000, 1000), alt: 'A square.' }, first, { text: paragraph }] }, { direction });
+      const result = composeSlide({ title: 'Picture and stack', blocks: [{ image: { src: svg(1000, 1000), alt: 'A square.' } }, first, { text: paragraph }] }, { direction });
       assert.equal(result.track?.kind, 'picture', 'the picture takes a track');
       const body = result.items.filter((item) => /^slides\.0\.blocks\.[12]\./.test(item.path));
       assert.equal(body.length, 2);

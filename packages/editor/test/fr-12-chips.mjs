@@ -9,7 +9,7 @@ import { numberingState, numberingValue } from '../src/numbering.js';
 // survives an unrelated patch.
 const deck = () => ({
   slides: [
-    { id: 'list', title: 'Why us', design: { icon: { chip: { shape: 'roundRect' } } }, blocks: [{ list: [{ text: 'Fast', icon: 'lucide:zap' }, 'Safe'], icon: { chip: { fill: 'accent2' } } }] },
+    { id: 'list', title: 'Why us', design: { icon: { chip: { shape: 'roundedRectangle' } } }, blocks: [{ list: [{ text: 'Fast', icon: 'lucide:zap' }, 'Safe'], icon: { chip: { fill: 'accent2' } } }] },
     { id: 'steps', title: 'Steps', list: ['Plan', { text: 'Draft', level: 1 }], numbering: [{ suffix: 'none', color: 'accent1', chip: { shape: 'ellipse' } }, 'none'],
       design: { list: { bullet: { character: '▪', color: 'accent2', size: 1.5 } } },
       shapes: [{ shape: 'ellipse', icon: { name: 'lucide:calendar', color: 'accent1' }, x: 0.8, y: 0.1, width: 0.1, height: 0.1 }] },
@@ -19,7 +19,7 @@ const editor = createEditorSession(deck(), { catalogs: [gallery] });
 const baseline = structuredClone(editor.presentation);
 let checks = 0;
 
-assert.deepEqual(ICON_CHIP_SHAPES.map(option => option.value), ['ellipse', 'roundRect', 'rect', 'none']);
+assert.deepEqual(ICON_CHIP_SHAPES.map(option => option.value), ['ellipse', 'roundedRectangle', 'rectangle', 'none']);
 const set = setIconChip(editor, 'slides.0.blocks.0.list.0', { shape: 'none', size: 56 });
 assert.equal(set.changed, true);
 assert.deepEqual(editor.presentation.slides[0].blocks[0].list[0].icon, { name: 'lucide:zap', size: 56, chip: 'none' });
@@ -39,13 +39,13 @@ assert.equal(editor.presentation.slides[0].blocks[0].list[1], 'Safe');
 setIconChip(editor, 'slides.0.blocks.0.list.0', null);
 assert.equal(editor.presentation.slides[0].blocks[0].list[0].icon, 'lucide:zap');
 // Renaming an icon keeps its look.
-setIconChip(editor, 'slides.0.blocks.0.list.0', { shape: 'rect', size: 40 });
+setIconChip(editor, 'slides.0.blocks.0.list.0', { shape: 'rectangle', size: 40 });
 setIcon(editor, 'slides.0.blocks.0.list.0', 'lucide:rocket');
-assert.deepEqual(editor.presentation.slides[0].blocks[0].list[0].icon, { name: 'lucide:rocket', size: 40, chip: { shape: 'rect' } });
+assert.deepEqual(editor.presentation.slides[0].blocks[0].list[0].icon, { name: 'lucide:rocket', size: 40, chip: { shape: 'rectangle' } });
 // A chip the schema refuses.
 assert.throws(() => setIconChip(editor, 'slides.0.blocks.0.list.0', { radius: 4 }));
 // Removing an icon removes its chip in the same step.
-setIconChip(editor, 'slides.0.blocks.0.list.0', { shape: 'rect' });
+setIconChip(editor, 'slides.0.blocks.0.list.0', { shape: 'rectangle' });
 removeIcon(editor, 'slides.0.blocks.0.list.0');
 assert.deepEqual(editor.presentation.slides[0].blocks[0].list[0], { text: 'Fast' });
 checks += 10;

@@ -19,11 +19,11 @@
     },
     "chart-types": {
       "mode": "mirror",
-      "records": 33,
-      "contentSha256": "7189dc0a0b51a203af47123b34d7cb848c7763e48bcbf050ce5e3a6e50295bcd",
+      "records": 35,
+      "contentSha256": "01a0d2674ec37c494b424f854ee18daa11cfea84cee3611cbcfb772b3a642653",
       "gallery": {
-        "records": 33,
-        "contentSha256": "7189dc0a0b51a203af47123b34d7cb848c7763e48bcbf050ce5e3a6e50295bcd"
+        "records": 35,
+        "contentSha256": "01a0d2674ec37c494b424f854ee18daa11cfea84cee3611cbcfb772b3a642653"
       }
     },
     "color-schemes": {
@@ -38,10 +38,10 @@
     "font-schemes": {
       "mode": "mirror",
       "records": 106,
-      "contentSha256": "488da066151e4b36e1d0d61604fee26454fee0b6a898f2ae8ee1f7f81b935e87",
+      "contentSha256": "b24ff7842e5a6f49ada8c2d6971c52a63a0455a6593e9863d71155be06535f88",
       "gallery": {
         "records": 106,
-        "contentSha256": "488da066151e4b36e1d0d61604fee26454fee0b6a898f2ae8ee1f7f81b935e87"
+        "contentSha256": "b24ff7842e5a6f49ada8c2d6971c52a63a0455a6593e9863d71155be06535f88"
       }
     },
     "icon-sets": {
@@ -65,10 +65,10 @@
     "layouts": {
       "mode": "mirror",
       "records": 48,
-      "contentSha256": "f1e38425611f23ad6ea7bf23631ce6e532f508e58fb3d91c2562d974b0de5929",
+      "contentSha256": "6c697ed6d79b3c83f505693d65a9c9b7b8c29be1ae0add7f62c12b4c140f9470",
       "gallery": {
         "records": 48,
-        "contentSha256": "f1e38425611f23ad6ea7bf23631ce6e532f508e58fb3d91c2562d974b0de5929"
+        "contentSha256": "6c697ed6d79b3c83f505693d65a9c9b7b8c29be1ae0add7f62c12b4c140f9470"
       }
     },
     "narratives": {
@@ -101,10 +101,10 @@
     "themes": {
       "mode": "mirror",
       "records": 6,
-      "contentSha256": "2073af334b3580785e933c2f05a07a02b26307f2d2c35d88427f8f60ff45278a",
+      "contentSha256": "5060351412c074c56cd521138757fe8f6d14e1128e26f586e817ba77f7804e0b",
       "gallery": {
         "records": 6,
-        "contentSha256": "2073af334b3580785e933c2f05a07a02b26307f2d2c35d88427f8f60ff45278a"
+        "contentSha256": "5060351412c074c56cd521138757fe8f6d14e1128e26f586e817ba77f7804e0b"
       }
     },
     "tones": {

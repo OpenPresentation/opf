@@ -401,7 +401,7 @@ describe('composeLayoutAreas: the empty layout, as a PowerPoint slide layout pla
       const unruled = (style) => (style && typeof style === 'object' ? (({ rule, ...rest }) => rest)(style) : style);
       const design = filledRule && record.design ? { ...record.design, ...(record.design.title ? { title: unruled(record.design.title) } : {}), ...(record.design.displayTitle ? { displayTitle: unruled(record.design.displayTitle) } : {}) } : record.design;
       const kept = { ...record, ...(design ? { design } : {}), regions: keepAll(record.regions) };
-      const slide = { title: 'Title', subtitle: 'Subtitle', blocks: [{ image: 'https://example.com/band.png', placement: placements[0] }] };
+      const slide = { title: 'Title', subtitle: 'Subtitle', blocks: [{ image: { src: 'https://example.com/band.png', placement: placements[0] } }] };
       // `fill: false`: the placeholders hold the role sizes; LH-129 grows the headings of a slide whose headings are its message.
       const composed = composeSlide(slide, { layout: kept, presentation, fill: false });
       const { areas } = composeLayoutAreas(record, { presentation, placements });

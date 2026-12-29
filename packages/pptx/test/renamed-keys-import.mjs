@@ -34,7 +34,7 @@ assert.deepEqual(validate(again).findings.filter(finding => finding.severity ===
 // 3. A record that needs nothing is not rewritten, not even copied.
 for (const [family, record] of [
   ['document', {v: 1, vocabulary: 2, slides: 1, design: {fontScheme: {scriptGroup: 'complexScript'}, background: {appearance: 'dark'}}, native: {}}],
-  ['slide', {v: 1, vocabulary: 2, slide: 0, composition: {minFontSizePx: 16, maxFontSizePx: 40}, native: {}}],
+  ['slide', {v: 1, vocabulary: 2, slide: 0, composition: {minFontSize: 12, maxFontSize: 30}, native: {}}],
   ['data', {v: 1, vocabulary: 2, kind: 'table', authored: {columns: ['A'], rows: [[{value: 'x', style: {verticalAlign: 'top'}}]]}}],
 ]) assert.equal(upgradeTag(record, family), record, `${family}: the same object`);
 

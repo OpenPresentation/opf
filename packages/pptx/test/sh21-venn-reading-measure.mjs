@@ -8,7 +8,7 @@ import{composeSlide,measureTextOutline}from'@openpresentation/opf/composition';
 import{gallery}from'@openpresentation/gallery';
 const medium='Planning and operational support for participants across several teams';
 const long=medium+' with regular training reviews and shared measurement of progress during the pilot. ';
-const document=text=>({language:'en-US',catalogs:{custom:{fontSchemes:{'source-sans-3':{name:'Source Sans 3',major:'Source Sans 3',minor:'Source Sans 3',type:'sans-serif'}}}},design:{dimensions:'16:9',fontScheme:'source-sans-3'},slides:[{layout:'venn',title:'Readable Venn fallback',list:Array.from({length:7},(_,i)=>'Set '+(i+1)+': '+text)}]});
+const document=text=>({language:'en-US',catalogs:{custom:{fontSchemes:{'source-sans-3':{name:'Source Sans 3',heading:'Source Sans 3',body:'Source Sans 3',type:'sans-serif'}}}},design:{dimensions:'16:9',fontScheme:'source-sans-3'},slides:[{layout:'venn',title:'Readable Venn fallback',list:Array.from({length:7},(_,i)=>'Set '+(i+1)+': '+text)}]});
 const fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:document(medium)});
 const compose=(doc,index=0)=>{const context=resolveSlideContext(doc,index,{catalogs:[gallery],fonts});return composeSlide(context.slide,context.options)};
 const details=g=>{const item=g.items.find(i=>i.field==='list'),texts=item.listColumns?.map(c=>c.text)??[item.text];return{item,size:Math.min(...texts.map(t=>t.fontSize)),texts,lines:texts.flatMap(t=>t.listEntries.flatMap(e=>e.text.richLines.map(l=>l.fragments.map(f=>f.text).join('').trim())))}};

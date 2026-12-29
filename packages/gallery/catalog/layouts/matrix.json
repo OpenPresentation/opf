@@ -1,5 +1,5 @@
 {
-  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
   "id": "matrix",
   "name": "Matrix",
   "summary": "Four parts of a whole, as the quadrants of a square beside the title.",

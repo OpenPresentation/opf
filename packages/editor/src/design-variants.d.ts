@@ -28,6 +28,8 @@ export interface DesignVariantOptions {
   slideIndex?: number;
   /** Deck scope: also remove the slides' own variants that would hide the change. */
   clearSlideOverrides?: boolean;
+  /** Leave a plain background color the scope sets itself (a theme slot or a solid color) when a background is chosen. Default false: it is removed, because it would hide the choice under text of the other tone. */
+  keepBackground?: boolean;
   /** Catalogs the document's references resolve against (a session form uses the session's). */
   catalogs?: readonly Catalog[];
   /** Session change metadata (session form only). */
@@ -62,7 +64,7 @@ export interface VariantSwatch {
   /** Whether it is the effective variant of the slide. */
   selected: boolean;
 }
-/** The ten variants (`light1`, `light2`, `dark1`, `dark2`, then `accent1` to `accent6`) as swatches from the deck's scheme at a scope, like PowerPoint's Variants gallery plus the accents. */
+/** The ten variants (`light1`, `light2`, `dark2`, `dark1`, then `accent1` to `accent6`) as swatches from the deck's scheme at a scope, like PowerPoint's Variants gallery plus the accents. */
 export declare function variantSwatches(presentation: unknown, options?: Pick<DesignVariantOptions, "slideIndex" | "catalogs">): VariantSwatch[];
 
 export interface PreparedDesignVariant {
@@ -72,12 +74,13 @@ export interface PreparedDesignVariant {
   presentation: unknown;
   patches: JsonPatchOperation[];
   changed: boolean;
-  /** Slides whose own variant, or theme-slot or toned background, still hides a deck-level change. */
+  /** Slides whose own variant, plain background color or toned background still hides a deck-level change. */
   shadowed: number[];
 }
 /**
  * The patch that sets the variant (a slot, `{ background, accents? }`, or `null` to remove it; `{ accents }` alone keeps the background)
- * at the deck, or on one slide with `slideIndex`. The document is not modified.
+ * at the deck, or on one slide with `slideIndex`. Choosing a background removes the plain color that scope sets as its own `background`,
+ * which would hide it (`keepBackground: true` leaves it). The document is not modified.
  */
 export declare function prepareDesignVariant(presentation: unknown, value: DesignVariantInput | { accents: AccentSlot[] } | null, options?: Omit<DesignVariantOptions, "meta">): PreparedDesignVariant;
 export interface DesignVariantChange extends Omit<EditorChange, "presentation" | "patches"> {

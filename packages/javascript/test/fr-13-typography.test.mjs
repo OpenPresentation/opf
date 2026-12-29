@@ -71,8 +71,8 @@ test('letterSpacing widens or tightens the measured text; an explicit 0 keeps it
 });
 
 test('a block weight, letterSpacing and caps reach its text, a list and a shape; an overlay too', () => {
-  const geometry = compose({ title: 'T', blocks: [{ text: 'Body copy', fontWeight: 300, letterSpacing: 0.05, caps: 'small' }, { list: ['One', 'Two'], caps: 'all', fontWeight: 600 }, { shape: 'roundRect', text: 'Shape', caps: 'all', letterSpacing: 0.1 }],
-    shapes: [{ shape: 'rect', x: 0.1, y: 0.85, width: 0.3, height: 0.1, text: 'Overlay', fontWeight: 300, caps: 'small' }] });
+  const geometry = compose({ title: 'T', blocks: [{ text: 'Body copy', fontWeight: 300, letterSpacing: 0.05, caps: 'small' }, { list: ['One', 'Two'], caps: 'all', fontWeight: 600 }, { shape: 'roundedRectangle', text: 'Shape', caps: 'all', letterSpacing: 0.1 }],
+    shapes: [{ shape: 'rectangle', x: 0.1, y: 0.85, width: 0.3, height: 0.1, text: 'Overlay', fontWeight: 300, caps: 'small' }] });
   const text = item(geometry, 'slides.0.blocks.0.text');
   assert.deepEqual([text.textStyle.requestedWeight, text.textStyle.letterSpacing, text.textStyle.smallCaps], [300, 0.05, true]);
   const list = item(geometry, 'slides.0.blocks.1.list');
@@ -111,7 +111,7 @@ test('Markdown and YAML: run, block and overlay typography and design.tag round-
     slides: [
       { tag: 'Quarterly review', title: [{ text: 'A quiet title', fontWeight: 300 }], text: [{ text: 'Section label', caps: 'all', letterSpacing: 0.12 }, ' and ', { text: 'Small Caps', caps: 'small', fontWeight: 600 }] },
       { title: 'Spacing', blocks: [{ text: 'Orders held steady.\nMargins rose.', lineHeight: 1.3, paragraphSpacing: 0.6, fontWeight: 300 }, { list: ['North', 'South'], caps: 'small' }],
-        shapes: [{ shape: 'rect', x: 0.1, y: 0.8, width: 0.3, height: 0.1, text: 'Draft', fontWeight: 500, letterSpacing: 0.1 }] },
+        shapes: [{ shape: 'rectangle', x: 0.1, y: 0.8, width: 0.3, height: 0.1, text: 'Draft', fontWeight: 500, letterSpacing: 0.1 }] },
     ] };
   const markdown = toMarkdown(deck).markdown;
   assert.match(markdown, /\{caps=all letterSpacing=0\.12\}|\{letterSpacing=0\.12 caps=all\}/);
@@ -130,7 +130,7 @@ test('a tracked shape text is fitted with the spacing PowerPoint adds after its 
   // adds the 13th spacing after the last character, 249.6 px.
   const textMeasurement = { measure: (text, px) => [...text].length * px * 0.5 };
   const lines = (textWidth, letterSpacing) => {
-    const geometry = compose({ title: 'T', shapes: [{ shape: 'rect', x: 0.1, y: 0.6, width: (textWidth + 19.2) / 1280, height: 0.2, text: 'Overlay label', ...(letterSpacing === undefined ? {} : { letterSpacing }) }] }, { textMeasurement });
+    const geometry = compose({ title: 'T', shapes: [{ shape: 'rectangle', x: 0.1, y: 0.6, width: (textWidth + 19.2) / 1280, height: 0.2, text: 'Overlay label', ...(letterSpacing === undefined ? {} : { letterSpacing }) }] }, { textMeasurement });
     const overlay = geometry.overlayShapes.find((entry) => entry.kind === 'shape');
     assert.equal(overlay.shape.textBox.width, textWidth);
     if (letterSpacing !== undefined) assert.equal(overlay.text.fontSize, 32);
@@ -145,17 +145,17 @@ test('a connector takes none of the text keys; an overlay shape without text, a 
   const findings = (deck) => validate({ name: 'D', language: 'en-US', ...deck }).findings.map((finding) => `${finding.ruleId} ${finding.path}`);
   const connector = findings({ slides: [{ title: 'T', blocks: [{ id: 'a', text: 'A' }, { id: 'b', text: 'B' }], shapes: [{ connector: { from: 'a', to: 'b' }, fontWeight: 300, lineHeight: 1.4 }] }] });
   assert.ok(connector.includes('opf/schema /slides/0/shapes/0/fontWeight') && connector.includes('opf/schema /slides/0/shapes/0/lineHeight'), connector.join('\n'));
-  const empty = validate({ name: 'D', language: 'en-US', slides: [{ title: 'T', shapes: [{ shape: 'rect', x: 0.1, y: 0.7, width: 0.2, height: 0.1, anchor: 'top', caps: 'all' }] }] }).findings.filter((finding) => finding.ruleId === 'opf/text-option-ignored');
-  assert.deepEqual(empty.map((finding) => [finding.path, finding.severity]), [['/slides/0/shapes/0/anchor', 'warning']]);
-  assert.match(empty[0].message, /no text, so anchor, caps do nothing/);
+  const empty = validate({ name: 'D', language: 'en-US', slides: [{ title: 'T', shapes: [{ shape: 'rectangle', x: 0.1, y: 0.7, width: 0.2, height: 0.1, lineHeight: 1.2, caps: 'all' }] }] }).findings.filter((finding) => finding.ruleId === 'opf/text-option-ignored');
+  assert.deepEqual(empty.map((finding) => [finding.path, finding.severity]), [['/slides/0/shapes/0/caps', 'warning']]);
+  assert.match(empty[0].message, /no text, so caps, lineHeight do nothing/);
   assert.deepEqual(findings({ slides: [{ title: 'T', design: { tag: { caps: 'none' } } }, { tag: 'Tagged', title: 'T', design: { tag: { caps: 'none' } } }] }).filter((rule) => rule.startsWith('opf/text-option-ignored')), ['opf/text-option-ignored /slides/0/design/tag']);
-  const joined = findings({ slides: [{ title: 'T', text: [{ text: 'مرحبا بكم', letterSpacing: 0.12 }, ' ', { text: 'Latin', letterSpacing: 0.12 }], blocks: [{ shape: 'rect', text: 'Stacked', textDirection: 'stacked', letterSpacing: 0.1 }] }] }).filter((rule) => rule.startsWith('opf/text-option-ignored'));
+  const joined = findings({ slides: [{ title: 'T', text: [{ text: 'مرحبا بكم', letterSpacing: 0.12 }, ' ', { text: 'Latin', letterSpacing: 0.12 }], blocks: [{ shape: { name: 'rectangle', textDirection: 'stacked' }, text: 'Stacked', letterSpacing: 0.1 }] }] }).filter((rule) => rule.startsWith('opf/text-option-ignored'));
   assert.deepEqual(joined, ['opf/text-option-ignored /slides/0/blocks/0/letterSpacing', 'opf/text-option-ignored /slides/0/text/0/letterSpacing']);
 });
 
 test('author letterSpacing is dropped on a joined script and on stacked text; an explicit 0 is kept', () => {
   const runs = compose({ title: 'T', text: [{ text: 'مرحبا بكم', letterSpacing: 0.12 }, ' and ', { text: 'Latin', letterSpacing: 0.12 }] });
-  const geometry = compose({ title: 'T', blocks: [{ text: 'نص عربي', letterSpacing: 0.1 }, { shape: 'rect', text: 'Stacked', textDirection: 'stacked', letterSpacing: 0.1 }, { text: 'Kept', letterSpacing: 0 }] });
+  const geometry = compose({ title: 'T', blocks: [{ text: 'نص عربي', letterSpacing: 0.1 }, { shape: { name: 'rectangle', textDirection: 'stacked' }, text: 'Stacked', letterSpacing: 0.1 }, { text: 'Kept', letterSpacing: 0 }] });
   const fragments = item(runs, 'slides.0.text').text.richLines.flatMap((line) => line.fragments);
   assert.equal(fragments.find((fragment) => fragment.text.includes('مرحبا')).style.letterSpacing, undefined, 'the Arabic run is not tracked');
   assert.equal(fragments.find((fragment) => fragment.text.includes('Latin')).style.letterSpacing, 0.12, 'the Latin run keeps its letterSpacing');

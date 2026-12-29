@@ -84,7 +84,7 @@ export function pinGlyphCodePoints(font) {
  * planning (lazy-fonts.js), so the browser loads exactly the faces Node would draw with everything loaded.
  */
 // DD-29: the families of the engine default font scheme, and the base pack face that previews them visually when they are not held.
-const DEFAULT_SCHEME_FAMILIES = new Set([ENGINE_DEFAULT_FONT_SCHEME.major, ENGINE_DEFAULT_FONT_SCHEME.minor].filter(family => typeof family === "string" && !fontPolicyFor(family)?.replacement).map(family => family.toLowerCase()));
+const DEFAULT_SCHEME_FAMILIES = new Set([ENGINE_DEFAULT_FONT_SCHEME.heading, ENGINE_DEFAULT_FONT_SCHEME.body].filter(family => typeof family === "string" && !fontPolicyFor(family)?.replacement).map(family => family.toLowerCase()));
 export const DEFAULT_SCHEME_VISUAL_ALTERNATE = "Roboto";
 
 // The named face where loaded, else its policy stand-in at the declared weight; undefined leaves the family's own resolution.

@@ -64,7 +64,7 @@ const heading = title('Heading', [100, 40, 900, 80]);
   assert.equal(slide.shapes.length, 1);
   assert.equal(words(slide.shapes[0].text), 'Over\ntwo');
   near(slide.shapes[0], [200, 250, 200, 100], 'the label');
-  assert.deepEqual([slide.shapes[0].align, slide.shapes[0].verticalAlign, slide.shapes[0].padding, slide.shapes[0].layer], ['start', 'top', 0, undefined]);
+  assert.deepEqual([slide.shapes[0].align, slide.shapes[0].shape.verticalAlign, slide.shapes[0].shape.padding, slide.shapes[0].layer], ['start', 'top', 0, undefined]);
   assert.ok(slide.shapes[0].text.every(run => run.fontSize === 12));
   // Its own export imports as itself: the size stays, and nothing is taken for the composition's.
   const again = await fromPptx(await toPptx(deck));
@@ -92,8 +92,7 @@ const heading = title('Heading', [100, 40, 900, 80]);
   const {deck, notKept} = await open(withPicture(await deckOf([picture('Sea', [0, 0, 1280, 720]) + panel + heading + picture('Logo', [100, 200, 400, 300])])));
   assert.deepEqual(notKept, []);
   const [slide] = deck.slides;
-  assert.equal(slide.design.background.type, 'image');
-  assert.equal(slide.design.background.alt, 'Sea');
+    assert.equal(slide.design.background.image.alt, 'Sea');
   assert.equal(slide.blocks.length, 1);
   assert.deepEqual(slide.shapes.map(shape => shape.layer), ['back']);
 }
@@ -119,13 +118,13 @@ const heading = title('Heading', [100, 40, 900, 80]);
   assert.deepEqual(notKept, []);
   const [slide] = deck.slides;
   assert.deepEqual([slide.blocks.length, slide.blocks[0].list.length, slide.shapes[0].image.alt], [1, 12, 'Photo']);
-  assert.equal(slide.composition.maxFontSizePx, 26.67);
+  assert.equal(slide.composition.maxFontSize, 20);
 }
 
 // Raised and lowered text in a shape exports, and comes back.
 {
   const text = [{text: 'x', fontSize: 14}, {text: '2', fontSize: 14, superscript: true}, {text: ' H', fontSize: 14}, {text: '2', fontSize: 14, subscript: true}];
-  const deck = {slides: [{title: 'Formula', shapes: [{shape: 'rect', x: 0.2, y: 0.4, width: 0.3, height: 0.2, text}]}]};
+  const deck = {slides: [{title: 'Formula', shapes: [{shape: 'rectangle', x: 0.2, y: 0.4, width: 0.3, height: 0.2, text}]}]};
   const bytes = await toPptx(deck), xml = strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']);
   assert.match(xml, /baseline="30000"/);
   assert.match(xml, /baseline="-25000"/);

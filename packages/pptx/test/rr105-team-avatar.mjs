@@ -7,7 +7,7 @@ import { resolveSlideContext } from '@openpresentation/opf';
 import { fromPptx, toPptx } from '../dist/index.js';
 
 const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-const person = (name) => ({ type: 'group', blocks: [{ image: { src: PIXEL, alt: `Portrait of ${name}` }, portrait: 'avatar' }, { list: [{ text: name, description: 'Operations' }] }] });
+const person = (name) => ({ type: 'group', blocks: [{ image: { src: PIXEL, alt: `Portrait of ${name}`, portrait: 'avatar' } }, { list: [{ text: name, description: 'Operations' }] }] });
 const deck = { name: 'Avatar', language: 'en-US', slides: [{ title: 'Avatar', blocks: ['Alice Moreno', 'Ben Okafor', 'Chen Wei'].map(person) }] };
 const context = resolveSlideContext(deck, 0);
 const boxes = composeSlide(context.slide, context.options).items.filter((item) => item.field === 'image').map((item) => item.image.box);
@@ -22,6 +22,6 @@ for (const [index, pic] of pics.entries()) {
   assert.ok(cx / EMU <= TEAM_AVATAR.lineRatio * 46.25 * 1.2 + 0.5, 'small: the circle of the name at most');
 }
 const imported = await fromPptx(await toPptx(deck));
-assert.deepEqual(imported.slides[0].blocks.map((block) => block.blocks[0].portrait), ['avatar', 'avatar', 'avatar']);
-assert.equal(imported.slides[0].blocks[0].blocks[0].shape, undefined, 'the circle is the avatar\'s, not an authored shape');
+assert.deepEqual(imported.slides[0].blocks.map((block) => block.blocks[0].image.portrait), ['avatar', 'avatar', 'avatar']);
+assert.equal(imported.slides[0].blocks[0].blocks[0].image.shape, undefined, 'the circle is the avatar\'s, not an authored shape');
 console.log('rr105-team-avatar: ok');

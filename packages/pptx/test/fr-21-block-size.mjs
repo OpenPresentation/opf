@@ -13,7 +13,7 @@ const emu = px => Math.round(px * 9525);
 const source = () => ({
   $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Sizes', language: 'en-US',
   slides: [
-    {title: 'Our team lead', blocks: [{composition: {mode: 'column'}, blocks: [{image: {src: png, alt: 'A portrait of the team lead'}, shape: 'ellipse', size: {widthPx: 150}}, {text: 'Ada Park leads the field team and plans every route.'}]}, {text: 'She joined in the second year.'}]},
+    {title: 'Our team lead', blocks: [{composition: {mode: 'column'}, blocks: [{image: { src: png, alt: 'A portrait of the team lead', shape: 'ellipse' }, size: {widthPx: 150}}, {text: 'Ada Park leads the field team and plans every route.'}]}, {text: 'She joined in the second year.'}]},
     {title: 'Steps', blocks: [{composition: {mode: 'column'}, blocks: [{shape: 'rightArrow', size: {width: 0.6}, text: 'Step three'}, {text: 'The third step ships the plan.'}]}, {text: 'Beside the steps.'}]},
   ],
 });
@@ -58,7 +58,7 @@ const entries = unzipSync(bytes);
     $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Anchored sizes', language: 'en-US',
     catalogs: {custom: {layouts: Object.fromEntries(anchors.map(anchor => [`media-${anchor ?? 'none'}`, layout(anchor)]))}},
     slides: anchors.flatMap(anchor => [
-      {title: 'Survey site', layout: `media-${anchor ?? 'none'}`, blocks: [{image: {src: png, alt: 'Survey site'}, aspectRatio: 1.5, size: {width: 0.5}}, words]},
+      {title: 'Survey site', layout: `media-${anchor ?? 'none'}`, blocks: [{image: { src: png, alt: 'Survey site', aspectRatio: 1.5 }, size: {width: 0.5}}, words]},
       {title: 'Next step', layout: `media-${anchor ?? 'none'}`, blocks: [{shape: 'rightArrow', size: {widthPx: 200}, text: 'Next'}, words]},
     ]),
   };
@@ -87,7 +87,7 @@ const entries = unzipSync(bytes);
   const across = {
     $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Region sides', language: 'en-US',
     catalogs: {custom: {layouts: Object.fromEntries(sides.map(x => [`media-${x}`, layout(x)]))}},
-    slides: sides.map(x => ({title: 'Survey site', layout: `media-${x}`, blocks: [{image: {src: png, alt: 'Survey site'}, shape: 'ellipse', size: {widthPx: 150}}, {text: 'Surveyors count every nest from the boat in spring and autumn. The counts go into the site list the same evening.'}]})),
+    slides: sides.map(x => ({title: 'Survey site', layout: `media-${x}`, blocks: [{image: { src: png, alt: 'Survey site', shape: 'ellipse' }, size: {widthPx: 150}}, {text: 'Surveyors count every nest from the boat in spring and autumn. The counts go into the site list the same evening.'}]})),
   };
   assert.deepEqual(errorsOf(across), []);
   const files = unzipSync(await toPptx(across));
@@ -108,7 +108,7 @@ const entries = unzipSync(bytes);
   const rows = {
     $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Rows', language: 'en-US',
     slides: [
-      {title: 'The south marsh site', composition: {mode: 'row', anchor: {y: 'middle'}}, blocks: [{text: 'Eight counting points on the boardwalk.'}, {image: {src: png, alt: 'Hills at the south marsh'}, shape: 'ellipse', size: {widthPx: 200}}]},
+      {title: 'The south marsh site', composition: {mode: 'row', anchor: {y: 'middle'}}, blocks: [{text: 'Eight counting points on the boardwalk.'}, {image: { src: png, alt: 'Hills at the south marsh', shape: 'ellipse' }, size: {widthPx: 200}}]},
       {title: 'Certified sites', blocks: [{shape: 'star5', size: {widthPx: 140}, text: '42'}, {text: "Forty-two sites passed the season's audit, eight more than last year. Each one has a full set of spring and autumn counts."}]},
     ],
   };
@@ -131,7 +131,7 @@ const entries = unzipSync(bytes);
   const back = await fromPptx(bytes, {onDiagnostic: entry => found.push(entry)});
   assert.deepEqual(errorsOf(back), []);
   const picture = blockAt(back, 0, 0, 0);
-  assert.equal(picture.shape, 'ellipse');
+  assert.equal(picture.image.shape, 'ellipse');
   assert.deepEqual(picture.size, {widthPx: 150});
   const arrow = blockAt(back, 1, 0, 0);
   assert.equal(arrow.shape, 'rightArrow');

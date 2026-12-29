@@ -74,7 +74,7 @@ assert.equal(parseTablePath("slides.0.title"), undefined);
 
 // A dataset-backed table offers the dataset's columns after `fields`.
 {
-  const document = { name: "D", datasets: { sales: { columns: ["Region", "Q1", "Q2"], rows: [["EMEA", 1, 2]] } }, slides: [{ title: "T", table: { dataset: "sales", fields: ["Region", "Q2"] } }] };
+  const document = { name: "D", datasets: { sales: { columns: ["Region", "Q1", "Q2"], rows: [["EMEA", 1, 2]] } }, slides: [{ title: "T", table: { data: { dataset: "sales", fields: ["Region", "Q2"] } } }] };
   assert.deepEqual(readTableColorScale(document.slides[0].table, document).columns.map((column) => column.name), ["Region", "Q2"]);
   const editor = createEditorSession(document, { rejectInvalid: true });
   setTableColorScale(editor, T, { columns: ["Q2"] });

@@ -25,7 +25,7 @@ let checks = 0;
 
 // An engine-defined pattern preset is its closest DrawingML preset; a DrawingML preset is itself.
 {
-  const pattern = preset => ({design: {background: {type: 'pattern', pattern: {preset, foregroundColor: '#1e293b', backgroundColor: '#f8fafc'}}}, slides: [{title: 'Pattern'}]});
+  const pattern = preset => ({design: {background: { pattern: {preset, foregroundColor: '#1e293b', backgroundColor: '#f8fafc'} }}, slides: [{title: 'Pattern'}]});
   const stripe = await lossy(pattern('diagStripe'));
   assert.deepEqual(stripe.found, [['pattern-preset', 'design.background.pattern.preset']]);
   assert.match(strFromU8(unzipSync(stripe.bytes)['ppt/slides/slide1.xml']) + strFromU8(unzipSync(stripe.bytes)['ppt/slideMasters/slideMaster1.xml']), /<a:pattFill prst="wdUpDiag">/);
@@ -46,7 +46,7 @@ let checks = 0;
 // The former svg-image-rasterized code is gone: an SVG with a duotone is an export-lossy finding.
 {
   const svg = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#00aa44"/></svg>').toString('base64')}`;
-  const result = await lossy({slides: [{title: 'SVG', blocks: [{type: 'image', image: svg, recolor: {dark: '#102030', light: '#f0e0d0'}}]}]});
+  const result = await lossy({slides: [{title: 'SVG', blocks: [{type: 'image', image: { src: svg, recolor: {dark: '#102030', light: '#f0e0d0'} }}]}]});
   assert.deepEqual(result.found, [['svg-rasterized', 'slides.0.blocks.0.image']]);
   checks++;
 }

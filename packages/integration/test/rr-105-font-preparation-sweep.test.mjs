@@ -33,11 +33,11 @@ const BLOCKS = {
   metric: {metric: {value: '99.9%', label: 'Validation pass rate', delta: '+2.1 pts', trend: 'up'}},
   timeline: {timeline: {events: [{when: 'May', what: 'Baseline'}, {when: 'Jun', what: 'Pilot'}, {when: 'Jul', what: 'Rollout'}]}},
   diagram: {diagram: 'flowchart LR\n  A[Request] --> B[Build]\n  B --> C[Release]'},
-  shape: {shape: 'rect'},
+  shape: {shape: 'rectangle'},
   longText: {text: `${words(160)}.`},
   longBullets: {bullets: Array.from({length: 14}, (_, i) => `${words(10 + i)} item ${i + 1}`)},
 };
-const SHAPE = {shape: 'rect'};
+const SHAPE = {shape: 'rectangle'};
 
 /** Each block kind alone and beside a text-less shape, under each title length, with and without a subtitle (the full matrix). */
 function matrix(fontScheme, {titles = Object.keys(TITLES), blocks = Object.keys(BLOCKS), bodies = [false, true]} = {}) {
@@ -90,7 +90,7 @@ const PLAN = full
 
 test('the regression deck converts with a demand-loaded handle (split title beside a shape)', async () => {
   // The regression deck was reported on Aptos (DD-07b: the engine default is Figtree now), so it names the aptos scheme.
-  const deck = {design: {fontScheme: 'aptos'}, slides: [{title: TITLES.long, blocks: [{shape: 'rect'}]}]};
+  const deck = {design: {fontScheme: 'aptos'}, slides: [{title: TITLES.long, blocks: [{shape: 'rectangle'}]}]};
   const fonts = await handle(deck);
   for (const [format, extra] of FORMATS) {
     const {findings} = await convert(deck, {...renderOptions, date, format, fonts, ...extra});
@@ -105,7 +105,7 @@ test('the browser analysis reports the real-metrics faces too', async () => {
   // The browser handle shares this analysis (lazyFacesNeeded with the registry's measurement). Hold only what the narrow pass
   // finds for the regression deck, and the real-metrics pass must still ask for the qualifier's body face.
   // The regression deck was reported on Aptos (DD-07b: the engine default is Figtree now), so it names the aptos scheme.
-  const deck = {design: {fontScheme: 'aptos'}, slides: [{title: TITLES.long, blocks: [{shape: 'rect'}]}]};
+  const deck = {design: {fontScheme: 'aptos'}, slides: [{title: TITLES.long, blocks: [{shape: 'rectangle'}]}]};
   const whole = await loadFonts({pack: 'office', substitutionPolicy: 'visual'});
   const narrow = presentationFaces(deck, renderOptions, {faces: whole.registry.describeFaces(), policy: 'visual'});
   const fonts = await loadFonts({pack: 'office', substitutionPolicy: 'visual', presentation: {design: {fontScheme: 'aptos'}, slides: [{title: 'Quarterly review'}]}, renderOptions});

@@ -24,14 +24,14 @@ const GOLDEN = {
   "cite-unknown-reference": ["`cite: \"smth\"` names a reference that does not exist.", "did you mean `smith`? Or add a reference with the id `smth` under `references`."],
   "cite-unsupported-location": ["`cite` and `footnote` are drawn only in titles, text, bullets, list items and quotes, not in table cells.", "move the cited run into a text block, or remove the citation here."],
   "caption-unsupported-payload": ["A `caption` belongs to one image, chart, table, video, views, embed or diagram; this block is text.", "put the `caption` on the image, chart, table, video, views, embed or diagram it describes, or remove it."],
-  "image-option-unsupported-payload": ["`fit` only applies to pictures; this block is a chart.", "remove `fit`, or move it onto an image."],
+  "image-option-unsupported-payload": ["A block is a picture or a shape, and this block has both `image` and `shape`.", "to cut the picture to the shape, write `shape` inside `image`; for a shape, remove `image`."],
   "text-option-unsupported-payload": ["`lineHeight` only applies to text; this block is a list.", "remove `lineHeight`, or move it onto a block with `text`."],
   "align-unsupported-payload": ["`align` only applies to a text, quote, metric, shape or group block; this block is a list.", "remove `align`: a list keeps its bullets at the start edge. To center a few short lines, write them as one-line text blocks in a group with `align`."],
-  "shape-option-unsupported-payload": ["`fill` only applies to shapes; this block is text.", "remove `fill`, or make the block a shape with `shape` (a preset such as roundRect) or `path`."],
+  "shape-option-unsupported-payload": ["`hidden` only applies to shapes; this block is text.", "remove `hidden`, or make the block a shape with `shape` (such as roundedRectangle)."],
   "shape-path-units": ["The `path` spans 100 by 100 units, but a path without a `viewBox` is drawn in a 0 to 1 box, so the outline is far outside its frame.","add a `viewBox` for the grid the path is written on (for example `{ \"d\": ..., \"viewBox\": \"0 0 100 100\" }`), or write its coordinates from 0 to 1."],
   "shape-anchor-size-unit": ["`at.width: 6` is a fraction, not pixels.", "rename `width` to `widthPx` if it is pixels."],
-  "shape-adjust-unknown": ["roundRect has no adjust value `adj1`; it has `adj`.", "use `adj`, or remove `adj1`."],
-  "shape-adjust-range": ["`adjust.adj` of roundRect is 0.8, outside 0 to 0.5, so the preset's default is drawn.", "set it between 0 to 0.5."],
+  "shape-adjust-unknown": ["roundedRectangle has no adjust value `adj1`; it has `adj`.", "use `adj`, or remove `adj1`."],
+  "shape-adjust-range": ["`adjust.adj` of roundedRectangle is 0.8, outside 0 to 0.5, so the preset's default is drawn.", "set it between 0 to 0.5."],
   "shape-link-hidden": ["This shape is hidden, so its `link` can never be clicked.", "remove `hidden`, or remove the `link`."],
   "shape-anchor-missing": ["`at.block: \"phot\"` names no block on this slide, so the shape is not drawn. Block ids on this slide: photo.", "did you mean `photo`? Or give the block the shape belongs to `id: \"phot\"`."],
   "connector-end-missing": ["The connector's `to: \"shipping\"` names no block or overlay shape on this slide, so the connector is not drawn. Ids on this slide: plan, ship.", "pick one of `plan` or `ship`, or give the block or shape it should join `id: \"shipping\"`."],
@@ -52,14 +52,15 @@ const GOLDEN = {
   "asset-reference": ["`asset:lgog` is not in `assets`. Assets: logo.", "did you mean `asset:logo`? Or add `assets.lgog`."],
   "asset-cycle": ["Asset `a` points back to itself through `b`.", "give one link a real source (an https:// address or embedded data) instead of an `asset:` reference."],
   "embedded-data-inline": ["An embedded file (2,000 characters) is written in the middle of the deck, where it is used.", "move it to `assets` at the end, and write `asset:<id>` in its place."],
+  "asset-drawing": ["The light drawing of asset `waves` cannot follow the deck's colors, so the asset's `src` is drawn. fill \"#0B7285\" is not a scheme color, such as var(--accent1).", "use scheme colors such as `var(--accent1)`, and only paths, rectangles and linear gradients."],
   "assets-not-last": ["`assets` stands before other parts of the deck.", "move it to the end, so the slides come first."],
-  "catalog-record": ["The embedded theme `custom` is invalid: `background` should be an object, but it is text (`light1`).", "write an object."],
+  "catalog-record": ["The embedded theme `custom` is invalid: `design` should be an object, but it is text (`light1`).", "write an object."],
   "layout-region-reserved": ["Region name `start` is reserved, so it can't name a body region of layout `mine`. Reserved names: title, subtitle, tag, auto, start, center, end, top, middle, bottom.", "rename it, for example `start-area`."],
   "unresolved-reference-layout": ["Layout `pilars` is not embedded or in a registered catalog, so the slide is laid out automatically.", "did you mean `pillars`?"],
   "unresolved-reference-theme": ["Theme `nightt` is not embedded or in a registered catalog, so the engine default is used.", "did you mean `night`?"],
   "catalog-record-not-in-source": ["`my-special` says it comes from https://www.pptx.gallery, but that catalog has no such record. It is treated as your own.", "move it to `catalogs.custom`, or use an id that the catalog publishes."],
   "unused-reference": ["Reference `a` is never cited.", "cite it from a text, bullet or list item (`cite: \"a\"`), or remove it."],
-  "unused-dataset": ["Dataset `sales` is not used by any chart or table.", "point a chart or table at it with `dataset: \"sales\"`, or remove it."],
+  "unused-dataset": ["Dataset `sales` is not used by any chart or table.", "point a chart or table at it with `data: { dataset: \"sales\" }`, or remove it."],
   "unknown-beat": ["Slide 1 names beat `zzz`, which narrative `classic-story` does not define. Its beats include hero, plan, closing, context, despair.", "use one of `hero`, `plan`, `closing`, `context` or `despair`, or remove `beat`."],
   "variable-unknown": ["`{{nmae}}` is not declared under `variables`.", "did you mean `name`? Or declare `nmae` under `variables`."],
   "variable-unused": ["Variable `name` is declared but never used.", "use it as `{{name}}` or `var:name` where it belongs, or remove its declaration."],
@@ -114,7 +115,7 @@ const GOLDEN = {
   "layout-monotony": ["Slides 1 to 5 (5 in a row) all use layout `list`, so they look alike.", "give some of them the layout their content asks for (a comparison, a chart, a statement, a picture), or merge or split slides."],
   "background-monotony": ["Slides 1 to 8 (8 in a row) are drawn on one background tone, so the deck reads as one long page.", "give one of them another ground: a section, statement or quote slide, a picture that fills the slide, or a dark or tint `design.variant`."],
   "many-words": ["Slide 1 carries 49 words, more than 40; the audience reads it instead of listening.", "keep the point on the slide and move the detail to the speaker notes, split it, or show it as a statement or numbers slide."],
-  "chart-dual-axis": ["\"Margin\" is on a second value axis, so two scales share one plot and its crossings mean nothing.", "show the secondary series in a chart of its own beside this one, or drop `secondaryAxis` when the series share a unit."],
+  "chart-dual-axis": ["\"Margin\" is on a second value axis, so two scales share one plot and its crossings mean nothing.", "show the secondary series in a chart of its own beside this one, or drop `\"axis\": \"secondary\"` when the series share a unit."],
   "variable-group-omitted": ["A group on slide 1 is left out when `quote` has no value, with its pictures, cards and other text.", "give it a value to draw the group, or move what should always show out of the group."],
   "chart-pie-many-slices": ["This chart has 6 slices, more than 5; the small ones are hard to compare and to label.", "compare the parts with bars (`type: \"bar\"`), or group the smallest into one \"Other\" slice."],
 };
@@ -126,11 +127,11 @@ const firstOf = (name) => {
 	return { finding: hand.finding, document: hand.document };
 };
 
-test('every case of the corpus triggers its rule, and every one of the 160 rules has a case', () => {
+test('every case of the corpus triggers its rule, and every one of the 163 rules has a case', () => {
 	for (const testCase of CASES) assert.ok(casesFindings(testCase).length > 0, `${testCase.name} does not trigger ${testCase.rule}`);
 	const covered = new Set(describeAll().map((entry) => entry.rule));
 	assert.deepEqual(RULE_IDS.filter((id) => !covered.has(id)), []);
-	assert.equal(RULE_IDS.length, 160);
+	assert.equal(RULE_IDS.length, 163);
 });
 
 test('the text tables have an entry for every rule of the registry and none for a rule that does not exist', () => {

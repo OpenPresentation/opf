@@ -44,7 +44,7 @@ const tableDifferences = (committed, fresh, limit = 12) => {
 };
 
 test("the table is what Intl says on the runtime it was made with, and another runtime reports what differs", () => {
-  // The runtime is the ICU version, the CLDR version and the Node major: Node 26.13 and Node 24.20 both carry ICU 78.3 with CLDR 48.0
+  // The runtime is the ICU version, the CLDR version and the Node heading: Node 26.13 and Node 24.20 both carry ICU 78.3 with CLDR 48.0
   // and still disagree on some of this data, which is why the engines read the table and never the running Intl.
   const sameRuntime = process.versions.icu === DATE_NAME_SOURCE.icu && process.versions.cldr === DATE_NAME_SOURCE.cldr && process.versions.node.split(".")[0] === DATE_NAME_SOURCE.node;
   const directory = mkdtempSync(path.join(tmpdir(), "opf-date-names-"));

@@ -37,12 +37,10 @@ describe('LH-54 cards on a dark slide', () => {
 		assert.ok(colorContrast(roles.text, card.hex) >= 4.5, 'text keeps 4.5:1 on the card');
 	});
 
-	test('a surface that stands off the slide, an authored surface and a light slide keep the surface and the border', () => {
+	test('a surface that stands off the slide and a light slide keep the surface and the border', () => {
 		const dark1 = resolveColorRoles(SCHEME, { variant: 'dark1' });
 		assert.equal(dark1.neutrals.card.hex, dark1.surface, 'dark2 on black already reads as a card');
 		assert.equal(dark1.neutrals.cardBorder.hex, dark1.border);
-		const authored = resolveColorRoles({ ...SCHEME, surface: NAVY }, { variant: 'dark2' });
-		assert.equal(authored.neutrals.card.hex, NAVY, 'the author chose the surface');
 		const light = resolveColorRoles(SCHEME, { variant: 'light1' });
 		assert.equal(light.neutrals.card.hex, light.surface);
 		assert.deepEqual(light.neutrals.cardBorder, light.neutrals.border);

@@ -59,7 +59,7 @@ export function scriptPackageEntries(packages, {baseUrl}) {
 // only when a string the preview draws holds such a token. Everything else is drawn text: titles, text blocks, list items,
 // runs, table cells, chart labels, categories and series names, code, quotes, metrics, timelines, header and footer text.
 const UNDRAWN_KEYS = Object.freeze(["$schema", "assets", "catalogs", "notes", "id", "alt", "altText", "src", "url", "href", "link", "metadata", "extensions"]);
-const UNDRAWN_ROOT_KEYS = Object.freeze(["name", "description", "filename", "author", "authors", "creator", "audience", "purpose", "tone", "takeaway", "duration", "narrative", "language", "license", "version", "keywords"]);
+const UNDRAWN_ROOT_KEYS = Object.freeze(["comments", "name", "description", "filename", "author", "authors", "creator", "audience", "purpose", "tone", "takeaway", "duration", "narrative", "language", "license", "version", "keywords"]);
 const UNDRAWN_SLIDE_KEYS = Object.freeze(["beat"]);
 const UNDRAWN_VALUE = /^(?:https?|data|blob|pkg|file|mailto):\S*$/i;
 

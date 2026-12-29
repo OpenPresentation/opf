@@ -1,0 +1,56 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "A theme that builds on a theme",
+  "design": {
+    "theme": "acme"
+  },
+  "slides": [
+    {
+      "id": "results",
+      "title": "Results"
+    }
+  ],
+  "catalogs": {
+    "custom": {
+      "themes": {
+        "acme": {
+          "name": "Acme",
+          "version": 3,
+          "extends": "base",
+          "colorScheme": "acme"
+        },
+        "base": {
+          "name": "Base",
+          "version": 2,
+          "colorScheme": "base",
+          "fontScheme": "acme"
+        }
+      },
+      "colorSchemes": {
+        "acme": {
+          "name": "Acme",
+          "extends": "base",
+          "accent1": "#0B5FFF"
+        },
+        "base": {
+          "name": "Base",
+          "dark1": "#101820",
+          "light1": "#FFFFFF",
+          "accent1": "#5B6770"
+        }
+      },
+      "fontSchemes": {
+        "acme": {
+          "name": "Acme",
+          "extends": "base",
+          "heading": "Georgia"
+        },
+        "base": {
+          "name": "Base",
+          "heading": "Arial",
+          "body": "Arial"
+        }
+      }
+    }
+  }
+}

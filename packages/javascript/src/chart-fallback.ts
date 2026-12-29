@@ -35,7 +35,7 @@ export interface ChartDrawPlan {
 }
 
 /** The constructs that plot one value series (the first); a lone value column is binned or plotted against row numbers instead. */
-const ONE_SERIES: ReadonlySet<ChartOptionKind> = new Set(['pie', 'treemap', 'sunburst', 'histogram', 'pareto', 'waterfall', 'funnel', 'map']);
+const ONE_SERIES: ReadonlySet<ChartOptionKind> = new Set(['pie', 'treemap', 'sunburst', 'histogram', 'pareto', 'waterfall', 'funnel', 'map', 'pictogram', 'radial-bar']);
 
 /** The catalog type id of a chart, lower-cased (`donut` is the doughnut). */
 function typeId(chart: unknown): string {

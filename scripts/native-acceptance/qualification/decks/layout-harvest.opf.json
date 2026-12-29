@@ -10,10 +10,7 @@
       "title": "Building a faster supply network",
       "subtitle": "Board strategy review, October 2026",
       "design": {
-        "background": {
-          "type": "image",
-          "src": "assets/cover-image.png"
-        }
+        "background": { "image": "assets/cover-image.png" }
       }
     },
     {
@@ -181,11 +178,7 @@
           },
           "blocks": [
             {
-              "image": {
-                "src": "assets/alice.png",
-                "alt": "Ana Ruiz"
-              },
-              "shape": "ellipse"
+              "image": { "src": "assets/alice.png", "alt": "Ana Ruiz", "shape": "ellipse" }
             },
             {
               "list": [
@@ -204,11 +197,7 @@
           },
           "blocks": [
             {
-              "image": {
-                "src": "assets/alice.png",
-                "alt": "Sam Lee"
-              },
-              "shape": "ellipse"
+              "image": { "src": "assets/alice.png", "alt": "Sam Lee", "shape": "ellipse" }
             },
             {
               "list": [
@@ -227,11 +216,7 @@
           },
           "blocks": [
             {
-              "image": {
-                "src": "assets/alice.png",
-                "alt": "Kai Moreau"
-              },
-              "shape": "ellipse"
+              "image": { "src": "assets/alice.png", "alt": "Kai Moreau", "shape": "ellipse" }
             },
             {
               "list": [
@@ -250,11 +235,7 @@
           },
           "blocks": [
             {
-              "image": {
-                "src": "assets/alice.png",
-                "alt": "Mia Chen"
-              },
-              "shape": "ellipse"
+              "image": { "src": "assets/alice.png", "alt": "Mia Chen", "shape": "ellipse" }
             },
             {
               "list": [
@@ -289,11 +270,7 @@
       "title": "Where the network grows",
       "subtitle": "Three regions, one plan",
       "design": {
-        "background": {
-          "type": "image",
-          "src": "assets/context-photo.png",
-          "textPlacement": "panel"
-        }
+        "background": { "image": "assets/context-photo.png", "textPlacement": "panel" }
       }
     },
     {

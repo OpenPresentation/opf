@@ -114,6 +114,14 @@ try{
   assert.deepEqual(await text(),[original[0],{...original[1],text:'Second\rThird\r\nTail'}]);await passed('New native line breaks use the source ending without rewriting earlier CR');
 
   await mount(deck);await begin();const carets=[await caretAt(7,6),await caretAt(14,13)];
+  // opf#930: Safari puts the box of a Range inside SVG text at the top of the slide; the caret and the selection must not follow it there.
+  const marksAt=()=>page.locator('.opf-rich-range').evaluateAll(nodes=>nodes.map(node=>{const box=node.getBoundingClientRect();return [box.top,box.height].map(Math.round);}));
+  await select(6,12);const ranges=await marksAt(),line=await point(7);await select(6);
+  await page.evaluate(()=>{const own=Range.prototype.getBoundingClientRect;window.restoreRange=()=>{Range.prototype.getBoundingClientRect=own;};
+    Range.prototype.getBoundingClientRect=function(){const box=own.call(this);return this.startContainer.parentNode.closest?.('svg')?new DOMRect(box.x,0,box.width,box.height):box;};});
+  await select(13);await select(6);const lifted=await page.locator('.opf-rich-caret').boundingBox();
+  assert.ok(Math.abs(lifted.y-line.top)<1&&Math.abs(lifted.x-line.x)<1,'The caret stands on its line when a Range reports another height');
+  await select(6,12);assert.deepEqual(await marksAt(),ranges,'The selection does too');await page.evaluate(()=>restoreRange());await select(6);
   const start=await point(7);
   await page.mouse.click(start.x,start.y);assert.equal(await input().evaluate(node=>node.selectionStart),6);
   const third=await point(16);await page.keyboard.down('Shift');await page.mouse.click(third.x,third.y);await page.keyboard.up('Shift');
@@ -180,12 +188,25 @@ try{
   await page.getByRole('button',{name:'Format text',exact:true}).click();await paint();
   assert.deepEqual(await page.evaluate(()=>editor.get('slides.0.subtitle')),['A plain subtitle']);
   await passed('A plain subtitle offers Format text and converts to runs');
-  // FA-18: metric.label stays a plain string in the schema, so editing it opens the plain input and never offers Format text.
+  // FA-18: metric.unit is a plain string in the schema, so editing it opens the plain input and never offers Format text.
   const metricDeck={name:'Metric',design:headings.design,slides:[{id:'m',title:'Latency',metric:{value:42,unit:'ms',label:'Median latency'}}]};
-  await mount(metricDeck);await page.locator('[data-canvas-target][data-opf-path="slides.0.metric.label"]').focus();await page.keyboard.press('Enter');await paint();
-  assert.equal(await page.getByRole('textbox',{name:'Edit label inline',exact:true}).inputValue(),'Median latency');assert.equal(await input().count(),0);
+  await mount(metricDeck);await page.locator('[data-canvas-target][data-opf-path="slides.0.metric.unit"]').focus();await page.keyboard.press('Enter');await paint();
+  assert.equal(await page.getByRole('textbox',{name:'Edit unit inline',exact:true}).inputValue(),'ms');assert.equal(await input().count(),0);
   assert.equal(await page.getByRole('button',{name:'Format text',exact:true}).count(),0);
-  await passed('A string-only field (metric label) opens a plain input and offers no Format text');
+  await passed('A string-only field (metric unit) opens a plain input and offers no Format text');
+  await mount(metricDeck);await page.locator('[data-canvas-target][data-opf-path="slides.0.metric.label"]').focus();await page.keyboard.press('Enter');await paint();
+  await page.getByRole('button',{name:'Format text',exact:true}).click();await paint();
+  assert.deepEqual(await page.evaluate(()=>editor.get('slides.0.metric.label')),['Median latency']);
+  await passed('A plain metric label offers Format text and converts to runs');
+  // The small texts of a metric and a timeline open the rich input when they are runs, and typing keeps the formatting.
+  const styled=['Median ',{text:'latency',bold:true}];
+  for(const [field,slide] of [['metric.label',{metric:{value:42,label:styled}}],['metric.description',{metric:{value:42,label:'Speed',description:styled}}],['timeline.0.what',{timeline:[{when:'Q1',what:styled},{what:'Later'}]}],['timeline.0.description',{timeline:[{when:'Q1',what:'Pilot',description:styled},{what:'Later'}]}]]){
+    await mount({name:'Styled',design:headings.design,slides:[{id:'s',title:'Styled',...slide}]});await beginAt(field);assert.equal(await input().inputValue(),'Median latency');
+    await select(14);await input().pressSequentially('!');await commit();
+    assert.deepEqual(await page.evaluate(path=>editor.get(path),`slides.0.${field}`),['Median ',{text:'latency!',bold:true}]);
+    await page.evaluate(()=>editor.undo());assert.deepEqual(await page.evaluate(path=>editor.get(path),`slides.0.${field}`),styled);
+    await passed(`Runs in ${field} open the rich input, keep their formatting while typing and undo exactly`);
+  }
   await page.evaluate(()=>{canvas.destroy();fonts.dispose();});assert.equal(await page.locator('#host > *').count(),0);
   assert.equal(await page.evaluate(()=>document.fonts.size),0);assert.deepEqual(report.errors,[]);assert.deepEqual(report.externalRequests,[]);
   for(const [file,digest] of Object.entries(inputs))assert.equal(hash(await readFile(file)),digest,'Browser verification must not rebuild runtime files');

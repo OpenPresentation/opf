@@ -100,6 +100,7 @@ const ALT_SUBJECT: Record<string, string> = {
   "Header/footer image": "This header or footer image",
   "Speaker photo": "This speaker photo",
   "Quote photo": "This quote photo",
+  "Quote logo": "This quote logo",
   "Organization logo": "This organization logo",
   Picture: "This picture",
 };
@@ -303,7 +304,7 @@ const layoutFailed: RuleText = (finding, _context, helpers) => {
   };
 };
 
-const minFontSizePx: RuleText = (finding) => {
+const minFontSize: RuleText = (finding) => {
   const size = measuredNumber(finding, "sizePt");
   const minimum = measuredNumber(finding, "minimumPt");
   if (size === undefined || minimum === undefined) return undefined;
@@ -641,7 +642,7 @@ const chartDualAxis: RuleText = (finding) => {
   const names = match(finding.message, /^The combo chart plots (.+) on a second value axis/)?.[1];
   return {
     message: `${names ? `${names} ${/, /.test(names) ? "are" : "is"}` : "A series is"} on a second value axis, so two scales share one plot and its crossings mean nothing.`,
-    next: `show the secondary series in a chart of its own beside this one, or drop ${code("secondaryAxis")} when the series share a unit.`,
+    next: `show the secondary series in a chart of its own beside this one, or drop ${code('"axis": "secondary"')} when the series share a unit.`,
   };
 };
 
@@ -751,12 +752,12 @@ const textOptionIgnored: RuleText = (finding) => ({
 
 const headerFooterSizeRaised: RuleText = (finding) => ({
   message: keep(cap(finding.message)),
-  next: "raise the `fontSize` of `design.header` or `design.footer` to the floor or more, or lower `composition.minFontSizePx` on the slide.",
+  next: "raise the `fontSize` of `design.header` or `design.footer` to the floor or more, or lower `composition.minFontSize` on the slide.",
 });
 
 const tagSizeRaised: RuleText = (finding) => ({
   message: keep(cap(finding.message)),
-  next: "raise `design.tag.fontSize` to the floor or more, or lower `composition.minFontSizePx` on the slide.",
+  next: "raise `design.tag.fontSize` to the floor or more, or lower `composition.minFontSize` on the slide.",
 });
 
 const embedCredentials: RuleText = (finding) => {
@@ -954,7 +955,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/text-overflow": textOverflow,
   "opf/unresolved-content": unresolvedContent,
   "opf/layout-failed": layoutFailed,
-  "opf/min-font-size": minFontSizePx,
+  "opf/min-font-size": minFontSize,
   "opf/region-unknown": regionUnknown,
   "opf/region-kind": regionKind,
   "opf/region-full": regionFull,

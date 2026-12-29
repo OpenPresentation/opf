@@ -354,10 +354,7 @@
           "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
           "colorScheme": "night",
           "fontScheme": "redhat",
-          "background": {
-            "type": "theme",
-            "slot": "dark1"
-          },
+          "background": "dark1",
           "dimensions": "widescreen",
           "variants": [
             {
@@ -414,8 +411,8 @@
           "app": "powerpoint",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Arial Black",
-          "minor": "Arial",
+          "heading": "Arial Black",
+          "body": "Arial",
           "textSample": "Simple and clear",
           "type": "sans-serif",
           "description": "Arial is a sans serif OPF font scheme for Latin presentations, using Arial Black for headings with Arial for body text."
@@ -424,8 +421,8 @@
           "name": "Red Hat Display and Red Hat Text",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Red Hat Display",
-          "minor": "Red Hat Text",
+          "heading": "Red Hat Display",
+          "body": "Red Hat Text",
           "textSample": "One family, two sizes",
           "type": "sans-serif",
           "summary": "The Red Hat family: a display cut for headings and a text cut for body.",

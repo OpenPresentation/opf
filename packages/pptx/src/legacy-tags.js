@@ -165,8 +165,8 @@ const listNames = record => fields(record, {
   entryIds: (rows, at) => list(rows, row => Array.isArray(row) && row[1] === 'items' ? [row[0], 'list', ...row.slice(2)] : row, at),
 });
 const readers = {document: documentRecord, slide: slideRecord, data: dataRecord,
-  datasets: datasets => datasets,
-  image: imageRecord, annotation: annotationRecord, furniture: furnitureRecord};
+  datasets: datasets => datasets, datasources: datasources => datasources,
+  image: imageRecord, annotation: annotationRecord, furniture: furnitureRecord, code: record => record};
 const regionOrders = new WeakMap();
 /** Legacy color-slot ordering is internal evidence, never an authored property. */
 export const legacyRegionOrder = record => regionOrders.get(record);
@@ -180,8 +180,8 @@ export const currentTags = records => new Map([...records].map(([name, record]) 
 /** Adapt a decoded record only through the schema family selected by its reader. */
 export function upgradeTag(record, family) {
   if (!own(readers, family) || !object(record)) return record;
-  // DATASETS is a map whose keys are authored ids, including "vocabulary".
-  if (family !== 'datasets') {
+  // DATASETS and DATASOURCES are maps whose keys are authored ids, including "vocabulary".
+  if (family !== 'datasets' && family !== 'datasources') {
     if (record.vocabulary === 2) return renamed(record, family);
     if (record.vocabulary !== undefined) throw Error('Unsupported native provenance vocabulary.');
   }
@@ -191,7 +191,35 @@ export function upgradeTag(record, family) {
   return upgraded;
 }
 
-// OPF 0.37 renamed eight keys of the authored deck (scriptGroup, anchor, organization, minFontSizePx, maxFontSizePx, link, appearance,
-// lineSeries). The records that hold authored OPF read a file written before 0.37 through core's one rename table; a record that needs no
-// rewrite comes back as the same object.
-const renamed = (record, family) => family === 'slide' ? listNames(renameRecordKeys(record)) : ['document', 'data'].includes(family) ? renameRecordKeys(record) : record;
+// The records that hold authored OPF are read through core's one rewrite step (renameRecordKeys: the renamed keys and the settings that
+// moved to another form), the step `opf fix` applies to a deck; a record that needs no rewrite comes back as the same object.
+// A content node keeps its block's `surface` as `surf`. Core's step tells a surface from a block by its key, so it reads the name in full.
+const surfaceNames = (from, to) => {
+  const node = (value, depth) => fields(value, {
+    fields: (nodes, at) => list(nodes, node, at), blocks: (nodes, at) => list(nodes, node, at), regions: (regions, at) => keyed(regions, node, at),
+  }, depth, key => key === from ? to : key);
+  return record => fields(record, {content: node});
+};
+const surfacesInFull = surfaceNames('surf', 'surface'), surfacesInShort = surfaceNames('surface', 'surf');
+const rewrites = {
+  slide: record => suppliedDesign(record, listNames(surfacesInShort(renameRecordKeys(surfacesInFull(record))))),
+  document: record => suppliedDesign(record, renameRecordKeys(record)),
+  data: record => renameRecordKeys(record),
+  datasets: datasets => renameRecordKeys({datasets}).datasets,
+  datasources: datasources => renameRecordKeys({datasources}).datasources,
+  // A code block's own value, stored on its panel.
+  code: record => fields(record, {value: value => renameRecordKeys(value, ['code'])}),
+};
+const renamed = (record, family) => own(rewrites, family) ? rewrites[family](record) : record;
+
+// OPF 0.38 moved design.listBullet, listStyle and imageFit into design.list and design.image, which a record stores under `supplement`
+// (document-provenance.js): a 0.37 record holds the old keys in `design`, so the moved objects go to the place the reader expects.
+const SUPPLIED = ['list', 'image'];
+function suppliedDesign(before, after) {
+  const design = after.design;
+  const moved = object(design) ? SUPPLIED.filter(key => own(design, key) && !own(before.design ?? {}, key)) : [];
+  if (!moved.length) return after;
+  const pick = keep => Object.fromEntries(Object.entries(design).filter(([key]) => moved.includes(key) === keep));
+  const supplement = object(after.supplement) ? after.supplement : {};
+  return {...after, design: pick(false), supplement: {...supplement, design: {...pick(true), ...supplement.design}}};
+}

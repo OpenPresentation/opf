@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Layouts stand alone",
+  "slides": [
+    {
+      "id": "results",
+      "title": "Results"
+    }
+  ],
+  "catalogs": {
+    "custom": {
+      "layouts": {
+        "mine": {
+          "name": "Mine",
+          "extends": "hero"
+        }
+      }
+    }
+  }
+}

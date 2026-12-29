@@ -12,6 +12,7 @@
 //
 // On the style the deck is written in, every color is what it was: the transforms give the color the preview draws.
 import {applyHslTransforms, clrMapAttributes, resolveColorRoles} from '@openpresentation/opf/composition';
+import {isDrawingMark} from './background-drawing.js';
 
 const OPPOSITE = Object.freeze({light1: 'dark1', light2: 'dark2', dark1: 'light1', dark2: 'light2'});
 const ROLE = /<a:schemeClr val="(bg1|tx1|bg2|tx2)"/g;
@@ -304,6 +305,8 @@ const ITEM = /<p:grpSp>|<\/p:grpSp>|<mc:Fallback\b[\s\S]*?<\/mc:Fallback>|<p:(sp
 const KEEPS_FILL = /^OPF (?:code \d+ (?:panel|highlight)|metric \d+ (?:pill|gauge value$))/;
 // A diagram's node drawn as a native shape: on a fill that stays, its outline stays too, as a node of PowerPoint's own SmartArt.
 const NODE = /^OPF arrangement .+ (?:node|rear) \d+$/;
+/** A hierarchy's front card: light1 at 90% on every background, as in PowerPoint's own hierarchy, with its text. */
+const FRONT_CARD = /<a:solidFill>(?:(?!<\/a:solidFill>)[\s\S])*<a:alpha val="90000"/;
 /** A Venn circle: half see-through, so the slide shows in it and its text follows the slide's. */
 const HALF = /<a:prstGeom prst="ellipse"[\s\S]*?<a:solidFill>(?:(?!<\/a:solidFill>)[\s\S])*<a:alpha val="50000"/;
 
@@ -362,7 +365,10 @@ export function pinToGrounds(xml, map, onFrame, {inverse, keep, signals, ramps} 
       });
     }
     const name = /<p:cNvPr\b[^>]*\bname="([^"]*)"/.exec(item)?.[1] ?? '';
-    let written = under === 'fixed' || KEEPS_FILL.test(name) || ramps?.has(/^(OPF diagram \d+) node /.exec(name)?.[1]) ? pin(item, map) : item;
+    // A background drawing is part of the slide's ground: text on it follows the slide's style.
+    if (isDrawingMark(name)) return item;
+    let written = under === 'fixed' || KEEPS_FILL.test(name) || ramps?.has(/^(OPF diagram \d+) node /.exec(name)?.[1])
+      || (NODE.test(name) && FRONT_CARD.test(/<p:spPr\b[^>]*>[\s\S]*?<\/p:spPr>/.exec(item)?.[0] ?? '')) ? pin(item, map) : item;
     if (tag === 'sp') {
       const properties = /<p:spPr\b[^>]*>[\s\S]*?<\/p:spPr>/.exec(written)?.[0] ?? '', node = NODE.test(name), half = node && HALF.test(properties);
       const kind = half ? undefined : fillKind(properties);
@@ -381,6 +387,10 @@ export function pinToGrounds(xml, map, onFrame, {inverse, keep, signals, ramps} 
   return letterboxed.size ? written.replace(/<p:sp>[\s\S]*?<\/p:sp>/g, shape => letterboxed.has(/<p:cNvPr\b[^>]*\bname="([^"]*)"/.exec(shape)?.[1]) ? pin(shape, map) : shape) : written;
 }
 
+/** The parts of a table style (`a:tblStyle`) with the text of each part whose fill stays written in the slide's theme slots (`map`). */
+export const pinTableStyle = (parts, map) => parts.replace(/<a:(wholeTbl|band1H|firstRow)>[\s\S]*?<\/a:\1>/g, part =>
+  fillKind(part) === 'fixed' ? part.replace(/<a:tcTxStyle\b[\s\S]*?<\/a:tcTxStyle>/, text => pin(text, map)) : part);
+
 /**
  * A finished classic chart part with the labels that stand on a mark of a fixed color written in the slide's theme slots: a label in the
  * background color is always on a mark, and one in the text color where its position is inside the mark. `whole` pins every color (a chart
@@ -396,11 +406,11 @@ export function pinChartLabels(xml, map, whole = false, {inverse, keep} = {}) {
     const outer = inside.test(body.replace(/<c:dLbl>[\s\S]*?<\/c:dLbl>/g, ''));
     return body.replace(/<c:dLbl>[\s\S]*?<\/c:dLbl>|(?:(?!<c:dLbl>)[\s\S])+/g, part => {
       if (!part.startsWith('<c:dLbl>')) return write(part, fill, outer || round);
-      return write(part, points.get(/<c:idx val="(\d+)"/.exec(part)?.[1]) ?? fill, inside.test(part) || round);
+      return write(part, points.get(/<c:idx val="(\d+)"/.exec(part)?.[1]) ?? fill, inside.test(part) || (round && !part.includes('<c:manualLayout>')));
     });
   };
   return xml.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, (series, offset) => {
-    // A ring or pie draws its labels on the slices (outside ones say so), each slice with a c:dPt fill.
+    // A ring or pie draws its labels on the slices (outside ones say so, and a ring's are moved there one by one), each slice with a c:dPt fill.
     const start = Math.max(xml.lastIndexOf('<c:pieChart>', offset), xml.lastIndexOf('<c:doughnutChart>', offset));
     const round = start >= 0 && !/<\/c:(?:pie|doughnut)Chart>/.test(xml.slice(start, offset)) && !/<c:dLblPos val="(?:outEnd|bestFit)"\/>/.test(series);
     const fillOf = body => fillKind(/<c:spPr>[\s\S]*?<\/c:spPr>/.exec(body)?.[0] ?? '');

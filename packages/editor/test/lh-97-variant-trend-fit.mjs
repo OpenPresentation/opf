@@ -18,7 +18,7 @@ const design = (extra = {}) => ({ theme: "studio", fontScheme: "roboto", ...extr
 
 // --- LH-97: the picker offers the accents ---------------------------------------------------------------------------------------------
 
-assert.deepEqual(VARIANT_SLOTS, ["light1", "light2", "dark1", "dark2", ...ACCENT_SLOTS]);
+assert.deepEqual(VARIANT_SLOTS, ["light1", "light2", "dark2", "dark1", ...ACCENT_SLOTS]);
 for (const slot of ACCENT_SLOTS) assert.equal(normalizeVariant(slot), slot, `${slot} is a variant background`);
 assert.deepEqual(normalizeVariant({ background: "accent3", accents: ["accent2", "accent1", "accent3", "accent4", "accent5", "accent6"] }), { background: "accent3", accents: ["accent2", "accent1", "accent3", "accent4", "accent5", "accent6"] });
 assert.throws(() => normalizeVariant("accent7"), (error) => error.code === "invalid-variant" && /accent6/.test(error.message), "the message lists every slot");
@@ -142,15 +142,15 @@ assert.equal(fieldChoices({ path: "/slides/3/blocks/0/metric/label" }), undefine
   };
   const image = { src: "asset:photo", alt: "A pixel" };
   // A square picture covers a square frame (it keeps all of it) and is contained in a frame three times as wide (cover would crop two thirds).
-  assert.deepEqual(fitOf({ blocks: [{ image, fit: "auto", aspectRatio: 1 }] }), { fit: "cover", auto: true }, "Auto (cover)");
-  assert.deepEqual(fitOf({ blocks: [{ image, fit: "auto", aspectRatio: 3 }] }), { fit: "contain", auto: true }, "Auto (contain)");
+  assert.deepEqual(fitOf({ blocks: [{ image: { ...image, fit: "auto", aspectRatio: 1 } }] }), { fit: "cover", auto: true }, "Auto (cover)");
+  assert.deepEqual(fitOf({ blocks: [{ image: { ...image, fit: "auto", aspectRatio: 3 } }] }), { fit: "contain", auto: true }, "Auto (contain)");
   // A fit the block names is that fit, and not auto.
-  assert.deepEqual(fitOf({ blocks: [{ image, fit: "contain", aspectRatio: 1 }] }), { fit: "contain", auto: false });
-  assert.equal(fitOf({ blocks: [{ image, aspectRatio: 1 }] }).auto, false, "a default that is not auto is not reported as Auto");
+  assert.deepEqual(fitOf({ blocks: [{ image: { ...image, fit: "contain", aspectRatio: 1 } }] }), { fit: "contain", auto: false });
+  assert.equal(fitOf({ blocks: [{ image: { ...image, aspectRatio: 1 } }] }).auto, false, "a default that is not auto is not reported as Auto");
   // The deck's default can be auto: a block that names none then reads Auto too.
-  assert.deepEqual(fitOf({ blocks: [{ image, aspectRatio: 3 }] }, { image: { fit: "auto" } }), { fit: "contain", auto: true }, "design.image.fit auto");
+  assert.deepEqual(fitOf({ blocks: [{ image: { ...image, aspectRatio: 3 } }] }, { image: { fit: "auto" } }), { fit: "contain", auto: true }, "design.image.fit auto");
   // The path may be the block or its image field; anything else, or no geometry, reads nothing.
-  const editor = session({ design: design(), slides: [{ title: "Picture", blocks: [{ image, fit: "auto" }, { text: "Beside it" }] }] });
+  const editor = session({ design: design(), slides: [{ title: "Picture", blocks: [{ image: { ...image, fit: "auto" } }, { text: "Beside it" }] }] });
   const geometry = editor.composeSlide(0);
   assert.deepEqual(readEffectiveImageFit(geometry, "slides.0.blocks.0.image"), readEffectiveImageFit(geometry, "slides.0.blocks.0"));
   assert.equal(readEffectiveImageFit(geometry, "slides.0.blocks.1"), undefined, "a text block has no picture");

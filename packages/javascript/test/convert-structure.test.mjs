@@ -167,13 +167,13 @@ describe("images between content and design", () => {
 
   test("promote to background and watermark", () => {
     const background = promoteImage(slide, ["blocks", 0], "background");
-    assert.deepEqual(background.slide.design.background, { type: "image", src: "a.png", alt: "An A" });
+    assert.deepEqual(background.slide.design.background, { image: { src: "a.png", alt: "An A" } });
     assert.deepEqual(background.slide.blocks, [{ text: "Body" }]);
     assert.deepEqual(background.loss, ["image title"]);
     assert.ok(valid(background.slide));
     // A background keeps the block's fit, focus, opacity and overlay; other treatments are reported.
-    const treated = promoteImage({ blocks: [{ image: "a.png", fit: "contain", focus: { x: 0.2, y: 0.3 }, opacity: 0.5, overlay: { color: "dark1", opacity: 0.4 }, shape: "ellipse", placement: { edge: "start" } }, { text: "x" }] }, ["blocks", 0], "background");
-    assert.deepEqual(treated.slide.design.background, { type: "image", src: "a.png", fit: "contain", focus: { x: 0.2, y: 0.3 }, opacity: 0.5, overlay: { color: "dark1", opacity: 0.4 } });
+    const treated = promoteImage({ blocks: [{ image: { src: "a.png", shape: "ellipse", fit: "contain", focus: { x: 0.2, y: 0.3 }, opacity: 0.5, overlay: { color: "dark1", opacity: 0.4 }, placement: { edge: "start" } } }, { text: "x" }] }, ["blocks", 0], "background");
+    assert.deepEqual(treated.slide.design.background, { image: { src: "a.png", fit: "contain", focus: { x: 0.2, y: 0.3 }, opacity: 0.5, overlay: { color: "dark1", opacity: 0.4 } } });
     assert.deepEqual(treated.loss, ["image shape, placement"]);
     const watermark = promoteImage({ blocks: [{ image: "w.png" }, { text: "x" }] }, ["blocks", 0], "watermark", { opacity: 0.2 });
     assert.deepEqual(watermark.slide.design.watermark, { src: "w.png", opacity: 0.2 });
@@ -183,7 +183,7 @@ describe("images between content and design", () => {
 
   test("promote handles a root image, a region, a nested group and prunes what it empties", () => {
     const root = promoteImage({ title: "T", image: "a.png", design: { theme: "night" } }, [], "background");
-    assert.deepEqual(root.slide, { title: "T", design: { theme: "night", background: { type: "image", src: "a.png" } } });
+    assert.deepEqual(root.slide, { title: "T", design: { theme: "night", background: "a.png" } });
     const region = promoteImage({ blocks: [{ region: "start", image: "a.png" }, { region: "end", text: "R" }] }, ["blocks", 0], "background");
     assert.deepEqual(region.slide.blocks, [{ region: "end", text: "R" }]);
     const nested = promoteImage({ blocks: [{ blocks: [{ image: "a.png" }] }, { text: "x" }] }, ["blocks", 0, "blocks", 0], "watermark");
@@ -195,22 +195,22 @@ describe("images between content and design", () => {
 
   test("promote is refused for a non-image, an existing slot or a bad option", () => {
     refused(() => promoteImage(slide, ["blocks", 1], "background"), /only an image/);
-    refused(() => promoteImage({ ...slide, design: { background: { type: "image", src: "b.png" } } }, ["blocks", 0], "background"), /already sets/);
-    assert.equal(promoteImage({ ...slide, design: { background: { type: "image", src: "b.png" } } }, ["blocks", 0], "background", { replace: true }).changed, true);
+    refused(() => promoteImage({ ...slide, design: { background: { image: "b.png" } } }, ["blocks", 0], "background"), /already sets/);
+    assert.equal(promoteImage({ ...slide, design: { background: { image: "b.png" } } }, ["blocks", 0], "background", { replace: true }).changed, true);
     refused(() => promoteImage(slide, ["blocks", 0], "watermark", { opacity: 2 }), /between 0 and 1/);
     refused(() => promoteImage(slide, ["blocks", 0], "slideImage"), /background or watermark/);
   });
 
   test("demote puts the image back as a block with what the background held", () => {
-    const withDesign = { title: "T", text: "Body", design: { theme: "night", background: { type: "image", src: "a.png", alt: "An A", fit: "contain", overlay: { color: "dark1", opacity: 0.4 } } } };
+    const withDesign = { title: "T", text: "Body", design: { theme: "night", background: { image: { src: "a.png", alt: "An A", fit: "contain", overlay: { color: "dark1", opacity: 0.4 } } } } };
     const result = demoteImage(withDesign, "background");
-    assert.deepEqual(result.slide, { title: "T", design: { theme: "night" }, blocks: [{ text: "Body" }, { image: { src: "a.png", alt: "An A" }, fit: "contain", overlay: { color: "dark1", opacity: 0.4 } }] });
+    assert.deepEqual(result.slide, { title: "T", design: { theme: "night" }, blocks: [{ text: "Body" }, { image: { src: "a.png", alt: "An A", fit: "contain", overlay: { color: "dark1", opacity: 0.4 } } }] });
     assert.equal(result.lossless, true);
     assert.deepEqual(result.path, ["blocks", 1]);
     const first = demoteImage(withDesign, "background", { index: 0 });
-    assert.deepEqual(first.slide.blocks[0].image, { src: "a.png", alt: "An A" });
-    const tiled = demoteImage({ text: "x", design: { background: { type: "image", src: "b.png", fit: "tile", opacity: 0.5 } } }, "background");
-    assert.deepEqual(tiled.slide.blocks.at(-1), { image: "b.png", opacity: 0.5 });
+    assert.deepEqual(first.slide.blocks[0].image, result.slide.blocks[1].image);
+    const tiled = demoteImage({ text: "x", design: { background: { image: { src: "b.png", fit: "tile", opacity: 0.5 } } } }, "background");
+    assert.deepEqual(tiled.slide.blocks.at(-1), { image: { src: "b.png", opacity: 0.5 } });
     assert.deepEqual(tiled.loss, ["background tile fit"]);
     assert.equal(tiled.slide.design, undefined);
     assert.deepEqual(demoteImage({ text: "x", design: { background: "asset:hero" } }, "background").slide.blocks.at(-1), { image: "asset:hero" });
@@ -221,7 +221,7 @@ describe("images between content and design", () => {
 
   test("demote is refused when there is nothing to move or no room", () => {
     refused(() => demoteImage({ text: "x" }, "background"), /does not set/);
-    refused(() => demoteImage({ text: "x", design: { background: { type: "solid", color: "#fff" } } }, "background"), /not an image/);
+    refused(() => demoteImage({ text: "x", design: { background: "#fff" } }, "background"), /not an image/);
     refused(() => demoteImage({ text: "x", design: { background: "dark1" } }, "background"), /not an image/);
     refused(() => demoteImage({ blocks: [{ region: "start", text: "x" }], design: { background: "asset:a" } }, "background"), /free cell/);
     const region = demoteImage({ blocks: [{ region: "start", text: "x" }], design: { background: "asset:a" } }, "background", { region: "end" });

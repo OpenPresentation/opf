@@ -9,6 +9,7 @@ import {chartParts, chartWriterPlan} from './chart-writer.js';
 import * as parts from './package-parts.js';
 import {pictureWriterPlan, pictureXml} from './picture-writer.js';
 import {emu, isExtent, isPlace, shapeWriterPlan, shapeXml, textWriterPlan} from './shape-writer.js';
+import {tableStylesXml} from './table-styles.js';
 import {tableWriterPlan, tableXml} from './table-writer.js';
 import {hasOnly, isColor, isText, solidFillXml} from './text-writer.js';
 import {escapeXmlText as escape} from './xml-text.js';
@@ -25,7 +26,7 @@ const bytesOf = uri => Uint8Array.from(atob(uri.slice(uri.indexOf(',') + 1).repl
 
 class Slide {
   constructor(owner, number) {
-    Object.assign(this, {owner, number, objects: [], links: new Map(), hyperlinks: [], charts: [], media: [], paragraphs: 0, shapes: 0, notes: undefined, backgroundColor: undefined, picture: undefined, isHidden: false});
+    Object.assign(this, {owner, number, objects: [], names: [], links: new Map(), hyperlinks: [], charts: [], media: [], paragraphs: 0, shapes: 0, notes: undefined, backgroundColor: undefined, picture: undefined, isHidden: false});
     // A property that this class does not know is an error, not lost.
     Object.preventExtensions(this);
   }
@@ -51,6 +52,7 @@ class Slide {
   place(name, {plan, reason}, write) {
     if (reason) throw new Error(`"${name}" on slide ${this.number} cannot be written: ${reason}.`);
     this.objects.push(write(plan));
+    this.names.push(name);
     return this;
   }
 
@@ -99,9 +101,12 @@ class Slide {
   addTable(rows, options) {
     return this.place(options.objectName, this.frame(tableWriterPlan(rows, options), options), plan => {
       for (const {text} of rows.flat()) if (Array.isArray(text)) for (const run of text) this.link(run.options?.hyperlink);
+      if (options.tableStyle) this.owner.tableStyles.set(options.tableStyle.id, options.tableStyle);
       const {objectName, x, y, w, h} = options, table = tableXml(plan, hyperlink => this.links.get(hyperlink));
+      // The frame of a styled table is as wide as its columns to the unit: PowerPoint sets it so on a save, which would read as a resized table.
+      const width = options.tableStyle ? options.colW.reduce((sum, column) => sum + emu(column), 0) : emu(w);
       return id => `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="${escape(objectName)}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr>  <p:nvPr><p:extLst><p:ext uri="{D42A27DB-BD31-4B8C-83A1-F6EECF244321}"><p14:modId xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" val="${FIRST_TABLE_ID + id - 2}"/></p:ext></p:extLst></p:nvPr></p:nvGraphicFramePr>`
-        + `<p:xfrm><a:off x="${emu(x)}" y="${emu(y)}"/><a:ext cx="${emu(w)}" cy="${emu(h)}"/></p:xfrm><a:graphic><a:graphicData uri="${TABLE}">${table}    </a:graphicData>  </a:graphic></p:graphicFrame>`;
+        + `<p:xfrm><a:off x="${emu(x)}" y="${emu(y)}"/><a:ext cx="${width}" cy="${emu(h)}"/></p:xfrm><a:graphic><a:graphicData uri="${TABLE}">${table}    </a:graphicData>  </a:graphic></p:graphicFrame>`;
     });
   }
 
@@ -138,7 +143,7 @@ class Slide {
 export class PackageWriter {
   /** `properties`: `{width, height}` in inches, `{title, subject, author, company, keywords, language, timestamp}`, the theme's `{headingFont, bodyFont}` and `workbookAuthor` of the charts' workbooks. */
   constructor(properties) {
-    Object.assign(this, {properties, slides: [], charts: []});
+    Object.assign(this, {properties, slides: [], charts: [], tableStyles: new Map()});
   }
 
   addSlide() {
@@ -166,7 +171,7 @@ export class PackageWriter {
     write('ppt/presentation.xml', parts.presentationXml({slides: count, width: emu(width), height: emu(height)}));
     write('ppt/_rels/presentation.xml.rels', parts.presentationRelationshipsXml(count));
     write('ppt/presProps.xml', parts.PRESENTATION_PROPERTIES);
-    write('ppt/tableStyles.xml', parts.TABLE_STYLES);
+    write('ppt/tableStyles.xml', parts.tableStylesPart(tableStylesXml(this.tableStyles.values())));
     write('ppt/viewProps.xml', parts.VIEW_PROPERTIES);
     write('ppt/theme/theme1.xml', parts.themeXml(properties));
     write('ppt/slideMasters/slideMaster1.xml', parts.MASTER);

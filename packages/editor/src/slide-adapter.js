@@ -117,7 +117,7 @@ export function createSlideAdapter(session, options = {}) {
   const selections = new Map();
   let applying = false;
   const unsubscribe = session.subscribe((event) => {
-    if (event.type === "patch" && !applying) selections.delete(event.snapshot.undoDepth);
+    if (event.type === "patch" && !applying && event.meta?.origin !== "remote") selections.delete(event.snapshot.undoDepth);
     if (event.type === "restore") selections.clear();
   });
   const keysFor = (doc, paths) => (paths ?? []).map((path) => { try { return toIdPointer(doc, path); } catch { return path; } });

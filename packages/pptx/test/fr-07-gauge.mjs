@@ -51,7 +51,7 @@ const metricOf = (presentation, index) => { const slide = presentation.slides[in
   assert.ok(Math.abs(gd(arcs[3], 'adj3') / 100000 * frames[3].cx - .6 * thickness) <= frames[3].cx / 100000, 'the value arc is 60% of the track thick');
   // Fills: computed colors, no outline. The value 41 falls in the Strong band (accent3): the value arc takes accent3 in full.
   // No outline: a line without a fill on a shape without a style (as the delta pill writes it).
-  for (const arc of arcs) { assert.match(arc, /<a:solidFill><a:(srgbClr|schemeClr) val="/); assert.match(arc, /<a:ln><\/a:ln>/); assert.doesNotMatch(arc, /<p:style>/); }
+  for (const arc of arcs) { assert.match(arc, /<a:solidFill><a:(srgbClr|schemeClr) val="/); assert.match(arc, / gauge value"/.test(arc) ? /<a:ln w="\d+"><a:solidFill>/ : /<a:ln><\/a:ln>/, 'only the value arc has an outline'); assert.doesNotMatch(arc, /<p:style>/); }
   const target = named.get('OPF metric 1 gauge target');
   assert.match(target, /<a:prstGeom prst="line">/);
   assert.ok(named.get('OPF metric 1 gauge min')?.includes('<a:t>-100</a:t>') && named.get('OPF metric 1 gauge max')?.includes('<a:t>100</a:t>'), 'the ends are labeled');
@@ -100,7 +100,7 @@ const metricOf = (presentation, index) => { const slide = presentation.slides[in
   const {gauge: _gauge, ...rest} = nps;
   assert.deepEqual(metricOf(back, 0), rest, 'the metric without its gauge');
   // The remaining parts are the slide's shapes: the four arcs and the target line, so the edited drawing stays.
-  assert.deepEqual((back.slides[0].shapes ?? []).map(shape => shape.shape), ['blockArc', 'blockArc', 'blockArc', 'blockArc', 'line']);
+  assert.deepEqual((back.slides[0].shapes ?? []).map(shape => shape.shape.name), ['blockArc', 'blockArc', 'blockArc', 'blockArc', 'line']);
   assert.deepEqual(metricOf(back, 1), utilization, 'the other slide keeps its gauge');
 }
 

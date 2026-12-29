@@ -43,7 +43,7 @@ test('an address that is not https, or no address, is a schema error at the embe
 
 test('a block takes no image option; the frame is set inside the embed', () => {
   const found = errors({ slides: [{ title: 'D', blocks: [{ embed: 'https://a.example.com', aspectRatio: 1.2, fit: 'cover' }] }] });
-  assert.deepEqual(found.map((finding) => [finding.ruleId, finding.path]).sort(), [['opf/image-option-unsupported-payload', '/slides/0/blocks/0/aspectRatio'], ['opf/image-option-unsupported-payload', '/slides/0/blocks/0/fit']]);
+  assert.deepEqual(found.map((finding) => [finding.ruleId, finding.path]).sort(), [['opf/schema', '/slides/0/blocks/0/aspectRatio'], ['opf/schema', '/slides/0/blocks/0/fit']]);
 });
 
 test('an embed and another payload on one block are incompatible, an embed in a group is refused', () => {

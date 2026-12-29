@@ -59,7 +59,7 @@ const check = (condition, message) => { assert.ok(condition, message); checks++;
   check(texts(dropped).includes('5,400'), 'the segments hold their grouped values');
   const kept = toSvg(deck(chart([['North America', 5400, 2100, 90], ['Europe', 4600, 2300, 130]])), 1);
   check(ticks(kept).length > 0, 'a hairline segment keeps the axis');
-  check(ticks(toSvg(deck(chart(all, { axisTitles: { value: 'Requests' } })), 1)).length > 0, 'a titled value axis stays');
+  check(ticks(toSvg(deck(chart(all, { axes: { value: { title: 'Requests' } } })), 1)).length > 0, 'a titled value axis stays');
   const gridlines = (svg) => tags(svg, 'line').filter((line) => line.x1 !== undefined && line.x1 === line.x2).length;
   check(gridlines(dropped) < gridlines(kept), 'the gridlines go with the axis');
 }

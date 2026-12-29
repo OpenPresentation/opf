@@ -89,7 +89,7 @@ export async function createFontHosts({renderDir, model = 'gallery'}) {
       const probe = (await browserFonts.loadFonts({faces: eager, document: fakeFontLoading(), fetch: served, substitutionPolicy: 'visual', fallbackFamily: 'Roboto',
         scriptBaseUrl: 'https://fonts.example/script-fonts/', lazyFontsBaseUrl: 'https://fonts.example/'})).registry;
       for (const family of undrawn) {
-        const probeDoc = {name: 'probe', design: {fontScheme: {id: 'probe', name: 'probe', major: family, minor: family}}, slides: [{title: 'Probe', text: 'Probe'}]};
+        const probeDoc = {name: 'probe', design: {fontScheme: {id: 'probe', name: 'probe', heading: family, body: family}}, slides: [{title: 'Probe', text: 'Probe'}]};
         try { await probe.ensureLazyFonts(probeDoc); } catch { /* the family keeps whatever the registry resolves without it */ }
       }
       unloaded = {registry: probe, resolutions: new Map()};

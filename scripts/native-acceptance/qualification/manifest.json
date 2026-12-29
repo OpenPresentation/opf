@@ -63,8 +63,8 @@
           "why": "Pictures with crops, masks, recolor and SVG; links on the shape of video captions (14, 15); per-point bar colors (16, kn-per-point-colors); alt text Keynote does not show (kn-alt-text)."
         },
         {
-          "deck": "m-charts",
-          "why": "One-series highlights whose copy fails OPF's import (kn-import-highlight-chart, 1-3), a label category Keynote drops (kn-label-category-dropped, 5 and 12), a pie legend cut short (5) and bar charts on table rows (13-16)."
+          "deck": "explicit-chart-reference-lines",
+          "why": "Lines that Keynote draws from edge to edge when the chart has a second line group (kn-line-groups-edge-to-edge, 1), a secondary axis and reference line labels (2, 3)."
         },
         {
           "deck": "m-negative-bars",
@@ -420,6 +420,10 @@
       "source": "examples/technical/title-keys.opf.json"
     },
     {
+      "id": "title-placement",
+      "source": "examples/technical/title-placement.opf.json"
+    },
+    {
       "id": "coverage-text",
       "source": "scripts/native-acceptance/qualification/decks/coverage-text.opf.json"
     },
@@ -555,6 +559,11 @@
     {
       "id": "coverage-size-standard",
       "source": "scripts/native-acceptance/qualification/decks/coverage-size-standard.opf.json"
+    },
+    {
+      "id": "combinations",
+      "source": "scripts/native-acceptance/qualification/decks/combinations.opf.json",
+      "description": "Nine slides that put features together which every other deck shows alone; the feature COMBINATIONS names them."
     },
     {
       "id": "m-charts",
@@ -841,6 +850,11 @@
       },
       "check": "Every preset keeps its outline and adjust handles in PowerPoint (yellow handles: not run, UI); fills, strokes, gradients and text match the preview.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "shape",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports. Not kept as exported in that copy: 4 picture objects, 1 text object of the deck."
+        },
         "keynote": {
           "outcome": "changed",
           "kind": "group",
@@ -851,6 +865,15 @@
             "kn-vertical-text"
           ],
           "note": "Every non-rectangle shape with text arrives as a group of the shape and a text box (QS-01); sketch and compound outlines drawn plain; vertical text rotated."
+        },
+        "impress": {
+          "outcome": "changed",
+          "kind": "shape",
+          "known": [
+            "kn-lo-picture-contain",
+            "kn-lo-compound-line"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 6 of 8 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -1078,12 +1101,24 @@
       },
       "check": "A copy PowerPoint saved imports back with its shape blocks.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports. Not kept as exported in that copy: 4 picture objects, 1 text object of the deck."
+        },
         "keynote": {
           "outcome": "changed",
           "known": [
             "kn-import-tags-dropped"
           ],
           "note": "Keynote's copy imports with the same slide count but without OPF's structure: shape blocks return as overlay shapes and text (RT-04)."
+        },
+        "impress": {
+          "outcome": "changed",
+          "known": [
+            "kn-lo-picture-contain",
+            "kn-lo-compound-line"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 6 of 8 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -1238,6 +1273,11 @@
           "outcome": "native",
           "kind": "picture",
           "note": "The PNG OPF wrote; the SVG part is dropped."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "picture",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 7 of 7 compared slides match OPF's preview."
         }
       }
     },
@@ -1805,10 +1845,20 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 2 of 2 compared slides match OPF's preview."
         }
       }
     },
@@ -1830,10 +1880,20 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 1 of 1 compared slide matches OPF's preview."
         }
       }
     },
@@ -1857,10 +1917,20 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 2 of 2 compared slides match OPF's preview."
         }
       }
     },
@@ -1955,6 +2025,11 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -1962,6 +2037,11 @@
             "kn-quote-beside-portrait"
           ],
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 2 of 2 compared slides match OPF's preview."
         }
       }
     },
@@ -2016,6 +2096,11 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -2023,6 +2108,11 @@
             "kn-line-boxes-overrun"
           ],
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 1 of 1 compared slide matches OPF's preview."
         }
       }
     },
@@ -2044,10 +2134,20 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 1 of 1 compared slide matches OPF's preview."
         }
       }
     },
@@ -2108,10 +2208,20 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 1 of 1 compared slide matches OPF's preview."
         }
       }
     },
@@ -2212,10 +2322,20 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 1 of 1 compared slide matches OPF's preview."
         }
       }
     },
@@ -2236,10 +2356,26 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "body",
+          "known": [
+            "kn-pp-chartex-plot-extents"
+          ],
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "body",
           "note": "Native body text stays in its body placeholder."
+        },
+        "impress": {
+          "outcome": "changed",
+          "known": [
+            "kn-lo-chartex-unsupported",
+            "kn-lo-histogram-bins"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 17 of 20 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -2272,6 +2408,11 @@
           "outcome": "native",
           "kind": "body",
           "note": "Native body text stays in its body placeholder (the native-body exports hold up as the default ones do in the 0.36.0 round)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "body",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 2 of 2 compared slides match OPF's preview."
         }
       }
     },
@@ -2292,6 +2433,14 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "known": [
+            "kn-pp-table-header-wrap"
+          ],
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -2303,6 +2452,14 @@
             "kn-per-point-colors"
           ],
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "known": [
+            "kn-lo-text-offset"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 61 of 62 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -2334,10 +2491,20 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 7 of 7 compared slides match OPF's preview."
         }
       }
     },
@@ -2437,6 +2604,14 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "body",
+          "known": [
+            "kn-pp-table-header-wrap"
+          ],
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "body",
@@ -2446,6 +2621,14 @@
             "kn-table-header-split"
           ],
           "note": "Native body text; the known records name this export variant \"native\"."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "body",
+          "known": [
+            "kn-lo-text-offset"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 61 of 62 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -2533,10 +2716,20 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "footer",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "footer",
           "note": "Static numbers draw as the preview (\"Page 1 of 4\")."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "footer",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 4 of 4 compared slides match OPF's preview."
         }
       }
     },
@@ -2555,10 +2748,20 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "picture",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "picture",
           "note": "Logos and the watermark are present."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "picture",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 2 of 2 compared slides match OPF's preview."
         }
       }
     },
@@ -2686,6 +2889,10 @@
         "roundtrip"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "known": [
@@ -2693,6 +2900,10 @@
             "kn-slide-number-beside-footer-text"
           ],
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 16 of 16 compared slides match OPF's preview."
         }
       }
     },
@@ -2711,6 +2922,11 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "picture",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "known": [
@@ -2719,6 +2935,14 @@
             "kn-legend-order-reversed"
           ],
           "note": "Icons drawn as in the preview."
+        },
+        "impress": {
+          "outcome": "changed",
+          "known": [
+            "kn-lo-area-order",
+            "kn-lo-text-offset"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 7 of 9 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -2736,6 +2960,10 @@
         "roundtrip"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "known": [
@@ -2746,6 +2974,13 @@
             "kn-line-boxes-overrun"
           ],
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "known": [
+            "kn-lo-text-offset"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 9 of 10 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -2760,10 +2995,23 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "title",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "title",
           "note": "Titles stay in the title placeholder (193 of 193 in the corpus-shapes decks); a centered title becomes a plain title."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "title",
+          "known": [
+            "kn-lo-text-offset"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 9 of 10 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -2777,10 +3025,23 @@
         "slides"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "notes",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "notes",
           "note": "Presenter notes verbatim."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "notes",
+          "known": [
+            "kn-lo-text-offset"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 9 of 10 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -2800,10 +3061,20 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "list",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "list",
           "note": "Real bullets and numbering."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "list",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 1 of 1 compared slide matches OPF's preview."
         }
       }
     },
@@ -2821,6 +3092,11 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "link",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "link",
@@ -2828,6 +3104,11 @@
             "kn-link-color"
           ],
           "note": "The link and its target are kept; the words take the hyperlink color and underline."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "link",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 1 of 1 compared slide matches OPF's preview."
         }
       }
     },
@@ -2846,6 +3127,11 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "footer",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "changed",
           "kind": "footer",
@@ -2853,6 +3139,11 @@
             "kn-hidden-slide-numbering"
           ],
           "note": "The slide stays hidden; a live slide number after it skips it (QC-04)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "footer",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 1 of 1 compared slide matches OPF's preview."
         }
       }
     },
@@ -2866,7 +3157,27 @@
       "checks": [
         "noShrink"
       ],
-      "note": "Graded on every file by the noShrink column; an export must not add a shrink autofit."
+      "note": "Graded on every file by the noShrink column; an export must not add a shrink autofit.",
+      "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "known": [
+            "kn-pp-table-header-wrap"
+          ],
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
+        "keynote": {
+          "outcome": "n/a",
+          "note": "A property of the file that only PowerPoint acts on (shrink text on overflow)."
+        },
+        "impress": {
+          "outcome": "native",
+          "known": [
+            "kn-lo-text-offset"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 61 of 62 compared slides match OPF's preview, the others carry the known records."
+        }
+      }
     },
     {
       "id": "LH-184",
@@ -2883,6 +3194,11 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -2890,6 +3206,11 @@
             "kn-substitute-collides"
           ],
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 2 of 2 compared slides match OPF's preview."
         }
       }
     },
@@ -2908,6 +3229,11 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "shape",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "changed",
           "kind": "group",
@@ -2915,6 +3241,14 @@
             "kn-text-shape-group"
           ],
           "note": "Groups kept; text shapes become nested groups (QS-01)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "shape",
+          "known": [
+            "kn-lo-diagram-label-offset"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 6 of 7 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -2933,6 +3267,14 @@
         "visual"
       ],
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "known": [
+            "kn-pp-table-header-wrap"
+          ],
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -2942,6 +3284,14 @@
             "kn-table-header-split"
           ],
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "known": [
+            "kn-lo-text-offset"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 61 of 62 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -2955,7 +3305,21 @@
       "checks": [
         "noOverflow",
         "visual"
-      ]
+      ],
+      "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports. Not kept as exported in that copy: 4 picture objects, 1 text object of the deck."
+        },
+        "keynote": {
+          "outcome": "n/a",
+          "note": "A check of how PowerPoint draws small text in shapes; Keynote is covered by SH-02."
+        },
+        "impress": {
+          "outcome": "n/a",
+          "note": "A check of how PowerPoint draws small text in shapes; Impress is covered by SH-02."
+        }
+      }
     },
     {
       "id": "mcp-viewer",
@@ -3087,12 +3451,22 @@
       ],
       "check": "Review every slide: period bars span their duration, range labels are readable and inside their boxes, and right-to-left slides keep date digit order.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "shape",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "known": [
             "kn-monospace-light-faces"
           ],
           "note": "Periods span their duration; SemiBold drawn regular."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "shape",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 1 of 1 compared slide matches OPF's preview."
         }
       }
     },
@@ -3230,6 +3604,11 @@
       ],
       "check": "Review every slide: each callout is a native text box at the preview's position over the picture, readable against its plate, and a saved copy imports with its callouts.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -3237,6 +3616,11 @@
             "kn-import-tags-dropped"
           ],
           "note": "Callouts are native text boxes at the preview's positions; Keynote's copy imports them as text boxes (RT-04)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 1 of 1 compared slide matches OPF's preview."
         }
       }
     },
@@ -3259,12 +3643,22 @@
       ],
       "check": "Review every slide: the widest tier is on top, entry order is preserved, and text keeps its size (no shrink).",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "shape",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "known": [
             "kn-import-tags-dropped"
           ],
           "note": "OPF's arrangement arrives as native shapes and text boxes; Keynote's copy imports without OPF's structure (RT-04)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "shape",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 3 of 3 compared slides match OPF's preview."
         }
       }
     },
@@ -3285,10 +3679,23 @@
       ],
       "check": "Review every slide: each status word is in the slide's language and script, drawn in a font that has its glyphs (no tofu, no fallback to a smaller face).",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
           "note": "Status words in their language, no missing glyphs; Helvetica for Aptos."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "known": [
+            "kn-lo-text-offset"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 0 of 1 compared slide matches OPF's preview, the others carry the known records."
         }
       }
     },
@@ -3311,10 +3718,23 @@
       ],
       "check": "Review every slide: a right-to-left slide in a left-to-right deck draws right to left with its complex-script font declared (not Arabic Typesetting), and quote marks and number formats follow the slide language.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "known": [
+            "kn-pp-script-font-look"
+          ],
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
           "note": "Right-to-left slides drawn right to left with real glyphs; Helvetica for Aptos."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 4 of 4 compared slides match OPF's preview."
         }
       }
     },
@@ -3336,12 +3756,22 @@
       ],
       "check": "Review every slide: each tree and Venn arrangement matches the preview node for node; record for each slide whether PowerPoint holds live SmartArt or native shapes.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "shape",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "known": [
             "kn-import-tags-dropped"
           ],
           "note": "OPF's trees and Venn diagrams arrive as native shapes and text boxes; Keynote's copy imports without OPF's structure (RT-04)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "shape",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 5 of 5 compared slides match OPF's preview."
         }
       }
     },
@@ -3363,6 +3793,11 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -3372,6 +3807,11 @@
             "kn-substitute-collides"
           ],
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 26 of 26 compared slides match OPF's preview."
         }
       }
     },
@@ -3392,6 +3832,11 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "list",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "list",
@@ -3399,6 +3844,11 @@
             "kn-bullet-dot-smaller"
           ],
           "note": "Real bullets and numbering; the bullet dot is smaller (QT-01)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "list",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 21 of 21 compared slides match OPF's preview."
         }
       }
     },
@@ -3421,6 +3871,11 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "table",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "table",
@@ -3428,6 +3883,11 @@
             "kn-table-alignment-export"
           ],
           "note": "Native tables with merges kept; right alignment not written back in Keynote's copy (RT-08)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "table",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 7 of 7 compared slides match OPF's preview."
         }
       }
     },
@@ -3456,6 +3916,16 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "chart",
+          "known": [
+            "kn-pp-chart-plot-area-unpinned",
+            "kn-pp-chartex-plot-extents",
+            "kn-pp-sunburst-layout"
+          ],
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports. Not kept as exported in that copy: 1 chart object of the deck."
+        },
         "keynote": {
           "outcome": "changed",
           "kind": "chart",
@@ -3475,6 +3945,18 @@
             "kn-import-missing-value"
           ],
           "note": "Native charts that Keynote reads differently; Keynote's copy fails OPF's import (QC-01)."
+        },
+        "impress": {
+          "outcome": "changed",
+          "kind": "chart",
+          "known": [
+            "kn-lo-range-labels",
+            "kn-lo-bullet-chart",
+            "kn-lo-chartex-unsupported",
+            "kn-lo-area-gap",
+            "kn-lo-chart-geometry"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 24 of 35 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -3661,6 +4143,11 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "changed",
+          "kind": "picture",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports. Not kept as exported in that copy: 13 picture objects of the deck."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "picture",
@@ -3669,6 +4156,14 @@
             "kn-alt-text"
           ],
           "note": "All 30 pictures present; crops, fits, focus points, recolors and masks as in the preview; alt text not shown."
+        },
+        "impress": {
+          "outcome": "changed",
+          "kind": "picture",
+          "known": [
+            "kn-lo-picture-contain"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 15 of 17 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -3701,6 +4196,11 @@
             "kn-link-color"
           ],
           "note": "The link stays on the shape; the caption is no longer in the hyperlink color (0.36.0 round)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "link",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 2 of 2 compared slides match OPF's preview."
         }
       }
     },
@@ -3722,6 +4222,11 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "picture",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "picture",
@@ -3731,6 +4236,14 @@
             "kn-layout-copies"
           ],
           "note": "Background pictures present; the tile on slide 11 is stretched."
+        },
+        "impress": {
+          "outcome": "changed",
+          "kind": "picture",
+          "known": [
+            "kn-lo-tiled-picture"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 18 of 19 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -3749,6 +4262,11 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "shape",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "changed",
           "kind": "shape",
@@ -3759,6 +4277,11 @@
             "kn-ribbon-fold"
           ],
           "note": "Of 187 presets 23 stay presets, 95 become one freeform, 63 groups of freeforms and 6 lines (QS-02)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "shape",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 16 of 16 compared slides match OPF's preview."
         }
       }
     },
@@ -3777,6 +4300,14 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "shape",
+          "known": [
+            "kn-pp-dash-corner-phase"
+          ],
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports. Not kept as exported in that copy: 3 text objects of the deck."
+        },
         "keynote": {
           "outcome": "changed",
           "known": [
@@ -3790,6 +4321,15 @@
             "kn-text-shape-group"
           ],
           "note": "Styles Keynote draws differently (QS-06 to QS-08); shapes with text become groups."
+        },
+        "impress": {
+          "outcome": "changed",
+          "kind": "shape",
+          "known": [
+            "kn-lo-compound-line",
+            "kn-lo-gradient-pattern"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 9 of 12 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -3813,6 +4353,11 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "shape",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports. Not kept as exported in that copy: 1 picture object of the deck."
+        },
         "keynote": {
           "outcome": "changed",
           "known": [
@@ -3823,6 +4368,11 @@
             "kn-text-shape-group-corpus"
           ],
           "note": "Elbow rerouted, mid-word wraps, effects and vertical text as the known records say."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "shape",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 12 of 12 compared slides match OPF's preview. OPF 0.38.4 refused LibreOffice's own copy of this deck (invalid-import-opf)."
         }
       }
     },
@@ -3847,6 +4397,11 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "diagram",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "changed",
           "known": [
@@ -3854,6 +4409,14 @@
             "kn-import-tags-dropped"
           ],
           "note": "Mermaid, DOT and PlantUML diagrams stay groups; the four live SmartArt frames arrive as OPF's picture."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "diagram",
+          "known": [
+            "kn-lo-diagram-label-offset"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 17 of 19 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -3877,10 +4440,20 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 28 of 28 compared slides match OPF's preview."
         }
       }
     },
@@ -3903,10 +4476,20 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 18 of 18 compared slides match OPF's preview."
         }
       }
     },
@@ -3930,6 +4513,14 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "known": [
+            "kn-pp-segoe-ui-light-look"
+          ],
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports. Not kept as exported in that copy: 1 table object of the deck."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -3939,6 +4530,15 @@
             "kn-line-boxes-overrun"
           ],
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "known": [
+            "kn-lo-heaviest-lightest-faces",
+            "kn-lo-text-offset"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 55 of 57 compared slides match OPF's preview, the others carry the known records. OPF 0.38.4 refused LibreOffice's own copy of this deck (invalid-import-opf)."
         }
       }
     },
@@ -3959,6 +4559,11 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -3967,6 +4572,11 @@
             "kn-line-boxes-overrun"
           ],
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 10 of 10 compared slides match OPF's preview."
         }
       }
     },
@@ -3998,6 +4608,11 @@
             "kn-link-color"
           ],
           "note": "Footer lines keep their own color, no underline; Keynote's copy keeps both links (0.36.0 round)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "link",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 1 of 1 compared slide matches OPF's preview."
         }
       }
     },
@@ -4018,10 +4633,20 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 3 of 3 compared slides match OPF's preview."
         }
       }
     },
@@ -4040,10 +4665,20 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 5 of 5 compared slides match OPF's preview."
         }
       }
     },
@@ -4064,10 +4699,20 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 3 of 3 compared slides match OPF's preview."
         }
       }
     },
@@ -4094,10 +4739,27 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "known": [
+            "kn-pp-script-font-look"
+          ],
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
           "note": "Arabic, Hebrew, Japanese, Chinese and Devanagari with real glyphs in the right direction."
+        },
+        "impress": {
+          "outcome": "changed",
+          "known": [
+            "kn-lo-arabic-face",
+            "kn-lo-cjk-spacing",
+            "kn-lo-devanagari-size"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 2 of 10 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -4133,6 +4795,14 @@
           "outcome": "native",
           "kind": "text",
           "note": "Arabic, Hebrew and Devanagari with real glyphs in the right direction (0.36.0 round)."
+        },
+        "impress": {
+          "outcome": "changed",
+          "known": [
+            "kn-lo-arabic-face",
+            "kn-lo-devanagari-size"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 0 of 5 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -4153,10 +4823,23 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
           "note": "Same as the preview (Georgia is installed)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "known": [
+            "kn-lo-text-offset"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 2 of 3 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -4175,10 +4858,20 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 1 of 1 compared slide matches OPF's preview."
         }
       }
     },
@@ -4201,10 +4894,20 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 3 of 3 compared slides match OPF's preview."
         }
       }
     },
@@ -4223,6 +4926,10 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -4230,6 +4937,11 @@
             "kn-per-point-colors"
           ],
           "note": "Slide size kept (A4 rounded to whole points); Helvetica for Aptos."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 3 of 3 compared slides match OPF's preview."
         }
       }
     },
@@ -4248,6 +4960,10 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -4255,6 +4971,11 @@
             "kn-per-point-colors"
           ],
           "note": "Slide size kept (A4 rounded to whole points); Helvetica for Aptos."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 3 of 3 compared slides match OPF's preview."
         }
       }
     },
@@ -4273,6 +4994,10 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -4280,6 +5005,11 @@
             "kn-per-point-colors"
           ],
           "note": "Slide size kept (A4 rounded to whole points); Helvetica for Aptos."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 3 of 3 compared slides match OPF's preview."
         }
       }
     },
@@ -4298,6 +5028,10 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -4305,6 +5039,11 @@
             "kn-per-point-colors"
           ],
           "note": "Slide size kept (A4 rounded to whole points); Helvetica for Aptos."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 3 of 3 compared slides match OPF's preview."
         }
       }
     },
@@ -4323,6 +5062,10 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -4330,6 +5073,11 @@
             "kn-per-point-colors"
           ],
           "note": "Slide size kept (A4 rounded to whole points); Helvetica for Aptos."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 3 of 3 compared slides match OPF's preview."
         }
       }
     },
@@ -4348,6 +5096,10 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -4355,6 +5107,11 @@
             "kn-per-point-colors"
           ],
           "note": "Slide size kept (A4 rounded to whole points); Helvetica for Aptos."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 3 of 3 compared slides match OPF's preview."
         }
       }
     },
@@ -4373,6 +5130,10 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -4380,6 +5141,11 @@
             "kn-per-point-colors"
           ],
           "note": "Slide size kept (A4 rounded to whole points); Helvetica for Aptos."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 3 of 3 compared slides match OPF's preview."
         }
       }
     },
@@ -4398,6 +5164,10 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -4405,6 +5175,11 @@
             "kn-per-point-colors"
           ],
           "note": "Slide size kept (A4 rounded to whole points); Helvetica for Aptos."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 3 of 3 compared slides match OPF's preview."
         }
       }
     },
@@ -4423,6 +5198,10 @@
       ],
       "check": "RR-105 format-coverage deck: every slide opens, matches the preview and imports back; what each slide exercises is in its title.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -4430,6 +5209,11 @@
             "kn-per-point-colors"
           ],
           "note": "Slide size kept (A4 rounded to whole points); Helvetica for Aptos."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 3 of 3 compared slides match OPF's preview."
         }
       }
     },
@@ -4717,6 +5501,34 @@
       }
     },
     {
+      "id": "COMBINATIONS",
+      "title": "Several features on one slide: a right-to-left table with links, a chart on a picture, ranges beside a diagram, shapes over a table, six block types, code, Japanese, a timeline over a combo chart, SmartArt with a linked shape",
+      "changes": [
+        "ltr-slide-after-rtl"
+      ],
+      "deck": "combinations",
+      "checks": [
+        "opens",
+        "slides",
+        "noOverflow",
+        "noShrink",
+        "visual",
+        "roundtrip"
+      ],
+      "check": "Every slide opens, matches the preview and imports back: a feature that works alone also works beside the others.",
+      "targets": {
+        "impress": {
+          "outcome": "changed",
+          "known": [
+            "kn-lo-range-labels",
+            "kn-lo-arabic-face",
+            "kn-lo-rtl-table"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27: 7 of 9 slides match OPF's preview, slides 1 and 3 carry the known records."
+        }
+      }
+    },
+    {
       "id": "NT10-m-charts",
       "title": "Chart export fixes of 0.36.0: one-series highlights, labels on one line, dashboards, pies with separators, bars on table rows",
       "changes": [],
@@ -4729,6 +5541,11 @@
       ],
       "check": "Every chart opens native, matches the preview and imports back; each slide title names the changelog row it shows.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "chart",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "changed",
           "kind": "chart",
@@ -4746,6 +5563,14 @@
             "kn-table-alignment-export"
           ],
           "note": "Native charts that Keynote reads differently (0.36.0: 19 native, 2 changed); Keynote's copy fails OPF's import (invalid-chart-cache)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "chart",
+          "known": [
+            "kn-lo-chart-geometry"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 14 of 16 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -4762,6 +5587,11 @@
       ],
       "check": "Labels of bars below zero sit outside the bar on the zero side; long category names keep their room.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "chart",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "chart",
@@ -4770,6 +5600,14 @@
             "kn-outer-plot-area-bar-labels"
           ],
           "note": "Native charts (0.36.0: 8 of 8); long column names and labels outside the plot area drawn differently."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "chart",
+          "known": [
+            "kn-lo-chart-geometry"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 6 of 8 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -4786,6 +5624,11 @@
       ],
       "check": "Every entry keeps its badge and column; the title keeps its size.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "list",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "changed",
           "kind": "group",
@@ -4794,6 +5637,11 @@
             "kn-text-shape-group"
           ],
           "note": "The numbered badges arrive as groups of a shape and a text box (QS-01); Keynote writes the titles smaller on resave."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "list",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 5 of 5 compared slides match OPF's preview."
         }
       }
     },
@@ -4810,6 +5658,11 @@
       ],
       "check": "Wrapped lines end on the right edge or center on one axis, as in the preview.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -4818,6 +5671,11 @@
             "kn-table-header-terminal"
           ],
           "note": "Native text; Keynote hangs the trailing space of a wrapped line past the edge (kn-flush-lines-hang)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 7 of 7 compared slides match OPF's preview."
         }
       }
     },
@@ -4835,6 +5693,11 @@
       ],
       "check": "Wrapped lines end on the right edge or center on one axis, as in the preview.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "body",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "body",
@@ -4843,6 +5706,11 @@
             "kn-table-header-terminal"
           ],
           "note": "Native body placeholders; Keynote hangs the trailing space of a wrapped line past the edge (kn-flush-lines-hang)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "body",
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 7 of 7 compared slides match OPF's preview."
         }
       }
     },
@@ -4859,6 +5727,11 @@
       ],
       "check": "Arabic and Hebrew lines end flush on the aligned edge; mixed-direction runs keep their order.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "text",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "text",
@@ -4867,6 +5740,13 @@
             "kn-mixed-direction-order"
           ],
           "note": "Native text; trailing spaces hang past the edge and a mixed-direction line changes its order (kn-mixed-direction-order)."
+        },
+        "impress": {
+          "outcome": "changed",
+          "known": [
+            "kn-lo-arabic-face"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 0 of 7 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -4883,6 +5763,10 @@
       ],
       "check": "Every slide opens and matches the preview; the charts on 30, 31 and 36 import back.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "changed",
           "known": [
@@ -4895,6 +5779,13 @@
             "kn-line-boxes-overrun"
           ],
           "note": "Two titles change (0.36.0: title.changed 2); charts leave their frame; Keynote's copy fails OPF's import (unsupported-chart-cache)."
+        },
+        "impress": {
+          "outcome": "native",
+          "known": [
+            "kn-lo-axis-names-skipped"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 36 of 38 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -4911,6 +5802,11 @@
       ],
       "check": "Text, list, table and chart read right to left as in the preview.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "table",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "table",
@@ -4918,6 +5814,15 @@
             "kn-rtl-table"
           ],
           "note": "Native tables (0.36.0: 2 of 2), but the right-to-left table is drawn left to right (kn-rtl-table)."
+        },
+        "impress": {
+          "outcome": "changed",
+          "kind": "table",
+          "known": [
+            "kn-lo-arabic-face",
+            "kn-lo-rtl-table"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 0 of 6 compared slides match OPF's preview, the others carry the known records."
         }
       }
     },
@@ -4935,6 +5840,11 @@
       ],
       "check": "Body text wraps as in the preview.",
       "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "body",
+          "note": "The 0.38.2 release run (runs/0.38.2/powerpoint.json): the file opens without a repair, every slide was reviewed and PowerPoint's own copy imports."
+        },
         "keynote": {
           "outcome": "native",
           "kind": "body",
@@ -4942,6 +5852,14 @@
             "kn-korean-native-wrap"
           ],
           "note": "Native body placeholders; Korean wraps at other places (kn-korean-native-wrap)."
+        },
+        "impress": {
+          "outcome": "native",
+          "kind": "body",
+          "known": [
+            "kn-lo-cjk-spacing"
+          ],
+          "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 3 of 4 compared slides match OPF's preview, the others carry the known records."
         }
       }
     }

@@ -6,13 +6,16 @@
 // show is adapted the same way everywhere and reported with the same
 // `chart-option-adapted` diagnostic. Decks that carry none of the three fields
 // resolve to `active: false` and nothing in any engine changes.
+import {CHART_COMPARISON_TYPES} from './chart-overlays.js';
+import {chartSeriesWithLabels, chartStyleAdaptations} from './chart-style.js';
+import { CHART_AXIS_NAMES, chartAxisLimits, chartAxisTitle, chartSeriesEntries } from './chart-series.js';
 import {groupNumber} from './number-grouping.js';
 import {formatNumber, formatPercentNumber, numberingSystemOf, plainLanguageTag} from './numerals.js';
 
 /** The chart constructs the engines draw. Every catalog chart type id resolves to one (see `chartOptionTarget`). */
 /** `combo` (FA-15) draws clustered columns and line series in one plot, the lines optionally on a secondary value axis. */
 /** 0.38: `stock` draws open-high-low-close candlesticks (a c:stockChart); `sunburst` the rings of a hierarchy (a chartex sunburst). */
-export type ChartOptionKind = 'bar' | 'line' | 'area' | 'pie' | 'doughnut' | 'scatter' | 'radar' | 'treemap' | 'histogram' | 'pareto' | 'box' | 'waterfall' | 'funnel' | 'map' | 'combo' | 'stock' | 'sunburst';
+export type ChartOptionKind = 'bar' | 'line' | 'area' | 'pie' | 'doughnut' | 'scatter' | 'radar' | 'treemap' | 'histogram' | 'pareto' | 'box' | 'waterfall' | 'funnel' | 'map' | 'combo' | 'stock' | 'sunburst' | 'pictogram' | 'radial-bar';
 export interface ChartOptionTarget {
   kind: ChartOptionKind;
   /** Stacked and 100% stacked columns, bars, lines and areas: their data labels have no outside-end position. */
@@ -34,7 +37,7 @@ export type ChartLabelPosition = 'center' | 'inside-end' | 'inside-base' | 'outs
 
 export interface ChartOptionDiagnostic {
   code: 'chart-option-adapted';
-  /** The option that was adapted: `axisTitles.category`, `axisTitles.value`, `axisTitles.secondary`, `legend`, `dataLabels`, `dataLabels.content`, `dataLabels.position`, `dataLabels.separator`, `line`, `secondaryAxis`, `dataLabels.marks`, `highlight.series`, `highlight.categories`, `highlight.related`, `colorBy`, `errorBars` or `errorBars.<n>.axis`. */
+  /** The option that was adapted: `axes.category.title`, `axes.value.title`, `axes.secondary.title` (and their `min` and `max`), `legend`, `dataLabels`, `dataLabels.content`, `dataLabels.position`, `dataLabels.separator`, `series.0.draw`, `series.0.axis`, `dataLabels.marks`, `highlight.series`, `highlight.categories`, `highlight.related`, `colorBy`, `errorBars` or `errorBars.<n>.axis`. */
   option: string;
   reason: 'unsupported-type' | 'unsupported-content' | 'unsupported-position';
   message: string;
@@ -50,6 +53,10 @@ export interface ResolvedChartDataLabels {
   /** opf#1905: a combo chart whose author names no position: core places each label (chartComboLabels). */
   placed?: boolean;
   separator: string;
+  /** OPF 0.40: the labels' own size in points, text color and box color (ColorRefs as written). Absent: the chart text size, the color core chooses, no box. */
+  fontSize?: number;
+  color?: string;
+  chip?: string;
   /**
    * 0.38: `dataLabels.marks`: which marks carry labels (their content, position and separator are the ones above). Absent: every mark
    * is labeled. `tier` is the highlight tier whose marks are labeled (kept only with a highlight that names something; `related`
@@ -104,8 +111,10 @@ export interface ResolvedChartOptions {
 }
 
 export interface ChartOptionSupport {
-  /** `secondary`: the construct can have a secondary value axis (a combo chart whose `secondaryAxis` names a line series). */
+  /** `secondary`: the construct can have a secondary value axis (a combo chart with a line series on `axis` "secondary"). */
   axisTitles: {category: boolean; value: boolean; secondary: boolean};
+  /** OPF 0.40: the axes whose ends `chart.axes` can fix: axes of numbers that show a range of the data. */
+  axisLimits: {category: boolean; value: boolean; secondary: boolean};
   legend: boolean;
   /** FA-14: what `chart.highlight` can name: series (a whole series' marks) and categories (one category's marks, or a pie slice). */
   highlight: {series: boolean; categories: boolean};
@@ -116,6 +125,10 @@ export interface ChartOptionSupport {
    * (the XY types only).
    */
   errorBars: {supported: boolean; x: boolean};
+  /** OPF 0.40: what `chart.bars` can set: the bars' `width` (column and bar types, a combo's columns), rounded ends (`radius`, bars side by side), a combo's `arrange`. */
+  bars: {width: boolean; radius: boolean; arrange: boolean};
+  /** OPF 0.40: what `chart.slices` can set: pies and doughnuts, the hole on a doughnut only. */
+  slices: {supported: boolean; hole: boolean};
   /** 0.38: `chart.mapping.offset` (stacked columns, bars and areas, not 100% stacked). */
   offset: boolean;
   dataLabels: {
@@ -135,6 +148,9 @@ const STACKED_POSITIONS: readonly ChartLabelPosition[] = ['center', 'inside-end'
 const POINT_POSITIONS: readonly ChartLabelPosition[] = ['above', 'below', 'left', 'right', 'center'];
 const PIE_POSITIONS: readonly ChartLabelPosition[] = ['center', 'inside-end', 'outside-end'];
 const NONE: readonly ChartLabelPosition[] = [];
+const RING_POSITIONS: readonly ChartLabelPosition[] = ['center', 'outside-end'];
+/** OPF 0.40: the kinds whose data labels take their own size, color and box. */
+const labelStyleKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'radar', 'combo', 'pictogram']);
 const SIDE_POSITIONS: readonly ChartLabelPosition[] = ['left', 'right'];
 const VALUE_ONLY: readonly ChartLabelContent[] = ['value'];
 const VALUE_CATEGORY: readonly ChartLabelContent[] = ['category', 'value'];
@@ -150,11 +166,13 @@ const legendKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area'
 // lines, areas, scatter and radar take series highlights. The chartex constructs take neither (docs/chart-options.md).
 const highlightSeriesKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'scatter', 'radar']);
 // 0.38: the kinds whose labels are one per mark in both engines, so `dataLabels.marks` can label some of them.
-const labelMarksKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'radar', 'map']);
+const labelMarksKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'radar', 'map', 'combo']);
 // 0.38: a scatter's categories are its point names (the category column): a category highlight colors those points.
 // 0.38: a sunburst's categories are the labels of its branches and leaves, at any level. A stock chart takes no highlight: PowerPoint's up
 // and down bars have one color each, so neither engine mutes its periods.
-const highlightCategoryKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'pie', 'doughnut', 'scatter', 'sunburst', 'map']);
+/** OPF 0.40: the kinds whose value axis takes an authored `min` and `max`. */
+const limitKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'stock', 'combo', 'scatter']);
+const highlightCategoryKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'pie', 'doughnut', 'scatter', 'sunburst', 'map', 'pictogram', 'radial-bar']);
 
 function labelSupport(target: ChartOptionTarget): ChartOptionSupport['dataLabels'] {
   const none: ChartOptionSupport['dataLabels'] = {supported: true, content: VALUE_CATEGORY, positions: NONE, defaultPosition: null, defaultOn: false};
@@ -167,7 +185,8 @@ function labelSupport(target: ChartOptionTarget): ChartOptionSupport['dataLabels
     // Columns take the clustered positions and lines the point positions ('center' fits both); each part falls back to its own default.
     case 'combo': return {...none, positions: COMBO_POSITIONS, defaultPosition: 'outside-end'};
     case 'pie': return {...none, content: ALL_CONTENT, positions: PIE_POSITIONS, defaultPosition: 'outside-end'};
-    case 'doughnut': return {...none, content: ALL_CONTENT};
+    // OPF 0.40: 'outside-end' sets the labels around the ring; the default stays inside it.
+    case 'doughnut': return {...none, content: ALL_CONTENT, positions: RING_POSITIONS};
     // The funnel labels its bars with values and the treemap its tiles with category names by default.
     case 'funnel':
     case 'treemap':
@@ -182,6 +201,10 @@ function labelSupport(target: ChartOptionTarget): ChartOptionSupport['dataLabels
     case 'waterfall': return {...none, positions: END_POSITIONS, defaultPosition: 'outside-end'};
     // opf#1641: the values of a box, beside it (core chart-box.ts keeps those that stand clear of each other).
     case 'box': return {...none, content: VALUE_ONLY, positions: SIDE_POSITIONS, defaultPosition: 'right'};
+    // OPF 0.40: a row of icons ends in its value.
+    case 'pictogram': return {...none, content: VALUE_ONLY, defaultOn: true};
+    // Each ring's name stands beside its start, with the value.
+    case 'radial-bar': return {...none, content: VALUE_ONLY, defaultOn: true};
     default: return {...none, supported: false, content: []};
   }
 }
@@ -190,10 +213,13 @@ function labelSupport(target: ChartOptionTarget): ChartOptionSupport['dataLabels
 export function chartOptionSupport(target: ChartOptionTarget): ChartOptionSupport {
   return {
     axisTitles: {category: categoryKinds.has(target.kind), value: valueKinds.has(target.kind), secondary: target.kind === 'combo'},
+    axisLimits: {category: target.kind === 'scatter', value: limitKinds.has(target.kind) && !target.percent, secondary: target.kind === 'combo'},
     legend: legendKinds.has(target.kind),
     highlight: {series: highlightSeriesKinds.has(target.kind), categories: highlightCategoryKinds.has(target.kind)},
-    colorBy: target.kind === 'bar' && !target.stacked,
+    colorBy: (target.kind === 'bar' && !target.stacked) || target.kind === 'pictogram' || target.kind === 'radial-bar',
     errorBars: {supported: target.kind === 'scatter' || ((target.kind === 'bar' || target.kind === 'line') && !target.stacked && !target.bullet), x: target.kind === 'scatter'},
+    bars: {width: (target.kind === 'bar' && !target.bullet) || target.kind === 'combo', radius: (target.kind === 'bar' && !target.stacked && !target.bullet) || target.kind === 'combo', arrange: target.kind === 'combo'},
+    slices: {supported: target.kind === 'pie' || target.kind === 'doughnut', hole: target.kind === 'doughnut'},
     offset: (target.kind === 'bar' || target.kind === 'area') && target.stacked === true && !target.percent,
     dataLabels: labelSupport(target),
   };
@@ -245,6 +271,10 @@ const KEPT: Readonly<Record<string, ChartOptionTarget>> = {
   combo: {kind: 'combo'},
   // FR-07: a bullet chart is a horizontal bar chart of one series (its target tick and bands are drawn with it): a bar's options.
   bullet: {kind: 'bar', bullet: true},
+  // OPF 0.40: a row of icons per category.
+  pictogram: {kind: 'pictogram'},
+  // OPF 0.40: a ring per category.
+  'radial-bar': {kind: 'radial-bar'},
 };
 
 /** The option target for a catalog chart type id; undefined for an id outside the catalog. */
@@ -274,8 +304,16 @@ export function dataLabelsForm(value: unknown): boolean | Record<string, unknown
   return record(value) ? value : undefined;
 }
 
+/** {@link dataLabelsForm} of a chart: OPF 0.40, a chart that states no data labels, or none, labels the series that state their own (`series[].dataLabels`). */
+export function chartDataLabelsForm(chart: unknown): boolean | Record<string, unknown> | undefined {
+  const form = dataLabelsForm(record(chart) ? chart.dataLabels : undefined);
+  if (form === true || record(form)) return form;
+  const series = chartSeriesWithLabels(chart);
+  return series.length ? {marks: {series}} : form;
+}
+
 /**
- * Normalize a chart's `axisTitles`, `legend` and `dataLabels` against what its type can show. `target` is undefined for a chart type
+ * Normalize a chart's `axes`, `legend` and `dataLabels` against what its type can show. `target` is undefined for a chart type
  * outside the catalog: nothing is adapted then (the engines fall back to their legacy output for such charts anyway).
  */
 export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget): ResolvedChartOptions {
@@ -286,29 +324,29 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
   const kind = target?.kind ?? 'unknown';
 
   const combo = target?.kind === 'combo';
-  // FA-15: `lineSeries` and `secondaryAxis` belong to combo charts. Which names they hold is checked against the data by resolveChartData.
+  // FA-15: how a series is drawn and its axis belong to combo charts. Which names the entries hold is checked against the data by resolveChartData.
   if (!combo) {
-    for (const option of ['lineSeries', 'secondaryAxis'] as const) {
-      if (chart[option] !== undefined) adapt(option, 'unsupported-type', `Only a 'combo' chart draws line series${option === 'secondaryAxis' ? ' on a secondary axis' : ''}; ${option} is ignored on a '${kind}' chart.`);
+    for (const entry of chartSeriesEntries(chart)) {
+      if (entry.draw !== undefined) adapt(`series.${entry.index}.draw`, 'unsupported-type', `Only a 'combo' chart draws some series as columns and some as lines; draw is ignored on a '${kind}' chart.`);
+      if (entry.axis !== undefined) adapt(`series.${entry.index}.axis`, 'unsupported-type', `Only a 'combo' chart has a secondary value axis; axis is ignored on a '${kind}' chart.`);
     }
   }
-  if (record(chart.axisTitles)) {
-    for (const axis of ['category', 'value', 'secondary'] as const) {
-      const raw = chart.axisTitles[axis];
-      if (typeof raw !== 'string' || !raw.trim()) continue;
-      if (axis === 'secondary' && support && !support.axisTitles.secondary) {
-        adapt('axisTitles.secondary', 'unsupported-type', `Only a 'combo' chart has a secondary value axis; the secondary axis title is not drawn or exported on a '${kind}' chart.`);
-        continue;
-      }
-      if (axis === 'secondary' && combo && !(Array.isArray(chart.secondaryAxis) && chart.secondaryAxis.some(name => typeof name === 'string'))) {
-        adapt('axisTitles.secondary', 'unsupported-type', 'This combo chart plots no series on a secondary axis (secondaryAxis is absent); the secondary axis title is not drawn or exported.');
-        continue;
-      }
-      if (axis !== 'secondary' && support && !support.axisTitles[axis]) {
-        adapt(`axisTitles.${axis}`, 'unsupported-type', `A '${kind}' chart has no ${axis} axis to title; the ${axis} axis title is not drawn or exported.`);
-        continue;
-      }
-      result.axisTitles[axis] = raw.trim();
+  const onSecondary = combo && chartSeriesEntries(chart).some(entry => entry.axis === 'secondary');
+  for (const axis of CHART_AXIS_NAMES) {
+    const title = chartAxisTitle(chart, axis);
+    if (title !== undefined) {
+      if (axis === 'secondary' && support && !support.axisTitles.secondary) adapt('axes.secondary.title', 'unsupported-type', `Only a 'combo' chart has a secondary value axis; the secondary axis title is not drawn or exported on a '${kind}' chart.`);
+      else if (axis === 'secondary' && combo && !onSecondary) adapt('axes.secondary.title', 'unsupported-type', 'This combo chart plots no series on a secondary axis (no entry of series has axis "secondary"); the secondary axis title is not drawn or exported.');
+      else if (axis !== 'secondary' && support && !support.axisTitles[axis]) adapt(`axes.${axis}.title`, 'unsupported-type', `A '${kind}' chart has no ${axis} axis to title; the ${axis} axis title is not drawn or exported.`);
+      else result.axisTitles[axis] = title;
+    }
+    const ends = record(chart.axes) && record(chart.axes[axis]) ? chart.axes[axis] : {};
+    for (const end of ['min', 'max'] as const) {
+      if (typeof ends[end] !== 'number') continue;
+      const path = `axes.${axis}.${end}`;
+      if (axis === 'secondary' && combo && !onSecondary) adapt(path, 'unsupported-type', `This combo chart plots no series on a secondary axis (no entry of series has axis "secondary"), so ${end} is ignored.`);
+      else if (support && !support.axisLimits[axis]) adapt(path, 'unsupported-type', axis === 'category' && support.axisLimits.value ? `The category axis of a '${kind}' chart shows names, not numbers, so ${end} is ignored.` : `The ${axis} axis of ${target?.percent ? 'a 100% stacked' : `a '${kind}'`} chart takes no ${end}; it is ignored.`);
+      else if (chartAxisLimits(chart, axis)[end] === undefined) adapt(path, 'unsupported-type', `The ${axis} axis has a min of ${String(ends.min)} and a max of ${String(ends.max)}; min must be the smaller, so both are ignored.`);
     }
   }
 
@@ -318,7 +356,7 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
   }
 
   if (chartLabelsAtFoot(chart, target)) result.labelsAtFoot = true;
-  const labels = dataLabelsForm(chart.dataLabels);
+  const labels = chartDataLabelsForm(chart);
   if (labels === false && support?.dataLabels.defaultOn) result.dataLabelsOff = true;
   if (labels === true || record(labels)) {
     const options = record(labels) ? labels : {};
@@ -343,9 +381,13 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
         // The column series take the clustered column positions and the line series the point positions; a position only one
         // part has applies to that part, and the other keeps its own default (outside-end for columns, above for lines).
         linePosition = 'above';
+        // OPF 0.40: columns on one another have no free end, as in a stacked column chart.
+        const stacked = record(chart.bars) && chart.bars.arrange === 'stacked';
+        if (stacked) position = 'center';
         if (requestedPosition) {
-          if (END_POSITIONS.includes(requestedPosition)) position = requestedPosition;
-          else adapt('dataLabels.position', 'unsupported-position', `The column series of a combo chart cannot place data labels '${requestedPosition}'; they use outside-end.`);
+          if (stacked && requestedPosition === 'outside-end') adapt('dataLabels.position', 'unsupported-position', "The stacked columns of a combo chart cannot place data labels 'outside-end'; they use center.");
+          else if (END_POSITIONS.includes(requestedPosition)) position = requestedPosition;
+          else adapt('dataLabels.position', 'unsupported-position', `The column series of a combo chart cannot place data labels '${requestedPosition}'; they use ${stacked ? 'center' : 'outside-end'}.`);
           if (POINT_POSITIONS.includes(requestedPosition)) linePosition = requestedPosition;
           else adapt('dataLabels.position', 'unsupported-position', `The line series of a combo chart cannot place data labels '${requestedPosition}'; they use above.`);
         }
@@ -360,6 +402,16 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
         adapt('dataLabels.separator', 'unsupported-content', 'A data label is one line; the line break in the separator is replaced with a space.');
       }
       result.dataLabels = {content, position, separator, ...(linePosition ? {linePosition} : {}), ...(combo && !requestedPosition && !result.labelsAtFoot ? {placed: true} : {})};
+      // OPF 0.40: a doughnut's labels inside the ring have no position of their own, in PowerPoint either.
+      if (kind === 'doughnut' && result.dataLabels.position === 'center') result.dataLabels.position = null;
+      // OPF 0.40: the labels' own size, color and box.
+      const styled = {
+        ...(typeof options.fontSize === 'number' && Number.isFinite(options.fontSize) && options.fontSize > 0 ? {fontSize: options.fontSize} : {}),
+        ...(typeof options.color === 'string' ? {color: options.color} : {}), ...(typeof options.chip === 'string' ? {chip: options.chip} : {}),
+      };
+      if (support && !labelStyleKinds.has(kind as ChartOptionKind)) {
+        for (const option of Object.keys(styled)) adapt(`dataLabels.${option}`, 'unsupported-type', `The data labels of a '${kind}' chart take no ${option === 'fontSize' ? 'size' : option === 'chip' ? 'box' : 'color'} of their own; dataLabels.${option} is ignored.`);
+      } else Object.assign(result.dataLabels, styled);
       // 0.38: a tier of the highlight ('highlighted', 'related'), or `{tier?, series?, categories?}` naming further marks.
       const listed = (value: unknown): string[] => Array.isArray(value) ? [...new Set(value.filter((entry): entry is string => typeof entry === 'string'))] : [];
       const tierOf = (value: unknown): 'highlighted' | 'related' | undefined => value === 'highlighted' || value === 'related' ? value : undefined;
@@ -422,6 +474,26 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
       if (result.highlight) adapt('colorBy', 'unsupported-content', 'The highlight wins over colorBy: highlighted marks take the highlight color and the rest the muted color, so the colors by category are not drawn.');
     }
   } else if (chart.colorBy === 'series' && byCategory) adapt('colorBy', 'unsupported-type', `A '${kind}' chart colors its ${kind === 'funnel' ? 'stages' : kind === 'treemap' ? 'rectangles' : kind === 'sunburst' ? 'segments' : 'slices'} by category; colorBy 'series' is ignored.`);
+
+  // OPF 0.40: the form of bars and slices.
+  if (record(chart.bars) && support) {
+    if (chart.bars.width !== undefined && !support.bars.width) adapt('bars.width', 'unsupported-type', `A '${kind}' chart has no bars whose width can be set; bars.width is ignored.`);
+    if (chart.bars.arrange !== undefined && !support.bars.arrange) adapt('bars.arrange', 'unsupported-type', `Only a 'combo' chart arranges its columns with bars.arrange; on other charts the type says it ('column', 'stacked-column').`);
+    if (chart.bars.radius && (!support.bars.radius || (combo && chart.bars.arrange === 'stacked'))) adapt('bars.radius', 'unsupported-type', `Only bars that stand side by side have rounded ends; bars.radius is ignored on ${combo ? 'stacked columns' : `a '${kind}'${target?.stacked ? ' stacked' : ''} chart`}.`);
+  }
+  if (record(chart.slices) && support) {
+    if (!support.slices.supported) adapt('slices', 'unsupported-type', `Only pie and doughnut charts have slices; slices is ignored on a '${kind}' chart.`);
+    else if (chart.slices.hole !== undefined && !support.slices.hole) adapt('slices.hole', 'unsupported-type', "A pie has no hole; use the type 'doughnut' for slices.hole.");
+  }
+
+  // OPF 0.40: the look of axes and series.
+  if (support) for (const {option, message} of chartStyleAdaptations(chart)) adapt(option, 'unsupported-type', message);
+
+  // OPF 0.40: the icons of a pictogram chart.
+  // OPF 0.40: quadrants divide two axes of numbers, and a bracket stands over upright marks on one value axis.
+  if (record(chart.quadrants) && support && kind !== 'scatter') adapt('quadrants', 'unsupported-type', `Only scatter and bubble charts have four fields; quadrants is ignored on a '${kind}' chart.`);
+  if (Array.isArray(chart.comparisons) && chart.comparisons.length && support && !CHART_COMPARISON_TYPES.has(String(chart.type).trim().toLowerCase())) adapt('comparisons', 'unsupported-type', `comparisons are drawn on column, stacked column, line, area and stacked area charts; they are ignored on a '${String(chart.type)}' chart.`);
+  if (record(chart.pictogram) && support && kind !== 'pictogram') adapt('pictogram', 'unsupported-type', `Only a 'pictogram' chart repeats an icon; pictogram is ignored on a '${kind}' chart.`);
 
   // 0.38: error bars, on the types that draw them; a bar in the X direction only on an XY chart.
   if (Array.isArray(chart.errorBars) && chart.errorBars.length) {

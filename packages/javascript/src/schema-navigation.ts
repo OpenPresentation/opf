@@ -442,7 +442,12 @@ function variantType(variant: JsonSchema): string {
 }
 
 const firstParagraph = (text: unknown): string | undefined => (typeof text === "string" && text.trim() ? (text.trim().split(/\n[ \t]*\n/)[0] ?? "").trim() : undefined);
-const definitionOf = (raw: JsonSchema): string | undefined => (typeof raw.$ref === "string" ? /#\/\$defs\/([^/]+)$/.exec(raw.$ref)?.[1] : undefined);
+const definitionOf = (raw: JsonSchema): string | undefined => {
+  if (typeof raw.$ref === "string") return /#\/\$defs\/([^/]+)$/.exec(raw.$ref)?.[1];
+  // One definition with some of its keys ruled out (a slide's own `image`) is still that definition.
+  const parts = Array.isArray(raw.allOf) ? (raw.allOf as JsonSchema[]) : [], [first, ...rest] = parts;
+  return first && rest.every((part) => Object.keys(part).join() === "not") ? definitionOf(first) : undefined;
+};
 
 function enumValues(variants: readonly JsonSchema[], inherited: unknown): EnumValue[] {
   const seen = new Map<string, EnumValue>();

@@ -198,8 +198,16 @@
           "command": "pnpm run test:selection-browser"
         },
         {
+          "id": "browser:text-stays-put",
+          "command": "pnpm run test:text-stays-put-browser"
+        },
+        {
           "id": "browser:click-entry",
           "command": "pnpm run test:click-entry-browser"
+        },
+        {
+          "id": "browser:rtl-entry",
+          "command": "pnpm run test:rtl-entry-browser"
         },
         {
           "id": "browser:title-split-editing",
@@ -378,6 +386,46 @@
           "command": "node test/studio-browser.mjs"
         },
         {
+          "id": "browser:changes-panel",
+          "command": "node test/changes-panel-browser.mjs"
+        },
+        {
+          "id": "browser:history-panel",
+          "command": "node test/history-panel-browser.mjs"
+        },
+        {
+          "id": "browser:remote-edits",
+          "command": "node test/remote-edits-browser.mjs"
+        },
+        {
+          "id": "browser:collaborators",
+          "command": "node test/collaborators-browser.mjs"
+        },
+        {
+          "id": "browser:no-popups",
+          "command": "node test/no-popups-browser.mjs"
+        },
+        {
+          "id": "browser:remote-stream",
+          "command": "node test/remote-stream-browser.mjs"
+        },
+        {
+          "id": "browser:edit-rule",
+          "command": "node test/edit-rule-browser.mjs"
+        },
+        {
+          "id": "browser:diagram-canvas",
+          "command": "node test/diagram-canvas-browser.mjs"
+        },
+        {
+          "id": "browser:asset-store",
+          "command": "node test/asset-store-browser.mjs"
+        },
+        {
+          "id": "browser:object-form",
+          "command": "node test/object-form-browser.mjs"
+        },
+        {
           "id": "browser:studio-panel",
           "command": "node test/studio-panel-browser.mjs"
         },
@@ -439,6 +487,10 @@
         {
           "id": "perf:studio-perf",
           "command": "node test/studio-perf-browser.mjs"
+        },
+        {
+          "id": "perf:long-deck",
+          "command": "node test/long-deck-browser.mjs"
         }
       ]
     }

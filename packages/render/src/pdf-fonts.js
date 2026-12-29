@@ -15,6 +15,8 @@ const GENERIC = new Set(["serif", "sans-serif", "monospace", "cursive", "fantasy
 const FILE_CACHE = new Map();
 let cachedBytes = 0;
 const CACHE_LIMIT_BYTES = 192 * 1024 * 1024;
+// And those of a fonts handle on a host without files, for as long as the handle keeps their bytes.
+const HELD_CACHE = new WeakMap();
 
 function remember(key, prototype) {
   if (FILE_CACHE.has(key)) return;
@@ -41,6 +43,14 @@ export class FontLibrary {
     const face = this.adopt(parseFace(bytes, hex(sha256(bytes)), origin), origin);
     // The family a style sheet declares for the data names the face too (the name table may say something else).
     if (face && declaredFamily) face.names.add(declaredFamily.toLowerCase());
+    return face;
+  }
+
+  /** Register the bytes of a face a fonts handle holds, through a cross-call cache: the handle never changes them. */
+  addHeldData(data, family) {
+    if (!HELD_CACHE.has(data)) HELD_CACHE.set(data, parseFace(data, hex(sha256(data)), family));
+    const face = this.adopt(HELD_CACHE.get(data), family);
+    face?.names.add(family.toLowerCase());
     return face;
   }
 

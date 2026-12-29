@@ -147,7 +147,7 @@ try {
     const square = png;
     const p2 = {name: 'Interop P2', narrative: 'problem-solution', audience: 'Executives',
       organization: {id: 'acme', name: 'Acme', role: 'primary', logo: square},
-      design: {fontScheme: {id: 'aptos'}, list: { bullet: 'image' }, background: {type: 'solid', color: '#FFFFFF'},
+      design: {fontScheme: {id: 'aptos'}, list: { bullet: 'image' }, background: '#FFFFFF',
         header: {end: {image: 'var:organization.logo.icon'}}, footer: {start: {image: 'var:organization.logo.icon'}, center: {text: 'Confidential'}, end: {text: '{{slide.number}}'}}},
       slides: [{tag: 'Eyebrow', title: 'Cover', subtitle: 'Subtitle', layout: 'cover'},
         {title: 'Section', layout: 'section', section: 'Part one'},

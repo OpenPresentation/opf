@@ -41,7 +41,7 @@ const langs = xml => new Set(Object.values(xml).flatMap(value => [...value.match
 const runFaces = (xml, slot) => new Set([...slides(xml).matchAll(new RegExp(`<a:${slot}\\s+typeface="([^"]*)"`, 'g'))].map(match => match[1]).filter(face => !face.startsWith('+')));
 
 const languageRecord = tag => LANGUAGES.find(record => record.tag === tag);
-const languageFamilies = record => ({heading: record.fonts.powerpoint.major, body: record.fonts.powerpoint.minor});
+const languageFamilies = record => ({heading: record.fonts.powerpoint.heading, body: record.fonts.powerpoint.body});
 
 // One language per script class named in FF-06/FF-07.
 const cases = [
@@ -191,7 +191,7 @@ for (const expected of cases) {
     assert.deepEqual([themeFonts(xml, 'majorFont').ea, themeFonts(xml, 'minorFont').ea], [expected, expected], `${language} text in an English deck names ${expected}`);
     assert.equal(themeFonts(xml, 'minorFont').cs, '', 'complex script stays empty');
     assert.deepEqual(runFaces(xml, 'ea'), new Set(), `${language} text: runs name no ea`);
-    assert.equal(themeFonts(xml, 'minorFont').latin, ENGINE_DEFAULT_FONT_SCHEME.minor, 'the content rule changes no latin font'); // DD-07b: Figtree
+    assert.equal(themeFonts(xml, 'minorFont').latin, ENGINE_DEFAULT_FONT_SCHEME.body, 'the content rule changes no latin font'); // DD-07b: Figtree
   }
   const {xml: latinOnly} = await read(deck('en-US'));
   assert.equal(themeFonts(latinOnly, 'minorFont').ea, themeFonts(latinOnly, 'minorFont').latin, 'no East Asian text: ea repeats latin');
@@ -204,7 +204,7 @@ for (const expected of cases) {
 // (CJK inside a Latin deck). The FF-32 stored font scheme restores that slot;
 // without provenance the importer reports it cannot carry it.
 {
-  const fontScheme = {eastAsian: {major: 'Noto Sans JP', minor: 'Noto Sans JP'}};
+  const fontScheme = {eastAsian: {heading: 'Noto Sans JP', body: 'Noto Sans JP'}};
   const {xml, bytes} = await read(deck('en-US', {design: {fontScheme}}));
   const stored = [];
   const restoredScheme = await fromPptx(bytes, {onDiagnostic: diagnostic => stored.push(diagnostic.code)});
@@ -332,13 +332,13 @@ for (const expected of cases) {
   // reference to the gallery snapshot, which the host registers.
   const catalogs = [defaultCatalog];
   const uyghur = fontScheme => ({language: {bcp47: 'ug-Arab', name: 'Uyghur', ooxmlLang: 'ug-CN', script: 'Arab', direction: 'rtl', ...(fontScheme ? {fontScheme} : {})}, name: 'Uyghur', slides: [{title: 'ئۇيغۇرچە', text: 'Uyghur'}]});
-  for (const [fontScheme, expect] of [['arabic-typesetting', {major: 'Arabic Typesetting', minor: 'Arabic Typesetting', arab: true}], [undefined, {major: ENGINE_DEFAULT_FONT_SCHEME.major, minor: ENGINE_DEFAULT_FONT_SCHEME.minor, arab: false}]]) { // DD-07b: the default is Figtree
+  for (const [fontScheme, expect] of [['arabic-typesetting', {heading: 'Arabic Typesetting', body: 'Arabic Typesetting', arab: true}], [undefined, {heading: ENGINE_DEFAULT_FONT_SCHEME.heading, body: ENGINE_DEFAULT_FONT_SCHEME.body, arab: false}]]) { // DD-07b: the default is Figtree
     const presentation = uyghur(fontScheme), resolved = resolveScriptFonts(presentation, {catalogs});
     assert.equal(resolved.lang, 'ug-CN');
     const {xml: ug} = await read(presentation, {catalogs});
     const [major, minor] = [themeFonts(ug, 'majorFont'), themeFonts(ug, 'minorFont')];
-    assert.deepEqual([major.script('Uigh'), minor.script('Uigh')], [expect.major, expect.minor], `uyghur (${fontScheme ?? 'no script font'}) Uigh`);
-    if (expect.arab) assert.deepEqual([major.script('Arab'), minor.script('Arab')], [expect.major, expect.minor], 'uyghur keeps core\'s Arab supplement');
+    assert.deepEqual([major.script('Uigh'), minor.script('Uigh')], [expect.heading, expect.body], `uyghur (${fontScheme ?? 'no script font'}) Uigh`);
+    if (expect.arab) assert.deepEqual([major.script('Arab'), minor.script('Arab')], [expect.heading, expect.body], 'uyghur keeps core\'s Arab supplement');
     else assert.deepEqual([major.script('Arab'), minor.script('Arab')], [themeFonts(vendored, 'majorFont').script('Arab'), themeFonts(vendored, 'minorFont').script('Arab')], 'uyghur without a script font keeps the vendored Arab entry');
   }
   // Every other language keeps the vendored Viet and Uigh entries (Arabic changes only its own Arab entry).

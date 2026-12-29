@@ -21,8 +21,8 @@ const catalogs = [
         app: 'powerpoint',
         scriptGroup: 'latin',
         languages: [],
-        major: 'Source Sans 3',
-        minor: 'Roboto',
+        heading: 'Source Sans 3',
+        body: 'Roboto',
         textSample: 'Text',
         type: 'sans-serif',
       },
@@ -55,7 +55,7 @@ const source = {
       title: 'Shape text',
       blocks: [
         {
-          shape: 'roundRect',
+          shape: 'roundedRectangle',
           text: [
             { text: 'Shape regular ', fontFamily: 'Roboto' },
             { text: 'shape italic', italic: true, fontFamily: 'Roboto' },

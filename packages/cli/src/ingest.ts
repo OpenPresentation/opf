@@ -111,7 +111,7 @@ export async function run(args: string[], _host: Host): Promise<void> {
   if (datasetId !== undefined && (options.dataset === true || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(datasetId))) throw usage('--dataset needs an id of letters, digits, ".", "_" or "-".', "invalid-value", { option: "--dataset" });
   const data = "table" in imported ? imported.table : imported.chart.data;
   // FR-05: a dataset's columns declare the type and role their cells say where the dataset is written (withDataset). Inline chart data and a table stay as ingest returns them: a table's headings are DataColumns and declare nothing, and inline chart data stays plain strings so it still converts to a Markdown chart block.
-  const content = datasetId === undefined ? imported : "table" in imported ? { table: { dataset: datasetId } } : { chart: { type: imported.chart.type, data: { dataset: datasetId } } };
+  const content = datasetId === undefined ? imported : "table" in imported ? { table: { data: { dataset: datasetId } } } : { chart: { type: imported.chart.type, data: { dataset: datasetId } } };
   // The deck file the data goes into, else the one written. Written to stdout there is none, and a path reads from the working directory.
   const deckFile = options.into !== undefined && options.into !== "-" ? String(options.into) : destination.file !== "-" ? destination.file : undefined;
   // FR-04: the data file as the deck sees it, and the SHA-256 of its bytes (stdin has neither).

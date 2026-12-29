@@ -1,0 +1,46 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Comments",
+  "slides": [
+    {
+      "id": "results",
+      "title": "Results",
+      "blocks": [
+        {
+          "id": "pass-rate",
+          "metric": {
+            "value": "94%",
+            "label": "Pass rate"
+          }
+        }
+      ]
+    }
+  ],
+  "comments": [
+    {
+      "id": "c1",
+      "block": "pass-rate",
+      "author": "Dana Reyes",
+      "email": "dana@example.com",
+      "created": "2026-12-21T09:00:00Z",
+      "text": "Where does 94% come from?",
+      "replies": [
+        {
+          "id": "r1",
+          "author": "Sam Okoye",
+          "text": "Friday, from the nightly run."
+        }
+      ]
+    },
+    {
+      "slide": "results",
+      "author": "Sam Okoye",
+      "text": "Is this still true?",
+      "resolved": true
+    },
+    {
+      "author": "Dana Reyes",
+      "text": "Send this to finance."
+    }
+  ]
+}

@@ -43,7 +43,7 @@ assert.deepEqual(resolvePresentation(pages.presentation, {fonts: prepared}).slid
 assert.ok((await toPng(svg, {fonts: prepared})).length>1000);
 const office=await loadFonts({pack:'office',substitutionPolicy:'visual'});
 // DD-07b: the deck names the Aptos scheme (the default until then) whose substitute this checks.
-const aptosDeck={design:{fontScheme:{major:'Aptos Display',minor:'Aptos'}},slides:[{title:'Explicit Office substitute',text:'The source font choice stays in the document.'}]};
+const aptosDeck={design:{fontScheme:{heading:'Aptos Display',body:'Aptos'}},slides:[{title:'Explicit Office substitute',text:'The source font choice stays in the document.'}]};
 const aptosSource=JSON.stringify(aptosDeck);
 toSvg(aptosDeck, 1, {fonts: office});
 assert.equal(JSON.stringify(aptosDeck),aptosSource);

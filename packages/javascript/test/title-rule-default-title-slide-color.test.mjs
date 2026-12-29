@@ -154,7 +154,7 @@ describe('a full title rule below and a subtitle', () => {
 
 describe("the deck's and the theme's design.title.color and fontSize do not reach a title slide; the slide's own do", () => {
   test('color is a title slide field of its own, beside fontSize; the other fields still flow', () => {
-    assert.deepEqual([...TITLE_SLIDE_OWN_FIELDS], ['fontSize', 'color']);
+    assert.deepEqual([...TITLE_SLIDE_OWN_FIELDS], ['fontSize', 'color', 'hidden']);
     assert.deepEqual([...TITLE_SLIDE_FLOW_FIELDS], ['fontWeight', 'letterSpacing', 'caps', 'align', 'rule']);
   });
 

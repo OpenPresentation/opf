@@ -10,7 +10,7 @@
 // slide (removing and re-adding keeps every other slide's patch path stable).
 import { slideTitle } from "./rich-text.js";
 import { checkedDocument, fail, same } from "./edit-helpers.js";
-import { collectReservedPresentationIds, remapSlideTreeIds } from "./presentation-ids.js";
+import { collectReservedPresentationIds, newId, remapSlideTreeIds } from "./presentation-ids.js";
 import { prepareDimensionSwitch } from "./switches.js";
 import { mergeCatalogs } from "./catalogs.js";
 import { checkFormat } from "./checks.js";
@@ -122,10 +122,7 @@ function permutationPatches(moved, order, values) {
 // --- add -------------------------------------------------------------------------------------------
 
 function newSlideId(presentation) {
-  const used = new Set(collectReservedPresentationIds(presentation));
-  let number = presentation.slides.length + 1;
-  while (used.has(`slide-${number}`)) number += 1;
-  return `slide-${number}`;
+  return newId("slide", new Set(collectReservedPresentationIds(presentation)), presentation.slides.length + 1);
 }
 
 /**

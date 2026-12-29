@@ -1,7 +1,7 @@
 // CE-22: the library browser. Records by kind with a picture of each (a theme as a small slide, a color scheme as swatches, a layout as its
 // regions, a font scheme in its own face), a search over names, descriptions and keywords, and one click to apply one to the presentation or a
-// slide as ONE undoable edit (src/library.js). `mountLibrary` fills a container, such as a library page; `createLibraryPicker` puts the same browser
-// in a dialog that closes on a choice. Results are buttons in one Tab stop: arrow keys move among them. Nothing is applied without a click or
+// slide as ONE undoable edit (src/library.js). `mountLibrary` fills a container, such as a panel tab or a library page. It
+// never opens a dialog. Results are buttons in one Tab stop: arrow keys move among them. Nothing is applied without a click or
 // Enter, including what a host's `suggest` proposes. Plain DOM; styles in src/styles/library.css and design-menu.css (the drawings).
 import { resolveReference } from "@openpresentation/opf";
 import { mergeCatalogs } from "./catalogs.js";
@@ -33,7 +33,6 @@ const DEFAULT_LABELS = {
   shadowed: (count) => `${count === 1 ? "1 slide keeps" : `${count} slides keep`} its own.`,
   undo: "Undo",
   undone: "Undone.",
-  close: "Close",
 };
 let ids = 0;
 
@@ -96,11 +95,10 @@ export function mountLibrary(container, options = {}) {
     if (message) onStatus?.(message);
   }
 
-  // The scheme a theme names, from the catalog the theme came from.
+  // The scheme a theme names, from where the theme came from.
   function schemeOf(record, field, schemes) {
     const reference = recordId(record.record[field]);
-    if (typeof reference !== "string") return undefined;
-    if (record.catalog?.[schemes]?.[reference]) return record.catalog[schemes][reference];
+    if (record.context) return resolveReference(record.context, schemes, reference, { group: "library" })?.record;
     const group = record.reference?.includes(":") ? record.reference.split(":")[0] : undefined;
     return resolveReference(editor.presentation, schemes, reference, { catalogs: catalogsNow(), ...(group ? { group } : {}) })?.record;
   }
@@ -112,10 +110,10 @@ export function mountLibrary(container, options = {}) {
     if (kind === "themes") return themeThumb(doc, record.record, schemeOf(record, "colorScheme", "colorSchemes"));
     if (kind === "layouts") return layoutThumb(doc, record.record);
     if (kind === "colorSchemes") return swatches(doc, record.record);
-    if (kind !== "fontSchemes" || typeof record.record.major !== "string") return null;
-    const sample = el(doc, "span", { class: "opf-library-type", "aria-hidden": "true" }, el(doc, "span", { text: "Ag" }), el(doc, "span", { text: [...new Set([record.record.major, record.record.minor])].filter(Boolean).join(" · ") }));
-    sample.firstChild.style.fontFamily = faceOf(record.record.major);
-    sample.lastChild.style.fontFamily = faceOf(record.record.minor ?? record.record.major);
+    if (kind !== "fontSchemes" || typeof record.record.heading !== "string") return null;
+    const sample = el(doc, "span", { class: "opf-library-type", "aria-hidden": "true" }, el(doc, "span", { text: "Ag" }), el(doc, "span", { text: [...new Set([record.record.heading, record.record.body])].filter(Boolean).join(" · ") }));
+    sample.firstChild.style.fontFamily = faceOf(record.record.heading);
+    sample.lastChild.style.fontFamily = faceOf(record.record.body ?? record.record.heading);
     return sample;
   }
 
@@ -186,7 +184,7 @@ export function mountLibrary(container, options = {}) {
     results.setAttribute("aria-busy", "true");
     mark();
     try {
-      const found = await listLibrary(editor.presentation, source, kind);
+      const found = await listLibrary(editor.presentation, source, kind, { catalogs: catalogsNow() });
       if (mine.signal.aborted) return;
       records = found;
       paint();
@@ -330,43 +328,6 @@ export function mountLibrary(container, options = {}) {
       asking?.abort();
       unsubscribe();
       root.remove();
-    },
-  };
-}
-
-/** The library browser in a dialog that closes when a record is chosen. See `library-panel.d.ts`. */
-export function createLibraryPicker(container, options = {}) {
-  if (!container?.ownerDocument) throw new TypeError("A DOM container is required.");
-  const doc = container.ownerDocument;
-  const labels = { ...DEFAULT_LABELS, ...options.labels };
-  const close = el(doc, "button", { type: "button", text: labels.close });
-  const dialog = el(doc, "dialog", { class: "opf-library-dialog", "aria-label": labels.title }, el(doc, "div", { class: "opf-library-head" }, el(doc, "h2", { text: labels.title }), close));
-  container.append(dialog);
-  const library = mountLibrary(dialog, {
-    ...options,
-    onApply(result) {
-      dialog.close();
-      options.onApply?.(result);
-    },
-  });
-  close.addEventListener("click", () => dialog.close());
-  // A click on the backdrop lands on the dialog itself.
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
-  });
-  return {
-    element: dialog,
-    library,
-    open(kind, given) {
-      library.open(kind, given);
-      if (!dialog.open) dialog.showModal();
-      library.focus();
-    },
-    close: () => dialog.close(),
-    destroy() {
-      dialog.close();
-      library.destroy();
-      dialog.remove();
     },
   };
 }

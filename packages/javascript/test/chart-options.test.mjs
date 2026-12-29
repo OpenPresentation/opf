@@ -46,7 +46,9 @@ describe("chart option support table", () => {
     assert.equal(chartOptionSupport({ kind: "bar", stacked: true }).dataLabels.defaultPosition, "center");
     assert.deepEqual(chartOptionSupport({ kind: "line" }).dataLabels.positions, ["above", "below", "left", "right", "center"]);
     assert.deepEqual(chartOptionSupport({ kind: "pie" }).dataLabels.positions, ["center", "inside-end", "outside-end"]);
-    for (const kind of ["area", "doughnut", "radar", "treemap", "funnel"]) assert.deepEqual(chartOptionSupport({ kind }).dataLabels.positions, [], kind);
+    // OPF 0.40: a doughnut's labels stand in the ring or around it.
+    assert.deepEqual([...chartOptionSupport({ kind: "doughnut" }).dataLabels.positions], ["center", "outside-end"]);
+    for (const kind of ["area", "radar", "treemap", "funnel"]) assert.deepEqual(chartOptionSupport({ kind }).dataLabels.positions, [], kind);
     // 0.38: a map labels a region at its label point (no position choice).
     assert.equal(chartOptionSupport({ kind: "map" }).dataLabels.supported, true);
     assert.deepEqual(chartOptionSupport({ kind: "map" }).dataLabels.positions, []);
@@ -111,23 +113,23 @@ describe("resolveChartOptions", () => {
     const ok = resolveChartOptions({ dataLabels: { position: "below" } }, chartOptionTarget("line"));
     assert.equal(ok.dataLabels.position, "below");
     assert.deepEqual(ok.diagnostics, []);
-    const doughnut = resolveChartOptions({ dataLabels: { position: "center" } }, chartOptionTarget("doughnut"));
+    const doughnut = resolveChartOptions({ dataLabels: { position: "inside-end" } }, chartOptionTarget("doughnut"));
     assert.equal(doughnut.dataLabels.position, null);
     assert.equal(doughnut.diagnostics.length, 1);
   });
 
   test("a construct without the feature drops the option and reports it", () => {
-    const pie = resolveChartOptions({ axisTitles: { category: "Region", value: "Revenue" }, legend: "bottom" }, chartOptionTarget("pie"));
+    const pie = resolveChartOptions({ axes: { category: { title: "Region" }, value: { title: "Revenue" } }, legend: "bottom" }, chartOptionTarget("pie"));
     assert.deepEqual(pie.axisTitles, {});
     assert.equal(pie.legend, "bottom");
-    assert.deepEqual(pie.diagnostics.map((d) => d.option), ["axisTitles.category", "axisTitles.value"]);
+    assert.deepEqual(pie.diagnostics.map((d) => d.option), ["axes.category.title", "axes.value.title"]);
     assert.equal(pie.active, true, "the legend still applies");
     const map = resolveChartOptions({ dataLabels: "all", legend: "left" }, chartOptionTarget("world"));
     assert.equal(map.active, true, "0.38: a map draws data labels");
     assert.deepEqual(map.diagnostics.map((d) => d.option), ["legend"]);
-    const funnel = resolveChartOptions({ axisTitles: { category: "Stage", value: "Count" } }, chartOptionTarget("funnel"));
+    const funnel = resolveChartOptions({ axes: { category: { title: "Stage" }, value: { title: "Count" } } }, chartOptionTarget("funnel"));
     assert.deepEqual(funnel.axisTitles, { category: "Stage" });
-    assert.deepEqual(funnel.diagnostics.map((d) => d.option), ["axisTitles.value"]);
+    assert.deepEqual(funnel.diagnostics.map((d) => d.option), ["axes.value.title"]);
   });
 
   test("a separator never carries a line break", () => {
@@ -137,13 +139,13 @@ describe("resolveChartOptions", () => {
   });
 
   test("axis titles are trimmed and empty titles are ignored without a diagnostic", () => {
-    const resolved = resolveChartOptions({ axisTitles: { category: "  Quarter ", value: "   " } }, chartOptionTarget("column"));
+    const resolved = resolveChartOptions({ axes: { category: { title: "  Quarter " }, value: { title: "   " } } }, chartOptionTarget("column"));
     assert.deepEqual(resolved.axisTitles, { category: "Quarter" });
     assert.deepEqual(resolved.diagnostics, []);
   });
 
   test("a chart type outside the catalog is never adapted", () => {
-    const resolved = resolveChartOptions({ legend: "top", dataLabels: { content: ["percent"], position: "above" }, axisTitles: { value: "v" } }, undefined);
+    const resolved = resolveChartOptions({ legend: "top", dataLabels: { content: ["percent"], position: "above" }, axes: { value: { title: "v" } } }, undefined);
     assert.equal(resolved.legend, "top");
     assert.equal(resolved.dataLabels.position, "above");
     assert.deepEqual(resolved.diagnostics, []);
@@ -162,13 +164,13 @@ describe("resolveChartOptions", () => {
 describe("schema and validator", () => {
   test("the three fields are valid on a chart", () => {
     const result = check(deck({
-      axisTitles: { category: "Quarter", value: "Revenue ($M)" },
+      axes: { category: { title: "Quarter" }, value: { title: "Revenue ($M)" } },
       legend: "bottom",
       dataLabels: { content: ["category", "value"], position: "outside-end", separator: "; " },
     }));
     assert.equal(result.valid, true, JSON.stringify(errorsOf(result)));
     assert.deepEqual(adapted(deck({
-      axisTitles: { category: "Quarter", value: "Revenue ($M)" },
+      axes: { category: { title: "Quarter" }, value: { title: "Revenue ($M)" } },
       legend: "bottom",
       dataLabels: { content: ["category", "value"], position: "outside-end", separator: "; " },
     })).findings, []);
@@ -179,8 +181,8 @@ describe("schema and validator", () => {
 
   test("invalid values are schema errors", () => {
     assert.equal(check(deck({ legend: "middle" })).valid, false);
-    assert.equal(check(deck({ axisTitles: { category: 3 } })).valid, false);
-    assert.equal(check(deck({ axisTitles: { x: "a" } })).valid, false);
+    assert.equal(check(deck({ axes: { category: { title: 3 } } })).valid, false);
+    assert.equal(check(deck({ axes: { x: { title: "a" } } })).valid, false);
     assert.equal(check(deck({ dataLabels: { position: "sideways" } })).valid, false);
     assert.equal(check(deck({ dataLabels: { content: [] } })).valid, false);
     assert.equal(check(deck({ dataLabels: { content: ["value", "value"] } })).valid, false);
@@ -188,11 +190,11 @@ describe("schema and validator", () => {
   });
 
   test("an option the chart type cannot show is a warning naming the option path", () => {
-    const result = check({ slides: [{ title: "Pie", chart: { type: "pie", data, axisTitles: { value: "Revenue" }, dataLabels: { position: "above" } } }] });
+    const result = check({ slides: [{ title: "Pie", chart: { type: "pie", data, axes: { value: { title: "Revenue" } }, dataLabels: { position: "above" } } }] });
     assert.equal(result.valid, true);
-    const found = adapted({ slides: [{ title: "Pie", chart: { type: "pie", data, axisTitles: { value: "Revenue" }, dataLabels: { position: "above" } } }] });
+    const found = adapted({ slides: [{ title: "Pie", chart: { type: "pie", data, axes: { value: { title: "Revenue" } }, dataLabels: { position: "above" } } }] });
     const paths = found.findings.map((warning) => warning.path);
-    assert.ok(paths.includes("/slides/0/chart/axisTitles/value"), paths.join());
+    assert.ok(paths.includes("/slides/0/chart/axes/value/title"), paths.join());
     assert.ok(paths.includes("/slides/0/chart/dataLabels/position"), paths.join());
     assert.ok(found.findings.every((warning) => warning.ruleId === "opf/chart-option-adapted" && warning.severity === "warning" && warning.category === "layout"));
   });

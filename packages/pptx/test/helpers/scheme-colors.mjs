@@ -2,7 +2,7 @@
 // deck theme through the clrMap, with the luminance transforms of a derived neutral). `colorHex` returns the RRGGBB either one stands for,
 // so a test can say what the colour is without caring whether it was written as a literal or as a scheme colour.
 import {applyHslTransforms} from '@openpresentation/opf/composition';
-import {applyFollowTransform} from '../../src/color-map-follow.js';
+import {applyFollowTransform} from '../../dist/color-map-follow.js';
 
 const OOXML_SLOT = {dk1: 'dark1', lt1: 'light1', dk2: 'dark2', lt2: 'light2'};
 const DEFAULT_MAP = {bg1: 'lt1', tx1: 'dk1', bg2: 'lt2', tx2: 'dk2'};

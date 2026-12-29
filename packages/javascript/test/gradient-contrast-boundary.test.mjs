@@ -38,7 +38,7 @@ test('one-stop internal fallback is constant without NaN or missing samples', ()
 });
 test('public validation does not invent contrast failures after a valid gradient ends', async () => {
   const {validate} = await import('../dist/index.js');
-  const background = {type: 'gradient', gradient: {angle: 0, stops: [{color: '#000000', position: 0}, {color: '#FFFFFF', position: .000001}]}};
+  const background = {gradient: {angle: 0, stops: [{color: '#000000', position: 0}, {color: '#FFFFFF', position: .000001}]}};
   const deck = {design: {background}, slides: [{title: 'Readable content', text: 'Real presentation text.'}]};
   const result = validate(deck, {only: ['format', 'text-contrast']});
   assert.equal(result.valid, true);

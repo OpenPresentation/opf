@@ -30,10 +30,10 @@ const deck = (source) => ({
   variables: { cover: { type: "image", value: source("variable") }, words: { type: "text", value: source("text-variable") } },
   design: { background: source("deck-background"), watermark: source("watermark"), header: { end: { image: source("header") } } },
   slides: [
-    { title: "One", image: { src: source("image") }, design: { background: { type: "image", src: source("slide-background") } } },
+    { title: "One", image: { src: source("image") }, design: { background: source("slide-background") } },
     { title: "Two", quote: { text: "Well made.", attribution: "Bo", photo: { src: source("quote") } } },
     { title: "Three", blocks: [{ text: "Card", surface: { image: source("surface") } }, { blocks: [{ image: "asset:shared" }] }] },
-    { title: "Four", text: "x", shapes: [{ shape: "rect", x: 0.1, y: 0.1, width: 0.2, height: 0.2, image: source("shape") }] },
+    { title: "Four", text: "x", shapes: [{ x: 0.1, y: 0.1, width: 0.2, height: 0.2, image: { src: source("shape"), shape: "rectangle" } }] },
     { title: "Five", video: { src: source("clip"), preview: source("preview") } },
     { title: "Six", views: [{ label: "A", image: source("view") }, { label: "B", image: "{{cover}}" }] },
     { title: "Seven", table: { columns: ["image"], rows: [[source("cell")]] } },

@@ -8,8 +8,9 @@
 //   chartex charts   cx:axis/cx:title, cx:legend pos and cx:dataLabels pos (see chartex.js, which calls the helpers here).
 //
 // A chart that carries none of the three fields resolves to `active: false`; nothing below runs and its parts are unchanged.
+import {labelStyleFromClassic} from './chart-form.js';
 import {stripNumeralShape} from './numeral-shapes.js';
-import {CHART_HEADER_MAX_LEGEND, chartLabelsAtFoot, chartOptionSupport, chartOptionTarget, resolveChartOptions, textColorForFill} from '@openpresentation/opf/composition';
+import {CHART_HEADER_MAX_LEGEND, chartLabelsAtFoot, chartOptionSupport, chartOptionTarget, resolveChartOptions, textColorForFill, withAxisTitles} from '@openpresentation/opf/composition';
 
 const INACTIVE = Object.freeze({active: false, axisTitles: {}, diagnostics: []});
 
@@ -107,11 +108,12 @@ export function applyDataLabels(xml, info) {
       return applyDataLabels(group, {...info, comboLabels: places, kind: line ? 'line' : 'bar', palette, resolved: {...info.resolved, dataLabels}});
     });
   }
-  const {resolved, kind, palette, labelColor, background, font, textSize, pointCount, highlight, areaLabels, comboLabels} = info;
-  const labels = resolved.dataLabels;
+  const {resolved, kind, palette, labelColor, background, font, textSize, pointCount, highlight, areaLabels, comboLabels, ringPlaces} = info;
+  // OPF 0.40: the labels around a ring are set by their shift (`ringPlaces`): a doughnut has no c:dLblPos.
+  const around = kind === 'doughnut' && resolved.dataLabels.position === 'outside-end', labels = around ? {...resolved.dataLabels, position: null} : resolved.dataLabels;
   // Where the label sits on its mark: a bar or pie label placed inside the mark, and the labels of an area or a doughnut ring,
   // take the color that contrasts with the mark; every other label keeps the chart text color (as the preview does).
-  const inside = kind === 'area' || kind === 'doughnut' || (['bar', 'pie', 'histogram', 'pareto', 'waterfall'].includes(kind) && INSIDE.has(labels.position));
+  const inside = kind === 'area' || (kind === 'doughnut' && !around) || (['bar', 'pie', 'histogram', 'pareto', 'waterfall'].includes(kind) && INSIDE.has(labels.position));
   // DD-01: the text color, else the slide's background color, else black or white (the preview's labelFill).
   const contrast = fill => String(textColorForFill(`#${fill}`, `#${labelColor}`, background)).replace(/^#/, '').toUpperCase();
   const own = places => (places ?? []).map((place, index) => place && (place.position !== labels.position || place.on !== undefined || place.plate)
@@ -129,7 +131,7 @@ export function applyDataLabels(xml, info) {
     const color = inside && !circular ? contrast(palette[index % palette.length]) : labelColor;
     const fills = highlight?.pointFills(index);
     const points = circular ? pointCount : inside && fills ? fills.length : 0;
-    return replaceBlocks(ser, existing => block(color, {points, fills, places: areaLabels?.[index], placed: comboLabels?.[index], leaderLines: /<c:showLeaderLines\b/.test(existing)}));
+    return replaceBlocks(ser, existing => block(color, {points, fills, places: areaLabels?.[index] ?? (around ? ringPlaces : undefined), placed: comboLabels?.[index], leaderLines: /<c:showLeaderLines\b/.test(existing)}));
   });
   const outside = withSeries.split(/(<c:ser>[\s\S]*?<\/c:ser>)/);
   const groupLevel = outside.map((part, index) => index % 2 ? part : replaceBlocks(part, existing => block(labelColor, {leaderLines: /<c:showLeaderLines\b/.test(existing)}))).join('');
@@ -172,12 +174,12 @@ function titleString(title) {
 }
 
 /**
- * The options of a parsed classic chart (fast-xml-parser, prefixes kept, attributes plain): `{axisTitles?, legend?, dataLabels?}`
+ * The options of a parsed classic chart (fast-xml-parser, prefixes kept, attributes plain): `{axes?, legend?, dataLabels?}`
  * plus `notes` naming what the three fields cannot express. `defaults` is what an export writes without the field:
  * `{legend: 'right' | undefined}` (a legend at the right of multi-series, pie and doughnut charts) and the chart kind. `layer` says what an
  * export of the LH-81 header row left in the part: `{header, headerLegend}`, and `direct` when its labels are LH-105's direct labels.
  */
-export function chartOptionsFromClassic(chartSpace, {chartNode, target, seriesCount, circular, scatter, seriesFormats = [], combo, layer = {}}) {
+export function chartOptionsFromClassic(chartSpace, {chartNode, target, seriesCount, circular, scatter, seriesFormats = [], combo, layer = {}, readColor}) {
   const chart = chartSpace?.['c:chart'];
   const plotArea = chart?.['c:plotArea'];
   const out = {};
@@ -197,7 +199,7 @@ export function chartOptionsFromClassic(chartSpace, {chartNode, target, seriesCo
     const secondary = titleString(combo?.secondaryValueAxis?.['c:title']);
     if (secondary) axisTitles.secondary = secondary;
   }
-  if (Object.keys(axisTitles).length) out.axisTitles = axisTitles;
+  if (Object.keys(axisTitles).length) out.axes = withAxisTitles(undefined, axisTitles);
 
   // 0.38: a stock chart shows no legend unless chart.legend asks for one.
   const defaultLegend = (circular || seriesCount > 1) && target?.kind !== 'stock';
@@ -218,12 +220,19 @@ export function chartOptionsFromClassic(chartSpace, {chartNode, target, seriesCo
 
   // LH-105: the direct labels an export writes in place of a legend (series names at the line ends, category names on the slices) are
   // the default, not an option (src/chart-direct-labels.js `directLabelDefaults`).
-  const dataLabels = layer.direct ? undefined : classicDataLabels(chartNode, target, notes, seriesFormats, combo);
+  const dataLabels = layer.direct ? undefined : classicDataLabels(chartNode, target, notes, seriesFormats, combo, block => readColor ? labelStyleFromClassic(block, {textSizes: chartTextSizesOf(chartSpace), readColor}) : {});
   if (dataLabels !== undefined) out.dataLabels = dataLabels;
   return {options: out, notes};
 }
 
-function classicDataLabels(chartNode, target, notes, seriesFormats = [], combo) {
+// The sizes (hundredths of a point) the chart writes its other text in: its axes', its legend's and its own.
+function chartTextSizesOf(chartSpace) {
+  const chart = chartSpace?.['c:chart'], plotArea = chart?.['c:plotArea'];
+  return [...['c:catAx', 'c:valAx', 'c:dateAx'].flatMap(name => asArray(plotArea?.[name])), chart?.['c:legend'], chartSpace]
+    .map(node => Number(asArray(node?.['c:txPr']?.['a:p'])[0]?.['a:pPr']?.['a:defRPr']?.sz)).filter(Number.isFinite);
+}
+
+function classicDataLabels(chartNode, target, notes, seriesFormats = [], combo, styleOf = () => ({})) {
   const series = asArray(chartNode?.['c:ser']);
   // The labels the chart shows: the first series' block when it has one (the package writer writes pie and doughnut visibility as per
   // point overrides), else the chart group's block.
@@ -272,8 +281,15 @@ function classicDataLabels(chartNode, target, notes, seriesFormats = [], combo) 
   if (content.length > 1 && separator && separator !== ', ') out.separator = separator;
   const nonDefaultContent = !(content.length === 1 && content[0] === 'value');
   if (nonDefaultContent) out.content = content;
+  // OPF 0.40: a doughnut's labels moved out of their ring, and the labels' own size, color and box (src/chart-form.js).
+  if (target?.kind === 'doughnut' && series.length === 1 && points.length && points.every(point => aroundRing(point))) out.position = 'outside-end';
+  if (target && LABEL_STYLE_KINDS.has(target.kind)) Object.assign(out, styleOf(block));
   return Object.keys(out).length ? out : 'all';
 }
+
+const LABEL_STYLE_KINDS = new Set(['bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'radar', 'combo']);
+// A slice's label that stands well off the middle of its slice, by its own shift.
+const aroundRing = point => { const layout = point?.['c:layout']?.['c:manualLayout'], shift = name => Math.abs(Number(layout?.[name]?.val ?? 0)); return Math.max(shift('c:x'), shift('c:y')) > 0.05; };
 
 /**
  * FR-20: `chart.colorBy: category` from a classic chart: a column or bar chart (not stacked) of one series whose group says c:varyColors
@@ -328,7 +344,7 @@ function axisTitleText(axis) {
 }
 
 /**
- * The options of a parsed cx:chartSpace: `{axisTitles?, legend?, dataLabels?}` plus `notes`. A chartex export without the option
+ * The options of a parsed cx:chartSpace: `{axes?, legend?, dataLabels?}` plus `notes`. A chartex export without the option
  * writes the construct's defaults (a right legend on a multi-series box-and-whisker chart; category names on a treemap, values
  * on a funnel), so only what differs from them is returned.
  */
@@ -341,7 +357,7 @@ export function chartOptionsFromChartex(space, {type, seriesCount}) {
   const category = axisTitleText(axes.find(axis => String(axis?.id) === '0')), value = axisTitleText(axes.find(axis => String(axis?.id) === '1'));
   if (category) axisTitles.category = category;
   if (value) axisTitles.value = value;
-  if (Object.keys(axisTitles).length) out.axisTitles = axisTitles;
+  if (Object.keys(axisTitles).length) out.axes = withAxisTitles(undefined, axisTitles);
 
   const boxWhisker = type === 'box-and-whisker';
   const legend = chart?.['cx:legend'];

@@ -66,26 +66,20 @@ const CATALOG_KINDS = [
 //     ["id"]}, {required:["name"]}]` pattern so inline objects can be
 //     identified by either, so those fields are intentionally not in the
 //     def's flat `required` array.
-//   - ColorScheme/FontScheme $defs additionally expose "abstract role" fields
-//     (primary/secondary/accent/background/surface/text/textSecondary/custom
-//     for color; heading/body/accent for font) that the engine maps onto
-//     OOXML slots — these are OPF-specific inline conveniences with no
-//     counterpart in the catalog record schema (see each $def's own
-//     description in opf.schema.json). The font `code` role is shared: catalog
-//     records may carry it too (FF-17), so it is not listed here.
 const KNOWN_DEF_DIFFERENCES = {
   Audience: { schemaOnlyProps: ["preview"], schemaOnlyRequired: ["id", "name"] },
   Purpose: { schemaOnlyProps: ["preview"], schemaOnlyRequired: ["id", "name"] },
   Tone: { schemaOnlyProps: ["preview"], schemaOnlyRequired: ["id", "name"] },
+  // An inline scheme builds on a record with `id`; `extends` and `version` belong to a record.
   ColorScheme: {
-    schemaOnlyProps: ["name", "summary", "description", "keywords", "preview"],
-    defOnlyProps: ["primary", "secondary", "accent", "background", "surface", "text", "textSecondary", "custom"],
+    schemaOnlyProps: ["name", "summary", "description", "keywords", "preview", "version", "extends"],
+    defOnlyProps: [],
     schemaOnlyRequired: ["id", "name"],
   },
   FontScheme: {
-    schemaOnlyProps: ["name", "summary", "description", "keywords", "preview", "languages", "textSample"],
-    defOnlyProps: ["heading", "body", "accent"],
-    schemaOnlyRequired: ["id", "name", "major", "minor"],
+    schemaOnlyProps: ["name", "summary", "description", "keywords", "preview", "version", "extends", "languages", "textSample"],
+    defOnlyProps: [],
+    schemaOnlyRequired: ["id", "name", "heading", "body"],
   },
 };
 
@@ -136,7 +130,7 @@ async function checkCatalogRecordParity() {
       fail(`[a] ${dir}: '${file}' exists on disk but is not listed in index.json records`);
     }
 
-    const expectedRecordSchema = `https://openpresentation.org/schema/opf-${singular}/v${singular === "layout" ? 2 : 1}`;
+    const expectedRecordSchema = `https://openpresentation.org/schema/opf-${singular}/v1`;
     for (const file of diskFiles) {
       const recordPath = path.join(catalogDir, file);
       const record = await readJson(recordPath);

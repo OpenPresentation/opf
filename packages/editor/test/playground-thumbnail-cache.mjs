@@ -51,7 +51,7 @@ cache.prepare(deck);
 assert.deepEqual(calls.at(-1), [1, 2, 3], 'count changes invalidate furniture on remaining slides');
 assert.deepEqual(displayed(deck), exact(deck));
 
-catalogs[0].themes.night.background = {type: 'solid', color: '#112233'};
+catalogs[0].themes.night.background = '#112233';
 cache.prepare(deck);
 assert.deepEqual(calls.at(-1), [1, 2, 3], 'registered catalog changes invalidate the same references');
 assert.deepEqual(displayed(deck), exact(deck));

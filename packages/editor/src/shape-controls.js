@@ -7,6 +7,7 @@
 // `createShapeControls(ctx)` takes the panel's helpers (`h`, `selectField`, `textField`, `numberField`, `checkField`, `run`, ...) as design-controls builds them.
 import { SHAPE_STYLES } from "@openpresentation/opf/composition";
 import { COLOR_NAMES, PATTERN_PRESETS } from "./background-options.js";
+import { flatSettings } from "./setting-patches.js";
 import { createShapePicker, shapeThumbnailNode } from "./shape-picker.js";
 import { loadShapeEngine, shapeEngine } from "./shape-engine.js";
 import { readShape, readShapeAdjust, setShapeAdjust, setShapePreset, setShapeProperties, shapeLabel } from "./shape-options.js";
@@ -594,7 +595,7 @@ export function createShapeControls(ctx) {
     if (!found && !connector) return;
     path = connector ? overlay.path : found.path;
     applyKind(connector ? "connector" : found.picture ? "picture" : overlay ? "overlay" : "block");
-    const block = connector ? overlay.entry : found.block;
+    const block = connector ? flatSettings(overlay.entry) : found.block;
     if (overlay) loadPlacement(overlay);
     if (connector) loadConnector(overlay);
     if (found) {

@@ -16,21 +16,22 @@
 // Both are read as "lines": the header line (when there is one) followed by the body rows. The operations below
 // change lines and columns, keep merged cells whole or refuse with a reason, and return a `{ presentation, patches,
 // changed }` description like table-options.js does. Nothing here touches a DOM.
-import { cellMatchesType, chartNumber, formatDataNumber, inferColumnDeclaration, inlineChartData, inlineTableData, isXYChartType, numberFormatError } from "@openpresentation/opf";
+import { cellMatchesType, cellReading, chartNumber, formatDataNumber, inferColumnDeclaration, inlineChartData, inlineTableData, isCellObject, isXYChartType, numberFormatError } from "@openpresentation/opf";
 import { getValueAtPath, opfPathToJsonPointer, splitOpfPath } from "./index.js";
 import { checkedDocument, fail, same } from "./edit-helpers.js";
 import { datasetUsage, isDatasetRef, linkFields, renameLinkFields, walkDatasetItems, walkMetricLinks } from "./dataset-refs.js";
 import { richTextContent, updateRichTextInput } from "./rich-text.js";
 import { formatGridNumber, isCanonicalNumber, parseDelimited, parseGridNumber, resolveNumberFormat, toDelimited } from "./grid-text.js";
-import { applyTableStyleToTable, readTableStyleOfTable } from "./table-options.js";
+import { applyTableStyleToTable, readTableStyleOfTable, withCellValue } from "./table-options.js";
 import { checkFormat } from "./checks.js";
 
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
-const isStyled = (cell) => isObject(cell) && Object.hasOwn(cell, "value");
+// OPF 0.40: a cell object holds a `value`, an `icon`, or both, or `paragraphs`.
+const isStyled = isCellObject;
 // A header may be a DataColumn `{ name, format? }`: its text is `name`.
 const isColumnObject = (cell) => isObject(cell) && Object.hasOwn(cell, "name") && !Object.hasOwn(cell, "value");
-const valueOf = (cell) => (isStyled(cell) ? cell.value : isColumnObject(cell) ? cell.name : cell);
-const withValue = (raw, value) => (isStyled(raw) ? { ...raw, value } : isColumnObject(raw) ? { ...raw, name: value === null || value === undefined ? "" : String(value) } : value);
+const valueOf = (cell) => (isStyled(cell) ? cellReading(cell) : isColumnObject(cell) ? cell.name : cell);
+const withValue = (raw, value) => (isStyled(raw) ? withCellValue(raw, value) : isColumnObject(raw) ? { ...raw, name: value === null || value === undefined ? "" : String(value) } : value);
 const formatOf = (raw) => ((isStyled(raw) || isColumnObject(raw)) && typeof raw.format === "string" ? raw.format : undefined);
 const clone = (value) => structuredClone(value);
 const columnNameOf = (column) => (typeof column === "string" ? column : isObject(column) && typeof column.name === "string" ? column.name : "");
@@ -112,9 +113,9 @@ export function locateGridData(presentation, path) {
     return { kind: "chart", parts, dataParts: [...parts, "data"], data, chartType, owner };
   }
   if (parts.at(-1) === "table") {
-    if (isObject(owner) && isDatasetRef(owner) && !Array.isArray(owner.rows)) {
-      const found = datasetOf(presentation, owner, path, parts);
-      return { kind: "table", parts, dataParts: ["datasets", owner.dataset], data: found.data, owner, dataset: found.dataset };
+    if (isObject(owner) && isDatasetRef(owner.data) && !Array.isArray(owner.rows)) {
+      const found = datasetOf(presentation, owner.data, path, [...parts, "data"]);
+      return { kind: "table", parts, dataParts: ["datasets", owner.data.dataset], data: found.data, owner, dataset: found.dataset };
     }
     if (!isObject(owner) || !Array.isArray(owner.rows)) throw fail("table-not-found", "Choose a table (a path ending in .table).", { path });
     return { kind: "table", parts, dataParts: parts, data: owner, owner };
@@ -885,7 +886,7 @@ function setHeader(model, enabled, options) {
       model.lines[0] = model.lines[0].map((raw) => {
         const value = valueOf(raw);
         if (typeof value !== "number" && typeof value !== "boolean") return raw;
-        return isStyled(raw) ? { ...raw, value: String(value) } : String(value);
+        return withValue(raw, String(value));
       });
     } else model.lines.unshift(Array.from({ length: model.width }, () => ""));
     model.hasHeader = true;
@@ -1344,9 +1345,10 @@ export function prepareChartMapping(presentation, path, wanted = {}) {
 export function prepareDetachDataset(presentation, path) {
   const found = locateGridData(presentation, path);
   if (!found.dataset) throw fail("grid-not-dataset", "This chart or table does not use a shared dataset.", { path });
-  const inline = found.kind === "chart" ? inlineChartData(found.owner, presentation).data : inlineTableData(found.owner, presentation);
-  const pointer = opfPathToJsonPointer(found.dataset.refParts);
-  const patches = [{ op: "test", path: pointer, value: clone(found.dataset.ref) }, { op: "replace", path: pointer, value: clone(inline) }];
+  const chart = found.kind === "chart", inline = chart ? inlineChartData(found.owner, presentation).data : inlineTableData(found.owner, presentation);
+  // An inline table holds its columns and rows itself, so the whole table is replaced; an inline chart holds them in `data`.
+  const pointer = opfPathToJsonPointer(chart ? found.dataset.refParts : found.parts);
+  const patches = [{ op: "test", path: pointer, value: clone(chart ? found.dataset.ref : found.owner) }, { op: "replace", path: pointer, value: clone(inline) }];
   const result = checkedDocument(presentation, patches, checkFormat(presentation));
   return { action: "detach-dataset", kind: found.kind, path: found.parts.join("."), dataset: found.dataset.id, presentation: clone(result), patches, changed: true };
 }

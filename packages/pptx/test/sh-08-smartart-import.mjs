@@ -179,10 +179,10 @@ async function withSmartArt(frames) {
   // Venn: two circles (half transparent) and their text as text-only overlays where PowerPoint set it; the box keeps its own text, white,
   // with the inset as padding; the first shape carries the outline.
   assert.equal(blocks(venn).length, 0);
-  assert.deepEqual(venn.shapes.map(shape => [shape.shape, shape.text ?? null, shape.style ?? null]), [['ellipse', null, null], ['rect', 'People', 'none'], ['ellipse', null, null], ['rect', 'Process', 'none'], ['rect', [{text: 'Both', bold: true, color: 'accent2'}], null]]);
-  assert.equal(venn.shapes[0].opacity, 0.5);
-  assert.equal(venn.shapes[0].alt, 'SmartArt (venn1):\nPeople\nProcess');
-  assert.ok(venn.shapes[4].padding > 0, 'the text box inset is the padding');
+  assert.deepEqual(venn.shapes.map(shape => [shape.shape.name ?? shape.shape, shape.text ?? null, shape.shape.style ?? null]), [['ellipse', null, null], ['rectangle', 'People', 'none'], ['ellipse', null, null], ['rectangle', 'Process', 'none'], ['rectangle', [{text: 'Both', bold: true, color: 'accent2'}], null]]);
+  assert.equal(venn.shapes[0].shape.opacity, 0.5);
+  assert.equal(venn.shapes[0].shape.alt, 'SmartArt (venn1):\nPeople\nProcess');
+  assert.ok(venn.shapes[4].shape.padding > 0, 'the text box inset is the padding');
   assert.match(diagnostics.find(item=>item.layout==='venn1').message,/additional drawing labels/,'the preservation fallback is explicit');
   // A layout with no OPF form and no drawing: its outline as a list.
   assert.deepEqual(listOf(radial), ['Customer', {text: 'Sales', level: 1}, {text: 'Support', level: 1}]);

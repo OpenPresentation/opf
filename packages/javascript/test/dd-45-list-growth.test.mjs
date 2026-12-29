@@ -110,7 +110,7 @@ test('two entries keep their two columns', () => {
 
 test('the list and its tiles are one size: the slide without the tiles draws no larger a list', () => {
     const DARK_ACCENT = { studio: 'accent1', night: 'accent6', gazette: 'accent1' };
-  for (const theme of THEMES) for (const background of ['dark1', { type: 'solid', color: DARK_ACCENT[theme] }]) {
+  for (const theme of THEMES) for (const background of ['dark1', DARK_ACCENT[theme]]) {
     const result = compose(theme, slideOn(background, { bullets: medium }));
     assert.equal(result.steps.length, 1, `${theme}: the tiles are kept`);
     assert.equal(list(result).text.fontSize, 56);

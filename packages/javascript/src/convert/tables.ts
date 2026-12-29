@@ -1,7 +1,7 @@
 // Conversions that read or write a table: list, timeline, text and a set of metric blocks. Each returns the
 // new content field and records what it cannot carry. Internal module.
 import { type Json, type Loss, type Obj, type Run, hasFormatting, isRecord, plainOf, refuse, runsOf } from "./shared.js";
-import { rowCells, rowId } from "../table.js";
+import { cellReading, isCellObject, rowCells, rowId } from "../table.js";
 
 // FR-02: list items, table rows and timeline events convert one to one, so an entry keeps its id across the conversion (the old block is
 // replaced, so the id stays unique). An entry without an id gets none: converting never mints one.
@@ -24,13 +24,15 @@ export interface TableOptions {
 export interface CellInfo {
   value: Json;
   styled: boolean;
+  /** OPF 0.40: the cell draws an icon, which only a table cell can. */
+  icon?: boolean;
   merged: boolean;
   /** RR-54: the cell (or DataColumn header) carries a number format. */
   formatted?: boolean;
 }
 export function cellOf(raw: Json): CellInfo {
-  if (isRecord(raw) && Object.hasOwn(raw, "value")) {
-    return { value: raw.value, styled: isRecord(raw.style) && Object.keys(raw.style).length > 0, merged: (raw.colSpan ?? 1) > 1 || (raw.rowSpan ?? 1) > 1, formatted: typeof raw.format === "string" };
+  if (isCellObject(raw)) {
+    return { value: cellReading(raw) as Json, ...(raw.icon !== undefined ? { icon: true } : {}), styled: isRecord(raw.style) && Object.keys(raw.style).length > 0, merged: Number(raw.colSpan ?? 1) > 1 || Number(raw.rowSpan ?? 1) > 1, formatted: typeof raw.format === "string" };
   }
   // RR-54: a DataColumn header ({ name, format }) reads as its name.
   if (isRecord(raw) && typeof raw.name === "string") return { value: raw.name, styled: false, merged: false, formatted: typeof raw.format === "string" };
@@ -60,6 +62,7 @@ function readCells(table: Obj, loss: Loss, purpose: string, allowMerged = false)
         loss.note("merged cells");
       }
       if (cell.styled) loss.note("cell styles");
+      if (cell.icon) loss.note("cell icons");
       if (cell.formatted) loss.note("number formats");
     }
   }
@@ -170,8 +173,8 @@ export function tableToTimeline(table: Obj, options: TableOptions, loss: Loss): 
     const event: Obj = {};
     if (ids[index] !== undefined) event.id = ids[index];
     if (roles.when !== undefined && !valueEmpty(row[roles.when])) event.when = flat(row[roles.when]);
-    event.what = flat(row[roles.what!]);
-    if (roles.description !== undefined && !valueEmpty(row[roles.description])) event.description = flat(row[roles.description]);
+    event.what = valueText(row[roles.what!]);
+    if (roles.description !== undefined && !valueEmpty(row[roles.description])) event.description = valueText(row[roles.description]);
     return event;
   });
   return events;
@@ -225,7 +228,7 @@ export function tableToMetrics(table: Obj, loss: Loss): Json[] {
     const raw = row[roles.value!];
     if (valueEmpty(raw)) throw refuse(`Row ${rowIndex + 1} has no value, so it cannot be a metric.`, { row: rowIndex });
     const metric: Obj = { value: typeof raw === "number" ? raw : text(raw) };
-    if (roles.label !== undefined && !valueEmpty(row[roles.label])) metric.label = text(row[roles.label]);
+    if (roles.label !== undefined && !valueEmpty(row[roles.label])) metric.label = valueText(row[roles.label]);
     if (roles.unit !== undefined && !valueEmpty(row[roles.unit])) metric.unit = text(row[roles.unit]);
     if (roles.delta !== undefined && !valueEmpty(row[roles.delta])) metric.delta = typeof row[roles.delta] === "number" ? row[roles.delta] : text(row[roles.delta]);
     if (roles.trend !== undefined && !valueEmpty(row[roles.trend])) {
@@ -238,7 +241,7 @@ export function tableToMetrics(table: Obj, loss: Loss): Json[] {
       if (sentiment === "positive" || sentiment === "negative" || sentiment === "neutral") metric.sentiment = sentiment;
       else loss.note("sentiment values other than positive, negative or neutral");
     }
-    if (roles.description !== undefined && !valueEmpty(row[roles.description])) metric.description = text(row[roles.description]);
+    if (roles.description !== undefined && !valueEmpty(row[roles.description])) metric.description = valueText(row[roles.description]);
     return { metric };
   });
 }

@@ -43,7 +43,7 @@ const squash = text => text.replace(/[\s︎️]+/g, '');
 function nameDeck(name, sample) {
   return {
     $schema: 'https://openpresentation.org/schema/opf/v1', name: `Script name fixture ${name} ${sample.id}`, ...(sample.language ? {language: sample.language} : {}),
-    design: {fontScheme: {major: name, minor: name, eastAsian: {major: name, minor: name}, complexScript: {major: name, minor: name}}},
+    design: {fontScheme: {heading: name, body: name, eastAsian: {heading: name, body: name}, complexScript: {heading: name, body: name}}},
     // LH-188: the subtitle keeps the slide a content slide, so the text is set at its role size in both faces.
     slides: [{id: 'a', title: sample.text, subtitle: sample.text, text: [{text: sample.text}, {text: sample.text, bold: true}]}],
   };

@@ -22,6 +22,7 @@
 // one gray per context series (or slice), stepped 11 L* apart in the order they come (the first the strongest), so stacked segments and
 // neighboring slices stay apart; at 3:1 against the backdrop, or at 1.6:1 when every context mark carries its text (`labeled`).
 import {chartNumber, tableKeyText, type ResolvedChartData} from './chart-data.js';
+import {chartStatesSeriesColor} from './chart-style.js';
 import {monthOf} from './chart-time-order.js';
 import {numberFormatSectionFor} from './variables.js';
 
@@ -111,7 +112,7 @@ function focusMatcher(language: string) {
  * and `data` its resolved data; `language` the deck language.
  */
 export function chartTitleFocus(chart: unknown, data: ResolvedChartData, options: {text?: string; language?: string} = {}): ChartLayerFocus | undefined {
-  if (!record(chart) || !data.ok || data.combo || chart.highlight !== undefined || chart.colors !== undefined || !options.text?.trim()) return undefined;
+  if (!record(chart) || !data.ok || data.combo || chart.highlight !== undefined || chart.colors !== undefined || chartStatesSeriesColor(chart) || !options.text?.trim()) return undefined;
   const type = typeof chart.type === 'string' ? chart.type.trim().toLowerCase() : '';
   if (!FOCUS_TYPES.has(type) || data.columns.length < 2 || !data.rows.length) return undefined;
   const circular = type === 'pie' || type === 'doughnut';
@@ -261,7 +262,7 @@ export function focusHits(keys: readonly string[], sources: readonly FocusSource
 
 /** The chart types a focus applies to, with the data it needs (LH-105's guards). */
 function focusable(chart: unknown, data: ResolvedChartData): chart is Record<string, unknown> {
-  if (!record(chart) || !data.ok || data.combo || chart.highlight !== undefined || chart.colors !== undefined) return false;
+  if (!record(chart) || !data.ok || data.combo || chart.highlight !== undefined || chart.colors !== undefined || chartStatesSeriesColor(chart)) return false;
   const type = typeof chart.type === 'string' ? chart.type.trim().toLowerCase() : '';
   if (!FOCUS_TYPES.has(type) || data.columns.length < 2 || !data.rows.length) return false;
   return !((type === 'pie' || type === 'doughnut') && data.columns.length !== 2);
@@ -292,6 +293,13 @@ export function tableHighlightRows(highlight: unknown, rows: readonly (readonly 
   if (!record(highlight) || !Array.isArray(highlight.rows)) return [];
   const names = new Set(highlight.rows.filter((name): name is string => typeof name === 'string'));
   return rows.flatMap((row, index) => names.has(tableKeyText(row[0])) ? [index] : []);
+}
+
+/** OPF 0.40: the columns `table.highlight.columns` names, by their header text. */
+export function tableHighlightColumns(highlight: unknown, columns: readonly unknown[] | undefined): number[] {
+  if (!record(highlight) || !Array.isArray(highlight.columns)) return [];
+  const names = new Set(highlight.columns.filter((name): name is string => typeof name === 'string'));
+  return (columns ?? []).flatMap((header, index) => names.has(record(header) && typeof header.name === 'string' ? header.name : tableKeyText(header)) ? [index] : []);
 }
 
 /**

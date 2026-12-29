@@ -10,7 +10,7 @@ const text = value => typeof value === 'string' ? value : value.map(run => typeo
 const fixture = anchor => ({
   design: {fontScheme: 'roboto', title: { align: 'start' }},
   extensions: note,
-  slides: [{title: 'Decision', blocks: [{region: 'start',id: 'message', text: [{text: 'Bonjour', language: 'fr-FR'}], extensions: note}, {region: 'end',text: literal}], shapes: [{id: 'badge', shape: 'rect', decorative: true, at: {block: 'message', edge: 'center', ...anchor}}]},
+  slides: [{title: 'Decision', blocks: [{region: 'start',id: 'message', text: [{text: 'Bonjour', language: 'fr-FR'}], extensions: note}, {region: 'end',text: literal}], shapes: [{id: 'badge', shape: {name: 'rectangle', decorative: true}, at: {block: 'message', edge: 'center', ...anchor}}]},
   {title: 'Data', table: {columns: ['Field'], rows: [[literal], [{value: [{text: 'Bonjour', language: 'fr-FR'}], style: {align: 'start', borders: {start: {width: 2}}}}]]}}],
 });
 
@@ -90,7 +90,7 @@ test('legacy typed tags migrate logical words and pixel anchors; current native 
 test('legacy scalar datasets stay exact while chart/table references recover and native cache edits win', async () => {
   const dataset = {columns: ['Category', 'Value', 'Note'], rows: [['A', 10, literal], ['B', 20, 'Bonjour']]};
   const chart = {type: 'column', data: {dataset: 'vocabulary', fields: ['Category', 'Value']}};
-  const table = {dataset: 'vocabulary', fields: ['Category', 'Note']};
+  const table = {data: {dataset: 'vocabulary', fields: ['Category', 'Note']}};
   const source = {design: {fontScheme: 'roboto'}, datasets: {vocabulary: dataset}, slides: [{title: 'Values', chart}, {title: 'Notes', table}]};
   const bytes = await toPptx(source);
   const current = await fromPptx(bytes);

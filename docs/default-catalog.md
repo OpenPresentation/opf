@@ -28,7 +28,7 @@ kind and then by id:
 ```
 
 - **`default`** is the catalog bare ids come from. It needs a `source` when it holds records. Omitted: bare ids fall
-  back to the host's default catalog. `"default": false`: no catalog fallback at all, so every bare id must be embedded.
+  back to the host's default catalog. `"default": "none"`: no catalog fallback at all, so every bare id must be embedded.
 - **`custom`** holds the records the document defines itself. It has no source. Forking a catalog record copies it here
   under a new id, so the change of ownership is visible.
 - **Any other name** (lowercase kebab-case) is an extra catalog, identified by its `source`: an HTTPS URL or a `pkg:`
@@ -44,7 +44,8 @@ Every content reference is a bare `id` or `name:id`, and every prefix must name 
 otherwise, a format error that engines reject at their format check). URLs and `pkg:` strings are not references; a named group replaces them. The references are
 `Slide.layout`, `design.theme`, `design.colorScheme` (or its `id`), `design.fontScheme` (or its `id`), the same three on
 `Slide.design`, `narrative`, `audience`, `purpose` and `tone` (a string or an object's `id`), a theme record's
-`colorScheme` and `fontScheme`, and a `language` object's `fontScheme` and `googleFontScheme`. An `audience` or
+`colorScheme` and `fontScheme`, the `extends` of a theme, color scheme or font scheme ([Records that build on a
+record](extends.md)), and a `language` object's `fontScheme` and `googleFontScheme`. An `audience` or
 `purpose` string that is not an id (it has spaces, capitals or punctuation) is free text, never looked up.
 
 ## Resolution
@@ -73,7 +74,7 @@ matched by `source`.
 > **The host-default rule.** The first registered catalog is the default for documents that omit `catalogs.default`:
 > their bare ids resolve in `custom`, then in that catalog. A document whose `default` names a `source` uses the
 > registered catalog with that source, and nothing when the host did not register it, even if it registered others.
-> `"default": false` uses no catalog for bare ids. Without the `catalogs` option the browser build and every engine
+> `"default": "none"` uses no catalog for bare ids. Without the `catalogs` option the browser build and every engine
 > register nothing, so only what the document embeds resolves; in Node, core's file API and `validate`,
 > `createValidator().validate`, `stats`, `paginate`, `embed` and `edit` register `gallery`, as the CLI does. Hosts (the CLI, the editor app, the sites)
 > register `@openpresentation/gallery`; libraries and engines pass the option through.
@@ -115,14 +116,15 @@ resolving again.
 `darkLayoutPreviews`, `darkLayoutPreviewIndex` and `getLayoutPreview(id, "dark")` for the same slide on the dark theme.
 `layoutPreviewSamples` names the photographs a preview embeds, with their license.
 
-The region-list source contract (FA-33) reads catalog record generation `CATALOG_SCHEMA = 4` (exported from core).
+The region-list source contract (FA-33) reads catalog record generation `CATALOG_SCHEMA = 5` (exported from core).
 This package compatibility generation is separate from the layout schema URI: layout records retain
-`https://openpresentation.org/schema/opf-layout/v2` and per-kind `schemaVersion: 2`. Generation 4 refuses
+`https://openpresentation.org/schema/opf-layout/v1` and per-kind `schemaVersion: 1`. Generation 4 refuses
 generation-3 Gallery records because `areas`, `columns`, `rows` and the `regions` map no longer validate; like generation 3
-(nested area arrays) it does not introduce a `/v3` schema URI.
+(nested area arrays) it does not introduce a new schema URI. Generation 5 (OPF 0.40) refuses generation-4 font schemes,
+which name `major` and `minor` where records now name `heading` and `body`; `opf fix` rewrites an embedded copy.
 
 Core reads catalog schema `CATALOG_SCHEMA` (exported from its root) and the gallery declares the one its records target
-(`CATALOG_SCHEMA`, `opf.catalogSchema`). The seven packages release in lockstep at one version, so there is no runtime
+(`CATALOG_SCHEMA`, `opf.catalogSchema`). The eight packages release in lockstep at one version, so there is no runtime
 check (the former `gallery-schema-mismatch` refusal of the Node defaults and the CLI was removed in MR-62, with no alias):
 `pnpm check:catalog-schema` fails the build when the two constants differ. A third-party catalog still declares its own
 generation the same way. No browser entry of core imports catalog data; `pnpm check:catalog-free` holds that with an
@@ -136,7 +138,7 @@ the same records from `@openpresentation/gallery`, where `defaultCatalog` is `ga
 ## Authoring helpers
 
 - **`embed(document, { catalogs })`** embeds each referenced record once, in the group it resolves in, together with
-  the records it references (a theme's color and font schemes). A bare id from the host default goes under
+  the records it references (a theme's color and font schemes, and the records they build on). A bare id from the host default goes under
   `catalogs.default` with the catalog's source. Records already embedded are kept as they are, except a copy of a built-in
   layout from before OPF 0.35 that fails the layout schema: `catalogs.default` mirrors the built-in records, so it takes the
   current record first (`refreshed`; see [the 0.35 migration note](migrations/0.35.md#self-contained-decks-embedded-copies-of-built-in-layouts)); a copy
@@ -161,7 +163,8 @@ the same records from `@openpresentation/gallery`, where `defaultCatalog` is `ga
   rewrites every reference to the copy, qualified references inside other records included, so the original is dropped
   from its group; an editor calls it on the first edit of a catalog record and applies the edit to the copy.
 - **`updateFromCatalog(document, catalogs, refs?)`** compares the records embedded under `default` and the named groups
-  with the registered catalogs' current ones and returns `{ changes, patch }`. Nothing changes until the author applies
+  with the registered catalogs' current ones and returns `{ changes, patch }`. A change says which `version` the deck has
+  (`embeddedVersion`) and which one the catalog is at (`currentVersion`); a catalog older than the deck's copy is no change. Nothing changes until the author applies
   `patch` (`applyPatch`); `custom` records are never compared.
 - **`resolveReference`**, **`parseReference`** and **`catalogRecords`** (the records a picker can offer, with the
   reference to write for each) are the building blocks.
@@ -304,7 +307,7 @@ are not OPF records and link their catalog index with `Link: <…/<kind>/index.j
 | `audiences` | `audiences` | `opf-audience/v1` | content, `audience` | mirror |
 | `color-schemes` | `colorSchemes` | `opf-color-scheme/v1` | content, `design.colorScheme` | mirror |
 | `font-schemes` | `fontSchemes` | `opf-font-scheme/v1` | content, `design.fontScheme` | mirror |
-| `layouts` | `layouts` | `opf-layout/v2` since 0.19 | content, `Slide.layout` | authored in `packages/gallery` |
+| `layouts` | `layouts` | `opf-layout/v1` | content, `Slide.layout` | authored in `packages/gallery` |
 | `narratives` | `narratives` | `opf-narrative/v1` | content, `narrative` | mirror |
 | `purposes` | `purposes` | `opf-purpose/v1` | content, `purpose` | mirror |
 | `themes` | `themes` | `opf-theme/v1` | content, `design.theme` | mirror |

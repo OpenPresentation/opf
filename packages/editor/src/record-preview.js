@@ -6,8 +6,8 @@ const isObject = (value) => Boolean(value) && typeof value === "object" && !Arra
 const HEX = /^#[0-9a-f]{3,8}$/i;
 /** The id a scheme reference names, written as a string or as an object with overrides. */
 export const recordId = (reference) => (isObject(reference) ? reference.id : reference);
-const cssColor = (value) => (typeof value === "string" && HEX.test(value) ? value : undefined);
-const paint = (node, color) => {
+export const cssColor = (value) => (typeof value === "string" && HEX.test(value) ? value : undefined);
+export const paint = (node, color) => {
   if (color) node.style.backgroundColor = color;
   return node;
 };
@@ -18,7 +18,7 @@ export const faceOf = (family) => `"${family.replace(/["\\]/g, "")}", var(--opf-
 
 // A small slide in the theme's own colors: its background, a title bar, two lines of text and an accent.
 export function themeThumb(doc, record, scheme = {}) {
-  const slot = typeof record.background?.slot === "string" ? record.background.slot : "light1";
+  const slot = Object.hasOwn(scheme, record.background) ? record.background : "light1";
   const dark = /^dark/.test(slot);
   const ink = cssColor(scheme[dark ? "light1" : "dark1"]);
   const line = () => paint(el(doc, "span", { class: "opf-design-menu-thumb-line" }), ink);

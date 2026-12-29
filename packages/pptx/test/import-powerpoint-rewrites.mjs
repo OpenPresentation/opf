@@ -7,12 +7,12 @@
 //    the category returns;
 // 3. a table's shared cell edges, which the save leaves as one line, the left or upper cell's: a cell without its own line takes its
 //    neighbor's (sharedEdges);
-// 4. a picture crop's zero edges, which the save drops, and the element when no edge is left (document-provenance.js withCropEdges).
+// 4. a picture crop's zero edges, which the save drops, and the element when no edge is left (document-provenance.js withCropEdges);
+// 5. the whitespace the export writes inside a back picture, which the save removes (withPictureSpaces).
 // Each case is written by hand in the form PowerPoint writes (the native-testing notes). A real change still counts: another code, a
-// `General` code on a series whose labels show values, another line on a shared edge, another crop. Two cases stay open (an export
-// change, so a reseal decision): the whitespace the export writes inside a back picture, which a save removes, and two cells whose
-// styles state different lines for their shared edge. Their current results are pinned below so the export change flips them on purpose.
-// Section 5 pins the export bytes of the four decks: the importer's normalizations change no export.
+// `General` code on a series whose labels show values, another line on a shared edge, another crop. One case stays open (an export
+// change, so a reseal decision): two cells whose styles state different lines for their shared edge. Its current result is pinned below
+// so the export change flips it on purpose. The last section pins the export bytes of the four decks: the importer's normalizations change no export.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
@@ -181,17 +181,21 @@ let checks = 0;
   const {imported, diagnostics} = await read({...files, ...saved});
   assert.deepEqual(codes(diagnostics), [], 'no design-reference-changed');
   // The picture itself imports as its bytes (a data: URI, I4); the background's other keys return as authored.
-  const withoutSource = ({src, ...rest}) => ({...rest, source: /^data:image\/png;base64,/.test(src)});
-  for (const index of [0, 1, 2]) assert.deepEqual(withoutSource(background(imported, index)), withoutSource({...decks.backgrounds.slides[index].design.background, src: 'data:image/png;base64,'}));
+  const withoutSource = ({image: {src, ...picture}, ...rest}) => ({...rest, picture, source: /^data:image\/png;base64,/.test(src)});
+  for (const index of [0, 1, 2]) assert.deepEqual(withoutSource(background(imported, index)), withoutSource({image: {...decks.backgrounds.slides[index].design.background.image, src: 'data:image/png;base64,'}}));
   // Another crop is a change.
   const recropped = await read({...files, [slides[0]]: strToU8(cropped.replace(/<a:srcRect l="(\d+)"/, '<a:srcRect l="1000"'))});
   assert.deepEqual(codes(recropped.diagnostics), ['design-reference-changed']);
-  // Open (an export change, a reseal decision): the save also removes the whitespace the export writes inside the back picture, which
-  // import cannot rebuild, so a saved back picture still reads as a changed background.
+  // The save also removes the whitespace the export writes inside the back picture.
   assert.match(back, /<p:pic>\s+<p:nvPicPr>/, 'the export writes whitespace inside the back picture');
-  const stripped = await read({...files, [slides[2]]: strToU8(dropZeroEdges(back).replace(/>\s+</g, '><'))});
-  assert.deepEqual(codes(stripped.diagnostics), ['design-reference-changed'], 'open: whitespace inside a back picture');
-  checks += 10;
+  const spaceless = dropZeroEdges(back).replace(/>\s+</g, '><');
+  const stripped = await read({...files, [slides[2]]: strToU8(spaceless)});
+  assert.deepEqual(codes(stripped.diagnostics), [], 'whitespace inside a back picture');
+  assert.deepEqual(withoutSource(background(stripped.imported, 2)), withoutSource({image: {...decks.backgrounds.slides[2].design.background.image, src: 'data:image/png;base64,'}}));
+  // Another crop of it is still a change.
+  const moved = await read({...files, [slides[2]]: strToU8(spaceless.replace(/(<p:pic>[\s\S]*?<a:srcRect l=")\d+"/, (_all, start) => `${start}1000"`))});
+  assert.deepEqual(codes(moved.diagnostics), ['design-reference-changed']);
+  checks += 12;
 }
 
 // 5. No export byte moves: the four decks export as before the importer's normalizations (measured on the base of this change and on
@@ -210,11 +214,12 @@ let checks = 0;
     // 0.7973); nothing else in the deck moves.
     breaks: '344c81eeb57449440923b43954a32fe666b36e8478bb8b3bd0eb6966706efe3d',
     tables: '707701145e0b02b1ed9c88dcebc6fa94e122ef7b4e5e8c5de828f242d3ffd91e',
-    backgrounds: '38568d9b1a84fe0f315d92cf08d12d083ef7bdf6b2f7ab39d7b0f8690123e037'
+    // OPF 0.40 re-pinned backgrounds: only the stored slide records (ppt/tags) moved, to the new background form; every slide part is the same.
+    backgrounds: '57f4dc4bf45cc649a74f47e0f90e65a73a992bf12d6fc971fba7c52c52e5a70e'
   };
   const sha = bytes => createHash('sha256').update(bytes).digest('hex');
   assert.deepEqual(Object.fromEntries(Object.entries(exported).map(([name, bytes]) => [name, sha(bytes)])), BEFORE);
   checks++;
 }
 
-console.log(`import-powerpoint-rewrites passed (${checks} checks): saved chart caches, CR LF categories, shared table edges and zero crop edges keep their records; two open cases pinned.`);
+console.log(`import-powerpoint-rewrites passed (${checks} checks): saved chart caches, CR LF categories, shared table edges and zero crop edges and back pictures keep their records; one open case pinned.`);

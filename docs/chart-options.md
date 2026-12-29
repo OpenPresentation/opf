@@ -19,7 +19,7 @@ Four optional fields on the `Chart` object (the fourth, `highlight`, has [its ow
   "chart": {
     "type": "column",
     "data": { "columns": ["Quarter", "Revenue"], "rows": [["Q1", 12], ["Q2", 18]] },
-    "axisTitles": { "category": "Quarter", "value": "Revenue ($M)" },
+    "axes": { "category": { "title": "Quarter" }, "value": { "title": "Revenue ($M)", "min": 0, "max": 30 } },
     "legend": "bottom",
     "dataLabels": { "content": ["value"], "position": "outside-end" }
   }
@@ -28,22 +28,132 @@ Four optional fields on the `Chart` object (the fourth, `highlight`, has [its ow
 
 | Field | Values | Absent means |
 | --- | --- | --- |
-| `axisTitles` | `{ category?: string, value?: string, secondary?: string }` (`secondary`: combo charts) | no axis titles (today) |
+| `axes` | `{ category?, value?, secondary? }`, each `{ title?, min?, max? }` (`secondary`: combo charts) | no axis titles, and ends [chosen from the data](#value-axis) |
 | `legend` | `none`, `top`, `bottom`, `left`, `right` | a line chart of two to four series names its series at the [line ends](#defaults-follow-few) and a pie or one-series doughnut names its slices, with no legend (each falls back to its legend when the names do not fit); a column, bar, area or combo chart of two to four series shows its legend in the [header row](#chart-layer-small-charts-and-the-header-row) above the plot; other multi-series charts and pie and doughnut charts a legend at the right; none for a single-series chart |
 | `dataLabels` | `"none"`, `"all"`, `"highlighted"`, `"related"` or `{ content?, position?, separator?, marks? }` | no data labels, except on a [small chart](#chart-layer-small-charts-and-the-header-row), which labels its values, and the [direct labels](#defaults-follow-few) of line, pie and doughnut charts; the funnel and treemap constructs keep the labels they draw by default (values, category names) |
 
-`axisTitles.category` titles the axis that carries the row labels: the horizontal axis of a column, line, area, histogram, pareto, waterfall and box-and-whisker chart, the **vertical** axis of a bar chart and the X axis of a scatter chart. `axisTitles.value` titles the other one. A named `legend` position shows the legend there even for a single-series chart; `none` hides it.
+`axes.category.title` titles the axis that carries the row labels: the horizontal axis of a column, line, area, histogram, pareto, waterfall and box-and-whisker chart, the **vertical** axis of a bar chart and the X axis of a scatter chart. `axes.value.title` titles the other one. `min` and `max` fix where an axis of numbers starts and ends ([below](#where-an-axis-starts-and-ends-min-max)). A named `legend` position shows the legend there even for a single-series chart; `none` hides it.
 
 `dataLabels: "all"` is `{ "content": ["value"], "position": "auto" }` (0.37 wrote `true`), `dataLabels: "highlighted"` is `{ "marks": "highlighted" }` and `dataLabels: "related"` is `{ "marks": "related" }`. One content part can be a bare string: `"content": "category"` is `["category"]`. `dataLabels: "none"` (0.37: `false`) draws no labels: on a small chart it switches the default value labels off and brings the value axis back, and on the funnel and treemap constructs, which label their marks by default, it removes those labels (`resolveChartOptions` reports `dataLabelsOff`). In the object form:
 
 - `content`: any of `category`, `value`, `percent` (default `["value"]`). A label shows the selected parts in the fixed order category, value, percent, joined by `separator` (default `", "`). Values print in the General number format (twelve significant digits), `percent` as the integer share of the total (`0%`), `category` as the category name (the X value on a scatter chart).
 - `position`: `auto` (default), `center`, `inside-end`, `inside-base`, `outside-end`, `above`, `below`, `left`, `right`. `auto` is the type's default in the table below (a clustered column or bar chart with `errorBars` takes `inside-base`, the foot of the column, so the error bars do not cross the labels; write `outside-end` to keep them above); the engines write that concrete position, so the preview and PowerPoint do not each pick their own.
 - `separator`: text between the parts.
+- `fontSize`, `color`, `chip` (0.40): the labels' size in points, their text color and the color of a rounded box behind each. See [the form of bars, slices and labels](#the-form-of-bars-slices-and-labels).
 - `marks` (0.38): which marks carry a label. A label never changes a mark's color: `highlight` says what the story is about, `marks` says which numbers the reader needs.
   - `"all"` (default) labels every mark; `"highlighted"` only the marks the chart's `highlight` names; `"related"` those and the marks `highlight.related` names (the tiers are nested; without related names it is the same as `"highlighted"`).
   - `{ "tier"?, "series"?, "categories"? }` labels the marks of the tier (`"highlighted"` or `"related"`) and the named marks together; with no `tier`, exactly the named marks. Names match as in `highlight`, and a name the chart does not have is a `chart-highlight-unknown-name` error. `{ "tier": "highlighted", "categories": ["Chairs"] }` labels the story mark and one context bar the reader needs for scale; `{ "categories": ["2024"] }` on a line chart labels the end of each line.
   - Supported on column, bar, line, area, pie, doughnut, radar and the XY types (`scatter`, `scatter-straight-lines`, `scatter-straight-lines-with-markers`, `bubble`). On any other type every mark is labeled and the engines report `chart-option-adapted` at `dataLabels.marks`; so they do for a tier on a chart whose `highlight` names nothing (named marks are still labeled).
   - A chart that labels only some marks keeps its value axis (a [small chart](#chart-layer-small-charts-and-the-header-row) drops it only when every mark shows its value). In PowerPoint the labels are the chart's own: the marks that are not chosen carry a deleted label (`c:dLbl` with `c:delete`), so a reader can bring one back in the Format Data Labels pane.
+
+## The form of bars, slices and labels
+
+OPF 0.40. `bars` and `slices` say how the marks look, and three keys of `dataLabels` how the labels look. Each part stands on its own, and a chart without them draws as before.
+
+```json
+{
+  "chart": {
+    "type": "column",
+    "data": { "columns": ["Quarter", "Revenue"], "rows": [["Q1", 41], ["Q2", 47], ["Q3", 44], ["Q4", 55]] },
+    "bars": { "width": 0.4, "radius": 10 },
+    "dataLabels": { "fontSize": 16, "chip": "accent3" }
+  }
+}
+```
+
+| Key | Values | Where |
+| --- | --- | --- |
+| `bars.width` | the share of a category's space its bars fill together, above 0 to 1 (no gap). Absent: two thirds for stacked bars, five ninths for one bar, five sevenths for two side by side | column, bar, their stacked and 100% stacked forms, combo |
+| `bars.radius` | radius of the corners at the value end, in reference pixels; at most half the bar's thickness is drawn | bars that stand side by side: column, bar, a combo's unstacked columns |
+| `bars.arrange` | `side-by-side` (default) or `stacked` | a combo's columns; every other type says it by its name |
+| `slices.hole` | the hole as a share of the doughnut's width, 0.1 to 0.9 (default 0.5) | doughnut |
+| `slices.startAngle` | where the first slice starts, degrees clockwise from the top, 0 to 360 (default 0) | pie, doughnut |
+| `slices.pulled` | category names of the slices drawn apart from the others; an unknown name is a `chart-highlight-unknown-name` error | pie, doughnut of one ring |
+| `dataLabels.fontSize` | points | column, bar, line, area, pie, doughnut, radar, combo and the XY types |
+| `dataLabels.color` | any `ColorRef`, drawn as written | the same types |
+| `dataLabels.chip` | any `ColorRef`: a rounded box behind each label. Without a `color` the text takes the color that reads on it | the same types |
+
+A part the type cannot draw is ignored with a `chart-option-adapted` warning, for example rounded corners on stacked bars, or `pulled` on a doughnut of several rings.
+
+- **Labels around a doughnut.** `dataLabels.position: "outside-end"` on a doughnut of one ring sets the labels around it, and the ring shrinks to make room. `auto` and `center` keep them inside the ring.
+- **PowerPoint.** The chart stays a native, editable chart: `width` is the gap width (a whole percent, at most 500, so one lone bar fills at least a sixth of its space), `hole`, `startAngle` and `pulled` are its own hole size, slice angle and exploded slice, and the label box is the label's own shape. PowerPoint has no rounded bars, so each bar is filled with a picture of a rounded one, stretched over it: a value edited in PowerPoint stretches the corners of its bar (one that changes sign keeps them at its old end), and a bar recolored there becomes square.
+- **Import** reads the gap width, the hole, the angle, exploded slices and stacked combo columns of any PowerPoint chart, and the rounded corners of an OPF export.
+- **Other apps.** LibreOffice draws every doughnut with a hole of one half and squares the label boxes.
+
+## The look of axes and single series
+
+OPF 0.40. Beside its title and ends, an entry of `axes` styles its axis, and an entry of `series` styles one series, named by its data column. A chart without them draws as before, and so does every series it does not name.
+
+```json
+{
+  "chart": {
+    "type": "line",
+    "data": { "columns": ["Quarter", "Plan", "Actual"], "rows": [["Q1", 40, 44], ["Q2", 52, 49], ["Q3", 60, 66], ["Q4", 72, 70]] },
+    "axes": { "value": { "gridlines": "dot", "step": 25 } },
+    "series": [
+      { "name": "Actual", "stroke": { "width": 5 }, "forecastFrom": "Q3" },
+      { "name": "Plan", "stroke": { "color": "#8A8F98", "dash": "dash" }, "marker": "none" }
+    ]
+  }
+}
+```
+
+| Key of an axis | Values | Absent means |
+| --- | --- | --- |
+| `gridlines` | `"none"`, a dash name (`"dot"` is `{ "dash": "dot" }`) or `{ color?, width?, dash? }` | thin solid lines on the value axis, none on the others |
+| `labels` | `"none"`, or `{ fontSize?, color? }` with the size in points | the chart's text size and its quiet text color |
+| `step` | the distance between two numbers, in the data's unit (percent on a 100% stacked chart); the axis starts and ends on such a number, unless `min` or `max` fixes that end. Axes of numbers only | chosen from the data and the room |
+| `line` | `"none"` or `{ color?, width?, dash? }` | a thin line |
+
+| Key of a series | Values | Where |
+| --- | --- | --- |
+| `name` | the data column, matched exactly; an unknown name is a `chart-mapping-unknown-column` error | required |
+| `stroke` | `"none"` or `{ color?, width?, dash? }` | the line of a line series, the outline of bars, an area or bubbles |
+| `forecastFrom` | a category: from there on the values are a forecast | lines (dashed from the point before it) and bars (drawn as outlines) |
+| `curve` | `straight` (default) or `smooth` | lines |
+| `marker` | `none`, `circle`, `square`, `diamond`, or `{ shape?, size?, fill? }` with the size in points | lines and scatter points |
+| `fill` | any `ColorRef`, or `"none"` for an outline | bars, areas, bubbles, scatter points |
+| `opacity` | 0 to 1 | every series |
+| `dataLabels` | `{ fontSize?, color?, chip? }`, over the chart's own; in a chart with no labels it labels this series alone | every series |
+
+Line widths are reference pixels (4/3 of a point), as in every other `stroke`. Both keys work on the column, bar, line and area families, combo, scatter and bubble charts; elsewhere, and where a part does not fit its series, the engines ignore it with a `chart-option-adapted` warning.
+
+- **Colors.** A series' own color takes its place in `chart.colors`, so its legend entry, its line-end name and its labels follow it. `highlight` still decides which series stand out. The contrast rules check it like a chart color.
+- **Small charts.** A [small chart](#chart-layer-small-charts-and-the-header-row) keeps its value axis when `axes.value` asks for something to be drawn there.
+- **Category gridlines** stand between the categories, and at the points of an area chart, which runs from edge to edge.
+- **PowerPoint.** The chart stays a native, editable chart: every key is the chart's own setting, and a forecast is the format of the points after it, so the dashes stay on their quarters when a value is edited.
+- **Import** gives `axes` and `series` of an OPF export back while the chart still shows them. From any other PowerPoint chart it reads what changes the form: missing gridlines or numbers, category gridlines, dashes, smooth lines, square and diamond markers, outlines without a fill and a forecast part. The sizes and colors of such a chart are its theme's and stay out.
+- **Other apps.** LibreOffice draws a partly dashed line solid, smooths every line of a chart when one is smooth, and ignores a marker's own fill.
+
+## Four fields and changes: `quadrants`, `comparisons`
+
+OPF 0.40. Two marks that explain a chart and move with its numbers.
+
+`quadrants` divides a scatter or bubble chart with an upright and a level line, and names the four fields:
+
+```json
+{ "chart": { "type": "bubble", "quadrants": { "x": 50, "y": 50, "names": ["Quick wins", "Big bets", "Fill-ins", "Time sinks"] } } }
+```
+
+- `x` and `y` are values of the two axes, which grow to hold them. Absent: the middle of the axis. `"quadrants": {}` draws the two lines alone.
+- `names` are read like a page: top left, top right, bottom left, bottom right. Each stands in the outer corner of its field, behind the points. An empty string leaves a field without a name.
+
+`comparisons` states how much a value changed from one category to another, as a bracket above the marks that ends in an arrow:
+
+```json
+{ "chart": { "type": "column", "comparisons": [{ "from": "2022", "to": "2025" }] } }
+```
+
+- `from` and `to` are categories, matched exactly; an unknown name is an error, as for `highlight`. `to` may stand before `from`.
+- `series` picks the series of a chart with several. Absent: the first one, or the whole stack of a stacked chart.
+- `as` is `percentage` (default, `+63%`) or `difference` (`+20`, in the column's number format). A change from zero or less has no percentage and is stated as a difference.
+- `label` replaces the computed text. It does not follow the data.
+- Column, stacked column, line (with or without markers), area and stacked area charts draw them. The plot gives up a line of text and a half per bracket; brackets that would cross stand one over the other. A chart too low for them draws none, with a `chart-option-adapted` warning.
+
+On any other type both are ignored with a `chart-option-adapted` warning.
+
+- **PowerPoint.** The lines, names, brackets and labels are native shapes in one group with the native, editable chart, so they move and resize with it. They do not follow a number edited there: the label keeps its text until the deck is imported and drawn again.
+- **Import** reads them from the shapes: where a line stands on its axis, what a name says, which categories a bracket joins. A line moved or a name typed over in PowerPoint comes back changed. A label that still shows what the export wrote is computed again.
 
 ## Chart emphasis: `highlight`
 
@@ -130,7 +240,7 @@ Core's `chartSeriesPalette(colorScheme)` (on `@openpresentation/opf/composition`
 | 1 to 6 | `accent1` to `accent6` of the resolved color scheme (a slot the scheme leaves out takes the engine default scheme's slot) |
 | 7 to 12 | the same six accents mixed 40% toward white, in the same order (series 7 is a tint of `accent1`) |
 
-Series `i` takes color `i`; a pie, doughnut, treemap or funnel colors category `i` with color `i`. A chart with more than twelve series repeats the list (and `chart-color-only` says so). The `primary`, `secondary` and `accent` role overrides do not reorder the list: series 1 to 3 are always `accent1` to `accent3`, the slots the PPTX export writes as theme colors.
+Series `i` takes color `i`; a pie, doughnut, treemap or funnel colors category `i` with color `i`. A chart with more than twelve series repeats the list (and `chart-color-only` says so). Series 1 to 3 are `accent1` to `accent3`, the slots the PPTX export writes as theme colors, so a scheme that sets `accent1` colors the first series with it.
 
 Both engines then pass the list through `chartPaletteForFill(backdrop, palette, { legible: chartSchemeSeries(chart.colors, colorScheme), soften: true })`, which keeps every series at 3:1 contrast against the backdrop the chart stands on (the card, or the slide background; LH-105: no chart has a panel) and apart from its neighbors, so on a dark panel the colors are lightened, never merged. On a dark panel every series that comes from the scheme (not from an authored `colors` entry) reaches 4.5:1, and series 2 keeps a lightness step of at least 20 (CIE L*) from series 1, so the first two series never read as one blue (LH-55). The palette is read in tiers of six (series 1 to 6, then 7 to 12): a color is kept apart from the colors of its own and earlier tiers only, so the tints never pull the six accents towards each other. Plan a chart's series order for the scheme: put the series that carries the message first (accent1 is the deck's primary), and keep a chart to six series or fewer so no tint is needed. The `highlight` colors above are separate: they come from the primary and the panel, not from this list.
 
@@ -187,6 +297,20 @@ The axis maximum stays near the data (LH-59): it is at most `CHART_AXIS_MAX_OVER
 
 **Bar width and gap (LH-176).** Clustered columns and bars leave a gap of 1.5 bar widths between categories and stand side by side; stacked and 100% stacked ones leave half a bar width and stand on one another (`CHART_BAR_GAP_WIDTH`: DrawingML `c:gapWidth` 150 and 50, `c:overlap` 0 and 100). The gap is a share of one bar, as PowerPoint reads it, so a category of `n` clustered series holds bars of `band / (n + 1.5)` (`chartBarGeometry`): the preview draws that geometry, the PPTX export writes the same gap width and overlap, and a small chart's labels fit against the same bar slot. Before LH-176 the preview read the gap as a share of the whole cluster and drew two series' bars about a third thinner than PowerPoint.
 
+### Where an axis starts and ends: `min`, `max`
+
+`axes.value.min` and `axes.value.max` fix the ends of the value axis, in the data's own unit (`0.2` for 20%). Use them to give two charts the same scale, or to stop at a round goal:
+
+```json
+{ "axes": { "value": { "title": "Revenue ($M)", "min": 0, "max": 30 } } }
+```
+
+- **An axis never cuts off its data.** An end that would leave a plotted value outside the axis is not used: that end follows the data, and the validator says so (`chart-option-adapted` at the key). Columns, bars and areas are measured from zero, so their axis keeps zero whatever `min` says; a line, a stock or an XY chart can start anywhere below its lowest value. Error bars, bands and reference lines count as plotted values.
+- **One end alone** leaves the other to the data. The steps between the ends are the largest round ones that fit both; an end that is not a round step stays where it was written.
+- **Which axes.** The value axis of column, bar, line, area and stacked charts, stock, bullet and combo charts, `axes.secondary` of a combo chart, and both axes of the XY types (`axes.category` is the X axis). A 100% stacked chart always runs to 100%. On any other axis `min` and `max` are ignored with a `chart-option-adapted` warning, and so are both when `min` is not the smaller.
+- **Sibling charts.** A chart that fixes an end does not share its value axis with its siblings.
+- **PPTX.** Every exported value axis has fixed ends (`c:min`, `c:max`), chosen or not. The chart's data record keeps the ones the deck states, and `fromPptx` returns them; an end changed in PowerPoint returns as the number it now has.
+
 ## Category order and waterfall totals
 
 A bar chart (`bar`, `stacked-bar`, `100pct-stacked-bar`) lists its categories top to bottom in data order, the first series at the top of each cluster. The PPTX export writes PowerPoint's reversed category axis (`c:catAx` `c:orientation val="maxMin"`) with the value axis crossing at the last category (`c:valAx` `c:crosses val="max"`), so the value labels stay at the bottom and PowerPoint draws what the preview draws. Column, line and area charts keep their order (reversed only for right-to-left slides).
@@ -235,7 +359,7 @@ Status: LH-105 (layout harvest). The defaults follow Stephen Few (*Show Me the N
 
 **Time order** (`chartCategoriesInTime(labels, { title, language })`). Categories run in time when every label is one family of time point running forward: years (2024, FY24, FY 2025, '24; a span FY24/25), periods (Q1 to Q4, H1 and H2, M1 to M12, and outside English T1 to T4 and S1 and S2, with an optional year: Q1 2024, 2024 Q1, Q1'24, FY24 Q3, 1Q24), weeks and steps (W12, Week 3, Day 4, Sprint 5, and the deck language's words for year, quarter, month, week and day from `Intl.DisplayNames`), months (January, Jan, Sept, with an optional year, in English and the deck language's `Intl.DateTimeFormat` names), dates (2024-03, 2024-03-15, 15.03.2024) and numbers (a strictly increasing sequence). Years and numbers must increase; months, periods and weeks without a year may wrap once (Nov, Dec, Jan); digits of any script count. A reversed run (2026, 2025, 2024) is not in time. Only when the labels are not one family, a category title (the category axis title, else the category column's name) that names a time field (Year, Quarter, Month, Week, Day, Date, Period, Time, Fiscal year, or the deck language's word) makes distinct labels time ordered. P1, P2 (priorities) and an English T1 (a tier) are not periods.
 
-**Validator.** Two info findings (content) say where Few's advice is not followed; they never change the drawing: `opf/chart-dual-axis` for a combo chart with a `secondaryAxis` (two charts read more truly than one with two scales) and `opf/chart-pie-many-slices` for a pie or doughnut of more than five categories (compare them with bars). See [validate.md](validate.md).
+**Validator.** Two info findings (content) say where Few's advice is not followed; they never change the drawing: `opf/chart-dual-axis` for a combo chart with a series on the secondary axis (two charts read more truly than one with two scales) and `opf/chart-pie-many-slices` for a pie or doughnut of more than five categories (compare them with bars). See [validate.md](validate.md).
 
 **Not in this change.** Bars are not sorted by value (the author's order is kept), chart types are not changed, and rotated category labels keep LH-93's rule. The waterfall roles, the value list beside a pie, the values inside stacked segments and the reference marks followed in LH-107 to LH-110 ([Chart marks](#chart-marks-waterfall-roles-value-lists-stacked-labels-reference-marks)).
 
@@ -296,7 +420,7 @@ Every reference participates in its own axis's automatic nice bounds, zero ancho
 - **A stacked area runs edge to edge** (`stack.edge`, any `stacked-area` or `100pct-stacked-area` of two or more categories): the category axis crosses on the tick marks (`c:crossBetween val="midCat"`), the first category on the plot's start and the last on its end, with the plot keeping half of the end category labels' width beyond its edges (`chartPlotInset`) and a fifth of a text size more under the labels, clear of the value axis's zero. The first and last points of each band hold their values inside the band, left-aligned at the start edge and right-aligned at the end edge (`stack.ends`, `areaEnd`; the first category is at the right edge right to left): a value fits when its text lies within half a category band and the band is a text line tall at both ends of the text. PPTX: the chart's own labels at those points are deleted and the values are tagged text boxes (`stack-end`) in the color that contrasts with the band.
 - **A doughnut prints its focus value in its hole** (`valueList.hole`, `doughnutHole`): when a doughnut with a value list has one slice the title names (the LH-105 focus), that slice's value stands in the hole in twice the chart text size, bold, in the slice's color made legible as text, with the slice's category under it at the chart text size when it fits (84% of the hole's width, both lines within 70% of its height); a value that does not fit at 1.25 text sizes leaves the hole empty. The hole is half the doughnut's radius in both engines. PPTX: tagged text boxes (`hole-value`, `hole-name`) centered in core's square.
 
-**The doughnut hole (LH-182).** A doughnut's hole takes the surface the chart stands on, so a deck watermark or a background motif behind the chart does not show through it (only through the hole: around the doughnut it still shows). Core composes the doughnut's square and hole (`layer.doughnut`, `chartDoughnut`): the value list's square when the doughnut has one (LH-108), else the preview's square (the box less its padding and the category legend at the end, 90% of half the shorter side); a doughnut with chart options (`legend`, `axisTitles`, `dataLabels`) has none and keeps an open hole in both engines. The preview draws the doughnut in that square with a surface-colored disk in the hole; the PPTX export pins the plot area to the square (`c:manualLayout`, layoutTarget inner) and lays an ellipse in the surface color under the chart frame at the hole (`c:holeSize` 50 is half the radius), tagged `OPF_CHART_MARK_V1` (role `hole`), which import consumes.
+**The doughnut hole (LH-182).** A doughnut's hole takes the surface the chart stands on, so a deck watermark or a background motif behind the chart does not show through it (only through the hole: around the doughnut it still shows). Core composes the doughnut's square and hole (`layer.doughnut`, `chartDoughnut`): the value list's square when the doughnut has one (LH-108), else the preview's square (the box less its padding and the category legend at the end, 90% of half the shorter side); a doughnut with chart options (`legend`, `axes`, `dataLabels`) has none and keeps an open hole in both engines. The preview draws the doughnut in that square with a surface-colored disk in the hole; the PPTX export pins the plot area to the square (`c:manualLayout`, layoutTarget inner) and lays an ellipse in the surface color under the chart frame at the hole (`c:holeSize` 50 is half the radius), tagged `OPF_CHART_MARK_V1` (role `hole`), which import consumes.
 
 **Thousands grouped by the deck language (LH-141).** Where the author wrote no number format, a whole number of four integer digits or more prints with its thousands grouped by the deck (or slide) language's locale (`groupNumber`, OPF's locale table: "6,240" in English and for a deck without a language, "6.240" in German, "٦,٢٤٠" in Saudi Arabic; Spanish groups only from five digits). LH-106: every label, tick and percentage, grouped or not, is in the language's own digits and decimal separator, so 999 and 1,000 agree (see [numbers in the language's own digits](design-resolution.md#numbers-in-the-languages-own-digits-lh-106-opf-034)). This covers the default value labels (a small chart's, a stacked chart's segments, a pie's or a line's), the pie value list, the doughnut hole value, a line's end labels and a metric's numeric `value` (a string value is the author's text and is never rewritten; a metric has no format field). The rule is per series: a series groups when every value in it is a whole number and one has four digits (`groupsThousands`), so a series with a fraction keeps the General form ("6240.5"). In PowerPoint the series' own data labels take the number format `#,##0` (`GROUPED_LABEL_CODE`; the cache and the value axis keep General, and PowerPoint draws the separators of the viewer's region), so its labels agree with the preview. A format the author wrote (a `DataColumn` `format`) is never regrouped. The value axis follows the same rule (`groupsAxisTicks`): an axis of a column, bar, line or area chart with no number format of its own (its first series' format) whose ticks are whole numbers reaching four digits groups its tick labels by the deck language, and PowerPoint's value axis takes `#,##0` (`sourceLinked="0"`); an axis format the author wrote and a 100% (share) axis stay as they are. Not covered: the labels and axes of a waterfall, funnel, treemap, histogram, pareto, combo or scatter chart.
 
@@ -421,26 +545,27 @@ Status: FA-15 (format audit). A `combo` chart draws clustered columns and line s
       "columns": ["Quarter", { "name": "Revenue", "format": "$#,##0.0" }, { "name": "Margin", "format": "0%" }],
       "rows": [["Q1", 12.4, 0.31], ["Q2", 18.1, 0.34], ["Q3", 21.7, 0.29], ["Q4", 26.3, 0.37]]
     },
-    "lineSeries": ["Margin"],
-    "secondaryAxis": ["Margin"],
-    "axisTitles": { "category": "Quarter", "value": "Revenue ($M)", "secondary": "Margin" }
+    "axes": { "category": { "title": "Quarter" }, "value": { "title": "Revenue ($M)" }, "secondary": { "title": "Margin" } },
+    "series": [{ "name": "Margin", "draw": "line", "axis": "secondary" }]
   }
 }
 ```
 
 | Field | Values | Absent means |
 | --- | --- | --- |
-| `lineSeries` | plotted series names, at least one | the last plotted series is the line |
-| `secondaryAxis` | line series names | every series uses the primary (left) value axis |
-| `axisTitles.secondary` | string | no secondary axis title |
+| `series[].draw` | `column`, `line` | when no entry says `line`, the last plotted series that is not `column` is the line; when one does, the others are columns |
+| `series[].axis` | `value`, `secondary` | the value axis (left) |
+| `axes.secondary` | `{ title?, min?, max? }` | no title, and ends chosen from the data |
 
-- **The plan.** Every plotted series (the `mapping.series` or the positional rule) is drawn as clustered columns, except the ones `lineSeries` names, which are lines with markers. At least one series stays columns, so a `line` that names every series draws the first as columns. A one-series combo chart is drawn as columns. Core's `resolveChartData` returns the plan as `combo` (`{ role: "bar" | "line", axis: "primary" | "secondary" }` per series) and orders the series columns first, then the primary-axis lines, then the secondary-axis lines, so the preview, the PPTX series order and the legend agree.
-- **The secondary axis.** `secondaryAxis` puts line series on a value axis at the right (at the left right to left). It has its own automatic scale and its tick labels use the number format of its first series' column (`DataColumn.format`, for example `0%`); the primary axis uses the first column series' format. Gridlines follow the primary axis. `axisTitles.secondary` titles it, rotated like the primary value title.
+`series` holds one entry for each series that needs one, by the name of its data column; the order of the entries means nothing. Every chart type takes the list, but only a combo chart uses `draw` and `axis`.
+
+- **The plan.** Every plotted series (the `mapping.series` or the positional rule) is drawn as clustered columns, except the ones `draw: "line"` marks, which are lines with markers. At least one series stays columns, so a `series` that draws every series as a line draws the first as columns. A one-series combo chart is drawn as columns. Core's `resolveChartData` returns the plan as `combo` (`{ role: "bar" | "line", axis: "primary" | "secondary" }` per series) and orders the series columns first, then the primary-axis lines, then the secondary-axis lines, so the preview, the PPTX series order and the legend agree.
+- **The secondary axis.** `axis: "secondary"` puts a line series on a value axis at the right (at the left right to left). It has its own automatic scale and its tick labels use the number format of its first series' column (`DataColumn.format`, for example `0%`); the primary axis uses the first column series' format. Gridlines follow the primary axis. `axes.secondary.title` titles it, rotated like the primary value title.
 - **Labels.** One `dataLabels` applies to both parts: column labels sit outside the end and line labels above the points by default; `center` applies to both; a position only one part takes (`inside-end`, `inside-base`, `outside-end` for columns; `above`, `below`, `left`, `right` for lines) applies to that part and the other keeps its default, with a `chart-option-adapted` note. `resolveChartOptions` returns the column position as `dataLabels.position` and the line position as `dataLabels.linePosition`.
 - **Legend.** As for other multi-series charts (right by default, or `legend`); a column series has a square key and a line series a line with a marker.
-- **Validation.** A `lineSeries` or `secondaryAxis` name that is not a column of the data is a `chart-mapping-unknown-column` error. A name that is not plotted, a `secondaryAxis` name that is not a line, a `line` that names every series and a one-series combo chart are `chart-mapping-adapted` warnings. `line`, `secondaryAxis` and `axisTitles.secondary` on any other chart type, and `axisTitles.secondary` on a combo chart without `secondaryAxis`, are `chart-option-adapted` warnings.
-- **PPTX.** One `c:plotArea` holds a clustered column `c:barChart` (primary axes) and a `c:lineChart` with markers. Secondary-axis lines form a second `c:lineChart` on a second `c:valAx` (`axPos r`, `crosses max`) and a deleted second `c:catAx`; the embedded workbook holds every series. Import reads such a plot area (one clustered column group, one or two line groups) back as `combo` with `line` (when it is not the default), `secondaryAxis`, the secondary title and the label position.
-- **Editor.** The chart type picker offers `combo` for data with two or more series, the chart options panel sets which series are lines and which lines use the secondary axis, and switching to another type removes the three fields.
+- **Validation.** A `series` name that is not a column of the data is a `chart-mapping-unknown-column` error, on every chart type. An entry whose column is not plotted, a second entry for one column, a column series on the secondary axis, a list that draws every series as a line and a one-series combo chart are `chart-mapping-adapted` warnings. `draw`, `axis` and `axes.secondary` on any other chart type, and `axes.secondary` on a combo chart with nothing on that axis, are `chart-option-adapted` warnings.
+- **PPTX.** One `c:plotArea` holds a clustered column `c:barChart` (primary axes) and a `c:lineChart` with markers. Secondary-axis lines form a second `c:lineChart` on a second `c:valAx` (`axPos r`, `crosses max`) and a deleted second `c:catAx`; the embedded workbook holds every series. Import reads such a plot area (one clustered column group, one or two line groups) back as `combo` with `series` (when the lines are not the default, or one is on the secondary axis), the secondary title and the label position.
+- **Editor.** The chart type picker offers `combo` for data with two or more series, the chart options panel sets which series are lines and which lines use the secondary axis, and switching to another type removes these settings.
 
 ## How the engines draw and write them
 
@@ -453,7 +578,7 @@ The preview (opf-render) and the PPTX export (opf-pptx) both read `resolveChartO
 - **Plot area.** Every classic chart with axes, and a radar chart, is exported with the preview's plot as an inner manual layout (scatter, bubble, stock and radar since OPF 0.39). A chartex chart cannot carry one, so PowerPoint places the plot of a Pareto chart itself, a few pixels off the preview's.
 - **Highlight (FA-14), preview.** A highlighted mark is filled with the accent color, every other mark with the muted color; series keep their order (the highlighted one is not moved on top), as PowerPoint draws them. A chart without a highlight never calls the highlight code.
 - **Highlight (FA-14), PPTX.** Series colors go into `c:ser/c:spPr` (and `c:marker/c:spPr` on line, scatter and radar series); a per-point color is a `c:dPt` with `c:idx`: `c:dPt/c:spPr` on a column or bar, a circular `c:dPt/c:marker` on a line, the slice fill on a pie or doughnut. The accent is `a:schemeClr val="accent1"` when the deck theme holds the primary exactly (so re-theming in PowerPoint recolors it) and an `a:srgbClr` literal when the contrast adjustment moved it; the muted color is always an `a:srgbClr` literal, because a mix of two theme colors is not one scheme color with `lumMod`/`lumOff`. Data labels inside a mark are written per point where the mark colors differ. Chartex constructs are unchanged.
-- **Import.** `fromPptx` reads the same parts back into `axisTitles`, `legend` and `dataLabels`. A legend equal to the default for that chart (right for multi-series, pie and doughnut; none otherwise) is not recorded, so decks that never set the field import unchanged. Anything the three fields cannot express (per-series label overrides, number formats, rich-text titles, manual layouts) is reported with a diagnostic and not invented. The highlight is not inferred from the colors (a native chart's fills do not say which names were highlighted, and a hand-colored chart must not turn into a highlight): in `full` provenance mode the exporter records the authored `highlight` in the chart's `OPF_DATA_V1` data record, and `fromPptx` restores it while the chart's cached data is unchanged. With `provenance: false` or `'references-only'`, or after the data was edited in PowerPoint (`chart-data-provenance-changed`), the chart imports without a highlight and keeps the colors it shows.
+- **Import.** `fromPptx` reads the same parts back into `axes`, `legend` and `dataLabels`. A legend equal to the default for that chart (right for multi-series, pie and doughnut; none otherwise) is not recorded, so decks that never set the field import unchanged. Anything the three fields cannot express (per-series label overrides, number formats, rich-text titles, manual layouts) is reported with a diagnostic and not invented. The highlight is not inferred from the colors (a native chart's fills do not say which names were highlighted, and a hand-colored chart must not turn into a highlight): in `full` provenance mode the exporter records the authored `highlight` in the chart's `OPF_DATA_V1` data record, and `fromPptx` restores it while the chart's cached data is unchanged, or while only numbers changed (see [chart and table data](chart-table-data.md)). With `provenance: false` or `'references-only'`, or after another edit of the data in PowerPoint (`chart-data-provenance-changed`), the chart imports without a highlight and keeps the colors it shows.
 
 ## Text alternative
 
@@ -470,7 +595,7 @@ A chart that sets none of the four fields draws its type's defaults, including t
 
 ## Not in this change
 
-Per-series data label overrides (column number formats are RR-54, [chart-table-data.md](chart-table-data.md)), a rotated or rich-text axis title, a chart title, a legend that overlays the plot, manual plot-area layout, secondary axes outside combo charts, and trendlines. Charts from external spreadsheets stay descoped (the `ChartDataSource` form was removed from the schema).
+Per-series label content or positions (their look is [`series[].dataLabels`](#the-look-of-axes-and-single-series); column number formats are RR-54, [chart-table-data.md](chart-table-data.md)), a rotated or rich-text axis title, a chart title, a legend that overlays the plot, manual plot-area layout, secondary axes outside combo charts, and trendlines. Charts from external spreadsheets stay descoped (the `ChartDataSource` form was removed from the schema).
 
 A doughnut hole takes the surface color in both engines even when the chart has an explicit legend position or data labels (LH-182). Core retains the current circular plot after legend space is reserved; the preview fills the hole, and PPTX pins that plot with a surface-colored ellipse under the chart. This surface-only mark is consumed on import without discarding authored legend or label options.
 

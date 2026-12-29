@@ -1,6 +1,6 @@
 import { visitContentPayloads } from './content-walk.js';
 import { viewsOf } from './playback.js';
-import { tableRows } from './table.js';
+import { cellContent, cellReading, isCellObject, tableRows } from './table.js';
 import { type Rec, rec } from './rule-design.js';
 import { LOGO_SHAPES } from './logos.js';
 
@@ -58,6 +58,8 @@ export interface TextValue {
 	field: string;
 }
 
+/** The key that holds a table cell's text: none for a plain cell. */
+const cellKey = (cell: unknown): string[] => (isCellObject(cell) ? [Array.isArray(cell.paragraphs) ? 'paragraphs' : cell.value === undefined && cell.alt !== undefined ? 'alt' : 'value'] : []);
 const isText = (value: unknown): value is string | readonly unknown[] => typeof value === 'string' || Array.isArray(value);
 
 export function textValues(slide: Rec, slidePath: string): TextValue[] {
@@ -85,17 +87,14 @@ export function textValues(slide: Rec, slidePath: string): TextValue[] {
 			table.columns.forEach((cell: unknown, c: number) => {
 				const styled = rec(cell);
 				// RR-54: a DataColumn header ({ name, format }) shows its name.
-				if (!Object.hasOwn(styled, 'value') && typeof styled.name === 'string') push(at('table', 'columns', c, 'name'), styled.name, 'table-header', 'table');
+				if (!isCellObject(cell) && typeof styled.name === 'string') push(at('table', 'columns', c, 'name'), styled.name, 'table-header', 'table');
 				else {
-					const value = Object.hasOwn(styled, 'value') ? styled.value : cell;
-					push(at('table', 'columns', c, ...(Object.hasOwn(styled, 'value') ? ['value'] : [])), value, 'table-header', 'table');
+					push(at('table', 'columns', c, ...cellKey(cell)), cellContent(cell, true), 'table-header', 'table');
 				}
 			});
 		tableRows(table).forEach((row, r) => {
 			row.cells.forEach((cell: unknown, c: number) => {
-				const styled = rec(cell);
-				const value = Object.hasOwn(styled, 'value') ? styled.value : cell;
-				push(at('table', 'rows', r, ...(row.object ? ['cells'] : []), c, ...(Object.hasOwn(styled, 'value') ? ['value'] : [])), value, 'table', 'table');
+				push(at('table', 'rows', r, ...(row.object ? ['cells'] : []), c, ...cellKey(cell)), cellReading(cell), 'table', 'table');
 			});
 		});
 		// An image callout's text is plain; the rules that read text (placeholders, language) see it too.
@@ -116,15 +115,19 @@ export function textValues(slide: Rec, slidePath: string): TextValue[] {
 		else if (metric && typeof metric === 'object')
 			for (const key of ['value', 'label', 'unit', 'delta']) {
 				const value = metric[key];
-				if (typeof value === 'string') push(at('metric', key), value, 'metric', 'metric');
+				if (isText(value)) push(at('metric', key), value, 'metric', 'metric');
 			}
+		// Runs of a description carry colors, sizes and links of their own, which the rules that read runs check.
+		if (Array.isArray(rec(metric).description)) push(at('metric', 'description'), rec(metric).description, 'metric', 'metric');
 		const timeline = node.timeline,
 			events = Array.isArray(timeline) ? timeline : Array.isArray(rec(timeline).events) ? rec(timeline).events : [];
 		if (typeof rec(timeline).name === 'string') push(at('timeline', 'name'), rec(timeline).name, 'timeline', 'timeline');
+		if (Array.isArray(rec(timeline).description)) push(at('timeline', 'description'), rec(timeline).description, 'timeline', 'timeline');
 		events.forEach((event: Rec, index: number) => {
 			const base = Array.isArray(timeline) ? ['timeline', index] : ['timeline', 'events', index];
 			push(at(...base, 'when'), event?.when, 'timeline', 'timeline');
 			push(at(...base, 'what'), event?.what, 'timeline', 'timeline');
+			if (Array.isArray(event?.description)) push(at(...base, 'description'), event.description, 'timeline', 'timeline');
 		});
 	}
 	return out;
@@ -163,7 +166,7 @@ export function runsOf(tv: TextValue): Run[] {
 export interface AssetRef {
 	path: string;
 	value: unknown;
-	kind: 'image' | 'video' | 'furniture' | 'speaker' | 'organization' | 'quote-photo';
+	kind: 'image' | 'video' | 'furniture' | 'speaker' | 'organization' | 'quote-photo' | 'quote-logo';
 }
 
 /** Alt text of an asset value: its own `alt`, else the registry entry an `asset:<id>` source points to. */
@@ -202,11 +205,12 @@ export function assetRefs(document: Rec, slide: Rec, slidePath: string, includeD
 		if (payload.node.video !== undefined) out.push({ path: at('video'), value: payload.node.video, kind: 'video' });
 		for (const view of viewsOf(payload.node)) if (view.kind !== 'diagram' && !isLogoReference(view.value)) out.push({ path: at('views', String(view.index), view.kind), value: view.value, kind: view.kind });
 		if (rec(payload.node.quote).photo !== undefined) out.push({ path: at('quote', 'photo'), value: rec(payload.node.quote).photo, kind: 'quote-photo' });
+		if (rec(payload.node.quote).logo !== undefined) out.push({ path: at('quote', 'logo'), value: rec(payload.node.quote).logo, kind: 'quote-logo' });
 	}
-	// FR-24: a picture placed on the slide. Its own alt or decorative speaks for it, else its image's alt.
+	// FR-24: a picture placed on the slide.
 	if (Array.isArray(slide.shapes)) slide.shapes.forEach((entry: unknown, index: number) => {
-		const { image, alt, decorative } = rec(entry);
-		if (image !== undefined && alt === undefined && decorative !== true && !isLogoReference(image)) out.push({ path: `${slidePath}/shapes/${index}/image`, value: image, kind: 'image' });
+		const { image } = rec(entry);
+		if (image !== undefined && !isLogoReference(image)) out.push({ path: `${slidePath}/shapes/${index}/image`, value: image, kind: 'image' });
 	});
 	const designRefs = (design: Rec, base: string) => {
 		for (const kind of ['header', 'footer'])

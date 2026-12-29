@@ -27,7 +27,7 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP0cAAAAASUVORK5CYII=';
 const source = {
   name: 'Review panel',
-  design: { theme: 'studio', fontScheme: 'roboto', background: { type: 'solid', color: '#FFFFFF' } },
+  design: { theme: 'studio', fontScheme: 'roboto', background: '#FFFFFF' },
   assets: { hero: { src: PIXEL } },
   slides: [
     { id: 'contrast', title: 'Revenue grew', text: [{ text: 'Faint note', color: '#CCCCCC' }, ' and a normal ending.'] },

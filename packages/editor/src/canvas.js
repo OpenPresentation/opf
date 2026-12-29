@@ -1,5 +1,6 @@
 import {
   createEditorSession,
+  OPFEditorError,
   mergeCatalogs,
   opfPathToJsonPointer,
   applyJsonPatch,
@@ -11,7 +12,8 @@ import {
   toSvg,
   drawSlide,
 } from "@openpresentation/opf-render/svg";
-import { jsonEqual } from "@openpresentation/opf/patch";
+import { mergeText } from "@openpresentation/opf/diff";
+import { jsonEqual, readPointer, parsePointer, resolveIdPointer, toIdPointer } from "@openpresentation/opf/patch";
 import {
   getEditableFields,
   emptyLike,
@@ -25,11 +27,12 @@ import { createBlockControls } from "./block-controls.js";
 import { createLayoutHandles } from "./layout-handles.js";
 import { createRichTextInput } from "./rich-text-input.js";
 import { textInputOffsetAtPoint } from "./text-pointer.js";
-import { inputWrapWidth } from "./input-wrap.js";
+import { inputWrapWidth, tracesInput } from "./input-wrap.js";
 import { createRichTextToolbar } from "./rich-text-toolbar.js";
 import { createImageCropper } from "./image-cropper.js";
 import { createShapeHandles } from "./shape-handles.js";
 import { createOverlayTools } from "./overlay-tools.js";
+import { CHIP_STYLE, LINE, canvasCss, isLightColor } from "./canvas-look.js";
 import { FONTS_PENDING, fontGate, fontsPendingError, whenFontsReady } from "./font-gate.js";
 import { checkFormat, firstErrorMessage } from "./checks.js";
 import { createCanvasPages } from "./canvas-pages.js";
@@ -68,6 +71,13 @@ export function allocatedSelectionBox(node, item) {
       width: Number(node.getAttribute("data-opf-box-width")) || 8,
       height: lines.reduce((sum, line) => sum + line.height, 0),
     };
+  }
+  // A line of a list is as wide as its list, not as its words: the boxes of the lines are rows of one width and keep it while one is typed.
+  const width = Number(node.dataset?.opfBoxWidth), at = lines[0]?.x;
+  if (lines.length && width > bounds.width) {
+    const right = bounds.x + bounds.width;
+    const x = Math.abs(at - bounds.x) < 2 ? bounds.x : Math.abs(at - right) < 2 ? right - width : bounds.x + bounds.width / 2 - width / 2;
+    return { x, y: bounds.y, width, height: bounds.height };
   }
   return bounds;
 }
@@ -141,11 +151,8 @@ export function createCanvasEditor(container, options = {}) {
   notice.style.cssText =
     "position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);font:12px/1.4 system-ui;background:#fff8ed;color:#875217;border:1px solid #ead5b3;border-radius:5px;padding:6px 10px;z-index:4";
   notice.hidden = true;
-  // The hover outline is for a pointer that hovers: a touch screen keeps :hover on the last element touched (a scroll that started on the
-  // title), which would look like a selection nobody made.
   const style = doc.createElement("style");
-  style.textContent =
-    ".opf-canvas-preview>svg{display:block;width:100%;height:auto}.opf-canvas [data-canvas-target]{cursor:text}.opf-canvas [data-opf-trend-arrow]{cursor:pointer}.opf-canvas .opf-inline-input::selection{background:#8975d933;color:var(--opf-inline-selection-color,transparent)}.opf-canvas [data-canvas-target]:focus,.opf-canvas .opf-selection:focus{outline:none}@media (hover:hover){.opf-canvas [data-canvas-target]:hover>.opf-selection{stroke:#9c90df}}.opf-canvas [data-canvas-selected]>.opf-selection,.opf-canvas [data-canvas-target]:focus-visible>.opf-selection,.opf-canvas .opf-selection:focus-visible{stroke:#7765d0}.opf-canvas [data-canvas-target][data-canvas-editing]>.opf-selection{stroke:none}.opf-canvas[data-readonly] a[href]{cursor:pointer}.opf-canvas[data-readonly] a[href]:focus-visible{outline:2px solid #8170d5;outline-offset:2px}.opf-canvas[data-readonly]:focus{outline:none}.opf-canvas button:focus-visible,.opf-canvas textarea:focus-visible,.opf-canvas input:focus-visible{outline:2px solid #8170d5;outline-offset:2px}";
+  style.textContent = canvasCss;
   root.toggleAttribute("data-readonly", readOnly);
   if (readOnly) root.tabIndex = -1;
   root.append(style, preview, overlay, notice);
@@ -190,6 +197,7 @@ export function createCanvasEditor(container, options = {}) {
   // RR-25: picture tools. A selected picture shows a "Crop picture" button; `cropImage(path)` opens the same layer.
   const imageCropper = options.imageTools === false ? null : createImageCropper(root, overlay, {
     editor,
+    area: options.cropArea,
     beforeOpen: () => commit(),
     getImageElement: (path) => [...preview.querySelectorAll("image[data-opf-path]")].find((node) => node.getAttribute("data-opf-path") === path) ?? null,
     report,
@@ -268,8 +276,8 @@ export function createCanvasEditor(container, options = {}) {
   const pendingMessage = "Loading fonts for this document…";
   // A synchronous render or validation of a document whose faces are still loading fails with a clear "fonts-pending"
   // error and starts the load, so the next attempt succeeds. It never draws glyphs the registry cannot provide.
-  function requireFonts(presentation) {
-    const pending = fonts?.pending(presentation, resolveOptions()) ?? [];
+  function requireFonts(presentation, slide) {
+    const pending = fonts?.pending(presentation, resolveOptions(), { slide }) ?? [];
     if (!pending.length) return;
     notice.hidden = false;
     notice.textContent = pendingMessage;
@@ -324,18 +332,20 @@ export function createCanvasEditor(container, options = {}) {
     options.onFonts?.(kind === "error" ? { state: "error", error: detail } : { state: "loading", pending: detail });
   }
   // Render a document the canvas did not draw itself (an editor change, a slide or option change) once its fonts are loaded.
-  function show(target) {
+  // `alone`: only the shown slide's faces have to be there (`showSlide`); the host sees to the other slides.
+  function show(target, alone = false) {
     if (disposed) return;
     const token = ++showToken;
     return whenFontsReady(fonts, target ?? current(), {
       renderOptions: resolveOptions(),
+      ...(alone ? { slide: slideIndex } : {}),
       isCurrent: () => !disposed && token === showToken,
       loading: (pending) => fontsState("loading", pending),
       ready: () => {
         try {
-          render(target);
+          render(target, undefined, alone ? slideIndex : undefined);
         } catch (error) {
-          if (error?.code === FONTS_PENDING) show(target);
+          if (error?.code === FONTS_PENDING) show(target, alone);
           else report(error);
         }
       },
@@ -370,9 +380,9 @@ export function createCanvasEditor(container, options = {}) {
     return { x, y, width: Math.max(...parts.map((part) => part.box.x + part.box.width)) - x, height: Math.max(...parts.map((part) => part.box.y + part.box.height)) - y };
   }
   // `drawn` is a drawing of this very document made in the same call, its fonts loaded (a draft, or the check `commit` makes): shown as it is.
-  function render(presentation = current(), drawn) {
+  function render(presentation = current(), drawn, slide) {
     if (disposed) return;
-    if (!drawn) requireFonts(presentation);
+    if (!drawn) requireFonts(presentation, slide);
     showToken++;
     const slides = presentation.slides ?? [];
     slideIndex = Math.max(0, Math.min(slideIndex, slides.length - 1));
@@ -431,6 +441,7 @@ export function createCanvasEditor(container, options = {}) {
         up.removeAttribute("aria-hidden");
         if (up !== node && up.getAttribute("role") === "img") up.setAttribute("role", "group");
       }
+      node.toggleAttribute("data-opf-on-dark", isLightColor((node.matches("text") ? node : node.querySelector("text"))?.getAttribute("fill")));
       node.setAttribute("role", "button");
       node.setAttribute("tabindex", "0");
       // WCAG 2.5.3 (label in name): the name carries every word the target draws, in drawing order, after "Edit <field>:", so the visible
@@ -446,12 +457,16 @@ export function createCanvasEditor(container, options = {}) {
         const rect = doc.createElementNS("http://www.w3.org/2000/svg", "rect");
         // RR-25: on a touch screen a text block of a few slide units is a few pixels tall, so the target grows (up to 64 slide units
         // each way) until it is about 44 CSS pixels in each direction. A block LH-48 grew and centered hugs its text, so its box is short.
-        const padX = touchPad(svg, bounds.width), padY = touchPad(svg, bounds.height);
+        // Beside the text there is more room than above and below it, except where the next target is close: the parts of a table, a
+        // timeline or code, and a number with its unit.
+        const close = /\.(table|timeline|code|chart|diagram)(\.|$)/.test(path) || Boolean(getValueAtPath(presentation, path.replace(/\.[^.]+$/, ".unit")));
+        const padX = touchPad(svg, bounds.width, close ? 4 : 8), padY = touchPad(svg, bounds.height);
         for (const [key, value] of Object.entries({
           x: bounds.x - padX,
           y: bounds.y - padY,
           width: Math.max(2 * padX, bounds.width + 2 * padX),
           height: Math.max(2 * padY, bounds.height + 2 * padY),
+          rx: 4,
           fill: "transparent",
           stroke: "transparent",
           "stroke-width": 1.5,
@@ -514,7 +529,7 @@ export function createCanvasEditor(container, options = {}) {
       const box = layout.trendBox, rect = doc.createElementNS("http://www.w3.org/2000/svg", "rect");
       // The arrow is a few slide units, so its target is at least 8 units larger each way (a touch screen grows it to about 44 pixels).
       const padX = Math.max(8, touchPad(svg, box.width)), padY = Math.max(8, touchPad(svg, box.height));
-      for (const [key, value] of Object.entries({ x: box.x - padX, y: box.y - padY, width: box.width + 2 * padX, height: box.height + 2 * padY, fill: "transparent", stroke: "transparent", "stroke-width": 1.5, "vector-effect": "non-scaling-stroke", "pointer-events": "all" }))
+      for (const [key, value] of Object.entries({ x: box.x - padX, y: box.y - padY, width: box.width + 2 * padX, height: box.height + 2 * padY, rx: 4, fill: "transparent", stroke: "transparent", "stroke-width": 1.5, "vector-effect": "non-scaling-stroke", "pointer-events": "all" }))
         rect.setAttribute(key, value);
       rect.classList.add("opf-selection");
       node.append(rect);
@@ -573,8 +588,8 @@ export function createCanvasEditor(container, options = {}) {
     if (pendingEdit) resumeEdit();
   }
   const coarse = win.matchMedia?.("(pointer: coarse)");
-  function touchPad(svg, size) {
-    if (!coarse?.matches) return 4;
+  function touchPad(svg, size, pad = 4) {
+    if (!coarse?.matches) return pad;
     const box = svg.getBoundingClientRect(), view = svg.viewBox?.baseVal;
     const scale = box.width && view?.width ? box.width / view.width : 0;
     return scale ? Math.max(4, Math.min(64, (44 / scale - size) / 2)) : 4;
@@ -629,6 +644,8 @@ export function createCanvasEditor(container, options = {}) {
       } catch (error) {
         active.valid = false;
         report(error);
+        // The slide keeps the last valid text: an input over a metric or code then shows what is typed.
+        if (active.kind === "text") positionInput();
       }
     });
   }
@@ -637,9 +654,8 @@ export function createCanvasEditor(container, options = {}) {
     const target = getTarget(active.path),
       text = target?.matches("text") ? target : target?.querySelector("text");
     if (!text) return;
-    // The scalar textarea supplies the editing boundary. Keep the SVG rectangle for hit testing,
-    // but suppress its second stroke, including after a draft render replaces the target.
-    // Rich text uses an invisible native input, so it keeps the SVG selection boundary.
+    // The box around the text is the target's own SVG rectangle, before, during and after the edit, so nothing changes size when the
+    // text opens. Only an input that shows its own text (below) draws the box itself.
     target.setAttribute("data-canvas-editing", "");
     const svg = preview.querySelector("svg"),
       svgRect = svg.getBoundingClientRect(),
@@ -688,7 +704,9 @@ export function createCanvasEditor(container, options = {}) {
     const tracedWidth = Number(target.getAttribute("data-opf-box-width"));
     const width = split?.width ?? internalPart?.box.width ?? item?.box.width ?? (tracedWidth > 0 ? tracedWidth : Math.max(80, bounds.width + 20));
     const left = internalPart?.box.x ?? (anchor === "middle" ? x - width / 2 : anchor === "end" ? x - width : x);
-    const ownText=active.isCode||active.isMetric||!!split;
+    // Metric and code text is edited on its drawing like any other text. The input shows its own text only where the drawing says
+    // something else than the value: a formatted number ("1.25M" for 1250000) or a draft that is not valid yet.
+    const ownText = !!split || ((active.isCode || active.isMetric) && !tracesInput({ target, path: active.path, source: inputSource(active) }));
     Object.assign(active.input.style, {
       fontFamily: font.fontFamily,
       fontSize: `${fontSize * scale}px`,
@@ -704,7 +722,13 @@ export function createCanvasEditor(container, options = {}) {
       // The drawn text is laid out with geometric precision (no hinted, whole-pixel advances): the input must be too, or its glyphs drift
       // from the drawn ones along a line where a browser rounds each advance (Chromium on Linux), by more than half a narrow glyph.
       textRendering: "geometricPrecision",
+      // A right-to-left line is drawn inside a right-to-left embedding. The input takes that direction: with its own left-to-right one the
+      // browser puts the caret of a press at the edge of a line at the other end of it, and the arrow keys move the wrong way (opf#1458).
+      direction: !active.isCode && /^\u202b/.test(text.textContent) ? "rtl" : "ltr",
     });
+    // The engine counts the space at the end of a wrapped line of a metric when it centers or end-aligns the line; a browser hangs it. The
+    // input counts it too, or its caret is half a space (or a whole one) beside the drawn characters.
+    active.input.style.whiteSpace = active.isMetric && [...allText].some((line) => line.getAttribute("data-opf-line-boundary") === "soft" && / $/.test(line.textContent)) ? "break-spaces" : "pre-wrap";
     // The input's caret, selection and hit testing are the browser's, on the input's own lines: they are on the drawn glyphs only
     // while the input breaks its lines where the slide does. A heading's lines are balanced (WI-4) and the browser wraps greedily, so
     // the input takes the wrap width that gives the drawn breaks, as side padding (its box and outline keep the text box). A draft
@@ -737,6 +761,12 @@ export function createCanvasEditor(container, options = {}) {
       input.style.height = "0px";
       input.style.height = `${Math.max(drawn, input.scrollHeight)}px`;
     }
+    active.input.style.outline = visibleText ? `1.5px solid ${LINE}` : "none";
+    active.input.toggleAttribute("data-opf-on-dark", isLightColor(font.fill));
+    active.input.style.outlineOffset = `${4 * scale}px`;
+    target.toggleAttribute("data-canvas-own-text", visibleText);
+    if (active.isCode) active.input.style.background = visibleText ? "#111827" : "transparent";
+    if (active.isCode || active.isMetric) active.input.style.overflow = visibleText ? "auto" : "hidden";
     // When the input supplies visible text, its selected text needs the same fill.
     active.input.style.setProperty('--opf-inline-selection-color',visibleText ? font.fill : 'transparent');
     // Other text keeps the canonical SVG visible beneath the transparent input.
@@ -848,6 +878,12 @@ export function createCanvasEditor(container, options = {}) {
     if (active && active.path === path) return;
     if (active && !commit()) return;
     clearNotice();
+    // CE-10: a part the host's rule keeps from being edited says so instead of taking text that could not be saved.
+    const permission = editor.canEdit?.(path);
+    if (permission && !permission.allowed) {
+      report(new OPFEditorError("edit-not-allowed", permission.reason, { path }));
+      return;
+    }
     layoutHandles.hide();
     blockControls.hide();
     richToolbar.hide();
@@ -897,7 +933,7 @@ export function createCanvasEditor(container, options = {}) {
       const isFurniture=!!text.closest('[data-opf-furniture-editable="true"]');
       input.spellcheck = !isCode;
       input.style.cssText =
-        "position:absolute;pointer-events:auto;resize:none;border:0;outline:1px solid #8975d9;outline-offset:4px;margin:0;padding:0;background:transparent;overflow:hidden;min-height:0;box-shadow:none;border-radius:0;white-space:pre-wrap;overflow-wrap:break-word;box-sizing:border-box;z-index:2";
+        "position:absolute;pointer-events:auto;resize:none;border:0;outline:none;margin:0;padding:0;background:transparent;overflow:hidden;min-height:0;box-shadow:none;border-radius:1px;white-space:pre-wrap;overflow-wrap:break-word;box-sizing:border-box;z-index:2";
       active = {
         kind: "text",
         path,
@@ -910,9 +946,7 @@ export function createCanvasEditor(container, options = {}) {
         valid: true,
       };
       overlay.append(input);
-      if(isCode){input.style.background='#111827';input.style.tabSize='4';input.style.overflow='auto';}
-      if(isMetric){input.style.tabSize='4';input.style.overflow='auto';}
-      if(isTimeline||isFurniture)input.style.tabSize='4';
+      if(isCode||isMetric||isTimeline||isFurniture)input.style.tabSize='4';
       // Only offer rich text where the canonical schema accepts TextRun[].
       if (typeof value === "string") {
         try {
@@ -920,7 +954,7 @@ export function createCanvasEditor(container, options = {}) {
           const format = doc.createElement("button");
           format.type = "button";
           format.textContent = "Format text";
-          format.style.cssText = "position:absolute;bottom:8px;left:8px;pointer-events:auto;z-index:4;background:#fff;color:#574774;border:1px solid #d5cce5;border-radius:5px;padding:6px 10px";
+          format.style.cssText = `position:absolute;bottom:8px;left:8px;pointer-events:auto;z-index:4;${CHIP_STYLE}`;
           format.onmousedown = event => event.preventDefault();
           format.onclick = () => {
             if (!commit()) return;
@@ -976,11 +1010,12 @@ export function createCanvasEditor(container, options = {}) {
     } else if (Array.isArray(value) && target?.hasAttribute("data-opf-rich-text")) {
       active = {kind:"rich-text",path,base:JSON.stringify(value),valid:true};
       active.rich = createRichTextInput(root, overlay, {
-        path, value, getTarget, selectAll: !entry?.point,
+        path: () => active?.path ?? path, value, getTarget, selectAll: !entry?.point,
         onInput: queueDraft, onCommit: commit, onCancel: () => (escapeAction === "commit" ? commit() : cancel()), onError: report,
         onFormat(start,end) {
           if (!commit()) return;
-          if(start===end)richToolbar.selectAll(path);else richToolbar.selectRange(path,start,end);
+          const at = selectedPath ?? path;
+          if(start===end)richToolbar.selectAll(at);else richToolbar.selectRange(at,start,end);
         },
       });
       active.input = active.rich.input;
@@ -1024,7 +1059,7 @@ export function createCanvasEditor(container, options = {}) {
     const panel = doc.createElement("form");
     panel.setAttribute("aria-label", "Content properties");
     panel.style.cssText =
-      "position:absolute;right:10px;top:10px;width:min(330px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;pointer-events:auto;background:#fff;color:#332e40;border:1px solid #dcd5eb;border-radius:8px;padding:16px;box-shadow:0 8px 35px #28203922;z-index:3;font:12px/1.5 system-ui";
+      "position:absolute;right:10px;top:10px;width:min(330px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;pointer-events:auto;background:#fff;color:#1f2937;border:1px solid #d9dde3;border-radius:8px;padding:16px;box-shadow:0 8px 35px #0f172a22;z-index:3;font:12px/1.5 system-ui";
     const heading = doc.createElement("strong");
     heading.textContent = `Edit ${path.split(".").at(-1)}`;
     panel.append(heading);
@@ -1033,7 +1068,7 @@ export function createCanvasEditor(container, options = {}) {
     for (const field of fields) {
       const label = doc.createElement("label");
       label.style.cssText =
-        "display:block;margin-top:10px;color:#756b85;font-size:11px";
+        "display:block;margin-top:10px;color:#5b6472;font-size:11px";
       label.textContent = field.label;
       const choices = field.type === "string" ? fieldChoices(field) : undefined;
       const input = doc.createElement(
@@ -1060,7 +1095,7 @@ export function createCanvasEditor(container, options = {}) {
       }
       input.setAttribute("aria-label", label.textContent);
       input.style.cssText =
-        "display:block;width:100%;font:12px/1.5 system-ui;padding:6px;min-height:0;box-sizing:border-box;border:1px solid #e0dae8;border-radius:4px;color:#332e40;background:white";
+        "display:block;width:100%;font:12px/1.5 system-ui;padding:6px;min-height:0;box-sizing:border-box;border:1px solid #d9dde3;border-radius:4px;color:#1f2937;background:white";
       if (field.type === "boolean") input.style.width = "auto";
       if (isDiagramSource(field)) input.style.fontFamily = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
       label.append(input);
@@ -1150,7 +1185,7 @@ export function createCanvasEditor(container, options = {}) {
       button.type = "button";
       button.textContent = title;
       button.style.cssText =
-        "border:1px solid #d5cce5;border-radius:5px;padding:5px 10px;background:#f5f2fb;color:#574774;cursor:pointer";
+        "border:1px solid #d9dde3;border-radius:5px;padding:5px 10px;background:#f6f7f9;color:#1f2937;cursor:pointer";
       button.onclick = action;
       controls.append(button);
     }
@@ -1185,7 +1220,7 @@ export function createCanvasEditor(container, options = {}) {
     if (!committing && layoutHandles.editingPath) return layoutHandles.commit();
     if (committing || !active) return true;
     if (active.composing || active.rich?.composing) return false;
-    if (JSON.stringify(editor.get(active.path)) !== active.base) {
+    if (!active.shared && JSON.stringify(editor.get(active.path)) !== active.base) {
       report(
         new Error(
           "This content changed elsewhere. Your draft was canceled to preserve the newer edit.",
@@ -1201,19 +1236,21 @@ export function createCanvasEditor(container, options = {}) {
       else if (edit.kind === "text")
         value = parseCanvasValue(edit.input.value, edit.type, edit.originalValue);
       else value = propertyDraft(edit);
+      if (edit.shared && edit.kind !== "properties") value = withTheirs(edit, value);
       let checked;
       if (edit.kind === "text" || edit.kind === "rich-text") {
         const draft = draftDocument(current(), edit.path, value);
         checked = { draft, slideIndex, renderOptions, catalogs: editor.catalogs, drawn: validateRender(draft) };
       }
       committing = true;
-      if ((edit.kind === "text" || edit.kind === "rich-text") && JSON.stringify(value) !== edit.base)
+      if ((edit.kind === "text" || edit.kind === "rich-text") && JSON.stringify(value) !== (edit.shared ? JSON.stringify(editor.get(edit.path)) : edit.base))
         editor.set(edit.path, value, { source: "canvas", rejectInvalid: true });
       if (edit.kind === "properties") {
+        // Fields the person left alone keep what someone else gave them meanwhile.
         const patches = propertyPatches(edit).filter(
-          (patch) =>
+          (patch, index) =>
             JSON.stringify(editor.get(patch.path)) !==
-            JSON.stringify(patch.value),
+            JSON.stringify(patch.value) && !(edit.shared && jsonEqual(patch.value, edit.inputs[index].field.value)),
         );
         if (patches.length)
           editor.applyPatch(patches, {
@@ -1302,8 +1339,42 @@ export function createCanvasEditor(container, options = {}) {
     }
     return null;
   }
-  const unsubscribe = editor.subscribe(() => {
+  /**
+   * Someone else's edit arrived while the person types. The typing goes on: the edit follows its text to where that is now, and when it is
+   * committed what both wrote is put together (`withTheirs`). Only when the text is gone does the edit end. Returns whether it goes on.
+   */
+  function followEdit(before, after) {
+    let path;
+    try {
+      const pointer = resolveIdPointer(after, toIdPointer(before, opfPathToJsonPointer(active.path)));
+      if (readPointer(after, parsePointer(pointer)).found) path = parsePointer(pointer).join(".");
+    } catch { /* the slide or block is gone */ }
+    if (path === undefined) return false;
+    const from = active.path;
+    if (active.kind === "properties") for (const { field } of active.inputs) if (field.path === from || field.path.startsWith(`${from}.`)) field.path = path + field.path.slice(from.length);
+    active.shared = true;
+    active.path = path;
+    slideIndex = Number(/^slides\.(\d+)/.exec(path)?.[1] ?? slideIndex);
+    if (selectedPath === from) selectedPath = path;
+    queueDraft();
+    return true;
+  }
+  /** What the person typed together with what others changed in the same text meanwhile; where they meet, what was typed last (this) stays. */
+  function withTheirs(edit, value) {
+    const base = JSON.parse(edit.base), now = editor.get(edit.path);
+    return jsonEqual(value, base) ? now : jsonEqual(now, base) ? value : mergeText(base, value, now) ?? value;
+  }
+  let known = editor.snapshot().presentation;
+  const unsubscribe = editor.subscribe((event) => {
+    const before = known;
+    known = event.snapshot.presentation;
     if (committing || layoutHandles.editingPath) return;
+    if (active && event.meta?.origin === "remote") {
+      if (followEdit(before, known)) return;
+      report(new Error("Someone else removed the content you were editing."));
+      cancel(false);
+      return;
+    }
     if (active) {
       if (JSON.stringify(editor.get(active.path)) !== active.base) {
         report(
@@ -1317,6 +1388,8 @@ export function createCanvasEditor(container, options = {}) {
       queueDraft();
       return;
     }
+    // The workspace draws after an edit made elsewhere itself: such edits can arrive faster than a slide draws (#1966).
+    if (event.meta?.origin === "remote" && options.deferRemote?.()) return;
     show();
   });
   const resize = new win.ResizeObserver(() => {
@@ -1384,6 +1457,10 @@ export function createCanvasEditor(container, options = {}) {
     get slideIndex() {
       return slideIndex;
     },
+    /** True while text or a field is being typed on the slide; such an edit goes on when someone else's edit arrives. */
+    get typing() { return !!active; },
+    /** Internal: draw the shown slide again without waiting for the rest of the deck's fonts (`deferRemote`). */
+    showSlide() { return active || layoutHandles.editingPath ? undefined : show(undefined, true); },
     get editingPath() {
       return active?.path ?? layoutHandles.editingPath ?? blockControls.editingPath ?? null;
     },

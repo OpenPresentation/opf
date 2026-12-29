@@ -22,8 +22,8 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/anchor-ignored": ex(
     "Remove `placement` to place the picture in its cell with `anchor`, or remove `anchor` to keep the bleed. `placement` takes the picture out of the cells. A shape block whose box fills its cell has no room to move: give it a `size` or an `aspectRatio`, or place its text up or down inside the shape with `verticalAlign`.",
-    { title: "Team", blocks: [{ image: { src: "https://example.com/team.jpg", alt: "The team" }, placement: { edge: "start" }, anchor: { y: "middle" } }, { text: "Ten people, three sites." }] },
-    { title: "Team", blocks: [{ image: { src: "https://example.com/team.jpg", alt: "The team" }, placement: { edge: "start" } }, { text: "Ten people, three sites." }] },
+    { title: "Team", blocks: [{ image: { src: "https://example.com/team.jpg", alt: "The team", placement: { edge: "start" } }, anchor: { y: "middle" } }, { text: "Ten people, three sites." }] },
+    { title: "Team", blocks: [{ image: { src: "https://example.com/team.jpg", alt: "The team", placement: { edge: "start" } } }, { text: "Ten people, three sites." }] },
   ),
   "opf/distribute-ignored": ex(
     "Remove `weights` (or use a column or a single row instead of a grid) so `distribute` can place the space the blocks do not need, or remove `distribute`.",
@@ -55,6 +55,11 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { assets: { a: "asset:b", b: "asset:a" }, slides: [{ title: "Welcome", image: "asset:a" }] },
     { assets: { a: "asset:b", b: { src: "https://example.com/b.png", alt: "Team" } }, slides: [{ title: "Welcome", image: "asset:a" }] },
   ),
+  "opf/asset-drawing": ex(
+    "Write each color of the drawing as a scheme color, such as `var(--accent1)`, and draw it with paths, rectangles and linear gradients only. Without that the asset's `src` is drawn, in its own colors.",
+    { slides: [{ title: "Welcome", design: { background: "asset:waves" } }], assets: { waves: { src: "https://example.com/waves.svg", drawing: { light: '<svg viewBox="0 0 1600 900"><path d="M0 800H1600V900H0Z" fill="#0B7285"/></svg>' } } } },
+    { slides: [{ title: "Welcome", design: { background: "asset:waves" } }], assets: { waves: { src: "https://example.com/waves.svg", drawing: { light: '<svg viewBox="0 0 1600 900"><path d="M0 800H1600V900H0Z" fill="var(--accent1)"/></svg>' } } } },
+  ),
   "opf/embedded-data-inline": ex(
     "Write the embedded file once in `assets`, as the last key of the document, and name it `asset:<id>` where it is used. `opf fix` does it for the whole deck.",
     { slides: [{ title: "Welcome", image: { src: "data:image/png;base64,iVBORw0KGgo... (thousands of characters)", alt: "The team at work" } }] },
@@ -67,8 +72,8 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/catalog-record": ex(
     "Fix the record the way the message says (it names the field and what it should be). References to an invalid record are reported too until it is valid.",
-    { catalogs: { custom: { themes: { mine: { name: "Mine", background: "light1" } } } }, slides: [{ title: "Welcome" }] },
-    { catalogs: { custom: { themes: { mine: { name: "Mine", background: { type: "theme", slot: "light1" } } } } }, slides: [{ title: "Welcome" }] },
+    { catalogs: { custom: { themes: { mine: { name: "Mine", background: 12 } } } }, slides: [{ title: "Welcome" }] },
+    { catalogs: { custom: { themes: { mine: { name: "Mine", background: "dark1" } } } }, slides: [{ title: "Welcome" }] },
   ),
   "opf/layout-template": ex(
     "Correct the region list: 1 to 12 entries, a `direction` of `row` or `column`, and numeric sizes above 0 (or `auto` only in a column). Region lists nest at most four levels: the record's own list is level 1, so splits nest at most three deep.",
@@ -92,8 +97,8 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/chip-unused": ex(
     "Add an `icon` to the entries, the metric or the group the look should style, or remove it. A look with no icon under it draws nothing.",
-    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", blocks: [{ list: ["Rated first", "Ships daily"], icon: { chip: { shape: "roundRect" } } }] }] },
-    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", blocks: [{ list: [{ text: "Rated first", icon: "brand:star" }, "Ships daily"], icon: { chip: { shape: "roundRect" } } }] }] },
+    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", blocks: [{ list: ["Rated first", "Ships daily"], icon: { chip: { shape: "roundedRectangle" } } }] }] },
+    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", blocks: [{ list: [{ text: "Rated first", icon: "brand:star" }, "Ships daily"], icon: { chip: { shape: "roundedRectangle" } } }] }] },
   ),
   "opf/unused-reference": ex(
     "Cite the reference from a text, bullet or list item, or remove it. Nothing is drawn for a reference nobody cites.",
@@ -111,9 +116,19 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { icons: { mark: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>' }, slides: [{ title: "Why us", list: [{ text: "Rated first", icon: "mark" }] }] },
   ),
   "opf/unused-dataset": ex(
-    "Point a chart or table at the dataset with `dataset`, or remove it.",
+    "Point a chart or table at the dataset with `data: { dataset }`, or remove it.",
     { datasets: { sales: DATA }, slides: [{ title: "Revenue", text: "Up 12%" }] },
     { datasets: { sales: DATA }, slides: [{ title: "Revenue", chart: { type: "column", alt: "Revenue", data: { dataset: "sales" } } }] },
+  ),
+  "opf/extends-chain": ex(
+    "Name a record that does not build on this one. To change a default record under its own id, write `default:` before it.",
+    { design: { theme: "acme" }, slides: [{ title: "Results" }], catalogs: { custom: { themes: { acme: { name: "Acme", extends: "acme-dark" }, "acme-dark": { name: "Acme dark", extends: "acme" } } } } },
+    { design: { theme: "acme" }, slides: [{ title: "Results" }], catalogs: { custom: { themes: { acme: { name: "Acme", colorScheme: "studio" }, "acme-dark": { name: "Acme dark", extends: "acme" } } } } },
+  ),
+  "opf/comment-target-unknown": ex(
+    "Change `block` or `slide` to an id the document has, or remove it to make the comment about the whole deck.",
+    { slides: [{ title: "Results", blocks: [{ id: "pass", text: "94% of the tests pass." }] }], comments: [{ block: "pas", author: "Dana", text: "Where does 94% come from?" }] },
+    { slides: [{ title: "Results", blocks: [{ id: "pass", text: "94% of the tests pass." }] }], comments: [{ block: "pass", author: "Dana", text: "Where does 94% come from?" }] },
   ),
   "opf/unknown-beat": ex(
     "Use one of the narrative's beat ids, add the beat to the narrative record, or remove the `beat` link.",

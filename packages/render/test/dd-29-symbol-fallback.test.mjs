@@ -17,7 +17,7 @@ const SYMBOLS = [...'→←↑↓↔⇒≈∞√∑∆✓✔✗★☆●○■�
 const FAMILIES = ['Figtree', 'Roboto', 'Lato', 'Aptos'];
 const SYMBOL_FACES = ['Noto Sans Symbols 2', 'Noto Sans Symbols', 'Noto Sans Math'];
 const office = { pack: 'office', substitutionPolicy: 'visual' };
-const deckIn = (family, body, title = 'Status ✓') => ({ name: 'Symbols', design: { fontScheme: { major: family, minor: family } }, slides: [{ title, text: body }] });
+const deckIn = (family, body, title = 'Status ✓') => ({ name: 'Symbols', design: { fontScheme: { heading: family, body: family } }, slides: [{ title, text: body }] });
 const families = svg => [...svg.matchAll(/font-family="([^"]*)"/g)].map(match => match[1].split(',')[0].replace(/'/g, '').trim());
 
 test('every measured symbol renders in Figtree, Roboto, Lato and Aptos with the office pack and scripts: auto', async () => {
@@ -97,7 +97,7 @@ test('opf#1636: a bullet its face lacks is drawn in Arial (Arimo), else along th
   assert.deepEqual(scripts.bulletFace('✔', style), { family: 'Noto Sans Symbols 2', drawn: 'Noto Sans Symbols 2' });
   assert.equal(scripts.textMeasurement.bulletFace, scripts.bulletFace, 'the measurement carries it for an exporter');
   // A list marker in a body face that lacks it (Noto Sans Math has no en dash, the second level's marker) draws in Arimo.
-  const deck = { name: 'Bullets', design: { fontScheme: { major: 'Noto Sans Math', minor: 'Noto Sans Math' } }, slides: [{ title: 'List', list: ['One', { text: 'Nested', level: 1 }] }] };
+  const deck = { name: 'Bullets', design: { fontScheme: { heading: 'Noto Sans Math', body: 'Noto Sans Math' } }, slides: [{ title: 'List', list: ['One', { text: 'Nested', level: 1 }] }] };
   const handle = await loadFonts({ ...office, scripts: 'auto', presentation: deck });
   const markers = [...toSvg(deck, 1, { fonts: handle }).matchAll(/<text([^>]*)>([^<]*)</g)].filter(match => match[1].includes('aria-hidden="true"')).map(match => [match[2], /font-family="([^",]*)/.exec(match[1])[1]]);
   assert.deepEqual(markers, [['•', 'Noto Sans Math'], ['–', 'Arimo']]);
@@ -109,7 +109,7 @@ test('a deck that names no font scheme renders with the base pack under the visu
   const plain = { name: 'Plain', slides: [{ title: 'Quarterly review', text: ['One and two'] }] };
   const visual = await loadFonts({ pack: 'base', substitutionPolicy: 'visual' });
   assert.deepEqual(new Set(families(toSvg(plain, 1, { fonts: visual }))), new Set(['Roboto']));
-  const substitutions = visual.registry.substitutions.filter(item => item.requestedFamily === ENGINE_DEFAULT_FONT_SCHEME.minor);
+  const substitutions = visual.registry.substitutions.filter(item => item.requestedFamily === ENGINE_DEFAULT_FONT_SCHEME.body);
   assert.ok(substitutions.length && substitutions.every(item => item.compatibility === 'visual' && item.resolvedFamily === 'Roboto'), JSON.stringify(visual.registry.substitutions));
   assert.ok((await toPng(plain, 1, { fonts: visual })).byteLength > 1000);
   // The metric policy keeps failing explicitly: Roboto makes no metric claim for the default's families.
@@ -117,7 +117,7 @@ test('a deck that names no font scheme renders with the base pack under the visu
   assert.throws(() => toSvg(plain, 1, { fonts: metric }), { code: 'font-unavailable' });
   // A registry that holds the default's faces draws them exactly, and other families are unaffected.
   const office = await loadFonts({ pack: 'office', substitutionPolicy: 'visual' });
-  assert.ok(families(toSvg(plain, 1, { fonts: office })).includes(ENGINE_DEFAULT_FONT_SCHEME.minor));
+  assert.ok(families(toSvg(plain, 1, { fonts: office })).includes(ENGINE_DEFAULT_FONT_SCHEME.body));
   assert.throws(() => visual.registry.resolveFont({ fontFamily: 'Lora', fontWeight: 400 }), { code: 'font-unavailable' });
 });
 

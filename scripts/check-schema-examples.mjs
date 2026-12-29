@@ -21,6 +21,7 @@ export const CATALOG_REFERENCE_EXAMPLES={
   'narrative.schema.json#/$defs/Beat/properties/layout':'layouts','purpose.schema.json#/properties/id':'purposes',
   'social-platform.schema.json#/properties/id':'social-platforms','theme.schema.json#/properties/id':'themes',
   'theme.schema.json#/properties/colorScheme':'color-schemes','theme.schema.json#/properties/fontScheme':'font-schemes',
+  'theme.schema.json#/properties/extends':'themes','color-scheme.schema.json#/properties/extends':'color-schemes','font-scheme.schema.json#/properties/extends':'font-schemes',
   'tone.schema.json#/properties/id':'tones','opf.schema.json#/properties/narrative':'narratives',
   'opf.schema.json#/$defs/Audience/properties/id':'audiences','opf.schema.json#/$defs/Purpose/properties/id':'purposes',
   'opf.schema.json#/$defs/Tone/properties/id':'tones','opf.schema.json#/$defs/Design/properties/theme':'themes',

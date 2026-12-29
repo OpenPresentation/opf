@@ -5,8 +5,8 @@
   "app": "powerpoint",
   "scriptGroup": "latin",
   "languages": [],
-  "major": "Georgia",
-  "minor": "Georgia",
+  "heading": "Georgia",
+  "body": "Georgia",
   "textSample": "Warm digital serif",
   "type": "serif",
   "description": "Georgia is a serif OPF font scheme for Latin presentations, using Georgia for both headings and body text."

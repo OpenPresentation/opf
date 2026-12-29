@@ -1,0 +1,15 @@
+{
+  "design": {
+    "colorScheme": {
+      "id": "studio",
+      "accent1": "#0F766E",
+      "dark1": "#0F172A",
+      "highlight": "primary"
+    }
+  },
+  "slides": [
+    {
+      "title": "Hello"
+    }
+  ]
+}

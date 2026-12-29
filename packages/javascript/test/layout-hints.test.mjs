@@ -6,7 +6,7 @@ import {composeSlide, layoutQuote, resolveFontFamilies} from '../dist/compositio
 // A3 and A4 (design.contentDirection, design.chartPrimary). Decisions are recorded in docs/design-resolution.md.
 
 test('fontScheme.accent resolves only when defined and styles the tag and the quote body', () => {
-  assert.equal(resolveFontFamilies({major: 'Aptos Display', minor: 'Aptos'}).accent, undefined);
+  assert.equal(resolveFontFamilies({heading: 'Aptos Display', body: 'Aptos'}).accent, undefined);
   assert.equal('accent' in resolveFontFamilies({}), false);
   assert.equal(resolveFontFamilies({accent: 'Impact'}).accent, 'Impact');
   // A role is a family name: a Font object is not part of the format and names no family.

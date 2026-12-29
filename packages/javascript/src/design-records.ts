@@ -1,4 +1,5 @@
-import { checkCatalogsOption, provenanceOf, resolveReference, unresolvedReference, type CatalogKind, type CatalogOptions, type RecordProvenance, type UnresolvedReferenceDiagnostic } from './catalog-refs.js';
+import { mergeRecords } from './record-extends.js';
+import { checkCatalogsOption, provenanceOf, resolveReference, unresolvedReference, type CatalogKind, type CatalogOptions, type RecordProvenance, type ResolvedReference, type UnresolvedReferenceDiagnostic } from './catalog-refs.js';
 import { ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME, ENGINE_DEFAULT_THEME } from './engine-vocabularies.js';
 
 /**
@@ -24,6 +25,11 @@ export interface ResolvedDesignRecords {
   /** The font-scheme reference that applies (a string, or the `id` of an object reference), if any. */
   fontSchemeReference?: string;
   /**
+   * The families `fontScheme.type` describes: those of the record that gives the type. A deck that names a record and sets its own
+   * `heading` or `body` without a `type` draws a family the type says nothing about, so that family is not in the list.
+   */
+  fontSchemeFamilies: string[];
+  /**
    * Where each record came from (group, source, `document` or `host`), so an engine records provenance without
    * resolving again. A kind is absent when its engine default applies (no reference, or one that resolves nowhere).
    */
@@ -32,10 +38,13 @@ export interface ResolvedDesignRecords {
   diagnostics: UnresolvedReferenceDiagnostic[];
 }
 
-/** The abstract color roles: keys of `design.colorScheme`, beside `id`. A color-scheme record holds slots and named colors only. */
-const COLOR_ROLES: ReadonlySet<string> = new Set(['primary', 'secondary', 'accent', 'background', 'surface', 'surfaceAlt', 'text', 'textSecondary']);
-/** opf#1758: a role key on a color-scheme record, which its schema refuses, has no effect on the drawing. */
-const withoutRoles = (record: Readonly<Rec>): Rec => Object.fromEntries(Object.entries(record).filter(([key]) => !COLOR_ROLES.has(key)));
+/** The record, on the engine default where the record it builds on is missing: a few changes alone are not a scheme. */
+const whole = (found: ResolvedReference, fallback: Readonly<Rec>): Rec => (found.extends?.problem ? { ...fallback, ...found.record } : found.record);
+/** The part of a font scheme its `type` was written for: a scheme that builds on another one and only changes a font says nothing about that font. */
+function typedPart(found: ResolvedReference, record: Rec): Rec {
+  const chain = found.extends?.chain.map((entry) => entry.record) ?? [], at = chain.findIndex((entry) => typeof entry.type === 'string');
+  return at > 0 ? mergeRecords(chain.slice(at)) : record;
+}
 
 /** Resolve a record reference: a string, or an object with an optional `id` base plus overrides. */
 function resolveRecordReference(
@@ -46,14 +55,14 @@ function resolveRecordReference(
   fallback: Readonly<Rec>,
   options: CatalogOptions & { group?: string },
   diagnostics: UnresolvedReferenceDiagnostic[],
-): { record: Rec; provenance?: RecordProvenance } {
+): { record: Rec; base?: Rec; typed?: Rec; provenance?: RecordProvenance } {
   const object = isRec(reference) ? reference : undefined;
   const id = typeof reference === 'string' ? reference : typeof object?.id === 'string' ? object.id : undefined;
   if (id === undefined) return { record: { ...fallback, ...object } };
   const found = resolveReference(document, kind, id, options);
   if (!found) diagnostics.push(unresolvedReference(document, kind, id, object ? `${path}.id` : path, options));
-  const record = !found ? fallback : kind === 'colorSchemes' ? withoutRoles(found.record) : found.record;
-  return { record: { ...record, ...object }, ...(found ? { provenance: provenanceOf(found) } : {}) };
+  const record = found ? whole(found, fallback) : fallback;
+  return { record: { ...record, ...object }, ...(found ? { base: record, typed: typedPart(found, record), provenance: provenanceOf(found) } : {}) };
 }
 
 /**
@@ -73,7 +82,7 @@ export function resolveDesignRecords(document: unknown, slideIndex: number | und
   const themePath = own.theme !== undefined ? `${slidePath}.theme` : 'design.theme';
   const themeFound = typeof design.theme === 'string' ? resolveReference(document, 'themes', design.theme, options) : undefined;
   if (typeof design.theme === 'string' && !themeFound) diagnostics.push(unresolvedReference(document, 'themes', design.theme, themePath, options));
-  const theme: Rec = themeFound ? { ...themeFound.record } : { ...ENGINE_DEFAULT_THEME };
+  const theme: Rec = themeFound ? { ...whole(themeFound, ENGINE_DEFAULT_THEME) } : { ...ENGINE_DEFAULT_THEME };
   // A theme's own references resolve in the theme's group first, and are reported where the theme record is written.
   const inTheme = { ...options, ...(themeFound ? { group: themeFound.group } : {}) };
   // A reference inside an embedded theme is written at the record; one inside a registered theme is reported at the theme reference.
@@ -89,12 +98,14 @@ export function resolveDesignRecords(document: unknown, slideIndex: number | und
 
   const fontReference = fontFromDesign ? design.fontScheme : theme.fontScheme;
   const fontSchemeReference = typeof fontReference === 'string' ? fontReference : isRec(fontReference) && typeof fontReference.id === 'string' ? fontReference.id : undefined;
+  const typed = font.base && !(isRec(fontReference) && typeof fontReference.type === 'string') ? (font.typed ?? font.base) : font.record;
+  const fontSchemeFamilies = [typed.heading, typed.body].filter((family): family is string => typeof family === 'string' && family !== '');
   const provenance = {
     ...(themeFound ? { theme: provenanceOf(themeFound) } : {}),
     ...(color.provenance ? { colorScheme: color.provenance } : {}),
     ...(font.provenance ? { fontScheme: font.provenance } : {}),
   };
-  return { theme, colorScheme: color.record, fontScheme: font.record, themePath, colorSchemePath, fontSchemePath, ...(fontSchemeReference !== undefined ? { fontSchemeReference } : {}), provenance, diagnostics };
+  return { theme, colorScheme: color.record, fontScheme: font.record, themePath, colorSchemePath, fontSchemePath, ...(fontSchemeReference !== undefined ? { fontSchemeReference } : {}), fontSchemeFamilies, provenance, diagnostics };
 }
 
 /** Resolve a font-scheme reference (a string, or an object with an optional `id` plus overrides) on its own. */

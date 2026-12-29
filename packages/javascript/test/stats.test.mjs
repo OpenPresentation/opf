@@ -30,7 +30,7 @@ const deck = () => ({
     fontScheme: "roboto",
     dimensions: { widthInches: 10, heightInches: 5 },
     watermark: "asset:wm",
-    background: { type: "image", src: "./bg.jpg" },
+    background: "./bg.jpg",
     header: { start: { image: "var:organization.logo.icon" }, end: { text: "Confidential" } },
     footer: { center: { text: "{{slide.number}}", date: true } },
   },
@@ -71,7 +71,7 @@ const deck = () => ({
         { blocks: [{ bullets: ["One two", { text: "Three" }] }, { code: { source: "const a = 1;", language: "ts" } }] },
         { chart: { type: "column", data: { columns: ["A", "B"], rows: [["x", 1]], datasource: { src: "./c.csv" } } } },
         { chart: { type: "pie", data: { dataset: "sales" } } },
-        { table: { dataset: "sales" } },
+        { table: { data: { dataset: "sales" } } },
       ],
     },
     {

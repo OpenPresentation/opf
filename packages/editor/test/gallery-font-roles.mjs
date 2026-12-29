@@ -1,5 +1,5 @@
 // FF-17 (font-fidelity-everywhere): gallery apply keeps every font-scheme
-// role the record schema defines (major/minor and code).
+// role the record schema defines (heading, body, accent and code).
 import assert from "node:assert/strict";
 import { validate } from "@openpresentation/opf";
 import { loadOpfGalleryItem } from "../dist/galleries.js";
@@ -52,20 +52,20 @@ const gallery = await apply({
 });
 assert.deepEqual(attached(gallery), {
   name: "Team Mono",
-  major: "Inter",
-  minor: "Inter",
+  heading: "Inter",
+  body: "Inter",
   type: "sans-serif",
   app: "google-slides",
   scriptGroup: "latin",
+  accent: "Georgia",
   code: "JetBrains Mono",
 });
-// accent is not part of the font-scheme record schema, so it is not attached.
 assert.equal(validate(gallery, { only: ["format"] }).valid, true);
 const galleryFamilies = measured(gallery);
 assert.ok(galleryFamilies.has("JetBrains Mono"), "code keeps the gallery role");
 assert.ok(!galleryFamilies.has("Roboto Mono"), "no Roboto Mono fallback");
 
-// String heading/body map onto the pair only; code is kept as a role.
+// Heading, body and code alone.
 const roles = await apply(
   {
     id: "role-scheme",
@@ -78,38 +78,36 @@ const roles = await apply(
 );
 assert.deepEqual(attached(roles), {
   name: "Role scheme",
-  major: "Source Serif 4",
-  minor: "Source Sans 3",
+  heading: "Source Serif 4",
+  body: "Source Sans 3",
   code: "Source Code Pro",
 });
 assert.equal(validate(roles, { only: ["format"] }).valid, true);
 assert.deepEqual([...measured(roles)].sort(), ["Source Sans 3", "Source Serif 4"]);
 assert.ok(measured(roles, 1).has("Source Code Pro"));
-// A later inline major/minor override on the applied scheme still wins.
+// A later inline heading/body override on the applied scheme still wins.
 roles.design.fontScheme = {
   id: "role-scheme",
-  major: "Override Display",
-  minor: "Override Text",
+  heading: "Override Display",
+  body: "Override Text",
 };
 assert.equal(validate(roles, { only: ["format"] }).valid, true);
 assert.deepEqual([...measured(roles)].sort(), ["Override Display", "Override Text"]);
 assert.ok(measured(roles, 1).has("Source Code Pro"));
 
-// Explicit major/minor win over string heading/body, and invalid values are dropped.
+// A gallery written before OPF 0.40 names the two fonts major and minor. Invalid values are dropped.
 const explicit = await apply({
   id: "explicit-pair",
   major: "Aptos Display",
   minor: "Aptos",
-  heading: "Ignored",
-  body: "Ignored",
   code: 42,
   accent: { weight: 700 },
   type: "display",
 });
 assert.deepEqual(attached(explicit), {
   name: "explicit-pair",
-  major: "Aptos Display",
-  minor: "Aptos",
+  heading: "Aptos Display",
+  body: "Aptos",
 });
 
 // Legacy descriptors (slug + heading/body strings) attach exactly as before.
@@ -119,8 +117,8 @@ const legacy = await apply(
 );
 assert.deepEqual(attached(legacy), {
   name: "Legacy Sans",
-  major: "Arial",
-  minor: "Arial",
+  heading: "Arial",
+  body: "Arial",
 });
 
 // The shared last-resort font scheme is covered by test/default-font-scheme.mjs (FF-35).

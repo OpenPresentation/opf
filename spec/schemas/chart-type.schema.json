@@ -245,6 +245,23 @@
           ],
           "description": "Open XML scatterStyle value for scatterChart mappings."
         },
+        "pictureFormat": {
+          "type": "string",
+          "enum": [
+            "stretch",
+            "stack",
+            "stackScale"
+          ],
+          "description": "Open XML c:pictureFormat value of a barChart whose bars are filled with pictures, such as the 'stackScale' of a pictogram."
+        },
+        "ringOf": {
+          "type": "string",
+          "enum": [
+            "series",
+            "category"
+          ],
+          "description": "What one ring of a doughnutChart stands for: a series (the default) or a category, as in a radial bar chart."
+        },
         "composition": {
           "type": "string",
           "enum": [

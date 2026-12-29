@@ -18,7 +18,7 @@ const charts=[
  ['doughnut',{type:'doughnut',data}],
  ['scatter',{type:'scatter',data:scatter}],
  ['scatter, formatted X axis',{type:'scatter',data:{...scatter,columns:[{name:'Spend',format:'$#,##0'},'Revenue','Margin']}}],
- ['scatter, legend at the top and axis titles',{type:'scatter',data:scatter,legend:'top',axisTitles:{category:'Spend',value:'Revenue'}}],
+ ['scatter, legend at the top and axis titles',{type:'scatter',data:scatter,legend:'top',axes:{category: { title: 'Spend' }, value: { title: 'Revenue' }}}],
  ['column',{type:'column',data}],
  // FR-20 (E5): a horizontal bar chart with chart options takes its anchor on the plot the preview lays out for it.
  ['bar, no legend, colors',{type:'bar',data,legend:'none',colors:['#5B8C85']}],
@@ -31,7 +31,7 @@ const charts=[
 let compared=0,anchoredCount=0;
 for(const [name,chart] of charts)for(const language of ['en-US','ar']){
  const slide=shapes=>({...base,language,slides:[{title:'Where the revenue comes from',blocks:[{id:'chart',chart}],...(shapes?{shapes}:{})}]});
- const anchored=slide([{shape:'ellipse',fill:'none',at:{block:'chart',point:1,series:0,edge:'center',widthPx:40,heightPx:40}}]);
+ const anchored=slide([{shape:{ name: 'ellipse', fill: 'none' },at:{block:'chart',point:1,series:0,edge:'center',widthPx:40,heightPx:40}}]);
  const geometry=resolvePresentation(anchored).slides[0].geometry;
  // A chart composition gives no layer (a pie with a legend of the author's) takes no anchor and reports it; it still never moves.
  const placed=Boolean(geometry.overlayShapes?.[0]?.attachedTo?.chartPoint);

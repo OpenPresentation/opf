@@ -11,9 +11,13 @@
 // content, then similarity. Insertions from both sides are kept (ours first at
 // the same position), a deletion beats an untouched element, and a move on
 // one side is applied unless the other side moved the same element elsewhere.
+//
+// Prose (titles, text, list items, notes, table cells) merges word by word: edits
+// of different words are both kept, edits that meet are one conflict.
 import { keepAssetsLast } from "./format.js";
 import { annotationText } from "./annotations.js";
 import { jsonEqual, formatPointer } from "./patch.js";
+import { isProsePath, mergeText } from "./merge-text.js";
 import { matchArrays, idOf, DEFAULT_MATCH_THRESHOLD, type MatchOptions } from "./diff-match.js";
 
 export type MergeConflictKind = "modify-modify" | "modify-delete" | "delete-modify" | "add-add" | "move-move";
@@ -96,7 +100,13 @@ function mergeValue(base: Maybe, ours: Maybe, theirs: Maybe, path: (string | num
   if (base !== ABSENT) {
     if (ours === ABSENT) return conflict(ctx, "delete-modify", path, base, ours, theirs);
     if (theirs === ABSENT) return conflict(ctx, "modify-delete", path, base, ours, theirs);
-    if (isObject(base) && isObject(ours) && isObject(theirs)) return mergeObject(base, ours, theirs, path, ctx);
+    if (isProsePath(path)) {
+      const text = mergeText(base, ours, theirs);
+      if (text !== undefined) { ctx.applied.ours++; ctx.applied.theirs++; return text; }
+      // Runs of formatted text are one text: merged piece by piece they could repeat or lose words.
+      if ([base, ours, theirs].every((side) => typeof side === "string" || Array.isArray(side))) return conflict(ctx, "modify-modify", path, base, ours, theirs);
+    }
+    if (isObject(base) && isObject(ours) && isObject(theirs)) return mergeSwapped(base, ours, theirs, path, ctx) ?? mergeObject(base, ours, theirs, path, ctx);
     if (Array.isArray(base) && Array.isArray(ours) && Array.isArray(theirs)) return mergeArray(base, ours, theirs, path, ctx);
     return conflict(ctx, "modify-modify", path, base, ours, theirs);
   }
@@ -117,6 +127,46 @@ function mergeObject(base: Record<string, unknown>, ours: Record<string, unknown
     if (value !== ABSENT) Object.defineProperty(out, key, { value, enumerable: true, configurable: true, writable: true });
   }
   return out;
+}
+
+/** The fields that hold what a slide or block shows. A block has one of them, so two that were each right alone make a broken block together. */
+const CONTENT = ["text", "list", "bullets", "image", "video", "audio", "views", "embed", "chart", "table", "code", "metric", "quote", "timeline", "diagram", "shape", "path", "icon", "math", "blocks"];
+const contentOf = (value: Record<string, unknown>) => Object.fromEntries(CONTENT.filter((key) => has(value, key)).map((key) => [key, value[key]]));
+/** One kind of content was replaced with another: a field went and a different one came. */
+const swapped = (before: object, after: object) => Object.keys(before).some((key) => !has(after, key)) && Object.keys(after).some((key) => !has(before, key));
+
+/**
+ * One side replaced a block's content with another kind (its text with a chart) while the other side changed that content too. Merged field by
+ * field, the block would hold both kinds; so its content is one decision, and everything else of the block merges as usual.
+ */
+function mergeSwapped(base: Record<string, unknown>, ours: Record<string, unknown>, theirs: Record<string, unknown>, path: (string | number)[], ctx: Context): Record<string, unknown> | undefined {
+  const list = path.at(-2);
+  if (typeof path.at(-1) !== "number" || (list !== "slides" && list !== "blocks")) return undefined;
+  const [b, o, t] = [contentOf(base), contentOf(ours), contentOf(theirs)];
+  if (!(swapped(b, o) && !same(b, t)) && !(swapped(b, t) && !same(b, o))) return undefined;
+  if (same(o, t)) return undefined;
+  const without = (value: Record<string, unknown>) => Object.fromEntries(Object.entries(value).filter(([key]) => !CONTENT.includes(key)));
+  const content = conflict(ctx, "modify-modify", path, b, o, t) as Record<string, unknown>;
+  const merged = { ...mergeObject(without(base), without(ours), without(theirs), path, ctx), ...content };
+  // The order of the side the content is from, then what the other side added.
+  const order = Object.keys(ctx.prefer === "ours" ? ours : theirs);
+  return Object.fromEntries([...order.filter((key) => has(merged, key)), ...Object.keys(merged).filter((key) => !order.includes(key))].map((key) => [key, merged[key as keyof typeof merged]]));
+}
+
+/** Put back the files one side removed from `assets` as unused while the other side put them to use, so the merged deck finds them. */
+function keepUsedAssets(base: unknown, ours: unknown, theirs: unknown, merged: unknown): void {
+  const assets = (value: unknown) => (isObject(value) && isObject(value.assets) ? value.assets : {});
+  const now = assets(merged), gone = Object.keys(assets(base)).filter((id) => !has(now, id));
+  if (!gone.length || !isObject(merged)) return;
+  const missing = new Set(gone.map((id) => `asset:${id}`)), used = new Set<string>(), open: unknown[] = [merged];
+  while (open.length) {
+    const value = open.pop();
+    if (typeof value === "string") { if (missing.has(value)) used.add(value.slice(6)); }
+    else if (value !== null && typeof value === "object") for (const child of Object.values(value)) open.push(child);
+  }
+  if (!used.size) return;
+  const kept = Object.fromEntries(gone.filter((id) => used.has(id)).map((id) => [id, [ours, theirs, base].map(assets).find((held) => has(held, id))![id]]));
+  merged.assets = { ...now, ...kept };
 }
 
 interface Node {
@@ -242,5 +292,6 @@ export function merge(base: unknown, ours: unknown, theirs: unknown, options: Me
     conflicts: [], applied: { ours: 0, theirs: 0, both: 0 },
   };
   const merged = mergeValue(structuredClone(base), structuredClone(ours), structuredClone(theirs), [], ctx);
+  keepUsedAssets(base, ours, theirs, merged);
   return { merged: merged === ABSENT ? undefined : keepAssetsLast(ours, merged), conflicts: ctx.conflicts, clean: ctx.conflicts.length === 0, applied: ctx.applied };
 }

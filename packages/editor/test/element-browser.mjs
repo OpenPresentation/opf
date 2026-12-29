@@ -395,6 +395,8 @@ try {
     const target = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'elsewhere' }));
     const el = window.mount(`<opf-editor id="mv" layout="canvas"><script type="application/json">${text}</script></opf-editor>`);
     const handle = await el.ready;
+    // The editor says where it opened (opf-presence) a moment after it is ready; what counts here is what the move itself fires.
+    await window.tick(120);
     window.log.length = 0;
     target.append(el);
     await window.tick(60);

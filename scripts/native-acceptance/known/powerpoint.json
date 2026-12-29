@@ -19,7 +19,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1556",
       "skill": false,
@@ -83,7 +83,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1277",
       "skill": false,
@@ -198,7 +198,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": false,
@@ -262,6 +262,14 @@
         {
           "deck": "smartart-japanese",
           "slide": 3
+        },
+        {
+          "deck": "combinations",
+          "slide": 1
+        },
+        {
+          "deck": "combinations",
+          "slide": 7
         }
       ],
       "firstSeen": {
@@ -270,7 +278,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1400",
       "skill": false,
@@ -425,7 +433,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": false,
@@ -464,7 +472,7 @@
       "id": "kn-pp-combo-legend-key",
       "title": "Combo chart (bars with a line) with a top legend",
       "feature": "charts",
-      "sees": "The bar series' legend key is a wide rectangle and the legend entries are spaced differently; the preview draws a small square key",
+      "sees": "The legend starts a little further right, and each name sits closer to its key than in the preview",
       "workaround": null,
       "workaroundTried": null,
       "whose": "preview",
@@ -473,6 +481,10 @@
         {
           "deck": "explicit-chart-reference-lines",
           "slide": 3
+        },
+        {
+          "deck": "combinations",
+          "slide": 8
         }
       ],
       "firstSeen": {
@@ -481,12 +493,12 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1559",
       "skill": false,
       "status": "open",
-      "note": "chart3 has a barChart and a lineChart, legendPos t with a manualLayout (w 0.2144, h 0.0583) and two deleted legend entries (idx 1 and 3, the reference lines). Bars and lines match. Not the opf#1525 change, which is for left and right legends."
+      "note": "chart3 has a barChart and a lineChart, legendPos t with a manualLayout (w 0.2144, h 0.0583) and two deleted legend entries (idx 1 and 3, the reference lines). Bars and lines match. Not the opf#1525 change, which is for left and right legends. In the 0.39.0 and 0.39.1 previews the bar series' key is a wide rectangle too, as in PowerPoint; only the spacing still differs."
     },
     {
       "id": "kn-pp-dash-corner-phase",
@@ -509,7 +521,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": "OpenPresentation/opf#1559",
       "skill": false,
@@ -537,7 +549,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.39.1"
       },
       "issue": null,
       "skill": false,
@@ -578,7 +590,7 @@
       "issue": null,
       "skill": false,
       "status": "retired",
-      "note": "PowerPoint 16.0 build 20625.20232. Check each segment by name. A color or highlight on the wrong category is a separate export defect. Fixed in 0.39.0 (opf#1733): the preview orders the segments, sizes the hole and turns the names as PowerPoint does, and coverage-charts slide 30 matches. The two example slides were not part of the 0.39.0 run."
+      "note": "PowerPoint 16.0 build 20625.20232. Check each segment by name. A color or highlight on the wrong category is a separate export defect. Fixed in 0.39.0 (opf#1733): the preview orders the segments, sizes the hole and turns the names as PowerPoint does, and coverage-charts slide 30 matches. The two example slides were not part of the 0.39.0 run; in the 0.39.1 run both match the preview."
     },
     {
       "id": "kn-pp-mixed-direction-order",
@@ -729,6 +741,102 @@
       "skill": false,
       "status": "retired",
       "note": "The exported file writes no legend position, so PowerPoint wraps the names and leaves one out. The same in 0.38.0. Fixed in 0.38.2: PowerPoint shows all five names on layouts-lots slide 36."
+    },
+    {
+      "id": "kn-pp-embedded-font-axis",
+      "title": "Axis and legend text of a chart in an embedded font",
+      "feature": "charts",
+      "sees": "The names and numbers on a chart's axes and the names in its legend are in Arial. The title and the values on the bars of the same chart are in the deck's font.",
+      "workaround": "Install the font on the computer that shows the deck, or use an Office font",
+      "workaroundTried": false,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 8
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 12
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 21
+        },
+        {
+          "deck": "combinations",
+          "slide": 2
+        },
+        {
+          "deck": "combinations",
+          "slide": 5
+        },
+        {
+          "deck": "combinations",
+          "slide": 8
+        },
+        {
+          "deck": "example-e553b32b64505f9b89f39989",
+          "slide": 1
+        },
+        {
+          "deck": "example-e553b32b64505f9b89f39989",
+          "slide": 2
+        },
+        {
+          "deck": "example-e553b32b64505f9b89f39989",
+          "slide": 3
+        },
+        {
+          "deck": "example-884288c2b7be90baf8766e3d",
+          "slide": 1
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.38.1"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.39.1"
+      },
+      "issue": "OpenPresentation/opf#1906",
+      "skill": false,
+      "status": "open",
+      "note": "PowerPoint draws axis names in Arial where the font is only embedded in the file. It reports the right font name, and five other ways of writing the font, or setting it in PowerPoint itself, change nothing (measured 2026-12-28, build 20625). The 0.39.1 run reports coverage-charts slides 8, 12 and 21 as gone because their scores (0.003 to 0.005) are under the threshold. Their PowerPoint pictures are the same as in 0.39.0 and still show Arial, so the places stay."
+    },
+    {
+      "id": "kn-pp-pie-label-position",
+      "title": "Pie chart with labels outside the slices",
+      "feature": "charts",
+      "sees": "The labels sit at other places around the pie, up to about 65 px away on a 1920 px picture. All of them are readable and beside their own slice.",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "m-charts",
+          "slide": 12
+        },
+        {
+          "deck": "example-e553b32b64505f9b89f39989",
+          "slide": 3
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.39.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.39.1"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open",
+      "note": "The file writes dLblPos outEnd for every label and no position of its own, so PowerPoint places them. The slices match. m-charts slide 12 looked the same in the 0.39.0 run (score 0.00538, also in 0.38.1 and 0.38.2) and was then listed under kn-pp-text-offset. On the example slide the legend is in Arial too, see kn-pp-embedded-font-axis."
     }
   ]
 }

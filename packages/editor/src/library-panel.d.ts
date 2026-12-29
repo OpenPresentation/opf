@@ -39,7 +39,6 @@ export interface LibraryLabels {
   shadowed: (count: number) => string;
   undo: string;
   undone: string;
-  close: string;
 }
 
 export interface LibraryOptions {
@@ -86,14 +85,3 @@ export interface Library {
 }
 /** The library browser: records by kind with a picture of each, search, and one click to apply one as one undoable edit. */
 export declare function mountLibrary(container: HTMLElement, options: LibraryOptions): Library;
-
-export interface LibraryPicker {
-  readonly element: HTMLDialogElement;
-  readonly library: Library;
-  /** Open the dialog on a kind, with the search field focused. */
-  open(kind?: CatalogKind, options?: { query?: string }): void;
-  close(): void;
-  destroy(): void;
-}
-/** The same browser in a dialog that closes when a record is chosen. */
-export declare function createLibraryPicker(container: HTMLElement, options: LibraryOptions): LibraryPicker;

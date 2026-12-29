@@ -56,7 +56,7 @@ function icon({ path, value, role }, editor, select) {
   if (role === "shape") return;
   choice(select, "Icon size", ["24", "32", "48", "64", "80", "96", "128"], own.size, size => set({ size: Number(size) }));
   const chip = typeof own.chip === "object" ? own.chip : {};
-  choice(select, "Chip shape", ["ellipse", "roundRect", "rect", "hexagon", "none"], own.chip === "none" ? "none" : chip.shape,
+  choice(select, "Chip shape", ["ellipse", "roundedRectangle", "rectangle", "hexagon", "none"], own.chip === "none" ? "none" : chip.shape,
     shape => set({ chip: shape === "none" ? "none" : { ...chip, shape } }));
   if (own.chip !== "none") choice(select, "Chip fill", colors, chip.fill, fill => set({ chip: { ...chip, shape: chip.shape ?? "ellipse", fill } }));
 }

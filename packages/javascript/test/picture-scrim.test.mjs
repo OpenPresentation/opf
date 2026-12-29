@@ -7,7 +7,7 @@ import { resolveSlideContext, validate } from '../dist/index.js';
 // at 4.5:1 over any picture (the gray ramp from black to white), unless the author set an overlay or turned it off with `overlay: 'none'`.
 
 const deck = (slides, design = {}) => ({ $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Scrims', language: 'en-US', design, slides });
-const picture = (extra = {}) => ({ background: { type: 'image', src: 'https://example.com/photo.jpg', ...extra } });
+const picture = ({ appearance, ...extra } = {}) => ({ background: { image: { src: 'https://example.com/photo.jpg', ...extra }, ...(appearance ? { appearance } : {}) } });
 const composed = (document, index = 0, options = {}) => {
   const context = resolveSlideContext(document, index);
   return { context, result: composeSlide(context.slide, { ...context.options, ...options }) };
@@ -84,8 +84,8 @@ test('an overlay of the author\'s, full-frame or a band, replaces the scrim, and
   assert.ok(scrimmed.backgroundImage.scrims?.[0]);
   assert.deepEqual(scrimmed.items.map((item) => [item.box, item.text?.fontSize]), plain.items.map((item) => [item.box, item.text?.fontSize]), 'the scrim moves and resizes nothing');
   // A deck-level picture is controlled by the deck's overlay.
-  assert.equal(composed(deck([{ title: 'T' }], { background: { type: 'image', src: 'asset:x', overlay: 'none' } })).result.backgroundImage.scrims?.[0], undefined);
-  assert.equal(composed(deck([{ title: 'T' }], { background: { type: 'image', src: 'asset:x' } })).result.backgroundImage.scrims?.[0].path, 'design.background.overlay');
+  assert.equal(composed(deck([{ title: 'T' }], { background: { image: { src: 'asset:x', overlay: 'none' } } })).result.backgroundImage.scrims?.[0], undefined);
+  assert.equal(composed(deck([{ title: 'T' }], { background: 'asset:x' })).result.backgroundImage.scrims?.[0].path, 'design.background.image.overlay');
 });
 
 test('a slide with no text on the picture, and text on a card, get no scrim', () => {

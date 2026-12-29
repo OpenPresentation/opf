@@ -33,6 +33,7 @@ This reference documents the author-facing shape of a complete `*.opf.json` pres
 | `narrative` | no | `ref:CatalogReference` | The deck's narrative plan, by reference: a bare narratives id ('classic-story') or 'name:id' for a record of a named catalogs group ('acme:founder-pitch'). The deck holds only this pointer; the plan (the arc, its beat... |
 | `slides` | yes | `array<ref:Slide>` | Ordered array of slides that make up the presentation. |
 | `references` | no | `array<ref:Reference>` | Sources that text runs cite with 'cite'. Ids are unique. A cited reference is listed in the footnote area of every slide that cites it, with a marker number assigned per deck in order of first use; a reference no run... |
+| `comments` | no | `array<ref:Comment>` | Review comments on the deck, a slide or a block, with their replies. Comments are never drawn: no picture, PDF, video or web page shows them, and a PPTX carries them only when the export asks for them ('comments: true... |
 | `datasets` | no | `ref:Datasets` | Optional shared data tables, keyed by id. A chart ('chart.data': { "dataset": "<id>" }) or a table ('table': { "dataset": "<id>" }) references one instead of holding its own copy; engines inline the reference before c... |
 | `datasources` | no | `ref:DataSources` | Optional data sources, keyed by id: the places data comes from (a warehouse, a workbook, an API), described once. A dataset or inline chart data names one with 'datasource': "<id>" and records what it took, when and b... |
 | `icons` | no | `ref:Icons` | Optional deck-local icons, keyed by name: an author's or an LLM's own SVG, written once and named by any `icon` of the deck. See docs/icons.md. |
@@ -62,9 +63,9 @@ _No named properties._
 
 ### ImagePayload
 
-- Type: `oneOf:string / object`
+- Type: `oneOf:string / ref:Picture`
 - Required fields: none
-- Purpose: An image source and optional image-local text callouts. Other resource kinds use Asset and do not accept callouts.
+- Purpose: A picture: its source, or an object with the source and its settings (Picture).
 
 _No named properties._
 
@@ -139,7 +140,7 @@ _No named properties._
 | `code` | no | `string` | ISO 639-3 or 639-2 language code carried for engines that prefer ISO codes. |
 | `direction` | no | `enum:ltr \| rtl` | Base text direction for the language. When omitted, engines derive it from the script: Arabic (Arab), Hebrew (Hebr), Syriac (Syrc), Thaana (Thaa), N'Ko (Nkoo), Adlam (Adlm), Samaritan (Samr), Mandaic (Mand) and Hanifi... |
 | `script` | no | `string` | ISO 15924 script code of the language's writing system. The script selects the OOXML font slot the language's text uses: East Asian scripts (Hans, Hant, Hani, Jpan, Kore, Hang, Hira, Kana, Bopo, Yiii) use the eastAsia... |
-| `fontScheme` | no | `ref:CatalogReference` | Font-scheme reference (a bare id or 'name:id') for this language's script slot when targeting PowerPoint output. Its major/minor families fill the language's script slot (eastAsian or complexScript, chosen by 'script'... |
+| `fontScheme` | no | `ref:CatalogReference` | Font-scheme reference (a bare id or 'name:id') for this language's script slot when targeting PowerPoint output. Its heading and body families fill the language's script slot (eastAsian or complexScript, chosen by 'sc... |
 | `googleFontScheme` | no | `ref:CatalogReference` | Font-scheme reference (a bare id or 'name:id') used in place of 'fontScheme' when resolving script fonts for Google Slides output. |
 | `summary` | no | `string` | One-sentence note about coverage or font defaults. |
 | `description` | no | `string` | Longer prose describing the language record and any font-pairing rationale. |
@@ -226,20 +227,21 @@ _No named properties._
 | `colorScheme` | no | `oneOf:string / ref:ColorScheme` | Color scheme for the presentation. Accepts two forms: - A colorSchemes reference: a bare id ('cool-horizon') or 'name:id' ('acme:ocean'). - Object form: a ColorScheme with an optional 'id' reference as the base plus s... |
 | `fontScheme` | no | `oneOf:string / ref:FontScheme` | Font scheme for heading, body, accent, and code text. Accepts two forms: - A fontSchemes reference: a bare id ('aptos') or 'name:id' ('acme:inter'). - Object form: a FontScheme with an optional 'id' reference as the b... |
 | `dimensions` | no | `oneOf:ref:DimensionPreset / ref:Dimensions` | Slide dimensions and aspect ratio. String shorthand such as 'widescreen' is equivalent to { preset: 'widescreen' }. |
-| `background` | no | `oneOf:ref:BackgroundShortcut / ref:Background` | Default slide background applied across the deck unless overridden on a slide (slides.N.design.background); the resolved theme's background is the fallback. A slide that holds only a message draws on the accent surfac... |
+| `background` | no | `anyOf:ref:BackgroundShortcut / ref:Background` | Default slide background applied across the deck unless overridden on a slide (slides.N.design.background); the resolved theme's background is the fallback. A slide that holds only a message draws on the accent surfac... |
 | `variant` | no | `oneOf:ref:ColorVariantSlot / ref:ColorVariant` | Optional color variant, as a background slot ('light1', 'light2', 'dark1', 'dark2', or an accent 'accent1' to 'accent6'; the same as { background: slot }) or the object form, which is needed only for an accent order:... |
 | `logo` | no | `oneOf:string / const:"none"` | Which logo covers, section dividers and picture bullets draw. Logos live on the organization (Organization.logo); without this field covers and sections draw the primary organization's full logo and picture bullets it... |
 | `watermark` | no | `oneOf:const:"none" / ref:Asset / ref:Watermark` | Optional decorative watermark applied across slides: an image or a text stamp, in the fixed frame and at the opacity described on Watermark. Use 'none' to suppress an inherited watermark in slide-level design; a strin... |
 | `decoration` | no | `array<ref:DecorationShape>` | Shapes and pictures drawn behind every slide, on its background and below its content, in array order (later entries on top): a band along an edge, a line under the title, a mark in a corner. They never move content.... |
 | `header` | no | `oneOf:const:"none" / ref:HeaderFooter` | Repeated header furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps; OPF 0.38). Use 'none' to suppress an inheri... |
 | `footer` | no | `oneOf:const:"none" / ref:HeaderFooter` | Repeated footer furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps; OPF 0.38). Use 'none' to suppress an inheri... |
-| `title` | no | `ref:TitleStyle` | The title of every slide (OPF 0.38): its size, weight, color, letter spacing, capitals, alignment, position and rule, in one object. Each field is resolved on its own, nearest first: the slide's design, then the slide... |
+| `title` | no | `ref:TitleStyle` | The title of every slide (OPF 0.38): its size, weight, color, letter spacing, capitals, alignment, position, width, whether it is hidden, and rule, in one object. Each field is resolved on its own, nearest first: the... |
 | `titleSlide` | no | `ref:TitleSlideStyle` | The title and subtitle of a title slide (OPF 0.38): a slide whose title is its message, such as a cover, a section or a closing. A slide is a title slide when its layout record's type is title or section (the gallery'... |
-| `subtitle` | no | `ref:SubtitleStyle` | The subtitle of every slide (OPF 0.38): the keys of design.title without position (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest first: the slide'... |
+| `subtitle` | no | `ref:SubtitleStyle` | The subtitle of every slide (OPF 0.38): the keys of design.title without position, width and hidden (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest... |
 | `align` | no | `enum:start \| center \| end` | Default horizontal alignment of the body text: text blocks, quotes and metrics (not the title, which follows design.title.align). The nearest 'align' wins: a run's (for its paragraph), then the block's, then its group... |
 | `surface` | no | `enum:card \| none` | The surface the body blocks are drawn on: 'card' draws each body block on a card (the card design.card describes, else the scheme's card neutral with its border and a small corner radius), its content inset from the c... |
 | `card` | no | `ref:CardStyle` | What a card looks like (OPF 0.38): its fill, border, corner radius, shadow and the room inside it, set once for every card of the slide or deck. It styles every card: the automatic card of design.surface 'card', a blo... |
 | `image` | no | `ref:DesignImage` | How the pictures of image blocks are drawn (OPF 0.38; 0.37 wrote design.imageFit): fit, the default fit of a picture that sets none. Each field resolves on its own: the slide's design, then the slide's layout record's... |
+| `table` | no | `ref:TableStyle` | How the tables are drawn (OPF 0.40): 'lines', 'banded', 'grid', 'plain', or an object with header and body colors. Each field resolves on its own: the table's own style, then the slide's design, then the slide's layou... |
 | `advance` | no | `ref:Advance` |  |
 | `transition` | no | `ref:Transition` |  |
 | `list` | no | `ref:DesignList` | How the lists are drawn (OPF 0.38; 0.37 wrote design.listBullet and design.listStyle): bullet, the marker of list and bullets entries, and style, how the entries are arranged. Each field resolves on its own: the slide... |
@@ -252,12 +254,12 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: Color palette used by the design system, in three groups that may be mixed: - OOXML slots (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) - the 12-slot PowerPoint theme model that round-trips directly to OOXML. Use these for full control over the palette as PowerPoint sees it. They mirror color-scheme.schema.json (https://openpresentation.org/schema/opf-color-scheme/v1), so library records and inline OPF overrides are interchangeable on those fields. - Abstract r...
+- Purpose: Color palette used by the design system, in two groups: - The 12 slots of a PowerPoint theme (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink), which PPTX export writes one to one. - Six named colors (positive, negative, neutral, highlight, related, muted) that say what a color means rather than where it sits. One the scheme leaves out takes its default, described on each key. PowerPoint has no named colors: PPTX export writes the color each one resolves to, a them...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `name` | no | `string` | Name of this palette. PPTX export writes it as the name of the theme's color scheme (a:clrScheme name), which PowerPoint lists under Design, Variants, Colors; without it, an object form with 'id' writes that id, and t... |
-| `id` | no | `ref:CatalogReference` | Color-scheme reference (a bare id or 'name:id') resolved as the base; slot and role overrides on the surrounding ColorScheme object take precedence over the resolved scheme. |
+| `id` | no | `ref:CatalogReference` | Color-scheme reference (a bare id or 'name:id') resolved as the base; slot and named-color overrides on the surrounding ColorScheme object take precedence over the resolved scheme. |
 | `accent1` | no | `ref:HexColor` | Accent 1 color (hex). Mirrors the OOXML accent1 slot. |
 | `accent2` | no | `ref:HexColor` | Accent 2 color (hex). Mirrors the OOXML accent2 slot. |
 | `accent3` | no | `ref:HexColor` | Accent 3 color (hex). Mirrors the OOXML accent3 slot. |
@@ -270,13 +272,6 @@ _No named properties._
 | `light2` | no | `ref:HexColor` | Light 2 color (hex). Secondary light surface; OOXML lt2. |
 | `hyperlink` | no | `ref:HexColor` | Hyperlink color (hex). OOXML hlink. Link runs with no color of their own are drawn underlined in it, in the preview and in PowerPoint, unless it has under 4.5:1 contrast against the slide background, then in the slide... |
 | `followedHyperlink` | no | `ref:HexColor` | Followed-hyperlink color (hex). OOXML folHlink. |
-| `primary` | no | `ref:HexColor` | Abstract role: primary brand color (hex). The engine maps this onto an OOXML accent slot when serializing. |
-| `secondary` | no | `ref:HexColor` | Abstract role: secondary brand color (hex). |
-| `accent` | no | `ref:HexColor` | Abstract role: accent color used for highlights and emphasis (hex). |
-| `background` | no | `ref:HexColor` | Abstract role: default slide background color (hex), used when the design names no single-color background (and for gradient and picture backgrounds). Overrides light1 as that default. |
-| `surface` | no | `ref:HexColor` | Abstract role: color for elevated surfaces such as cards and panels (hex). Overrides the default of light2 (dark2 on a dark slide). |
-| `text` | no | `ref:HexColor` | Abstract role: primary body text color (hex). Overrides dark1 on a light slide only; a dark slide always uses light1. |
-| `textSecondary` | no | `ref:HexColor` | Abstract role: the secondary text color, for captions and supporting copy (hex); it is text, so it keeps text contrast. Overrides the default of dark2 (light2 on a dark slide). Not the named color muted, which is a fa... |
 | `positive` | no | `ref:NamedColorValue` | Named color for good news (a gain, a target met), whatever the sign of the number: a hex color, or the slot or role it takes. A positive metric sentiment draws in it. Default: the engine's green, the color a positive... |
 | `negative` | no | `ref:NamedColorValue` | Named color for bad news (a loss, a missed target, a risk), whatever the sign of the number: a hex color, or the slot or role it takes. A negative metric sentiment draws in it. Default: the engine's red, the color a n... |
 | `neutral` | no | `ref:NamedColorValue` | Named color for a value that is neither good nor bad, such as an unchanged metric or a baseline series: a hex color, or the slot or role it takes. Default: textSecondary, the secondary text color, which is legible as... |
@@ -298,7 +293,7 @@ _No named properties._
 
 - Type: `enum:accent1 | accent2 | accent3 | accent4 | accent5 | accent6 | dark1 | dark2 | light1 | light2 | hyperlink | followedHyperlink | primary | secondary | accent | background | surface | surfaceAlt | text | textSecondary`
 - Required fields: none
-- Purpose: A color of the effective color scheme by its place: an OOXML slot (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) or an abstract role (primary, secondary, accent, background, surface, surfaceAlt, text, textSecondary). ColorRef, NamedColorValue and SchemeColorName take these names.
+- Purpose: A color of the effective color scheme by its place: an OOXML slot (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) or a role (primary, secondary, accent, background, surface, surfaceAlt, text, textSecondary). ColorRef, NamedColorValue and SchemeColorName take these names.
 
 _No named properties._
 
@@ -316,22 +311,20 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: Typography selections used by the design system. The pair fields (major, minor) and refinement fields (type, app, scriptGroup) mirror font-scheme.schema.json (https://openpresentation.org/schema/opf-font-scheme/v1) so library records and inline OPF overrides are interchangeable on those fields. Two parallel models are supported and may be mixed: - OOXML pairs (major, minor) - heading and body family names that round-trip directly to PowerPoint majorFont/minorFont entries. - Abstract roles (he...
+- Purpose: The fonts of a design. Four roles, each a font family name: heading, body, accent and code. Weight, style and letter spacing come from the text styles. In design.fontScheme, 'id' takes a fontSchemes record as the base, and every other field on the same object takes precedence over it. The string form of design.fontScheme is the same as setting only 'id'. A catalog record (font-scheme.schema.json, https://openpresentation.org/schema/opf-font-scheme/v1) has the same fields, so a record and an i...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `id` | no | `ref:CatalogReference` | Font-scheme reference (a bare id or 'name:id') resolved as the base; field overrides on the surrounding FontScheme object take precedence over the resolved scheme. |
-| `major` | no | `string` | Heading (major) font family mirrors the OOXML majorFont entry. Pairs with 'minor'. |
-| `minor` | no | `string` | Body (minor) font family mirrors the OOXML minorFont entry. Pairs with 'major'. |
-| `eastAsian` | no | `object` | East Asian script fonts. Maps to the OOXML a:ea element of majorFont (major) and minorFont (minor), and to run-level a:ea. When set, they fill the eastAsian slot for every language; when omitted, the slot comes from t... |
-| `complexScript` | no | `object` | Complex-script fonts (for example Arabic, Hebrew, Indic and Thai). Maps to the OOXML a:cs element of majorFont (major) and minorFont (minor), and to run-level a:cs. When set, they fill the complexScript slot for every... |
+| `heading` | no | `string` | Font family of titles and headings: the heading font of a PowerPoint theme (majorFont). |
+| `body` | no | `string` | Font family of body text: the body font of a PowerPoint theme (minorFont). |
+| `eastAsian` | no | `object` | East Asian script fonts. PowerPoint's a:ea fonts, in the theme and on runs. When set, they fill the eastAsian slot for every language; when omitted, the slot comes from this scheme's own heading and body families when... |
+| `complexScript` | no | `object` | Complex-script fonts (for example Arabic, Hebrew, Indic and Thai). PowerPoint's a:cs fonts, in the theme and on runs. When set, they fill the complexScript slot for every language; when omitted, the slot comes from th... |
 | `type` | no | `enum:sans-serif \| serif \| monospace` | High-level typographic class of the scheme. |
 | `app` | no | `enum:powerpoint \| google-slides` | Target application this font pairing is intended for. Metadata for pickers and catalog filters: no engine changes its output by it. |
 | `scriptGroup` | no | `enum:latin \| eastAsian \| complexScript` | The script group this scheme is intended for: 'latin' for Latin-script content and every script outside the other two groups (Cyrillic and Greek too), 'eastAsian' for East Asian scripts, 'complexScript' for Complex Sc... |
-| `heading` | no | `string` | Abstract role: font family name used for slide titles and headings. Maps onto the OOXML major slot when serializing. |
-| `body` | no | `string` | Abstract role: font family name used for body copy. Maps onto the OOXML minor slot when serializing. |
-| `accent` | no | `string` | Abstract role: font family name used for accent text. When set, the slide tag (eyebrow) and the quote body use this family instead of the body and heading families; nothing else changes. resolveFontFamilies() returns... |
-| `code` | no | `string` | Abstract role: monospaced font family name used for code blocks and for inline code runs (TextRun.code). No direct OOXML slot. Resolution: this override, then the resolved font-scheme record's 'code' (for example Cons... |
+| `accent` | no | `string` | Font family of accent text. When set, the slide tag (eyebrow) and the quote body use this family instead of the body and heading families; nothing else changes. resolveFontFamilies() returns it as accent only when the... |
+| `code` | no | `string` | Monospaced font family of code blocks and inline code runs (TextRun.code). A PowerPoint theme has no code font, so PPTX export writes it on those runs. Resolution: this override, then the resolved font-scheme record's... |
 
 
 ### SlideDesign
@@ -565,9 +558,9 @@ _No named properties._
 
 ### BackgroundShortcut
 
-- Type: `oneOf:ref:ThemeBackgroundSlot / ref:HexColor / ref:ImageSource`
+- Type: `anyOf:ref:HexColor / ref:SlotOrRoleName / ref:NamedColorName / string / ref:ImageSource`
 - Required fields: none
-- Purpose: String shorthand for a background. Theme slots ('light1', 'light2', 'dark1', 'dark2') are equivalent to { type: 'theme', slot: value }; hex colors are equivalent to { type: 'solid', color: value }; an image source (an 'asset:' reference, an HTTPS URL, a data URI, a file path or a library's picture) is equivalent to { type: 'image', src: value }, a cover image. Any other string is invalid.
+- Purpose: A background written as one string: a color (a hex color, a color name such as 'accent1' or 'dark2', or a 'var:<id>' reference), or an image source (an 'asset:' reference, an HTTPS URL, a data URI, a file path or a library's picture), which is a cover picture. Any other string is invalid.
 
 _No named properties._
 
@@ -638,7 +631,7 @@ _No named properties._
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `label` | yes | `string` | The name on the view switch, and how an export selects this view. |
-| `image` | no | `ref:ImagePayload` | A still picture. |
+| `image` | no | `ref:PlainImage` | A still picture. |
 | `video` | no | `ref:VideoPayload` | A recorded clip: a moving 3D or 2D view. |
 | `diagram` | no | `oneOf:string / ref:Diagram` | A diagram, as a block's 'diagram'. |
 
@@ -647,7 +640,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: `background`
-- Purpose: A variant of the deck's single color scheme, as a mapping over its twelve slots (PowerPoint's clrMap): 'background' is the slot the slide background and the role bg1 take, and with it the other roles: light1 maps bg1 = light1, tx1 = dark1, bg2 = light2, tx2 = dark2; dark1 maps bg1 = dark1, tx1 = light1, bg2 = dark2, tx2 = light2; light2 and dark2 make that slot both the background and the alternate surface (light2: bg1 = bg2 = light2, tx1 = dark1, tx2 = dark2; dark2: bg1 = bg2 = dark2, tx1 =...
+- Purpose: A variant of the deck's single color scheme, as a mapping over its twelve slots (PowerPoint's clrMap): 'background' is the slot the slide background and the role bg1 take, and with it the other roles: light1 maps bg1 = light1, tx1 = dark1, bg2 = light2, tx2 = dark2; dark1 maps bg1 = dark1, tx1 = light1, bg2 = dark2, tx2 = light2; light2 maps bg1 = light2, tx1 = dark1, bg2 = light1, tx2 = dark2, so cards are light1 on the light2 slide; dark2 makes that slot both the background and the alternat...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -657,70 +650,36 @@ _No named properties._
 
 ### Background
 
-- Type: `oneOf:ref:ThemeBackground / ref:SolidBackground / ref:GradientBackground / ref:ImageBackground / ref:PatternBackground`
+- Type: `anyOf:ref:ColorTransform / ref:ColorBackground / ref:GradientBackground / ref:PatternBackground / ref:ImageBackground`
 - Required fields: none
-- Purpose: Background fill applied to slides. Theme backgrounds preserve PowerPoint's color-scheme background choice; other variants represent fixed background fills.
+- Purpose: A slide's background, written as a shape's fill is: a color, a gradient, a pattern or a picture. A theme slot (light1, light2, dark1, dark2) follows the deck's color scheme and is PowerPoint's own background choice; every other background is a fill of its own.
 
 _No named properties._
-
-
-### ThemeBackground
-
-- Type: `object`
-- Required fields: `type`, `slot`
-- Purpose: Theme-controlled PowerPoint slide background. The slot is resolved through the active color scheme and remains theme-aware.
-
-| Field | Required | Type | Notes |
-| --- | --- | --- | --- |
-| `type` | yes | `const:"theme"` | Theme-controlled background fill. |
-| `slot` | yes | `ref:ThemeBackgroundSlot` |  |
-| `opacity` | no | `number` | Background opacity from 0 (fully transparent) to 1 (fully opaque). Default 1; the selected theme slot remains unchanged. |
-
-
-### SolidBackground
-
-- Type: `object`
-- Required fields: `type`, `color`
-- Purpose: Fixed solid slide background fill.
-
-| Field | Required | Type | Notes |
-| --- | --- | --- | --- |
-| `type` | yes | `const:"solid"` | Fixed solid background fill. |
-| `color` | yes | `ref:ColorRef` | Fixed solid fill color: a hex string, a color-scheme slot or role name, or a var:<id> variable reference (a ColorRef, resolved against the effective color scheme and the deck variables). Use { type: 'theme', slot: ...... |
-| `opacity` | no | `number` | Background opacity from 0 (fully transparent) to 1 (fully opaque). |
 
 
 ### GradientBackground
 
 - Type: `object`
-- Required fields: `type`, `gradient`
-- Purpose: Fixed gradient slide background fill.
+- Required fields: `gradient`
+- Purpose: A gradient background, the same gradient as a shape's fill.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
+| `gradient` | yes | `ref:Gradient` |  |
+| `opacity` | no | `number` | Background opacity from 0 (fully transparent) to 1 (fully opaque). Default 1. |
 | `appearance` | no | `enum:dark \| light` | Whether the background is dark or light, which picks the color map (dark1 or light1) so text, lines and neutrals read on it. Without an appearance a gradient takes the one its colors imply (dark when light text reads... |
-| `type` | yes | `const:"gradient"` | Fixed gradient background fill. |
-| `gradient` | yes | `object` | Gradient fill definition: a linear gradient along 'angle' (default 0, left to right). A shape fill's Gradient also takes radial and path types; a background does not. |
-| `opacity` | no | `number` | Background opacity from 0 (fully transparent) to 1 (fully opaque). |
 
 
 ### ImageBackground
 
 - Type: `object`
-- Required fields: `type`, `src`
-- Purpose: Picture background: the image fills the whole canvas behind everything and never moves content (to push content aside, use an image block with placement). The string shorthand 'asset:x' (or any image source) is { type: 'image', src: 'asset:x' }, a cover image. Paint order: the color scheme's default slide background, the picture, then the overlay, then furniture and content.
+- Required fields: `image`
+- Purpose: A picture background: the picture fills the whole canvas behind everything and never moves content (to push content aside, use an image block with a placement). A source alone may stand for it: "background": "asset:x" is a cover picture. Paint order: the color scheme's default slide background, the picture, then the overlay, then furniture and content.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
+| `image` | yes | `ref:BackgroundImage` |  |
 | `appearance` | no | `enum:dark \| light` | Whether the background is dark or light, which picks the color map (dark1 or light1) so text, lines and neutrals read on it. Without an appearance a picture takes the appearance its recolor, opacity and overlay imply... |
-| `type` | yes | `const:"image"` | Picture background. |
-| `src` | yes | `string` | Source for the background image: an 'asset:<id>' reference, HTTPS URL, data URI, or a relative path resolved against the OPF file location. |
-| `alt` | no | `string` | Alternative text. A background with alt is meaningful: PowerPoint export draws it as a full-slide picture at the back that carries the text, so screen readers see it. Without alt it is decorative and exports as the na... |
-| `fit` | no | `enum:cover \| contain \| stretch \| tile` | How the picture fills the canvas: 'cover' fills it and crops what overflows around focus; 'contain' shows the whole picture centered over the color scheme's default background; 'stretch' scales it to the canvas exactl... |
-| `focus` | no | `ref:ImageFocus` | Point of the picture to keep in view when 'cover' crops it. Ignored by the other fits. Without a focus a portrait picture (taller than wide) cropped into a wider frame keeps y 0.3 so heads stay in frame; every other c... |
-| `opacity` | no | `number` | Picture opacity from 0 (fully transparent) to 1 (fully opaque); the overlay keeps its own opacity. Default 1. |
-| `recolor` | no | `ref:ImageRecolor` | Grayscale or duotone treatment of the picture's pixels, as on an image block: recolor and opacity apply to the pixels, then the overlay is drawn above. |
-| `overlay` | no | `oneOf:ref:Overlay / const:"none"` | Scrim over the whole picture or a band along one edge (edge, size), beneath furniture and content, for example to keep a title readable over a busy photo. Without an overlay, core draws an automatic scrim in the slide... |
 | `textPlacement` | no | `enum:top-start \| top-center \| middle-start \| middle-center \| bottom-start \| bottom-center \| panel` | Where a cover's or section's heading group goes on this picture: the top, middle or bottom of its area, start-aligned or centered, or 'panel' (a start-side column on the background color; needs no overlay key). Absent... |
 
 
@@ -760,7 +719,7 @@ _No named properties._
 | --- | --- | --- | --- |
 | `edge` | yes | `enum:start \| end \| top \| bottom` | The slide edge the image bleeds to. |
 | `size` | no | `number` | Share of the slide width (start, end) or height (top, bottom) given to the band. Default 0.5. |
-| `inset` | no | `boolean` | Draw the frame inside the slide padding on every side of the band, like a card, instead of edge to edge. Default false. |
+| `inset` | no | `ref:Padding` | Draw the frame inside the band, like a card, instead of edge to edge: the room in reference pixels at a 720-pixel short edge, one number for every side or { top, bottom, start, end }. Default 0. |
 
 
 ### Stroke
@@ -789,11 +748,11 @@ _No named properties._
 
 - Type: `object`
 - Required fields: `stops`
-- Purpose: A gradient fill: the background gradient object extended with 'type'. DrawingML a:gradFill: a:lin for linear, a:path circle, rect or shape for the others. The gradient rotates with the shape.
+- Purpose: A gradient fill of a shape, a line or a background. DrawingML a:gradFill: a:lin for linear, a:path circle, rectangle or shape for the others. On a shape the gradient rotates with it.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `type` | no | `enum:linear \| radial \| rectangle \| shape` | linear runs along 'angle'; radial spreads from the center as a circle, rectangle as a rectangle and shape along the shape's own outline (a:path circle, rect, shape). Default linear. |
+| `type` | no | `enum:linear \| radial \| rectangle \| shape` | linear runs along 'angle'; radial spreads from the center as a circle, rectangle as a rectangle and shape along the shape's own outline (a:path circle, rectangle, shape). Default linear. |
 | `angle` | no | `number` | Linear gradients only: angle in degrees (0 = left to right, 90 = top to bottom). Default 90. |
 | `stops` | yes | `array<object>` | Ordered color stops; at least two. A radial, rectangle or shape gradient runs from the center (position 0) to the outline (position 1). |
 
@@ -802,12 +761,12 @@ _No named properties._
 
 - Type: `object`
 - Required fields: `preset`
-- Purpose: A two-color pattern fill (the background pattern object), DrawingML a:pattFill.
+- Purpose: A two-color pattern fill, DrawingML a:pattFill.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `preset` | yes | `string` | DrawingML pattern preset (ECMA-376 ST_PresetPatternVal), for example pct5, ltHorz, wdUpDiag, smGrid or dotDmnd. |
-| `foregroundColor` | no | `ref:ColorRef` | Pattern color. Default the shape style's fill color. |
+| `foregroundColor` | no | `ref:ColorRef` | Pattern color. Default the shape style's fill color, or the text color on a background. |
 | `backgroundColor` | no | `ref:ColorRef` | Color behind the pattern. Default the slide background. |
 
 
@@ -823,9 +782,19 @@ _No named properties._
 
 ### ShapePreset
 
-- Type: `enum:line | lineInv | triangle | rtTriangle | rect | diamond | parallelogram | trapezoid | nonIsoscelesTrapezoid | pentagon | hexagon | heptagon | octagon | decagon | dodecagon | star4 | star5 | star6 | star7 | star8 | star10 | star12 | star16 | star24 | star32 | roundRect | round1Rect | round2SameRect | round2DiagRect | snipRoundRect | snip1Rect | snip2SameRect | snip2DiagRect | plaque | ellipse | teardrop | homePlate | chevron | pieWedge | pie | blockArc | donut | noSmoking | rightArrow | leftArrow | upArrow | downArrow | stripedRightArrow | notchedRightArrow | bentUpArrow | leftRightArrow | upDownArrow | leftUpArrow | leftRightUpArrow | quadArrow | leftArrowCallout | rightArrowCallout | upArrowCallout | downArrowCallout | leftRightArrowCallout | upDownArrowCallout | quadArrowCallout | bentArrow | uturnArrow | circularArrow | leftCircularArrow | leftRightCircularArrow | curvedRightArrow | curvedLeftArrow | curvedUpArrow | curvedDownArrow | swooshArrow | cube | can | lightningBolt | heart | sun | moon | smileyFace | irregularSeal1 | irregularSeal2 | foldedCorner | bevel | frame | halfFrame | corner | diagStripe | chord | arc | leftBracket | rightBracket | leftBrace | rightBrace | bracketPair | bracePair | straightConnector1 | bentConnector2 | bentConnector3 | bentConnector4 | bentConnector5 | curvedConnector2 | curvedConnector3 | curvedConnector4 | curvedConnector5 | callout1 | callout2 | callout3 | accentCallout1 | accentCallout2 | accentCallout3 | borderCallout1 | borderCallout2 | borderCallout3 | accentBorderCallout1 | accentBorderCallout2 | accentBorderCallout3 | wedgeRectCallout | wedgeRoundRectCallout | wedgeEllipseCallout | cloudCallout | cloud | ribbon | ribbon2 | ellipseRibbon | ellipseRibbon2 | leftRightRibbon | verticalScroll | horizontalScroll | wave | doubleWave | plus | flowChartProcess | flowChartDecision | flowChartInputOutput | flowChartPredefinedProcess | flowChartInternalStorage | flowChartDocument | flowChartMultidocument | flowChartTerminator | flowChartPreparation | flowChartManualInput | flowChartManualOperation | flowChartConnector | flowChartPunchedCard | flowChartPunchedTape | flowChartSummingJunction | flowChartOr | flowChartCollate | flowChartSort | flowChartExtract | flowChartMerge | flowChartOfflineStorage | flowChartOnlineStorage | flowChartMagneticTape | flowChartMagneticDisk | flowChartMagneticDrum | flowChartDisplay | flowChartDelay | flowChartAlternateProcess | flowChartOffpageConnector | actionButtonBlank | actionButtonHome | actionButtonHelp | actionButtonInformation | actionButtonForwardNext | actionButtonBackPrevious | actionButtonEnd | actionButtonBeginning | actionButtonReturn | actionButtonDocument | actionButtonSound | actionButtonMovie | gear6 | gear9 | funnel | mathPlus | mathMinus | mathMultiply | mathDivide | mathEqual | mathNotEqual | cornerTabs | squareTabs | plaqueTabs | chartX | chartStar | chartPlus`
+- Type: `enum:line | lineInverse | triangle | rightTriangle | rectangle | diamond | parallelogram | trapezoid | unevenTrapezoid | pentagon | hexagon | heptagon | octagon | decagon | dodecagon | star4 | star5 | star6 | star7 | star8 | star10 | star12 | star16 | star24 | star32 | roundedRectangle | roundedOneCorner | roundedSameSide | roundedDiagonal | snippedAndRounded | snippedOneCorner | snippedSameSide | snippedDiagonal | plaque | ellipse | teardrop | pentagonArrow | chevron | pieWedge | pie | blockArc | donut | prohibited | rightArrow | leftArrow | upArrow | downArrow | stripedRightArrow | notchedRightArrow | bentUpArrow | leftRightArrow | upDownArrow | leftUpArrow | leftRightUpArrow | quadArrow | leftArrowCallout | rightArrowCallout | upArrowCallout | downArrowCallout | leftRightArrowCallout | upDownArrowCallout | quadArrowCallout | bentArrow | uTurnArrow | circularArrow | leftCircularArrow | leftRightCircularArrow | curvedRightArrow | curvedLeftArrow | curvedUpArrow | curvedDownArrow | swooshArrow | cube | cylinder | lightningBolt | heart | sun | moon | smileyFace | explosion1 | explosion2 | foldedCorner | bevel | frame | halfFrame | lShape | diagonalStripe | chord | arc | leftBracket | rightBracket | leftBrace | rightBrace | bracketPair | bracePair | straightConnector | bentConnector2 | bentConnector3 | bentConnector4 | bentConnector5 | curvedConnector2 | curvedConnector3 | curvedConnector4 | curvedConnector5 | callout1 | callout2 | callout3 | accentCallout1 | accentCallout2 | accentCallout3 | borderCallout1 | borderCallout2 | borderCallout3 | accentBorderCallout1 | accentBorderCallout2 | accentBorderCallout3 | rectangleCallout | roundedRectangleCallout | ellipseCallout | cloudCallout | cloud | ribbonDown | ribbonUp | curvedRibbonDown | curvedRibbonUp | leftRightRibbon | verticalScroll | horizontalScroll | wave | doubleWave | plus | flowChartProcess | flowChartDecision | flowChartInputOutput | flowChartPredefinedProcess | flowChartInternalStorage | flowChartDocument | flowChartMultidocument | flowChartTerminator | flowChartPreparation | flowChartManualInput | flowChartManualOperation | flowChartConnector | flowChartPunchedCard | flowChartPunchedTape | flowChartSummingJunction | flowChartOr | flowChartCollate | flowChartSort | flowChartExtract | flowChartMerge | flowChartOfflineStorage | flowChartOnlineStorage | flowChartMagneticTape | flowChartMagneticDisk | flowChartMagneticDrum | flowChartDisplay | flowChartDelay | flowChartAlternateProcess | flowChartOffpageConnector | actionButtonBlank | actionButtonHome | actionButtonHelp | actionButtonInformation | actionButtonForwardNext | actionButtonBackPrevious | actionButtonEnd | actionButtonBeginning | actionButtonReturn | actionButtonDocument | actionButtonSound | actionButtonMovie | gear6 | gear9 | funnel | mathPlus | mathMinus | mathMultiply | mathDivide | mathEqual | mathNotEqual | cornerTabs | squareTabs | plaqueTabs | chartX | chartStar | chartPlus`
 - Required fields: none
-- Purpose: A DrawingML preset geometry (ECMA-376 ST_ShapeType, all 187), with PowerPoint's own names: rect, roundRect, ellipse, triangle, rightArrow, chevron, wedgeRectCallout, flowChartDecision and the rest. docs/shapes.md lists them with their default frames and adjust values.
+- Purpose: A DrawingML preset geometry (ECMA-376 ST_ShapeType, all 187), with PowerPoint's own names: rectangle, roundedRectangle, ellipse, triangle, rightArrow, chevron, rectangleCallout, flowChartDecision and the rest. docs/shapes.md lists them with their default frames and adjust values.
+
+_No named properties._
+
+
+### FrameShape
+
+- Type: `anyOf:ref:ShapePreset / object`
+- Required fields: none
+- Purpose: The outline of a frame, such as a picture's or a card's: a shape name, or { name, adjust }.
+- Conditional requirement: `name`
 
 _No named properties._
 
@@ -853,38 +822,33 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: A surface of the author's, from its preset or from nothing: its frame in the shape block's vocabulary (shape, adjust, fill, stroke, opacity, shadow) and a corner radius in pixels (radius), the room between its edges and the content (padding), the color variant its text follows (variant) and a picture to fill it (image, with fit, focus and overlay as on an image block, without callouts or recolor). Without a fill the surface takes its preset's or its variant's fill, else none, so a surface wit...
+- Purpose: A surface of the author's, from its preset or from nothing: its frame in the shape block's vocabulary (shape, fill, stroke, opacity, shadow) and a corner radius in pixels (radius), the room between its edges and the content (padding), the color variant its text follows (variant) and a picture to fill it (image). Without a fill the surface takes its preset's or its variant's fill, else none, so a surface with only a stroke or a shadow draws just that; with neither fill, variant, preset nor ima...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `preset` | no | `enum:card` | The surface this one starts from: 'card' is the card design.surface 'card' draws, as design.card describes it (else the engine's card: the card neutral's fill, its border, the card's corner radius and inset); every ot... |
-| `shape` | no | `ref:ShapePreset` | The shape of the surface's frame (a DrawingML preset geometry), as on a shape block. Default roundRect with the card's corner radius (radius, else design.card's) when no adjust is given. |
-| `adjust` | no | `ref:ShapeAdjust` | The adjust handles of the surface's shape, as on a shape block; checked against that shape (roundRect by default). A fraction of the frame's shorter side, so the same adjust draws larger corners on a larger surface: f... |
-| `radius` | no | `ref:SurfaceRadius` | The corner radius of the rounded box (shape roundRect, the default), in reference pixels at a 720-pixel short edge: the same corner on a surface of any size. Not with adjust, nor with another shape, in the same object... |
+| `shape` | no | `ref:FrameShape` | The outline of the surface: a shape name, or { name, adjust }. An adjust is a fraction of the frame's shorter side, so it draws larger corners on a larger surface; for one corner size on every surface write radius ins... |
+| `radius` | no | `ref:SurfaceRadius` | The corner radius of the rounded box (shape roundedRectangle, the default), in reference pixels at a 720-pixel short edge: the same corner on a surface of any size. Not with adjust, nor with another shape, in the same... |
 | `fill` | no | `ref:ShapeFill` | 'none', a ColorRef, { gradient } or { pattern }. Default: with a variant, the variant's background color; else the preset's fill (the card neutral, or design.card's fill); else none. |
 | `stroke` | no | `ref:Stroke` | A line along the surface's outline. Default none. |
 | `opacity` | no | `number` | The fill's opacity (a:alpha), as on a shape block. Default 1. Text colors and the contrast check read a translucent fill blended over what is behind it: the fill of the surface it lies on (a block's surface in a group... |
 | `shadow` | no | `ref:SurfaceShadow` | Outer shadow of the surface, or 'none' for no shadow (to remove the shadow design.card gives a card that starts from the preset). |
-| `bar` | no | `ref:SurfaceBar` | A colored bar along one edge of the surface, inside its frame, or 'none' for no bar (where design.card gives a card one). Only on a rounded or square box (shape roundRect or rect). An object merges with design.card's... |
+| `bar` | no | `ref:SurfaceBar` | A colored bar along one edge of the surface, inside its frame, or 'none' for no bar (where design.card gives a card one). Only on a rounded or square box (shape roundedRectangle or rectangle). An object merges with de... |
 | `padding` | no | `ref:Padding` | The room between the surface's edges and the content; on a shape that is not a box, between the shape's text rectangle and the content. Default design.card's padding, else the card's inset (24 px at most, less in a sm... |
 | `variant` | no | `oneOf:ref:ColorVariantSlot / ref:ColorVariant` | The color variant of the deck's scheme the content on the surface is drawn in, as a slide's design.variant: a slot ('accent1', 'dark1', ...) or the ColorVariant object. The surface's fill defaults to the variant's bac... |
-| `image` | no | `allOf:ref:ImagePayload + schema` | A picture that fills the surface behind the content (a picture tile), clipped to the surface's shape and drawn above its fill: a source string or { src, alt, ... } without callouts. Text on it follows the overlay's co... |
-| `fit` | no | `enum:cover \| contain \| stretch` | How the picture fills the surface, as on an image block but without 'auto'. Default 'cover'. |
-| `focus` | no | `ref:ImageFocus` | The point of the picture kept in view when 'cover' crops it. |
-| `overlay` | no | `ref:Overlay` | A scrim over the picture, beneath the content, so text on the picture stays readable: { color, opacity } over the whole frame, or a band along one edge (edge, size). Text colors are chosen on the scrim's color, and th... |
+| `image` | no | `ref:SurfaceImage` | A picture that fills the surface behind the content (a picture tile), clipped to the surface's shape and drawn above its fill: a source, or { src, alt, fit, focus, overlay }. Text on it follows the overlay's color (a... |
 
 
 ### CardStyle
 
 - Type: `object`
 - Required fields: none
-- Purpose: What a card looks like (design.card, OPF 0.38): the frame fields of a surface object (SurfaceStyle) with the same names and units, without preset (this is the preset) and without a picture (image, fit, focus, overlay: a picture belongs to one tile). A field left out keeps the engine's card: a fill that follows the slide (the scheme's card neutral), a 1 px border in the card's border neutral, the rounded box with 8 px corners, the inset of 24 px at most (less in a small cell), no shadow. Each...
+- Purpose: What a card looks like (design.card, OPF 0.38): the frame fields of a surface object (SurfaceStyle) with the same names and units, without preset (this is the preset) and without a picture (image: a picture belongs to one tile). A field left out keeps the engine's card: a fill that follows the slide (the scheme's card neutral), a 1 px border in the card's border neutral, the rounded box with 8 px corners, the inset of 24 px at most (less in a small cell), no shadow. Each field is resolved on...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `shape` | no | `ref:ShapePreset` | The shape of every card (a DrawingML preset geometry). Default roundRect. |
-| `adjust` | no | `ref:ShapeAdjust` | The adjust handles of the card's shape, fractions of each card's shorter side, so cards of different sizes get different corners. For the rounded box prefer radius. Not with radius in the same object. |
-| `radius` | no | `ref:SurfaceRadius` | The corner radius of every card in reference pixels at a 720-pixel short edge, the same on a tall card and a short one. Only for the rounded box (shape roundRect, the default); not with adjust, nor with another shape,... |
+| `shape` | no | `ref:FrameShape` | The outline of every card: a shape name, or { name, adjust }. An adjust is a fraction of the card's shorter side, so cards of different sizes get different corners; for the same corner everywhere write radius. Default... |
+| `radius` | no | `ref:SurfaceRadius` | The corner radius of every card in reference pixels at a 720-pixel short edge, the same on a tall card and a short one. Only for the rounded box (shape roundedRectangle, the default); not with adjust, nor with another... |
 | `fill` | no | `ref:ShapeFill` | 'none', a ColorRef, { gradient } or { pattern }. Default the scheme's card neutral, which follows the slide (lighter or darker than it). A hex color is drawn as written on every slide. |
 | `stroke` | no | `ref:Stroke` | The card's border, or 'none'. Default 1 px in the card's border neutral. An object merges with a farther level's object, and with that default, field by field: { "width": 2 } keeps the border's color. |
 | `opacity` | no | `number` | The fill's opacity (a:alpha). Default 1. Text colors and the contrast check read a translucent fill blended over the slide. |
@@ -907,12 +871,11 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: radius sets the corner of the rounded box: an object that writes it writes no adjust, and no shape other than roundRect.
+- Purpose: radius sets the corner of the rounded box: an object that writes it names no other shape and gives that one no adjust.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `adjust` | no | `unknown` |  |
-| `shape` | no | `const:"roundRect"` |  |
+| `shape` | no | `anyOf:const:"roundedRectangle" / object` |  |
 
 
 ### SurfaceBar
@@ -932,7 +895,7 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `shape` | no | `enum:rect \| roundRect` |  |
+| `shape` | no | `anyOf:enum:rectangle \| roundedRectangle / object` |  |
 
 
 ### SurfaceShadow
@@ -1025,14 +988,13 @@ _No named properties._
 ### PatternBackground
 
 - Type: `object`
-- Required fields: `type`, `pattern`
-- Purpose: Fixed pattern slide background fill.
+- Required fields: `pattern`
+- Purpose: A pattern background, the same pattern as a shape's fill.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `type` | yes | `const:"pattern"` | Fixed pattern background fill. |
-| `pattern` | yes | `object` | Pattern fill definition. |
-| `opacity` | no | `number` | Background opacity from 0 (fully transparent) to 1 (fully opaque). |
+| `pattern` | yes | `ref:Pattern` |  |
+| `opacity` | no | `number` | Background opacity from 0 (fully transparent) to 1 (fully opaque). Default 1. |
 
 
 ### OrganizationLogo
@@ -1107,7 +1069,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: An entry of slide 'shapes', drawn over the composed slide above the content and the furniture, later entries on top; it never moves content. An entry with 'image' is a picture placed freely, such as a logo or a photo behind the text. An entry with 'connector' is a connector between two blocks or overlay shapes: it takes only 'id', 'connector', 'adjust', 'stroke', 'alt', 'decorative', 'hidden' and 'extensions'; core routes it as PowerPoint's own connector presets and PPTX export writes a nativ...
+- Purpose: An entry of slide 'shapes', drawn over the composed slide above the content and the furniture, later entries on top; it never moves content. An entry holds one of 'shape', 'image' and 'connector', with its settings inside; an entry with none of them is a rectangle. 'image' makes it a picture placed freely, such as a logo or a photo behind the text: it takes no text. 'connector' makes it a connector between two blocks or overlay shapes: beside it stand only 'id', 'hidden' and 'extensions'; cor...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -1118,26 +1080,9 @@ _No named properties._
 | `height` | no | `number` | Height as a fraction of the slide height, from 0 (a horizontal line) up to 8. Above 1 the shape is taller than the slide. |
 | `at` | no | `ref:OverlayAnchor` |  |
 | `layer` | no | `enum:front \| back` | Overlay shapes only. front (the default) draws the shape over the slide: above the content and the furniture. back draws it behind the slide: above the background and the watermark, below the content and the furniture... |
-| `connector` | no | `ref:Connector` | Makes the entry a connector: what it joins and how it runs. |
-| `image` | no | `ref:ImagePayload` | Makes the entry a picture: the image drawn in the placed frame, with 'shape' (default rect) or 'path' as its mask. A picture takes only 'id', the placement, 'layer', 'image', 'shape', 'adjust', 'path', 'fit', 'focus',... |
-| `fit` | no | `enum:cover \| contain \| stretch` | Pictures only: how the image fills the frame. cover (the default) crops around 'focus', contain shows the whole picture, stretch ignores its proportions. |
-| `focus` | no | `ref:ImageFocus` | Pictures only: the point of the image that stays in view when fit crops, as fractions of the image. Default the center. |
-| `recolor` | no | `ref:ImageRecolor` | Pictures only: grayscale or a duotone on the image's pixels, as on an image block. |
-| `shape` | no | `ref:ShapePreset` | The preset geometry, as on a shape block. Default rect. |
-| `path` | no | `ref:ShapePath` | Custom geometry instead of a preset (a:custGeom), as on a shape block. |
-| `adjust` | no | `ref:ShapeAdjust` | The preset's adjust handles (a:avLst) in OPF units, as on a shape block. On a connector, the adjust values of its connector preset (adj1 of an elbow or a curve between sites on one axis, a fraction of the frame's widt... |
-| `fill` | no | `ref:ShapeFill` | 'none', a ColorRef, { gradient } or { pattern }. Default the style's fill. |
-| `opacity` | no | `number` | The opacity of the fill, or of a picture's pixels (a:alpha). Default 1. |
-| `stroke` | no | `ref:Stroke` | A shape's or a picture's line along its outline (default the style's line), or a connector's line: color, width, dash, compound, sketch and arrowheads ('start' at 'from', 'end' at 'to'; default a 2-pixel line in the s... |
-| `style` | no | `enum:none \| subtle \| moderate \| intense` | The theme shape style, as on a shape block. Default moderate. |
-| `shadow` | no | `ref:Shadow` | Outer shadow. |
-| `innerShadow` | no | `ref:InnerShadow` | Inner shadow. |
-| `glow` | no | `ref:Glow` | Glow. |
-| `softEdge` | no | `number` | Soft edges (a:softEdge), radius in reference pixels at a 720-pixel short edge. |
-| `reflection` | no | `ref:Reflection` | Reflection. |
-| `blur` | no | `number` | Blur of the whole shape (a:blur), radius in reference pixels at a 720-pixel short edge. |
-| `rotate` | no | `number` | Rotation in degrees, clockwise, about the shape's center (a:xfrm rot). Its connection sites turn with it. |
-| `flip` | no | `enum:horizontal \| vertical \| both` | Mirror the geometry (a:xfrm flipH, flipV). The text is not mirrored. |
+| `connector` | no | `ref:Connector` | Makes the entry a connector: what it joins, how it runs and its line. |
+| `image` | no | `ref:OverlayImage` | Makes the entry a picture: the image drawn in the placed frame, with its settings inside (OverlayImage). For a picture that belongs to the content use an image block. PPTX export writes a native p:pic. |
+| `shape` | no | `ref:ShapePayload` | The shape: its name, or an object with the name and every setting of the shape (Shape). Default rectangle. |
 | `text` | no | `ref:text` | Text inside the shape's text rectangle (a string or TextRun[]), fitted by OPF's measured fonts from the body size down to the readability floor and never below it. |
 | `fontWeight` | no | `ref:FontWeight` | The weight of the shape's text; a run's own fontWeight or bold wins. |
 | `letterSpacing` | no | `ref:LetterSpacing` | Letter spacing of the shape's text in em; a run's own letterSpacing wins. |
@@ -1146,13 +1091,7 @@ _No named properties._
 | `paragraphSpacing` | no | `ref:ParagraphSpacing` | Extra space before each paragraph of the shape's text after the first, as a multiple of the size. |
 | `icon` | no | `ref:ShapeIcon` | An icon drawn inside the shape, the shape's fill its ground (no chip): centered in the text rectangle without text; with text, before it, the glyph and the text aligned as one group as the text is aligned (centered te... |
 | `align` | no | `enum:start \| center \| end` | Horizontal alignment of the text in the text rectangle less the padding (a:pPr algn). Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is... |
-| `verticalAlign` | no | `enum:top \| middle \| bottom` | Where the text sits up and down in the text rectangle: top, middle or bottom (a:bodyPr anchor t, ctr, b). Default 'middle'. align lines up its lines side to side. |
-| `padding` | no | `ref:Padding` | Text insets inside the text rectangle (a:bodyPr lIns, tIns, rIns, bIns), in reference pixels at a 720-pixel short edge: one number for every side or { top, bottom, start, end }. Default 9.6 at the start and end, 4.8 a... |
-| `textDirection` | no | `enum:horizontal \| vertical \| vertical270 \| stacked` | Text direction (a:bodyPr vert). Default horizontal. |
-| `alt` | no | `string` | Alternative text (p:cNvPr descr). Without it the shape's text is what is read. |
-| `decorative` | no | `boolean` | Mark the shape decorative (a16:decorative): screen readers skip it. |
 | `hidden` | no | `boolean` | Keep the shape in the file but do not draw it (p:cNvPr hidden). A link on a hidden shape is a validation finding (opf/shape-link-hidden). |
-| `link` | no | `string` | Link followed when the shape is clicked in a slide show (a:hlinkClick): an http(s) URL, a 'mailto:' address, a 'tel:' number or 'slide:<id>', a jump to the slide of this deck with that id (ppaction://hlinksldjump). An... |
 | `extensions` | no | `object` | Custom data passthrough for agent workflows; ignored by the engine but preserved across read/write round-trips. |
 
 
@@ -1188,13 +1127,17 @@ _No named properties._
 
 - Type: `object`
 - Required fields: `from`, `to`
-- Purpose: What a connector joins and how it runs. Each end attaches to a connection site of its shape: a preset's own sites (turned and flipped with the shape), or the four edge midpoints of a block that is not a shape (DrawingML's rect: 0 top, 1 left, 2 bottom, 3 right). Without a 'site' at an end core chooses the pair of sites that face each other with the shortest route.
+- Purpose: What a connector joins, how it runs and its line. Each end attaches to a connection site of its shape: a preset's own sites (turned and flipped with the shape), or the four edge midpoints of a block that is not a shape (DrawingML's rectangle: 0 top, 1 left, 2 bottom, 3 right). Without a 'site' at an end core chooses the pair of sites that face each other with the shortest route.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `from` | yes | `ref:ConnectorEnd` | The id of the block or overlay shape on this slide the connector starts at, or { id, site } to attach to one of its connection sites. An id that is not on the slide is a finding (opf/connector-end-missing) and the con... |
 | `to` | yes | `ref:ConnectorEnd` | The id of the block or overlay shape on this slide the connector ends at, or { id, site }. |
-| `route` | no | `enum:straight \| elbow \| curved` | straight is one segment (straightConnector1); elbow runs horizontally and vertically (bentConnector3, bentConnector2 between perpendicular sites); curved is PowerPoint's curved connector (curvedConnector3, curvedConne... |
+| `route` | no | `enum:straight \| elbow \| curved` | straight is one segment (straightConnector); elbow runs horizontally and vertically (bentConnector3, bentConnector2 between perpendicular sites); curved is PowerPoint's curved connector (curvedConnector3, curvedConnec... |
+| `adjust` | no | `ref:ShapeAdjust` | The adjust values of the connector's own preset (adj1 of an elbow or a curve between sites on one axis, a fraction of the frame's width), which replace the automatic route's, so a route made in PowerPoint is kept exac... |
+| `stroke` | no | `ref:Stroke` | The line: color, width, dash, compound, sketch and arrowheads ('start' at 'from', 'end' at 'to'). Default a 2-pixel line in the slide's text color with no arrowheads. |
+| `alt` | no | `string` | Alternative text for screen readers (p:cNvPr descr). |
+| `decorative` | no | `boolean` | Mark the connector decorative: screen readers skip it and the accessibility checker does not ask for alt text. |
 
 
 ### ConnectorEnd
@@ -1227,7 +1170,7 @@ _No named properties._
 | `list` | no | `array<ref:ListItem>` | Full-slide structured list payload. Presence of this field infers type 'list'. Entries are strings, TextRun[] or objects with `text`, optional `description` (supporting detail under the entry), `level` and `start`. Us... |
 | `bullets` | no | `array<ref:BulletItem>` | Full-slide prose bullet payload: short talking points, each standing alone. Presence of this field infers type 'text', so it may sit beside `text` in one payload. Entries are strings, TextRun[] or objects with `text`,... |
 | `numbering` | no | `ref:NumberingSpec` | Number the full-slide `list` or `bullets` instead of bulleting them. A style name (numbers, roman-upper, roman-lower, alpha-upper, alpha-lower) or a Numbering object applies to every list level; an array gives one ent... |
-| `image` | no | `ref:ImagePayload` | Shorthand for one image block: the picture composes as body content, like { type: 'image', image: value }, with the effective design.image.fit. A v2 layout binds it to a compatible body region; a region's bleed settin... |
+| `image` | no | `allOf:ref:ImagePayload + schema` | Shorthand for one image block: the picture composes as body content, like { type: 'image', image: value }, with its settings inside (Picture) and the effective design.image.fit. A layout binds it to a compatible body... |
 | `video` | no | `ref:VideoPayload` | Full-slide clip. Presence of this field infers type 'video'. Where it is not played, engines draw its 'preview', or a placeholder (a play badge with the clip's title or source as its caption) without one. See VideoPay... |
 | `views` | no | `ref:Views` | Views that share this frame, such as a moving 3D view and a diagram; the viewer switches between them. Presence of this field infers type 'views'. See Views. |
 | `embed` | no | `ref:EmbedPayload` | Full-slide embed: a live web page. Presence of this field infers type 'embed'. A web presenter whose host allows the page shows it live; every other output (PDF, PNG, PowerPoint, print, thumbnails) shows a picture of... |
@@ -1249,21 +1192,12 @@ _No named properties._
 | `extensions` | no | `object` | Custom data passthrough for agent workflows at slide scope; ignored by the engine but preserved across read/write round-trips. Use for review state, generation provenance, or authoring conventions such as { "authoring... |
 
 
-### ImageBlockOption
-
-- Type: `schema`
-- Required fields: `image`
-- Purpose: An option of image blocks only (fit, focus, recolor, overlay, placement, portrait): the block must hold an 'image'.
-
-_No named properties._
-
-
 ### ImageOrShapeBlockOption
 
-- Type: `anyOf:schema / schema / schema`
+- Type: `anyOf:schema / schema`
 - Required fields: none
-- Purpose: An option of image blocks and shape blocks (aspectRatio, adjust, stroke, opacity, size): the block must hold an 'image', a 'shape' or a 'path'.
-- Conditional requirement: `image` or `shape` or `path`
+- Purpose: An option of picture blocks and shape blocks (size): the block must hold an 'image' or a 'shape'.
+- Conditional requirement: `image` or `shape`
 
 _No named properties._
 
@@ -1291,7 +1225,7 @@ _No named properties._
 
 - Type: `anyOf:schema / schema / schema / schema / ref:ShapeBlockOption`
 - Required fields: none
-- Purpose: An option of text, quote, metric, shape and group blocks (align): the block must hold 'text', a 'quote', a 'metric' or 'blocks' (a group), or be a shape block (a 'shape' with no 'image', or a 'path'). A list and a block of bullets keep their bullets at the start edge, so they take no 'align'; a picture, chart, table, code block, video, embed or diagram has no text of its own to align.
+- Purpose: An option of text, quote, metric, shape and group blocks (align): the block must hold 'text', a 'quote', a 'metric' or 'blocks' (a group), or be a shape block. A list and a block of bullets keep their bullets at the start edge, so they take no 'align'; a picture, chart, table, code block, video, embed or diagram has no text of its own to align.
 - Conditional requirement: `text` or `quote` or `metric` or `blocks`
 
 _No named properties._
@@ -1299,10 +1233,9 @@ _No named properties._
 
 ### ShapeBlockOption
 
-- Type: `anyOf:schema / schema`
-- Required fields: none
-- Purpose: An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link and the six effects): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.
-- Conditional requirement: `shape` or `path`
+- Type: `schema`
+- Required fields: `shape`
+- Purpose: An option of shape blocks only (hidden): the block must hold a 'shape'.
 
 _No named properties._
 
@@ -1342,45 +1275,18 @@ _No named properties._
 | `id` | no | `string` | Optional stable identifier for this payload, unique among slide and payload ids in the document. Use when another system needs to address the payload across edits patch-style agent edits, comments, review state, or ge... |
 | `extensions` | no | `object` | Custom data passthrough for agent workflows at payload scope; ignored by the engine but preserved across read/write round-trips. |
 | `region` | no | `string` | Where a root block (slides.N.blocks.I) goes. On a slide with a layout: a region of that layout, by name. The block goes to that region when the region exists, accepts the block's kind and has room; otherwise the pin i... |
-| `type` | no | `enum:text \| list \| image \| chart \| table \| video \| views \| embed \| code \| metric \| quote \| timeline \| diagram \| shape \| group` | Optional content kind. When omitted, engines infer the kind from the fields present: a block with 'shape' and no 'image', or with 'path', is a shape block. |
+| `type` | no | `enum:text \| list \| image \| chart \| table \| video \| views \| embed \| code \| metric \| quote \| timeline \| diagram \| shape \| group` | Optional content kind. When omitted, engines infer the kind from the fields present: a block with 'shape' is a shape block. |
 | `text` | no | `oneOf:string / array<ref:TextRun>` | Text payload. Use a string for plain text or TextRun[] for inline rich text. TextRun items may be plain strings or formatted run objects. |
 | `list` | no | `array<ref:ListItem>` | Structured list payload (type 'list'). Each item is either a plain string, a TextRun[] rich text sequence, or a ListItem object with optional `description`. List nesting uses item.level rather than nested content payl... |
 | `bullets` | no | `array<ref:BulletItem>` | Prose bullet payload: short talking points, each standing alone. Presence of this field infers type 'text', so it may sit beside `text` in one payload. Entries have no `description`; use `list` for entries with suppor... |
 | `numbering` | no | `ref:NumberingSpec` | Number the payload's `list` or `bullets` instead of bulleting them. A style name (numbers, roman-upper, roman-lower, alpha-upper, alpha-lower) or a Numbering object applies to every list level; an array gives one entr... |
 | `columns` | no | `oneOf:const:"auto" / integer` | Lay the payload's `list` or `bullets` out in columns. 'auto' tries 1, 2 then 3 equal columns at the starting text size and uses the first count at which the list fits, as long as a column stays at least a quarter of t... |
-| `image` | no | `ref:ImagePayload` | Source for an image item. |
-| `fit` | no | `enum:cover \| contain \| stretch \| auto` | Image payloads only. How the picture fills its frame: 'cover' fills it and crops what overflows around focus; 'contain' shows the whole picture, in a frame of its own proportions placed at the region's anchor (top by... |
-| `focus` | no | `ref:ImageFocus` | Image payloads only. Point of the picture to keep in view when 'cover' crops it. Ignored by the other fits. Without a focus a portrait picture (taller than wide) cropped into a wider frame keeps y 0.3 so heads stay in... |
-| `aspectRatio` | no | `number` | Image payloads only. Width-to-height ratio of the frame: the frame becomes the largest box with this ratio inside the block's region, centered across it and, beside other blocks, at the region's anchor (top by default... |
-| `size` | no | `ref:BlockSize` | Shape and image blocks. The block's size in its cell, as fractions of the cell or reference pixels, when it should be smaller than the cell. Without it the block takes the frame its cell gives it. See BlockSize. |
-| `shape` | no | `ref:ShapePreset` | The preset geometry. Without 'image' it makes the block a shape block: the preset drawn at the block's own fitted size with 'fill', 'stroke' and 'style', and 'text' inside its text rectangle. On an image block it is t... |
-| `stroke` | no | `ref:Stroke` | Shape and image blocks. The line along the outline: a shape's outline or the picture frame's shape (renamed from the picture key 'border' in 0.33, no alias). Without it a shape takes its style's line; a picture has none. |
-| `path` | no | `ref:ShapePath` | Shape blocks only. Custom geometry instead of a preset (a:custGeom): SVG path data in a 0 to 1 box, or { d, viewBox }. A block with 'path' is a shape block. |
-| `fill` | no | `ref:ShapeFill` | Shape blocks only. 'none', a ColorRef, { gradient } or { pattern }. Default the style's fill. |
-| `style` | no | `enum:none \| subtle \| moderate \| intense` | Shape blocks only. The theme shape style, as PowerPoint's shape styles (p:style with a:lnRef, a:fillRef, a:effectRef and a:fontRef): subtle is a light tint of accent1 with an accent1 line and dark text, moderate (the... |
-| `rotate` | no | `number` | Shape blocks only. Rotation in degrees, clockwise, about the shape's center (a:xfrm rot). Composition keeps the unrotated box; the rotated outline may reach past it. |
-| `flip` | no | `enum:horizontal \| vertical \| both` | Shape blocks only. Mirror the geometry (a:xfrm flipH, flipV). The text is not mirrored. |
+| `image` | no | `ref:ImagePayload` | Makes the block a picture: its source, or an object with the source and every setting of the picture (Picture). |
+| `size` | no | `ref:BlockSize` | Shape and picture blocks. The block's size in its cell, as fractions of the cell or reference pixels, when it should be smaller than the cell. Without it the block takes the frame its cell gives it. See BlockSize. |
+| `shape` | no | `ref:ShapePayload` | Makes the block a shape: its name, or an object with the name and every setting of the shape (Shape). It is drawn at the block's own fitted size with the block's text inside. The outline of a picture goes in the pictu... |
 | `align` | no | `enum:start \| center \| end` | Text, quote, metric, shape and group blocks only. Horizontal alignment of this block's text. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and '... |
 | `anchor` | no | `ref:Anchor` | Where this block sits in its space. With top, middle or bottom the block takes the height it needs and sits there (a card hugs it). x moves a picture or a shape that is narrower than its space; text always fills the w... |
-| `verticalAlign` | no | `enum:top \| middle \| bottom` | Shape blocks only. Where the text sits up and down in the shape's text rectangle: top, middle or bottom (a:bodyPr anchor t, ctr, b). Default 'middle'. align lines up its lines side to side; anchor places the shape its... |
-| `padding` | no | `ref:Padding` | Shape blocks only. Text insets inside the text rectangle (a:bodyPr lIns, tIns, rIns, bIns), in reference pixels at a 720-pixel short edge: one number for every side or { top, bottom, start, end }. Default 9.6 at the s... |
-| `textDirection` | no | `enum:horizontal \| vertical \| vertical270 \| stacked` | Shape blocks only. Text direction (a:bodyPr vert horz, vert, vert270, wordArtVert): vertical turns the text 90 degrees clockwise, vertical270 270, stacked stacks the letters top to bottom. Default horizontal. |
-| `alt` | no | `string` | Shape blocks only. Alternative text for screen readers (p:cNvPr descr). Without it a shape's text is what is read. |
-| `decorative` | no | `boolean` | Shape blocks only. Mark the shape decorative (a16:decorative): screen readers skip it and the accessibility checker does not ask for alt text. |
 | `hidden` | no | `boolean` | Shape blocks only. Keep the shape in the file but do not draw it (p:cNvPr hidden). Composition still gives it its room. A link on a hidden shape cannot be clicked and is a validation finding (opf/shape-link-hidden). |
-| `link` | no | `string` | Shape blocks only. Link followed when the shape is clicked in a slide show (a:hlinkClick): an http(s) URL, a 'mailto:' address, a 'tel:' number or 'slide:<id>', a jump to the slide of this deck with that id (ppaction:... |
-| `shadow` | no | `ref:Shadow` | Shape blocks only. Outer shadow. |
-| `innerShadow` | no | `ref:InnerShadow` | Shape blocks only. Inner shadow. |
-| `glow` | no | `ref:Glow` | Shape blocks only. Glow. |
-| `softEdge` | no | `number` | Shape blocks only. Soft edges (a:softEdge): the radius over which the outline fades, in reference pixels at a 720-pixel short edge. |
-| `reflection` | no | `ref:Reflection` | Shape blocks only. Reflection. |
-| `blur` | no | `number` | Shape blocks only. Blur of the whole shape (a:blur), radius in reference pixels at a 720-pixel short edge. |
-| `adjust` | no | `ref:ShapeAdjust` | Shape and image blocks. The preset's adjust handles (a:avLst), named as DrawingML's guides (adj, adj1, adj2 ... and hexagon's vf): fractions of the shape's shorter side or of its size as the preset defines them, degre... |
-| `opacity` | no | `number` | Image and shape blocks. On an image: the picture's opacity, exported as a native alphaModFix; the stroke and overlay keep their own. On a shape: the fill's opacity (a:alpha on the fill color, multiplied with an eight-... |
-| `recolor` | no | `ref:ImageRecolor` | Image payloads only. Grayscale or duotone treatment of the picture's pixels. |
-| `overlay` | no | `ref:Overlay` | Image payloads only. Scrim over the picture in the frame's shape, or a band along one edge of a rectangle frame. |
-| `placement` | no | `ref:ImagePlacement` | Image payloads only, and only on a top-level block (slides.N.blocks.I), at most one per edge. Bleeds the image to one slide edge; the headings and the other blocks compose in the rest of the slide. To move a block wit... |
-| `portrait` | no | `enum:avatar \| side \| top` | Image payloads only: how a person's picture is drawn in a team. A person is a group of a picture followed by a name (a list of one entry, whose description holds the role and a line, or a short text); a slide whose bo... |
 | `video` | no | `ref:VideoPayload` | Clip of a video item. Presence of this field infers type 'video'. Where it is not played, engines draw its 'preview', or a placeholder (a play badge with the clip's title or source as its caption) without one. See Vid... |
 | `views` | no | `ref:Views` | Views that share this frame, such as a moving 3D view and a diagram; the viewer switches between them. Presence of this field infers type 'views'. See Views. |
 | `embed` | no | `ref:EmbedPayload` | Embed payload: a live web page. Presence of this field infers type 'embed'. Takes a caption and none of the image options (fit, focus, aspectRatio, recolor, ...): the frame's proportions are EmbedPayload.aspectRatio.... |
@@ -1393,7 +1299,7 @@ _No named properties._
 | `diagram` | no | `oneOf:string / ref:Diagram` | Diagram payload: Mermaid source (flowchart, sequence, state, class, ER, mindmap, timeline, journey, C4, architecture and the other built-in Mermaid families), or Graphviz DOT or PlantUML source with 'syntax', drawn in... |
 | `caption` | no | `ref:Caption` | Caption for an image, chart, table, video, views, embed or diagram payload, composed inside the block's region (below the media by default). Invalid on other payload kinds and on groups. |
 | `blocks` | no | `array<ref:ContentPayload>` | Ordered children of a group. Each child is a leaf or another group. |
-| `composition` | no | `ref:Composition` | Arrangement within this group. Only minFontSizePx, maxFontSizePx and overflow inherit from the parent; strict overflow cannot be weakened. |
+| `composition` | no | `ref:Composition` | Arrangement within this group. Only minFontSize, maxFontSize and overflow inherit from the parent; strict overflow cannot be weakened. |
 | `fontWeight` | no | `ref:FontWeight` | Blocks that hold text (text, bullets, list, a shape block's text). The weight of the block's text, 100 to 900: every run that sets no fontWeight or bold of its own takes it. Without it the engine's weight for the bloc... |
 | `letterSpacing` | no | `ref:LetterSpacing` | Blocks that hold text. Letter spacing of the block's text in em; a run's own letterSpacing wins. |
 | `caps` | no | `ref:TextCaps` | Blocks that hold text. Capitals for the block's text ('all', 'small' or 'none'); a run's own caps wins. |
@@ -1401,23 +1307,141 @@ _No named properties._
 | `paragraphSpacing` | no | `ref:ParagraphSpacing` | Blocks with 'text'. Extra space before each paragraph after the first, as a multiple of the size; without it none. |
 | `surface` | no | `ref:Surface` | The surface this block or group is drawn on, in its cell and behind its content, which is inset by the surface's padding: 'card', 'emphasis', 'none' or a SurfaceStyle. It replaces the design's surface (design.surface)... |
 | `icon` | no | `ref:Icon` | On a group: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one; its look (color, size, chip) is also the default of the icons inside the group. On a list or... |
-| `rule` | no | `ref:BlockRule` | A rule in the gap before ('above') or after ('below') this block or group, as wide as the block's cell: a separator between stacked blocks, such as notes or sections. On a block in a row it spans that block's column o... |
+| `rule` | no | `ref:BlockRule` | A rule in the gap before ('above') or after ('below') this block or group, as wide as the block's cell, or 'between' the blocks of this group: a separator between stacked blocks, such as notes or sections. On a block... |
+
+
+### Shape
+
+- Type: `object`
+- Required fields: none
+- Purpose: A shape and everything about it: its outline (name with adjust, or path), its paint, its effects, how it is turned, where its text sits and what a screen reader says. Without a name or a path it is a rectangle. The block or overlay shape that holds it keeps what is not the shape's: its text and the text's type, its place and its size.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `name` | no | `ref:ShapePreset` | The outline, by name. Default rectangle. |
+| `path` | no | `ref:ShapePath` | A custom outline instead of a name (PPTX export: a:custGeom): SVG path data in a 0 to 1 box, or { d, viewBox }. |
+| `adjust` | no | `ref:ShapeAdjust` | The preset's adjust handles (a:avLst), named as DrawingML's guides (adj, adj1, adj2 ... and hexagon's vf): fractions of the shape's shorter side or of its size as the preset defines them, degrees for an angle, never D... |
+| `aspectRatio` | no | `number` | Width-to-height ratio of a shape block's frame: the frame becomes the largest box with this ratio inside the block's cell. Default the outline's usual proportions. An overlay shape takes its proportions from its width... |
+| `fill` | no | `ref:ShapeFill` | 'none', a ColorRef, { gradient } or { pattern }. Default the style's fill. |
+| `stroke` | no | `ref:Stroke` | The line along the outline. Without it a shape takes its style's line. |
+| `opacity` | no | `number` | The fill's opacity (a:alpha on the fill color, multiplied with an eight-digit hex alpha); the stroke and the text keep theirs. Default 1. |
+| `style` | no | `enum:none \| subtle \| moderate \| intense` | The theme shape style, as PowerPoint's shape styles (p:style with a:lnRef, a:fillRef, a:effectRef and a:fontRef): subtle is a light tint of accent1 with an accent1 line and dark text, moderate (the default) a solid ac... |
+| `rotate` | no | `number` | Rotation in degrees, clockwise, about the shape's center (a:xfrm rot). Composition keeps the unrotated box; the rotated outline may reach past it. |
+| `flip` | no | `enum:horizontal \| vertical \| both` | Mirror the geometry (a:xfrm flipH, flipV). The text is not mirrored. |
+| `verticalAlign` | no | `enum:top \| middle \| bottom` | Where the text sits up and down in the shape's text rectangle: top, middle or bottom (a:bodyPr anchor t, ctr, b). Default 'middle'. align lines up its lines side to side; anchor places the shape itself in its cell. |
+| `padding` | no | `ref:Padding` | Text insets inside the text rectangle (a:bodyPr lIns, tIns, rIns, bIns), in reference pixels at a 720-pixel short edge: one number for every side or { top, bottom, start, end }. Default 9.6 at the start and end, 4.8 a... |
+| `textDirection` | no | `enum:horizontal \| vertical \| vertical270 \| stacked` | Text direction (a:bodyPr vert horz, vert, vert270, wordArtVert): vertical turns the text 90 degrees clockwise, vertical270 270, stacked stacks the letters top to bottom. Default horizontal. |
+| `alt` | no | `string` | Alternative text for screen readers (p:cNvPr descr). Without it a shape's text is what is read. |
+| `decorative` | no | `boolean` | Mark the shape decorative (a16:decorative): screen readers skip it and the accessibility checker does not ask for alt text. |
+| `link` | no | `string` | Link followed when the shape is clicked in a slide show (a:hlinkClick): an http(s) URL, a 'mailto:' address, a 'tel:' number or 'slide:<id>', a jump to the slide of this deck with that id (ppaction://hlinksldjump). An... |
+| `shadow` | no | `ref:Shadow` | Outer shadow. |
+| `innerShadow` | no | `ref:InnerShadow` | Inner shadow. |
+| `glow` | no | `ref:Glow` | Glow. |
+| `softEdge` | no | `number` | Soft edges (a:softEdge): the radius over which the outline fades, in reference pixels at a 720-pixel short edge. |
+| `reflection` | no | `ref:Reflection` | Reflection. |
+| `blur` | no | `number` | Blur of the whole shape (a:blur), radius in reference pixels at a 720-pixel short edge. |
+
+
+### ShapePayload
+
+- Type: `anyOf:ref:ShapePreset / ref:Shape`
+- Required fields: none
+- Purpose: A shape: its name, or an object with the name and its settings.
+
+_No named properties._
+
+
+### Picture
+
+- Type: `object`
+- Required fields: `src`
+- Purpose: A picture and everything about it: its source and alternative text, how it fills its frame, the outline, line, tint and scrim of the frame, and callouts over it.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `src` | yes | `string` | Image source. Accepts an 'asset:<id>' reference, a picture of a library ('<library>:<picture>', such as 'opf-maps:us-states'), HTTPS URL, data URI, relative path resolved against the OPF file location, or local filesy... |
+| `alt` | no | `string` | Alternative text for the image. |
+| `title` | no | `string` | Human-readable asset title for editors and asset pickers. |
+| `description` | no | `string` | Optional notes about the asset's contents, provenance, or intended use. |
+| `mediaType` | no | `string` | Optional MIME media type when it cannot be inferred from src. |
+| `callouts` | no | `array<ref:ImageCallout>` | Editable text panels over this image. Coordinates are fractions of its visible frame, measured from the physical top-left even in RTL. Panels are drawn above masks and overlays; overflowing text is reported, never cli... |
+| `fit` | no | `enum:cover \| contain \| stretch \| auto` | How the picture fills its frame: 'cover' fills it and crops what overflows around focus; 'contain' shows the whole picture, in a frame of its own proportions placed at the region's anchor (top by default); 'stretch' s... |
+| `focus` | no | `ref:ImageFocus` | Point of the picture to keep in view when 'cover' crops it. Ignored by the other fits. Without a focus a portrait picture (taller than wide) cropped into a wider frame keeps y 0.3 so heads stay in frame; every other c... |
+| `aspectRatio` | no | `number` | Width-to-height ratio of the frame: the frame becomes the largest box with this ratio inside the block's region, centered across it and, beside other blocks, at the region's anchor (top by default) down it, for exampl... |
+| `shape` | no | `ref:FrameShape` | The outline the picture is cut to, exported as the picture's native preset geometry (a:prstGeom): a shape name, or { name, adjust }. 'ellipse' makes the frame square. Default rectangle. |
+| `stroke` | no | `ref:Stroke` | The line along the frame's outline. Default none. |
+| `opacity` | no | `number` | The picture's opacity, exported as a native alphaModFix; the stroke and the overlay keep their own. Default 1. |
+| `recolor` | no | `ref:ImageRecolor` | Grayscale or duotone treatment of the picture's pixels. |
+| `overlay` | no | `ref:Overlay` | Scrim over the picture in the frame's shape, or a band along one edge of a rectangle frame. |
+| `placement` | no | `ref:ImagePlacement` | Only on a top-level block (slides.N.blocks.I), at most one per edge. Bleeds the image to one slide edge; the headings and the other blocks compose in the rest of the slide. To move a block within its cell, use anchor. |
+| `portrait` | no | `enum:avatar \| side \| top` | How a person's picture is drawn in a team. A person is a group of a picture followed by a name (a list of one entry, whose description holds the role and a line, or a short text); a slide whose body is only people is... |
+
+
+### PlainImage
+
+- Type: `oneOf:string / object`
+- Required fields: none
+- Purpose: A picture with no settings of its own: its source, or an object with the source, alternative text and callouts.
+
+_No named properties._
+
+
+### OverlayImage
+
+- Type: `oneOf:string / object`
+- Required fields: none
+- Purpose: A picture placed freely on a slide: its source, or an object with the source and its settings.
+
+_No named properties._
+
+
+### SurfaceImage
+
+- Type: `oneOf:string / object`
+- Required fields: none
+- Purpose: A picture that fills a surface: its source, or an object with the source and its settings.
+
+_No named properties._
+
+
+### BackgroundImage
+
+- Type: `oneOf:string / object`
+- Required fields: none
+- Purpose: The picture of a background: its source, or an object with the source and its settings.
+
+_No named properties._
+
+
+### ColorBackground
+
+- Type: `object`
+- Required fields: `color`
+- Purpose: A color as a fill of its own, with an optional opacity.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `color` | yes | `ref:ColorRef` | The color. A background slot written here (light2) is a fill of that color, which a variant does not replace; its name alone, as a string, is the theme's own background. |
+| `opacity` | no | `number` | Background opacity from 0 (fully transparent) to 1 (fully opaque). Default 1. |
 
 
 ### Quote
 
 - Type: `object`
 - Required fields: `text`
-- Purpose: Quote content with optional attribution metadata. Use 'text' for the quoted text, 'attribution' for the credited person or organization, 'role' for that person's title and organization, 'photo' for their headshot and 'source' for a citation or URL. A string value in a quote field is shorthand for { "text": value }.
+- Purpose: Quote content with optional attribution metadata. Use 'text' for the quoted text, 'attribution' for the credited person or organization, 'role' for that person's title and organization, 'photo' for their headshot, 'logo' for their organization's logo, 'source' for a citation or URL, 'marks' for the quotation marks and 'order' to put the credit first. A string value in a quote field is shorthand for { "text": value }.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `text` | yes | `oneOf:string / array<ref:TextRun>` | Quoted text: a string, or TextRun[] for inline rich text (a colored phrase, bold, a link, or a citation or footnote marker). The engine draws the surrounding quotation marks. |
-| `attribution` | no | `string` | Person or organization credited for the quote. Drawn after the quote text, in the secondary text color (textSecondary). |
-| `role` | no | `string` | Title and organization of the attributed person. Drawn on its own line under the attribution; without an attribution it stands alone. It does not replace the attribution, so the person's name belongs in 'attribution'. |
+| `text` | yes | `oneOf:string / array<ref:TextRun>` | Quoted text: a string, or TextRun[] for inline rich text (a colored phrase, bold, a link, or a citation or footnote marker). The engine draws the quotation marks (see 'marks'). |
+| `attribution` | no | `oneOf:string / array<ref:TextRun>` | Person or organization credited for the quote: a string, or TextRun[] for inline rich text (a bold name, a link). Drawn after the quote text, in the secondary text color (textSecondary) unless a run sets its own. |
+| `role` | no | `oneOf:string / array<ref:TextRun>` | Title and organization of the attributed person: a string, or TextRun[] for inline rich text. Drawn on its own line under the attribution; without an attribution it stands alone. It does not replace the attribution, s... |
 | `photo` | no | `ref:Asset` | Headshot of the attributed person, drawn as a circle beside the attribution and role lines (on the logical start side: left in a left-to-right deck, right in a right-to-left deck), or as a tall portrait beside the quo... |
 | `portrait` | no | `enum:avatar \| side` | How the `photo` is drawn. 'side' draws it as a tall picture at the start of the quote (about a quarter of its width, rounded, cropped around the upper third), the quote text beside it and centered against it; 'avatar'... |
-| `source` | no | `string` | Optional quote source, citation, or URL. Follows the attribution and role after ' - '. |
+| `source` | no | `oneOf:string / array<ref:TextRun>` | Optional quote source, citation, or URL: a string, or TextRun[] for inline rich text (a link, an italic title). Follows the attribution and role after ' - '. |
+| `logo` | no | `ref:Asset` | Logo of the attributed organization (OPF 0.40), drawn whole, never cropped, over the attribution. It is up to twice the attribution's size high and no wider than a third of the quote. Give it alt text (validate's opf/... |
+| `marks` | no | `enum:inline \| none \| large` | The quotation marks (OPF 0.40). 'inline' draws the pair of the deck's language around the text, 'none' draws no marks, and 'large' draws one large opening mark in the primary color over the text and no others. Without... |
+| `order` | no | `enum:quote-first \| credit-first` | Whether the quote or its credit (the logo, photo, attribution, role and source) comes first (OPF 0.40). 'credit-first' draws the credit above the quote. |
 
 
 ### Code
@@ -1438,13 +1462,13 @@ _No named properties._
 
 - Type: `object`
 - Required fields: `value`
-- Purpose: Metric content with optional display metadata. Use 'value' for the primary value, 'label' for the metric name, 'description' for supporting context, 'unit' for a suffix/currency marker, 'delta' for change, 'trend' for direction, and 'sentiment' for whether the change is good news, 'format' for how a number value is written, 'better' for which direction of change is good news, 'data' to compute the value and the change from a dataset of this deck, and 'gauge' to draw the value on an arc agains...
+- Purpose: Metric content with optional display metadata. Use 'value' for the primary value, 'label' for the metric name, 'description' for supporting context, 'unit' for a suffix/currency marker, 'delta' for change, 'trend' for direction, and 'sentiment' for whether the change is good news, 'format' for how a number value is written, 'better' for which direction of change is good news, 'data' to compute the value and the change from a dataset of this deck, 'gauge' to draw the value on an arc, a ring, a...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `value` | yes | `oneOf:string / number` | Primary metric value. |
-| `label` | no | `string` | Metric label. |
-| `description` | no | `string` | Optional supporting context for the metric. |
+| `label` | no | `oneOf:string / array<ref:TextRun>` | Metric label: a string, or TextRun[] for inline rich text (a bold word, a color, a footnote marker). |
+| `description` | no | `oneOf:string / array<ref:TextRun>` | Optional supporting context for the metric: a string, or TextRun[] for inline rich text (a bold word, a link, a citation). |
 | `unit` | no | `string` | Metric unit, suffix, or currency marker. |
 | `delta` | no | `oneOf:string / number` | Metric change value. |
 | `trend` | no | `enum:up \| down \| flat` | Metric trend direction. The preview and the PowerPoint export draw it as an arrow that always points the way the trend does (up, down or flat), before the delta on its line (or before the label without a delta), and c... |
@@ -1453,7 +1477,9 @@ _No named properties._
 | `format` | no | `ref:NumberFormat` | How a number 'value' is written, the same pattern language as a number variable, a dataset column and a table cell ('0.0%', '$#,##0'), or 'short' in place of the digits to write a big number with K, M or B: 1250000 is... |
 | `data` | no | `ref:MetricData` | Computes the value and, optionally, the change from a dataset of this deck. While it resolves, engines draw the computed numbers; 'value' and 'delta' are then the last computed numbers, kept for readers that do not co... |
 | `better` | no | `enum:up \| down` | Which direction of change is good news. Without 'sentiment', an up trend is positive and a down trend negative when 'better' is "up" (the default), and the reverse when it is "down"; a flat trend is neutral. An explic... |
-| `gauge` | no | `ref:MetricGauge` | Draws the metric as a gauge: its value on a half-circle arc from 'min' (left) to 'max' (right), over optional bands, with an optional target tick, and the metric's text under the arc (the value inside the arc's bowl w... |
+| `gauge` | no | `ref:MetricGauge` | Draws the metric as a gauge: its value on a half-circle arc from 'min' (left) to 'max' (right), or on a ring, a bar or a row of icons ('style', OPF 0.40), over optional bands, with an optional target tick, and the met... |
+| `color` | no | `ref:ColorRef` | The color of the number, its unit beside it and the filled part of its gauge (OPF 0.40). Default: the primary color, or the text color where the primary is too faint on the slide. A named color such as 'negative' foll... |
+| `order` | no | `enum:value-first \| label-first` | Whether the value or the label comes first (OPF 0.40). 'label-first' draws the label above the value, or above its gauge. A layout that draws its metrics as tiles puts the label first either way. |
 
 
 ### Diagram
@@ -1505,8 +1531,8 @@ _No named properties._
 | `id` | no | `string` | Optional stable identifier for this timeline event, unique among every slide, payload, overlay, item, bullet, event and table-row id in the document (one namespace). An opaque string: readers never parse it. Use it wh... |
 | `when` | no | `string` | Event time, date, or sequence label. Use ISO-like values when possible, but human labels are allowed for quarters, eras, and relative milestones. |
 | `duration` | no | `number` | Relative length of this consecutive event period. Use the same unit for every event (for example 1 for Week 1 and 4 for Weeks 2 5). Omitted means one unit. When any event supplies duration, both engines draw the timel... |
-| `what` | yes | `string` | Short event label. |
-| `description` | no | `string` | Optional event detail. |
+| `what` | yes | `oneOf:string / array<ref:TextRun>` | Short event label: a string, or TextRun[] for inline rich text (a bold word, a color, a link). |
+| `description` | no | `oneOf:string / array<ref:TextRun>` | Optional event detail: a string, or TextRun[] for inline rich text (a bold word, a link, a citation). |
 | `status` | no | `enum:done \| current \| planned` | Progress of the event, drawn from the deck's own colors by both the SVG renderer and the PPTX exporter. Absent means no status and the event is drawn as a plain filled marker with normal text, which is also how 'done'... |
 
 
@@ -1619,7 +1645,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: The look and place of a slide title (design.title; OPF 0.38). Every field is optional and resolved on its own (see design.title). Its type keys are a run's keys in a run's units, as design.tag's and design.subtitle's: the objects share one shape, and only design.title adds position.
+- Purpose: The look and place of a slide title (design.title; OPF 0.38). Every field is optional and resolved on its own (see design.title). Its type keys are a run's keys in a run's units, as design.tag's and design.subtitle's: the objects share one shape, and only design.title adds position, width and hidden.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -1629,7 +1655,9 @@ _No named properties._
 | `letterSpacing` | no | `ref:LetterSpacing` | The title's letter spacing in em (engine default: the engine's own, none for most text). PowerPoint: spc on the title's runs. |
 | `caps` | no | `ref:TextCaps` | The title's capitals (engine default 'none'). PowerPoint: cap on the title's runs. |
 | `align` | no | `enum:start \| center \| end` | Horizontal alignment of the title. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' the opposite edge. The tag follows it, and so does th... |
-| `position` | no | `ref:TitlePosition` | Arranges the heading group (tag, title and subtitle) beside the body ('start') or above it ('top', the default) on a slide with body content; for text alignment use align. It moves the whole group and is not an anchor... |
+| `position` | no | `ref:TitlePosition` | Arranges the heading group (tag, title and subtitle) beside the body ('start'), under it ('bottom', OPF 0.40) or above it ('top', the default) on a slide with body content; for text alignment use align. It moves the w... |
+| `width` | no | `number` | OPF 0.40: the share of the content width a title beside the body takes, from 0.15 to 0.6 (engine default 0.4, two fifths). The body takes the rest, a gap apart. It applies only where position is 'start' and changes no... |
+| `hidden` | no | `boolean` | OPF 0.40: true draws no heading group (tag, title and subtitle), so the content takes the whole slide. The title still names the slide in the outline, in navigation, in links and for assistive technology, and PPTX exp... |
 | `rule` | no | `ref:TitleRule` | A short bar drawn with the title: 'above' or 'below' it, 'none' (removes a rule a farther level asks for), or the object form with its measures. A rule above never draws over a tag, which stands in its place. A layout... |
 
 
@@ -1637,7 +1665,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: The look of a title slide's title (design.titleSlide.title; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.titleSlide).
+- Purpose: The look of a title slide's title (design.titleSlide.title; OPF 0.38): design.title's keys without position, width and hidden. Every field is optional and resolved on its own (see design.titleSlide).
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -1652,9 +1680,9 @@ _No named properties._
 
 ### TitlePosition
 
-- Type: `enum:top | start`
+- Type: `enum:top | start | bottom`
 - Required fields: none
-- Purpose: Arranges a slide's heading group beside the body ('start', on the reading side) or above it ('top'); for text alignment use align.
+- Purpose: Arranges a slide's heading group beside the body ('start', on the reading side), under it ('bottom') or above it ('top'); for text alignment use align.
 
 _No named properties._
 
@@ -1675,7 +1703,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: The look of a slide subtitle (design.subtitle, and a title slide's design.titleSlide.subtitle; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.subtitle and design.titleSlide).
+- Purpose: The look of a slide subtitle (design.subtitle, and a title slide's design.titleSlide.subtitle; OPF 0.38): design.title's keys without position, width and hidden. Every field is optional and resolved on its own (see design.subtitle and design.titleSlide).
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -1699,9 +1727,9 @@ _No named properties._
 
 ### BlockRule
 
-- Type: `oneOf:enum:above | below / object`
+- Type: `oneOf:enum:above | below | between / object`
 - Required fields: none
-- Purpose: A horizontal rule (a 1-pixel hairline by default) drawn with a block (OPF 0.38): 'above' draws it in the gap before the block, 'below' in the gap after it, centered in the space composition leaves between the block and its neighbor, as wide as the block's cell. It takes no room of its own, so it has no length (it is always the cell's width) and no gap (it is always centered in the gap that is there). With no neighbor on that side it draws half a gap from the block; when the rule below one blo...
+- Purpose: A rule (a 1-pixel hairline by default) drawn with a block (OPF 0.38): 'above' draws it in the gap before the block, 'below' in the gap after it, centered in the space composition leaves between the block and its neighbor, as wide as the block's cell. It takes no room of its own, so it has no length (it is always the cell's width) and no gap (it is always centered in the gap that is there). With no neighbor on that side it draws half a gap from the block; when the rule below one block and the...
 
 _No named properties._
 
@@ -1714,7 +1742,7 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `fontSize` | no | `number` | The size of the header or footer text in points, as a run's fontSize and with its bounds (engine default 9.75, which is 13 reference pixels). A size under the readability floor (composition.minFontSizePx, 12 points by... |
+| `fontSize` | no | `number` | The size of the header or footer text in points, as a run's fontSize and with its bounds (engine default 9.75, which is 13 reference pixels). A size under the readability floor (composition.minFontSize, 12 points by d... |
 | `fontWeight` | no | `ref:FontWeight` | The weight of the header or footer text (engine default 400). |
 | `color` | no | `ref:ColorRef` | The color of the header or footer text, drawn as given (engine default: the slide's muted text color, textSecondary). |
 | `letterSpacing` | no | `ref:LetterSpacing` | The letter spacing of the header or footer text in em (engine default none). PowerPoint: spc on its runs. |
@@ -1729,7 +1757,7 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `fontSize` | no | `number` | The tag's size in points, as a run's fontSize and with its bounds (engine default 16.5, which is 22 reference pixels). A size under the readability floor (composition.minFontSizePx, 12 points by default) is drawn at t... |
+| `fontSize` | no | `number` | The tag's size in points, as a run's fontSize and with its bounds (engine default 16.5, which is 22 reference pixels). A size under the readability floor (composition.minFontSize, 12 points by default) is drawn at the... |
 | `fontWeight` | no | `ref:FontWeight` | The tag's weight (engine default 700). |
 | `color` | no | `ref:ColorRef` | The tag's color, drawn as given (engine default: the primary, or the slide's text color where the primary reads under 4.5:1 on the slide). |
 | `letterSpacing` | no | `ref:LetterSpacing` | The tag's letter spacing in em (engine default 0.08 where it is drawn in capitals, else 0). |
@@ -1757,6 +1785,40 @@ _No named properties._
 | `id` | yes | `string` | Identifier runs cite. Unique within the references list. |
 | `text` | yes | `oneOf:string / array<ref:TextRun>` | The reference as it is listed: a string or TextRun[] for inline rich text. |
 | `link` | no | `string` | Optional link for the reference: an http(s) URL, a 'mailto:' address or a 'tel:' number. A references slide links its entry to it. |
+
+
+### Comment
+
+- Type: `object`
+- Required fields: `author`, `text`
+- Purpose: A review comment. 'block' or 'slide' says what it is about, never both; with neither it is about the whole deck. When the block is removed, moveComments (core) moves the comment to its slide. A target no slide or block has is the warning opf/comment-target-unknown.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `id` | no | `string` | Optional stable identifier, unique among the comments and replies of the document. It lets an edit name the comment when others add or delete comments at the same moment: '/comments/@c1/resolved'. |
+| `block` | no | `string` | The id of the block, nested group or overlay shape the comment is about. |
+| `slide` | no | `string` | The id of the slide the comment is about. |
+| `author` | yes | `string` | Name of the person who wrote the comment, as it is shown. |
+| `email` | no | `string` | Optional email address of the author. It travels with the deck, so everyone who has the file can read it. No engine fills it in. |
+| `created` | no | `string` | When the comment was written: an ISO 8601 date-time. Never read from a clock by an engine. |
+| `text` | yes | `string` | The comment, as plain text. Line breaks are kept. |
+| `replies` | no | `array<ref:CommentReply>` | The answers, oldest first. |
+| `resolved` | no | `boolean` | Whether the comment is settled. A resolved comment stays in the file until someone deletes it. |
+
+
+### CommentReply
+
+- Type: `object`
+- Required fields: `author`, `text`
+- Purpose: An answer to a comment.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `id` | no | `string` | Optional stable identifier, unique among the comments and replies of the document. It lets an edit name the reply when others add or delete comments at the same moment: '/comments/@c1/replies/@r1/text'. |
+| `author` | yes | `string` | Name of the person who wrote the reply, as it is shown. |
+| `email` | no | `string` | Optional email address of the author. It travels with the deck, so everyone who has the file can read it. No engine fills it in. |
+| `created` | no | `string` | When the reply was written: an ISO 8601 date-time. Never read from a clock by an engine. |
+| `text` | yes | `string` | The reply, as plain text. Line breaks are kept. |
 
 
 ### FiniteNumber
@@ -1822,22 +1884,93 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `type` | yes | `enum:100pct-stacked-area \| 100pct-stacked-bar \| 100pct-stacked-column \| area \| bar \| box-and-whisker \| bubble \| bullet \| column \| combo \| doughnut \| filled-radar \| funnel \| histogram \| line \| line-with-markers \| pareto \| pie \| radar \| radar-with-markers \| scatter \| scatter-straight-lines \| scatter-straight-lines-with-markers \| stacked-area \| stacked-bar \| stacked-column \| stacked-line \| stacked-line-with-markers \| stock \| sunburst \| treemap \| waterfall \| world` | Chart type, an engine vocabulary validated directly (no catalog lookup); each engine maps a type to its own chart model, and labels and picker groups are catalog display metadata. Category charts (column, bar, line, a... |
+| `type` | yes | `enum:100pct-stacked-area \| 100pct-stacked-bar \| 100pct-stacked-column \| area \| bar \| box-and-whisker \| bubble \| bullet \| column \| combo \| doughnut \| filled-radar \| funnel \| histogram \| line \| line-with-markers \| pareto \| pictogram \| pie \| radar \| radar-with-markers \| radial-bar \| scatter \| scatter-straight-lines \| scatter-straight-lines-with-markers \| stacked-area \| stacked-bar \| stacked-column \| stacked-line \| stacked-line-with-markers \| stock \| sunburst \| treemap \| waterfall \| world` | Chart type, an engine vocabulary validated directly (no catalog lookup); each engine maps a type to its own chart model, and labels and picker groups are catalog display metadata. Category charts (column, bar, line, a... |
 | `data` | yes | `oneOf:ref:ChartData / ref:DatasetRef` | Chart data. Inline data uses a tabular columns/rows shape; renderers convert rows to chart series internally. A DatasetRef ({ "dataset": "<id>" }) plots a top-level dataset instead. Data from a spreadsheet or file is... |
 | `mapping` | no | `ref:ChartMapping` | Optional column mapping by name: which column is the category, which is the X column of an XY chart, which columns are plotted, in order, and the columns some types read besides their series (a bubble's size, a bullet... |
-| `lineSeries` | no | `array<string>` | Combo charts only (type 'combo'): the plotted series, by column name, that are drawn as lines with markers; every other plotted series is drawn as clustered columns. Absent: the last plotted series is the line. A comb... |
-| `secondaryAxis` | no | `array<string>` | Combo charts only: line series, by column name, plotted against a secondary value axis at the end of the plot (the right; the left in a right-to-left deck, where the category axis runs from the right). That axis has i... |
+| `series` | no | `array<ref:ChartSeries>` | How single series are drawn, one entry per series that needs one: as columns or a line in a combo chart, and their line, fill, markers, forecast part and labels; a series without an entry keeps the chart type's own lo... |
 | `referenceLines` | no | `array<ref:ChartReferenceLine>` | Explicit numeric references on the chart's value axis, supported on the chart types with one value axis for every series: column, bar, line, line-with-markers, area and combo. A non-empty list on any other type (the s... |
+| `quadrants` | no | `ref:ChartQuadrants` | Two lines that divide a scatter or bubble chart into four named fields (OPF 0.40). On any other type it is ignored with a 'chart-option-adapted' warning. |
+| `comparisons` | no | `array<ref:ChartComparison>` | Brackets above the chart that state how much the value changed from one category to another (OPF 0.40). For column, stacked column, line, area and stacked area charts; on any other type they are ignored with a 'chart-... |
 | `bands` | no | `array<ref:ChartBand>` | Ranges of the value axis shaded behind the data, in increasing order: each band runs from the previous band's 'to' (the first from the axis minimum) to its own 'to'. Colors come from the scheme's neutrals, darkest fir... |
-| `axisTitles` | no | `ref:ChartAxisTitles` | Optional axis titles. Absent keeps today's untitled axes. Supported on the chart types that have a category/value (or X/Y) axis pair (column, bar, line, area, stock, the XY charts scatter, scatter-straight-lines, scat... |
+| `axes` | no | `ref:ChartAxes` | The axes of the chart, one entry per axis: its title, its gridlines, labels and line, and, on an axis of numbers, where it starts and ends and the step between its numbers. Absent: no titles, ends and steps chosen fro... |
 | `legend` | no | `enum:none \| top \| bottom \| left \| right` | Optional legend position. 'none' hides the legend. Absent leaves it to the engines: a line chart of two to four series names its series at the line ends and a pie or one-series doughnut names its slices, with no legen... |
 | `dataLabels` | no | `oneOf:enum:none \| all \| highlighted \| related / ref:ChartDataLabels` | Optional data labels. "all" shows value labels on every mark at each type's default position (the same as { marks: "all" }), "highlighted" on the highlighted marks only (the same as { marks: "highlighted" }), "related... |
 | `alt` | no | `string` | Text alternative for the chart: what the data shows (the point and the key numbers), not 'a chart' or 'bar chart'. The preview exposes it as the chart's accessible name (role img with aria-label) and the PowerPoint ex... |
 | `colors` | no | `array<ref:ColorRef>` | Optional series colors, by position: entry i replaces palette color i, the color of series i (the i-th plotted value column), of slice or category i on a pie, doughnut, treemap or funnel chart, of top-level branch i o... |
+| `bars` | no | `ref:ChartBars` | The form of a column or bar chart's bars (OPF 0.40): how wide they are, rounded ends, and a combo's columns stacked. Absent keeps square bars of the default width. A part the type cannot draw is ignored with a 'chart-... |
+| `slices` | no | `ref:ChartSlices` | The form of a pie's or doughnut's slices (OPF 0.40): the size of the hole, where the first slice starts, and slices pulled out. On any other type it is ignored with a 'chart-option-adapted' warning. |
+| `pictogram` | no | `ref:ChartPictogram` | The icons of a 'pictogram' chart (OPF 0.40): which icon a row repeats, what one icon stands for, and how many a full row holds. On any other type it is ignored with a 'chart-option-adapted' warning. |
 | `colorBy` | no | `enum:series \| category` | What one color stands for. 'series' (the default for every type that has series): each series takes one color, every mark of it alike. 'category': a column or bar chart of one series colors each category's bar with it... |
 | `colorContrast` | no | `enum:as-written \| adjust` | What the engines do with an authored color ('colors', 'highlight.color') that has under 3:1 contrast against what the chart stands on: the card it sits in, else its block, group or region surface, else the slide backg... |
 | `highlight` | no | `ref:ChartHighlight` | Optional emphasis: the series and/or categories that carry the message. The engines draw the highlighted marks in the deck's primary (accent) color and every other mark in a muted neutral derived from the theme (a lig... |
 | `errorBars` | no | `array<ref:ChartErrorBars>` | Optional error bars: a line from each point of a series to an amount above and below it (or, along an XY chart's X axis, to its left and right), drawn under the series' marks. Use them for a margin of error or a range... |
+
+
+### ChartBars
+
+- Type: `object`
+- Required fields: none
+- Purpose: How a chart draws its bars and columns (see Chart.bars).
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `width` | no | `number` | The share of a category's space its bars fill together, 1 leaving no gap. Absent: a stacked bar fills two thirds, a lone bar five ninths, two bars side by side five sevenths. PowerPoint's widest gap is five bars, so o... |
+| `radius` | no | `number` | Radius of the corners at the bars' value end, in reference pixels; at most half a bar's thickness is drawn. Absent or 0: square. Supported on bars that stand side by side (column, bar, and a combo's unstacked columns)... |
+| `arrange` | no | `enum:side-by-side \| stacked` | Combo charts only: whether the column series stand side by side or on one another. Every other type says it by its name ('column', 'stacked-column'). |
+
+
+### ChartSlices
+
+- Type: `object`
+- Required fields: none
+- Purpose: How a pie or doughnut chart draws its slices (see Chart.slices).
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `hole` | no | `number` | The hole of a doughnut as a share of its width, drawn to a whole percent. On a pie it is ignored with a 'chart-option-adapted' warning. |
+| `startAngle` | no | `number` | Where the first slice starts, in degrees clockwise from the top, drawn to a whole degree. The slices follow clockwise in data order. |
+| `pulled` | no | `array<string>` | The slices drawn a little apart from the others, by category label as text, as 'highlight.categories' names them. The chart shrinks a little to keep them in its place. A name no row has is a 'chart-highlight-unknown-n... |
+
+
+### ChartQuadrants
+
+- Type: `object`
+- Required fields: none
+- Purpose: The four fields of a scatter or bubble chart (see Chart.quadrants). An empty object draws the two lines in the middle of the axes.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `x` | no | `number` | Where the upright line stands on the horizontal axis, which grows to hold it. Default: the middle of the axis. |
+| `y` | no | `number` | Where the level line stands on the value axis, which grows to hold it. Default: the middle of the axis. |
+| `names` | no | `array<string>` | The names of the fields in reading order: top left, top right, bottom left, bottom right. Each stands in the outer corner of its field; an empty string leaves one without a name. |
+
+
+### ChartComparison
+
+- Type: `object`
+- Required fields: `from`, `to`
+- Purpose: The change between two categories of a chart, drawn as a bracket with a label (see Chart.comparisons).
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `from` | yes | `string` | The category the change starts at, matched exactly. |
+| `to` | yes | `string` | The category it ends at, where the arrow points. |
+| `series` | no | `string` | The series whose values are compared. Default: the first series, or the whole stack of a stacked chart. |
+| `as` | no | `enum:percentage \| difference` | What the label states: the change in percent of the first value (+63%), or the difference in the units of the data (+20). A change from zero or from a negative value has no percentage and is stated as a difference. |
+| `label` | no | `string` | Text of your own in place of the computed change. It does not follow the data. |
+
+
+### ChartPictogram
+
+- Type: `object`
+- Required fields: none
+- Purpose: The icons of a pictogram chart (see Chart.pictogram). A value between two whole icons draws part of the last one.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `icon` | no | `ref:IconReference` | The icon every row repeats, such as "lucide:user". Default: a filled circle. A multicolor icon cannot take the colors of the chart, so the icon must have one color; any other is drawn as filled circles. |
+| `per` | no | `number` | What one icon stands for, in the units of the data: 1000 draws 4,500 as four and a half icons. Absent: 1 while no row needs more than 20 icons, else the round number that keeps the longest row within 20. A number that... |
+| `total` | no | `integer` | The icons a full row holds. Each row is filled up to its value and the rest are gray, so the reader sees the share. A row whose value needs more icons makes every row longer. Absent: each row ends at its value. |
 
 
 ### ChartErrorBars
@@ -1866,17 +1999,54 @@ _No named properties._
 _No named properties._
 
 
-### ChartAxisTitles
+### ChartAxes
 
 - Type: `object`
 - Required fields: none
-- Purpose: Titles for the axes of a chart. 'category' is the axis that carries the row labels (the horizontal axis of a column or line chart, the vertical axis of a bar chart, the X axis of a scatter chart); 'value' is the other axis; 'secondary' is the secondary value axis of a combo chart.
+- Purpose: The axes of a chart. 'category' is the axis that carries the row labels (the horizontal axis of a column or line chart, the vertical axis of a bar chart, the X axis of an XY chart); 'value' is the other axis; 'secondary' is the second value axis of a combo chart.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `category` | no | `string` | Title of the category (X) axis. |
-| `value` | no | `string` | Title of the value (Y) axis. On a combo chart, the primary value axis (at the start of the plot). |
-| `secondary` | no | `string` | Combo charts only: title of the secondary value axis at the end of the plot (the right; the left in a right-to-left deck), drawn rotated like the primary value axis title. Dropped with a 'chart-option-adapted' diagnos... |
+| `category` | no | `ref:ChartAxis` | The category (X) axis. It takes 'min' and 'max' on the XY types only (scatter, scatter-straight-lines, scatter-straight-lines-with-markers and bubble), where it is an axis of numbers. |
+| `value` | no | `ref:ChartAxis` | The value (Y) axis. On a combo chart, the value axis at the start of the plot. |
+| `secondary` | no | `ref:ChartAxis` | Combo charts only: the second value axis, at the end of the plot (the right; the left in a right-to-left deck). It is drawn when a line series has 'axis' "secondary"; without one, its settings are ignored with a 'char... |
+
+
+### ChartAxis
+
+- Type: `object`
+- Required fields: none
+- Purpose: One axis of a chart.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `title` | no | `string` | The title of the axis. Supported on the chart types that have a category/value (or X/Y) axis pair: column, bar, line, area, stock, the XY types, and the histogram, pareto, waterfall and box-and-whisker constructs; the... |
+| `min` | no | `number` | The number the axis starts at, in the data's own unit (0.2 for 20%). Absent: chosen from the data. For the value axes of column, bar, line, area (and their stacked forms), stock, bullet, combo and XY charts, and the c... |
+| `max` | no | `number` | The number the axis ends at, for the same axes and in the same unit as 'min'. Absent: chosen from the data. A 'max' below the highest plotted value is not used, and neither end is when 'min' is not the smaller; each i... |
+| `gridlines` | no | `anyOf:enum:none \| solid \| dot \| dash \| longDash \| dashDot \| longDashDot \| longDashDotDot \| sysDot \| sysDash \| sysDashDot \| sysDashDotDot / ref:ChartLineStroke` | The lines across the plot at the axis's numbers (between its categories on a category axis). "none" draws none; a dash name such as "dot" is { "dash": "dot" }. Default: thin solid lines on the value axis, none on the... |
+| `labels` | no | `anyOf:const:"none" / object` | The numbers or names along the axis. "none" leaves them out and gives their room to the plot. Default: the chart text size and its quiet text color. |
+| `step` | no | `number` | The distance between two numbers on the axis, in the data's own unit; on a 100% stacked chart in percent. The axis then starts and ends on such a number, unless 'min' or 'max' fixes that end; the numbers count from th... |
+| `line` | no | `ref:ChartLineStroke` | The line of the axis itself, or 'none'. Default: a thin line, 4/3 reference pixels (1 point). |
+
+
+### ChartSeries
+
+- Type: `object`
+- Required fields: `name`
+- Purpose: How one series of a chart is drawn.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `name` | yes | `string` | The series: the name of its data column, matched exactly. |
+| `draw` | no | `enum:column \| line` | Combo charts only (type 'combo'): whether the series is drawn as clustered columns or as a line with markers. Absent on every series: the last plotted series is the line (the last one that is not 'column') and the oth... |
+| `axis` | no | `enum:value \| secondary` | Combo charts only: the value axis a line series is plotted against. 'secondary' is a second axis at the end of the plot (the right; the left in a right-to-left deck) with its own scale; its tick labels use the number... |
+| `stroke` | no | `ref:ChartLineStroke` | The line of a line series, or the outline of its bars, area or bubbles. A color here is the color of a line series in the legend too. Default on a line: the series color, 8/3 reference pixels (2 points), solid; defaul... |
+| `forecastFrom` | no | `string` | The category from which on the values are a forecast. A line is dashed from the point before it, and a column or bar from there on is drawn as an outline. For line and bar series over categories. |
+| `curve` | no | `enum:straight \| smooth` | How a line series joins its points. A smooth curve can rise or fall past the values between two points. |
+| `marker` | no | `anyOf:enum:none \| circle \| square \| diamond / object` | The mark at each point of a line or scatter series: a shape name, which is { "shape": }, or an object. Default: what the chart type draws. |
+| `fill` | no | `anyOf:const:"none" / ref:ColorRef` | The color of the series' bars, area, bubbles or points, over the chart's 'colors'; "none" leaves bars, an area or bubbles as outlines. A line takes its color from 'stroke'. |
+| `opacity` | no | `number` | How solid the series is drawn, from 0 (invisible) to 1. |
+| `dataLabels` | no | `object` | The look of this series' data labels, over the chart's own 'dataLabels'. In a chart that states no data labels, or 'none', it labels this series alone. |
 
 
 ### ChartHighlight
@@ -1907,6 +2077,9 @@ _No named properties._
 | `content` | no | `oneOf:enum:value \| percent \| category / array<enum:value \| percent \| category>` | Which parts a label shows. Defaults to ['value']. 'percent' is the share of the total and exists only on pie and doughnut charts. 'category' is the row's category: its name on most types; the X value on a plain scatte... |
 | `position` | no | `enum:auto \| center \| inside-end \| inside-base \| outside-end \| above \| below \| left \| right` | Where a label sits relative to its mark. 'auto' (the default) is the type's default: outside-end for clustered columns and bars (inside-base when the chart has 'errorBars', so the bars do not cross the labels), pie sl... |
 | `separator` | no | `string` | Text between the parts of a label that shows more than one. Defaults to ', '. |
+| `fontSize` | no | `number` | Size of the labels in points (OPF 0.40). Absent: the chart text size, which follows the chart's size. On the types drawn by PowerPoint's newer chart engine (histogram, pareto, waterfall, funnel, treemap, sunburst, box... |
+| `color` | no | `ref:ColorRef` | Text color of the labels (OPF 0.40), drawn as written. Absent: the engines choose the color that reads on what each label stands on. |
+| `chip` | no | `ref:ColorRef` | Color of a rounded box behind each label (OPF 0.40). Absent: no box. Without a 'color' the text takes the color that reads on the box. |
 | `marks` | no | `oneOf:enum:all \| highlighted \| related / object` | Which marks carry a label: a tier of the chart's 'highlight', or the tier plus marks named here. A label never changes a mark's color: 'highlight' says what the story is about, 'marks' says which numbers the reader ne... |
 
 
@@ -1914,19 +2087,20 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: Table content, inline or dataset-backed. An inline table has 'rows' (required) and optional 'columns'. A dataset-backed table has 'dataset' (required) and optional 'fields', and no 'rows' or 'columns': it takes its headers, rows and column formats from the dataset (per-cell styles need an inline table).
-- Conditional requirement: `dataset`, or otherwise `rows`
+- Purpose: Table content, inline or dataset-backed. An inline table has 'rows' (required) and optional 'columns'. A dataset-backed table has 'data' ({ "dataset", "fields" }) and no 'rows' or 'columns': it takes its headers, rows and column formats from the dataset (per-cell styles need an inline table).
+- Conditional requirement: `data`, or otherwise `rows`
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `columns` | no | `array<oneOf:string / array<ref:TextRun> / ref:StyledTableCell / ref:DataColumn / null>` | Optional column labels. Labels may be strings, rich runs, styled cell objects or DataColumn objects ({ "name", "format" }). A header's 'format' (DataColumn or StyledTableCell) is the column's number format; a body cel... |
 | `rows` | no | `array<ref:TableRow>` | Two-dimensional table row data; each row aligns by index with columns when columns are supplied. A row is an array of cells, or an object { "id", "cells" } when it needs an id; both forms may mix in one table. `tableR... |
-| `dataset` | no | `ref:DatasetId` | Id of a top-level dataset that supplies this table's headers, rows and column formats. Excludes 'rows' and 'columns'. An unknown id is a 'dataset-unknown' error. |
-| `fields` | no | `ref:DatasetFields` | Dataset tables only: the dataset columns to show, by name and in order. Absent shows every column. An unknown name is a 'dataset-field-unknown' error. |
+| `data` | no | `ref:DatasetRef` | The top-level dataset that supplies this table's headers, rows and column formats, and optionally the columns to show ('fields', by name and in order). Excludes 'rows' and 'columns'. An unknown id is a 'dataset-unknow... |
 | `alt` | no | `string` | Text alternative for the table: what it shows (the point and the key numbers), not 'a table'. The preview exposes it as the table's accessible name (role group with aria-label; the cells stay readable) and the PowerPo... |
 | `rowHeight` | no | `number` | Height of every row in reference pixels. A row whose text needs more is taller. |
 | `columnWidth` | no | `oneOf:number / array<oneOf:number / null>` | Column width in reference pixels: one number for every column, or one entry per column (null: sized from content). When every column has a width the table is as wide as their total. |
-| `highlight` | no | `object` | Optional emphasis: the body rows that carry the message, named by their first-column (key) text exactly as 'chart.highlight' names categories, as text; a key shared by several rows highlights each of them. The engines... |
+| `style` | no | `ref:TableStyle` | How this table is drawn (OPF 0.40): 'lines', 'banded', 'grid', 'plain', or an object with header and body colors. Each field it leaves out comes from design.table (slide, layout record, deck, theme), then from 'lines'... |
+| `gap` | no | `number` | Room between the cells in reference pixels (OPF 0.40): each cell becomes a tile, no lines are drawn, body cells without a fill take a light one, and an empty first header cell stays blank. Columns after the first cent... |
+| `highlight` | no | `object` | Optional emphasis: the body rows, the columns or both that carry the message. A row is named by its first-column (key) text exactly as 'chart.highlight' names categories, as text; a key shared by several rows highligh... |
 | `colorScale` | no | `ref:TableColorScale` | Shades the number cells of the named columns by value, between scheme colors. Engines compute each cell's fill; the text color follows it for contrast. |
 
 
@@ -2013,13 +2187,13 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: A place data comes from: what it is and on what terms, not what was taken from it or when (that is the dataset's). Engines never read, fetch or refresh it; they keep it through editing, export and re-import. It never holds credentials: no password, token or key in 'src' or anywhere else (opf/datasource-credentials warns about a user and password in 'src' and a key or token in its query string); a host keeps secrets in its own store and names the connection in 'connector' or 'extensions'.
+- Purpose: A place data comes from: what it is and on what terms, not what was taken from it or when (that is the dataset's). Engines never read, fetch or refresh it; they keep it through editing, export and re-import. It never holds credentials: no password, token or key in 'src' or anywhere else (opf/datasource-credentials warns about a user and password in 'src' and a key or token in its query string); a host keeps secrets in its own store and names the connection in 'kind' or 'extensions'.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `title` | no | `string` | Human name of the data source, shown by editors. |
 | `description` | no | `string` | Free-form note about the data source. |
-| `connector` | no | `string` | The kind of data source, in the host's or the author's words: a name a tool recognizes, such as 'csv', 'xlsx', 'postgres', 'bigquery' or 'rest'. Engines do not interpret it. It also says what language a dataset's 'que... |
+| `kind` | no | `string` | The kind of data source, in the host's or the author's words: a name a tool recognizes, such as 'csv', 'xlsx', 'postgres', 'bigquery' or 'rest'. Engines do not interpret it. It also says what language a dataset's 'que... |
 | `src` | no | `string` | Where the data is: an 'asset:<id>' reference, a URL, or a relative or local path. A URL carries no credentials. |
 | `license` | no | `string` | The terms the data is under: an SPDX license identifier or a short statement. It travels with the data. |
 | `refreshEvery` | no | `string` | How often the data is meant to be taken again, as an ISO 8601 duration. No engine acts on it. A validator given a date warns when a dataset's 'retrieved' is older than this (opf/dataset-stale). |
@@ -2143,7 +2317,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: `dataset`
-- Purpose: Chart data taken from a top-level dataset. Engines inline it before plotting; 'chart.mapping' names columns after the 'fields' selection.
+- Purpose: A chart's or table's data taken from a top-level dataset. Engines inline it before drawing; 'chart.mapping' and 'table.colorScale' name columns after the 'fields' selection.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -2191,14 +2365,16 @@ _No named properties._
 
 - Type: `object`
 - Required fields: `max`
-- Purpose: A metric's gauge (see Metric.gauge): the range its value is drawn against, with optional bands and a target.
+- Purpose: A metric's gauge (see Metric.gauge): the range its value is drawn against and how it is drawn ('style'), with optional bands and a target.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `min` | no | `ref:FiniteNumber` | The value at the arc's start (its left end). |
-| `max` | yes | `ref:FiniteNumber` | The value at the arc's end (its right end). Must be greater than 'min' ('metric-gauge-range' warning otherwise, and no gauge is drawn). |
-| `bands` | no | `array<ref:ChartBand>` | Ranges of the gauge shaded along its arc, as a chart's bands: each from the previous 'to' (the first from 'min') to its own 'to'. A band without a color is a neutral; a band with one is a light tint of it, and the val... |
-| `target` | no | `ref:FiniteNumber` | A value marked by a tick across the arc. A target outside 'min' to 'max' is not drawn ('metric-gauge-range' warning). |
+| `style` | no | `enum:arc \| ring \| bar \| icons` | How the gauge is drawn (OPF 0.40). 'arc': a half circle with the value in its bowl. 'ring': a full circle filled clockwise from the top, the value in its middle. 'bar': a straight bar filled from the start, under the... |
+| `icon` | no | `ref:IconReference` | The icon the 'icons' style repeats (OPF 0.40), such as "lucide:user". Default: a filled circle. The other styles draw no icon. A multicolor icon cannot be drawn gray, so the icon must have one color; any other is draw... |
+| `min` | no | `ref:FiniteNumber` | The value at the gauge's start: the left end of an arc, the top of a ring, the start of a bar. |
+| `max` | yes | `ref:FiniteNumber` | The value at the gauge's end: the right end of an arc, a full turn of a ring, the end of a bar. Must be greater than 'min' ('metric-gauge-range' warning otherwise, and no gauge is drawn). |
+| `bands` | no | `array<ref:ChartBand>` | Ranges of the gauge shaded along it, as a chart's bands: each from the previous 'to' (the first from 'min') to its own 'to'. A band without a color is a neutral; a band with one is a light tint of it, and the value ta... |
+| `target` | no | `ref:FiniteNumber` | A value marked by a tick across the gauge (the 'icons' style draws none). A target outside 'min' to 'max' is not drawn ('metric-gauge-range' warning). |
 
 
 ### MetricData
@@ -2286,16 +2462,61 @@ _No named properties._
 ### StyledTableCell
 
 - Type: `object`
-- Required fields: `value`
-- Purpose: A cell with explicit visual style or merged geometry. Its position remains its array column index; use null placeholders for every covered grid position.
+- Required fields: none
+- Purpose: A cell with an icon, several paragraphs, an explicit visual style or merged geometry. It holds a 'value', an 'icon' (with or without a 'value') or 'paragraphs'. Its position remains its array column index; use null placeholders for every covered grid position.
+- Conditional requirement: `alt` when `icon` is present
+- Conditional requirement: `value` or `icon` or `paragraphs`
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `value` | yes | `ref:TableCellValue` | Editable cell content; styling and spans do not change its scalar type or rich runs. |
+| `value` | no | `ref:TableCellValue` | Editable cell content; styling and spans do not change its scalar type or rich runs. |
+| `icon` | no | `ref:TableCellIcon` | An icon in the cell: alone, or before the text of 'value' (OPF 0.40). |
+| `alt` | no | `string` | What the icon says, in a word or two: 'Yes', 'No', 'Included'. Required when the cell has no 'value', because the icon is then all the cell says. Text formats show it in the icon's place, and it is the icon's alternat... |
+| `paragraphs` | no | `array<ref:TextRun>` | Several lines, each with its own look, instead of 'value' (OPF 0.40): every entry is a paragraph of its own, a string or a run object with 'fontSize' in points, 'align', 'color' and the other run keys. In a header cel... |
 | `style` | no | `ref:TableCellStyle` |  |
 | `colSpan` | no | `integer` | Number of grid columns covered, starting at this cell. Covered positions must contain null. Default 1. |
 | `rowSpan` | no | `integer` | Number of grid rows covered, starting at this cell. Covered positions must contain null. Header cells cannot span into body rows. Default 1. |
 | `format` | no | `ref:NumberFormat` | Number format. On a body cell it formats that cell's number value (and wins over the column's format); on a header cell (in 'columns') it is the column's format, the same as a DataColumn header. Strings, booleans, nul... |
+
+
+### TableCellIcon
+
+- Type: `anyOf:ref:IconReference / object`
+- Required fields: none
+- Purpose: The icon of a table cell (OPF 0.40): an IconReference, or { name, color, size }. It has no chip. 'color' is the glyph's color; default: the primary color where it reads on the cell, except that an icon named minus, dash, x, cross or close is drawn in a gray of the text color, so a column of checks and dashes reads at a glance. A multicolor icon keeps its own colors. 'size' is its height in reference pixels; default: a little larger than the table's text.
+- Conditional requirement: `name`
+
+_No named properties._
+
+
+### TableStyle
+
+- Type: `anyOf:ref:TableStylePreset / object`
+- Required fields: none
+- Purpose: How a table is drawn (OPF 0.40): one of four looks, or an object that starts from a look and sets its own header and body colors. The string is short for the object with 'preset': "banded" is { "preset": "banded" }.
+
+_No named properties._
+
+
+### TableStylePreset
+
+- Type: `enum:lines | banded | grid | plain`
+- Required fields: none
+- Purpose: A named table look. 'lines': a soft gray header and a thin line under every row. 'banded': a header in the primary color, every other row shaded from the first, no lines. 'grid': a soft gray header and a thin line around every cell. 'plain': no fills, one darker line under the header.
+
+_No named properties._
+
+
+### TableSectionStyle
+
+- Type: `object`
+- Required fields: none
+- Purpose: The colors of a table's header or body cells. A cell's own 'style' wins.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `fill` | no | `anyOf:ref:ColorRef / const:"none"` | Cell background, or 'none' for no fill. |
+| `color` | no | `ref:ColorRef` | Text color. Default: the color that reads on the fill. |
 
 
 ### TableCellStyle
@@ -2346,7 +2567,7 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `default` | no | `oneOf:allOf:ref:CatalogGroup + schema / const:false` | The catalog bare ids come from: its source and the records of it this document embeds. false turns off the catalog fallback for bare ids. |
+| `default` | no | `oneOf:allOf:ref:CatalogGroup + schema / const:"none"` | The catalog bare ids come from: its source and the records of it this document embeds. "none" turns off the catalog fallback for bare ids. |
 | `custom` | no | `allOf:ref:CatalogGroup + schema` | Records the document defines itself, referenced by bare id. Checked first for every bare id. Forking a catalog record copies it here under a new id, so the change of ownership is visible. |
 
 
@@ -2359,7 +2580,7 @@ _No named properties._
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `source` | no | `ref:CatalogSource` |  |
-| `layouts` | no | `ref:CatalogRecords` | Layout records keyed by id, each with the fields of https://openpresentation.org/schema/opf-layout/v2. Referenced from Slide.layout. |
+| `layouts` | no | `ref:CatalogRecords` | Layout records keyed by id, each with the fields of https://openpresentation.org/schema/opf-layout/v1. Referenced from Slide.layout. |
 | `themes` | no | `ref:CatalogRecords` | Theme records keyed by id, each with the fields of https://openpresentation.org/schema/opf-theme/v1. Referenced from design.theme. |
 | `colorSchemes` | no | `ref:CatalogRecords` | Color-scheme records keyed by id, each with the fields of https://openpresentation.org/schema/opf-color-scheme/v1. Referenced from design.colorScheme and a theme's colorScheme. |
 | `fontSchemes` | no | `ref:CatalogRecords` | Font-scheme records keyed by id, each with the fields of https://openpresentation.org/schema/opf-font-scheme/v1. Referenced from design.fontScheme, a theme's fontScheme and a language's font schemes. |
@@ -2471,7 +2692,7 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `shape` | no | `ref:ShapePreset` | The chip's preset geometry at its default adjustments: roundRect, rect, hexagon or any other preset. Default: ellipse behind an icon or a list number, roundRect behind the tag. |
+| `shape` | no | `ref:ShapePreset` | The chip's preset geometry at its default adjustments: roundedRectangle, rectangle, hexagon or any other preset. Default: ellipse behind an icon or a list number, roundedRectangle behind the tag. |
 | `fill` | no | `ref:ColorRef` | The chip's fill, a solid color, kept as written. Default behind an icon: a light tint of the primary on a light slide, the primary on the emphasis surface, and on a dark slide and on an icon card the primary where it... |
 | `color` | no | `ref:ColorRef` | The color of what the chip carries, drawn as given: an icon's glyph, a list number, the tag's text. Default for a glyph: the primary where it reads 3:1 against the fill (4.5:1 on a solid chip measured against its grou... |
 
@@ -2588,7 +2809,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow (not mode, columns, weights, anchor, distribute or tracks). Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, headingGap, minFontSizePx, maxFontSizePx and overflow rather than mode, colu...
+- Purpose: Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSize, maxFontSize and overflow (not mode, columns, weights, anchor, distribute or tracks). Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, headingGap, minFontSize, maxFontSize and overflow rather than mode, columns, wei...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -2598,8 +2819,8 @@ _No named properties._
 | `padding` | no | `anyOf:number / ref:CompositionPadding` | Inset as a fraction of the container short edge: one number for every side, or { top, bottom, start, end } (CompositionPadding). Default 0.08 on a slide, 0 inside a group. |
 | `headingGap` | no | `number` | The space between the heading group (tag, title, subtitle) and the body under it, as a fraction of the canvas short edge, from 0 (the body directly under the headings) to 0.2. Default: the slide's gap. It applies on a... |
 | `weights` | no | `array<number>` | Relative track sizes: columns for row/grid/auto, rows for column. Omitted tracks have weight 1; extra weights are ignored. |
-| `minFontSizePx` | no | `number` | Minimum readable text size in reference pixels at a 720-pixel canvas short edge. Default 16. Overflow is diagnosed when text cannot fit at this size. |
-| `maxFontSizePx` | no | `number` | Largest body text size in reference pixels at a 720-pixel canvas short edge: paragraphs, lists, quotes, metrics and timelines are never set larger, their growth included (headings, tables, code and charts keep their s... |
+| `minFontSize` | no | `number` | Smallest text size in points, as every font size, on a slide 7.5 inches (720 reference pixels) on its short edge. Default 12. Overflow is diagnosed when text cannot fit at this size. |
+| `maxFontSize` | no | `number` | Largest body text size in points on a slide 7.5 inches (720 reference pixels) on its short edge: paragraphs, lists, quotes, metrics and timelines are never set larger, their growth included (headings, tables, code and... |
 | `overflow` | no | `enum:warn \| error` | warn returns diagnostics for content that does not fit; error rejects layout. Content is never silently removed. Default warn. |
 | `anchor` | no | `ref:Anchor` | Where the blocks of this slide or group sit. They go toward that side: up and down, a column's blocks move together and a row's each move in their own space; side to side it is the other way round. A block's own ancho... |
 | `distribute` | no | `ref:BlockDistribute` | between: the room the blocks of this container do not need along the direction they follow one another (down a column, across a single row) goes equally between them, added to the container's gap, which stays the mini... |

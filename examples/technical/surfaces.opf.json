@@ -67,7 +67,7 @@
         },
         {
           "surface": {
-            "shape": "rect",
+            "shape": "rectangle",
             "stroke": {
               "color": "accent1",
               "width": 2,
@@ -134,11 +134,13 @@
       "blocks": [
         {
           "surface": {
-            "image": "asset:field",
-            "fit": "cover",
-            "overlay": {
-              "color": "dark1",
-              "opacity": 0.6
+            "image": {
+              "src": "asset:field",
+              "fit": "cover",
+              "overlay": {
+                "color": "dark1",
+                "opacity": 0.6
+              }
             },
             "padding": 32
           },
@@ -197,10 +199,9 @@
         },
         {
           "surface": {
-            "shape": "roundRect",
-            "adjust": {
+            "shape": { "name": "roundedRectangle", "adjust": {
               "adj": 0.25
-            },
+            } },
             "fill": "light2",
             "opacity": 0.9,
             "shadow": "soft",
@@ -240,15 +241,17 @@
       "blocks": [
         {
           "surface": {
-            "image": "asset:field",
-            "fit": "cover",
-            "focus": {
-              "x": 0.2,
-              "y": 0.8
-            },
-            "overlay": {
-              "color": "dark1",
-              "opacity": 0.55
+            "image": {
+              "src": "asset:field",
+              "fit": "cover",
+              "focus": {
+                "x": 0.2,
+                "y": 0.8
+              },
+              "overlay": {
+                "color": "dark1",
+                "opacity": 0.55
+              }
             },
             "padding": 24
           },
@@ -256,8 +259,7 @@
         },
         {
           "surface": {
-            "image": "asset:field",
-            "fit": "contain",
+            "image": { "src": "asset:field", "fit": "contain" },
             "fill": "light2",
             "padding": 24
           },
@@ -265,11 +267,13 @@
         },
         {
           "surface": {
-            "image": "asset:field",
-            "fit": "stretch",
-            "overlay": {
-              "color": "dark1",
-              "opacity": 0.55
+            "image": {
+              "src": "asset:field",
+              "fit": "stretch",
+              "overlay": {
+                "color": "dark1",
+                "opacity": 0.55
+              }
             },
             "padding": 24
           },
@@ -287,8 +291,8 @@
           "app": "powerpoint",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Aptos Display",
-          "minor": "Aptos",
+          "heading": "Aptos Display",
+          "body": "Aptos",
           "textSample": "Modern clean design",
           "type": "sans-serif",
           "description": "Aptos is a sans serif OPF font scheme for Latin presentations, using Aptos Display for headings with Aptos for body text."

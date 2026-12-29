@@ -1,4 +1,5 @@
 import { isTitleRule, mergeTitleRules, type RulePosition } from './title-rule.js';
+import { isShapeName, surfaceSettings } from './block-settings.js';
 import { PRESET_NAMES } from './generated/preset-names.js';
 
 /** Repeated content and its source. Style fields cascade separately. Only a slide or deck supplies zones. */
@@ -58,11 +59,13 @@ export const FLAT_TITLE_KEYS: Readonly<Record<string, string>> = Object.freeze({
 export type DesignHintSource = 'slide' | 'deck' | 'theme' | 'layout';
 
 /**
- * How a slide's heading group is arranged against its body (design.title.position): above it, or beside it on the reading side. It is
+ * How a slide's heading group is arranged against its body (design.title.position): above it, beside it on the reading side or under it (OPF 0.40). It is
  * not text alignment (design.title.align) and not an object's anchor. TITLE_POSITIONS is the one list of its values.
  */
-export const TITLE_POSITIONS = ['top', 'start'] as const;
+export const TITLE_POSITIONS = ['top', 'start', 'bottom'] as const;
 export type DesignTitlePosition = typeof TITLE_POSITIONS[number];
+/** OPF 0.40 design.title.width: the least and the largest share of the content width a title beside the body takes. */
+export const TITLE_WIDTH = { min: .15, max: .6 } as const;
 
 /**
  * OPF 0.38 design.title.fontSize (FR-19): the size a slide title requests when no run of it sets one. `auto`: the engine's (the role size,
@@ -105,15 +108,19 @@ export interface TextLook {
   /** Capitals: all, small or none. */
   caps?: 'all' | 'small' | 'none';
 }
-/** OPF 0.38: a slide title's look and place (design.title; design.titleSlide.title without position); every field optional. */
+/** OPF 0.38: a slide title's look and place (design.title; design.titleSlide.title without position, width and hidden); every field optional. */
 export interface TitleStyle extends TextLook {
   fontSize?: DesignTitleSize;
   align?: DesignAlignment;
   position?: DesignTitlePosition;
+  /** OPF 0.40: the share of the content width a title beside the body takes (position `start`); two fifths when absent. */
+  width?: number;
+  /** OPF 0.40: the heading group is not drawn; the title still names the slide in the outline, in navigation and for assistive technology. */
+  hidden?: boolean;
   rule?: DesignTitleRule;
 }
-/** OPF 0.38: a slide subtitle's look (design.subtitle, design.titleSlide.subtitle) and a title slide title's (design.titleSlide.title): design.title's keys without position. */
-export type SubtitleStyle = Omit<TitleStyle, 'position'>;
+/** OPF 0.38: a slide subtitle's look (design.subtitle, design.titleSlide.subtitle) and a title slide title's (design.titleSlide.title): design.title's keys without position, width and hidden. */
+export type SubtitleStyle = Omit<TitleStyle, 'position' | 'width' | 'hidden'>;
 /** FR-13: the slide tag's look as a document writes it (design.tag); every field optional. */
 /** OPF 0.38: the chip behind the slide tag (design.tag.chip), as the document gives it; the engines resolve its colors. */
 export interface TagChip { shape?: string; fill?: unknown; color?: unknown }
@@ -125,7 +132,7 @@ export interface TagStyle extends TextLook { fontSize?: number; chip?: TagChip |
 export interface HeaderFooterStyle extends TextLook { fontSize?: number }
 
 /** The fields of design.title. */
-export const TITLE_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps', 'align', 'position', 'rule'] as const;
+export const TITLE_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps', 'align', 'position', 'width', 'hidden', 'rule'] as const;
 /** The fields of design.subtitle, design.titleSlide.title and design.titleSlide.subtitle. */
 export const SUBTITLE_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps', 'align', 'rule'] as const;
 /** FR-13: the fields of design.tag. */
@@ -137,8 +144,9 @@ export const HEADER_FOOTER_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'let
  * `radius`, the rounded box's corner in reference pixels.
  */
 export const CARD_STYLE_KEYS = ['shape', 'adjust', 'radius', 'fill', 'stroke', 'opacity', 'shadow', 'bar', 'padding', 'variant'] as const;
-/** FR-14: design.card as a document writes it (and as resolveDesignHints resolves it); every field optional. */
+/** FR-14: design.card as resolveDesignHints resolves it; every field optional. A document writes `adjust` inside `shape` ({ name, adjust }). */
 export interface CardStyle {
+  /** The DrawingML preset of the card's shape. */
   shape?: string;
   adjust?: Record<string, number>;
   /** The rounded box's corner radius in reference pixels at a 720-pixel short edge. */
@@ -193,7 +201,7 @@ export function mergeCardLine(far: unknown, near: unknown): unknown {
  */
 export function resolveCardStyle(levels: readonly unknown[], at?: (key: string, level: number) => void): CardStyle | undefined {
   const card: Record<string, unknown> = {};
-  const own = levels.map(level => object(level));
+  const own = levels.map((level): Record<string, unknown> => surfaceSettings(level));
   for (const key of ['fill', 'opacity', 'variant', 'shape'] as const) {
     const index = own.findIndex(level => level[key] !== undefined && cardValueAllowed(key, level[key]));
     if (index >= 0) { card[key] = own[index]![key]; at?.(key, index); }
@@ -244,9 +252,10 @@ export type StyleObject = typeof STYLE_OBJECTS[number];
  * the engine's title slide size and the text color of the title slide's ground. A value written for the title slide itself does reach it: the slide's own
  * design.title (and design.subtitle), and its layout record's, which belongs to that layout only. Every other field flows from design.title
  * (design.subtitle) to a title slide on every level unless design.titleSlide.title (design.titleSlide.subtitle) sets it on the same level or a nearer
- * one: TITLE_SLIDE_FLOW_FIELDS.
+ * one: TITLE_SLIDE_FLOW_FIELDS. `hidden` (OPF 0.40) has no field of its own in design.titleSlide.title: a deck or theme that hides its titles still
+ * shows a title slide's, whose title is its message.
  */
-export const TITLE_SLIDE_OWN_FIELDS = ['fontSize', 'color'] as const;
+export const TITLE_SLIDE_OWN_FIELDS = ['fontSize', 'color', 'hidden'] as const;
 /** OPF 0.38: the fields that flow from design.title and design.subtitle to a title slide's title and subtitle. */
 export const TITLE_SLIDE_FLOW_FIELDS = ['fontWeight', 'letterSpacing', 'caps', 'align', 'rule'] as const;
 /**
@@ -349,6 +358,10 @@ export function designIconLevels(options: { slide?: unknown; layout?: unknown; p
   ];
   return levels.filter(([value]) => value !== null && typeof value === 'object' && !Array.isArray(value));
 }
+/** OPF 0.40: the levels of design.table, the nearest first: the slide's design, the layout record's, the deck's, the theme's (resolveTableLook). */
+export function designTableLevels(options: { slide?: unknown; layout?: unknown; presentation?: unknown; theme?: unknown }): unknown[] {
+  return [options.slide, options.layout, options.presentation, options.theme].map(level => object(object(level).design).table).filter(value => value !== undefined);
+}
 /** FR-12: whether a value is a design.list.bullet the schema accepts (a type, or the object form with valid fields). */
 export function isListBullet(value: unknown): value is ListBulletType | ListBulletObject {
   if (typeof value === 'string') return (LIST_BULLET_TYPES as readonly string[]).includes(value);
@@ -404,7 +417,7 @@ const themeKeys: ReadonlySet<string> = new Set(THEME_DESIGN_KEYS);
 const accepts = (key: DesignHintKey, value: unknown) => { const allowed = VALUES[key]; return allowed === 'boolean' ? typeof value === 'boolean' : typeof allowed === 'function' ? allowed(value) : allowed.includes(value); };
 
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
-/** A value the schema allows for a field of a style object (`tag`, `header` and `footer` take no `auto` size, align or rule; only `title` takes position); anything else is skipped. */
+/** A value the schema allows for a field of a style object (`tag`, `header` and `footer` take no `auto` size, align or rule; only `title` takes position, width and hidden); anything else is skipped. */
 export function styleValueAllowed(owner: StyleObject, key: string, value: unknown): boolean {
   switch (key) {
     case 'fontSize': return (owner !== 'tag' && owner !== 'header' && owner !== 'footer' && value === 'auto') || (finite(value) && value > 0 && value <= TITLE_SIZE_MAX);
@@ -414,9 +427,11 @@ export function styleValueAllowed(owner: StyleObject, key: string, value: unknow
     case 'caps': return value === 'all' || value === 'small' || value === 'none';
     case 'align': return owner !== 'tag' && owner !== 'header' && owner !== 'footer' && ALIGNMENTS.includes(value as string);
     case 'position': return owner === 'title' && (TITLE_POSITIONS as readonly unknown[]).includes(value);
+    case 'width': return owner === 'title' && finite(value) && value >= TITLE_WIDTH.min && value <= TITLE_WIDTH.max;
+    case 'hidden': return owner === 'title' && typeof value === 'boolean';
     case 'rule': return owner !== 'tag' && owner !== 'header' && owner !== 'footer' && isTitleRule(value);
     // OPF 0.38: the tag's chip (the schema's Chip): "none", or an object, its shape a preset, its colors as given.
-    case 'chip': return owner === 'tag' && (value === 'none' || (!!value && typeof value === 'object' && !Array.isArray(value) && ((value as { shape?: unknown }).shape === undefined || (PRESET_NAMES as readonly unknown[]).includes((value as { shape?: unknown }).shape))));
+    case 'chip': return owner === 'tag' && (value === 'none' || (!!value && typeof value === 'object' && !Array.isArray(value) && ((value as { shape?: unknown }).shape === undefined || isShapeName((value as { shape?: unknown }).shape))));
     default: return false;
   }
 }
@@ -431,9 +446,9 @@ const object = (value: unknown): Record<string, unknown> => value && typeof valu
  * for the plain keys; the gallery records now set only the values that are their layout's choice.
  *
  * On a title slide (`titleSlide`) each level's design.titleSlide.title field comes before its design.title field (design.titleSlide.subtitle before
- * design.subtitle), so a slide's own title.fontWeight beats a deck's titleSlide.title.fontWeight; fontSize and color (TITLE_SLIDE_OWN_FIELDS) are read
+ * design.subtitle), so a slide's own title.fontWeight beats a deck's titleSlide.title.fontWeight; fontSize, color and hidden (TITLE_SLIDE_OWN_FIELDS) are read
  * from design.titleSlide only on the deck's and the theme's level: the slide's own design.title and its layout record's apply on the title slide. A layout record's rule (RECORD_DEFAULT_FIELDS) is read last, after the theme's: it is a default.
- * On a `titleOnly` slide the title takes design.title alone and skips the deck's and the theme's fontSize (design.titleSlide never reaches it).
+ * On a `titleOnly` slide the title takes design.title alone and skips the deck's and the theme's fontSize and hidden (design.titleSlide never reaches it).
  *
  * Composition, the renderer, the PPTX exporter and the audit all take their values from here (`SlideComposition.design`), so they cannot
  * disagree.
@@ -490,7 +505,8 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
       // reach it; the slide's own and its layout record's do.
       const own = owners.length > 1 && (TITLE_SLIDE_OWN_FIELDS as readonly string[]).includes(key);
       // A titleOnly slide's title keeps the engine's grown size: the deck's and the theme's design.title.fontSize do not reach it.
-      const grown = titleOnly && target === 'title' && key === 'fontSize';
+      // Nor does their design.title.hidden: a title that stands alone is what the slide says.
+      const grown = titleOnly && target === 'title' && (key === 'fontSize' || key === 'hidden');
       const order = (RECORD_DEFAULT_FIELDS as readonly string[]).includes(key) ? defaultLevels : levels;
       // OPF 0.38 (A7): a rule and the tag's chip merge field by field over the levels (mergeLevels); every other field is one value.
       if (key === 'rule' || key === 'chip') {

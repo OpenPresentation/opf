@@ -8,7 +8,7 @@ const src='data:image/png;base64,'+readFileSync(new URL('fixtures/images/wide.pn
 const parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:'',parseTagValue:false,trimValues:false}),decode=b=>new TextDecoder().decode(b),encode=t=>new TextEncoder().encode(t),array=v=>v===undefined?[]:Array.isArray(v)?v:[v];
 for(const language of ['en','ar'])for(const dimensions of [[1280,720],[540,960]])for(const fit of ['contain','cover']){
  const callouts=[{text:'Original label\nSecond line',x:-.12,y:-.1,width:.9,height:.35},{text:'',x:.1,y:.6,width:.8,height:.3}];
- const deck={language,design:{fontScheme:'roboto',variant:fit==='cover'?'dark1':'light1',dimensions:{widthInches:dimensions[0]/96,heightInches:dimensions[1]/96}},slides:[{title:'Callout labels',blocks:[{image:{src,alt:'A scene',callouts},fit,shape:'roundRect',overlay:{color:'#000000',opacity:.4}}]}]},options={fonts};
+ const deck={language,design:{fontScheme:'roboto',variant:fit==='cover'?'dark1':'light1',dimensions:{widthInches:dimensions[0]/96,heightInches:dimensions[1]/96}},slides:[{title:'Callout labels',blocks:[{image:{ src, alt: 'A scene', callouts, shape: 'roundedRectangle', fit, overlay: {color:'#000000',opacity:.4} }}]}]},options={fonts};
  const image=resolvePresentation(deck,options).slides[0].geometry.items.find(item=>item.image).image;
  const entries=unzipSync(await toPptx(deck,options)),xml=decode(entries['ppt/slides/slide1.xml']),shapes=array(parser.parse(xml)['p:sld']['p:cSld']['p:spTree']['p:sp']);
  const panels=shapes.filter(shape=>/^OPF image callout OPF image \d+ \d+$/.test(shape['p:nvSpPr']['p:cNvPr'].name));assert.equal(panels.length,2);

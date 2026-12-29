@@ -64,7 +64,7 @@ const SAMPLES = {
   html: '<!-- note -->\n<div class="box" id=\'a\'>text &amp; more</div>\n',
   sql: "-- c\nSELECT id, name FROM users WHERE age >= 18 AND name = 'x' LIMIT 10;\n",
 };
-const SCHEMES = [...colorSchemes.map(({id}) => id), {light1: '#FFFFFF', dark1: '#101010', accent1: '#112233', accent2: '#445566', accent3: '#778899', primary: '#8A2BE2'}];
+const SCHEMES = [...colorSchemes.map(({id}) => id), {light1: '#FFFFFF', dark1: '#101010', accent1: '#8A2BE2', accent2: '#445566', accent3: '#778899'}];
 
 let checkedLines = 0, coloured = 0;
 for (const [language, source] of Object.entries(SAMPLES)) for (const colorScheme of SCHEMES) {
@@ -104,8 +104,8 @@ for (const code of [{source: SAMPLES.python, language: 'klingon'}, SAMPLES.pytho
 const decks = [];
 for (const trend of ['up', 'down', 'flat']) for (const align of ['left', 'center', 'right']) for (const design of [
   {colorScheme: 'cool-horizon', background: '#FFFFFF'}, {background: '#0F172A', colorScheme: {light1: '#F8FAFC', dark1: '#0F172A', accent1: '#38BDF8'}}, {theme: 'night'},
-  {colorScheme: 'cool-horizon', background: {type: 'gradient', gradient: {angle: 90, stops: [{color: '#0F172A', position: 0}, {color: '#1E293B', position: 1}]}}},
-  {colorScheme: 'cool-horizon', background: {type: 'pattern', pattern: {preset: 'pct50', foregroundColor: '#FFFFFF', backgroundColor: '#7F7F7F'}}},
+  {colorScheme: 'cool-horizon', background: { gradient: {angle: 90, stops: [{color: '#0F172A', position: 0}, {color: '#1E293B', position: 1}]} }},
+  {colorScheme: 'cool-horizon', background: { pattern: {preset: 'pct50', foregroundColor: '#FFFFFF', backgroundColor: '#7F7F7F'} }},
 ]) decks.push({trend, align, deck: {design: {fontScheme: 'roboto', align: ({left:'start',right:'end'}[align]??align), ...design}, slides: [{metric: {value: 42, unit: 'ms', label: 'Latency', description: 'Median', delta: '-3%', trend}}]}});
 let arrowsChecked = 0;
 for (const {trend, align, deck} of decks) {
@@ -147,7 +147,7 @@ assert.deepEqual([...presetPatterns].sort(), [...PATTERN_PRESETS].sort());
 assert.equal(nativePatternPreset('diagStripe'), resolvePatternPreset('diagStripe'));
 const hex = value => value.slice(1).toUpperCase();
 for (const preset of [...PATTERN_PRESETS, 'diagStripe']) {
-  const deck = {design: {fontScheme: 'roboto', background: {type: 'pattern', pattern: {preset, foregroundColor: '#112233', backgroundColor: '#FFEECC'}}}, slides: [{title: 'Pattern'}]};
+  const deck = {design: {fontScheme: 'roboto', background: { pattern: {preset, foregroundColor: '#112233', backgroundColor: '#FFEECC'} }}, slides: [{title: 'Pattern'}]};
   const diagnostics = [];
   const svg = toSvg(deck, 1, {onDiagnostic: item => diagnostics.push(item)});
   const [xml] = await slideXml(deck, {onDiagnostic: item => diagnostics.push(item)});
@@ -160,7 +160,7 @@ for (const preset of [...PATTERN_PRESETS, 'diagStripe']) {
 }
 // The deck's own colours (theme slots, defaults) resolve the same in both engines.
 {
-  const deck = {design: {fontScheme: 'roboto', colorScheme: 'cool-horizon', background: {type: 'pattern', pattern: {preset: 'wdUpDiag', foregroundColor: 'accent1', backgroundColor: 'light1'}, opacity: 0.5}}, slides: [{title: 'Pattern'}]};
+  const deck = {design: {fontScheme: 'roboto', colorScheme: 'cool-horizon', background: { pattern: {preset: 'wdUpDiag', foregroundColor: 'accent1', backgroundColor: 'light1'}, opacity: 0.5 }}, slides: [{title: 'Pattern'}]};
   const svg = toSvg(deck, 1), [xml] = await slideXml(deck);
   const nativeFg = /<a:fgClr>(?:<a:schemeClr val="(\w+)"|<a:srgbClr val="([0-9A-F]{6})")/.exec(xml);
   assert.ok(nativeFg, 'foreground resolves natively');

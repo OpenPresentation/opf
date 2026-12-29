@@ -1,5 +1,5 @@
 {
-  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
   "id": "hero",
   "name": "Hero",
   "summary": "A lead message and its supporting points beside a full-height picture.",

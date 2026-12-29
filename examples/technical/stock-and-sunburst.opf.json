@@ -104,8 +104,8 @@
                 ]
               ]
             },
-            "axisTitles": {
-              "value": "Share price"
+            "axes": {
+              "value": { "title": "Share price" }
             },
             "alt": "Weekly open, high, low and close of Kestrel Row shares from January 6 to March 10. The price fell from $45.20 to $39.60 over early February and closed at $47.60 on March 10."
           }

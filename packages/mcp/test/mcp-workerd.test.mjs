@@ -107,7 +107,11 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// The bar of a surface and a card (#1782), the place of linked pictures (#1777) and the other 0.39 fixes, measured on 2026-12-26
 	// (vetoable): 9,180,750 exact bytes (no MCP source changed); back to 3% above, rounded up to 1,000 bytes: 9,457,000. The minified
 	// (5,905,108 against 6,046,000) and gzip (1,543,176 against 1,545,000) ceilings still hold.
-	assert.ok(lean.bytes < 9_457_000, `${lean.bytes} unminified bytes`);
+	// 0.40 (settings inside shape, image and connector, backgrounds as fills, and the table of moved settings): 9,526,621 exact bytes,
+	// most of it validators; back to 3% above, rounded up to 1,000 bytes: 9,813,000.
+	// Extending themes, drawings in the deck's colors and the table options (opf#1953) on top of that: 9,842,116 exact bytes; back to 3% above,
+	// rounded up to 1,000 bytes: 10,138,000.
+	assert.ok(lean.bytes < 10_138_000, `${lean.bytes} unminified bytes`);
 	const production = await bundleWorker("mcp-worker-lean.mjs", { minify: true });
 	assert.deepEqual(retainedData(production), [], "production also excludes every data source");
 	const compressed = gzipSync(production.text, { level: 9 }).length;
@@ -127,7 +131,9 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// composition of views and the new rules' texts bring the branch to 5,869,656 exact bytes, against 5,819,613 with the published core
 	// 0.38.2 (no MCP source changed); back to 3% above, rounded up to 1,000 bytes: 6,046,000. The unminified (9,119,022 against 9,173,000)
 	// and gzip (1,533,273 against 1,545,000) ceilings still hold.
-	assert.ok(production.bytes < 6_046_000, `${production.bytes} minified bytes`);
+	// 0.40 (above, with chart axes and series, styled small texts and the version a file names): 6,140,337 bytes; back to 3% above, rounded up
+	// to 1,000 bytes: 6,325,000.
+	assert.ok(production.bytes < 6_325_000, `${production.bytes} minified bytes`);
 	// LH-194 to LH-199 (the layout-sweep fixes, opf#1425), measured on 2026-11-24: core's composition engine grew by the sweep's rules, and
 	// the lean Worker went from 7,489,056 / 4,765,387 / 1,253,969 bytes on origin/main af413076e to 7,533,524 / 4,787,568 / 1,261,424 on
 	// the branch (no MCP source changed). The gzip ceiling comes back to the 3% headroom policy, rounded up to 1,000 bytes: 1,300,000.
@@ -148,7 +154,9 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// the branch's bytes, rounded up to 1,000 bytes: 1,592,000. The unminified and minified ceilings still hold.
 	// The key renames of 0.39 (`tags` to `keywords`, a speaker's `title` to `role`) with their findings, fixes and hints, measured on
 	// 2026-12-27: they add 966 gzip bytes to main c11ef62b, which fits under the ceiling set for the picture libraries.
-	assert.ok(compressed < 1_592_000, `${compressed} gzip bytes`);
+	// Extending themes, drawings in the deck's colors and the table options (opf#1953): 1,599,852 gzip bytes; back to 3% above, rounded up to
+	// 1,000 bytes: 1,648,000.
+	assert.ok(compressed < 1_648_000, `${compressed} gzip bytes`);
 });
 
 describe("the MCP server in workerd", { skip: !available && "the workerd package has no binary for this platform" }, () => {

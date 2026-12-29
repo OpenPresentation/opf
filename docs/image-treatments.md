@@ -39,18 +39,19 @@ Runnable deck: [image callouts](../examples/technical/image-callouts.opf.json).
 {
   "design": {
     "background": {
-      "type": "image",
-      "src": "./images/harbour.jpg",
-      "alt": "Container ships at dawn",
-      "fit": "cover",
-      "focus": { "x": 0.5, "y": 0.7 },
-      "overlay": { "color": "dark1", "opacity": 0.4 }
+      "image": {
+        "src": "./images/harbour.jpg",
+        "alt": "Container ships at dawn",
+        "fit": "cover",
+        "focus": { "x": 0.5, "y": 0.7 },
+        "overlay": { "color": "dark1", "opacity": 0.4 }
+      }
     }
   }
 }
 ```
 
-The effective background is the slide's `design.background`, then the deck's, then the theme's. A picture background has these properties:
+The effective background is the slide's `design.background`, then the deck's, then the theme's. A picture background is `{ image: ... }`: the source alone, or an object with `src` and the settings of the picture. `appearance` and `textPlacement` say how the slide stands on it and are written beside `image`.
 
 | Property | Meaning |
 |---|---|
@@ -66,25 +67,25 @@ The effective background is the slide's `design.background`, then the deck's, th
 
 A picture or gradient background can carry `appearance: "dark"` or `"light"` (from core 0.23.0). The appearance picks the color map (`dark1` or `light1`, see `design.variant` in [design resolution](design-resolution.md#color-variants)) so the slide's text, borders and chart furniture are chosen to read on the picture. Without one a gradient takes the appearance its stops imply, by the same rule as below, and (from core 0.34.0) the picture takes the appearance its recolor, opacity and overlay imply: the colors the picture can show are the ramp of a duotone (else any gray), through its opacity and under an overlay of the author's (a band adds its colors beside the uncovered ones), and the picture is `dark` when the light text of `dark1` reads at least 1.2 times better than the dark text of `light1` over the worst of those colors, `light` the other way round. A duotone in dark colors or a dark overlay strong enough makes the picture dark, so the text turns light. A photograph with nothing over it implies no tone (either text reads through the [automatic scrim](#automatic-scrim)): it takes the deck's variant, else counts as light, as before. Core reads no pixels for this choice, so validate, the preview and the PPTX export always agree on it; an explicit `tone` always wins.
 
-The string shorthand `"asset:hero"` (or any picture source: an `asset:` reference, a library's picture, an HTTPS URL, a data URI or a file path such as `photos/harbour.jpg`) is a cover picture background. Theme slots (`light1`) and hex colors keep their meaning, and any other string is invalid.
+The string shorthand `"asset:hero"` (or any picture source: an `asset:` reference, a library's picture, an HTTPS URL, a data URI or a file path such as `photos/harbour.jpg`) is a cover picture background. Theme slots (`light1`) and hex colors keep their meaning, and any other string is invalid. An asset or a library's picture with a `drawing` is drawn in the deck's colors ([Drawings in the deck's colors](pictures.md#drawings-in-the-decks-colors)); `backgroundImage.drawing` then holds the version for this slide and its colors.
 
 `composeSlide` reports the picture as `SlideComposition.backgroundImage`: the canvas `box`, `fit`, `focus`, `opacity`, `recolor`, the overlay box, the [automatic scrim](#automatic-scrim) (`scrim`), and the fit placement when core can read the picture's proportions. The headings and the body compose exactly as on a slide without the background. A slide with only a title over a picture background is a cover, and its title centers like any cover's.
 
 ## Image blocks
 
 ```json
-{ "image": { "src": "asset:hero", "alt": "Harbour" }, "fit": "cover", "focus": { "x": 0.3, "y": 0.5 }, "shape": "roundRect", "stroke": { "color": "accent5", "width": 1 } }
+{ "image": { "src": "asset:hero", "alt": "Harbour", "shape": "roundedRectangle", "fit": "cover", "focus": { "x": 0.3, "y": 0.5 }, "stroke": { "color": "accent5", "width": 1 } } }
 ```
 
-`Slide.image` is source shorthand for one image block, with the effective `design.image.fit`: it takes no fit, focus, treatment or placement keys of its own (the schema rejects them on the slide). To treat or place a picture, write an image block in `blocks`. Every property below is optional, valid only on an image payload, and additive.
+`Slide.image` is shorthand for one image block, with the effective `design.image.fit`. Every setting of a picture is written inside `image`, on the slide as in a block; only `placement` and `portrait` need a block in `blocks`. `size` and `hidden` are the block's, beside `image`. Every property below is optional.
 
 | Property | Meaning | Native PPTX | SVG preview |
 |---|---|---|---|
 | `fit` | `cover` fills the frame and crops around `focus`. `contain` shows the whole picture. `stretch` scales it to the frame. `auto` (LH-104) covers when the crop keeps at least 85% of the picture's width or height (at most 7.5% off each edge; the proportions read from the file with its EXIF orientation applied, against the frame) and contains otherwise; an SVG, or a picture whose size nothing read, is always contained. Core reads an embedded picture itself; a file's or a web address's size comes from the host ([picture sizes](#picture-sizes)). In an automatic picture track (LH-80), a frame the engine chose to crop into, `auto` covers. Core decides it, so both engines draw the same fit, and `ComposedItem.image.fit` is the fit it took, with `autoFit: true`. Default: the effective `design.image.fit` (the slide's, the deck's, then the layout's), else `cover` in a layout and `contain` on a slide with no layout. A contained picture has a frame of its own proportions at the region's anchor (top by default). | `a:srcRect`: positive insets crop, negative insets pad | the shared placement (`fitImage`) |
 | `focus` | `{ x, y }`: the point a `cover` crop keeps in view. | `a:srcRect` | the same placement |
 | `aspectRatio` | The largest frame with this width/height ratio (`ellipse` uses 1). It is centered across its region. Beside other blocks it sits at the region's anchor (top by default), level with the text next to it; a picture alone on its slide is centered. | frame geometry | frame geometry |
-| `shape` | Any of the 187 DrawingML presets ([shapes](shapes.md#presets)): `rect` (the default), `roundRect`, `ellipse`, `hexagon`, `chevron`, `star5` and the rest. 0.33 renamed `rectangle`, `rounded` and `circle` to `rect`, `roundRect` and `ellipse`. | `a:prstGeom` with the block's adjust values | `clipPath` with core's evaluated outline of the same preset (SH-01) |
-| `adjust` | The preset's adjust values ([shapes](shapes.md#adjust-values)): a `roundRect` frame's corner is `{ "adj": 0.05 }`, a share of the shorter side (default 0.16667). Replaces `cornerRadius` (0.33). | `a:avLst` | the evaluated outline |
+| `shape` | Any of the 187 DrawingML presets ([shapes](shapes.md#presets)): `rectangle` (the default), `roundedRectangle`, `ellipse`, `hexagon`, `chevron`, `star5` and the rest: its name, or `{ name, adjust }` to set its adjust values. | `a:prstGeom` with the block's adjust values | `clipPath` with core's evaluated outline of the same preset (SH-01) |
+| `shape.adjust` | The preset's adjust values ([shapes](shapes.md#adjust-values)): a rounded frame is `{ "name": "roundedRectangle", "adjust": { "adj": 0.05 } }`, the corner a share of the shorter side (default 0.16667). | `a:avLst` | the evaluated outline |
 | `stroke` | The line along the outline, renamed from `border` in 0.33: `{ color, width }` plus every stroke property of a shape ([stroke](shapes.md#stroke)): dash, cap, join, compound, alignment. Width in reference pixels (default 2); without a color the slide's neutral line. A picture's line is centered with a miter join unless it says otherwise. | `a:ln` | `stroke` on the same outline |
 | `opacity` | Opacity of the picture's pixels only. | `a:alphaModFix` | `opacity` on the image only |
 | `recolor` | `"grayscale"`, or `{ dark, light }` for duotone. Luminance uses Rec. 601 weights on sRGB. | `a:grayscl` / `a:duotone` | `feColorMatrix` in sRGB |
@@ -114,12 +115,12 @@ The picture keeps its `fit` and `focus`; without them it covers its frame around
 
 ### Placement
 
-`placement: { edge: "start" | "end" | "top" | "bottom", size: 0.1–0.9 (default 0.5), inset: false }` gives the image a band along that edge of the slide, edge to edge, and the headings and other content compose in the rest of the slide at the normal padding. `size` is the band's share of the slide width (start, end) or height (top, bottom). `inset: true` puts the frame inside the slide padding of the band, like a card. Header and footer bands keep their full-width placement.
+`placement: { edge: "start" | "end" | "top" | "bottom", size: 0.1–0.9 (default 0.5), inset: 0 }` gives the image a band along that edge of the slide, edge to edge, and the headings and other content compose in the rest of the slide at the normal padding. `size` is the band's share of the slide width (start, end) or height (top, bottom). `inset` leaves room around the frame inside the band, like a card's: reference pixels (0 to 200) for every side, or one for each side as `padding` takes them. The slide padding is 57.6. Header and footer bands keep their full-width placement.
 
 - Only a top-level block (`slides.N.blocks.I`) can be placed, and each slide edge takes at most one placed image. A placed block inside a group, or a second block on the same edge, is an `opf/image-placement-invalid` error.
-- On a slide whose blocks name cells of its grid (`region` on a slide without a layout), a placed picture names the cell its band takes the side of (E9): a cell along its edge that runs the edge's whole length and leaves a column or row for the others (`start` or `start+center` for the start edge, `end` or `center+end` for the end edge, `top` or `top+middle` for the top, `middle+bottom` or `bottom` for the bottom). The band is drawn as on any slide, the headings and the other cells compose in the free area beside it, and the band's columns (or rows) give their space away, so `{ "region": "start", "image": ..., "placement": { "edge": "start", "size": 0.4 } }` beside `{ "region": "center+end", "list": [...] }` sets the list across the rest of the slide. A cell that does not lie along the edge (`end` on the start edge), runs along only part of it (`top:start`) or covers the whole grid conflicts with the band and is an `opf/image-placement-invalid` error that names both.
+- On a slide whose blocks name cells of its grid (`region` on a slide without a layout), a placed picture names the cell its band takes the side of (E9): a cell along its edge that runs the edge's whole length and leaves a column or row for the others (`start` or `start+center` for the start edge, `end` or `center+end` for the end edge, `top` or `top+middle` for the top, `middle+bottom` or `bottom` for the bottom). The band is drawn as on any slide, the headings and the other cells compose in the free area beside it, and the band's columns (or rows) give their space away, so `{ "region": "start", "image":{ "src": , "placement": { "edge": "start", "size": 0.4 } } ... }` beside `{ "region": "center+end", "list": [...] }` sets the list across the rest of the slide. A cell that does not lie along the edge (`end` on the start edge), runs along only part of it (`top:start`) or covers the whole grid conflicts with the band and is an `opf/image-placement-invalid` error that names both.
 - Bands are taken in block order. Each spans the free area left by the earlier ones.
-- A rounded frame (`shape: "roundRect"`) that reaches the slide's edge, a band without `inset` or a picture in a bled cell, is square on every edge it touches and keeps its rounded corners inside the slide (E7). A band edge to edge has every corner on an edge of the slide, so it is drawn square (`rect`). A frame that touches fewer edges, a picture in a bled layout region under the title for instance, keeps the corners off them: core reports `round2SameRect` when the top or the bottom pair is left, otherwise `custom` with the outline in `path`, which PowerPoint gets as `a:custGeom`. `inset: true` keeps every corner.
+- A rounded frame (`shape: "roundedRectangle"`) that reaches the slide's edge, a band without `inset` or a picture in a bled cell, is square on every edge it touches and keeps its rounded corners inside the slide (E7). A band edge to edge has every corner on an edge of the slide, so it is drawn square (`rectangle`). A frame that touches fewer edges, a picture in a bled layout region under the title for instance, keeps the corners off them: core reports `round2SameRect` (`roundedSameSide`) when the top or the bottom pair is left, otherwise `custom` with the outline in `path`, which PowerPoint gets as `a:custGeom`. An `inset` on every side keeps every corner.
 - Placement belongs to a top-level image block. Current v2 layout records do not have image-placeholder placement; write a block in `blocks` to place a picture rather than using the root `Slide.image` shorthand.
 - A slide whose only body is placed images is composed like a cover: its headings center in the free area beside the image.
 - `start` and `end` follow the deck's direction: `start` is the left edge in a left-to-right deck and the right edge in a right-to-left deck. Edge overlays follow the same rule.
@@ -157,18 +158,18 @@ A cover's or section's heading group over a picture (LH-158) may sit at the top,
 
 | Gallery treatment | OPF | Status | Reason or gap |
 |---|---|---|---|
-| full-bleed | background `{type: image, src, overlay: {color: dark1, opacity: 0.2}}` | supported | |
+| full-bleed | background `{image: {src, overlay: {color: dark1, opacity: 0.2}}}` | supported | |
 | text-overlay | background with `overlay: {color: dark1, opacity: 0.55}` | supported | Heading color still follows the theme background. Use a dark theme or background for light text over photos. |
 | side-by-side | image block, `placement: {edge: start, size: 0.46}` | supported | |
 | caption-overlay | image block, `overlay: {color: dark1, opacity: 0.75, edge: bottom, size: 0.25}` | supported | Square corners. An edge band cannot follow a rounded mask as one native shape. The gallery's card sits inside the slide padding, which a background cannot do, so the picture is content below the headings. Without the inset it is a background with the same edge-band overlay. |
-| masked-shape | image block, `shape: hexagon, aspectRatio: 1.1547, placement: {edge: end, inset: true}` | supported | Any of the 187 presets is a mask (0.33). A custom-geometry mask is not in the vocabulary. |
-| circular-crop | image block, `shape: ellipse, placement: {edge: start, size: 0.4, inset: true}` | supported | The gallery's small shadow is not drawn (see shadows). |
-| rounded-card | image block, `shape: roundRect, adjust: {adj: 0.05}, stroke: {color: accent5, width: 1}` | supported, without shadow | The optional card shadow is unsupported (see shadows). |
+| masked-shape | image block, `shape: hexagon, aspectRatio: 1.1547, placement: {edge: end, inset: 57.6}` | supported | Any of the 187 presets is a mask (0.33). A custom-geometry mask is not in the vocabulary. |
+| circular-crop | image block, `shape: ellipse, placement: {edge: start, size: 0.4, inset: 57.6}` | supported | The gallery's small shadow is not drawn (see shadows). |
+| rounded-card | image block, `shape: {name: roundedRectangle, adjust: {adj: 0.05}}, stroke: {color: accent5, width: 1}` | supported, without shadow | The optional card shadow is unsupported (see shadows). |
 | duotone | background with `recolor: {dark: accent1, light: light1}` | supported | Native raster parity of PowerPoint's luminance weights is unverified (see fidelity). |
 | background-blur | background with `overlay: {color: light1, opacity: 0.4}`, plus `surface: card` | **unsupported: blur** | Blur is not expressible. The mapping keeps the light scrim and the sharp card, without the blur. |
 | image-strip | image block, `placement: {edge: bottom, size: 0.3}` | partial | A placed block is one picture. A strip of several images is content: image blocks in a row composition. |
 | collage-grid | 4 image blocks, `composition: {mode: grid, columns: 2}`, `design.image.fit: cover` | supported via content blocks | A collage is content composition, not a single-image treatment. |
-| device-frame | image block, `aspectRatio: 0.5, shape: roundRect, adjust: {adj: 0.12}, stroke: {color: dark1, width: 12}, placement: {edge: end, inset: true}` | partial | The bezel is a thick line on a rounded portrait frame. Device artwork (notch, buttons, device-specific screens) is not expressible. |
+| device-frame | image block, `aspectRatio: 0.5, shape: {name: roundedRectangle, adjust: {adj: 0.12}}, stroke: {color: dark1, width: 12}, placement: {edge: end, inset: 57.6}` | partial | The bezel is a thick line on a rounded portrait frame. Device artwork (notch, buttons, device-specific screens) is not expressible. |
 | cutout-subject | image block, `fit: contain, placement: {edge: end}`, with a transparent PNG | partial | **Background removal is unsupported.** PowerPoint's Remove Background produces an edited bitmap, not a declarative effect. Supply a pre-cut transparent PNG, and both engines keep its alpha. The grounding shadow is unsupported (see shadows). |
 | watermark | image block, `fit: contain, opacity: 0.1, recolor: grayscale` | supported | `design.watermark` remains a separate, preview-only feature. |
 | cinematic-crop | image block, `aspectRatio: 2.39`, with `design.background: dark1` | supported | |

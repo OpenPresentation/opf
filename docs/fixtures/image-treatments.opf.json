@@ -12,11 +12,12 @@
       "subtitle": "pptx.gallery image-treatments/full-bleed",
       "design": {
         "background": {
-          "type": "image",
-          "src": "asset:hero",
-          "overlay": {
-            "color": "dark1",
-            "opacity": 0.2
+          "image": {
+            "src": "asset:hero",
+            "overlay": {
+                "color": "dark1",
+                "opacity": 0.2
+              }
           }
         }
       }
@@ -27,11 +28,12 @@
       "subtitle": "pptx.gallery image-treatments/text-overlay",
       "design": {
         "background": {
-          "type": "image",
-          "src": "asset:hero",
-          "overlay": {
-            "color": "dark1",
-            "opacity": 0.55
+          "image": {
+            "src": "asset:hero",
+            "overlay": {
+                "color": "dark1",
+                "opacity": 0.55
+              }
           }
         }
       }
@@ -42,11 +44,13 @@
       "subtitle": "pptx.gallery image-treatments/side-by-side",
       "blocks": [
         {
-          "image": "asset:hero",
-          "fit": "cover",
-          "placement": {
-            "edge": "start",
-            "size": 0.46
+          "image": {
+            "src": "asset:hero",
+            "fit": "cover",
+            "placement": {
+              "edge": "start",
+              "size": 0.46
+            }
           }
         }
       ]
@@ -57,13 +61,15 @@
       "subtitle": "pptx.gallery image-treatments/caption-overlay",
       "blocks": [
         {
-          "image": "asset:hero",
-          "fit": "cover",
-          "overlay": {
-            "color": "dark1",
-            "opacity": 0.75,
-            "edge": "bottom",
-            "size": 0.25
+          "image": {
+            "src": "asset:hero",
+            "fit": "cover",
+            "overlay": {
+              "color": "dark1",
+              "opacity": 0.75,
+              "edge": "bottom",
+              "size": 0.25
+            }
           }
         }
       ]
@@ -74,13 +80,15 @@
       "subtitle": "pptx.gallery image-treatments/masked-shape",
       "blocks": [
         {
-          "image": "asset:hero",
-          "fit": "cover",
-          "aspectRatio": 1.1547,
-          "shape": "hexagon",
-          "placement": {
-            "edge": "end",
-            "inset": true
+          "image": {
+            "src": "asset:hero",
+            "shape": "hexagon",
+            "fit": "cover",
+            "aspectRatio": 1.1547,
+            "placement": {
+              "edge": "end",
+              "inset": 57.6
+            }
           }
         }
       ]
@@ -91,13 +99,15 @@
       "subtitle": "pptx.gallery image-treatments/circular-crop",
       "blocks": [
         {
-          "image": "asset:hero",
-          "fit": "cover",
-          "shape": "ellipse",
-          "placement": {
-            "edge": "start",
-            "size": 0.4,
-            "inset": true
+          "image": {
+            "src": "asset:hero",
+            "shape": "ellipse",
+            "fit": "cover",
+            "placement": {
+              "edge": "start",
+              "size": 0.4,
+              "inset": 57.6
+            }
           }
         }
       ]
@@ -108,15 +118,16 @@
       "subtitle": "pptx.gallery image-treatments/rounded-card",
       "blocks": [
         {
-          "image": "asset:hero",
-          "fit": "cover",
-          "shape": "roundRect",
-          "adjust": {
-            "adj": 0.05
-          },
-          "stroke": {
-            "color": "accent5",
-            "width": 1
+          "image": {
+            "src": "asset:hero",
+            "shape": { "name": "roundedRectangle", "adjust": {
+              "adj": 0.05
+            } },
+            "fit": "cover",
+            "stroke": {
+              "color": "accent5",
+              "width": 1
+            }
           }
         }
       ]
@@ -127,11 +138,12 @@
       "subtitle": "pptx.gallery image-treatments/duotone",
       "design": {
         "background": {
-          "type": "image",
-          "src": "asset:hero",
-          "recolor": {
-            "dark": "accent1",
-            "light": "light1"
+          "image": {
+            "src": "asset:hero",
+            "recolor": {
+                "dark": "accent1",
+                "light": "light1"
+              }
           }
         }
       }
@@ -143,11 +155,12 @@
       "design": {
         "surface": "card",
         "background": {
-          "type": "image",
-          "src": "asset:hero",
-          "overlay": {
-            "color": "light1",
-            "opacity": 0.4
+          "image": {
+            "src": "asset:hero",
+            "overlay": {
+                "color": "light1",
+                "opacity": 0.4
+              }
           }
         }
       }
@@ -158,11 +171,13 @@
       "subtitle": "pptx.gallery image-treatments/image-strip",
       "blocks": [
         {
-          "image": "asset:hero",
-          "fit": "cover",
-          "placement": {
-            "edge": "bottom",
-            "size": 0.3
+          "image": {
+            "src": "asset:hero",
+            "fit": "cover",
+            "placement": {
+              "edge": "bottom",
+              "size": 0.3
+            }
           }
         }
       ]
@@ -200,20 +215,21 @@
       "subtitle": "pptx.gallery image-treatments/device-frame",
       "blocks": [
         {
-          "image": "asset:hero",
-          "fit": "cover",
-          "aspectRatio": 0.5,
-          "shape": "roundRect",
-          "adjust": {
-            "adj": 0.12
-          },
-          "stroke": {
-            "color": "dark1",
-            "width": 12
-          },
-          "placement": {
-            "edge": "end",
-            "inset": true
+          "image": {
+            "src": "asset:hero",
+            "shape": { "name": "roundedRectangle", "adjust": {
+              "adj": 0.12
+            } },
+            "fit": "cover",
+            "aspectRatio": 0.5,
+            "stroke": {
+              "color": "dark1",
+              "width": 12
+            },
+            "placement": {
+              "edge": "end",
+              "inset": 57.6
+            }
           }
         }
       ]
@@ -224,10 +240,12 @@
       "subtitle": "pptx.gallery image-treatments/cutout-subject",
       "blocks": [
         {
-          "image": "asset:hero",
-          "fit": "contain",
-          "placement": {
-            "edge": "end"
+          "image": {
+            "src": "asset:hero",
+            "fit": "contain",
+            "placement": {
+              "edge": "end"
+            }
           }
         }
       ]
@@ -238,10 +256,7 @@
       "subtitle": "pptx.gallery image-treatments/watermark",
       "blocks": [
         {
-          "image": "asset:hero",
-          "fit": "contain",
-          "opacity": 0.1,
-          "recolor": "grayscale"
+          "image": { "src": "asset:hero", "fit": "contain", "opacity": 0.1, "recolor": "grayscale" }
         }
       ]
     },
@@ -251,9 +266,7 @@
       "subtitle": "pptx.gallery image-treatments/cinematic-crop",
       "blocks": [
         {
-          "image": "asset:hero",
-          "fit": "cover",
-          "aspectRatio": 2.39
+          "image": { "src": "asset:hero", "fit": "cover", "aspectRatio": 2.39 }
         }
       ],
       "design": {
@@ -271,10 +284,7 @@
           "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
           "colorScheme": "studio",
           "fontScheme": "figtree",
-          "background": {
-            "type": "theme",
-            "slot": "light1"
-          },
+          "background": "light1",
           "dimensions": "widescreen",
           "variants": [
             {
@@ -347,8 +357,8 @@
           "name": "Figtree",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Figtree",
-          "minor": "Figtree",
+          "heading": "Figtree",
+          "body": "Figtree",
           "textSample": "One family, clear hierarchy",
           "type": "sans-serif",
           "summary": "Figtree for both headings and body text.",

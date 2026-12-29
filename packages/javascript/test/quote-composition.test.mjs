@@ -4,7 +4,7 @@ import {composeSlide,layoutQuote,OPFCompositionError} from '../dist/composition.
 import {paginateSlide,OPFPaginationError} from '../dist/pagination.js';
 
 test('accepted quote geometry includes all parts without changing source or re-measuring for explanations', () => {
-  const slide={composition:{mode:'column',minFontSizePx:24},blocks:[{blocks:[{quote:{text:'Original body',attribution:'Author',source:'Citation'}}]}]};
+  const slide={composition:{mode:'column',minFontSize:18},blocks:[{blocks:[{quote:{text:'Original body',attribution:'Author',source:'Citation'}}]}]};
   const before=structuredClone(slide);
   let calls=0;
   const textMeasurement={measure:(text,size)=>{calls++;return text.length*size*.5;}};
@@ -26,7 +26,7 @@ test('accepted quote geometry includes all parts without changing source or re-m
 test('automatic candidates account for footer fit and choose the arrangement that keeps it readable', () => {
   // Retained trailing spaces contribute to line widths, except a space that does not fit: it hangs at the end of its line (RR-17), so a
   // line is never started with a space. At 70 repetitions the column candidate fits; the row candidate's shorter cells do not.
-  const slide={composition:{minFontSizePx:24},blocks:[{quote:{text:'A',attribution:'Evidence '.repeat(70)}},{quote:{text:'B',attribution:'Evidence '.repeat(70)}}]};
+  const slide={composition:{minFontSize:18},blocks:[{quote:{text:'A',attribution:'Evidence '.repeat(70)}},{quote:{text:'B',attribution:'Evidence '.repeat(70)}}]};
   const result=composeSlide(slide,{explain:true});
   const decision=result.explanation.decisions[0];
   assert.equal(result.explanation.algorithm,'grid-score-v9');
@@ -72,7 +72,7 @@ test('pagination preserves quote body, repeated metadata, ranges and the accepte
   result.slides.forEach((page,index)=>{
     assert.equal(page.quote.attribution,quote.attribution);
     assert.equal(page.quote.source,quote.source);
-    assert.equal(page.composition.minFontSizePx,24);
+    assert.equal(page.composition.minFontSize,18);
     assert.equal(page.notes,index===0?'Original notes':undefined);
     const geometry=composeSlide(page);
     assert.deepEqual(geometry.diagnostics,[]);
@@ -83,8 +83,8 @@ test('pagination preserves quote body, repeated metadata, ranges and the accepte
   });
   assert.equal(offset,quote.text.length);
   assert.deepEqual(paginateSlide(result.slides[0],{minFontSizePx:24}).slides,[result.slides[0]]);
-  const nested=paginateSlide({composition:{minFontSizePx:32},blocks:[{composition:{mode:'column'},blocks:[{quote:'Short quote'}]}]},{minFontSizePx:24}).slides[0];
-  assert.equal(nested.blocks[0].composition.minFontSizePx,32);
+  const nested=paginateSlide({composition:{minFontSize:24},blocks:[{composition:{mode:'column'},blocks:[{quote:'Short quote'}]}]},{minFontSizePx:24}).slides[0];
+  assert.equal(nested.blocks[0].composition.minFontSize,24);
 });
 
 test('irreducible footer overflow rejects pagination without mutating or returning partial content', () => {

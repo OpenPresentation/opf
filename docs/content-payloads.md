@@ -2,7 +2,7 @@
 
 Slide content lives directly on a slide as a full-slide payload or in `blocks`; on a slide without a layout, a block can name a cell of the slide's grid with `region`, such as `start`, `center+end`, or `top:start` ([Cells](#cells)).
 
-The slide-level `title`, `subtitle` and `tag` are not payloads, but like `text` and `quote.text` they accept a string or `TextRun[]` (colored words, bold, links, `cite`/`footnote` markers); see [Rich text](rich-text.md#rich-headings-and-quotes).
+The slide-level `title`, `subtitle` and `tag` are not payloads, but like `text` and the texts of a quote, metric and timeline they accept a string or `TextRun[]` (colored words, bold, links, `cite`/`footnote` markers); see [Rich text](rich-text.md#rich-headings-and-quotes).
 
 **Run-in headings (LH-63).** A plain `text` whose first line is 40 characters or fewer, ends where the author broke the line and has a body after it that is longer than the line, draws that line as a bold heading over its body ("Option A: focused pilot" over its two sentences), as Claude Design sets the options of a comparison. A text with no such line whose first line opens with a short "Label:" (one to six words, under 40 characters, then a space and a detail) draws the label in bold. A first line that ends a sentence or opens a list entry is body text, and a text written as `TextRun[]` stays as the author formatted it. The document is unchanged: core composes the text as runs of the same characters (`item.runs`), the guarded rule `run-in` keeps them only when no text on the slide reads smaller than as written, and the preview and the PowerPoint export draw them. A text in LH-06's foot band or pill draws as written.
 
@@ -20,9 +20,9 @@ The optional payload `type` can make intent explicit, but OPF should usually inf
 | `chart` | `chart` | Chart object with `type` and tabular `data`. |
 | `table` | `table` | Table object with optional `columns` and required `rows`. |
 | `code` | `code` | String shorthand or `Code` object with `source`, `language`, `filename`, and `highlight`. |
-| `metric` | `metric` | String/number shorthand or `Metric` object with `value`, `label`, `description`, `unit`, `delta`, `trend`, and `sentiment`. |
-| `quote` | `quote` | String shorthand or `Quote` object with `text` (string or `TextRun[]`), `attribution`, `role`, `photo`, and `source`. |
-| `timeline` | `timeline` | Array shorthand or `Timeline` object with `name`, `description`, and `events`. |
+| `metric` | `metric` | String/number shorthand or `Metric` object with `value`, `label`, `description`, `unit`, `delta`, `trend`, and `sentiment`. `label` and `description` are a string or `TextRun[]`. |
+| `quote` | `quote` | String shorthand or `Quote` object with `text`, `attribution`, `role`, `photo`, and `source`. The four texts are a string or `TextRun[]`. |
+| `timeline` | `timeline` | Array shorthand or `Timeline` object with `name`, `description`, and `events`. `description` and an event's `what` and `description` are a string or `TextRun[]`. |
 | `diagram` | `diagram` | Mermaid source string shorthand or `Diagram` object with `source`, `syntax` and `alt`. See [Diagram](#diagram). |
 
 ## Video references
@@ -326,7 +326,7 @@ Table-specific fields are grouped under `table`. Do not put loose `columns` or `
 }
 ```
 
-A table may instead show a dataset: `"table": { "dataset": "revenue", "fields": ["Quarter", "Revenue"] }` (no `rows` or `columns`); it takes its headers, rows and column formats from the dataset, and per-cell styles need an inline table. A column header may be a `DataColumn` (`{ "name": "Revenue", "format": "$#,##0.0" }`) and a styled header or body cell takes a `format`; a number cell displays formatted (the body cell's own format wins over the column's), and `layoutTable` measures the formatted text. See [Chart and table data](chart-table-data.md).
+A table may instead show a dataset: `"table": { "data": { "dataset": "revenue", "fields": ["Quarter", "Revenue"] } }` (no `rows` or `columns`); it takes its headers, rows and column formats from the dataset, and per-cell styles need an inline table. A column header may be a `DataColumn` (`{ "name": "Revenue", "format": "$#,##0.0" }`) and a styled header or body cell takes a `format`; a number cell displays formatted (the body cell's own format wins over the column's), and `layoutTable` measures the formatted text. See [Chart and table data](chart-table-data.md).
 
 ### Row height and column width
 
@@ -344,6 +344,45 @@ Since 0.38 a table can set its own sizes, in reference pixels (the unit of a cel
 - A lone table grows its type as the same table without `rowHeight` does. Type never grows so far that a row becomes taller than the set height.
 
 Core's `layoutTable` applies both, so the preview and the PPTX export draw the same sizes. In PowerPoint they are the table's own columns and rows (`a:gridCol w`, `a:tr h`), and the two keys come back on import.
+
+### Table styles, icons and gaps
+
+OPF 0.40 draws a table in one of four looks, for one table (`table.style`) or for every table of a deck, a layout record, a slide or a theme (`design.table`):
+
+| Style | What it draws |
+| --- | --- |
+| `"lines"` (the default) | A soft gray header and a thin line under every row. |
+| `"banded"` | A header in the primary color, every other row shaded from the first, no lines. |
+| `"grid"` | A soft gray header and a thin line around every cell. |
+| `"plain"` | No fills, one darker line under the header. |
+
+```json
+{
+  "design": { "table": "banded" },
+  "slides": [
+    {
+      "title": "What each plan includes",
+      "table": {
+        "style": { "preset": "lines", "header": { "fill": "none" } },
+        "highlight": { "columns": ["Pro"] },
+        "columns": ["", "Free", "Pro"],
+        "rows": [
+          ["Slide editor", { "icon": "lucide:check", "alt": "Yes" }, { "icon": "lucide:check", "alt": "Yes" }],
+          ["Live data", { "icon": "lucide:minus", "alt": "No" }, { "icon": "lucide:check", "alt": "Yes" }]
+        ]
+      }
+    }
+  ]
+}
+```
+
+- **Colors of its own.** The object form starts from a `preset` and sets the `fill` (a color or `"none"`) and `color` of the `header` and the `body`. In a banded table the body's `fill` colors the shaded rows only. Each field resolves on its own: the table's `style`, then `design.table` of the slide, its layout record, the deck and the theme. A cell's own `style`, its color scale and a highlight win over the look.
+- **A highlighted column.** `highlight.columns` names columns by their header text: the header cell takes the highlight color, the cells under it its tint. It works beside `rows`.
+- **An icon in a cell.** `{ "icon": "lucide:check", "alt": "Yes" }` is a cell that is only an icon; `alt` says it in words and is required, because the icon is all the cell says. `{ "icon": "lucide:truck", "value": "Shipped" }` puts the icon before the text. An icon that means no (`minus`, `dash`, `x`, `cross`, `close`) is gray, any other takes the primary color where it reads on the cell; `{ "name", "color", "size" }` sets both. A column of icons is centered. An icon draws only when its icon set is registered (see [Icons](icons.md)).
+- **Several lines with their own looks.** `{ "paragraphs": [{ "text": "Pro" }, { "text": "$99 a month", "fontSize": 12 }] }` takes the place of `value`: each entry is a line of its own with its own size (in points), color and `align`. In a header cell the first is bold and the others are regular.
+- **Room between cells.** `"gap": 8` (reference pixels) makes each cell a tile with no lines; an empty first header cell stays blank, and the columns after the first are centered unless they hold numbers.
+
+In PowerPoint every look but plain `lines` is a real table style of the file ("OPF Banded" and so on), so **Banded Rows** and **Header Row** on the Table Design tab work on it. The icons are shapes in one group with their table. PowerPoint has no room between cells, so a gap is a thick line in the color behind the table; over a picture that line shows, and the export says so. An unchanged table comes back on import as written. An edited cell takes its new text, and a table whose banding was switched off comes back without it.
 
 ### Highlighted rows
 
@@ -370,11 +409,11 @@ Use the published Node 24 set (`node scripts/registry-plan.mjs`) and the [compat
 
 **Column alignment (LH-117).** A column aligns by how its cells read, not by their JSON type. When at least 75% of its body cells (one column wide, not empty; `TABLE_NUMERIC_SHARE`) read as numbers as they are shown, a number with an optional sign, currency, thousands separators, percent sign, scale or one-word unit (`"$42"`, `"+3%"`, `"14,500"`, `"$1.2M"`, `"50 GB"`, `"(1,200)"`, a JSON number in its format; core `numericText`), every cell of the column, its header too, aligns at the end edge. Every cell of any other column starts at the start edge, a JSON number among words included (`5` beside `"50 GB"` and `"Email"`). Dates, times, fractions and ranges (`"2026-11-02"`, `"10:30"`, `"24/7"`) read as text. A cell's own `style.align` wins, then its header's `style.align` (the column's alignment, for the body cells under it), then the design's `align`. Right to left, the end of a column of numbers is drawn at the physical right, as before. The preview and the PowerPoint export draw the same alignment (core `layoutTable`), and an unchanged export imports without writing it back.
 
-**Table text size and bold.** Table text draws at the body size (about 19 pt, 25 reference pixels) and the whole table shrinks together toward `composition.minFontSizePx` when its rows do not fit, so a table next to bullets no longer reads smaller than they do. A run's own `fontSize` is drawn as written. `TableCellStyle` takes `bold` to make the whole cell bold (a header cell is bold unless its style says `"bold": false`, in the preview and in PowerPoint); a numeric cell can be bold and still use its number `format` (`{"value": 18.1, "style": {"bold": true}}`), and a cell written as runs in a numeric column keeps the column's alignment.
+**Table text size and bold.** Table text draws at the body size (about 19 pt, 25 reference pixels) and the whole table shrinks together toward `composition.minFontSize` when its rows do not fit, so a table next to bullets no longer reads smaller than they do. A run's own `fontSize` is drawn as written. `TableCellStyle` takes `bold` to make the whole cell bold (a header cell is bold unless its style says `"bold": false`, in the preview and in PowerPoint); a numeric cell can be bold and still use its number `format` (`{"value": 18.1, "style": {"bold": true}}`), and a cell written as runs in a numeric column keeps the column's alignment.
 
 A table may carry an `alt` (FA-27), the same text alternative as `Chart.alt`: one or two sentences that say what the table shows (the point and the key numbers), not "a table". The preview names the table with it (a `role="group"` with `aria-label`; the cells stay readable) and the PowerPoint export writes it as the table frame's alternative text (`descr`), which `fromPptx` reads back. `"alt": ""` hides a purely decorative table, as an empty image `alt` does. Unlike a chart, a table needs no `alt`: a screen reader reads a native table cell by cell, so `validate` reports nothing when it is missing, and a table beside a chart still counts as that chart's text alternative. The `alt` is a summary read before the cells, which stay readable text (in PowerPoint too, where `descr` on a table frame does not hide its cells), so it is most useful for a large or dense table.
 
-Core 0.6.0 adds `layoutTable` from `@openpresentation/opf/composition`. It measures scalar and rich cells, keeps short rows compact, and gives wrapped or multiline rows the height they need. When space is constrained it reduces spare row height before shrinking text, and reports overflow when the minimum fitting size cannot fit. Pass the same `scale`, font family, measurement provider and effective `minFontSizePx` to each consumer. The returned row boxes, cell text boxes and fits are shared by the coordinated SVG and PPTX implementations; rich table cells use uniform line advances to match native cell paragraph spacing. Native viewer fidelity remains a separate verification boundary.
+Core 0.6.0 adds `layoutTable` from `@openpresentation/opf/composition`. It measures scalar and rich cells, keeps short rows compact, and gives wrapped or multiline rows the height they need. When space is constrained it reduces spare row height before shrinking text, and reports overflow when the minimum fitting size cannot fit. Pass the same `scale`, font family, measurement provider and effective `minFontSizePx` to each consumer. For a table with a look, a gap, icons or highlighted columns also pass the composed item's `tableLook` as `look` and `tableHighlightColumns` as `highlightColumns`, and take each cell's fill from `tableCellFill`. The returned row boxes, cell text boxes and fits are shared by the coordinated SVG and PPTX implementations; rich table cells use uniform line advances to match native cell paragraph spacing. Native viewer fidelity remains a separate verification boundary.
 
 ## Captions
 
@@ -411,7 +450,7 @@ Code-specific fields are grouped under `code`. A string value is shorthand for `
 
 ## Metric
 
-Metric-specific fields are grouped under `metric`. A string or number value is shorthand for `metric.value`; numeric values stay numeric and are formatted by renderers at display time (LH-141: a numeric `value` of four integer digits or more prints with its thousands grouped by the deck language, "6,240" or "6.240" in German; LH-106: every numeric `value` and `delta` is in the language's own digits, "٩٩٩" and "١,٠٠٠" in `ar-SA`, or Latin ones with `ar-SA-u-nu-latn`; a string value is printed as written). Use object form when labels, descriptions, units, deltas, trends, or sentiment matter. A `trend` (`up`, `down`, `flat`) draws an arrow before the delta on its line ("↑ +7 pts"), or before the label without a delta, colored with the delta text, in the preview and the PowerPoint export (LH-53); the arrow always points the way the trend does, and its color follows `sentiment` (`positive` green, `negative` red, `neutral` the neutral text color). When `sentiment` is absent up is positive, down is negative and flat is neutral, so set it when the direction is not the verdict: a falling churn, cost or latency is `"trend": "down", "sentiment": "positive"`. Only the trend arrow and the delta text take the color, so `sentiment` has no visible effect on a metric without a `trend`. The trend word is not drawn in any language: it is the arrow's alternative text ("Trend: up") and stays in the source, which is where it is edited (see [dynamic composition](dynamic-composition.md#preview-polish-shared-by-preview-and-export-rr-07)).
+Metric-specific fields are grouped under `metric`. A string or number value is shorthand for `metric.value`; numeric values stay numeric and are formatted by renderers at display time (LH-141: a numeric `value` of four integer digits or more prints with its thousands grouped by the deck language, "6,240" or "6.240" in German; LH-106: every numeric `value` and `delta` is in the language's own digits, "٩٩٩" and "١,٠٠٠" in `ar-SA`, or Latin ones with `ar-SA-u-nu-latn`; a string value is printed as written). Use object form when labels, descriptions, units, deltas, trends, or sentiment matter. `label` and `description` are a string or `TextRun[]`, so a word can be bold, a link or a citation; `unit` and `delta` are plain. A `trend` (`up`, `down`, `flat`) draws an arrow before the delta on its line ("↑ +7 pts"), or before the label without a delta, colored with the delta text, in the preview and the PowerPoint export (LH-53); the arrow always points the way the trend does, and its color follows `sentiment` (`positive` green, `negative` red, `neutral` the neutral text color). When `sentiment` is absent up is positive, down is negative and flat is neutral, so set it when the direction is not the verdict: a falling churn, cost or latency is `"trend": "down", "sentiment": "positive"`. Only the trend arrow and the delta text take the color, so `sentiment` has no visible effect on a metric without a `trend`. The trend word is not drawn in any language: it is the arrow's alternative text ("Trend: up") and stays in the source, which is where it is edited (see [dynamic composition](dynamic-composition.md#preview-polish-shared-by-preview-and-export-rr-07)).
 
 The `metrics` v2 layout accepts metric blocks in its body region and flows them as a grid. For several metrics, use separate `{ "metric": ... }` entries in `blocks`; the content kind and payload key are `metric`. Choosing a layout does not reinterpret existing text as numeric data.
 
@@ -478,11 +517,51 @@ A falling value that is good news keeps its downward arrow and takes the green:
 - **A region too small** for an arc 96 reference pixels wide with the text at the readability floor draws a plain metric, so dashboards of many small tiles stay readable; composition reports `metric-gauge-dropped`.
 - **PowerPoint** draws the track, each band and the value as native block arcs on one center, the target as a line and the ends as text boxes, all editable. Import brings the gauge back while those parts are as exported; an edited arc imports as a shape beside the metric.
 
+**Gauge styles (OPF 0.40).** `gauge.style` draws the same number another way. `arc` is the half circle above and the default.
+
+| `style` | Draws |
+| --- | --- |
+| `ring` | A full circle that fills clockwise from the top, with the value in its middle and the label under it. It prints no ends. |
+| `bar` | A bar with round ends under the value, `min` and `max` under it. With `bands` the bar is square and the value is narrower than the bands. |
+| `icons` | A row or block of icons, filled up to the value. `gauge.icon` names the icon, such as `"lucide:user"`; without one they are circles. A whole-number range of up to 50 draws one icon for each unit, any other range ten icons of a tenth each. |
+
+```json
+{
+  "title": "Seven in ten customers renew",
+  "metric": { "value": 7, "label": "of 10 customers renew", "gauge": { "max": 10, "style": "icons", "icon": "lucide:user" } }
+}
+```
+
+Bands, the target, the number rules and the fall-back to a plain metric are the arc's; icons draw no bands and no target. Metrics side by side whose gauges differ in height set their labels on one line. PowerPoint gets native shapes (a donut and block arcs, rounded rectangles, or one shape for each icon), and import reads the style back.
+
 Use a gauge for one value against its range; for several values against their targets, use a bullet chart (a chart with `type: "bullet"`).
+
+### Color and order (OPF 0.40)
+
+`metric.color` colors the value, a unit on its line and the filled part of its gauge: a color name such as `positive`, `negative` or `text`, a theme color, or a hex color. It says something about this number; `sentiment` says whether its change is good. `metric.order: "label-first"` puts the label over the value, or over its gauge.
+
+```json
+{
+  "title": "The year in three numbers",
+  "blocks": [
+    {
+      "rule": "between",
+      "composition": { "mode": "row" },
+      "blocks": [
+        { "metric": { "value": "$4.2M", "label": "Revenue", "order": "label-first" } },
+        { "metric": { "value": "112%", "label": "Costs against plan", "order": "label-first", "color": "negative" } },
+        { "metric": { "value": "38", "label": "New customers", "order": "label-first", "color": "text" } }
+      ]
+    }
+  ]
+}
+```
+
+A group's `rule: "between"` draws a thin line in each gap between its blocks: upright between blocks side by side, across between rows.
 
 ## Quote
 
-Quote-specific fields are grouped under `quote`. A string value is shorthand for `quote.text`; use object form when attribution or citation matters. `text` is a string or `TextRun[]` with inline formatting; `attribution`, `role` and `source` are plain strings.
+Quote-specific fields are grouped under `quote`. A string value is shorthand for `quote.text`; use object form when attribution or citation matters. `text`, `attribution`, `role` and `source` are each a string or `TextRun[]` with inline formatting, such as an italic book title or a link in the source.
 
 ```json
 {
@@ -516,9 +595,25 @@ The footer under the quote is the attribution, then the role on its own line, th
 
 A testimonial with room draws the photo as a tall portrait beside the quote instead (LH-132, as Claude Design sets a customer story): when the quote is at least 640 px wide (a quote alone on its slide, not three side by side or a quote beside other blocks), the picture takes 26% of its width at the start edge, at most 0.7 as wide as tall and never taller than the quote, rounded as a card is and cropped around the upper third, and the quote's text sits beside it, 40 px away and centered against it. The body and the footer keep the size they have beside the avatar (the body may take another line in the empty height); where they would not, the picture takes a narrower share, down to 72 px, and then the quote keeps the avatar. `portrait: "side"` asks for the portrait whatever the width (its text then fits what is left), `portrait: "avatar"` keeps the circle. Both engines draw core's frame (`QuoteLayout.photo` with its `focus`): the preview clips the picture to the rounded outline, PowerPoint writes a `roundRect` picture cropped with `a:srcRect`. A photo with no attribution, role or source still draws, alone in the footer row. The Markdown dialect has no native form for `role` and `photo`: a quote that carries them is written as an `opf` block, which round trips exactly, and a plain `> — Name, Title` line stays an attribution.
 
+**Marks, logo and order (OPF 0.40).** `quote.marks` says how the quotation marks are drawn: `inline` in the text (the default), `none`, or `large`, one big opening mark in the primary color over the text. `quote.logo` is the logo of the organization the person speaks for, an `Asset` drawn whole over the name. `quote.order: "credit-first"` puts the logo, name and role over the quote.
+
+```json
+{
+  "quote": {
+    "text": "We cut the time to build a board deck from two days to one hour.",
+    "attribution": "Priya Raman",
+    "role": "VP Operations, Acme",
+    "logo": { "src": "asset:acme-logo", "alt": "Acme logo" },
+    "order": "credit-first"
+  }
+}
+```
+
+Leave the marks out of `text` in every case. A quote whose `marks` is set does not take the card's own mark. PowerPoint gets the mark as a text box and the logo as a picture, and import reads all three keys back. In Markdown such a quote is written as an `opf` block.
+
 ## Timeline
 
-Timeline-specific fields are grouped under `timeline`. An array value is shorthand for `timeline.events`; use object form when the timeline needs a name or description. Timeline events use `when`, `what`, `description` and `status`. `status` is `done`, `current` or `planned` and marks progress: `done` is a filled marker with normal text, `current` ("we are here") is a ringed marker with a bold label, and `planned` is a hollow outlined marker with muted text. An event without a status draws as a plain filled marker. The connector is drawn in the primary color up to the current event (to the last done one when none is current), and a deck with a supported localized vocabulary adds a status word under each label when the timeline keeps its size with them. English uses Done, Current and Planned. Regional variants share their language vocabulary; Chinese scripts have distinct words. Unsupported generated translations keep the status markers and progress without inserting English, and authored event text stays intact. See [localized status words](dynamic-composition.md#localized-timeline-status-words). Schedule health (at risk, blocked) is not a status; say it in the event text. See [Dynamic composition](dynamic-composition.md#timeline-internals) for the exact drawing.
+Timeline-specific fields are grouped under `timeline`. An array value is shorthand for `timeline.events`; use object form when the timeline needs a name or description. Timeline events use `when`, `what`, `description` and `status`. `what` and `description`, and the timeline's own `description`, are a string or `TextRun[]`; `when` is plain. `status` is `done`, `current` or `planned` and marks progress: `done` is a filled marker with normal text, `current` ("we are here") is a ringed marker with a bold label, and `planned` is a hollow outlined marker with muted text. An event without a status draws as a plain filled marker. The connector is drawn in the primary color up to the current event (to the last done one when none is current), and a deck with a supported localized vocabulary adds a status word under each label when the timeline keeps its size with them. English uses Done, Current and Planned. Regional variants share their language vocabulary; Chinese scripts have distinct words. Unsupported generated translations keep the status markers and progress without inserting English, and authored event text stays intact. See [localized status words](dynamic-composition.md#localized-timeline-status-words). Schedule health (at risk, blocked) is not a status; say it in the event text. See [Dynamic composition](dynamic-composition.md#timeline-internals) for the exact drawing.
 
 ```json
 {

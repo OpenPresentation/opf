@@ -10,7 +10,7 @@ import { linkAt, slideIndexById } from '../src/deck-runtime.js';
 const deck = (link = 'slide:pricing') => ({
   language: 'en-US', design: { fontScheme: 'roboto', colorScheme: 'corporate-blue' },
   slides: [
-    { id: 'agenda', title: 'Agenda', blocks: [{ text: [{ text: 'Pricing', link }, ' or ', { text: 'the site', link: 'https://acme.com' }] }, { shape: 'roundRect', text: 'Jump', link }] },
+    { id: 'agenda', title: 'Agenda', blocks: [{ text: [{ text: 'Pricing', link }, ' or ', { text: 'the site', link: 'https://acme.com' }] }, { shape: { name: 'roundedRectangle', link }, text: 'Jump' }] },
     { id: 'pricing', title: 'Pricing', text: 'Plans' },
     { id: 'appendix', title: 'Appendix', hidden: true, text: [{ text: 'Back', link: 'slide:agenda' }] },
   ],

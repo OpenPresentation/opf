@@ -72,9 +72,9 @@ for (const node of all.filter((node) => node.attrs.role === 'img')) assert.ok(no
 
 // 6. Background images: with alt the picture is a labelled image over a hidden canvas; without alt, or with alt "", all hidden.
 const backgrounds = [
-  [{ type: 'image', src: png, alt: 'Harbour at dusk', overlay: { color: '#000000', opacity: 0.4 } }, 'Harbour at dusk'],
-  [{ type: 'image', src: png, overlay: { color: '#000000', opacity: 0.4 } }, undefined],
-  [{ type: 'image', src: png, alt: '' }, undefined]
+  [{ image: { src: png, alt: 'Harbour at dusk', overlay: { color: '#000000', opacity: 0.4 } } }, 'Harbour at dusk'],
+  [{ image: { src: png, overlay: { color: '#000000', opacity: 0.4 } } }, undefined],
+  [{ image: { src: png, alt: '' } }, undefined]
 ];
 for (const [background, label] of backgrounds) {
   const tree = elements(parseXml(toSvg(deck({ title: 'Over the photo', text: 'Copy', design: { background } }), 1)));

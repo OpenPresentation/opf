@@ -14,7 +14,7 @@ const array = value => value == null ? [] : Array.isArray(value) ? value : [valu
 const tall = await readFile(new URL('fixtures/images/tall.png', import.meta.url));
 const wide = await readFile(new URL('fixtures/images/wide.png', import.meta.url));
 const uri = bytes => `data:image/png;base64,${bytes.toString('base64')}`;
-const deckFor = (src, block = {}) => ({ slides: [{ title: 'Team', blocks: [{ type: 'image', image: { src, alt: 'Portrait' }, fit: 'cover', placement: { edge: 'top', size: 0.45 }, ...block }, { type: 'text', text: 'Body copy under the picture.' }] }] });
+const deckFor = (src, block = {}) => ({ slides: [{ title: 'Team', blocks: [{ type: 'image', image: { src, alt: 'Portrait', fit: 'cover', placement: { edge: 'top', size: 0.45 }, ...block } }, { type: 'text', text: 'Body copy under the picture.' }] }] });
 const imageItem = deck => composeSlide(deck.slides[0], resolveSlideContext(deck, 0, {}).options).items.find(item => item.field === 'image');
 const crop = async deck => {
   const entries = unzipSync(await toPptx(deck, { imageFormat: 'preserve', strictAssets: true }));
@@ -35,7 +35,7 @@ const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) 
   assert.ok(native.t > 0 && native.b > native.t, `the bottom is trimmed more than the top: ${JSON.stringify(native)}`);
   // An unchanged export imports back without an invented focus: the default is not authored.
   const imported = await fromPptx(await toPptx(deck, { imageFormat: 'preserve', strictAssets: true }), { onDiagnostic: () => {} });
-  assert.equal(imported.slides[0].blocks.find(block => block.type === 'image').focus, undefined);
+  assert.equal(imported.slides[0].blocks.find(block => block.type === 'image').image.focus, undefined);
 }
 
 // An authored focus wins, the center included.

@@ -22,8 +22,8 @@ const cases = {
 // Charts with their value axis below a heading: the plot starts where the preview's does (its padding and half a text line under the
 // heading), not at the heading's bottom edge, and keeps the preview's tick label and axis title room (the dashboard of the sweep, C05).
 const axisCases = {
-  'column with its axis and axis titles': {type: 'column', axisTitles: {category: 'Week', value: 'Task completion'}, data: {columns: ['Week', {name: 'Task completion', format: '0%'}], rows: [['1', 0.68], ['2', 0.72], ['3', 0.76], ['4', 0.84]]}},
-  'bar with its axis and an axis title': {type: 'bar', axisTitles: {value: 'Median task time (min)'}, data: {columns: ['Team', {name: 'Median task time (min)', format: '0.0'}], rows: [['A', 5.8], ['B', 6.7]]}},
+  'column with its axis and axis titles': {type: 'column', axes: {category: { title: 'Week' }, value: { title: 'Task completion' }}, data: {columns: ['Week', {name: 'Task completion', format: '0%'}], rows: [['1', 0.68], ['2', 0.72], ['3', 0.76], ['4', 0.84]]}},
+  'bar with its axis and an axis title': {type: 'bar', axes: {value: { title: 'Median task time (min)' }}, data: {columns: ['Team', {name: 'Median task time (min)', format: '0.0'}], rows: [['A', 5.8], ['B', 6.7]]}},
 };
 const dashboard = {slides: [{title: 'Pilot at a glance', layout: 'dashboard', blocks: [{metric: {value: 52, label: 'Trial participants'}}, {metric: {value: '84%', label: 'Task completion'}}, ...Object.values(axisCases).map(chart => ({chart}))]}]};
 {

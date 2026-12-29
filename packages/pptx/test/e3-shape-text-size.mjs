@@ -7,7 +7,7 @@ import { composeSlide } from '@openpresentation/opf/composition';
 import { toPptx } from '../dist/index.js';
 
 const decode = (bytes) => new TextDecoder().decode(bytes);
-const pill = (x, height, text, fontSize, extra = {}) => ({ shape: 'roundRect', x, y: 0.3, width: 0.18, height, text: [{ text, fontSize }], ...extra });
+const pill = (x, height, text, fontSize, extra = {}) => ({ shape: 'roundedRectangle', x, y: 0.3, width: 0.18, height, text: [{ text, fontSize }], ...extra });
 const slides = [
   {
     title: 'Overlay sizes',
@@ -16,14 +16,14 @@ const slides = [
       pill(0.27, 0.035, 'Design review', 18),
       pill(0.5, 0.06, 'A footnote', 9.6),
       { shape: 'chevron', x: 0.73, y: 0.3, width: 0.2, height: 0.16, text: 'Engine sized' },
-      { shape: 'rect', x: 0.04, y: 0.6, width: 0.4, height: 0.12, text: [{ text: 'Mixed ', fontSize: 14 }, { text: 'sizes', fontSize: 20 }] },
+      { shape: 'rectangle', x: 0.04, y: 0.6, width: 0.4, height: 0.12, text: [{ text: 'Mixed ', fontSize: 14 }, { text: 'sizes', fontSize: 20 }] },
     ],
   },
   {
     title: 'Block sizes',
     blocks: [
-      { blocks: [{ shape: 'rect', text: [{ text: 'Total market', fontSize: 18 }] }, { text: 'A note beside it.' }] },
-      { blocks: [{ shape: 'rect', text: 'Engine sized label' }, { text: 'Another note.' }] },
+      { blocks: [{ shape: 'rectangle', text: [{ text: 'Total market', fontSize: 18 }] }, { text: 'A note beside it.' }] },
+      { blocks: [{ shape: 'rectangle', text: 'Engine sized label' }, { text: 'Another note.' }] },
     ],
   },
 ];

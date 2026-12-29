@@ -158,7 +158,7 @@ for (const [type, source] of [['area', data], ['scatter', scatterData], ['radar'
 
 // 8. The accent is a literal when the theme does not hold the colour: a slide pinned to its own scheme, or a primary adjusted for contrast.
 {
-  const custom = await exportDeck({type: 'column', data, highlight: {series: ['North']}}, {design: {fontScheme: 'roboto', colorScheme: {id: 'x', primary: '#C0392B', accent1: '#C0392B'}}});
+  const custom = await exportDeck({type: 'column', data, highlight: {series: ['North']}}, {design: {fontScheme: 'roboto', colorScheme: {id: 'x', accent1: '#C0392B'}}});
   const [north] = seriesOf(custom.classic);
   const fill = seriesFill(north);
   assert.ok(fill === ACCENT || /^<a:srgbClr val="[0-9A-F]{6}"\/>$/.test(fill), fill);
@@ -205,9 +205,9 @@ for (const [type, source, highlight] of [['column', data, {series: ['North']}], 
 
 // 11. Every part is well-formed XML, with and without highlights; the package is deterministic.
 {
-  const first = await exportDeck({type: 'column', data, highlight: {series: ['North'], categories: ['Q2']}, legend: 'bottom', axisTitles: {value: 'Revenue'}, dataLabels: 'all'});
+  const first = await exportDeck({type: 'column', data, highlight: {series: ['North'], categories: ['Q2']}, legend: 'bottom', axes: {value: { title: 'Revenue' }}, dataLabels: 'all'});
   for (const [name, xml] of Object.entries(first.parts)) assert.doesNotThrow(() => parser.parse(xml), name);
-  const second = await exportDeck({type: 'column', data, highlight: {series: ['North'], categories: ['Q2']}, legend: 'bottom', axisTitles: {value: 'Revenue'}, dataLabels: 'all'});
+  const second = await exportDeck({type: 'column', data, highlight: {series: ['North'], categories: ['Q2']}, legend: 'bottom', axes: {value: { title: 'Revenue' }}, dataLabels: 'all'});
   assert.equal(first.classic, second.classic);
 }
 
@@ -226,15 +226,18 @@ for (const [type, source, highlight] of [['column', data, {series: ['North']}], 
   // A chart without a highlight and without data fields still records nothing.
   const plain = await exportDeck({type: 'column', data});
   assert.ok(!Object.keys(plain.entries).some(name => /^ppt\/tags\/opfData\d+\.xml$/.test(name)), 'a plain chart carries no data record');
-  // Edited data (the caches changed): the highlight is not restored, and the diagnostic says so.
+  // An edited number, with the same series and categories: the highlight stays, and the diagnostic says so.
   const edited = unzipSync(bytes);
   const part = 'ppt/charts/chart1.xml';
   edited[part] = new TextEncoder().encode(decoder.decode(edited[part]).replace('<c:v>20</c:v>', '<c:v>21</c:v>'));
   const diagnostics = [];
   const {zipSync} = await import('fflate');
   const reimported = chartOf(await fromPptx(zipSync(edited), {onDiagnostic: d => diagnostics.push(d)}));
-  assert.equal(reimported.highlight, undefined);
-  assert.ok(diagnostics.some(d => d.code === 'chart-data-provenance-changed' && /highlight/.test(d.message)), JSON.stringify(diagnostics.map(d => d.code)));
+  assert.deepEqual(reimported.highlight, chart.highlight);
+  assert.ok(reimported.data.rows.flat().includes(21) && diagnostics.some(d => d.code === 'chart-data-provenance-changed' && /highlight recorded at export (?:is|are) kept/.test(d.message)), JSON.stringify(diagnostics));
+  // A renamed category may be another one: the highlight is not restored.
+  edited[part] = new TextEncoder().encode(decoder.decode(edited[part]).replaceAll('<c:v>Q3</c:v>', '<c:v>Q9</c:v>'));
+  assert.equal(chartOf(await fromPptx(zipSync(edited))).highlight, undefined);
 }
 
 // 0.38: the related tier. A related category is a c:dPt in the related color, a related series takes it as its series color; the derived

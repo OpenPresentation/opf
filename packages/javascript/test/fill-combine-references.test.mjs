@@ -15,7 +15,7 @@ test("combined records keep their datasets and internal slide links", () => {
       { id: "target", title: "Details", blocks: [
         { id: "kpi", type: "metric", metric: { value: 0, data: { dataset: "sales", field: "amount", aggregate: "sum" } } },
         { type: "chart", chart: { type: "column", data: { dataset: "sales" } } },
-        { type: "table", table: { dataset: "shared" } },
+        { type: "table", table: { data: { dataset: "shared" } } },
       ] },
     ],
   };
@@ -31,7 +31,7 @@ test("combined records keep their datasets and internal slide links", () => {
   assert.equal(metric.id, "kpi-2");
   assert.equal(chart.chart.data.dataset, "sales-2");
   assert.equal(presentation.slides[5].blocks[1].chart.data.dataset, "sales-2");
-  assert.equal(table.table.dataset, "shared");
+  assert.equal(table.table.data.dataset, "shared");
 });
 
 test("combined connectors follow both forms of endpoint in each record", () => {
@@ -42,7 +42,7 @@ test("combined connectors follow both forms of endpoint in each record", () => {
       title: "Diagram",
       blocks: [{ id: "body", type: "text", text: "Start" }],
       shapes: [
-        { id: "end", shape: "rect", x: 0.65, y: 0.22, width: 0.16, height: 0.08 },
+        { id: "end", shape: "rectangle", x: 0.65, y: 0.22, width: 0.16, height: 0.08 },
         { connector: { from: { id: "body", site: 3 }, to: "end" } },
       ],
     }],

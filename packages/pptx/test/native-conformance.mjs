@@ -73,8 +73,8 @@ function audit(entries, deck, {label = 'deck'} = {}) {
   const theme = text('ppt/theme/theme1.xml');
   const major = /<a:majorFont><a:latin typeface="([^"]*)"/.exec(theme)?.[1], minor = /<a:minorFont><a:latin typeface="([^"]*)"/.exec(theme)?.[1];
   const {fontScheme} = resolveDesignRecords(deck, undefined, {catalogs});
-  if (major !== (fontScheme.heading ?? fontScheme.major)) fail('theme-font', 'major', `${major} is not the deck heading font ${fontScheme.heading ?? fontScheme.major}`);
-  if (minor !== (fontScheme.body ?? fontScheme.minor)) fail('theme-font', 'minor', `${minor} is not the deck body font ${fontScheme.body ?? fontScheme.minor}`);
+  if (major !== fontScheme.heading) fail('theme-font', 'major', `${major} is not the deck heading font ${fontScheme.heading}`);
+  if (minor !== fontScheme.body) fail('theme-font', 'minor', `${minor} is not the deck body font ${fontScheme.body}`);
   const slotColors = new Map();
   for (const slot of SLOTS) {
     const value = new RegExp(`<a:${slot}><a:(?:srgbClr val|sysClr val="\\w+" lastClr)="([0-9A-Fa-f]{6})"`).exec(theme)?.[1];
@@ -219,7 +219,7 @@ for (const type of ['stacked-column', '100pct-stacked-column', 'stacked-bar', '1
 
 // 5b. A combo with a secondary axis: the column group and the line group each declare a category and a value axis id.
 {
-  const deck = chartDeck({type: 'combo', data, secondaryAxis: ['South'], dataLabels: 'all'});
+  const deck = chartDeck({type: 'combo', data, series: [{ name: 'South', axis: 'secondary' }], dataLabels: 'all'});
   const entries = await exportEntries(deck);
   const xml = decoder.decode(entries['ppt/charts/chart1.xml']);
   assert.equal((xml.match(/<c:valAx>/g) ?? []).length, 2, 'a primary and a secondary value axis');

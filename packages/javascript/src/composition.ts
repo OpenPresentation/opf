@@ -10,9 +10,13 @@ export {nativeTreeGeometry,opfTreeGeometry,type NativeTreeKind,type NativeTreeNo
 export {arrangementTree,type ArrangementTreeNode,type ArrangementTreeResult} from './tree-arrangement.js';
 export {vennNodes,type VennBox,type VennNode} from './venn-arrangement.js';
 import {timelineDurationFractions,timelineLabelRows} from './timeline-duration.js';
-import {tableGrid,type TableCellStyle} from './table.js';
+import {tableGrid,type TableCellStyle,type TableGridCell} from './table.js';
+import {absentIcon,plainLines,resolveTableLook,tableCellFill,tableCellLook,tableGap,type TableCellLook,type TableLook} from './table-look.js';
 import {inlineChartData,inlineTableData,resolveChartData,resolveTableData,tableCellDisplayValue,tableKeyText,type DataTableCell} from './chart-data.js';
 import {bulletPlot} from './chart-bullet.js';
+import {chartComparisons, chartQuadrants, comparisonsHeight, placeComparisons, placeQuadrants} from './chart-overlays.js';
+import {chartPictogram, PICTOGRAM_MAX_ICONS} from './chart-pictogram.js';
+import {chartRadialBars} from './chart-radial.js';
 import {placeBandLabels, placeBandLabelsBeside} from './chart-band-labels.js';
 import {chartBands} from './chart-bands.js';
 import {chartTextSize,chartValueAxis,chartComboAxes,shareSiblingChartAxes,type ChartValueAxis} from './chart-axis.js';
@@ -20,13 +24,13 @@ import {chartHeader,chartLayer,type ChartLayer} from './chart-layer.js';
 import {NUMBER_GROUPING_MIN} from './number-grouping.js';
 import {formatNumber,languageInEffect,localizeDigits} from './numerals.js';
 import {resolveMetric,type MetricRecord} from './metric-data.js';
-import {METRIC_GAUGE_BOWL_GAP,METRIC_GAUGE_MAX_WIDTH_PX,METRIC_GAUGE_MIN_WIDTH_PX,METRIC_GAUGE_THICKNESS,metricGaugeGeometry,metricGaugeInput,type MetricGaugeEnd,type MetricGaugeInput,type MetricGaugeLayout} from './metric-gauge.js';
+import {METRIC_GAUGE_BOWL_GAP,METRIC_GAUGE_MAX_WIDTH_PX,METRIC_GAUGE_MIN_WIDTH_PX,METRIC_GAUGE_RING_MAX_PX,METRIC_GAUGE_RING_THICKNESS,METRIC_GAUGE_THICKNESS,metricGaugeCount,metricGaugeGeometry,metricGaugeTrackFill,metricGaugeInput,type MetricGaugeEnd,type MetricGaugeInput,type MetricGaugeLayout} from './metric-gauge.js';
 import {chartNumberLanguage} from './chart-options.js';
-import {chartPlotInset,shareSiblingPlots} from './chart-plot.js';
+import {chartPlotInset, chartXyPlotInset,shareSiblingPlots} from './chart-plot.js';
 import {alignBarRows,besideEachOther,horizontalBarType,sameKeys,tableRowKeys} from './chart-rows.js';
 import {chartEndLabels,chartSliceLabels,refreshEndLabels} from './chart-direct-labels.js';
 import {resolveTableColorScale,type TableColorScaleColors} from './table-color-scale.js';
-import {chartSlideFocus,slideFocusSources,tableHighlightRows,tableSlideFocus,type FocusSource} from './chart-focus.js';
+import {chartSlideFocus,slideFocusSources,tableHighlightColumns,tableHighlightRows,tableSlideFocus,type FocusSource} from './chart-focus.js';
 import {chartDoughnut,restackForRows,chartStack,chartReferences,chartValueList,chartWaterfall,horizontalBarPlot,placeReferences,refreshChartMarks} from './chart-marks.js';
 import {chartReferenceSources} from './chart-references.js';
 import {chartHistogram} from './chart-histogram.js';
@@ -36,11 +40,14 @@ import {chartNumericAxes} from './chart-numeric-axes.js';
 import {chartDrawPlan} from './chart-fallback.js';
 import {intrinsicImageAspect,intrinsicImageSize,withPictureSizes,type PictureSizes} from './image-aspect.js';
 import {embedAspect} from './embed.js';
-import {designIconLevels,isTitleSlideLayout,itemAlignment,layoutType,listBulletStyle,mergeCardLine,resolveDesignHints,resolveFurnitureContent,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
-import {normalizeBlockRule,normalizeTitleRule,type BlockRuleSpec,type RulePosition,type TitleRuleSpec} from './title-rule.js';
+import {designIconLevels,designTableLevels,isTitleSlideLayout,itemAlignment,layoutType,listBulletStyle,mergeCardLine,resolveDesignHints,resolveFurnitureContent,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
+import {type ComposedDrawing,composeDrawing,drawingLuminance,parseDrawing} from './drawing.js';
+/** A picture drawn in the deck's colors (an asset's `drawing`): its marks, and the picture an engine draws from them. */
+export {DRAWING_COLORS,composeDrawing,drawingLuminance,drawingProblem,drawingSource,drawingSvg,parseDrawing,type ComposedDrawing,type Drawing,type DrawingColor,type DrawingMark,type DrawingPaint,type DrawingStop} from './drawing.js';
+import {normalizeBlockRule,normalizeTitleRule,type BlockRulePosition,type BlockRuleSpec,type RulePosition,type TitleRuleSpec} from './title-rule.js';
 import {visualReadingOrder} from './reading-order.js';
 import { distributeWins } from './block-place-checks.js';
-import {anchorFills,anchorWritten,isLayoutTemplate,keepAnchorWritten,layoutTemplate,layoutTemplateIssues,regionDiagram,regionListColumns,regionSequence,singleBlockRegion,stackedLayout,FILLING_KINDS,titleBesideTemplate,withRegionRules,TITLE_BESIDE_SHARE,type LayoutTemplate,type LayoutRegion,type RegionAnchor,type RegionAnchorX,type RegionFlow,type RegionKind,type RegionRole} from './layout-template.js';
+import {anchorFills,anchorWritten,isLayoutTemplate,keepAnchorWritten,layoutTemplate,layoutTemplateIssues,regionDiagram,regionListColumns,regionSequence,singleBlockRegion,stackedLayout,FILLING_KINDS,titleBesideTemplate,headingRowsAlone,withRegionRules,TITLE_BESIDE_SHARE,type LayoutTemplate,type LayoutRegion,type RegionAnchor,type RegionAnchorX,type RegionFlow,type RegionKind,type RegionRole} from './layout-template.js';
 import {bindRegions,rootNodes,type BoundBlock} from './bind-regions.js';
 import {cellBlocks,cellsInReadingOrder,isGridCell,type CellBlock} from './grid-cells.js';
 import {featuredCells,type FeaturedCells} from './featured-cards.js';
@@ -64,7 +71,7 @@ import {type ProseToken,allowedBreak,hasChineseOrJapanese,phraseBreakCost,proseT
 export {bindNoBreak,unbindNoBreak,lineMayStartAt} from './line-break.js';
 import {ENGINE_DEFAULT_FONT_SCHEME,LANGUAGES,SOCIAL_PLATFORMS} from './engine-vocabularies.js';
 export {CHART_TYPES,ENGINE_DEFAULT_CHART_TYPES,ENGINE_DEFAULT_COLOR_SCHEME,ENGINE_DEFAULT_FONT_SCHEME,ENGINE_DEFAULT_THEME,LANGUAGES,SOCIAL_PLATFORMS,type LanguageVocabulary,type SocialPlatformVocabulary} from './engine-vocabularies.js';
-export {CATALOG_REFERENCE_PATTERN,OPFCatalogsOptionError,OPFUnresolvedReferenceError,catalogGroupSource,catalogKinds,catalogRecords,catalogReferenceSites,parseReference,renamedLayout,renamedLayoutTitlePosition,resolveReference,unresolvedReference,type Catalog,type CatalogKind,type CatalogOptions,type CatalogRecords,type CatalogReferenceSite,type RecordProvenance,type ResolvedReference,type UnresolvedReferenceDiagnostic} from './catalog-refs.js';
+export {CATALOG_REFERENCE_PATTERN,OPFCatalogsOptionError,OPFUnresolvedReferenceError,catalogGroupSource,catalogKinds,catalogRecords,catalogReferenceSites,parseReference,renamedLayout,renamedLayoutTitlePosition,resolveReference,writtenRecord,unresolvedReference,type Catalog,type CatalogKind,type CatalogOptions,type CatalogRecords,type CatalogReferenceSite,type RecordProvenance,type ResolvedReference,type UnresolvedReferenceDiagnostic} from './catalog-refs.js';
 export {paragraphDirection,paragraphDirectionAt,physicalAlignment,type PhysicalAlignment,type TextDirection} from './direction.js';
 export {isolateNumbers,numberRanges,numericText} from './number-text.js';
 import {listNumberLabel,listNumbers,sliceNumberedItems,type ListNumber,type NumberingInput,type NumberChip} from './numbering.js';
@@ -77,9 +84,10 @@ export type {LogoShape,LogoVariant,ResolvedLogo,ResolveLogoOptions} from './logo
 export {DEFAULT_FURNITURE_DATE_FORMAT,formatFurnitureDate,type FurnitureField} from './furniture-fields.js';
 export {DATE_NAMES,DATE_NAMES_MISSING,DATE_NAME_SOURCE,DATE_PATTERNS} from './date-name-data.js';
 export {ENGLISH_DATE_NAMES,dateNamesOf,longDatePattern,type DateNames} from './date-names.js';
-export {tableGrid,tableRowBoundaries,type TableCellStyle,type TableBorder,type TableGrid,type TableGridCell,type TableGridIssue} from './table.js';
+export {resolveTableLook,tableCellFill,tableCellLook,tableGap,type TableCellFill,type TableCellLook,type TableLook,type TablePaint,type TableSectionLook,type TableStylePreset} from './table-look.js';
+export {cellContent,cellReading,tableGrid,tableRowBoundaries,type TableCellStyle,type TableBorder,type TableGrid,type TableGridCell,type TableGridIssue} from './table.js';
 import {legible, luminance as legibleLuminance, normalize as legibleHex} from './legible-color.js';
-import {applyColorTransform,blockSurfaceLayers,chartItemBackdrop,chartTextColor,colorContrast,colorTransform,emphasisSurface,layoutVariantApplies,normalizeColorVariant,normalizeHexColor,resolveColorRef,resolveColorRoles,slideChartBackdrop,surfacePresetStyle,type ColorVariant,type ResolvedColorRoles} from './color.js';
+import {applyColorTransform,tableGroundMix,blockSurfaceLayers,chartItemBackdrop,chartTextColor,colorContrast,colorTransform,emphasisSurface,layoutVariantApplies,normalizeColorVariant,normalizeHexColor,resolveColorRef,resolveColorRoles,slideChartBackdrop,surfacePresetStyle,type ColorVariant,type ResolvedColorRoles} from './color.js';
 import {pictureScrims,SCRIM_MARGIN,SCRIM_TARGET_CONTRAST,type ComposedScrim,type PictureLuminance,type ScrimBox,type ScrimEdge} from './picture-scrim.js';
 export {pictureScrims,luminanceGrid,scrimOpacity,scrimGeometry,sampledGrays,sampledWeight,grayOfLuminance,SCRIM_TARGET_CONTRAST,SCRIM_MARGIN,SCRIM_FADE,type ComposedScrim,type PictureLuminance,type PictureWeights,type ScrimEdge} from './picture-scrim.js';
 import {choosePictureText,scorePictureText,PICTURE_PANEL_SHARES,PICTURE_TEXT_COLUMNS,PICTURE_TEXT_PLACEMENTS,type PictureText,type PictureTextAlignment,type PictureTextAnchor,type PictureTextCandidate,type PictureTextInput,type PictureTextPlacement} from './picture-text.js';
@@ -91,11 +99,13 @@ import {isLinearArrangement,linearDesign,linearMargins,linearNodes,OPF_LINES_MAX
 import type {OpfLayoutRecipe} from './smart-art-layout.js';
 export {MM_PER_PX,SMART_ART_OPF_DOMAIN,opfSmartArtUnavailable,type OpfSmartArtCandidate,OPF_LAYOUT_DESIGNS,OPF_LAYOUT_KIND,OPF_LAYOUT_MAX,TEXT_ONLY_LABELS,compositeLayoutDefinition,evaluateLayoutDefinition,layoutArrangement,opfLayoutGeometry,presetTextRect,turnedShapeBox,type LayoutAlgorithm,type LayoutBranch,type LayoutChild,type LayoutChoose,type LayoutConstraint,type LayoutDefinition,type LayoutForEach,type LayoutNodeDefinition,type LayoutPresOf,type LayoutShape,type LayoutShapeType,type LayoutStyle,type LayoutTable,type OpfLayoutDesign,type OpfLayoutRecipe} from './smart-art-layout.js';
 export {CYCLE_ARROW,CYCLE_ARROW_ADJUST,CYCLE_ARROW_LIGHTEN,CYCLE_DIAMETER,CYCLE_RADIUS,CYCLE_RING_MARGIN,CYCLE_RING_NODE,CYCLE_TWO,cycleAspect,cycleFrame,cycleLoop,cycleNodes,cycleRing,rightArrowPoints,type ArrangementArrow} from './arrangements.js';
-export {ARRANGEMENTS,REGION_ARRANGEMENTS,SEQUENCE_ARRANGEMENTS,isArrangement,isRegionArrangement,isSequenceArrangement,ARRANGEMENT_CARDS_MAX,CARD_TEXT_MARGIN,MATRIX_ENTRIES,PYRAMID_STEPS_ASPECT,PYRAMID_STEPS_SHARE,PYRAMID_STEP_HEIGHT,cardNodes,matrixQuadrants,pyramidSteps,smartArtScript,ARRANGEMENT_GROWTH,ARRANGEMENT_LINE_POINTS,ARRANGEMENT_MAX,ARRANGEMENT_TEXT_MARGIN,MATRIX_BACKGROUND_LIGHTEN,MATRIX_GAP,MATRIX_INSET,MATRIX_QUADRANT,PYRAMID_MAX_ASPECT,PYRAMID_TEXT_WIDTH,ROUND_RECT_ADJUST,SMART_ART_DOMAIN,SMART_ART_LAYOUTS,arrangementPaint,matrixNodes,matrixSquare,nodeWidthAt,pyramidFrame,pyramidNodes,smartArtUnavailable,SMART_ART_NAMES,type Arrangement,type LiveArrangement,type RegionArrangement,type SequenceArrangement,type ArrangementColor,type ArrangementNode,type ArrangementPaint,type SmartArtCandidate} from './arrangements.js';
+export {ARRANGEMENTS,REGION_ARRANGEMENTS,SEQUENCE_ARRANGEMENTS,isArrangement,isRegionArrangement,isSequenceArrangement,ARRANGEMENT_CARDS_MAX,CARD_TEXT_MARGIN,MATRIX_ENTRIES,PYRAMID_STEPS_ASPECT,PYRAMID_STEPS_SHARE,PYRAMID_STEP_HEIGHT,cardNodes,matrixQuadrants,pyramidSteps,smartArtScript,ARRANGEMENT_GROWTH,ARRANGEMENT_LINE_POINTS,ARRANGEMENT_MAX,ARRANGEMENT_TEXT_MARGIN,MATRIX_BACKGROUND_LIGHTEN,MATRIX_GAP,MATRIX_INSET,MATRIX_QUADRANT,PYRAMID_MAX_ASPECT,PYRAMID_TEXT_WIDTH,ROUND_RECT_ADJUST,SMART_ART_DOMAIN,SMART_ART_LAYOUTS,arrangementText,HIERARCHY_CARD_OPACITY,arrangementPaint,matrixNodes,matrixSquare,nodeWidthAt,pyramidFrame,pyramidNodes,smartArtUnavailable,SMART_ART_NAMES,type Arrangement,type LiveArrangement,type RegionArrangement,type SequenceArrangement,type ArrangementColor,type ArrangementNode,type ArrangementPaint,type SmartArtCandidate} from './arrangements.js';
 export {ARROW_ADJUST,CHEVRON_ADJUST,FLOW_ROUND_ADJUST,LINEAR_ARRANGEMENTS,LINEAR_TEXT_MARGINS,SMART_ART_SCALES,chevronNodes,flowNodes,isLinearArrangement,linearDesign,linearMargins,linearNodes,OPF_ARROW_LENGTH,OPF_ARROW_ROOM,OPF_ARROW_THICKNESS,OPF_CHEVRON_DEPTH,OPF_COLUMN_ARROW_LENGTH,OPF_COLUMN_ARROW_THICKNESS,OPF_COLUMN_ROOM,OPF_LINES_MAX,verticalFlowNodes,type LinearArrangement,type LinearGeometry} from './linear-arrangements.js';
 export {emphasisSurface, blockSurfaceColors, blockSurfaceLayers, type BlockSurfaceLayer, EMPHASIS_TEXT_MIN_CONTRAST, EMPHASIS_SURFACE_MIN_CONTRAST} from './color.js';
 export type {EmphasisSurface} from './color.js';
-export {BUILT_IN_MASKS, composeShape, edgeSquaredMask, ensureShapes, isPresetShape, isShapeBlock, presetAspect, presetMask, shapeIssues, shapesPending, shapeTextAlignment, shapeTextColor, stackedText, SHAPE_PRESETS, shapeStyleLook, translatePathData, DEFAULT_SHAPE_STYLE, PICTURE_STROKE_WIDTH, SHAPE_BLOCK_KEYS, SHAPE_EFFECT_KEYS, SHAPE_PADDING, SHAPE_STROKE_WIDTH, SHAPE_STYLES} from './shape-block.js';
+export {SHAPE_NAMES, backgroundSettings, blockSettings, isPlacedPicture, isShapeName, presetOfShape, shapeNameOf, surfaceSettings} from './block-settings.js';
+export type {BackgroundSettings} from './block-settings.js';
+export {BUILT_IN_MASKS, composeShape, edgeSquaredMask, ensureShapes, isPresetShape, isShapeBlock, presetAspect, presetMask, shapeIssues, shapesPending, shapeTextAlignment, shapeTextColor, stackedText, SHAPE_PRESETS, shapeStyleLook, translatePathData, DEFAULT_SHAPE_STYLE, PICTURE_STROKE_WIDTH, SHAPE_EFFECT_KEYS, SHAPE_PADDING, SHAPE_STROKE_WIDTH, SHAPE_STYLES} from './shape-block.js';
 export type {ComposedArrowhead, ComposedFill, ComposedGradient, ComposedShape, ComposedShapePath, ComposedStroke, ShapeEnd, ShapeStyleLook, ShapeStyleName} from './shape-block.js';
 export {resolveDecoration, CONNECTOR_ROUTES, CONNECTOR_STANDOFF, CONNECTOR_STROKE_COLOR, CONNECTOR_STROKE_WIDTH, OVERLAY_ANCHOR_SHARE, OVERLAY_EDGES, OVERLAY_LAYERS, chooseConnectorSites, connectorAdjustPreset, connectorRoute, frameToSlide, hasOverlayShapes, isOverlayConnector, overlayIssues, rectSites, shapeSites, slideBlockIds} from './overlay-shapes.js';
 export type {ComposedConnector, ComposedOverlayEntry, ComposedOverlayShape, ConnectionSite, ConnectorEnd, ConnectorFrame, ConnectorPreset, ConnectorRoute, ConnectorRouteGeometry, OverlayEdge, OverlayIssue, OverlayLayer} from './overlay-shapes.js';
@@ -112,8 +122,8 @@ export {CODE_HIGHLIGHT_LANGUAGES, CODE_HIGHLIGHT_MAX_LENGTH, CODE_PANEL_BACKGROU
 export type {CodeRun, CodeSyntaxPalette, CodeSyntaxPaletteOptions, CodeSyntaxPaletteTheme, CodeToken, CodeTokenKind} from './code-syntax.js';
 export {METRIC_TREND_ARROW_GAP, METRIC_TREND_ARROW_SIZE, METRIC_TREND_MIN_CONTRAST, METRIC_TREND_SHAPES, METRIC_VALUE_MIN_CONTRAST, metricPillFill, metricTrendColor, metricTrendMark, metricTrendPoints, metricValueColor, metricSentimentColors} from './metric-trend.js';
 export type {MetricSentiment, MetricTrend, MetricTrendColorOptions, MetricTrendMark} from './metric-trend.js';
-export {blockArcPath, METRIC_GAUGE_BOWL_GAP, METRIC_GAUGE_MAX_WIDTH_PX, METRIC_GAUGE_MIN_WIDTH_PX, METRIC_GAUGE_TARGET_LENGTH, METRIC_GAUGE_TARGET_WIDTH_PX, METRIC_GAUGE_THICKNESS, METRIC_GAUGE_NEUTRAL_STEP, METRIC_GAUGE_TRACK_SHARE, METRIC_GAUGE_VALUE_DISTANCE, METRIC_GAUGE_VALUE_SHARE, metricGaugeAngle, metricGaugeDiagnostics, metricGaugeDrawing, metricGaugeGeometry, metricGaugeInput, metricGaugeNeutralContrasts, metricGaugeNumber, metricGaugePoint, metricGaugeShare, metricGaugeSpec, metricGaugeTrackFill, metricGaugeTrackFillFor, metricGaugeValueFill} from './metric-gauge.js';
-export type {MetricGaugeArc, MetricGaugeBand, MetricGaugeColors, MetricGaugeDrawing, MetricGaugeEnd, MetricGaugeInput, MetricGaugeLayout} from './metric-gauge.js';
+export {blockArcPath, metricGaugeCount, METRIC_GAUGE_STYLES, METRIC_GAUGE_BOWL_GAP, METRIC_GAUGE_MAX_WIDTH_PX, METRIC_GAUGE_MIN_WIDTH_PX, METRIC_GAUGE_TARGET_LENGTH, METRIC_GAUGE_TARGET_WIDTH_PX, METRIC_GAUGE_THICKNESS, METRIC_GAUGE_NEUTRAL_STEP, METRIC_GAUGE_TRACK_SHARE, METRIC_GAUGE_VALUE_DISTANCE, METRIC_GAUGE_VALUE_SHARE, metricGaugeAngle, metricGaugeDiagnostics, metricGaugeDrawing, metricGaugeGeometry, metricGaugeInput, metricGaugeNeutralContrasts, metricGaugeNumber, metricGaugePoint, metricGaugeShare, metricGaugeSpec, metricGaugeTrackFill, metricGaugeTrackFillFor, metricGaugeValueFill} from './metric-gauge.js';
+export type {MetricGaugeArc, MetricGaugeBand, MetricGaugeColors, MetricGaugeDrawing, MetricGaugeEnd, MetricGaugeInput, MetricGaugeLayout, MetricGaugeStyle} from './metric-gauge.js';
 export {TIMELINE_OUTLINE_MIN_CONTRAST, TIMELINE_STATUSES, TIMELINE_TEXT_MIN_CONTRAST, timelineBlockShape, timelineMarkerShapes, timelineTextColor} from './timeline-status.js';
 export type {TimelineMarkerShape, TimelineStatusColors} from './timeline-status.js';
 export {codeHighlightBands, codeHighlightColors, codeHighlightLines, codeLineNumbers} from './code-highlight.js';
@@ -127,18 +137,18 @@ import {highlightDiagram,layoutDiagram,type ComposedDiagram,type DiagramIssue,ty
 import type {DiagramHighlight} from './diagram-highlight.js';
 import {OPF_DIAGRAM_FAMILIES} from './diagram-family-names.js';
 import {shapeGeometry} from '#shape-engine';
-import {validAdjust,composeShape,composeStroke,edgeSquaredMask,isPresetShape,isShapeBlock,shapeTextAlignment,presetAspect,presetMask,shapeTextColor,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_BLOCK_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
+import {validAdjust,composeShape,composeStroke,edgeSquaredMask,isPresetShape,isShapeBlock,shapeTextAlignment,presetAspect,presetMask,shapeTextColor,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_EFFECT_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
 import {chartPointGeometry} from './chart-point-anchors.js';
 import {composeOverlayShapes,resolveDecoration,hasOverlayShapes,isOverlayPicture,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
-import {IMAGE_SOURCE} from './image-source.js';
+import {backgroundSettings, blockSettings, isPlacedPicture, presetOfShape, surfaceSettings} from './block-settings.js';
 import {rememberedPicture} from './picture-names.js';
 import {ICON_VIEWBOX,chipColors,documentIcons,groundChipColors,iconChipSpec,iconColors,iconLookSpec,iconName,markColor,mergeIconChips,numberBadgeColors,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
 import { displayTracks, letterSpacingDropped } from './text-letter-spacing.js';
 export {expandPictures,parsePictureName,resolvePicture} from './pictures.js';
 export {CHIP_TEXT_MIN_CONTRAST,ICON_CHIP_TINT,ICON_MIN_CONTRAST,ICON_VIEWBOX,chipColors,documentIcons,embedIcons,ensureIcons,groundChipColors,iconChipSpec,iconColors,iconLookSpec,iconName,mergeIconChips,numberBadgeColors,iconFromSvg,iconPathCommands,iconPathData,iconsPending,nearIconNames,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconOptions,type IconPaint,type IconPart,type IconReference,type IconResolution,type IconSetIcon,type IconSetLoader,type IconSetRecord,type ResolvedIcon} from './icons.js';
-export {DIAGRAM_BORDER_MIN_CONTRAST,DIAGRAM_LINE_MIN_CONTRAST,DIAGRAM_MAX_EDGES,DIAGRAM_SHAPE_FAMILIES,DIAGRAM_SECONDARY_FLOOR,DIAGRAM_SOURCE_LIMIT,DIAGRAM_SURFACE_ALT_MIX,DIAGRAM_SURFACE_MIX,DIAGRAM_SYNTAXES,checkDiagram,diagramPalette,diagramPayload,diagramsPending,ensureDiagrams,highlightDiagram,layoutDiagram,paintDiagram,paintDiagramGroup} from './diagram.js';
+export {DIAGRAM_BORDER_MIN_CONTRAST,DIAGRAM_LINE_MIN_CONTRAST,DIAGRAM_MAX_EDGES,DIAGRAM_SHAPE_FAMILIES,DIAGRAM_SECONDARY_FLOOR,DIAGRAM_SOURCE_LIMIT,DIAGRAM_SURFACE_ALT_MIX,DIAGRAM_SURFACE_MIX,DIAGRAM_SYNTAXES,checkDiagram,diagramPalette,diagramParts,diagramPayload,diagramsPending,ensureDiagrams,highlightDiagram,layoutDiagram,paintDiagram,paintDiagramGroup} from './diagram.js';
 export {DIAGRAM_HIGHLIGHT_FAMILIES,DIAGRAM_HIGHLIGHT_TOKENS,diagramHighlightColors,diagramHighlightLink,diagramHighlightOf,markDiagramHighlight,type DiagramHighlight,type DiagramHighlightColors,type DiagramHighlightIssue} from './diagram-highlight.js';
-export type {ComposedDiagram,DiagramIssue,DiagramLayoutOptions,DiagramMeasure,DiagramPalette,DiagramPaletteInput,DiagramPayload,DiagramSyntax} from './diagram.js';
+export type {ComposedDiagram,DiagramIssue,DiagramLinkPart,DiagramPart,DiagramParts,DiagramLayoutOptions,DiagramMeasure,DiagramPalette,DiagramPaletteInput,DiagramPayload,DiagramSyntax} from './diagram.js';
 export {DOT_LAYOUT_ENGINES,DOT_SHAPES,dotToMermaid,type DotIssue,type DotTranslation} from './diagram-dot.js';
 export {PLANTUML_DIAGRAMS,plantumlToMermaid} from './diagram.js';
 export {OPF_DIAGRAM_FAMILIES} from './diagram-family-names.js';
@@ -154,9 +164,10 @@ export interface Composition {
   /** FR-16: the space between a slide's heading group and the body under it, a fraction of the canvas short edge (default: the gap). */
   headingGap?: number;
   weights?: number[];
-  minFontSizePx?: number;
-  /** LH-144: the largest body text size in reference pixels (paragraphs, lists, quotes, metrics, timelines); `paginate` sets it on continuation pages. */
-  maxFontSizePx?: number;
+  /** The smallest text size in points at a 720-pixel canvas short edge (default 12); `minFontPx` gives it in reference pixels. */
+  minFontSize?: number;
+  /** LH-144: the largest body text size in points (paragraphs, lists, quotes, metrics, timelines); `paginate` sets it on continuation pages. */
+  maxFontSize?: number;
   overflow?: "warn" | "error";
   /**
    * FR-15: where the container's blocks sit, in two named directions (schema Anchor): along the direction they follow one another it
@@ -226,6 +237,12 @@ function mergeComposition(layout: unknown, slide: unknown): Composition {
   }
   return merged;
 }
+/** OPF 0.40: a deck writes `minFontSize` and `maxFontSize` in points; the engine measures in reference pixels (4/3 of a point). */
+type FontLimits = Pick<Composition, 'minFontSize' | 'maxFontSize'>;
+/** The smallest text size of a composition in reference pixels: its `minFontSize`, else 16 (12 points). */
+export const minFontPx = (composition: FontLimits | null | undefined): number => (composition?.minFontSize ?? 12) * 4 / 3;
+/** The largest body text size of a composition in reference pixels, when it sets a `maxFontSize`. */
+export const maxFontPx = (composition: FontLimits | null | undefined): number | undefined => composition?.maxFontSize === undefined ? undefined : composition.maxFontSize * 4 / 3;
 export const MAX_COMPOSITION_DEPTH = 32;
 export interface LayoutBox { x: number; y: number; width: number; height: number }
 export interface LayoutDiagnostic {
@@ -255,7 +272,7 @@ export interface LayoutDiagnostic {
    * design.titleSlide.title.rule) on a slide without a title, or 'above' on a slide whose tag stands there, and a block's `rule` on a block
    * composition placed nowhere.
    */
-  code: "shape-anchor-missing" | "text-overflow" | "small-cell" | "unresolved-content" | "unsupported-image-treatment" | "numbering-adapted" | "region-unknown" | "region-kind" | "region-full" | "layout-unplaced" | "emphasis-ignored" | "icon-dropped" | "icon-chip-adapted" | "arrangement-adapted" | "chart-label-collision" | "timeline-period-short" | "shape-off-slide" | "chart-band-labels-in-legend" | "metric-gauge-dropped" | "surface-ignored" | "block-size-clamped" | "heading-gap-ignored" | "anchor-ignored" | "distribute-ignored" | "tracks-ignored" | "diagram-highlight-adapted" | "diagram-highlight-unknown-name" | "rule-not-drawn";
+  code: "shape-anchor-missing" | "text-overflow" | "small-cell" | "unresolved-content" | "unsupported-image-treatment" | "numbering-adapted" | "region-unknown" | "region-kind" | "region-full" | "layout-unplaced" | "emphasis-ignored" | "icon-dropped" | "icon-chip-adapted" | "arrangement-adapted" | "chart-label-collision" | "timeline-period-short" | "shape-off-slide" | "chart-band-labels-in-legend" | "metric-gauge-dropped" | "surface-ignored" | "block-size-clamped" | "heading-gap-ignored" | "anchor-ignored" | "distribute-ignored" | "tracks-ignored" | "diagram-highlight-adapted" | "diagram-highlight-unknown-name" | "rule-not-drawn" | "chart-option-adapted";
   path: string;
   message: string;
   /**
@@ -369,7 +386,7 @@ export interface FontFamilies { heading: string; body: string; code: string; acc
 const FALLBACK_CODE_FAMILY = "Roboto Mono";
 /** Heading and body families of ENGINE_DEFAULT_FONT_SCHEME (spec/reference/engine-defaults.json), the one last resort
  * every engine shares, so preview matches export (font-fidelity-everywhere owner decision). */
-const DEFAULT_FONT_FAMILIES = { heading: String(ENGINE_DEFAULT_FONT_SCHEME.major), body: String(ENGINE_DEFAULT_FONT_SCHEME.minor) } as const;
+const DEFAULT_FONT_FAMILIES = { heading: String(ENGINE_DEFAULT_FONT_SCHEME.heading), body: String(ENGINE_DEFAULT_FONT_SCHEME.body) } as const;
 /** Resolve role families from an already-merged font scheme (the resolved record plus design overrides).
  * A scheme that names no heading or body family gets the engine default families (Aptos Display, Aptos).
  * `code` comes from the scheme's `code` role, which catalog records such as consolas and courier-new
@@ -381,8 +398,8 @@ export function resolveFontFamilies(input: unknown): FontFamilies {
   const family = (value: unknown) => typeof value === "string" && value ? value : undefined;
   const accent = family(scheme.accent);
   return {
-    heading: family(scheme.heading) ?? scheme.major ?? scheme.minor ?? DEFAULT_FONT_FAMILIES.heading,
-    body: family(scheme.body) ?? scheme.minor ?? scheme.major ?? DEFAULT_FONT_FAMILIES.body,
+    heading: family(scheme.heading) ?? family(scheme.body) ?? DEFAULT_FONT_FAMILIES.heading,
+    body: family(scheme.body) ?? family(scheme.heading) ?? DEFAULT_FONT_FAMILIES.body,
     code: family(scheme.code) ?? FALLBACK_CODE_FAMILY,
     ...(typeof accent === "string" && accent ? { accent } : {}),
   };
@@ -764,6 +781,10 @@ export interface ComposedItem {
    * rows the slide's texts name (chart-focus.ts `tableSlideFocus`). Engines pass it to `layoutTable` (`TableLayoutOptions.highlight`).
    */
   tableHighlight?: number[];
+  /** OPF 0.40: the columns `table.highlight.columns` names, by index: engines pass it to layoutTable as `highlightColumns`. */
+  tableHighlightColumns?: number[];
+  /** OPF 0.40: the table's style with the slide's, layout's, deck's and theme's design.table under it; absent for the `lines` look. */
+  tableLook?: TableLook;
 }
 /**
  * LH-06: the one contrasting surface of a slide. `path` is the block or group drawn on it (every item under that path carries
@@ -840,7 +861,7 @@ export interface ComposedSteps {
  * the nodes (arrangements.ts has the geometry, PowerPoint's Basic Pyramid and Basic Matrix). Each entry is a list column
  * (ComposedItem.listColumns) centered in its node's text rectangle at `fontSize`, the list's size or larger. Engines draw, under the
  * text: the matrix's `background` diamond, then every node (a matrix's empty quadrants too) filled in the primary color with a
- * `lineWidth` outline in the background color (arrangementPaint). `smartArt` holds what the PPTX export checks against the domain
+ * `lineWidth` outline in the scheme's light1 (arrangementPaint). `smartArt` holds what the PPTX export checks against the domain
  * PowerPoint was compared on (smartArtUnavailable): each entry's line count and whether its line breaks hold when its width changes by
  * SMART_ART_DOMAIN.slack.
  */
@@ -856,9 +877,9 @@ export interface ComposedArrangement {
   instead?: string;
   /** The entries' alignment in their text rectangles: centered on their nodes, or at the start edge (beside a level, in a card). */
   align: 'center' | 'start';
-  /** The nodes' paint: the primary with a background-colored outline (arrangementPaint), or the card neutral with its border (a card grid). */
+  /** The nodes' paint: the primary with a light1 outline (arrangementPaint), or the card neutral with its border (a card grid). */
   paint: 'primary' | 'card';
-  /** The entries' text color: the color that reads on the primary (`node`), or the slide's text color (`slide`: beside a level, on a card). */
+  /** The entries' text color: the color that reads on the primary (`node`), or the slide's text color (`slide`: beside a level, on a card; a hierarchy's front cards take dark1, arrangementText). */
   text: 'node' | 'slide';
   region: string;
   /** The list's payload path. */
@@ -921,6 +942,10 @@ export interface ComposedIcon {
    */
   /** FR-16: the slide's heading mark (`slide.icon`). */
   mark?: true;
+  /** OPF 0.40: which of the icons at one `path` this is, from 0 (a gauge of icons draws one several times). */
+  index?: number;
+  /** OPF 0.40: what the icon says, where it stands for text (an icon in a table cell). */
+  alt?: string;
   chip: { cx: number; cy: number; radius: number; shape?: string; path?: string };
   box: LayoutBox;
   parts?: IconPart[];
@@ -1094,7 +1119,7 @@ export interface ImageShape {
 }
 /** One overlay, shared by image backgrounds and image blocks: drawn directly above its picture, beneath content. */
 export interface ComposedOverlay {
-  /** OPF path of the overlay value, for example `slides.3.design.background.overlay` or `slides.3.blocks.0.overlay`. */
+  /** OPF path of the overlay value, for example `slides.3.design.background.image.overlay` or `slides.3.blocks.0.image.overlay`. */
   path: string;
   /** ColorRef as authored (hex, eight-digit hex alpha, scheme slot or role, `var:<id>`); engines resolve it. */
   color: unknown;
@@ -1122,7 +1147,9 @@ export interface ComposedPlacement {
   size: number;
   /** True when the frame sits inside the slide padding instead of edge to edge. */
   inset: boolean;
-  /** Where the placement is written: `slides.N.blocks.I.placement`. */
+  /** The room an authored inset keeps on each side of the frame, in canvas pixels. */
+  room?: SurfaceInsets;
+  /** Where the placement is written: `slides.N.blocks.I.image.placement`. */
   path: string;
   /** LH-80: automatic composition chose this band (the picture's side track); nothing is written at `path`. */
   automatic?: true;
@@ -1163,6 +1190,8 @@ export interface ComposedImage {
   placement?: ComposedPlacement;
   /** Present when core reads the picture's aspect ratio (a data URI, or an `asset:` reference to one); otherwise call `fitImage` with the host's. */
   picture?: ImageFitPlacement;
+  /** The asset's `drawing` for this slide, in the slide's colors. An engine draws it (drawingSource) in place of the picture's file. */
+  drawing?: ComposedDrawing;
 }
 /**
  * The slide's picture background (FA-22): the effective `design.background` (the slide's, then the deck's, then
@@ -1196,6 +1225,11 @@ export interface ComposedBackgroundImage {
   picture?: ImageFitPlacement;
   /** LH-158: the background's `textPlacement`, when the author picked where a heading group goes on the picture (SlideComposition.pictureText). */
   textPlacement?: PictureTextPlacement;
+  /**
+   * The asset's `drawing` for this slide, in the slide's colors. An engine draws it (drawingSource) in place of `src`, or its marks
+   * (parseDrawing) as native shapes.
+   */
+  drawing?: ComposedDrawing;
 }
 /**
  * The deck logo drawn on a cover or section slide, at the top-left of the free area and above the
@@ -1210,7 +1244,7 @@ export interface ComposedGroup { path: string; box: LayoutBox; contentBox: Layou
 /** LH-130, FR-18: a rule drawn with a slide's title or subtitle (SlideComposition.titleRule, subtitleRule). */
 export interface ComposedTitleRule { path: string; box: LayoutBox; position: RulePosition; color?: unknown }
 /** FR-18: the hairline a block or group draws before or after itself (SlideComposition.blockRules); `path` is the block's. */
-export interface ComposedBlockRule { path: string; box: LayoutBox; position: RulePosition; color?: unknown }
+export interface ComposedBlockRule { path: string; box: LayoutBox; position: BlockRulePosition; /** OPF 0.40: an upright rule, between two blocks side by side. */ upright?: true; color?: unknown }
 /**
  * OPF 0.38 (F5): the chip behind the slide tag (design.tag.chip; SlideComposition.tagChip): `box` around the tag's text and its inset
  * (TAG_CHIP_INSET), `shape` its preset, `outline` the preset's filled path at `box` (core presetMask, drawn as is by the preview), and
@@ -1306,6 +1340,11 @@ export interface SlideComposition {
    * listBullet here instead of re-deriving them from the document; image items carry their resolved fit in `image.fit`.
    */
   design: ResolvedDesignHints;
+  /**
+   * OPF 0.40 design.title.hidden: the heading group (tag, title, subtitle) the slide does not draw, composed off the slide, above its top
+   * edge. No item of `items`: a renderer draws nothing of it, and an exporter whose format names a slide by its title shape writes it here.
+   */
+  hiddenHeadings?: ComposedItem[];
   /** Picture background of this slide; absent when the effective background is not an image. */
   backgroundImage?: ComposedBackgroundImage;
   /**
@@ -1533,7 +1572,7 @@ const imagePayload = (host: Record<string, any>): Record<string, unknown> => {
 };
 const assetSource = (value: unknown): unknown => typeof value === 'string' ? value : record(value).src;
 /** SH-02: the payload a composed shape item reports: the block's shape keys and its text (FR-13: and its text's typography, as an overlay's). */
-const SHAPE_PAYLOAD_KEYS = ['shape', 'adjust', 'stroke', 'opacity', 'aspectRatio', 'text', 'align', ...SHAPE_BLOCK_KEYS, 'icon', 'fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing'] as const;
+const SHAPE_PAYLOAD_KEYS = ['shape', 'path', 'adjust', 'fill', 'stroke', 'opacity', 'aspectRatio', 'style', 'rotate', 'flip', 'verticalAlign', 'padding', 'textDirection', 'alt', 'decorative', 'hidden', 'link', ...SHAPE_EFFECT_KEYS, 'text', 'align', 'icon', 'fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing'] as const;
 const shapePayload = (host: Record<string, any>): Record<string, unknown> => {
   const payload: Record<string, unknown> = { type: 'shape' };
   for (const key of SHAPE_PAYLOAD_KEYS) if (host[key] !== undefined) payload[key] = host[key];
@@ -1620,17 +1659,16 @@ export function fitImage(frame: LayoutBox, requested: ImageFitOption, aspect: nu
 }
 
 /** A picture background's `focus`: the author's, else what its library says (expandPictures with `remember`). */
-const backgroundFocus = (value: unknown): unknown => typeof value === 'string' ? rememberedPicture(value)?.focus : record(value).focus ?? rememberedPicture(record(value).src)?.focus;
+const backgroundFocus = (value: unknown): unknown => { const picture = record(backgroundSettings(value)); return picture.focus ?? rememberedPicture(picture.src)?.focus; };
 
 /** The background a value describes when it is an image: the object form, or an image-source string (a cover image). */
 export function imageBackground(value: unknown): { src: string; alt?: string; fit: BackgroundImageFit; focus: ImageFocus; opacity?: number; recolor?: unknown; overlay?: unknown; textPlacement?: PictureTextPlacement } | undefined {
-  if (typeof value === 'string') return IMAGE_SOURCE.test(value) ? { src: value, fit: 'cover', focus: imageFocus(backgroundFocus(value)) } : undefined;
-  const background = record(value);
-  if (background.type !== 'image' || typeof background.src !== 'string' || !background.src) return undefined;
+  const background = backgroundSettings(value);
+  if (background?.type !== 'image') return undefined;
   const opacity = finite(background.opacity, 0, 1);
   return {
     src: background.src, ...(typeof background.alt === 'string' ? { alt: background.alt } : {}),
-    fit: (BACKGROUND_FITS as readonly unknown[]).includes(background.fit) ? background.fit : 'cover', focus: imageFocus(backgroundFocus(background)),
+    fit: (BACKGROUND_FITS as readonly unknown[]).includes(background.fit) ? background.fit : 'cover', focus: imageFocus(backgroundFocus(value)),
     ...(opacity !== undefined ? { opacity } : {}), ...(background.recolor !== undefined ? { recolor: background.recolor } : {}), ...(background.overlay !== undefined ? { overlay: background.overlay } : {}),
     ...((PICTURE_TEXT_PLACEMENTS as readonly unknown[]).includes(background.textPlacement) ? { textPlacement: background.textPlacement as PictureTextPlacement } : {}),
   };
@@ -1740,13 +1778,14 @@ function diagramMeasure(memo: TextMeasurement | undefined, body: string, code: s
  * Picture geometry of one image block in its region (FA-22): the frame (the frame area, then the aspect ratio), the mask,
  * the line, opacity, recolor and overlay: the treatments 0.14 drew on the slide picture, applied to image blocks.
  */
-function composeImage(host: Record<string, any>, hostPath: string, region: LayoutBox, frameArea: LayoutBox, context: { fit?: ImageFitOption; scale: number; mirrorSide: (side: string) => string; diagnostics: LayoutDiagnostic[]; assets: unknown; placement?: ComposedPlacement; anchor?: RegionAnchor; beside?: boolean; callout?: (text: string, box: LayoutBox, path: string) => ComposedImageCallout; canvas?: { width: number; height: number }; ownFrame?: boolean; anchorX?: RegionAnchorX; rtl?: boolean }): ComposedImage {
+function composeImage(host: Record<string, any>, hostPath: string, region: LayoutBox, frameArea: LayoutBox, context: { fit?: ImageFitOption; scale: number; mirrorSide: (side: string) => string; diagnostics: LayoutDiagnostic[]; assets: unknown; drawing?: (source: string) => ComposedDrawing | undefined; placement?: ComposedPlacement; anchor?: RegionAnchor; beside?: boolean; callout?: (text: string, box: LayoutBox, path: string) => ComposedImageCallout; canvas?: { width: number; height: number }; ownFrame?: boolean; anchorX?: RegionAnchorX; rtl?: boolean }): ComposedImage {
   const kindName = isPresetShape(host.shape) ? host.shape : 'rect';
   const { scale } = context;
   const requested: ImageFitOption = (IMAGE_FITS as readonly unknown[]).includes(host.fit) ? host.fit : context.fit ?? 'cover';
   // LH-80 with LH-104: an automatic track is a frame the engine chose to crop the picture into, so `auto` covers it there.
   const decided: ImageFitOption = requested === 'auto' && context.placement?.automatic ? 'cover' : requested;
-  const size = intrinsicImageSize(host.image, context.assets), pictureAspect = size ? size.width / size.height : undefined;
+  const source: unknown = typeof host.image === 'string' ? host.image : record(host.image).src, drawing = typeof source === 'string' ? context.drawing?.(source) : undefined, drawn = drawing && parseDrawing(drawing.svg);
+  const size = drawn ? { width: drawn.width, height: drawn.height, svg: true } : intrinsicImageSize(host.image, context.assets), pictureAspect = size ? size.width / size.height : undefined;
   let box: LayoutBox = { ...frameArea };
   // FR-21: a size on both sides (with no aspectRatio) is the frame itself, `ownFrame`: a round picture sized 300 by 120 is an oval.
   const aspect = context.ownFrame ? undefined : kindName === 'ellipse' ? 1 : finite(host.aspectRatio, Number.MIN_VALUE, 10);
@@ -1770,7 +1809,7 @@ function composeImage(host: Record<string, any>, hostPath: string, region: Layou
   const focus = authoredFocus(host.focus) ?? (pictureAspect ? defaultImageFocus(box, fit, pictureAspect) : imageFocus(undefined));
   // E7: a rounded frame that reaches the slide's edge draws no rounded corner on that edge: a bled picture is square where it bleeds.
   const shape = edgeSquaredMask(imageShape(kindName, box, record(host.adjust)), box, context.canvas);
-  const result: ComposedImage = { region: roundBox(region), box, fit, ...(requested === 'auto' ? { autoFit: true as const } : {}), focus, shape };
+  const result: ComposedImage = { region: roundBox(region), box, fit, ...(requested === 'auto' ? { autoFit: true as const } : {}), focus, shape, ...(drawing ? { drawing } : {}) };
   // SH-02: the picture's line takes the whole stroke vocabulary; a stroke without a color is the slide's neutral line (engines' border color).
   const stroke = host.stroke === undefined ? undefined : composeStroke(host.stroke, scale, { width: PICTURE_STROKE_WIDTH, join: 'miter' });
   if (stroke) {
@@ -1782,7 +1821,7 @@ function composeImage(host: Record<string, any>, hostPath: string, region: Layou
   const recolor = composeRecolor(host.recolor);
   if (recolor) result.recolor = recolor;
   const picture = pictureAspect ? fitImage(box, fit, pictureAspect, focus) : undefined;
-  const framed = composeOverlay(host.overlay, box, shape, `${hostPath}.overlay`, context.mirrorSide, context.diagnostics);
+  const framed = composeOverlay(host.overlay, box, shape, `${hostPath}.image.overlay`, context.mirrorSide, context.diagnostics);
   // RR-105: an overlay belongs to the drawn picture (pictureOverlay), as callouts do.
   const overlay = framed && picture ? overlayOnPicture(framed, { box, fit, shape }, picture.image) : framed;
   if (overlay) result.overlay = overlay;
@@ -1812,10 +1851,23 @@ function composeImage(host: Record<string, any>, hostPath: string, region: Layou
   return result;
 }
 
+/** The drawing a picture source leads to: its asset's, or the one a library gave for its name (expandPictures with `remember`). */
+function drawingOfSource(source: string, assets: unknown): unknown {
+  const seen = new Set<string>();
+  for (let at: unknown = source; typeof at === 'string';) {
+    if (!at.startsWith('asset:')) return rememberedPicture(at)?.drawing;
+    const id = at.slice(6), entry: unknown = Object.hasOwn(record(assets), id) ? record(assets)[id] : undefined;
+    if (seen.has(id) || record(entry).drawing !== undefined) return record(entry).drawing;
+    seen.add(id);
+    at = typeof entry === 'string' ? entry : record(entry).src;
+  }
+  return undefined;
+}
+
 /** The effective background (slide, deck, theme) when it is a picture; it fills the canvas and moves nothing. A layout variant hides a scheme-based background of the deck and the theme (LH-01), never a picture (LH-103). */
 /** LH-158: the picture backgrounds whose authored record has an `overlay` key. */
 const OVERLAY_KEYED = new WeakSet<ComposedBackgroundImage>();
-function resolveBackgroundImage(slide: Record<string, any>, presentation: unknown, themeBackground: unknown, layout: unknown, width: number, height: number, path: string, mirrorSide: (side: string) => string, diagnostics: LayoutDiagnostic[]): ComposedBackgroundImage | undefined {
+function resolveBackgroundImage(slide: Record<string, any>, presentation: unknown, themeBackground: unknown, layout: unknown, width: number, height: number, path: string, mirrorSide: (side: string) => string, diagnostics: LayoutDiagnostic[], drawingOf: (src: string) => ComposedDrawing | undefined): ComposedBackgroundImage | undefined {
   const own = record(slide.design), deck = record(record(presentation).design);
   if (layoutVariantApplies(own, layout, deck, themeBackground)) return undefined;
   const [value, at] = own.background !== undefined ? [own.background, `${path}.design.background`]
@@ -1827,16 +1879,19 @@ function resolveBackgroundImage(slide: Record<string, any>, presentation: unknow
   if (background.opacity !== undefined && background.opacity < 1) result.opacity = background.opacity;
   const recolor = composeRecolor(background.recolor);
   if (recolor) result.recolor = recolor;
-  const overlay = composeOverlay(background.overlay, box, imageShape('rect', box), `${at}.overlay`, mirrorSide, diagnostics);
+  const overlay = composeOverlay(background.overlay, box, imageShape('rect', box), `${at}.image.overlay`, mirrorSide, diagnostics);
   if (overlay) result.overlay = overlay;
   // LH-158: an `overlay` key (an overlay of the author's, or `false`) leaves no automatic scrim and no panel to place text with.
   if (background.overlay !== undefined) OVERLAY_KEYED.add(result);
   if (background.textPlacement) result.textPlacement = background.textPlacement;
-  const aspect = background.fit === 'tile' ? undefined : intrinsicImageAspect(background.src, record(presentation).assets);
+  const drawing = drawingOf(background.src), drawn = drawing && parseDrawing(drawing.svg);
+  // A drawing is made for the whole slide, so it has no size of its own to tile at.
+  if (drawing) Object.assign(result, { drawing }, background.fit === 'tile' ? { fit: 'cover' } : {});
+  const aspect = result.fit === 'tile' ? undefined : drawn ? drawn.width / drawn.height : intrinsicImageAspect(background.src, record(presentation).assets);
   if (aspect) {
     // LH-84: a portrait picture the author gave no focus keeps its heads (defaultImageFocus).
-    if (authoredFocus(backgroundFocus(value)) === undefined) result.focus = defaultImageFocus(box, background.fit as ImageFit, aspect);
-    result.picture = fitImage(box, background.fit as ImageFit, aspect, result.focus);
+    if (authoredFocus(backgroundFocus(value)) === undefined) result.focus = defaultImageFocus(box, result.fit as ImageFit, aspect);
+    result.picture = fitImage(box, result.fit as ImageFit, aspect, result.focus);
   }
   return result;
 }
@@ -1994,7 +2049,7 @@ export function layoutFurniture(input: unknown, options: ComposeSlideOptions = {
   // did not contain actual Linux SVG paint for Roboto's rasterized `t`; reserve two
   // in the shared geometry so SVG and PPTX consume the same accepted clearance.
   // Explicit host padding (including zero) remains authoritative.
-  const minimum=snapFontSizeUp((settings.minFontSizePx??16)*scale),defaultSize=gridFontSize(13*scale,minimum),padding=(options.textRasterPadding??2)*scale;
+  const minimum=snapFontSizeUp(minFontPx(settings)*scale),defaultSize=gridFontSize(13*scale,minimum),padding=(options.textRasterPadding??2)*scale;
   if(![width,height,scale,minimum,padding].every(Number.isFinite)||width<=0||height<=0||minimum<=0||padding<0)throw new RangeError('Furniture requires finite positive dimensions and nonnegative raster padding.');
   const number=options.slideNumber??(options.slideIndex??0)+1;
   if(!Number.isSafeInteger(number)||number<1)throw new RangeError('Displayed slide number must be a positive safe integer.');
@@ -2173,7 +2228,7 @@ const textSegments = new Intl.Segmenter("und", { granularity: "grapheme" });
 /**
  * WI-4: the type roles of the content scale, in reference pixels (a 13.333 x 7.5 in slide is 1280 x 720). Prose and a subtitle ask for 28 px
  * (21 pt) and a list item for 32 px; a lone short block uses the 32 px lead size. Each fits down to the readability floor
- * (`composition.minFontSizePx`, 16 px by default) and an explicit run size wins.
+ * (`composition.minFontSize`, 16 px by default) and an explicit run size wins.
  */
 export const PROSE_NOMINAL_SIZE = 28, LIST_NOMINAL_SIZE = 32, LEAD_NOMINAL_SIZE = 32, TABLE_NOMINAL_SIZE = 25;
 /** The largest base size of a diagram's node labels, in reference pixels: a small diagram grows to the size of a list. */
@@ -2210,6 +2265,11 @@ export function surfaceInsets(padding: unknown, scale: number, rtl = false): Par
   if (padding === null || typeof padding !== 'object' || Array.isArray(padding)) return undefined;
   const own = padding as Record<string, unknown>, start = side(own.start), end = side(own.end), left = rtl ? end : start, right = rtl ? start : end;
   return { ...(side(own.top) !== undefined ? { top: side(own.top) } : {}), ...(side(own.bottom) !== undefined ? { bottom: side(own.bottom) } : {}), ...(left !== undefined ? { left } : {}), ...(right !== undefined ? { right } : {}) };
+}
+/** The room a placed picture's `inset` keeps around its frame: a number for every side, or a Padding whose unwritten sides are 0. Undefined for a picture that fills its band. */
+export function placementRoom(inset: unknown, scale: number, rtl = false): SurfaceInsets | undefined {
+  const own = surfaceInsets(inset, scale, rtl);
+  return own && Object.values(own).some(side => side > 0) ? withSides(own, { top: 0, right: 0, bottom: 0, left: 0 }) : undefined;
 }
 /** FR-14: authored sides (surfaceInsets) over the default insets `fallback`, side by side. */
 const withSides = (own: Partial<SurfaceInsets>, fallback: SurfaceInsets): SurfaceInsets => ({ top: own.top ?? fallback.top, right: own.right ?? fallback.right, bottom: own.bottom ?? fallback.bottom, left: own.left ?? fallback.left });
@@ -2551,8 +2611,8 @@ function fitAtSizes<T extends {overflow:boolean}>(layout:(size:number)=>T,reques
 }
 /** Photo diameter as a multiple of the footer font size, and the gap beside it as a multiple of that size (FA-12). */
 const PHOTO_RATIO = 3, PHOTO_GAP = .75;
-/** `text` is a string or TextRun[] (FA-10); attribution, role and source stay plain strings. */
-export interface QuoteContent { text: string | readonly (string | RichTextRun)[]; attribution?: string; role?: string; photo?: unknown; source?: string; /** LH-132: how the photo is drawn; composeSlide decides when absent. */ portrait?: 'avatar' | 'side' }
+/** Every text field is a string or TextRun[] (FA-10; attribution, role and source since OPF 0.40). */
+export interface QuoteContent { text: string | readonly (string | RichTextRun)[]; attribution?: string | readonly (string | RichTextRun)[]; role?: string | readonly (string | RichTextRun)[]; photo?: unknown; source?: string | readonly (string | RichTextRun)[]; /** LH-132: how the photo is drawn; composeSlide decides when absent. */ portrait?: 'avatar' | 'side'; /** OPF 0.40: the organization's logo, over the attribution. */ logo?: unknown; /** OPF 0.40: how the quotation marks are drawn; absent, `inline` (and a card's own mark). */ marks?: 'inline' | 'none' | 'large'; /** OPF 0.40: whether the credit goes over the quote. */ order?: 'quote-first' | 'credit-first' }
 /** Source and displayed-text ranges are half-open UTF-16 offsets. Added punctuation has no source range. */
 export interface QuoteTextSource {
   path: string;
@@ -2574,9 +2634,12 @@ export interface QuoteTextPart {
   style: TextStyle;
   /**
    * The displayed runs of a rich quote body (FA-10): the quote's TextRun[] with the quotation marks joined to its first and
-   * last run, so a run's index and a citation marker's position never shift. Absent for a string body and for the footer.
+   * last run, so a run's index and a citation marker's position never shift. Absent for a string body. The footer has them when its
+   * attribution, role or source is a TextRun[]: the runs of the three fields in order, with the separators between them.
    */
   runs?: (string | RichTextRun)[];
+  /** The document path of each entry of a footer's `runs`; undefined for a separator. */
+  runPaths?: (string | undefined)[];
   /** Absent when the available box is invalid; never fit against an invented one-pixel box. A rich body reports a RichTextFit. */
   fit?: TextFit | RichTextFit;
 }
@@ -2614,9 +2677,12 @@ export interface QuoteLayout {
    * color by both engines. Absent for every other quote.
    */
   rule?: LayoutBox;
+  /** OPF 0.40: the attributed organization's logo, over the attribution (`logo`); engines draw it whole in its box, at the start edge. */
+  logo?: { path: string; value: unknown; box: LayoutBox };
   /**
    * LH-78: the decorative quotation mark at the start edge of the top of a quote on a card (`markQuote`), drawn in the deck's primary color (against the
-   * card, as a metric's value is) by both engines, in the card's padding above the quote's text: it takes no room from the quote.
+   * card, as a metric's value is) by both engines, in the card's padding above the quote's text: it takes no room from the quote. OPF 0.40:
+   * or the one large mark of a quote whose `marks` is `large`, over the text, which gives it its room.
    */
   mark?: QuoteMark;
   diagnostics: QuoteLayoutDiagnostic[];
@@ -2647,6 +2713,8 @@ export interface QuoteLayoutOptions {
   direction?: TextDirection;
   /** Marker text for a rich body run by its dotted path (`<path>.text.<runIndex>`); composeSlide supplies the deck numbering. */
   citationMarker?: (runPath: string) => string | undefined;
+  /** OPF 0.40: the width of the quote's `logo` for its height; without it the logo is drawn in a frame QUOTE_LOGO.aspect wide. */
+  logoAspect?: number;
   /** BCP-47 tag of the deck language: it picks the quotation marks (`quoteMarksFor`). Without one the marks are English (“…”). */
   language?: string;
   /**
@@ -2951,9 +3019,9 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
   const quote = shorthand ? {text:value} : value;
   const photoValue = (quote as QuoteContent | null)?.photo;
   if (!quote || Array.isArray(quote) || (typeof quote.text !== 'string' && !Array.isArray(quote.text)) ||
-    [quote.attribution, quote.role, quote.source].some(field => field !== undefined && typeof field !== 'string') ||
-    photoValue !== undefined && typeof photoValue !== 'string' && !(typeof photoValue === 'object' && photoValue !== null && typeof (photoValue as {src?:unknown}).src === 'string')) {
-    throw new TypeError('Quote content must be a string or a text object (text a string or TextRun[]) with optional string attribution/role/source and an asset photo.');
+    [quote.attribution, quote.role, quote.source].some(field => field !== undefined && typeof field !== 'string' && !Array.isArray(field)) ||
+    [photoValue, (quote as QuoteContent).logo].some(asset => asset !== undefined && typeof asset !== 'string' && !(typeof asset === 'object' && asset !== null && typeof (asset as {src?:unknown}).src === 'string'))) {
+    throw new TypeError('Quote content must be a string or a text object (text a string or TextRun[]) with optional attribution/role/source (each a string or TextRun[]) and an asset photo.');
   }
   const richBody = Array.isArray(quote.text) ? quote.text as readonly (string | RichTextRun)[] : undefined;
   const quoteText = richBody ? annotationText(richBody) : quote.text as string;
@@ -2977,12 +3045,14 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
       const rtlSide = options.direction === 'rtl', {portrait: _side, portraitShare: _share, ...rest} = options;
       const text = layoutQuote({...(quote as QuoteContent), photo: undefined}, {x: rtlSide ? box.x : box.x + width + between, y: box.y, width: textWidth, height: box.height}, rest);
       const textHeight = text.bounds.height, content = Math.max(height, textHeight), top = box.y + Math.max(0, (box.height - content) / 2), shift = top - box.y + (content - textHeight) / 2;
-      if (shift > .01) for (const part of text.parts) { part.box = {...part.box, y: part.box.y + shift}; if (part.fit) part.fit = translateTextFit(part.fit, shift); }
+      if (shift > .01) moveQuote(text, shift);
       const frame = {x: rtlSide ? box.x + box.width - width : box.x, y: top + (content - height) / 2, width, height};
       const photo: QuotePhoto = {path: `${options.path ?? 'quote'}.photo`, value: photoValue, box: frame, shape: imageShape('roundRect', frame, {adj: Math.min(.5, CARD_RADIUS * scale / Math.min(width, height))}), focus: portraitFocus()};
       return {...text, bounds: {x: box.x, y: top, width: box.width, height: content}, photo};
     }
   }
+  const styled = quote as QuoteContent;
+  if (options.pull !== true && (styled.marks === 'large' || styled.logo !== undefined || styled.order === 'credit-first')) return layoutStyledQuote(styled, box, options);
   const path = options.path ?? 'quote';
   const diagnostics: QuoteLayoutDiagnostic[] = [], parts: QuoteTextPart[] = [];
   const report = (reason: QuoteLayoutDiagnostic['reason'], diagnosticPath: string, roles: QuoteTextPart['role'][], message: string) =>
@@ -3003,27 +3073,32 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
   // (LH-114) sets them as one caption: "— Name, Role – Source".
   const pull = options.pull === true && quote.photo === undefined;
   let footer = '';
-  const footerSources:QuoteTextSource[] = [];
+  const footerSources:QuoteTextSource[] = [], footerRuns:(string|RichTextRun)[] = [], footerRunPaths:(string|undefined)[] = [];
+  let footerRich = false;
   for (const field of ['attribution','role','source'] as const) {
-    const text = quote[field];
+    const value = quote[field], text = annotationText(value);
     if (!text) continue;
-    if (footer) footer += field === 'role' ? pull ? QUOTE_PULL_ROLE_SEPARATOR : '\n' : QUOTE_SOURCE_SEPARATOR;
-    else if (pull) footer = QUOTE_PULL_PREFIX;
+    const lead = footer ? field === 'role' ? pull ? QUOTE_PULL_ROLE_SEPARATOR : '\n' : QUOTE_SOURCE_SEPARATOR : pull ? QUOTE_PULL_PREFIX : '';
+    if (lead) { footerRuns.push(lead); footerRunPaths.push(undefined); }
+    footer += lead;
     footerSources.push(source(`${path}.${field}`,text,footer.length));
     footer += text;
+    if (typeof value === 'string') { footerRuns.push(value); footerRunPaths.push(`${path}.${field}`); }
+    else { footerRich = true; value!.forEach((run,index) => { footerRuns.push(run); footerRunPaths.push(`${path}.${field}.${index}`); }); }
   }
   const hasPhoto = photoValue !== undefined, hasFooter = footer !== '', hasBlock = hasPhoto || hasFooter;
   const photoPath = `${path}.photo`, rtl = options.direction === 'rtl';
   const bodyPath = shorthand ? path : `${path}.text`;
   // WI-4 (P17): the body asks for the quote role size and fits down; the marks are the deck language's typographic pair.
-  const marks = quoteMarksFor(options.language);
+  const marks = styled.marks === 'none' || styled.marks === 'large' ? {open: '', close: ''} : quoteMarksFor(options.language);
   const body = add('body',`${marks.open}${quoteText}${marks.close}`,[source(bodyPath,quoteText,marks.open.length)],
     {x:box.x+18,y:box.y+18,width:box.width-36,height:box.height-(hasBlock?94:36)},
     options.bodySize ?? grownRoleSize(QUOTE_NOMINAL_SIZE,options.growth,Math.max(LONE_DISPLAY_SIZES.quote,options.message?messageCeiling('quote',quoteText)??0:0)),options.fontFamilies?.accent??options.fontFamilies?.heading??'sans-serif',pull?400:600,bodyPath,richBody?quoteBodyRuns(richBody,marks):undefined);
   const footerSize = grownRoleSize(17,options.growth,LONE_DISPLAY_SIZES.quoteFooter);
   const attribution = hasFooter ? add('footer',footer,footerSources,
     {x:box.x+18,y:box.y+box.height-58,width:box.width-36,height:40},
-    footerSize,options.fontFamilies?.body??'sans-serif',500,path) : undefined;
+    footerSize,options.fontFamilies?.body??'sans-serif',500,path,footerRich?footerRuns:undefined) : undefined;
+  if (attribution && footerRich) attribution.runPaths = footerRunPaths;
   // A photo with no footer text still sizes from the nominal footer size.
   const footerRequested = attribution?.requestedFontSize ?? gridFontSize(footerSize * scale, minimum);
   const usable = (area:LayoutBox) => [area.x,area.y,area.width,area.height].every(Number.isFinite) && area.width>0 && area.height>0;
@@ -3035,8 +3110,11 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
   // LH-188: a one-message quote's body balances its lines (WI-4, as a heading does), so a growing quote ends in no stub line: "help." alone
   // under a full line stopped its growth at the quote display size.
   const balance = (part:QuoteTextPart) => options.message === true && part.role === 'body';
+  // A footer's run is cited by its own field's path, not by its place in the joined runs.
+  const markerOf = (part:QuoteTextPart) => !options.citationMarker ? undefined : !part.runPaths ? options.citationMarker
+    : (runPath:string) => { const own = part.runPaths![Number(runPath.slice(runPath.lastIndexOf('.')+1))]; return own === undefined ? undefined : options.citationMarker!(own); };
   const fitAs = (part:QuoteTextPart,area:LayoutBox,size:number,floor:number,pitchFrom:number,trackFrom:number):TextFit|RichTextFit => part.runs
-    ? fitRichText(part.runs,area,size,floor,{style:part.style,textMeasurement:options.textMeasurement,...(options.citationMarker?{citationMarker:options.citationMarker}:{}),...(options.direction?{direction:options.direction}:{}),...(Number.isFinite(trackFrom)?{displayFrom:trackFrom,displayPitch:Number.isFinite(pitchFrom)}:{}),...(balance(part)?{balance:true}:{})})
+    ? fitRichText(part.runs,area,size,floor,{style:part.role==='footer'?runBaseStyle(part):part.style,textMeasurement:options.textMeasurement,...(markerOf(part)?{citationMarker:markerOf(part)!}:{}),...(options.direction?{direction:options.direction}:{}),...(Number.isFinite(trackFrom)?{displayFrom:trackFrom,displayPitch:Number.isFinite(pitchFrom)}:{}),...(balance(part)?{balance:true}:{})})
     : fitText(part.text,area,size,floor,displayMeasure(textWidthMeasurer(part.style,options.textMeasurement),part.text,trackFrom),options.direction,balance(part),pitchFrom);
   const fit = (part:QuoteTextPart,area:LayoutBox,size=part.requestedFontSize,floor=minimum):TextFit|RichTextFit|undefined => {
     if (!usable(area)) return undefined;
@@ -3085,7 +3163,7 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
     const minimumBody=body.requestedFontSize===minimum ? preferredBody : fit(body,inner,minimum,minimum)!;
     const preferredBodyHeight=heightOf(preferredBody);
     const minimumBodyHeight=heightOf(minimumBody);
-    interface Selection {bodyBox:LayoutBox;footerBox:LayoutBox;textBox?:LayoutBox;photoBox?:LayoutBox;bodyFit?:TextFit|RichTextFit;footerFit?:TextFit;score:number;overflow:boolean;photoFits:boolean}
+    interface Selection {bodyBox:LayoutBox;footerBox:LayoutBox;textBox?:LayoutBox;photoBox?:LayoutBox;bodyFit?:TextFit|RichTextFit;footerFit?:TextFit|RichTextFit;score:number;overflow:boolean;photoFits:boolean}
     let selected:Selection|undefined;
     // At most two footer sizes: its nominal request and the readability floor. Retain
     // the fitting pair with the least total font reduction. A 40px footer is only a
@@ -3095,7 +3173,7 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
       const diameter=hasPhoto ? PHOTO_RATIO*size : 0, gap=hasPhoto ? PHOTO_GAP*size : 0;
       const textArea={...inner,width:inner.width-diameter-gap,x:rtl?inner.x:inner.x+diameter+gap};
       const natural=attribution ? fit(attribution,textArea,size,size) : undefined;
-      const naturalHeight=natural ? natural.lines.length*natural.lineHeight : 0;
+      const naturalHeight=natural ? heightOf(natural) : 0;
       const blockHeight=Math.max(naturalHeight,diameter);
       const lineHeight=natural?.lineHeight ?? size*1.22;
       const preferredHeight=Math.max(40,blockHeight);
@@ -3155,7 +3233,7 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
   // Conservative occupied line rectangles, not actual glyph outlines. Reserved boxes alone
   // are insufficient: an overflowing body's rendered lines can reach an otherwise fitting footer.
   if (body?.fit && attribution?.fit && body.box.y+heightOf(body.fit) > attribution.box.y+.01 &&
-    attribution.box.y+attribution.fit.lines.length*attribution.fit.lineHeight > body.box.y+.01) {
+    attribution.box.y+heightOf(attribution.fit) > body.box.y+.01) {
     report('part-overlap',path,['body','footer'],'Quote body and footer line boxes overlap; do not accept this layout without more space.');
   } else if (body?.fit && photo && body.box.y+heightOf(body.fit) > photo.box.y+.01) {
     report('part-overlap',path,['body','footer'],'Quote body and photo overlap; do not accept this layout without more space.');
@@ -3179,6 +3257,81 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
     if (lines <= displayLines(tight)) body.style = {...body.style, letterSpacing: DISPLAY_LETTER_SPACING};
   }
   return {bounds,algorithm:'quote-flow-v1',textMeasurement:options.textMeasurement?'provided':'estimated',parts,...(photo?{photo}:{}),...(rule?{rule}:{}),diagnostics,overflow:diagnostics.length>0};
+}
+
+/** Move everything a laid-out quote draws down by `dy`. */
+function moveQuote(layout: QuoteLayout, dy: number): void {
+  const down = (box: LayoutBox): LayoutBox => ({...box, y: box.y + dy});
+  for (const part of layout.parts) { part.box = down(part.box); if (part.fit) part.fit = translateTextFit(part.fit, dy); }
+  if (layout.photo) layout.photo = {...layout.photo, box: down(layout.photo.box), shape: layout.photo.focus ? layout.photo.shape : imageShape('ellipse', down(layout.photo.box))};
+  if (layout.logo) layout.logo = {...layout.logo, box: down(layout.logo.box)};
+  if (layout.mark) layout.mark = {...layout.mark, box: down(layout.mark.box), fit: translateTextFit(layout.mark.fit, dy)};
+}
+/** OPF 0.40: a quote's logo: its height by the attribution's size, its greatest width as a share of the quote's, the room under it, and its frame where its size is unknown. */
+export const QUOTE_LOGO = { height: 2.75, width: 1 / 3, gap: .8, aspect: 3 } as const;
+/** OPF 0.40: the `large` mark: its ink is this many times the body's size high, with this much room under it, and it is at most `most` times the body's size. */
+export const QUOTE_LARGE_MARK = { ink: .95, gap: .3, most: 5 } as const;
+/**
+ * OPF 0.40: a quote with a `large` mark, a logo or its credit first. The quote is laid out as any other in the box less the room of the mark
+ * and the logo; its parts are then set one under the other: the mark over the text, the logo over the photo and the attribution, and that
+ * credit under the quote or, `credit-first`, over it.
+ */
+function layoutStyledQuote(quote: QuoteContent, box: LayoutBox, options: QuoteBodyOptions): QuoteLayout {
+  const {logo, order, ...rest} = quote, scale = options.scale ?? 1, path = options.path ?? 'quote', large = quote.marks === 'large', rtl = options.direction === 'rtl', inset = 18 * scale;
+  // `none` keeps the inner layout out of this function; it draws no marks, as `large` draws none in the text.
+  const plain: QuoteContent = large ? {...rest, marks: 'none'} : rest, open = quoteMarksFor(options.language).open, glyph = open === '„' || open === '‚' ? '“' : open;
+  const rooms = (layout: QuoteLayout) => {
+    const body = layout.parts.find(part => part.role === 'body')!, footer = layout.parts.find(part => part.role === 'footer'), size = body.fit?.fontSize ?? body.minFontSizePx, small = footer?.fit?.fontSize ?? footer?.requestedFontSize ?? Math.max(17 * scale, body.minFontSizePx);
+    let mark: {size: number; top: number; height: number; room: number; requestedStyle: TextStyle; style: TextStyle} | undefined, drawn: {width: number; height: number; room: number} | undefined;
+    if (large) {
+      const requestedStyle: TextStyle = {fontFamily: body.requestedStyle.fontFamily, fontWeight: 700, italic: false, path: `${path}.mark`}, style = resolveTextStyle({...requestedStyle}, options.textMeasurement);
+      // The ink of the glyph in em, from the top of its line: measured where the host can, else core's portable estimate.
+      const outline = measureTextOutline(glyph, 100, style, options.textMeasurement), top = outline?.height ? 1 + outline.y / 100 : QUOTE_MARK.ink.top, high = outline?.height ? outline.height / 100 : QUOTE_MARK.ink.bottom - QUOTE_MARK.ink.top;
+      const own = snapFontSizeDown(Math.min(QUOTE_LARGE_MARK.most, QUOTE_LARGE_MARK.ink / high) * size);
+      mark = {size: own, top: top * own, height: high * own, room: high * own + QUOTE_LARGE_MARK.gap * size, requestedStyle, style};
+    }
+    if (logo !== undefined) {
+      const aspect = options.logoAspect !== undefined && options.logoAspect > 0 ? options.logoAspect : QUOTE_LOGO.aspect, width = Math.min(QUOTE_LOGO.height * small * aspect, Math.max(1, box.width - 2 * inset) * QUOTE_LOGO.width), height = width / aspect;
+      drawn = {width, height, room: height + QUOTE_LOGO.gap * small};
+    }
+    return {mark, logo: drawn, total: (mark?.room ?? 0) + (drawn?.room ?? 0)};
+  };
+  // The room follows the sizes of the text, which can only be smaller in the box less that room.
+  const free = layoutQuote(plain, box, {...options, overflow: 'warn'}), least = Math.min(box.height, 1.22 * free.parts[0]!.minFontSizePx + 2 * inset);
+  let own = rooms(free);
+  const layout = layoutQuote(plain, {...box, height: Math.max(least, box.height - own.total)}, options);
+  own = rooms(layout);
+  const body = layout.parts.find(part => part.role === 'body')!, footer = layout.parts.find(part => part.role === 'footer');
+  const heightOf = (part: QuoteTextPart) => part.fit ? part.fit.placement?.height ?? ('richLines' in part.fit ? (part.fit as RichTextFit).height : part.fit.lines.length * part.fit.lineHeight) : part.box.height;
+  const credit = [...(footer ? [footer.box.y, footer.box.y + heightOf(footer)] : []), ...(layout.photo ? [layout.photo.box.y, layout.photo.box.y + layout.photo.box.height] : [])];
+  const creditTop = Math.min(...credit), creditHeight = credit.length ? Math.max(...credit) - creditTop : 0, bodyHeight = heightOf(body) + (body.fit ? displayDepth(body.fit) : 0);
+  let y = box.y + inset;
+  const setBody = () => {
+    if (own.mark) {
+      const {size, top, requestedStyle, style} = own.mark, area = {x: body.box.x, y: y - top, width: body.box.width, height: size * 1.3};
+      layout.mark = {path: `${path}.mark`, text: glyph, box: area, fit: fitText(glyph, area, size, size, textWidthMeasurer(style, options.textMeasurement), options.direction), style, requestedStyle};
+      y += own.mark.room;
+    }
+    const dy = y - body.box.y;
+    body.box = {...body.box, y}; if (body.fit) body.fit = translateTextFit(body.fit, dy);
+    y += bodyHeight;
+  };
+  const setCredit = () => {
+    if (own.logo) { layout.logo = {path: `${path}.logo`, value: logo, box: {x: rtl ? box.x + box.width - inset - own.logo.width : box.x + inset, y, width: own.logo.width, height: own.logo.height}}; y += credit.length ? own.logo.room : own.logo.height; }
+    if (!credit.length) return;
+    const dy = y - creditTop;
+    if (footer) { footer.box = {...footer.box, y: footer.box.y + dy}; if (footer.fit) footer.fit = translateTextFit(footer.fit, dy); }
+    if (layout.photo) { const frame = {...layout.photo.box, y: layout.photo.box.y + dy}; layout.photo = {...layout.photo, box: frame, shape: imageShape('ellipse', frame)}; }
+    y += creditHeight;
+  };
+  const credited = credit.length > 0 || own.logo !== undefined, between = () => { if (credited) y += inset; };
+  if (order === 'credit-first') { setCredit(); between(); setBody(); } else { setBody(); between(); setCredit(); }
+  const bottom = y;
+  if (bottom > box.y + box.height + .01 && !layout.diagnostics.length) {
+    layout.diagnostics.push({code: 'text-overflow', reason: 'part-outside-cell', path, parts: ['body'], message: 'The quote with its mark, logo and credit is taller than its cell; increase the cell size, shorten the text or leave one of them out.'});
+    if (options.overflow === 'error') throw new OPFCompositionError(layout.diagnostics);
+  }
+  return {...layout, bounds: {...box, height: bottom - box.y}, overflow: layout.diagnostics.length > 0};
 }
 
 /**
@@ -3225,18 +3378,22 @@ const usableBox = (box: LayoutBox): boolean => [box.x, box.y, box.width, box.hei
 
 export interface MetricContent {
   value: string | number;
-  label?: string;
-  description?: string;
+  label?: string | readonly (string | RichTextRun)[];
+  description?: string | readonly (string | RichTextRun)[];
   unit?: string;
   delta?: string | number;
   trend?: 'up' | 'down' | 'flat';
   /** Whether the change is good news; colors the trend arrow and the delta text (see metricTrendColor). */
   sentiment?: MetricSentiment;
+  /** OPF 0.40: a ColorRef for the value, a unit on its line and the filled part of its gauge; engines resolve it. */
+  color?: unknown;
+  /** OPF 0.40: the label above the value, or above its gauge. */
+  order?: 'value-first' | 'label-first';
 }
 /** The text fields of a metric, each laid out as its own part. `sentiment` is metadata, not text. */
-type MetricTextRole = Exclude<keyof MetricContent, 'sentiment'>;
+type MetricTextRole = Exclude<keyof MetricContent, 'sentiment' | 'color' | 'order'>;
 /** Ranges address String(sourceValue), not the numeric token spelling in serialized JSON. */
-export interface MetricTextSource { path: string; value: string | number; start: number; end: number }
+export interface MetricTextSource { path: string; value: string | number | readonly (string | RichTextRun)[]; start: number; end: number }
 export interface MetricTextPart {
   role: MetricTextRole;
   path: string;
@@ -3251,8 +3408,10 @@ export interface MetricTextPart {
   minFontSizePx: number;
   requestedStyle: TextStyle;
   style: TextStyle;
+  /** The runs of a label or description written as TextRun[]; its `fit` is then a RunTextFit. */
+  runs?: readonly (string | RichTextRun)[];
   /** Source-preserving line/segment representation shared with code, with proportional fonts. */
-  fit?: CodeTextFit;
+  fit?: CodeTextFit | RunTextFit;
 }
 export interface MetricLayoutDiagnostic extends LayoutDiagnostic {
   reason: 'invalid-part-box' | 'part-outside-cell' | 'text-fit' | 'part-overlap';
@@ -3507,6 +3666,8 @@ const METRIC_ROLE_SIZES: Readonly<Record<MetricTextRole, number>> = {value: METR
  * most METRIC_GAUGE_VALUE_UNDER of the radius; when that fits nowhere either, the metric is laid out without its gauge (`gaugeDropped`).
  */
 function layoutGaugeMetric(value: string | number | MetricContent, box: LayoutBox, options: MetricLayoutOptions): MetricLayout {
+  if (typeof value === 'object' && value.order === 'label-first' && value.label) return layoutLabelledGauge(value, box, options);
+  if (options.gauge!.style) return layoutStyledGauge(value, box, options);
   const input = options.gauge!, {gauge: _input, ...plainOptions} = options;
   const scale = options.scale ?? 1, minimum = snapFontSizeUp((options.minFontSizePx ?? 16) * scale), gap = 8 * scale;
   const inner: MetricLayoutOptions = {...plainOptions, align: 'center', tile: false, band: false, eyebrow: false, deltaPill: false};
@@ -3519,8 +3680,7 @@ function layoutGaugeMetric(value: string | number | MetricContent, box: LayoutBo
   for (let radius = largest; radius >= smallest - 1e-9; radius *= .9) radii.push(radius);
   if (largest >= smallest - 1e-9 && radii[radii.length - 1]! > smallest + 1e-9) radii.push(smallest);
   const meets = (a: LayoutBox, b: LayoutBox) => a.x < b.x + b.width - .01 && b.x < a.x + a.width - .01 && a.y < b.y + b.height - .01 && b.y < a.y + a.height - .01;
-  // The sizes a value of `size` asks for: every role by the metric's proportions, none under the floor (layoutMetric fits each down from there).
-  const asked = (size: number) => ({...inner, [GAUGE_SIZES]: Object.fromEntries((Object.keys(METRIC_ROLE_SIZES) as MetricTextRole[]).map(role => [role, Math.max(minimum, size * METRIC_ROLE_SIZES[role] / METRIC_ROLE_VALUE_SIZE)]))} as MetricLayoutOptions);
+  const asked = (size: number) => gaugeSizes(inner, size, minimum);
   const valueSize = (layout: MetricLayout) => layout.parts[0]!.fit?.fontSize ?? 0;
   const lineBoxes = (part: MetricTextPart) => part.fit!.sourceLines.map((line, index) => ({x: part.linePositions[index]!.x, top: part.linePositions[index]!.baseline - .75 * part.fit!.fontSize, right: part.linePositions[index]!.x + line.width, baseline: part.linePositions[index]!.baseline}));
   const attempt = (radius: number, under: boolean): MetricLayout | undefined => {
@@ -3576,9 +3736,155 @@ function layoutGaugeMetric(value: string | number | MetricContent, box: LayoutBo
     return layout;
   };
   for (const under of [false, true]) for (const radius of radii) { const layout = attempt(radius, under); if (layout) return layout; }
-  const plain = layoutMetric(value, box, plainOptions), layout: MetricLayout = {...plain, gaugeDropped: true};
+  return withoutGauge(value, box, options);
+}
+const withoutGauge = (value: string | number | MetricContent, box: LayoutBox, {gauge: _gauge, ...options}: MetricLayoutOptions): MetricLayout => {
+  const plain = layoutMetric(value, box, options), layout: MetricLayout = {...plain, gaugeDropped: true};
   if (FIGURE_LINES.has(plain)) FIGURE_LINES.add(layout);
   return layout;
+};
+/** The options a gauge's text is measured with: each role by the metric's own proportions of a value of `size`, none under the floor. */
+const gaugeSizes = (options: MetricLayoutOptions, size: number, minimum: number): MetricLayoutOptions =>
+  ({...options, [GAUGE_SIZES]: Object.fromEntries((Object.keys(METRIC_ROLE_SIZES) as MetricTextRole[]).map(role => [role, Math.max(minimum, size * METRIC_ROLE_SIZES[role] / METRIC_ROLE_VALUE_SIZE)]))} as MetricLayoutOptions);
+/** Move the parts of a laid-out metric that `moves` picks by (`dx`, `dy`); the trend arrow goes with the part it stands before. */
+function moveMetricParts(layout: MetricLayout, moves: (part: MetricTextPart) => boolean, dx: number, dy: number): void {
+  const host = (['delta', 'label', 'description', 'trend'] as const).map(role => layout.parts.find(part => part.role === role && (part.visible || role === 'trend'))).find(Boolean);
+  if (layout.trendBox && host && moves(host)) layout.trendBox = {...layout.trendBox, x: layout.trendBox.x + dx, y: layout.trendBox.y + dy};
+  for (const part of layout.parts) if (moves(part)) {
+    part.box = {...part.box, x: part.box.x + dx, y: part.box.y + dy};
+    part.linePositions = part.linePositions.map(line => ({x: line.x + dx, baseline: line.baseline + dy}));
+    if (part.fit?.placement) part.fit = {...part.fit, placement: {...part.fit.placement, lines: part.fit.placement.lines.map(line => ({...line, x: line.x + dx, y: line.y + dy, baseline: line.baseline + dy, outline: line.outline ? {...line.outline, x: line.outline.x + dx, y: line.outline.y + dy} : null}))}};
+  }
+}
+/**
+ * OPF 0.40: metrics side by side whose gauges differ in height (a ring beside a bar) set their labels on one line, the lowest of them: each is
+ * moved down, never below what the lowest of the row draws. Only rows with a gauge that has a `style`, and only a label under its gauge.
+ */
+function alignGaugeRows(items: readonly ComposedItem[]): void {
+  const parentOf = (item: ComposedItem) => item.path.replace(/\.blocks\.\d+\.metric$/, ''), label = (item: ComposedItem) => item.metricLayout!.parts.find(part => part.role === 'label' && part.visible && part.fit);
+  const foot = (item: ComposedItem) => { const layout = item.metricLayout!; return Math.max(metricBottom(layout), layout.gauge ? layout.gauge.box.y + layout.gauge.box.height : -Infinity); };
+  const left = items.filter(item => item.field === 'metric' && item.metricLayout?.gauge && !item.metricLayout.overflow && !item.frameBox && !item.caption && record(item.value).order !== 'label-first');
+  while (left.length) {
+    const first = left.shift()!, row = [first];
+    for (let index = left.length - 1; index >= 0; index--) { const other = left[index]!; if (parentOf(other) === parentOf(first) && Math.min(other.box.y + other.box.height, first.box.y + first.box.height) - Math.max(other.box.y, first.box.y) > Math.min(other.box.height, first.box.height) / 2) row.push(...left.splice(index, 1)); }
+    if (row.length < 2 || !row.some(item => item.metricLayout!.gauge!.style)) continue;
+    const baseline = (item: ComposedItem) => label(item)?.linePositions[0]?.baseline, line = Math.max(...row.map(item => baseline(item) ?? -Infinity)), low = Math.max(...row.map(foot));
+    for (const item of row) {
+      const own = baseline(item), layout = item.metricLayout!, dy = own === undefined ? 0 : line - own;
+      if (dy <= .01 || foot(item) + dy > low + label(item)!.fit!.fontSize / 4) continue;
+      const down = <T extends { y: number }>(box: T): T => ({ ...box, y: box.y + dy }), gauge = layout.gauge!, moved: MetricLayout = { ...layout, parts: layout.parts.map(part => ({ ...part })), bounds: { ...layout.bounds, height: layout.bounds.height + dy } };
+      moveMetricParts(moved, () => true, 0, dy);
+      if (moved.deltaPill) moved.deltaPill = { ...moved.deltaPill, box: down(moved.deltaPill.box) };
+      moved.gauge = { ...gauge, center: down(gauge.center), box: down(gauge.box), ends: gauge.ends.map(end => ({ ...end, baseline: end.baseline + dy, box: down(end.box) })), ...(gauge.track ? { track: down(gauge.track) } : {}), ...(gauge.cells ? { cells: gauge.cells.map(down) } : {}) };
+      if (FIGURE_LINES.has(layout)) FIGURE_LINES.add(moved);
+      item.metricLayout = moved;
+      item.box = down(item.box);
+      item.text = moved.parts.find(part => part.role === 'value')?.fit;
+    }
+  }
+}
+const metricBottom = (layout: MetricLayout, parts: readonly MetricTextPart[] = layout.parts): number => Math.max(...parts.filter(part => part.visible && part.fit).map(part => part.box.y + (part.fit!.placement?.height ?? part.fit!.lines.length * part.fit!.lineHeight)));
+/** OPF 0.40: a gauge whose metric is `label-first`: the label over the gauge at the size it has under one, and the rest of the metric with its gauge below it. */
+function layoutLabelledGauge(value: MetricContent, box: LayoutBox, options: MetricLayoutOptions): MetricLayout {
+  const {label, order: _order, ...rest} = value, scale = options.scale ?? 1, minimum = snapFontSizeUp((options.minFontSizePx ?? 16) * scale), {gauge: _gauge, ...plain} = options;
+  let below = layoutGaugeMetric(rest, box, options);
+  const sized = below.parts[0]!.fit?.fontSize ?? minimum, area = {...box, height: 1e6};
+  const lead = layoutMetric({value: '0', label: label!}, area, {...gaugeSizes(plain, sized, minimum), align: options.gauge!.style === 'bar' || options.gauge!.style === 'icons' ? options.align : 'center', tile: false, band: false, eyebrow: false, deltaPill: false, display: undefined, growth: undefined} as MetricLayoutOptions);
+  const part = lead.parts.find(entry => entry.role === 'label')!, height = metricBottom(lead, [part]) - part.box.y + 12 * scale;
+  if (box.height - height > 0) below = layoutGaugeMetric(rest, {...box, y: box.y + height, height: box.height - height}, options);
+  if (!below.gauge || below.overflow || box.height <= height) return withoutGauge(value, box, options);
+  moveMetricParts(lead, entry => entry === part, 0, box.y - part.box.y);
+  const parts = [...below.parts, part].sort((a, b) => METRIC_TEXT_ROLES.indexOf(a.role) - METRIC_TEXT_ROLES.indexOf(b.role));
+  const layout: MetricLayout = {...below, parts, bounds: {...box, height: below.bounds.y + below.bounds.height - box.y}};
+  if (FIGURE_LINES.has(below)) FIGURE_LINES.add(layout);
+  return layout;
+}
+const METRIC_TEXT_ROLES: readonly MetricTextRole[] = ['value', 'unit', 'label', 'description', 'delta', 'trend'];
+/** OPF 0.40: the size of a gauge's bar and icons by the value's: the bar's height and length, and an icon's side. */
+export const METRIC_GAUGE_BAR = { height: 1 / 3, length: 4.2 } as const, METRIC_GAUGE_ICON = { side: .85, pitch: 1.05, least: 12, columns: 10 } as const;
+/**
+ * OPF 0.40: a metric whose gauge is a ring, a bar or icons (`gauge.style`). A ring holds the value (and a unit on its line) in its middle, at
+ * most half its radius, and is as large as the box allows while the other fields fit under it. A bar and icons stand under the value at sizes
+ * that follow it, the bar over its ends' labels, and the other fields follow under them. When none fits, the metric is drawn without its gauge.
+ */
+function layoutStyledGauge(value: string | number | MetricContent, box: LayoutBox, options: MetricLayoutOptions): MetricLayout {
+  const {gauge, ...plain} = options, input = gauge!, scale = options.scale ?? 1, minimum = snapFontSizeUp((options.minFontSizePx ?? 16) * scale), gap = 8 * scale, primaryGap = 12 * scale, rtl = options.direction === 'rtl';
+  const inner: MetricLayoutOptions = {...plain, tile: false, band: false, eyebrow: false, deltaPill: false};
+  delete inner.display; delete inner.tileFoot; delete inner.minimumSizes; delete inner.message;
+  const endStyle = resolveTextStyle({fontFamily: options.fontFamilies?.body ?? 'sans-serif', fontWeight: 500, italic: false, path: `${options.path ?? 'metric'}.gauge`}, options.textMeasurement);
+  // The value and a unit on its line; everything else stands under the gauge.
+  const figure = (layout: MetricLayout) => (part: MetricTextPart) => part.role === 'value' || part.role === 'unit' && layout.arrangement === 'inline-unit';
+  const oneLine = (layout: MetricLayout) => !layout.overflow && layout.parts[0]!.fit?.lines.length === 1 && layout.parts[0]!.linePositions.length === 1;
+  const finish = (laid: MetricLayout, drawn: Pick<MetricGaugeLayout, 'center' | 'radius' | 'thickness' | 'ends' | 'inBowl' | 'box'> & Partial<MetricGaugeLayout>): MetricLayout => {
+    const bottom = Math.max(drawn.box.y + drawn.box.height, metricBottom(laid), laid.trendBox ? laid.trendBox.y + laid.trendBox.height : -Infinity);
+    const layout: MetricLayout = {...laid, bounds: {...box, height: bottom - box.y}, gauge: {...metricGaugeGeometry(input, drawn.center, drawn.radius, scale), style: input.style!, ...drawn, endStyle}};
+    if (FIGURE_LINES.has(laid)) FIGURE_LINES.add(layout);
+    return layout;
+  };
+  if (input.style === 'ring') {
+    const largest = Math.min(box.width, box.height, METRIC_GAUGE_RING_MAX_PX * scale) / 2, smallest = METRIC_GAUGE_MIN_WIDTH_PX / 2 * scale, area = {...box, height: 1e6}, centered: MetricLayoutOptions = {...inner, align: 'center'};
+    delete centered.growth; delete centered.roleSizes; delete centered.proportional;
+    for (let radius = largest; radius >= smallest - 1e-9; radius = radius > smallest + 1e-9 ? Math.max(smallest, radius * .95) : 0) {
+      const thickness = radius * METRIC_GAUGE_RING_THICKNESS, room = radius - thickness - Math.max(gap / 2, radius * .06), center = {x: box.x + box.width / 2, y: box.y + radius};
+      let size = Math.max(minimum, snapFontSizeDown(radius / 2));
+      for (let step = 0; step < 40 && size >= minimum - 1e-9; step++, size = size > minimum + 1e-9 ? Math.max(minimum, snapFontSizeDown(size * .95)) : 0) {
+        const laid = layoutMetric(value, area, gaugeSizes(centered, size, minimum)), own = figure(laid), primary = laid.parts[0]!;
+        if (!oneLine(laid)) continue;
+        const parts = laid.parts.filter(own), left = primary.linePositions[0]!.x, right = Math.max(left + primary.fit!.sourceLines[0]!.width, ...parts.slice(1).map(part => part.box.x + part.box.width));
+        if (Math.hypot((right - left) / 2, .36 * primary.fit!.fontSize) > room) continue;
+        const rest = laid.parts.filter(part => !own(part) && part.visible), top = Math.min(...rest.map(part => part.box.y)), under = rest.length ? metricBottom(laid, rest) - top + primaryGap : 0;
+        if (2 * radius + under > box.height + .01) break;
+        moveMetricParts(laid, own, center.x - (left + right) / 2, center.y + .36 * primary.fit!.fontSize - primary.linePositions[0]!.baseline);
+        if (rest.length) moveMetricParts(laid, part => !own(part), 0, box.y + 2 * radius + primaryGap - top);
+        // As an arc's: a ring its cell cuts by its height sets the text smaller than asked, so composition scores the cell by it.
+        const ideal = Math.max(minimum, Math.min(box.width, METRIC_GAUGE_RING_MAX_PX * scale) / 4);
+        for (const part of laid.parts) part.requestedFontSize = Math.max(part.requestedFontSize, gridFontSize(Math.max(minimum, ideal * METRIC_ROLE_SIZES[part.role] / METRIC_ROLE_VALUE_SIZE), part.minFontSizePx));
+        return finish(laid, {center, radius, thickness, ends: [], inBowl: true, box: {x: center.x - radius, y: box.y, width: 2 * radius, height: 2 * radius}});
+      }
+    }
+    return withoutGauge(value, box, options);
+  }
+  const {count, filled} = metricGaugeCount(input), endLine = minimum * 1.22, endWidth = textWidthMeasurer(endStyle, options.textMeasurement);
+  // The rows of icons: at most METRIC_GAUGE_ICON.columns across, the largest icons first, full rows before a ragged one, a grid wider than high before a tall one, then fewer rows.
+  const grid = (side: number) => {
+    let best = {columns: 1, side: 0, score: 0};
+    for (let columns = Math.min(count, METRIC_GAUGE_ICON.columns); columns >= 1; columns--) {
+      const fits = Math.min(side, box.width / (columns * METRIC_GAUGE_ICON.pitch)), score = fits * (count % columns ? .7 : 1) * (columns < Math.ceil(count / columns) ? .4 : 1);
+      if (score > best.score + 1e-9) best = {columns, side: fits, score};
+    }
+    return best;
+  };
+  const bar = input.style === 'bar';
+  for (const share of bar ? [1] : [1, .8, .6, .45, .3]) {
+    let size = snapFontSizeDown(1e4);
+    for (let step = 0; step < 6; step++) {
+      const cells = grid(METRIC_GAUGE_ICON.side * share * Math.min(size, 160 * scale)), pitch = cells.side * METRIC_GAUGE_ICON.pitch, thickness = Math.min(size, 160 * scale) * METRIC_GAUGE_BAR.height;
+      const height = bar ? thickness + gap + endLine : pitch * Math.ceil(count / cells.columns);
+      const start = step ? undefined : Math.min(size, layoutMetric(value, {...box, height: 1e6}, inner).parts[0]!.fit?.fontSize ?? minimum);
+      if (start !== undefined) { size = start; continue; }
+      const room = box.height - height - primaryGap;
+      if (room <= 0) break;
+      const laid = layoutMetric(value, {...box, height: room}, inner), own = figure(laid), primary = laid.parts[0]!;
+      if (laid.overflow || !primary.fit) break;
+      if (primary.fit.fontSize < size - FONT_GRID_EPSILON) { size = primary.fit.fontSize; continue; }
+      if (!bar && cells.side < METRIC_GAUGE_ICON.least * scale) break;
+      const figureBottom = metricBottom(laid, laid.parts.filter(own)), top = figureBottom + primaryGap, factor = laid.alignment === 'right' ? 1 : laid.alignment === 'center' ? .5 : 0;
+      moveMetricParts(laid, part => !own(part), 0, height + primaryGap);
+      if (bar) {
+        const width = Math.min(box.width, Math.max(METRIC_GAUGE_MIN_WIDTH_PX * scale, size * METRIC_GAUGE_BAR.length)), track = {x: box.x + (box.width - width) * factor, y: top, width, height: thickness};
+        const ends = input.ends.map((text, index): MetricGaugeEnd => {
+          const wide = endWidth(text, minimum), left = (index === 0) !== rtl ? track.x : track.x + width - wide;
+          return {text, x: left + wide / 2, baseline: top + thickness + gap + minimum, fontSize: minimum, width: wide, box: {x: left, y: top + thickness + gap, width: wide, height: endLine}};
+        });
+        if (ends[0]!.width + ends[1]!.width + gap > width) break;
+        return finish(laid, {center: {x: track.x + width / 2, y: top + thickness / 2}, radius: width / 2, thickness, track, ends, inBowl: false, box: {...track, height}, ...(rtl ? {rtl: true as const} : {})});
+      }
+      const width = pitch * cells.columns, left = box.x + (box.width - width) * factor, inset = (pitch - cells.side) / 2;
+      const boxes = Array.from({length: count}, (_, index) => { const column = index % cells.columns; return {x: left + pitch * (rtl ? cells.columns - 1 - column : column) + inset, y: top + pitch * Math.floor(index / cells.columns) + inset, width: cells.side, height: cells.side}; });
+      return finish(laid, {center: {x: left + width / 2, y: top + height / 2}, radius: width / 2, thickness: 0, cells: boxes, filled, ...(input.icon ? {icon: input.icon} : {}), ends: [], inBowl: false, box: {x: left, y: top, width, height}, ...(rtl ? {rtl: true as const} : {})});
+    }
+  }
+  return withoutGauge(value, box, options);
 }
 
 /**
@@ -3594,7 +3900,7 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
   const metric = scalar ? {value} : value;
   const isValue = (input: unknown) => typeof input === 'string' || typeof input === 'number' && Number.isFinite(input);
   if (!metric || Array.isArray(metric) || !isValue(metric.value) ||
-      [metric.label,metric.description,metric.unit].some(field=>field!==undefined&&typeof field!=='string') ||
+      [metric.label,metric.description].some(field=>field!==undefined&&typeof field!=='string'&&!Array.isArray(field)) || metric.unit!==undefined&&typeof metric.unit!=='string' ||
       metric.delta!==undefined&&!isValue(metric.delta) ||
       metric.trend!==undefined&&!['up','down','flat'].includes(metric.trend)||
       metric.sentiment!==undefined&&!['positive','negative','neutral'].includes(metric.sentiment)) {
@@ -3624,7 +3930,8 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
     return plainLayout;
   }
   // LH-15: a band is start-aligned.
-  const requestedAlignment=options.band?'left':options.align??'center';
+  const labelFirst=(metric as MetricContent).order==='label-first',band=options.band&&!labelFirst;
+  const requestedAlignment=band?'left':options.align??'center';
   if (!['left','center','right'].includes(requestedAlignment)) throw new RangeError('Invalid metric alignment.');
   const sourcePath=options.path??'metric',parts:MetricTextPart[]=[],diagnostics:MetricLayoutDiagnostic[]=[];
   // opf#1593: the text under a lone figure grows past LONE_PLAIN_SIZES only as far as it stays on one line.
@@ -3640,7 +3947,7 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
     if (sourceValue===undefined) continue;
     // LH-141: a number as the value prints it groups its thousands by the deck language (`language`); a string is the author's own text.
     // Wave 6 (LH-141 with LH-137): so does a number as the delta, which the pill draws beside the grouped value.
-    const text=(role==='value'||role==='delta')&&typeof sourceValue==='number'?formatNumber(sourceValue,options.language,{group:Math.abs(sourceValue)>=NUMBER_GROUPING_MIN}):String(sourceValue),path=scalar?sourcePath:`${sourcePath}.${role}`;
+    const text=(role==='value'||role==='delta')&&typeof sourceValue==='number'?formatNumber(sourceValue,options.language,{group:Math.abs(sourceValue)>=NUMBER_GROUPING_MIN}):annotationText(sourceValue),path=scalar?sourcePath:`${sourcePath}.${role}`;
     // WI-1: the value asks for its role size (76 px) whatever the box; the box only limits it, and fitValue fits it down on overflow.
     // LH-68: a tile's value asks for METRIC_TILE_VALUE_SHARE of the tile, between its role size and three times it (SCO-1: the figure grows
     // into the tile). LH-48: a lone metric grows.
@@ -3659,6 +3966,7 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
     const part:MetricTextPart={role,path,text,sources:[{path,value:sourceValue,start:0,end:text.length}],visible:role==='value'||text.length>0,linePositions:[],
       box:{...box,height:0},requestedFontSize:gridFontSize(nominal,least),minFontSizePx:least,requestedStyle,style:resolveTextStyle({...requestedStyle},options.textMeasurement)};
     if (!part.visible) part.fit={lines:[],sourceLines:[],fontSize:part.requestedFontSize,lineHeight:part.requestedFontSize*1.22,tabSize:4,tabWidth:0,overflow:false};
+    if (Array.isArray(sourceValue)&&part.visible) { part.runs=sourceValue as readonly (string|RichTextRun)[]; part.minFontSizePx=snapFontSizeUp(richMinimum(part.runs,part.requestedFontSize,least)); part.requestedFontSize=Math.max(part.requestedFontSize,part.minFontSizePx); }
     parts.push(part);
   }
   // LH-53: the trend takes no line of its own: its arrow sits before the delta, else the label, else the description (the host), which is
@@ -3678,7 +3986,7 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
   // LH-137: the delta drawn in a pill (pillPlacement): above the value as its lead, or beside the value's line (out of the stack).
   const pillPart=pillPlacement?parts.find(part=>part.role==='delta'&&part.visible):undefined,pillAbove=pillPlacement==='above'?pillPart:undefined,pillBeside=pillPlacement==='beside'?pillPart:undefined;
   const pillPadY=(size:number)=>size*METRIC_PILL_PAD_Y,pillWidth=(part:MetricTextPart,fit:CodeTextFit)=>naturalWidth(part,fit)+(part===arrowHost?arrowRoom(fit.fontSize):0)+2*fit.fontSize*METRIC_PILL_PAD_X;
-  const lineInk=(part:MetricTextPart,fit:CodeTextFit):TextLineInk[]=>fit.sourceLines.map((line,index)=>{
+  const lineInk=(part:MetricTextPart,fit:CodeTextFit):TextLineInk[]=>'richLines' in fit?runLineInk(fit as RunTextFit,options.textMeasurement):fit.sourceLines.map((line,index)=>{
     let outline:LayoutBox|null=null;
     for(const segment of line.segments) {
       if(segment.kind!=='text')continue;
@@ -3710,7 +4018,8 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
     if (!fit) {
       // LH-189: the value at a display size takes the display letterSpacing (written into its style below).
       const from=part.role==='value'?valueFrom:Infinity;
-      fit=fitCodeText(part.text,{...box,width:hasOutlines?Math.max(Number.MIN_VALUE,width-2*rasterPadding):width},size,size,scale,displayMeasure(textWidthMeasurer(part.style,options.textMeasurement),part.text,part.style.letterSpacing?Infinity:from),options.direction);
+      const available=hasOutlines?Math.max(Number.MIN_VALUE,width-2*rasterPadding):width;
+      fit=part.runs?fitRunText(part.runs,part.text,available,size,part,options):fitCodeText(part.text,{...box,width:available},size,size,scale,displayMeasure(textWidthMeasurer(part.style,options.textMeasurement),part.text,part.style.letterSpacing?Infinity:from),options.direction);
       fit=place(part,fit,width);
       if (!Number.isFinite(occupied(fit))) throw new RangeError('Metric text layout exceeds finite coordinates.');
       cache.set(key,fit);
@@ -3775,7 +4084,7 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
     const unitWidth=unit&&measuredUnit?naturalWidth(unit,measuredUnit):0;
     const unitFit=unit&&measuredUnit&&unitWidth>0?place(unit,measuredUnit,unitWidth):measuredUnit;
     const inline=unitFit?.lines.length===1&&unitWidth>0&&unitWidth<=box.width*.35&&unitWidth+gap<box.width;
-    for (const arrangement of [...(options.band?['band']:[]),...(inline?['inline-unit','stacked']:['stacked'])] as MetricLayout['arrangement'][]) {
+    for (const arrangement of [...(band?['band']:[]),...(inline?['inline-unit','stacked']:['stacked'])] as MetricLayout['arrangement'][]) {
       // LH-15: a band that fits is kept.
       if (arrangement!=='band'&&selected?.arrangement==='band'&&!selected.overflow) continue;
       attempts++;
@@ -3805,7 +4114,7 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
       // LH-135: so does an eyebrow label.
       // LH-137: a pill above the value leads (after an eyebrow label), inset by its padding; a pill beside it leaves the stack and takes
       // room on the value's line.
-      const lead=[...(options.tile||options.eyebrow?metadata.filter(part=>part.role==='label'):[]),...(pillAbove?[pillAbove]:[])];
+      const lead=[...(options.tile||options.eyebrow||labelFirst?metadata.filter(part=>part.role==='label'):[]),...(pillAbove?[pillAbove]:[])];
       const tail=metadata.filter(part=>(arrangement!=='inline-unit'||part!==unit)&&!lead.includes(part)&&part!==pillBeside);
       const tailHeight=tail.reduce((sum,part)=>sum+occupied(measured.get(part)!),0)+Math.max(0,tail.length-1)*gap;
       const leadPad=(part:MetricTextPart)=>part===pillAbove?pillPadY(measured.get(part)!.fontSize):0;
@@ -3939,7 +4248,7 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
       part.fit={...part.fit,placement:{...part.fit.placement,lines:part.fit.placement.lines.map(line=>({...line,x:line.x+part.box.x,y:line.y+part.box.y,baseline:line.baseline+part.box.y,outline:line.outline?{...line.outline,x:line.outline.x+part.box.x,y:line.outline.y+part.box.y}:null}))}};
       part.linePositions=part.fit.placement!.lines.map(({x,baseline})=>({x,baseline}));
     } else part.linePositions=part.fit.sourceLines.map((line,index)=>({
-      x:part.box.x+(part.box.width-line.width)*alignmentFactor,baseline:part.box.y+part.fit!.fontSize+index*part.fit!.lineHeight,
+      x:part.box.x+(part.box.width-line.width)*alignmentFactor,baseline:part.box.y+('richLines' in part.fit!?(part.fit as RunTextFit).richLines[index]!.baseline:part.fit!.fontSize+index*part.fit!.lineHeight),
     }));
   };
   for (const part of parts) position(part);
@@ -4059,8 +4368,8 @@ const LINEAR_COVER_MARGIN = .1;
 const TIMELINE_FLOOR_OFFSET = 1000;
 /** LH-41: several timelines in one region stack in one column of bands while each band is at least this tall (reference pixels). */
 const TIMELINE_BAND_MIN_HEIGHT = 56;
-export interface TimelineEvent { when?: string; what: string; description?: string; status?: TimelineStatus; duration?: number }
-export interface TimelineContent { name?: string; description?: string; events: TimelineEvent[] }
+export interface TimelineEvent { when?: string; what: string | readonly (string | RichTextRun)[]; description?: string | readonly (string | RichTextRun)[]; status?: TimelineStatus; duration?: number }
+export interface TimelineContent { name?: string; description?: string | readonly (string | RichTextRun)[]; events: TimelineEvent[] }
 export interface TimelineTextPart {
   /** `status` (LH-121) is a generated word under the label, never a source field: such parts are in `statusLabels`, not `parts`. */
   role: 'name' | 'description' | 'when' | 'what' | 'event-description' | 'status';
@@ -4079,7 +4388,9 @@ export interface TimelineTextPart {
   minFontSizePx: number;
   requestedStyle: TextStyle;
   style: TextStyle;
-  fit?: SourceTextFit;
+  /** The runs of a label or description written as TextRun[]; its `fit` is then a RunTextFit. */
+  runs?: readonly (string | RichTextRun)[];
+  fit?: SourceTextFit | RunTextFit;
 }
 export interface TimelineLayoutDiagnostic extends LayoutDiagnostic {
   reason: 'text-fit' | 'part-outside-cell' | 'event-space';
@@ -4161,9 +4472,9 @@ export interface TimelineLayoutOptions extends QuoteLayoutOptions {
 export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent, box: LayoutBox, options: TimelineLayoutOptions = {}): TimelineLayout {
   const shorthand=Array.isArray(value),timeline=(shorthand?{events:value}:value) as TimelineContent;
   if(!timeline||!Array.isArray(timeline.events)||!timeline.events.length||
-    [timeline.name,timeline.description].some(field=>field!==undefined&&typeof field!=='string')||
-    timeline.events.some(event=>!event||typeof event.what!=='string'||[event.when,event.description].some(field=>field!==undefined&&typeof field!=='string'))) {
-    throw new TypeError('Timeline content requires ordered events with string labels and optional string metadata.');
+    timeline.name!==undefined&&typeof timeline.name!=='string'||!textOrRuns(timeline.description)||
+    timeline.events.some(event=>!event||event.what===undefined||!textOrRuns(event.what)||!textOrRuns(event.description)||event.when!==undefined&&typeof event.when!=='string')) {
+    throw new TypeError('Timeline content requires ordered events with labels (a string or TextRun[]) and optional metadata.');
   }
   if(timeline.events.some(event=>event.status!==undefined&&!TIMELINE_STATUS_VALUES.includes(event.status)))throw new TypeError("Timeline event status must be 'done', 'current' or 'planned'.");
   const durations=timelineDurationFractions(timeline.events.map(event=>event.duration));
@@ -4174,12 +4485,14 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
   if(outlines&&typeof options.textMeasurement?.outlineBounds!=='function')throw new TypeError('Text outline provider must be a function.');
   const path=options.path??'timeline',eventPath=(index:number)=>shorthand?`${path}.${index}`:`${path}.events.${index}`;
   const fonts=resolveFontFamilies(options.fontFamilies),source:TimelineTextPart[]=[],roles=options.compact?TIMELINE_COMPACT_SIZES:TIMELINE_ROLE_SIZES,sizeScale=Math.max(1,Number.isFinite(options.sizeScale)?options.sizeScale!:1);
-  const add=(role:TimelineTextPart['role'],text:string|undefined,partPath:string,weight:number,eventIndex?:number)=>{
-    if(text===undefined)return;
+  const add=(role:TimelineTextPart['role'],value:string|readonly (string|RichTextRun)[]|undefined,partPath:string,weight:number,eventIndex?:number)=>{
+    if(value===undefined)return;
+    const text=annotationText(value);
     // A current event's label is bold ("we are here"); every other part keeps its weight.
     const status=eventIndex===undefined?undefined:timeline.events[eventIndex]!.status;
     const requestedStyle:TextStyle={fontFamily:fonts.body,fontWeight:status==='current'&&role==='what'?700:weight,italic:false,path:partPath};
     source.push({role,eventIndex,...(status?{status}:{}),path:partPath,text,sources:[{path:partPath,start:0,end:text.length}],box:{...box},alignment:'center',requestedFontSize:gridFontSize(roles[role]*scale*sizeScale,minimum),minFontSizePx:minimum,requestedStyle,style:resolveTextStyle({...requestedStyle},options.textMeasurement)});
+    if(typeof value!=='string'){const part=source.at(-1)!;part.runs=value;part.minFontSizePx=snapFontSizeUp(richMinimum(value,part.requestedFontSize,minimum));part.requestedFontSize=Math.max(part.requestedFontSize,part.minFontSizePx);}
   };
   add('name',timeline.name,`${path}.name`,700);add('description',timeline.description,`${path}.description`,400);
   // LH-121: the status word sits right under the label, before the event's description.
@@ -4195,8 +4508,9 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
   const measure=(part:TimelineTextPart,size:number,width:number,alignment:TimelineTextPart['alignment'])=>{
     const key=JSON.stringify([part.path,size,width,alignment]);let measured=cache.get(key);
     if(measured)return measured;
-    const fit=fitText(part.text,{x:0,y:0,width:Math.max(Number.MIN_VALUE,width-(outlines?2*padding:0)),height:Number.MAX_VALUE},size,size,textWidthMeasurer(part.style,options.textMeasurement),options.direction);
-    const ink:TextLineInk[]=fit.sourceLines.map((line,index)=>{
+    const available=Math.max(Number.MIN_VALUE,width-(outlines?2*padding:0));
+    const fit=part.runs?fitRunText(part.runs,part.text,available,size,part,options):fitText(part.text,{x:0,y:0,width:available,height:Number.MAX_VALUE},size,size,textWidthMeasurer(part.style,options.textMeasurement),options.direction);
+    const ink:TextLineInk[]='richLines' in fit?runLineInk(fit as RunTextFit,options.textMeasurement):fit.sourceLines.map((line,index)=>{
       let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity,hasInk=false;
       if(outlines)for(const segment of line.segments)if(segment.kind==='text'){
         const outline=measureTextOutline(inkText(part.text.slice(segment.start,segment.end),line),size,part.style,options.textMeasurement);
@@ -4215,7 +4529,7 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
   // LH-16: ranged labels never shrink, whatever offset a stack or a cap asks for (placement); their natural height (intrinsic) is measured
   // at the same sizes, so a stack gives a duration timeline the height it is drawn in (RR-105).
   const effectiveOffset=durations?Math.max(0,offset):offset;
-  const sizeAt=(part:TimelineTextPart,reduction:number)=>gridFontSize(part.requestedFontSize+(effectiveOffset-reduction)*scale,minimum);
+  const sizeAt=(part:TimelineTextPart,reduction:number)=>gridFontSize(part.requestedFontSize+(effectiveOffset-reduction)*scale,part.minFontSizePx);
   let reductionLimit=0;
   for(const part of source)reductionLimit=Math.max(reductionLimit,(part.requestedFontSize+offset*scale-minimum)/scale);
   const reductions=durations?0:Math.min(24+Math.max(0,Math.ceil(offset)),Math.ceil(reductionLimit));
@@ -5109,6 +5423,62 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
   return layout;
 }
 
+/** A string or TextRun[] (or nothing): what a text field that takes styled text holds. */
+const textOrRuns = (value: unknown): boolean => value === undefined || typeof value === 'string' || Array.isArray(value);
+/** A rich text of a metric or a timeline: the rich lines, and the source lines the layout of a plain text has (one height for every line). */
+export interface RunTextFit extends SourceTextFit { richLines: RichTextLine[]; height: number }
+/**
+ * The style the runs of a small text start from. A medium or semibold text can be resolved to a face with a family name of its own ("Roboto
+ * Medium"), which holds no other weight; the family that was asked for lets a bold run find its bold face.
+ */
+function runBaseStyle(part: { style: TextStyle; requestedStyle: TextStyle }): TextStyle {
+  return { ...part.style, sourceFontFamily: part.style.sourceFontFamily ?? part.requestedStyle.fontFamily };
+}
+/**
+ * Fit runs at one size and report them both ways: `richLines` for drawing, and `sourceLines` (offsets into the joined text, a segment per
+ * fragment) for the layout that places plain and rich parts alike. A written run size keeps its share of the part's requested size.
+ */
+function fitRunText(runs: readonly (string | RichTextRun)[], text: string, width: number, size: number, part: { style: TextStyle; requestedStyle: TextStyle; requestedFontSize: number; minFontSizePx: number; path: string }, options: { textMeasurement?: TextMeasurement; direction?: TextDirection; fontFamilies?: Partial<FontFamilies>; citationMarker?: (runPath: string) => string | undefined }): RunTextFit {
+  const fit = richTextLayouter(runs, { x: 0, y: 0, width, height: Number.MAX_VALUE }, part.requestedFontSize, {
+    style: { ...runBaseStyle(part), path: part.path }, uniformLineHeight: true, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}),
+    ...(options.textMeasurement ? { textMeasurement: options.textMeasurement } : {}), ...(options.direction ? { direction: options.direction } : {}),
+    ...(options.citationMarker ? { citationMarker: options.citationMarker } : {}),
+  }, part.minFontSizePx)(size);
+  const starts: number[] = [];
+  let offset = 0;
+  for (const run of runs) { starts.push(offset); offset += typeof run === 'string' ? run.length : run.text.length; }
+  let at = 0;
+  const sourceLines = fit.lines.map((line, index): TextLineSource => {
+    const start = at, end = start + line.length, last = index === fit.lines.length - 1;
+    const hard = last ? '' : /^(?:\r\n|\r|\n)/.exec(text.slice(end))?.[0] ?? '', rich = fit.richLines[index]!;
+    at = end + hard.length;
+    return {
+      start, end, nextStart: at, boundary: last ? 'end' : hard ? 'hard' : 'soft', width: rich.width,
+      ...(rich.hang !== undefined ? { hang: rich.hang } : {}), ...(rich.advance !== undefined ? { advance: rich.advance } : {}),
+      segments: rich.fragments.filter(fragment => fragment.kind !== 'marker').map(fragment => ({ kind: fragment.kind === 'tab' ? 'tab' : 'text', start: starts[fragment.runIndex]! + fragment.start, end: starts[fragment.runIndex]! + fragment.end, x: fragment.x, width: fragment.width })),
+    };
+  });
+  return { ...fit, sourceLines, tabSize: 4, tabWidth: textWidthMeasurer(part.style, options.textMeasurement)(' ', fit.fontSize) * 4 };
+}
+/** The measured ink of each line of a rich text, every fragment in its own style and size. */
+function runLineInk(fit: { richLines: readonly RichTextLine[] }, textMeasurement?: TextMeasurement): TextLineInk[] {
+  return fit.richLines.map(line => {
+    let outline: LayoutBox | null = null;
+    for (const fragment of line.fragments) {
+      if (fragment.kind === 'tab') continue;
+      const bounds = measureTextOutline(inkText(fragment.text, line), fragment.fontSize, fragment.style, textMeasurement);
+      if (!bounds) continue;
+      const next: LayoutBox = { ...bounds, x: fragment.x + bounds.x, y: fragment.baselineShift + bounds.y };
+      if (!outline) outline = next;
+      else {
+        const right = Math.max(outline.x + outline.width, next.x + next.width), bottom = Math.max(outline.y + outline.height, next.y + next.height), x = Math.min(outline.x, next.x), y = Math.min(outline.y, next.y);
+        outline = { x, y, width: right - x, height: bottom - y };
+      }
+    }
+    return { width: line.width, ...hangOf(line), y: line.y, baseline: line.baseline, height: line.height, outline };
+  });
+}
+
 export type ListText = string | readonly (string | RichTextRun)[];
 export type ListValue = ListText | {text:ListText; description?:ListText; level?:number; start?:number; bullet?:'none'};
 export interface ListEntryLayout {
@@ -5431,7 +5801,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
   const numberChipAt=(number:ListNumber|undefined,index:number,start:number,rtl:boolean,cy:number,fontSize:number,width:number)=>{
     const colors=numberColors(number);
     if(!number?.chip||!colors)return undefined;
-    const diameter=numberChipSide(index,fontSize,width),cx=rtl?start-diameter/2:start+diameter/2,shape=number.chip.shape;
+    const diameter=numberChipSide(index,fontSize,width),cx=rtl?start-diameter/2:start+diameter/2,shape=presetOfShape(number.chip.shape);
     let outline:string|undefined;
     if(shape!==undefined&&shape!=='ellipse'&&isPresetShape(shape)){const drawn=composeShape({shape},{x:cx-diameter/2,y:cy-diameter/2,width:diameter,height:diameter},{scale:1,aspect:0});const filled=drawn.paths.filter(part=>part.fill!=='none').map(part=>part.d);if(filled.length)outline=filled.join(' ');}
     return {chip:{cx,cy,diameter,...(shape!==undefined&&shape!=='ellipse'&&isPresetShape(shape)?{shape}:{}),...(outline?{path:outline}:{}),colors},shift:(diameter-width)/2};
@@ -5720,6 +6090,10 @@ function contentText(field: string, value: unknown): string | undefined {
 }
 /** LH-117: the share of a column's body cells that must read as numbers (numericText) for the column to align as numbers. */
 export const TABLE_NUMERIC_SHARE = 0.75;
+/** OPF 0.40: an icon in a table cell is this many times the size of the table's text high; the room between it and the text after it, as a share of its side. */
+const TABLE_ICON_TEXT = 1.15, TABLE_ICON_GAP = 0.4;
+/** OPF 0.40: how far an icon that says "no" (absentIcon) is mixed from the cell's fill toward the text color. */
+const TABLE_ABSENT_ICON_MIX = 0.6;
 export interface TableLayoutOptions {
   /** LH-106: the language in effect (the slide's, else the deck's), whose numbering system a number cell is shown in. */
   language?: string;
@@ -5748,6 +6122,10 @@ export interface TableLayoutOptions {
   rowHeight?: number;
   /** LH-113: the body rows (0-based, after the header) drawn on the highlight tint (`ComposedItem.tableHighlight`); their cells are `highlighted`. */
   highlight?: readonly number[];
+  /** OPF 0.40: the grid columns drawn highlighted (`ComposedItem.tableHighlightColumns`): the header cell in the highlight color, the body cells on its tint. */
+  highlightColumns?: readonly number[];
+  /** OPF 0.40: the table's style with design.table under it (`ComposedItem.tableLook`); absent, the table's own `style` alone. */
+  look?: TableLook;
   /**
    * FR-07: how the scheme names of `table.colorScale` resolve (the effective color scheme), with the scheme's text and background colors.
    * With it a table that has a color scale gives each number cell of the named columns its fill and text color (`TableCellLayout.scaled`).
@@ -5771,10 +6149,18 @@ export interface TableCellLayout {
   fit: TextFit | RichTextFit;
   /** Paragraph direction of the cell text; present only in a right-to-left deck. */
   direction?: TextDirection;
-  /** LH-113: a body cell of a highlighted row: without a fill of its own it takes the highlight tint (core `tableHighlightColor`). */
+  /** LH-113: a body cell of a highlighted row or column: without a fill of its own it takes the highlight tint (core `tableHighlightColor`). OPF 0.40: a header cell of a highlighted column takes the highlight color itself. */
   highlighted?: true;
   /** FR-07: the fill and the text color the table's color scale gives this number cell (`#RRGGBB`). A fill of the cell's own wins and has none here; it also wins over the highlight tint. */
   scaled?: {fill: string; text: string};
+  /** OPF 0.40: what the table's look gives the cell under its own style (`tableCellFill` and the engines read it); absent, the table draws as always. */
+  look?: TableCellLook;
+  /** OPF 0.40: in a table with a `gap`, the box the cell's fill covers: `box` less half a gap on every side it shares. */
+  tile?: LayoutBox;
+  /** OPF 0.40: the insets of the text in reference pixels, where the gap or an icon adds to the cell's own. */
+  inset?: Record<'top' | 'right' | 'bottom' | 'left', number>;
+  /** OPF 0.40: the cell's icon: where it is drawn, the `icon` as written, what it says, and its path. */
+  icon?: { box: LayoutBox; value: unknown; path: string; alt?: string };
 }
 export interface TableRowLayout { box: LayoutBox; cells: TableCellLayout[] }
 export interface TableLayout {
@@ -5848,13 +6234,27 @@ function measureTableLayout(value: unknown, box: LayoutBox, options: TableLayout
   const headerRows=Number(grid.hasHeaders),highlighted=new Set(options.highlight??[]);
   // FR-07: the color scale's fill and text color of each shaded number cell (body row, column).
   const scaleOf=options.colorScale?resolveTableColorScale(inline,options.colorScale,resolveTableData(value,options.presentation).types):undefined;
+  // OPF 0.40: the table's look, its gap and its icons. An icon is a little larger than the text it stands in or before.
+  const look=options.look??resolveTableLook([record(inline).style]),gap=tableGap(inline),looked=gap>0||!plainLines(look);
+  const highlightedColumns=new Set(options.highlightColumns??[]);
+  const lastColumn=(cell:TableGridCell)=>cell.column+cell.colSpan===grid.columnCount,startSide=options.direction==='rtl'?'right' as const:'left' as const,endSide=options.direction==='rtl'?'left' as const:'right' as const;
+  const iconSide=(cell:TableGridCell)=>{const own=record(cell.icon).size;return typeof own==='number'&&Number.isFinite(own)&&own>0?own:requested/scale*TABLE_ICON_TEXT;};
+  const iconOnly=(cell:TableGridCell)=>cell.icon!==undefined&&(cell.value===null||cell.value===undefined);
+  // A column whose cells are mostly icons alone centers them, its header and the rest of its cells.
+  const iconColumns=new Set(Array.from({length:grid.columnCount},(_,column)=>column).filter(column=>{
+    const body=grid.rows.flat().filter(cell=>!cell.header&&cell.column===column&&cell.colSpan===1);
+    return body.filter(iconOnly).length>=Math.max(1,TABLE_NUMERIC_SHARE*body.length);
+  }));
   const cells=grid.rows.flat().map(cell=>{
     const padding={...TABLE_CELL_PADDING,...cell.style.padding};
+    const paired=cell.icon!==undefined&&!iconOnly(cell);
+    if(gap){if(cell.row>0)padding.top+=gap/2;if(cell.row+cell.rowSpan<grid.rowCount)padding.bottom+=gap/2;if(cell.column>0)padding[startSide]+=gap/2;if(!lastColumn(cell))padding[endSide]+=gap/2;}
+    if(paired)padding[startSide]+=iconSide(cell)*(1+TABLE_ICON_GAP);
     const width=0;
     const style={fontFamily:options.fontFamily??'sans-serif',fontWeight:(cell.style.bold??cell.header)?700:400,italic:false,path:cell.valuePath};
     const numericDefault = cell.colSpan === 1 && numericColumns.has(cell.column);
-    const alignment = cell.style.align ?? (cell.header ? undefined : columnAlign.get(cell.column)) ?? options.alignment ?? (numericDefault ? (options.direction === 'rtl' ? 'left' : 'right') : 'left');
-    return {...cell,padding,width,textStyle:style,alignment};
+    const alignment = cell.style.align ?? (cell.header ? undefined : columnAlign.get(cell.column)) ?? options.alignment ?? (numericDefault ? (options.direction === 'rtl' ? 'left' : 'right') : iconOnly(cell) || iconColumns.has(cell.column) || (gap > 0 && cell.column > 0) ? 'center' : 'left');
+    return {...cell,padding,adjusted:gap>0||paired,width,textStyle:style,alignment};
   });
   const columnWidths=Array<number>(columnCount).fill(box.width/columnCount);
   // FR-25 (0.38): the authored sizes, in reference pixels. A fixed column keeps its width (never grown by the table's spare width);
@@ -5871,7 +6271,7 @@ function measureTableLayout(value: unknown, box: LayoutBox, options: TableLayout
   const cellLeast=(cell:typeof cells[number])=>{const written=writtenOf.get(cell);return written?Math.min(minimum,...written.sizes,...(written.unsized?[requested]:[])):minimum;};
   const cellMinimum=(cell:typeof cells[number])=>Array.isArray(cell.value)?richMinimum(cell.value,requested,minimum,true):minimum;
   // A rich cell laid out at the trial size `size` (requested-relative): its base is drawn at `size` of `cellBase`, its runs at `size / requested` of their own size.
-  const richCell=(cell:typeof cells[number],textBox:LayoutBox,size:number,direction?:TextDirection)=>richTextLayouter(cell.value as readonly (string|RichTextRun)[],textBox,cellBase(cell),{style:cell.textStyle,...(options.codeFontFamily?{codeFontFamily:options.codeFontFamily}:{}),textMeasurement:options.textMeasurement,uniformLineHeight:true,...(direction?{direction}:{})},cellLeast(cell))(size*cellBase(cell)/requested);
+  const richCell=(cell:typeof cells[number],textBox:LayoutBox,size:number,direction?:TextDirection)=>richTextLayouter(cell.value as readonly (string|RichTextRun)[],textBox,cellBase(cell),{style:cell.textStyle,...(options.codeFontFamily?{codeFontFamily:options.codeFontFamily}:{}),textMeasurement:options.textMeasurement,...(cell.paragraphs?{paragraphAlign:true}:{uniformLineHeight:true}),...(direction?{direction}:{})},cellLeast(cell))(size*cellBase(cell)/requested);
   // RR-90: every cell is set at one trial size (the table shrinks together toward the floor, see the loop below). A run's own
   // fontSize stays relative to the nominal size, so `requested` is the reference and `trial` the size the cells are drawn at.
   let trial=requested;
@@ -5899,6 +6299,8 @@ function measureTableLayout(value: unknown, box: LayoutBox, options: TableLayout
       }
     }
     const padding=horizontalPadding(cell),slack=.5*scale;
+    // OPF 0.40: a cell that is only an icon is at least as wide as it.
+    if(iconOnly(cell)){const wide=iconSide(cell)*scale+padding;return {min:wide,max:wide};}
     return {min:widest>0?widest+padding+slack:padding,max:Math.max(longest+padding+slack,padding)};
   };
   let naturalWidth=0,minimumWidth=0;
@@ -5943,7 +6345,27 @@ function measureTableLayout(value: unknown, box: LayoutBox, options: TableLayout
     const fit=Array.isArray(cell.value)
       ?richCell(cell,textBox,size)
       :fitText(flatten(cell.value),textBox,size,size,textWidthMeasurer(resolveTextStyle(cell.textStyle,options.textMeasurement),options.textMeasurement));
-    return textHeight(fit)+(cell.padding.top+cell.padding.bottom)*scale;
+    return Math.max(textHeight(fit),cell.icon!==undefined?iconSide(cell)*scale:0)+(cell.padding.top+cell.padding.bottom)*scale;
+  };
+  // OPF 0.40: a tile is the cell less half the gap on every side it shares.
+  const tileOf=(cell:TableGridCell,cellBox:LayoutBox):LayoutBox=>{
+    const half=gap*scale/2,first=options.direction==='rtl'?lastColumn(cell):cell.column===0,last=options.direction==='rtl'?cell.column===0:lastColumn(cell);
+    const left=first?0:half,right=last?0:half,top=cell.row===0?0:half,bottom=cell.row+cell.rowSpan===grid.rowCount?0:half;
+    return {x:cellBox.x+left,y:cellBox.y+top,width:Math.max(0,cellBox.width-left-right),height:Math.max(0,cellBox.height-top-bottom)};
+  };
+  // The icon alone, where the cell's text would be; or before the text, beside the start of its widest line, in the room the inset keeps.
+  const iconBox=(cell:typeof cells[number],cellBox:LayoutBox,textBox:LayoutBox,fit:TextFit|RichTextFit,height:number):LayoutBox=>{
+    const alone=iconOnly(cell),side=Math.min(iconSide(cell)*scale,cellBox.height,cellBox.width),factor=cell.alignment==='center'?.5:cell.alignment==='right'?1:0;
+    const inner=cellBox.height-(cell.padding.top+cell.padding.bottom)*scale,at=cell.style.anchor==='top'?side/2:cell.style.anchor==='bottom'?inner-side/2:inner/2;
+    const middle=alone?cellBox.y+cell.padding.top*scale+at:textBox.y+height/2;
+    let from:number;
+    if(alone)from=(textBox.width-side)*factor;
+    else {
+      const measure=measureText(cell),widest=Math.max(0,...('richLines' in fit?fit.richLines.map(line=>line.width):fit.lines.map(line=>measure(line.trimEnd(),fit.fontSize))));
+      from=(textBox.width-Math.min(widest,textBox.width))*factor-side*(1+TABLE_ICON_GAP);
+    }
+    // `from` runs from the start edge of the text: the right edge in a right-to-left table.
+    return {x:options.direction==='rtl'?textBox.x+textBox.width-from-side:textBox.x+from,y:middle-side/2,width:side,height:side};
   };
   const place=():TableLayout=>{
   const natural=Array(grid.rowCount).fill(0) as number[],needed=Array(grid.rowCount).fill(0) as number[];
@@ -5982,7 +6404,8 @@ function measureTableLayout(value: unknown, box: LayoutBox, options: TableLayout
     const offset=cell.style.anchor==='bottom'?Math.max(0,available-height):cell.style.anchor==='top'?0:Math.max(0,(available-height)/2);
     const textBox={x:cellBox.x+cell.padding.left*scale,y:cellBox.y+cell.padding.top*scale+offset,width:Math.max(scale,cell.width),height:Math.max(scale,available-offset)};
     overflow ||= cell.width<=0||available<=0||fit.overflow;
-    rows[cell.row]!.cells.push({value:cell.value,input:cell.input,path:cell.valuePath,sourcePath:cell.path,style:cell.style,alignment:cell.alignment,row:cell.row,column:cell.column,rowSpan:cell.rowSpan,colSpan:cell.colSpan,header:cell.header,rich:Array.isArray(cell.value),box:cellBox,textBox,textStyle:resolveTextStyle(cell.textStyle,options.textMeasurement),fit,...(fit.directions?{direction:fit.directions[0]}:{}),...(!cell.header&&highlighted.has(cell.row-headerRows)?{highlighted:true as const}:{}),...(()=>{const scaled=cell.header?undefined:scaleOf?.at(cell.row-headerRows,cell.column);return scaled?{scaled:{fill:scaled.fill,text:scaled.text}}:{};})()});
+    rows[cell.row]!.cells.push({value:cell.value,input:cell.input,path:cell.valuePath,sourcePath:cell.path,style:cell.style,alignment:cell.alignment,row:cell.row,column:cell.column,rowSpan:cell.rowSpan,colSpan:cell.colSpan,header:cell.header,rich:Array.isArray(cell.value),box:cellBox,textBox,textStyle:resolveTextStyle(cell.textStyle,options.textMeasurement),fit,...(fit.directions?{direction:fit.directions[0]}:{}),...((!cell.header&&highlighted.has(cell.row-headerRows))||highlightedColumns.has(cell.column)?{highlighted:true as const}:{}),...(()=>{const scaled=cell.header?undefined:scaleOf?.at(cell.row-headerRows,cell.column);return scaled?{scaled:{fill:scaled.fill,text:scaled.text}}:{};})(),
+      ...(looked?{look:tableCellLook(look,cell,{headerRows,gap,rtl:options.direction==='rtl',empty:!iconOnly(cell)&&flatten(cell.value).trim()===''})}:{}),...(gap?{tile:tileOf(cell,cellBox)}:{}),...(cell.adjusted?{inset:{...cell.padding}}:{}),...(cell.icon!==undefined?{icon:{box:iconBox(cell,cellBox,textBox,fit,height),value:cell.icon,path:`${cell.path}.icon`,...(cell.alt!==undefined?{alt:cell.alt}:{})}}:{})});
   }
   overflow ||= sum(heights)>box.height+.01;
   return {rows,columnCount,height:sum(heights),overflow,columnWidths:[...columnWidths],splitsWords:false,naturalWidth,minimumWidth,naturalHeight:naturalTotal};
@@ -6011,7 +6434,7 @@ const TABLE_MEASUREMENTS = Symbol('opf.tableMeasurements');
 type TableMeasurements = WeakMap<object, Map<string, TableLayout>>;
 function composedTable(value: unknown, box: LayoutBox, scale: number, settings: Composition, options: ComposeSlideOptions, path?: string, growth?: number, rowHeight?: number): TableLayout | undefined {
   if (box.width <= 0 || box.height <= 0) return undefined;
-  const sizing = {scale, minFontSizePx: settings.minFontSizePx, fontFamily: options.fontFamilies?.body,
+  const sizing = {scale, minFontSizePx: minFontPx(settings), fontFamily: options.fontFamilies?.body,
     ...(options.fontFamilies?.code ? {codeFontFamily: options.fontFamilies.code} : {}), path, ...numberLanguage(options),
     ...(growth ? {growth} : {}), ...(rowHeight ? {rowHeight} : {})};
   const measure = () => layoutTable(value, box, {...sizing, textMeasurement: options.textMeasurement, presentation: options.presentation});
@@ -6127,7 +6550,7 @@ function assertComposition(value: Composition) {
   if (value.tracks !== undefined && !BLOCK_TRACKS.includes(value.tracks)) throw new RangeError("Unknown composition.tracks.");
   const padding = value.padding !== null && typeof value.padding === "object" ? value.padding : undefined;
   if (padding !== undefined && (Array.isArray(padding) || Object.keys(padding).some(side => !(COMPOSITION_PADDING_SIDES as readonly string[]).includes(side)))) throw new RangeError("Invalid composition.padding.");
-  for (const [key, min, max] of [["gap", 0, 0.1], ["padding", 0, 0.2], ["headingGap", 0, 0.2], ["minFontSizePx", 8, 32], ["maxFontSizePx", 8, 200], ["columns", 1, 12]] as const) {
+  for (const [key, min, max] of [["gap", 0, 0.1], ["padding", 0, 0.2], ["headingGap", 0, 0.2], ["minFontSize", 6, 24], ["maxFontSize", 6, 150], ["columns", 1, 12]] as const) {
     const number = key === "padding" && padding ? undefined : value[key] as unknown;
     if (number !== undefined && (typeof number !== "number" || !Number.isFinite(number) || number < min || number > max || key === "columns" && !Number.isInteger(number))) throw new RangeError(`Invalid composition.${key}.`);
   }
@@ -6140,6 +6563,15 @@ function assertComposition(value: Composition) {
 }
 /** composeLayoutAreas composes the empty layout through composeSlide with this flag: a layout master has no cover logo. */
 const LAYOUT_MASTER = Symbol('opf.layoutMaster');
+/**
+ * OPF 0.40 design.title.position `bottom`: the slide with its headings. composeSlide composes the slide without them and passes this flag, so
+ * the body is composed as a slide with no title is, in the height the heading group at the foot leaves (composeLayout, `footSlide`).
+ */
+const TITLE_FOOT = Symbol('opf.titleFoot');
+/** OPF 0.40 design.title.hidden: the slide with its headings, passed as TITLE_FOOT is; the group is composed off the slide (`hiddenHeadings`). */
+const TITLE_HIDDEN = Symbol('opf.titleHidden');
+/** The slide whose texts choose a chart's or table's focus: the slide with its headings, where they were taken out (a hidden title or one at the foot). */
+const FOCUS_SLIDE = Symbol('opf.focusSlide');
 /** One ListFit of every entry of a list laid out in columns, each at its column's position (ComposedItem.text). */
 function mergeListColumns(columns: readonly ComposedListColumn[]): ListFit {
   const fits = columns.map(column => column.text), first = fits[0]!;
@@ -6177,7 +6609,7 @@ export function composeLayoutAreas(layout: unknown, options: LayoutAreasOptions 
   const { mirror, bleed = true, placements = [], ...compose } = options;
   const slide: Record<string, unknown> = {
     ...(template.title ? { title: 'Title', subtitle: 'Subtitle' } : {}),
-    ...(placements.length ? { blocks: placements.map(placement => ({ image: 'https://example.invalid/placeholder.png', placement: { ...placement } })) } : {}),
+    ...(placements.length ? { blocks: placements.map(placement => ({ image: { src: 'https://example.invalid/placeholder.png', placement: { ...placement } } })) } : {}),
     ...(mirror !== undefined ? { design: { mirror } } : {}),
   };
   const result = composeSlide(slide, { ...compose, layout: kept, [LAYOUT_MASTER]: true } as ComposeSlideOptions);
@@ -6193,6 +6625,24 @@ export function composeLayoutAreas(layout: unknown, options: LayoutAreasOptions 
     return { name: area.name, heading: false, box: { ...(!bleed && region.areaBox ? region.areaBox : region.box) } };
   });
   return { contentBox: { ...result.contentBox }, areas };
+}
+/** Every shared design key of a slide, resolved over the slide, the layout record, the deck and the theme, as composeSlide reads them. */
+function slideHints(slide: Record<string, any>, options: ComposeSlideOptions): ResolvedDesignHints {
+  const layoutGiven = options.layout !== undefined && options.layout !== null && typeof options.layout === 'object';
+  return resolveDesignHints({ slide, layout: record(options.layout), theme: { design: options.themeDesign }, presentation: options.presentation, slideIndex: options.slideIndex, deck: { align: options.align, surface: options.surface }, type: layoutGiven ? layoutType(options.layout) : slideHasBody(slide) ? 'content' : 'titleOnly' });
+}
+/**
+ * OPF 0.40: how a slide's heading group leaves the slide its body is composed from: `hidden` (design.title.hidden: nothing of the group is
+ * drawn), `bottom` (design.title.position: the group is drawn under the body) or undefined (it stays where it is). A slide without body
+ * content, and a layout that sets its title in one row with a body region, keep the title where they set it, as they do for `start`.
+ */
+function headingPlacement(input: unknown, options: ComposeSlideOptions): 'hidden' | 'bottom' | undefined {
+  const slide = record(input), written = [slide, record(options.layout), record(options.presentation), { design: options.themeDesign }].map(owner => record(record(owner.design).title));
+  if (!written.some(title => title.hidden === true || title.position === 'bottom') || !['tag', 'title', 'subtitle'].some(field => annotationText(slide[field]))) return undefined;
+  const title = slideHints(slide, options).title;
+  if (title?.hidden === true) return 'hidden';
+  if (title?.position !== 'bottom' || (!slideHasBody(slide) && (options as Record<symbol, unknown>)[LAYOUT_MASTER] !== true)) return undefined;
+  return isLayoutTemplate(options.layout) && !headingRowsAlone(layoutTemplate(options.layout)) ? undefined : 'bottom';
 }
 /** composeSlide composes a template slide's body again with this flag: the automatic grid, keeping the record's design and composition. */
 const RECOMPOSE = Symbol('opf.recompose');
@@ -6328,8 +6778,7 @@ export function slideHasBody(input: unknown): boolean {
   const slide = record(input);
   const empty = (value: unknown) => value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
   const hostEmpty = (host: Record<string, any>) => empty(host.blocks) && fields.every(field => empty(host[field]));
-  const placedPicture = (block: unknown) => { const own = record(block); return !Array.isArray(own.blocks) && own.image !== undefined && own.placement !== undefined; };
-  return fields.some(field => !empty(slide[field])) || (Array.isArray(slide.blocks) ? slide.blocks.some((block: unknown) => !placedPicture(block)) : !empty(slide.blocks))
+  return fields.some(field => !empty(slide[field])) || (Array.isArray(slide.blocks) ? slide.blocks.some((block: unknown) => !isPlacedPicture(block)) : !empty(slide.blocks))
     || Object.keys(slide).some(key => regionParts(key) !== undefined && !hostEmpty(record(slide[key]))) || overlaysDrawBody(slide.shapes);
 }
 const overflowCount = (result: SlideComposition): number => result.diagnostics.filter(entry => entry.code === 'text-overflow' || entry.code === 'small-cell').length;
@@ -6355,7 +6804,7 @@ function bodyReadability(result: SlideComposition, options: ComposeSlideOptions)
   for (const item of result.items) {
     // LH-50: a label drawn as an eyebrow is set at the tag's role size, like the tag: it is no body.
     if (item.field === 'title' || item.field === 'subtitle' || item.field === 'tag' || item.eyebrow) continue;
-    const floor = snapFontSizeUp((item.composition.minFontSizePx ?? 16) * scale);
+    const floor = snapFontSizeUp(minFontPx(item.composition) * scale);
     const add = (size: number | undefined, key = item.path) => {
       if (size === undefined || !Number.isFinite(size)) return;
       sizes.push({ size, atFloor: Math.min(size, half.get(key) ?? Infinity) <= floor + FONT_GRID_EPSILON });
@@ -6379,7 +6828,7 @@ function bodyReadability(result: SlideComposition, options: ComposeSlideOptions)
       }
     } else if (item.field === 'table') {
       let table: TableLayout | undefined;
-      try { table = layoutTable(item.value, item.box, { scale, minFontSizePx: item.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(item) }); } catch { table = undefined; }
+      try { table = layoutTable(item.value, item.box, { scale, minFontSizePx: minFontPx(item.composition), fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(item) }); } catch { table = undefined; }
       for (const row of table?.rows ?? []) for (const cell of row.cells) { add(cell.fit.fontSize); if (('richLines' in cell.fit ? (cell.fit as RichTextFit).richLines.length : cell.fit.lines.length) > 1) wrappedCells++; }
     } else { add(item.text?.fontSize); split(item.value, item.text); }
   }
@@ -6601,7 +7050,7 @@ function bodyFill(result: SlideComposition, options: ComposeSlideOptions = {}): 
     }
     if (item.field === 'table') {
       let table: TableLayout | undefined;
-      try { table = layoutTable(item.value, item.box, { scale, minFontSizePx: item.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(item) }); } catch { table = undefined; }
+      try { table = layoutTable(item.value, item.box, { scale, minFontSizePx: minFontPx(item.composition), fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(item) }); } catch { table = undefined; }
       return [item.box.y, item.box.y + Math.min(item.box.height, table?.height ?? item.box.height)];
     }
     if (item.field === 'code') return [item.box.y, item.box.y + item.box.height];
@@ -6676,7 +7125,7 @@ function growBody(input: unknown, options: ComposeSlideOptions, result: SlideCom
   if (start.fill >= (start.target ?? LONE_FILL)) {
     const centers = (slide: SlideComposition) => slide.steps?.some(entry => entry.form === 'row') === true || figures(slide);
     if (!centers(result) || bodyReadability(result, options).sizes.some(entry => entry.atFloor)) return undefined;
-    const before = trackQuality(result, options), floor = snapFontSizeUp((result.composition.minFontSizePx ?? 16) * Math.min(result.width, result.height) / 720);
+    const before = trackQuality(result, options), floor = snapFontSizeUp(minFontPx(result.composition) * Math.min(result.width, result.height) / 720);
     const centered = composeVariant(input, { ...options, [GROW]: 0, [CENTER]: true } as ComposeSlideOptions, before, floor);
         return centered && overflowCount(centered) === 0 && !shrinks(centered, result, options) && centers(centered) ? centered : undefined;
   }
@@ -6685,7 +7134,7 @@ function growBody(input: unknown, options: ComposeSlideOptions, result: SlideCom
   if (stackedTemplate(options, result)) return undefined;
   // LH-69 with LH-102: tile labels have a fixed card size; only the sibling body participates in growth.
   const smallest = (composed: SlideComposition) => Math.min(...composed.items.filter(item => !headings.has(item.field) && !item.eyebrow && !(item.emphasis && composed.emphasis !== undefined && composed.emphasis.shape !== 'card') && !item.quoteLayout?.rule && !PLACED_TILE_ITEMS.has(item)).map(item => item.text?.fontSize ?? bodyReadability(composed, options).byPath.get(item.path) ?? Infinity));
-  const before = trackQuality(result, options), floor = snapFontSizeUp((result.composition.minFontSizePx ?? 16) * Math.min(result.width, result.height) / 720);
+  const before = trackQuality(result, options), floor = snapFontSizeUp(minFontPx(result.composition) * Math.min(result.width, result.height) / 720);
   const avatar = portraitQuotes(result) ? { [AVATAR_QUOTES]: true } : {};
   // The guarded rules the slide's own composition kept and that drew something in it (a placement rule only spaces the body, and yields to its
   // growth as before): no growth step drops one (composeVariant's `held`).
@@ -6784,7 +7233,7 @@ function readableProse(input: unknown, options: ComposeSlideOptions, result: Sli
   const long = body.filter(overReadingMeasure);
   if (!long.length) return result;
   const retained: RetainedProse = new Map(result.items.filter(item => item.text).map(item => [item.path, {size: item.text!.fontSize, ...(long.includes(item) ? {limit: PROSE_MEASURE_CHARS} : {})}]));
-  const before = trackQuality(result, options), floor = snapFontSizeUp((result.composition.minFontSizePx ?? 16) * Math.min(result.width, result.height) / 720);
+  const before = trackQuality(result, options), floor = snapFontSizeUp(minFontPx(result.composition) * Math.min(result.width, result.height) / 720);
   for (const compact of [false, true]) {
     const next = composeVariant(input, {...options, [PROSE_REFLOW]: retained, [PROSE_COMPACT]: compact, [PROSE_NO_TITLE_RULE]: result.titleRule === undefined, [CENTER]: true} as ComposeSlideOptions, before, floor);
     if (!next || overflowCount(next) > 0 || next.items.some(overReadingMeasure) || shrinks(next, result, options)) continue;
@@ -6809,9 +7258,9 @@ function readableTimelineNotes(input: unknown, options: ComposeSlideOptions, res
   if (timelines.some(item => item.caption || item.timelineLayout!.overflow || item.timelineLayout!.arrangement === 'vertical' || Math.abs(item.box.y - first.box.y) > .5 || Math.abs(item.box.height - first.box.height) > .5)) return result;
   const scale = Math.min(result.width, result.height) / 720;
   const roles = new Map(timelines.map(item => [item.path, Math.min(...item.timelineLayout!.parts.map(part => (part.fit!.fontSize - part.requestedFontSize) / scale))]));
-  const before = trackQuality(result, options), floor = snapFontSizeUp((result.composition.minFontSizePx ?? 16) * scale);
+  const before = trackQuality(result, options), floor = snapFontSizeUp(minFontPx(result.composition) * scale);
   for (const compact of [false, true]) for (const grow of [true, false]) {
-    const nextStep = (size: number) => typeScaleAbove(typeScaleAbove(size, result.composition.minFontSizePx ?? 16, scale), result.composition.minFontSizePx ?? 16, scale);
+    const nextStep = (size: number) => typeScaleAbove(typeScaleAbove(size, minFontPx(result.composition), scale), minFontPx(result.composition), scale);
     const retained: RetainedProse = new Map(result.items.filter(item => item.text).map(item => [item.path, {size: grow && notes.includes(item) ? Math.min(contentNominalSize('text') * scale, nextStep(item.text!.fontSize)) : item.text!.fontSize, ...(notes.includes(item) ? {limit: PROSE_MEASURE_CHARS} : {})}]));
     const next = composeVariant(input, {...options, [RECOMPOSE]: true, [TIMELINE_NOTE_REFLOW]: roles, [PROSE_REFLOW]: retained, [PROSE_COMPACT]: compact, [PROSE_NO_TITLE_RULE]: result.titleRule === undefined} as ComposeSlideOptions, before, floor);
     if (!next || overflowCount(next) > 0 || next.items.some(overReadingMeasure) || shrinks(next, result, options) || notes.some(item => (next.items.find(entry => entry.path === item.path)?.text?.fontSize ?? 0) < retained.get(item.path)!.size - FONT_GRID_EPSILON)) continue;
@@ -6833,14 +7282,14 @@ function readableTimelineNotes(input: unknown, options: ComposeSlideOptions, res
 /** LH-101: a short code panel beside prose may grow inside its settled frame; every other item stays byte-for-byte the same. */
 function growMixedCode(input: unknown, options: ComposeSlideOptions, result: SlideComposition): SlideComposition {
   const slide = record(input), own = record(slide.composition), blocks = slide.blocks;
-  if (options.fill === false || result.composition.maxFontSizePx !== undefined || result.composition.minFontSizePx !== undefined || result.regions || slide.layout !== undefined || Object.keys(record(options.layout)).length > 0 || overflowCount(result) || !Array.isArray(blocks) || blocks.length !== 2 || own.minFontSizePx !== undefined || own.maxFontSizePx !== undefined) return result;
+  if (options.fill === false || result.composition.maxFontSize !== undefined || result.composition.minFontSize !== undefined || result.regions || slide.layout !== undefined || Object.keys(record(options.layout)).length > 0 || overflowCount(result) || !Array.isArray(blocks) || blocks.length !== 2 || own.minFontSize !== undefined || own.maxFontSize !== undefined) return result;
   if (blocks.some(block => ['region', 'placement', 'blocks', 'composition', 'fontSize', 'fill'].some(key => record(block)[key] !== undefined))) return result;
   const body = result.items.filter(item => !headings.has(item.field) && !item.eyebrow), panel = body.find(item => item.codeLayout), note = body.find(item => item.field === 'text' || item.field === 'list' || item.field === 'bullets');
   if (body.length !== 2 || !panel?.codeLayout || !note?.text || panel.caption || note.caption || panel.codeLayout.overflow || ownRunSizes(panel.value)) return result;
   if (!(panel.box.x + panel.box.width <= note.box.x + .01 || note.box.x + note.box.width <= panel.box.x + .01)) return result;
   const code = panel.codeLayout.parts.find(part => part.role === 'body');
   if (!code?.fit || code.fit.lines.length * code.fit.lineHeight >= LONE_FILL * panel.box.height) return result;
-  const scale = Math.min(result.width, result.height) / 720, floor = result.composition.minFontSizePx ?? 16;
+  const scale = Math.min(result.width, result.height) / 720, floor = minFontPx(result.composition);
   // Keep the public 32px code ceiling. This otherwise unfilled mixed panel can use the existing 56px body-display policy,
   // only at an observed fitting size and, C07, without breaking a line that was whole.
   const sizes: number[] = [], cap = LONE_DISPLAY_SIZES.quote * scale;
@@ -6909,7 +7358,7 @@ function cellComposition(input: unknown, options: ComposeSlideOptions): { slide:
   return { slide, path };
 }
 /** A top-level image block placed on a slide edge (FA-22): composeLayout's placement takes it out of the flow. */
-const edgePicture = (block: Record<string, unknown>): boolean => block.placement !== undefined && block.image !== undefined && !Array.isArray(block.blocks);
+const edgePicture = isPlacedPicture;
 /** Rewrite every path string of a composition in place (cellComposition), leaving the author's payloads and objects alone. */
 function rewritePaths(value: unknown, path: (value: string) => string, authored: WeakSet<object>, seen = new WeakSet<object>()): void {
   if (value === null || typeof value !== 'object' || seen.has(value) || authored.has(value)) return;
@@ -6958,12 +7407,16 @@ function composeSlideAfresh(input: unknown, options: ComposeSlideOptions): Slide
   const beside = options;
   if ((options.height ?? 720) > (options.width ?? 1280) && options.layout !== undefined) options = { ...options, layout: stackedForSlide(input, options) } as ComposeSlideOptions;
   const cells = cellComposition(input, options);
-  const compose = (layoutOptions: ComposeSlideOptions) => composeGrid(cells ? cells.slide : input, layoutOptions);
+  // OPF 0.40: a hidden title and a title at the foot are taken out of the slide the body is composed from (headingPlacement).
+  const headed = cells ? cells.slide : input, taken = headingPlacement(headed, options);
+  if (taken) options = { ...options, [FOCUS_SLIDE]: record(headed), [taken === 'bottom' ? TITLE_FOOT : TITLE_HIDDEN]: record(headed) } as ComposeSlideOptions;
+  const composedSlide = taken ? Object.fromEntries(Object.entries(record(headed)).filter(([key]) => !headings.has(key))) : headed;
+  const compose = (layoutOptions: ComposeSlideOptions) => composeGrid(composedSlide, layoutOptions);
   let result = compose(options);
   // More numbered steps than fit under one another with their badges (six on a 4:5 slide) wrap to rows, as on a square slide, so they keep their numbers.
   if (options.layout !== beside.layout && !result.steps?.length && layoutTemplate(beside.layout).regions.some(region => region.flow === 'row' && regionSequence(region) !== undefined)) {
-    const rows = compose(beside);
-    if (rows.steps?.length && overflowCount(rows) <= overflowCount(result)) { result = rows; options = beside; }
+    const wide = { ...options, layout: beside.layout } as ComposeSlideOptions, rows = compose(wide);
+    if (rows.steps?.length && overflowCount(rows) <= overflowCount(result)) { result = rows; options = wide; }
   }
   if (result.items.some(item => item.metricLayout) && bodyReadability(result, options).splitValues.size) {
     const whole = compose({ ...options, [WHOLE_FIGURES]: true } as ComposeSlideOptions);
@@ -6981,7 +7434,8 @@ function composeSlideAfresh(input: unknown, options: ComposeSlideOptions): Slide
  * its rule; LIST_RULE_WIDTH reference pixels thick unless the rule sets its thickness, centered in the space between the block and the
  * nearest item before it (`above`) or after it (`below`) that overlaps it across, never farther from the block than half the slide's gap
  * (half the gap where nothing is there). It takes no room: composition already leaves the gap between blocks. When the rule below one
- * block and the rule above the next fall in the same place, only the later block's is kept.
+ * block and the rule above the next fall in the same place, only the later block's is kept. OPF 0.40: a group's `between` draws one in each gap
+ * between its blocks (rulesBetween).
  */
 function addBlockRules(input: unknown, result: SlideComposition, options: ComposeSlideOptions): void {
   const wanted: { path: string; spec: BlockRuleSpec }[] = [];
@@ -7004,6 +7458,12 @@ function addBlockRules(input: unknown, result: SlideComposition, options: Compos
     const boxes = group ? [group.box] : result.items.filter(item => under(item, blockPath)).map(item => item.frameBox ?? item.box);
     // A block composition placed nowhere (hidden, or moved to another page) draws no rule; the author asked for one, so it is reported.
     if (!boxes.length) { result.diagnostics.push({ code: 'rule-not-drawn', path: `${blockPath}.rule`, message: "The block's rule is not drawn: the block is not drawn on this slide." }); continue; }
+    if (spec.position === 'between') {
+      const own = rulesBetween(result, blockPath, (spec.width ?? LIST_RULE_WIDTH) * scale, options.textMeasurement);
+      if (!own.length) result.diagnostics.push({ code: 'rule-not-drawn', path: `${blockPath}.rule`, message: "The block's rule is not drawn: 'between' needs a group with two or more blocks." });
+      rules.push(...own.map(line => ({ path: blockPath, ...line, position: 'between' as const, ...(spec.color !== undefined ? { color: spec.color } : {}) })));
+      continue;
+    }
     const top = Math.min(...boxes.map(box => box.y)), bottom = Math.max(...boxes.map(box => box.y + box.height));
     const [left, right] = blockLane(result, blockPath, Math.min(...boxes.map(box => box.x)), Math.max(...boxes.map(box => box.x + box.width)), top, bottom, gap);
     const others = result.items.filter(item => !under(item, blockPath)).map(item => item.frameBox ?? item.box).filter(box => Math.min(right, box.x + box.width) - Math.max(left, box.x) > 1);
@@ -7025,6 +7485,36 @@ function addBlockRules(input: unknown, result: SlideComposition, options: Compos
     rules.push(rule);
   }
   if (rules.length) result.blockRules = rules;
+}
+/**
+ * OPF 0.40: the rules between the blocks of the group at `path`: upright in the middle of the gap between two blocks side by side, as tall as
+ * what the blocks of that row draw, and horizontal between two rows (or stacked blocks), as wide as the group.
+ */
+function rulesBetween(result: SlideComposition, path: string, thickness: number, measurement?: TextMeasurement): Pick<ComposedBlockRule, 'box' | 'upright'>[] {
+  const union = (boxes: readonly LayoutBox[]): LayoutBox => { const x = Math.min(...boxes.map(box => box.x)), y = Math.min(...boxes.map(box => box.y)); return { x, y, width: Math.max(...boxes.map(box => box.x + box.width)) - x, height: Math.max(...boxes.map(box => box.y + box.height)) - y }; };
+  // What an item draws: its frame, else its text (a metric's with its gauge), else its box.
+  const drawn = (item: ComposedItem): LayoutBox => {
+    if (item.frameBox) return item.frameBox;
+    const metric = item.metricLayout;
+    if (metric) return union([...metric.parts.filter(part => part.visible && part.fit).map(part => ({ ...part.box, x: item.box.x, width: item.box.width })), ...(metric.gauge ? [metric.gauge.box] : [])]);
+    return item.quoteLayout?.bounds ?? (item.text ? textInkBox(item, measurement) : item.box);
+  };
+  const blocks = new Map<string, ComposedItem[]>();
+  for (const item of result.items) { const block = item.path.startsWith(`${path}.blocks.`) ? item.path.slice(path.length + 8).split('.')[0]! : undefined; if (block !== undefined) blocks.set(block, [...blocks.get(block) ?? [], item]); }
+  const cells = [...blocks.values()].map(items => ({ cell: union(items.map(item => item.frameBox ?? item.box)), ink: union(items.map(drawn)) }));
+  // The rows: blocks whose cells share a height, top to bottom.
+  const rows: (typeof cells)[] = [];
+  for (const entry of [...cells].sort((a, b) => a.cell.y - b.cell.y)) {
+    const row = rows.find(members => members.some(other => Math.min(other.cell.y + other.cell.height, entry.cell.y + entry.cell.height) - Math.max(other.cell.y, entry.cell.y) > .5));
+    if (row) row.push(entry); else rows.push([entry]);
+  }
+  const out: Pick<ComposedBlockRule, 'box' | 'upright'>[] = [], whole = cells.length ? union(cells.map(entry => entry.cell)) : undefined;
+  rows.forEach((row, index) => {
+    const ink = union(row.map(entry => entry.ink)), next = rows[index + 1], across = [...row].sort((a, b) => a.cell.x - b.cell.x);
+    across.slice(1).forEach((entry, at) => { const before = across[at]!.cell; out.push({ box: roundBox({ x: (before.x + before.width + entry.cell.x) / 2 - thickness / 2, y: ink.y, width: thickness, height: ink.height }), upright: true }); });
+    if (next) { const foot = Math.max(...row.map(entry => entry.cell.y + entry.cell.height)), top = Math.min(...next.map(entry => entry.cell.y)); out.push({ box: roundBox({ x: whole!.x, y: (foot + top) / 2 - thickness / 2, width: whole!.width, height: thickness }) }); }
+  });
+  return out;
 }
 /**
  * FR-18: the room a block has across, from `from` to `to` (its own extent) widened to its cell: the column tracks of its parent's flow
@@ -7208,12 +7698,12 @@ function composeSlideSettled(input: unknown, options: ComposeSlideOptions): Slid
   // grows it, so the guard alone, which holds each arrangement to the slide's own composition, cannot see a block that the whole slide
   // without badges would have grown: the slide is settled again without them and keeps the badges only when every block reads as well.
   const plainOptions = { ...options, [NO_STEPS]: true } as ComposeSlideOptions, plain = settled(input, plainOptions);
-  const floor = snapFontSizeUp((plain.composition.minFontSizePx ?? 16) * Math.min(plain.width, plain.height) / 720);
-  // LH-144: a cap (composition.maxFontSizePx, a paginated page) sets both at the same size, so it decides on the slide without the cap, as
+  const floor = snapFontSizeUp(minFontPx(plain.composition) * Math.min(plain.width, plain.height) / 720);
+  // LH-144: a cap (composition.maxFontSize, a paginated page) sets both at the same size, so it decides on the slide without the cap, as
   // the first page decided: a page does not gain or lose its badges because the cap evened the sizes out.
   const own = record(record(input).composition);
-  if (own.maxFontSizePx !== undefined) {
-    const { maxFontSizePx: _cap, ...rest } = own, free = { ...record(input), composition: rest };
+  if (own.maxFontSize !== undefined) {
+    const { maxFontSize: _cap, ...rest } = own, free = { ...record(input), composition: rest };
     const freeResult = settled(free, options), freePlain = settled(free, plainOptions);
     return withPictureScrim(input, options, freeResult.steps && stepsRead(freePlain, freeResult, options, floor) && !tilesShrink(freeResult, freePlain, options) ? result : plain);
   }
@@ -7265,6 +7755,10 @@ function opaqueBackdrop(entry: ComposedOverlayShape): boolean {
   if (entry.picture || entry.layer !== 'back' || shape.preset !== 'rect' || shape.rotate || shape.hidden || shape.loading || shape.effects?.softEdge !== undefined || shape.effects?.blur !== undefined || fill.type !== 'solid' || (fill.opacity ?? 1) < 1) return false;
   return !(typeof fill.color === 'string' && /^#[0-9a-f]{8}$/i.test(fill.color) && !/ff$/i.test(fill.color));
 }
+/** How light and dark a picture background is: a drawing's from its own marks, any other picture's as the host measured it. */
+const backgroundLuminance = (background: ComposedBackgroundImage, options: ComposeSlideOptions, ground: string): PictureLuminance | undefined =>
+  background.drawing ? drawingLuminance(background.drawing, ground) : options.pictureLuminance?.(background.src);
+
 /**
  * LH-02: the automatic scrims of a picture background (picture-scrim.ts) over the slide's final geometry; they change no box or size. They
  * cover every item drawn straight on the picture (not a picture, video, code panel or table, which draw on fills of their own, nor an
@@ -7284,10 +7778,10 @@ function withPictureScrim(input: unknown, options: ComposeSlideOptions, result: 
     return result;
   }
   const authored = background.path === 'theme' ? options.themeBackground : background.path === 'design.background' ? record(record(options.presentation).design).background : record(record(input).design).background;
-  if (background.overlay || record(authored).overlay !== undefined) return result;
+  if (background.overlay || imageBackground(authored)?.overlay !== undefined) return result;
   const panel = result.pictureText?.panel, { groups, texts, line } = scrimTexts(options, result, roles);
   // A recolored picture's pixels are not the ones measured, so it is bounded by the worst case.
-  const luminance = background.recolor ? undefined : options.pictureLuminance?.(background.src);
+  const luminance = background.recolor ? undefined : backgroundLuminance(background, options, roles.background);
   const scrims = pictureScrims({
     path: background.path, width: result.width, height: result.height, groups, texts, color: roles.background, bases: [roles.background, '#FFFFFF'],
     ...(background.opacity !== undefined ? { opacity: background.opacity } : {}), ...(background.picture ? { picture: background.picture.image } : {}),
@@ -7311,9 +7805,9 @@ function unreadableGradient(input: unknown, options: ComposeSlideOptions, result
   const own = record(record(input).design), deck = record(record(options.presentation).design);
   if (layoutVariantApplies(own, options.layout, deck, options.themeBackground)) return undefined;
   const [value, path] = own.background !== undefined ? [own.background, `slides.${options.slideIndex ?? 0}.design.background`] : deck.background !== undefined ? [deck.background, 'design.background'] : [options.themeBackground, 'theme'];
-  const background = record(value);
-  if (background.type !== 'gradient') return undefined;
-  const stops = record(background.gradient).stops, colorOf = (reference: unknown) => (options.resolveColor ? options.resolveColor(reference) : resolveColorRef(reference, { colorScheme: {}, roles: options.roles, fallback: '' })) || roles.background;
+  const background = backgroundSettings(value);
+  if (background?.type !== 'gradient') return undefined;
+  const stops = background.gradient.stops, colorOf = (reference: unknown) => (options.resolveColor ? options.resolveColor(reference) : resolveColorRef(reference, { colorScheme: {}, roles: options.roles, fallback: '' })) || roles.background;
   const colors = slideChartBackdrop({ kind: 'gradient', stops: (Array.isArray(stops) ? stops : []).map(stop => ({ color: colorOf(record(stop).color), ...(typeof record(stop).position === 'number' ? { position: record(stop).position as number } : {}) })), under: roles.background, ...(typeof background.opacity === 'number' ? { opacity: background.opacity } : {}) });
   if (!colors || colors === 'unmeasurable') return undefined;
   const text = chartTextColor(roles.background, colors, roles.neutrals?.chartText.hex ?? roles.text, roles.text);
@@ -7389,7 +7883,7 @@ function withCards(input: unknown, options: ComposeSlideOptions, result: SlideCo
   // row, whose columns have no place for a chip), and their rows share label tracks (`heading-tracks`, placement only): the cards are kept
   // only when they read as well as the slide without them (better).
   const used = KEPT_RULES.get(result) ?? { rules: CORE_RULES, seeds: {} }, rules = new Set<GuardedRule>([...used.rules, ...CARD_RULES, 'heading-tracks', ...(list || groups ? ['icons' as const] : [])]);
-  const scale = Math.min(result.width, result.height) / 720, floor = snapFontSizeUp((result.composition.minFontSizePx ?? 16) * scale);
+  const scale = Math.min(result.width, result.height) / 720, floor = snapFontSizeUp(minFontPx(result.composition) * scale);
   const atFloor = (composed: SlideComposition) => bodyReadability(composed, options).sizes.some(entry => entry.atFloor);
   const better = (next: SlideComposition | undefined, than: SlideComposition): next is SlideComposition => next !== undefined && (CARD_GRIDS.has(next) || PLACED_TILES.has(next)) && readsAsWell(trackQuality(than, options), trackQuality(next, options), floor) && atFloor(next) === atFloor(than);
   let best = result, trial: SlideComposition | undefined;
@@ -7416,13 +7910,13 @@ function guardedDrawing(input: unknown, options: ComposeSlideOptions): SlideComp
   const result = guardedRules(input, options);
   if ((options as Record<symbol, unknown>)[NO_DRAWING] === true || !(result.emphasis?.source === 'featured' || result.items.some(item => item.metricLayout?.deltaPill) || result.steps?.some(step => step.form === 'tiles') || result.icons?.length)) return result;
   const plain = guardedRules(input, { ...options, [NO_DRAWING]: true } as ComposeSlideOptions), used = KEPT_RULES.get(plain);
-  const scale = Math.min(plain.width, plain.height) / 720, floor = snapFontSizeUp((plain.composition.minFontSizePx ?? 16) * scale), before = trackQuality(plain, options);
+  const scale = Math.min(plain.width, plain.height) / 720, floor = snapFontSizeUp(minFontPx(plain.composition) * scale), before = trackQuality(plain, options);
   // A slide with a body role at the readability floor is recomposed as the automatic grid when that reads better (LH-83, settle); the
   // drawing never decides that, so a drawing that lifts the floor is not taken where the slide without it is at the floor.
   const atFloor = (composed: SlideComposition) => bodyReadability(composed, options).sizes.some(entry => entry.atFloor), plainFloor = atFloor(plain);
   // FR-12 (E4): icons may cost a block one step of the type scale at most (the half step under its size without them), never more: a
   // drawing with icons whose blocks are set further down is not kept, and its icons are dropped (icon-dropped).
-  const plainSizes = bodyReadability(plain, options).byPath, floorPx = plain.composition.minFontSizePx ?? 16;
+  const plainSizes = bodyReadability(plain, options).byPath, floorPx = minFontPx(plain.composition);
   const oneStep = (composed: SlideComposition) => !composed.icons?.length || [...bodyReadability(composed, options).byPath].every(([key, size]) => { const was = plainSizes.get(key); return was === undefined || size >= typeScaleStep(was - FONT_GRID_EPSILON, floorPx, scale, true) - FONT_GRID_EPSILON; });
   const keeps = (composed: SlideComposition) => readsAsWell(before, trackQuality(composed, options), floor) && atFloor(composed) === plainFloor && oneStep(composed);
   if (keeps(result)) return result;
@@ -7451,7 +7945,7 @@ function guardedRules(input: unknown, options: ComposeSlideOptions): SlideCompos
   if (fired.size) {
     let base: SlideComposition;
     try { base = composeArranged(input, ruled(NO_RULES)); } catch (error) { if (!(error instanceof OPFCompositionError) || !result) throw error; KEPT_RULES.set(result, { rules: CORE_RULES, seeds: {} }); return result; }
-    const scale = Math.min(base.width, base.height) / 720, floor = snapFontSizeUp((base.composition.minFontSizePx ?? 16) * scale), before = trackQuality(base, options);
+    const scale = Math.min(base.width, base.height) / 720, floor = snapFontSizeUp(minFontPx(base.composition) * scale), before = trackQuality(base, options);
     // LH-132 review: a slide whose portraits fired also keeps every picture at least as large as without the rules (picturesShrink).
     const readsWell = (next: SlideComposition | undefined): next is SlideComposition => next !== undefined && readsAsWell(wrappedStepQuality(before, next), trackQuality(next, options), floor) && !(fired.has('portraits') && (picturesShrink(next, base) || PORTRAIT_FALLBACK.has(next)));
     // LH-68, LH-06: a tile metric starts every role at its stacked size in `base`, and a band or pill text at its block's size there.
@@ -7551,7 +8045,7 @@ function guardedCompose(input: unknown, options: ComposeSlideOptions): SlideComp
   const fired = new Set<GuardedRule>();
   let figured: SlideComposition;
   try { figured = composeArranged(input, { ...options, [RULES]: new Set([...used.rules, 'metric-figure']), [FIRED]: fired, ...used.seeds } as ComposeSlideOptions); } catch (error) { if (error instanceof OPFCompositionError) return plain; throw error; }
-  const scale = Math.min(plain.width, plain.height) / 720, floor = snapFontSizeUp((plain.composition.minFontSizePx ?? 16) * scale);
+  const scale = Math.min(plain.width, plain.height) / 720, floor = snapFontSizeUp(minFontPx(plain.composition) * scale);
   if (!fired.has('metric-figure') || !readsAsWellFigure(trackQuality(plain, options), trackQuality(figured, options), floor)) return plain;
   const pulled = PULL_SIZES.get(plain);
   if (pulled) PULL_SIZES.set(figured, pulled);
@@ -7649,7 +8143,7 @@ function growTemplate(input: unknown, options: ComposeSlideOptions, result: Slid
   if (!stacked && !message) return undefined;
   // A body set at the readability floor is not short content.
   if (bodyReadability(result, options).sizes.some(entry => entry.atFloor)) return undefined;
-  const scale = Math.min(result.width, result.height) / 720, floor = snapFontSizeUp((result.composition.minFontSizePx ?? 16) * scale), before = trackQuality(result, options);
+  const scale = Math.min(result.width, result.height) / 720, floor = snapFontSizeUp(minFontPx(result.composition) * scale), before = trackQuality(result, options);
   // The frame the text fills: the content box; on a slide with no layout record, whose content box is what the headings leave, the
   // slide inside its padding down to the content box's foot (where the automatic composition centers a cover).
   const start = textExtent(result, true), frameBottom = result.contentBox.y + result.contentBox.height;
@@ -7793,7 +8287,7 @@ function centerTemplate(input: unknown, options: ComposeSlideOptions, result: Sl
     if (internal) { const parts = (internal.parts as readonly { box: LayoutBox }[]); return [Math.min(item.box.y, ...parts.map(part => part.box.y)), Math.max(...parts.map(part => part.box.y + part.box.height), item.box.y)]; }
     if (item.field === 'table') {
       let table: TableLayout | undefined;
-      try { table = layoutTable(item.value, item.box, { scale, minFontSizePx: item.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(item) }); } catch { table = undefined; }
+      try { table = layoutTable(item.value, item.box, { scale, minFontSizePx: minFontPx(item.composition), fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(item) }); } catch { table = undefined; }
       return [item.box.y, item.box.y + Math.min(item.box.height, table?.height ?? item.box.height)];
     }
     const fit = item.text;
@@ -7805,7 +8299,7 @@ function centerTemplate(input: unknown, options: ComposeSlideOptions, result: Sl
     return { covered, reach };
   };
   if (coverage(body.filter(item => !bled.has(item.region!)).map(extentOf)).covered >= LONE_TARGET * bodyHeight(result)) return undefined;
-  const before = trackQuality(result, options), floor = snapFontSizeUp((result.composition.minFontSizePx ?? 16) * scale);
+  const before = trackQuality(result, options), floor = snapFontSizeUp(minFontPx(result.composition) * scale);
   const centered = composeVariant(input, { ...options, [CENTER]: true } as ComposeSlideOptions, before, floor);
   if (!centered || overflowCount(centered) > 0 || !readsAsWell(before, trackQuality(centered, options), floor) || shrinks(centered, result, options)) return undefined;
   // What the centered body covers (its blocks hug their need there), joined where blocks sit side by side, over the body's height.
@@ -7920,7 +8414,7 @@ function halfStepFloors(result: SlideComposition): Map<string, number> {
   if (!stepped) return half;
   for (const item of result.items) {
     if (!item.text || !stepped.has(item.path)) continue;
-    half.set(item.path, Math.min(half.get(item.path) ?? Infinity, typeScaleStep(item.text.fontSize + 1e-6, item.composition.minFontSizePx ?? 16, scale)));
+    half.set(item.path, Math.min(half.get(item.path) ?? Infinity, typeScaleStep(item.text.fontSize + 1e-6, minFontPx(item.composition), scale)));
   }
   return half;
 }
@@ -7952,7 +8446,7 @@ function recomposeAtFloor(input: unknown, options: ComposeSlideOptions, result: 
 /**
  * LH-186: the arrangement changes before the text gets smaller. A body block that the settled composition sets more than one step of the
  * type scale (LH-149's half steps: 16, 17, 18, 20, 21, 23, 24, 26, 28, 30, 32 px) under its role size (a paragraph's 28 px, a list's 32 px,
- * a table's 25 px, each held to `composition.maxFontSizePx`) is shrunk; then the slide tries the arrangements that keep text larger, under
+ * a table's 25 px, each held to `composition.maxFontSize`) is shrunk; then the slide tries the arrangements that keep text larger, under
  * the guarded rule `layout-first`: a long list in two or three columns (composeLayout's listColumnsFor) and, on a layout template, LH-83's
  * automatic grid (layoutFirstRecompose). An arrangement is kept only when it adds no finding, sets no block smaller (shrinks), reads as
  * well (readsAsWell) and sets the most shrunk block at least one step larger. `fill: false` (NO_LAYOUT_FIRST internally) and a layout master
@@ -7986,9 +8480,9 @@ function layoutFirstShrunk(result: SlideComposition, options: ComposeSlideOption
   const scale = Math.min(result.width, result.height) / 720, blocks = trackQuality(result, options).blocks, arranged = new Set((result.arrangements ?? []).map(entry => entry.path));
   for (const item of result.items) {
     if (arranged.has(item.path) || headings.has(item.field) || item.eyebrow || !['text', 'list', 'bullets', 'table'].includes(item.field) || (item.emphasis && result.emphasis !== undefined && result.emphasis.shape !== 'card') || ownRunSizes(item.value)) continue;
-    const size = blocks.get(item.path), floorPx = item.composition.minFontSizePx ?? 16;
+    const size = blocks.get(item.path), floorPx = minFontPx(item.composition);
     if (size === undefined) continue;
-    const role = Math.min(contentNominalSize(item.field) * scale, (item.composition.maxFontSizePx ?? Infinity) * scale);
+    const role = Math.min(contentNominalSize(item.field) * scale, (maxFontPx(item.composition) ?? Infinity) * scale);
     if (underRoleStep(size, role, floorPx, scale)) shrunk.set(item.path, size);
   }
   return shrunk;
@@ -7998,7 +8492,7 @@ function layoutFirstKeeps(next: SlideComposition, base: SlideComposition, shrunk
   const codes = (composed: SlideComposition) => composed.diagnostics.reduce((counts, entry) => counts.set(entry.code, (counts.get(entry.code) ?? 0) + 1), new Map<string, number>());
   const was = codes(base);
   if ([...codes(next)].some(([code, count]) => count > (was.get(code) ?? 0))) return false;
-  const scale = Math.min(base.width, base.height) / 720, floor = snapFontSizeUp((base.composition.minFontSizePx ?? 16) * scale), after = trackQuality(next, options);
+  const scale = Math.min(base.width, base.height) / 720, floor = snapFontSizeUp(minFontPx(base.composition) * scale), after = trackQuality(next, options);
   if (dropsWrappedSteps(base, next) || shrinks(next, base, options) || !readsAsWell(trackQuality(base, options), after, floor)) return false;
   // LH-184's prose measure holds here too: a list in columns that the new arrangement sets in one column whose lines run past
   // PROSE_MEASURE_CHARS stays in columns unless the one column is a type-scale step (10%) larger (a paginated FAQ page keeps its columns).
@@ -8011,7 +8505,7 @@ function layoutFirstKeeps(next: SlideComposition, base: SlideComposition, shrunk
     if (!measured && size <= columnsSize * 1.1 + FONT_GRID_EPSILON) return false;
   }
   const smallest = Math.min(...shrunk.values()), now = Math.min(...[...shrunk.keys()].map(path => after.blocks.get(path) ?? 0));
-  return now >= typeScaleAbove(smallest, base.composition.minFontSizePx ?? 16, scale) - FONT_GRID_EPSILON;
+  return now >= typeScaleAbove(smallest, minFontPx(base.composition), scale) - FONT_GRID_EPSILON;
 }
 /**
  * LH-186 with LH-83: a layout template that sets a body block more than one step under its role size (above the floor, where LH-83's
@@ -8039,7 +8533,7 @@ function timelineUnderChart(input: unknown, options: ComposeSlideOptions, base: 
   if (!Array.isArray(blocks) || blocks.length !== 2 || (options.layout !== null && typeof options.layout === 'object') || Object.keys(slide).some(key => regionParts(key))) return undefined;
   if (own.mode !== undefined || own.columns !== undefined || (Array.isArray(own.weights) && own.weights.length)) return undefined;
   const hosts = blocks.map(record);
-  if (hosts.some(host => host.placement !== undefined || host.region !== undefined || Array.isArray(host.blocks))) return undefined;
+  if (hosts.some(host => isPlacedPicture(host) || host.region !== undefined || Array.isArray(host.blocks))) return undefined;
   const chart = hosts.find(host => record(host.chart).type !== undefined)?.chart, timeline = hosts.find(host => host.timeline !== undefined)?.timeline;
   const type = typeof record(chart).type === 'string' ? String(record(chart).type).trim().toLowerCase() : '';
   if (!chart || timeline === undefined || !['column', 'stacked-column', '100pct-stacked-column'].includes(type)) return undefined;
@@ -8049,7 +8543,7 @@ function timelineUnderChart(input: unknown, options: ComposeSlideOptions, base: 
   if (!data.ok || data.combo || data.hasX || !whens.every((when): when is string => typeof when === 'string')) return undefined;
   const categories = data.rows.map(row => row[0] === null || row[0] === undefined ? '' : String(row[0]));
   if (!sameKeys(whens, categories, quoteLanguage(options.presentation, options.slideIndex) ?? 'en')) return undefined;
-  const scale = Math.min(base.width, base.height) / 720, before = trackQuality(base, options), floor = snapFontSizeUp((base.composition.minFontSizePx ?? 16) * scale);
+  const scale = Math.min(base.width, base.height) / 720, before = trackQuality(base, options), floor = snapFontSizeUp(minFontPx(base.composition) * scale);
   const result = composeVariant(input, { ...options, [TIMELINE_UNDER_CHART]: true } as ComposeSlideOptions, before, floor);
   if (!result || !readsAsWell(before, trackQuality(result, options), floor)) return undefined;
   const chartItem = result.items.find(item => item.field === 'chart'), timelineItem = result.items.find(item => item.timelineLayout);
@@ -8071,7 +8565,7 @@ const KPI_CHART_SHARES: readonly number[] = [.67, .6];
 function kpiColumn(input: unknown, options: ComposeSlideOptions, result: SlideComposition): SlideComposition | undefined {
   const slide = record(input), blocks = slide.blocks;
   if (!Array.isArray(blocks) || Object.keys(slide).some(key => regionParts(key)) || (result.regions && options.recompose === false)) return undefined;
-  if (blocks.some(block => record(block).region !== undefined || record(block).placement !== undefined || Array.isArray(record(block).blocks))) return undefined;
+  if (blocks.some(block => record(block).region !== undefined || isPlacedPicture(block) || Array.isArray(record(block).blocks))) return undefined;
   const kinds = blocks.map(block => ['metric', 'chart', 'table'].find(field => record(block)[field] !== undefined) ?? 'other');
   const count = (kind: string) => kinds.filter(entry => entry === kind).length;
   if (count('other') || count('chart') !== 1 || count('metric') < 1 || count('metric') > 2 || count('table') > 1) return undefined;
@@ -8079,7 +8573,7 @@ function kpiColumn(input: unknown, options: ComposeSlideOptions, result: SlideCo
   if (!chart || metrics.length !== count('metric') || !metrics.every(item => item.box.y + item.box.height <= chart.box.y + 1)) return undefined;
   const scale = Math.min(result.width, result.height) / 720, landscape = result.width >= result.height;
   if (!landscape) return undefined;
-  const before = trackQuality(result, options), floor = snapFontSizeUp((result.composition.minFontSizePx ?? 16) * scale), plot = chartPlotBox(chart, scale);
+  const before = trackQuality(result, options), floor = snapFontSizeUp(minFontPx(result.composition) * scale), plot = chartPlotBox(chart, scale);
   const chartIndex = kinds.indexOf('chart'), edge: ImageEdge = chartIndex === 0 ? 'left' : 'right';
   for (const share of KPI_CHART_SHARES) {
     const extra = { [CHART_TRACK]: { edge, share, mode: 'column' }, ...(result.regions ? { [RECOMPOSE]: true } : {}) };
@@ -8114,7 +8608,7 @@ const TABLE_NOTE_GROWN_CELL_LINES = 3, TABLE_NOTE_GROWN_TARGET = .75;
 /** LH-75, LH-80: the most lines any one cell of a placed table is set on (Infinity when it cannot be laid out). */
 function tableCellLines(item: ComposedItem, options: ComposeSlideOptions, scale: number): number {
   try {
-    const laid = layoutTable(item.value, item.box, { scale, minFontSizePx: item.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(item) });
+    const laid = layoutTable(item.value, item.box, { scale, minFontSizePx: minFontPx(item.composition), fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(item) });
     return Math.max(1, ...laid.rows.flatMap(row => row.cells.map(cell => 'richLines' in cell.fit ? (cell.fit as RichTextFit).richLines.length : cell.fit.lines.length)));
   } catch { return Infinity; }
 }
@@ -8137,7 +8631,7 @@ function tableNote(input: unknown, options: ComposeSlideOptions, result: SlideCo
   if (!Array.isArray(blocks) || blocks.length !== 2 || Object.keys(slide).some(key => regionParts(key))) return undefined;
   if ((own.mode !== undefined && own.mode !== 'auto') || own.columns !== undefined || (Array.isArray(own.weights) && own.weights.length)) return undefined;
   const hosts = blocks.map(record);
-  if (hosts.some(host => host.region !== undefined || host.placement !== undefined || Array.isArray(host.blocks) || host.caption !== undefined || host.surface !== undefined)) return undefined;
+  if (hosts.some(host => host.region !== undefined || isPlacedPicture(host) || Array.isArray(host.blocks) || host.caption !== undefined || host.surface !== undefined)) return undefined;
   const kinds = hosts.map(host => fields.filter(field => host[field] !== undefined).join());
   if (!(kinds[0] === 'table' && kinds[1] === 'text') && !(kinds[0] === 'text' && kinds[1] === 'table')) return undefined;
   const tableOf = (composed: SlideComposition) => composed.items.find(item => item.field === 'table'), noteOf = (composed: SlideComposition) => composed.items.find(item => item.field === 'text');
@@ -8148,11 +8642,11 @@ function tableNote(input: unknown, options: ComposeSlideOptions, result: SlideCo
   // A template that sets the note beside the table already (table-beside) keeps its record's arrangement.
   if (lines < TABLE_NOTE_LINES || (result.regions && beside(table.box, note.box))) return undefined;
   const tableHeight = (item: ComposedItem) => {
-    try { return layoutTable(item.value, item.box, { scale, minFontSizePx: item.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(item) }).height; } catch { return Infinity; }
+    try { return layoutTable(item.value, item.box, { scale, minFontSizePx: minFontPx(item.composition), fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(item) }).height; } catch { return Infinity; }
   };
   // Short: the table stacked, its cells unwrapped, takes under half the body (beside the note its wrapped cells make it taller).
   if (tableHeight(table) >= TABLE_NOTE_SHORT * bodyHeight(result)) return undefined;
-  const before = trackQuality(result, options), floor = snapFontSizeUp((result.composition.minFontSizePx ?? 16) * scale);
+  const before = trackQuality(result, options), floor = snapFontSizeUp(minFontPx(result.composition) * scale);
   let best: SlideComposition | undefined, bestShare = 1;
   // One arrangement at `share` and `steps` of LH-48's growth, or undefined when it does not hold (stacked, overflowing, reading less well).
   const attempt = (share: number, steps: number): SlideComposition | undefined => {
@@ -8224,7 +8718,7 @@ function underMeasure(field: string, value: unknown, width: number, size: number
  * labels), and the value axis labels (three ems) beside it. The rows are 1.5 lines of the chart text size (chartTextSize).
  */
 export function chartPlotBox(item: Pick<ComposedItem, 'box' | 'chart' | 'composition'>, scale: number): LayoutBox {
-  const { box } = item, text = chartTextSize({ width: box.width, height: box.height, scale, minFontSizePx: item.composition?.minFontSizePx }) * scale;
+  const { box } = item, text = chartTextSize({ width: box.width, height: box.height, scale, minFontSizePx: minFontPx(item.composition) }) * scale;
   const pad = 10 * scale, row = 1.5 * text, header = item.chart?.layer?.header?.height ?? 0, labels = item.chart?.layer?.small?.labels ? row : row / 2;
   const axis = item.chart?.layer?.small?.valueAxis === false ? 0 : 3 * text;
   const top = box.y + header + pad + labels, height = Math.max(0, box.height - header - 2 * pad - labels - row);
@@ -8323,7 +8817,7 @@ function shortPlot(item: ComposedItem, bodyHeight: number, scale: number, aspect
 }
 /** The height of a composition's body: its content box, below the template's heading areas when it has them. */
 function bodyHeight(result: SlideComposition): number {
-  const box = result.contentBox, top = Math.max(box.y, ...(result.headingAreas ?? []).filter(area => !area.collapsed).map(area => area.box.y + area.box.height));
+  const box = result.contentBox, top = Math.max(box.y, ...(result.headingAreas ?? []).filter(area => !area.collapsed && area.box.y < box.y + box.height).map(area => area.box.y + area.box.height));
   return Math.max(0, box.y + box.height - top);
 }
 /**
@@ -8338,7 +8832,7 @@ function chartRecomposition(input: unknown, options: ComposeSlideOptions, result
   try { automatic = guardedCompose(input, { ...options, [RECOMPOSE]: true } as ComposeSlideOptions); }
   catch (error) { if (error instanceof OPFCompositionError) return undefined; throw error; }
   const shortest = (composed: SlideComposition) => Math.min(...composed.items.filter(item => item.field === 'chart').map(item => chartPlotBox(item, scale).height));
-  const before = trackQuality(result, options), after = trackQuality(automatic, options), floor = snapFontSizeUp((result.composition.minFontSizePx ?? 16) * scale);
+  const before = trackQuality(result, options), after = trackQuality(automatic, options), floor = snapFontSizeUp(minFontPx(result.composition) * scale);
   const layoutPlot = shortest(result), plot = shortest(automatic);
   if (plot <= layoutPlot + .5 || !readsAsWell(before, after, floor) || !Number.isFinite(before.size) || !Number.isFinite(after.size)) return undefined;
   return { ...automatic, recomposed: { layoutSize: before.size / scale, size: after.size / scale, chart: { layoutPlot: round(layoutPlot / scale), plot: round(plot / scale) } } };
@@ -8363,15 +8857,15 @@ function chartRecomposition(input: unknown, options: ComposeSlideOptions, result
 function automaticTracks(input: unknown, options: ComposeSlideOptions, base: SlideComposition): SlideComposition {
   const slide = record(input), blocks = slide.blocks, own = record(slide.composition);
   if (!Array.isArray(blocks) || blocks.length < 2 || (options.layout !== null && typeof options.layout === 'object') || Object.keys(slide).some(key => regionParts(key))) return base;
-  if (own.columns !== undefined || (Array.isArray(own.weights) && own.weights.length) || blocks.some(block => record(block).placement !== undefined || record(block).region !== undefined)) return base;
+  if (own.columns !== undefined || (Array.isArray(own.weights) && own.weights.length) || blocks.some(block => isPlacedPicture(block) || record(block).region !== undefined)) return base;
   const leaf = (field: string) => blocks.flatMap((block: unknown, index: number) => !Array.isArray(record(block).blocks) && record(block)[field] !== undefined ? [index] : []);
   const pictures = leaf('image'), charts = leaf('chart'), landscape = base.width >= base.height, scale = Math.min(base.width, base.height) / 720;
   const quality = (result: SlideComposition) => trackQuality(result, options);
-  const before = quality(base), floor = snapFontSizeUp((base.composition.minFontSizePx ?? 16) * scale);
+  const before = quality(base), floor = snapFontSizeUp(minFontPx(base.composition) * scale);
   const attempt = (flag: symbol, value: unknown) => composeVariant(input, { ...options, [flag]: value } as ComposeSlideOptions, before, floor);
   const physical = (edge: ImageEdge): ImageEdge => base.direction === 'rtl' && (edge === 'left' || edge === 'right') ? (edge === 'left' ? 'right' : 'left') : edge;
   if (pictures.length === 1 && !leaf('video').length && !leaf('embed').length) {
-    const index = pictures[0]!, host = record(blocks[index]), fit = (IMAGE_FITS as readonly unknown[]).includes(host.fit) ? host.fit : base.design.imageFit;
+    const index = pictures[0]!, host = blockSettings(blocks[index]), fit = (IMAGE_FITS as readonly unknown[]).includes(host.fit) ? host.fit : base.design.imageFit;
     // FR-21: a sized picture keeps its size in its cell; it takes no track. DD-47: one on the emphasis surface takes none either; one on a
     // card or a SurfaceStyle of its own takes the track unbled (trackSurface).
     if (fit === 'contain' || fit === 'stretch' || host.aspectRatio !== undefined || blockSize(host) !== undefined || host.surface === 'emphasis' || (host.shape !== undefined && host.shape !== 'rect' && host.shape !== 'roundRect')) return base;
@@ -8485,6 +8979,9 @@ interface HeadingRule { spec: TitleRuleSpec; guarded: boolean }
 type HeadingRules = { title?: HeadingRule; subtitle?: HeadingRule };
 function composeLayout(input: unknown, options: ComposeSlideOptions = {}): SlideComposition {
   const slide = record(input), layout = record(options.layout);
+  // OPF 0.40: the slide the headings of a group at the foot (`footSlide`) or off the slide (`hiddenSlide`) are read from (`slide` holds none), else the slide itself.
+  const footSlide = (options as Record<symbol, unknown>)[TITLE_FOOT] as Record<string, any> | undefined, hiddenSlide = (options as Record<symbol, unknown>)[TITLE_HIDDEN] as Record<string, any> | undefined;
+  const headed: Record<string, any> = footSlide ?? hiddenSlide ?? slide;
   // LH-83: the recomposition reads the record's design and composition and composes the body as if no layout were given.
   const recomposing = (options as Record<symbol, unknown>)[RECOMPOSE] === true;
   // Wave 3: the guarded rules composeSlide asks for (all when unset), and the ones that changed something (composeSlide's guard).
@@ -8510,10 +9007,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // (or the host's resolved deck values), then the theme's design. A title slide (its layout record's type is title or section) takes design.titleSlide's
   // title and subtitle before design.title and design.subtitle. A titleOnly slide (its record says so, or it has no layout and no body content)
   // keeps the engine's grown title size; a slide without body content on another layout is a supporting slide.
-  const layoutGiven = options.layout !== undefined && options.layout !== null && typeof options.layout === 'object';
-  const hints = resolveDesignHints({ slide, layout, theme: { design: options.themeDesign }, presentation: options.presentation, slideIndex: options.slideIndex, deck: { align: options.align, surface: options.surface }, type: layoutGiven ? layoutType(layout) : slideHasBody(slide) ? 'content' : 'titleOnly' });
+  const hints = slideHints(slide, options);
   // FR-12: design.icon's levels, the nearest first (the slide's, the layout record's, the deck's, the theme's), for chipLevels and markChip.
   const designIcons = designIconLevels({ slide, layout, presentation: options.presentation, theme: { design: options.themeDesign }, slideIndex: options.slideIndex });
+  const tableLevels = designTableLevels({ slide, layout, presentation: options.presentation, theme: { design: options.themeDesign } });
   // FR-12 with FR-16: the look of the slide's mark (`slide.icon`, OPF 0.38 { name, color, size, chip }). The mark has no chip unless its own
   // `chip` sets a `shape`; only then do the fields its look leaves out come from design.icon, field by field. Without a shape only the
   // mark's own color and size apply, so a deck-wide icon style (design.icon) cannot recolor or resize a chipless mark.
@@ -8528,7 +9025,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // its layout for the automatic grid (LH-83's recomposition, which exists to set its text larger) takes the width the title had: its
   // headings go on top, as the 0.34 records that drew their title beside the body did.
   const titleStart = hints.title?.position === 'start' && width >= height && !recomposing;
-  const titledTemplate = statementPlan && titleStart ? titleBesideTemplate(statementPlan) ?? statementPlan : statementPlan;
+  const titledTemplate = statementPlan && titleStart ? titleBesideTemplate(statementPlan, hints.title?.width) ?? statementPlan : statementPlan;
   // FR-14: a layout region of surface emphasis is the slide's emphasis surface (the first such region of the record, before any block); any
   // other region of surface emphasis is drawn without a surface of its own (composition diagnostic emphasis-ignored, reported below).
   const emphasisRegions = titledTemplate?.regions.filter(region => region.surface === 'emphasis' && !region.bleed).map(region => region.name) ?? [];
@@ -8572,7 +9069,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (region.surface === 'none') return { top: 0, right: 0, bottom: 0, left: 0 };
     const side = Math.min(CARD_INSET * scale, width / 4), fallback = withSides(cardPad ?? {}, { top: side, right: side, bottom: side, left: side });
     const own = typeof region.surface === 'object' ? surfaceInsets(record(region.surface).padding, scale, rtl) : undefined;
-    const pad = own ? withSides(own, fallback) : fallback, style = record(region.surface);
+    const pad = own ? withSides(own, fallback) : fallback, style = surfaceSettings(region.surface);
     // Its own shape and corner, else (a card region) the shape of the design's cards.
     const shape = surfaceShapeInsets(style.shape === undefined && (region.surface === 'card' || style.preset === 'card') ? presetCardShape(style) : style, width, height, scale, rtl);
     return shape ? addedSides(pad, shape) : pad;
@@ -8585,7 +9082,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const headingGap = composition.headingGap !== undefined ? composition.headingGap * Math.min(width, height) : undefined;
   // LH-10: the retained-type reading-measure trial may spend half the default gap on extra lines. An authored gap stays exact.
   const gap = (composition.gap ?? 1 / 30) * Math.min(width, height) * ((options as Record<symbol, unknown>)[PROSE_COMPACT] === true && composition.gap === undefined ? .5 : 1);
-  const minSize = snapFontSizeUp((composition.minFontSizePx ?? 16) * scale);
+  const minSize = snapFontSizeUp(minFontPx(composition) * scale);
   const rasterPadding=(options.textRasterPadding??1)*scale;
   if(!Number.isFinite(rasterPadding)||rasterPadding<0)throw new RangeError('Text raster padding must be finite and nonnegative.');
   // One alignment resolution for placement, internal payload layouts and consumers.
@@ -8621,7 +9118,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // covers held at 54 px instead of 65 to 75). An estimated run, which places the group as on a plain background, takes the display pitch.
   let measuredPicture = false;
   const displayText = (field: string, path: string): boolean => (field === 'title' || field === 'subtitle') && !measuredPicture || field === 'text' && messageTexts.has(path);
-  const tagCaps = eyebrowCaps(annotationText(slide.tag));
+  const tagCaps = eyebrowCaps(annotationText(headed.tag));
   // FR-13: the typography an author set on the block (or overlay shape) that owns a text path: `fontWeight`, `letterSpacing` and `caps` as the
   // defaults of its text, items or bullets, and `lineHeight` and `paragraphSpacing` of its text. Found by walking the slide along the path
   // (`slides.N.blocks.1.text`, `slides.N.shapes.0.text`); a path that names no such owner has none.
@@ -8640,7 +9137,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
           // Letter spacing that has nothing to space (stacked text, one letter a line) or that would break a joined script (letterSpacingDropped) is
           // dropped; validation warns (opf/text-option-ignored). An explicit 0 still turns the engine's letterSpacing off.
           const owner = node as Record<string, unknown>;
-          if (found?.letterSpacing && (owner.textDirection === 'stacked' || letterSpacingDropped(contentText(field, owner[field]) ?? ''))) {
+          if (found?.letterSpacing && (blockSettings(owner).textDirection === 'stacked' || letterSpacingDropped(contentText(field, owner[field]) ?? ''))) {
             const { letterSpacing: _dropped, ...rest } = found;
             found = Object.keys(rest).length ? rest : undefined;
           }
@@ -8664,7 +9161,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // (an eyebrow's) carry their letterSpacing: an author's caps 'none' drops both unless the author's letterSpacing says otherwise.
     // OPF 0.38: the title (its LH-76 qualifier too, by its path) and the subtitle take design.title and design.subtitle.
     const heading = path === `${slidePrefix}title` ? 'title' : path === `${slidePrefix}subtitle` ? 'subtitle' : undefined;
-    const look = field === 'tag' ? hints.tag && tagTypography(hints.tag, tagCaps, letterSpacingDropped(annotationText(slide.tag)))
+    const look = field === 'tag' ? hints.tag && tagTypography(hints.tag, tagCaps, letterSpacingDropped(annotationText(headed.tag)))
       : heading ? headingTypography(hints[heading], letterSpacingDropped(annotationText(slide[heading]))) : typographyOf(path);
     return resolveTextStyle(look ? withTypography(style, look) : style, options.textMeasurement);
   };
@@ -8714,7 +9211,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const widthFor = (field: string, path: string) => textWidthMeasurer(styleFor(field,path),options.textMeasurement);
   // RR-34: citation/footnote markers of this slide, numbered with the deck (annotations.ts). Only slides
   // whose runs cite or carry footnotes get a marker resolver and a footnote area; others are unchanged.
-  const citations = slideCitations(slide, options.slideIndex ?? 0, options.presentation);
+  const citations = slideCitations(footSlide ?? slide, options.slideIndex ?? 0, options.presentation);
   const citationMarker = citations ? (runPath: string) => citations.markers.get(runPath) : undefined;
   const richOptions = (style: TextStyle): RichTextOptions => ({style,textMeasurement:options.textMeasurement,...(options.fontFamilies?.code?{codeFontFamily:options.fontFamilies.code}:{}),...(citationMarker?{citationMarker}:{}),...(rtl?{direction:'rtl' as const}:{})});
   // LH-09: in a display message (a lone short text) the words the author set bold are its emphasis, drawn in the primary color, as Claude
@@ -8788,17 +9285,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const fit=richLayout?richLayout(fontSize):fitText(text,box,fontSize,fontSize,measure,textDirection,balance,from);
       const inkStyle=Number.isFinite(trackFrom)&&linePitch(fontSize,trackFrom)===DISPLAY_LINE_PITCH&&displayTracks(text)?{...style,letterSpacing:DISPLAY_LETTER_SPACING}:style;
       const richLines='richLines' in fit?(fit as RichTextFit).richLines:undefined;
-      const lines:TextLineInk[]=richLines?richLines.map(line=>{
-        let outline:LayoutBox|null=null;
-        for(const fragment of line.fragments) {
-          if(fragment.kind==='tab')continue;
-          const bounds=measureTextOutline(inkText(fragment.text,line),fragment.fontSize,fragment.style,options.textMeasurement);
-          if(!bounds)continue;
-          const next={...bounds,x:fragment.x+bounds.x,y:fragment.baselineShift+bounds.y};
-          if(!outline)outline=next;else{const right=Math.max(outline.x+outline.width,next.x+next.width),bottom=Math.max(outline.y+outline.height,next.y+next.height);outline.x=Math.min(outline.x,next.x);outline.y=Math.min(outline.y,next.y);outline.width=right-outline.x;outline.height=bottom-outline.y;}
-        }
-        return {width:line.width,...hangOf(line),y:line.y,baseline:line.baseline,height:line.height,outline};
-      }):(fit as SourceTextFit).sourceLines.map((line,index)=>{
+      const lines:TextLineInk[]=richLines?runLineInk({richLines},options.textMeasurement):(fit as SourceTextFit).sourceLines.map((line,index)=>{
         let outline:LayoutBox|null=null;
         for(const segment of line.segments) {
           if(segment.kind==='tab')continue;
@@ -8874,7 +9361,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   let headingGapIgnored: string | undefined;
   // opf#1684: the height a composition.headingGap wider than the gap between blocks takes from the body.
   let headingRoom = 0;
-  const firstHeading = (['tag', 'title', 'subtitle'] as const).find(field => slide[field] && !(Array.isArray(slide[field]) && !annotationText(slide[field])));
+  const firstHeading = (['tag', 'title', 'subtitle'] as const).find(field => headed[field] && !(Array.isArray(headed[field]) && !annotationText(headed[field])));
   /** The vertical extent of a heading group with its mark and its rules. */
   const groupSpan = (list: ComposedItem[]): { top: number; bottom: number } => {
     const rules = groupRules.get(list) ?? [], mark = groupMarks.get(list), chip = groupChips.get(list);
@@ -8923,7 +9410,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const mark = firstHeading !== undefined && fields.includes(firstHeading) ? resolvedIcon(slide.icon) : undefined;
     if (mark) {
       // FR-12: the mark's chip `size` (reference pixels) sets its height, the chip's side where it draws one.
-      const side = physicalAlignment(alignmentFor('title'), paragraphDirection(annotationText(slide.title), deckDirection)), markHeight = (markChip().size ?? HEADING_MARK_SIZE) * scale;
+      const side = physicalAlignment(alignmentFor('title'), paragraphDirection(annotationText(headed.title), deckDirection)), markHeight = (markChip().size ?? HEADING_MARK_SIZE) * scale;
       const markWidth = Math.max(scale, Math.min(areaWidth, mark.picture ? Math.min(4, Math.max(.25, mark.picture.width / mark.picture.height)) * markHeight : markHeight));
       groupMarks.set(list, { x: side === 'left' ? x : side === 'right' ? x + areaWidth - markWidth : x + (areaWidth - markWidth) / 2, y: top, width: markWidth, height: markHeight });
       top += markHeight + gap * 0.5;
@@ -8931,7 +9418,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // FR-18: a rule's measures in canvas pixels (TITLE_RULE_SIZE and half a gap unless the rule sets them), at its text's start edge.
     const ruleBox = (field: 'title' | 'subtitle', spec: TitleRuleSpec, at: number): LayoutBox => {
       const width = spec.length === 'full' ? areaWidth : Math.min(areaWidth, (spec.length ?? TITLE_RULE_SIZE.width) * scale), ruleHeight = (spec.width ?? TITLE_RULE_SIZE.height) * scale;
-      const side = physicalAlignment(alignmentFor(field), paragraphDirection(annotationText(slide[field]), deckDirection));
+      const side = physicalAlignment(alignmentFor(field), paragraphDirection(annotationText(headed[field]), deckDirection));
       return { x: side === 'left' ? x : side === 'right' ? x + areaWidth - width : x + (areaWidth - width) / 2, y: at, width, height: ruleHeight };
     };
     // OPF 0.38 (A6): `gap` is in reference pixels, as the rule's length and width are; the engine scales it to the slide.
@@ -8983,9 +9470,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (field === 'tag' && chipInset && tagChipSpec) {
         const widths = 'richLines' in text ? (text as RichTextFit).richLines.map(line => line.width) : Array.isArray((text as SourceTextFit).sourceLines) ? (text as SourceTextFit).sourceLines.map(line => line.width) : [];
         const width = Math.min(box.width, Math.max(0, ...widths)) + 2 * chipInset.x, left = box.x - chipInset.x, full = box.width + 2 * chipInset.x;
-        const side = physicalAlignment(alignmentFor('tag'), paragraphDirection(annotationText(slide.tag), deckDirection));
+        const side = physicalAlignment(alignmentFor('tag'), paragraphDirection(annotationText(headed.tag), deckDirection));
         const chipBox = { x: side === 'left' ? left : side === 'right' ? left + full - width : left + (full - width) / 2, y: box.y - chipInset.y, width, height: box.height + 2 * chipInset.y };
-        groupChips.set(list, { box: chipBox, shape: typeof tagChipSpec.shape === 'string' ? tagChipSpec.shape : 'roundRect', ...(tagChipSpec.fill !== undefined ? { fill: tagChipSpec.fill } : {}), ...(tagChipSpec.color !== undefined ? { color: tagChipSpec.color } : {}) });
+        groupChips.set(list, { box: chipBox, shape: presetOfShape(tagChipSpec.shape) ?? 'roundRect', ...(tagChipSpec.fill !== undefined ? { fill: tagChipSpec.fill } : {}), ...(tagChipSpec.color !== undefined ? { color: tagChipSpec.color } : {}) });
         top += chipInset.y;
       }
       // LH-189: what follows a display heading (a one em line box) starts below its descenders too.
@@ -8995,7 +9482,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       placeBelow(field === 'subtitle' ? underHeading : undefined);
       placeAbove(field);
       if ((field === 'title' || field === 'subtitle') && rules[field]?.spec.position === 'below') pendingBelow = field === 'subtitle' ? [field, ...pendingBelow] : [...pendingBelow, field];
-      const value = slide[field], text = annotationText(value), fieldPath = `${path}.${field}`, box = boxFor(field);
+      const value = headed[field], text = annotationText(value), fieldPath = `${path}.${field}`, box = boxFor(field);
       // FR-13: the tag's size is design.tag.fontSize (points, 4/3 reference pixels each; EYEBROW_TAG_SIZE by default), which is its display size too.
       const tagSize = hints.tag?.fontSize !== undefined ? hints.tag.fontSize * 4 / 3 : EYEBROW_TAG_SIZE;
       const role = (field === 'title' ? 54 : field === 'tag' ? tagSize : PROSE_NOMINAL_SIZE) * scale;
@@ -9020,7 +9507,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         continue;
       }
       // LH-129: headings that are the slide's message (growTemplate) grow by its steps of the type scale, each up to its display size.
-      const requested = !title && headingSteps > 0 && (field === 'title' || field === 'subtitle' || field === 'tag') ? typeScaleStepsUp(role, headingSteps, (field === 'tag' ? tagSize : HEADING_DISPLAY_SIZES[field]) * scale, composition.minFontSizePx ?? 16, scale) : role;
+      const requested = !title && headingSteps > 0 && (field === 'title' || field === 'subtitle' || field === 'tag') ? typeScaleStepsUp(role, headingSteps, (field === 'tag' ? tagSize : HEADING_DISPLAY_SIZES[field]) * scale, minFontPx(composition), scale) : role;
       if (field !== 'title' || !title) {
         const fit = fitPlacedText(field, value, text, box, requested, minSize, fieldPath);
         // A grown heading that fits only below its step is off the type scale: growTemplate does not keep that step.
@@ -9031,7 +9518,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // LH-76: a "Topic: qualifier" title that still wraps sets the topic as the title on one line and the qualifier below it at
       // the subtitle size, when the slide has no subtitle and the topic fits one line. The document is unchanged: both items
       // carry the title's path and their range of it (`titleSplit`); the PPTX export tags them as the one title.
-      const colon = !fitted.single && title === 'split' && typeof value === 'string' && !annotationText(slide.subtitle) ? titleColon(value) : undefined;
+      const colon = !fitted.single && title === 'split' && typeof value === 'string' && !annotationText(headed.subtitle) ? titleColon(value) : undefined;
       const topic = colon ? fitTitle(value.slice(0, colon.topicEnd), value.slice(0, colon.topicEnd), box, requested, fieldPath) : undefined;
       if (!colon || !topic?.single) { push(field, value, fieldPath, box, fitted.fit); continue; }
       push('title', value.slice(0, colon.topicEnd), fieldPath, box, topic.fit, { part: 'topic', start: 0, end: colon.topicEnd });
@@ -9083,6 +9570,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const iconRoles = options.roles ?? resolveColorRoles({}, { appearance: options.darkBackground ? 'dark' : 'light' });
   // FR-12: a ColorRef of the author's (a chip's fill or glyph color, an icon's color) as a hex color, by the host's resolver or the slide's roles.
   const colorOf = (reference: unknown): string | undefined => options.resolveColor ? options.resolveColor(reference) : resolveColorRef(reference, { colorScheme: {}, roles: iconRoles, fallback: '' }) || undefined;
+  /** The drawing a picture's source leads to, in this slide's colors. */
+  const drawingFor = (source: string) => composeDrawing(drawingOfSource(source, record(options.presentation).assets), iconRoles.dark === true, colorOf);
   // LH-14: a list draws icon chips when it is unnumbered and one of its first-level entries has an icon that resolves (RR-105: a nested
   // list too; its nested entries keep their bullets). Such a list is never a badge list, flow or check-mark tiles: its chips take the
   // marker column those draw in.
@@ -9433,7 +9922,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       && !writtenRunSizes(item.shape.textDirection === 'stacked' ? stackedText(shapeTexts.get(item.path)!.value) : shapeTexts.get(item.path)!.value));
     // The shape's own path (a block's `slides.0.blocks.2`, an overlay's `slides.0.shapes.1`) less its index.
     const parentOf = (item: ComposedItem) => shapeTexts.get(item.path)!.textPath.replace(/\.text$/, '').replace(/\.\d+$/, '');
-    const body = (item: ComposedItem) => Math.max(snapFontSizeUp((item.composition.minFontSizePx ?? 16) * scale), contentNominalSize('text') * scale);
+    const body = (item: ComposedItem) => Math.max(snapFontSizeUp(minFontPx(item.composition) * scale), contentNominalSize('text') * scale);
     const byKey = (key: (item: ComposedItem) => string): ComposedItem[][] => {
       const groups = new Map<string, ComposedItem[]>();
       for (const item of sized) groups.set(key(item), [...(groups.get(key(item)) ?? []), item]);
@@ -9461,7 +9950,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         const shared = Math.min(...holding.map(item => item.text!.fontSize));
         for (const item of fitted) {
           if (item.text!.fontSize <= shared + FONT_GRID_EPSILON || (grownOnly && item.text!.fontSize <= body(item) + FONT_GRID_EPSILON)) continue;
-          const source = shapeTexts.get(item.path)!, text = fitShapeText(item.shape!, source.value, source.textPath, item.composition.minFontSizePx, [], shared, source.alignment);
+          const source = shapeTexts.get(item.path)!, text = fitShapeText(item.shape!, source.value, source.textPath, minFontPx(item.composition), [], shared, source.alignment);
           if (text) item.text = text;
         }
       }
@@ -9475,18 +9964,18 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const placing: Parameters<typeof composeOverlayShapes>[2] = { path, scale, rtl, point: (item, reference) => {
       const measure = textWidthMeasurer(resolveTextStyle({fontFamily: options.fontFamilies?.body ?? 'sans-serif', fontWeight: 400, italic: false, path: item.path}, options.textMeasurement), options.textMeasurement);
       const language = quoteLanguage(options.presentation, options.slideIndex);
-      return chartPointGeometry(item.value, item.chart!, reference, {box: item.box, scale, minFontSizePx: item.composition.minFontSizePx, measure, direction: rtl ? 'rtl' : 'ltr', ...(language !== undefined ? {language} : {})}, options.presentation);
+      return chartPointGeometry(item.value, item.chart!, reference, {box: item.box, scale, minFontSizePx: minFontPx(item.composition), measure, direction: rtl ? 'rtl' : 'ltr', ...(language !== undefined ? {language} : {})}, options.presentation);
     }, item: (host, shape, itemPath) => {
       if (isOverlayPicture(host)) {
         // FR-24: a picture is drawn as an image block is, in the placed frame, with the entry's `shape` or `path` as its mask.
-        const source = { ...host, fit: host.fit ?? 'cover' }, image = composeImage(source, itemPath, shape.box, shape.box, { scale, mirrorSide: side => side, diagnostics: overlayOnto.diagnostics, assets: record(options.presentation).assets, ownFrame: true });
+        const source = { ...host, fit: host.fit ?? 'cover' }, image = composeImage(source, itemPath, shape.box, shape.box, { scale, mirrorSide: side => side, diagnostics: overlayOnto.diagnostics, assets: record(options.presentation).assets, drawing: drawingFor, ownFrame: true });
         // A `path` of the entry's own is the mask no preset draws (`custom`, as edgeSquaredMask writes one).
         if (host.path !== undefined && shape.paths.length) image.shape = { kind: 'custom', preset: 'custom', adjust: {}, path: shape.paths.map(entry => entry.d).join(' ') };
         const textStyle = styleFor('image', `${itemPath}.image`);
         return { textStyle, composition, picture: { path: `${itemPath}.image`, field: 'image', type: 'image', value: host.image, payload: imagePayload(source), box: { ...image.region }, image, textStyle, composition, alignment: 'center' as const } };
       }
-      const shapeIcon = shapeIconOf(host, shape, itemPath, composition.minFontSizePx, overlayOnto.diagnostics);
-      const textPath = `${itemPath}.text`, alignment = shapeTextAlignment(host), text = fitShapeText(shape, host.text, textPath, composition.minFontSizePx, overlayOnto.diagnostics, Infinity, alignment);
+      const shapeIcon = shapeIconOf(host, shape, itemPath, minFontPx(composition), overlayOnto.diagnostics);
+      const textPath = `${itemPath}.text`, alignment = shapeTextAlignment(host), text = fitShapeText(shape, host.text, textPath, minFontPx(composition), overlayOnto.diagnostics, Infinity, alignment);
       shapeTexts.set(itemPath, { value: host.text, textPath, alignment });
       return { ...(text ? { text } : {}), ...(shapeIcon ? { shapeIcon } : {}), alignment: shape.textWrap === 'none' ? 'center' as const : alignment, textStyle: { ...styleFor('text', textPath), ...(shape.textBold ? { fontWeight: 700 } : {}) }, composition };
     } };
@@ -9520,8 +10009,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const imageDiagnostics: LayoutDiagnostic[] = [], imageCalloutDiagnostics: LayoutDiagnostic[] = [];
   // A right-to-left deck mirrors placements and edge overlays: `left` is the start side, drawn at the right.
   const mirrorSide = (side: string): string => !rtl ? side : side === 'left' ? 'right' : side === 'right' ? 'left' : side;
-  const backgroundImage = resolveBackgroundImage(slide, options.presentation, options.themeBackground, options.layout, width, height, path, mirrorSide, imageDiagnostics);
-  measuredPicture = backgroundImage !== undefined && typeof options.pictureLuminance === 'function';
+  const backgroundImage = resolveBackgroundImage(slide, options.presentation, options.themeBackground, options.layout, width, height, path, mirrorSide, imageDiagnostics,
+    drawingFor);
+  measuredPicture = backgroundImage !== undefined && (backgroundImage.drawing !== undefined || typeof options.pictureLuminance === 'function');
   const regions = Object.keys(slide).filter(key => regionParts(key)).sort();
   let regionTracks = cellTracks(regions.map(key => regionParts(key)!), backgroundImage === undefined);
   const assets = record(options.presentation).assets;
@@ -9531,9 +10021,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // A callout wholly outside the slide draws nothing: usually a percent or a pixel written where a fraction belongs. It is advice, not
     // an overflow: a strict composition (overflow: error) still composes it.
     if (outsideCanvas(box, { width, height })) imageCalloutDiagnostics.push({ code: 'shape-off-slide', path: calloutPath, message: "This image callout lies wholly outside the slide, so nothing of it is drawn. x and y are fractions of the picture's frame: 0.2 is 20% of its width." });
-    const inset = 10 * scale, floor = Math.max(contentNominalSize('text'), settings.minFontSizePx ?? 16) * scale;
+    const inset = 10 * scale, floor = Math.max(contentNominalSize('text'), minFontPx(settings)) * scale;
     const available = { x: box.x + inset, y: box.y + inset, width: Math.max(scale, box.width - 2 * inset), height: Math.max(scale, box.height - 2 * inset) };
-    const limit = Math.max(floor, Math.min(2 * floor, (settings.maxFontSizePx ?? Infinity) * scale));
+    const limit = Math.max(floor, Math.min(2 * floor, (maxFontPx(settings) ?? Infinity) * scale));
     const areaAt = (fontSize: number): LayoutBox => { const width = Math.min(available.width, 32 * fontSize); return { ...available, x: available.x + (available.width - width) / 2, width }; };
     let area = areaAt(floor);
     let fit = fitPlacedText('text', text, text, area, floor, floor, calloutPath, 'center');
@@ -9552,7 +10042,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   // FR-15: the anchor.x of the template region being composed (placeRegion sets it): where its pictures shown whole and videos sit across.
   let regionAnchorX: RegionAnchorX | undefined;
-  const imageContext = (placement?: ComposedPlacement, anchor?: RegionAnchor, settings: Composition = composition) => ({ callout: (text: string, box: LayoutBox, at: string) => fitImageCallout(text, box, at, settings), fit: hints.imageFit ?? (!placement && autoComposition() ? 'contain' as const : undefined), scale, mirrorSide, diagnostics: imageDiagnostics, assets, canvas: { width, height }, ...(placement ? { placement } : {}), ...(anchor ? { anchor } : {}), ...(anchor && regionAnchorX ? { anchorX: regionAnchorX, rtl } : {}) });
+  const imageContext = (placement?: ComposedPlacement, anchor?: RegionAnchor, settings: Composition = composition) => ({ callout: (text: string, box: LayoutBox, at: string) => fitImageCallout(text, box, at, settings), fit: hints.imageFit ?? (!placement && autoComposition() ? 'contain' as const : undefined), scale, mirrorSide, diagnostics: imageDiagnostics, assets, drawing: drawingFor, canvas: { width, height }, ...(placement ? { placement } : {}), ...(anchor ? { anchor } : {}), ...(anchor && regionAnchorX ? { anchorX: regionAnchorX, rtl } : {}) });
   // FA-22 placement. The top-level image nodes are the image blocks of `blocks` (not groups) or the root image; promoted
   // regions have none. The n-th takes its own placement, else the n-th layout image placeholder's (FA-26: image regions are
   // counted in reading order through placeholder groups, and only a top-level one carries a placement). Each band takes its
@@ -9561,8 +10051,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const area = { left: 0, top: 0, right: width, bottom: height };
   // E9: on a slide of cells, `blocks` holds only the pictures placed on a slide edge (cellComposition).
   const topImages: { host: Record<string, any>; hostPath: string; block?: number }[] = regions.length && !Array.isArray(slide.blocks) ? []
-    : Array.isArray(slide.blocks) ? slide.blocks.flatMap((block: unknown, index: number) => !Array.isArray(record(block).blocks) && record(block).image !== undefined ? [{ host: record(block), hostPath: `${path}.blocks.${index}`, block: index }] : [])
-    : slide.image !== undefined ? [{ host: { type: 'image', image: slide.image }, hostPath: path }] : [];
+    : Array.isArray(slide.blocks) ? slide.blocks.flatMap((block: unknown, index: number) => !Array.isArray(record(block).blocks) && record(block).image !== undefined ? [{ host: blockSettings(block), hostPath: `${path}.blocks.${index}`, block: index }] : [])
+    : slide.image !== undefined ? [{ host: blockSettings({ type: 'image', image: slide.image }), hostPath: path }] : [];
   type Placed = { host: Record<string, any>; hostPath: string; block?: number; placement: ComposedPlacement; region: LayoutBox };
   const placed: Placed[] = [], usedEdges = new Set<string>();
   // LH-80: the side track automaticTracks chose for the slide's one picture is placed as an authored band would be.
@@ -9597,7 +10087,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const spans = !automatic || (edge !== 'left' && edge !== 'right') || titleBeside(edge === 'left' ? area.left + band : area.left, edge === 'left' ? area.right : region.x);
     if (!spans) headingSpan ??= { left: area.left, right: area.right };
     if (edge === 'left') area.left += band; else if (edge === 'right') area.right = region.x; else if (edge === 'top') area.top += band; else area.bottom = region.y;
-    const placement: ComposedPlacement = { edge, size, inset: automatic ? trackSurface(node.host) : record(value).inset === true, path: `${node.hostPath}.placement`, ...(automatic ? { automatic: true as const } : {}) };
+    const room = automatic ? undefined : placementRoom(record(value).inset, scale, rtl);
+    const placement: ComposedPlacement = { edge, size, inset: automatic ? trackSurface(node.host) : room !== undefined, ...(room ? { room } : {}), path: `${node.hostPath}.image.placement`, ...(automatic ? { automatic: true as const } : {}) };
     placed.push({ ...node, placement, region });
     if (!spans) underHeadings.push(placed[placed.length - 1]!);
   });
@@ -9646,7 +10137,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const autoComposition = (): boolean => !hasLayoutRecord && !regions.length;
   // A template slide with no body content is a cover: its regions collapse and the template places the headings.
   const isCover = !hasBodyPayload && (useTemplate || !hasLayoutRecord);
-  subtitleInGroup = !(useTemplate && template?.subtitle === true);
+  subtitleInGroup = headed !== slide || !(useTemplate && template?.subtitle === true);
   // Cover and section slides draw the primary organization's full logo (or the design.logo override) at the top-left of the free area, below any header
   // furniture; the heading group then centers in the remaining span. Content slides never get one.
   let logo: ComposedLogo | undefined;
@@ -9657,6 +10148,33 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const logoWidth = Math.max(scale, Math.min(4 * logoHeight, area.right - area.left - (pad.left + pad.right)));
       const box = { x: round(rtl ? area.right - pad.right - logoWidth : area.left + pad.left), y: round(headingTop), width: round(logoWidth), height: round(logoHeight) };
       logo = { box, shape: resolved.shape, path: resolved.path, source: resolved.source, variant: resolved.variant, reference: resolved.reference, anchor: rtl ? 'right' : 'left' };
+    }
+  }
+  // OPF 0.40 design.title.position `bottom`: the whole heading group stands at the foot of the free area, over the footer and the footnotes,
+  // and the body takes the height above it, a gap (or composition.headingGap) apart. Its items join the slide's once the body is settled
+  // (`footItems`), so the rules that look for the headings over a body find none, as on a slide without a title.
+  const footItems: ComposedItem[] = [];
+  // design.title.hidden: the group stands off the slide, above it, at the size it has on top; nothing else of the slide makes room for it.
+  const hiddenHeadings: ComposedItem[] = [];
+  let footArea: ComposedHeadingArea | undefined;
+  if (headed !== slide) {
+    const x = area.left + pad.left, across = Math.max(scale, area.right - area.left - (pad.left + pad.right)), fields = ['tag', 'title', 'subtitle'].filter(field => annotationText(headed[field]));
+    const list = headingGroup(fields, x, headingTop, across, 'split', footSlide ? headingRules(() => false) : {}, { room: Math.max(scale, bodyBottom - headingTop) * .5 });
+    const span = groupSpan(list), foot = footSlide ? Math.max(bodyBottom, span.bottom) : -gap, shift = foot - span.bottom;
+    if (footSlide) keepRules(list, shift);
+    for (const item of list) {
+      if (shift) { item.box.y += shift; if (item.text) item.text = translateTextFit(item.text, shift); }
+      for (const key of ['x', 'y', 'width', 'height'] as const) item.box[key] = round(item.box[key]);
+      if (footSlide && item.box.y + item.box.height > bodyBottom + .01) diagnostics.push({ code: 'text-overflow', path: item.path, message: 'The slide leaves too little room for this heading at its foot. Shorten it or change the header and footer.' });
+    }
+    (footSlide ? footItems : hiddenHeadings).push(...list);
+    const top = span.top + shift, lower = list.find(item => item.path === `${path}.subtitle`), upper = list.filter(item => item !== lower).at(-1);
+    const split = lower ? lower.box.y : foot, titleFoot = Math.min(split, upper ? upper.box.y + upper.box.height : split);
+    footArea = { name: 'title', box: roundBox({ x, y: top, width: across, height: foot - top }), ...(template?.title === false ? { implicit: true as const } : {}),
+      parts: { title: roundBox({ x, y: top, width: across, height: Math.max(0, titleFoot - top) }), subtitle: roundBox({ x, y: split, width: across, height: Math.max(0, foot - split) }) } };
+    if (footSlide) {
+      bodyBottom = Math.max(headingTop + scale, top - (headingGap ?? gap));
+      headingRoom = Math.max(0, (headingGap ?? gap) - gap);
     }
   }
   let y = logo ? logo.box.y + logo.box.height + gap : headingTop;
@@ -9671,7 +10189,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // regions name the slide's columns themselves.
   let besideTitle: LayoutBox | undefined;
   if (!useTemplate && !regions.length && titleStart && hasBodyPayload && headingFields.length && (options as Record<symbol, unknown>)[LAYOUT_MASTER] !== true) {
-    const contentWidth = area.right - area.left - (pad.left + pad.right), share = TITLE_BESIDE_SHARE[0] / (TITLE_BESIDE_SHARE[0] + TITLE_BESIDE_SHARE[1]);
+    const contentWidth = area.right - area.left - (pad.left + pad.right), share = hints.title?.width ?? TITLE_BESIDE_SHARE[0] / (TITLE_BESIDE_SHARE[0] + TITLE_BESIDE_SHARE[1]);
     const titleWidth = Math.max(scale, (contentWidth - gap) * share), right = rtl !== (hints.mirror === true);
     besideTitle = { x: right ? area.right - pad.right - titleWidth : area.left + pad.left, y, width: titleWidth, height: Math.max(scale, bodyBottom - y) };
     if (right) area.right -= titleWidth + gap; else area.left += titleWidth + gap;
@@ -9718,7 +10236,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       headingRoom = Math.max(0, headingGap - gap);
     } else y += gap * 0.5;
     keepRules(headingItems, headingShift);
-  } else if (!useTemplate && headingGap !== undefined) headingGapIgnored = 'this slide has no tag, title or subtitle, so there is no heading group to set the body under';
+  } else if (!useTemplate && !footSlide && headingGap !== undefined) headingGapIgnored = hiddenSlide ? 'the title is hidden (design.title.hidden), so there is no heading group to set the body under' : 'this slide has no tag, title or subtitle, so there is no heading group to set the body under';
   // LH-116: a track under full-width headings starts at the body top and still bleeds to its side and the foot.
   for (const entry of underHeadings) entry.region = { ...entry.region, y: round(y), height: Math.max(scale, entry.region.y + entry.region.height - round(y)) };
   // Placed images follow the headings and precede the flowed body. A caption sits inside the band (inside the slide
@@ -9732,7 +10250,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const content = { x: region.x + pad.left, y: region.y + pad.top, width: Math.max(scale, region.width - (pad.left + pad.right)), height: Math.max(scale, region.height - (pad.top + pad.bottom)) };
       const side = Math.min(CARD_INSET * scale, Math.max(12 * scale, Math.min(content.width, content.height) / 16), content.width / 4, content.height / 4);
       const sides = withSides(typeof host.surface === 'object' ? surfaceInsets(record(host.surface).padding, scale, rtl) ?? {} : {}, withSides(cardPad ?? {}, { top: Math.min(side, content.height / 10), bottom: Math.min(side, content.height / 10), left: side, right: side }));
-      const ins = withBar(sides, host.surface === 'card' || typeof host.surface === 'object' ? surfaceBar(surfacePresetStyle(host.surface === 'card' ? { preset: 'card' } : record(host.surface), resolveColorRoles({}), cardStyle as Record<string, unknown> | undefined), content.width, content.height, scale, rtl) : undefined)!;
+      const ins = withBar(sides, host.surface === 'card' || typeof host.surface === 'object' ? surfaceBar(surfacePresetStyle(host.surface === 'card' ? { preset: 'card' } : surfaceSettings(host.surface), resolveColorRoles({}), cardStyle as Record<string, unknown> | undefined), content.width, content.height, scale, rtl) : undefined)!;
       const captionOf = (box: LayoutBox) => host.caption === undefined ? undefined : layoutCaption(host.caption, roundBox(box), `${hostPath}.caption`, { ...annotationOptions, nameDetail: true });
       const inner = insetBox(content, ins), probe = captionOf(inner), media = probe?.mediaBox ?? inner, band = inner.height - media.height;
       const frame = composeImage(host, hostPath, media, media, { ...imageContext(undefined, 'top'), diagnostics: [] }).box;
@@ -9744,10 +10262,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const item: ComposedItem = { path: `${hostPath}.image`, field: 'image', type: host.type ?? 'image', value: host.image, payload: imagePayload(host), box, image, frameBox,
         textStyle: styleFor('image', `${hostPath}.image`), composition, alignment: alignmentFor('image'), ...(caption ? { caption } : {}) };
       items.push(item);
-      if (host.surface === 'card' || typeof host.surface === 'object') trackSurfaces.push({ item, box: frameBox, surface: host.surface === 'card' ? { preset: 'card' } : record(host.surface) });
+      if (host.surface === 'card' || typeof host.surface === 'object') trackSurfaces.push({ item, box: frameBox, surface: host.surface === 'card' ? { preset: 'card' } : surfaceSettings(host.surface) });
       continue;
     }
-    let frameArea: LayoutBox = placement.inset ? { x: region.x + pad.left, y: region.y + pad.top, width: Math.max(scale, region.width - (pad.left + pad.right)), height: Math.max(scale, region.height - (pad.top + pad.bottom)) } : { ...region };
+    const room = placement.room ?? (placement.inset ? pad : undefined);
+    let frameArea: LayoutBox = room ? { x: region.x + room.left, y: region.y + room.top, width: Math.max(scale, region.width - (room.left + room.right)), height: Math.max(scale, region.height - (room.top + room.bottom)) } : { ...region };
     const caption = host.caption !== undefined && entry.block !== undefined ? layoutCaption(host.caption, roundBox(frameArea), `${hostPath}.caption`, { ...annotationOptions, nameDetail: true }) : undefined;
     if (caption) { frameArea = caption.mediaBox; diagnostics.push(...caption.diagnostics); }
     const image = composeImage(host, hostPath, region, frameArea, imageContext(placement, undefined, { ...composition, ...record(host.composition) }));
@@ -9955,7 +10474,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (flowed.length < 2 || quotes.length !== 1) return undefined;
     const entry = quotes[0]!, at = flowed.indexOf(entry), host = entry.host, quote = typeof host.quote === 'string' ? { text: host.quote } : record(host.quote);
     const position = at === flowed.length - 1 ? 'foot' : at === 0 && !useTemplate ? 'top' : undefined;
-    if (!position || (host.surface !== undefined && host.surface !== 'none') || host.region !== undefined || host.caption !== undefined || quote.photo !== undefined || fields.some(field => field !== 'quote' && host[field] !== undefined)) return undefined;
+    if (!position || (host.surface !== undefined && host.surface !== 'none') || host.region !== undefined || host.caption !== undefined || quote.photo !== undefined || quote.logo !== undefined || quote.marks === 'large' || quote.order === 'credit-first' || fields.some(field => field !== 'quote' && host[field] !== undefined)) return undefined;
     const text = contentText('quote', quote)?.trim();
     if (!text || [...text].length > QUOTE_PULL_MAX_CHARACTERS) return undefined;
     const others = flowed.filter((other: { host: Record<string, any> }) => other !== entry), entries = (other: Record<string, any>) => Array.isArray(other.list) ? other.list.length : Array.isArray(other.bullets) ? other.bullets.length : 0;
@@ -9978,7 +10497,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const blockPath = `${path}.blocks.${pullQuote.block}`, quotePath = `${blockPath}.quote`, value = record(slide.blocks[pullQuote.block]).quote as string | QuoteContent;
     const x = area.left + pad.left, width = area.right - area.left - (pad.left + pad.right), language = quoteLanguage(options.presentation, options.slideIndex);
     const lay = (top: number, room: number, size = pullSize) => layoutQuote(value, { x, y: top, width, height: room }, {
-      fontFamilies: options.fontFamilies, textMeasurement: options.textMeasurement, scale, minFontSizePx: composition.minFontSizePx, path: quotePath, direction: textDirection,
+      fontFamilies: options.fontFamilies, textMeasurement: options.textMeasurement, scale, minFontSizePx: minFontPx(composition), path: quotePath, direction: textDirection,
       ...(citationMarker ? { citationMarker } : {}), ...(language !== undefined ? { language } : {}), pull: true, bodySize: size, bodyLines: QUOTE_PULL_LINES });
     layPull = lay;
     const measured = lay(y, Math.max(scale, bodyBottom - y)), bodyPart = measured.parts.find(part => part.role === 'body');
@@ -10017,7 +10536,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // FR-14 (owner, 2026-12-19): the word `card` is the object `{ "preset": "card" }`, one card drawn one way: a group gets one card, a
   // lone block's card hugs its grown text (fillLone), a row of tiles keeps equal, full-height cards.
   // A shape block draws its own fill and takes none (opf/surface-ignored).
-  const ownSurfaceStyle = (value: unknown): Record<string, unknown> | undefined => value === 'card' ? { preset: 'card' } : value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
+  const ownSurfaceStyle = (value: unknown): Record<string, unknown> | undefined => value === 'card' ? { preset: 'card' } : value !== null && typeof value === 'object' && !Array.isArray(value) ? surfaceSettings(value) : undefined;
   const ownSurface = (host: Record<string, any>, basePath: string): { surface?: { path: string; style: Record<string, unknown>; own?: Record<string, any> } } => {
     const own = isShapeBlock(host) ? undefined : ownSurfaceStyle(host.surface);
     return own ? { surface: { path: basePath, style: surfaceStyle(own), own } } : {};
@@ -10037,10 +10556,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       return [{ field: "blocks", type: "group", value: host.blocks, path: basePath, payload: host, composition: settings, ...placeOf(host), ...(host.surface === 'emphasis' || basePath === featuredPath ? { emphasis: basePath } : {}), ...(cardCells.has(basePath) ? { cardCell: true } : {}), ...presetSurface(host), ...ownSurface(host, basePath), ...(eyebrowOf.has(basePath) ? { eyebrow: eyebrowOf.get(basePath)! } : {}),
         children: host.blocks.flatMap((block: unknown, index: number) => eyebrowHosts.has(`${basePath}.blocks.${index}`) ? [] : collect(record(block), `${basePath}.blocks.${index}`, depth + 1, [...ancestors, host], host.align ?? groupAlign)) }];
     }
+    // The settings of the block's shape or picture beside its own keys, from here on.
+    host = blockSettings(host);
     // SH-02: a shape block is one leaf, its preset (or custom path) with its text inside.
     if (isShapeBlock(host)) {
-      const key = host.shape !== undefined || host.path === undefined ? 'shape' : 'path';
-      return [{ field: 'shape', type: 'shape', value: host[key], path: `${basePath}.${key}`, payload: shapePayload(host), host, hostPath: basePath, ...placeOf(host), ...(cardCells.has(basePath) ? { cardCell: true } : {}) }];
+      return [{ field: 'shape', type: 'shape', value: host.shape ?? host.path, path: `${basePath}.shape`, payload: shapePayload(host), host, hostPath: basePath, ...placeOf(host), ...(cardCells.has(basePath) ? { cardCell: true } : {}) }];
     }
     // RR-34: a caption belongs to the host's one captionable payload (image, chart, table, video or embed).
     const captioned = host.caption !== undefined ? fields.filter(field => host[field] !== undefined && CAPTIONABLE_FIELDS.includes(field)) : [];
@@ -10097,8 +10617,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const kids = node.children, own = record(node.composition);
     // LH-152 with LH-135: a group headed by a label (its eyebrow) keeps its own drawing; the tier card has no band for that eyebrow.
     if (!kids || node.eyebrow || node.surface || kids.length < 2 || kids.length > 3 || (own.mode !== undefined && own.mode !== 'column' && own.mode !== 'auto') || own.weights !== undefined || own.columns !== undefined) return false;
-    const label = record(kids[0]!.value).label;
-    return kids[0]!.field === 'metric' && !kids[0]!.children && kids[0]!.caption === undefined && typeof label === 'string' && label.trim() !== ''
+    const label = annotationText(record(kids[0]!.value).label);
+    return kids[0]!.field === 'metric' && !kids[0]!.children && kids[0]!.caption === undefined && label.trim() !== ''
       && kids.slice(1).every(kid => !kid.children && kid.caption === undefined && (kid.field === 'list' || kid.field === 'bullets' || kid.field === 'text'));
   };
   if (ruleOn('tier-cards') && hasCards && pending.length >= 2 && pending.length <= TIER_MAX && pending.every(tierOf)) {
@@ -10284,17 +10804,17 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     for (let step = scaleStep(sizes[0]! - 1e-6, floorPx); step < sizes.at(-1)! - 1e-9; step = scaleStep(step - 1e-6, floorPx)) sizes.push(step);
     return sizes;
   };
-  // LH-144: the largest body size `composition.maxFontSizePx` allows, in canvas px (never under the floor); Infinity without one.
+  // LH-144: the largest body size `composition.maxFontSize` allows, in canvas px (never under the floor); Infinity without one.
   const capOf = (settings: Composition = composition): number => {
-    const cap = settings.maxFontSizePx ?? composition.maxFontSizePx;
-    return cap === undefined ? Infinity : Math.max(snapFontSizeUp((settings.minFontSizePx ?? 16) * scale), snapFontSizeDown(cap * scale + FONT_GRID_EPSILON));
+    const cap = maxFontPx(settings) ?? maxFontPx(composition);
+    return cap === undefined ? Infinity : Math.max(snapFontSizeUp(minFontPx(settings) * scale), snapFontSizeDown(cap * scale + FONT_GRID_EPSILON));
   };
   const largestPart = (layout: { parts: readonly { fit?: { fontSize: number }; visible?: boolean }[] }): number => Math.max(0, ...layout.parts.flatMap(part => part.visible === false || !part.fit ? [] : [part.fit.fontSize]));
   const range = (from: number, to: number) => Array.from({ length: to - from }, (_, index) => from + index);
   const decisions: CompositionDecision[] | undefined = options.explain ? [] : undefined;
   const inheritedSettings = (parent: Composition, own: Composition = {}): Composition => ({
-    minFontSizePx: parent.minFontSizePx,
-    ...(parent.maxFontSizePx !== undefined ? { maxFontSizePx: parent.maxFontSizePx } : {}),
+    minFontSize: parent.minFontSize,
+    ...(parent.maxFontSize !== undefined ? { maxFontSize: parent.maxFontSize } : {}),
     ...own,
     overflow: parent.overflow === "error" ? "error" : own.overflow ?? parent.overflow,
   });
@@ -10351,7 +10871,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   // LH-113: the slide's texts that may name the focus of its charts and tables (chart-focus.ts), collected on first use.
   let focusTexts: FocusSource[] | undefined;
-  const focusSources = (): FocusSource[] => focusTexts ??= slideFocusSources(slide);
+  const focusSources = (): FocusSource[] => focusTexts ??= slideFocusSources((options as Record<symbol, unknown>)[FOCUS_SLIDE] ?? slide);
   // LH-48: the growth a lone block was given (placeNode), read by every measure of it so its needs and its layout agree.
   const growthOf = new WeakMap<Pending, number>(), proseGrowth = new WeakMap<Pending, number>();
   // DD-23: the stretched row height of a main-block table (fillLoneBlock), in canvas pixels.
@@ -10381,11 +10901,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // LH-78: a quote beside other blocks starts at the lead size and fits in QUOTE_BESIDE_LINES lines (besideQuote); `bodySize` (px) refits
   // one at the size its sibling quotes share.
   const measureQuote = (node: Pending, box: LayoutBox, settings: Composition, floorFallback = false, bodySize?: number): QuoteLayout => {
+    const logo = record(node.value).logo, aspect = logo === undefined ? undefined : intrinsicImageAspect(logo, record(options.presentation).assets), logoAspect = aspect === undefined ? {} : {logoAspect: aspect};
     const lay = (share?: number) => layoutQuote(node.value as string | QuoteContent, acceptedBox(box), {
-      fontFamilies:options.fontFamilies,textMeasurement:options.textMeasurement,scale,minFontSizePx:settings.minFontSizePx,path:node.path,direction:textDirection,floorFallback,
+      fontFamilies:options.fontFamilies,textMeasurement:options.textMeasurement,scale,minFontSizePx:minFontPx(settings),path:node.path,direction:textDirection,floorFallback,
       ...(citationMarker?{citationMarker}:{}),...(deckLanguage()!==undefined?{language:deckLanguage()!}:{}),...grownOptions(node),...(messageNode(node)?{message:true}:{}),...(tightDisplay?{[TIGHT_DISPLAY]:true}:{}),
       ...(bodySize !== undefined ? {bodySize:bodySize / scale} : besideQuote(node) && ruleOn('quote-beside') ? {bodySize:LEAD_NOMINAL_SIZE,bodyLines:QUOTE_BESIDE_LINES} : {}),
       ...(share !== undefined ? {portrait:'side' as const,portraitShare:share} : {}),
+      ...logoAspect,
     });
     const portrait = quotePortrait(node, box);
     if (portrait !== 'automatic') return lay(portrait === 'side' ? QUOTE_PORTRAIT_SHARE : undefined);
@@ -10418,7 +10940,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // LH-101: the lone code panels fillLone gave their whole cell; their lines sit in the middle of it (layoutCode's `fill`).
   const fullPanels = new WeakSet<Pending>();
   const measureCode = (node: Pending, box: LayoutBox, settings: Composition, floorFallback = false, hug = false) => layoutCode(node.value as string | CodeContent, acceptedBox(box), {
-    fontFamilies:options.fontFamilies,textMeasurement:options.textMeasurement,scale,minFontSizePx:settings.minFontSizePx,path:node.path,floorFallback,...grownOptions(node),
+    fontFamilies:options.fontFamilies,textMeasurement:options.textMeasurement,scale,minFontSizePx:minFontPx(settings),path:node.path,floorFallback,...grownOptions(node),
     ...(fullPanels.has(node)&&!hug?{fill:true}:{}),
   });
   // LH-112: whether a metric beside other blocks is start-aligned (metric-start, or with its display size, metric-display): unless the slide
@@ -10433,7 +10955,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (!tier && starts && alignmentFor('metric') !== 'left') fire('metric-start');
     if (display && !tier) fire('metric-display');
     const metricOptions: MetricLayoutOptions = {
-      fontFamilies:options.fontFamilies,textMeasurement:options.textMeasurement,scale,minFontSizePx:settings.minFontSizePx,path:node.path,floorFallback,
+      ...(citationMarker?{citationMarker}:{}),
+      fontFamilies:options.fontFamilies,textMeasurement:options.textMeasurement,scale,minFontSizePx:minFontPx(settings),path:node.path,floorFallback,
       // LH-188: a figure with an icon keeps LH-101's display size: its chip (LH-14) takes the room the larger figure would.
       textRasterPadding:options.textRasterPadding,...(roleSizes?{roleSizes}:{}),...grownOptions(node),...(messageNode(node)&&!tile&&record(node.value).icon===undefined?{message:true}:{}),
       align:tile?'left':authored??(starts?'left':alignmentFor('metric')),direction:textDirection,...(tile?{tile,...(tileFloors?.get(node.path)?{minimumSizes:tileFloors.get(node.path)}:{}),...(tileFoots.has(node)?{tileFoot:tileFoots.get(node)}:{})}:{}),
@@ -10482,8 +11005,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const events = Array.isArray(node.value) ? node.value : record(node.value).events, statusWords = ruleOn('timeline-status') && Array.isArray(events) && events.some((event: unknown) => record(event).status !== undefined) && timelineStatusWordsFor(deckLanguage()) !== undefined;
     if (statusWords) fire('timeline-status');
     return layoutTimeline(node.value as TimelineContent, acceptedBox(box), {
+      ...(citationMarker?{citationMarker}:{}),
       ...(intrinsic?{intrinsic:true}:{}),...(statusWords ? {statusWords:true} : {}),...(deckLanguage() !== undefined ? {language:deckLanguage()!} : {}),
-      fontFamilies:options.fontFamilies,textMeasurement:options.textMeasurement,scale,minFontSizePx:settings.minFontSizePx,path:node.path,textRasterPadding:options.textRasterPadding,direction:textDirection,
+      fontFamilies:options.fontFamilies,textMeasurement:options.textMeasurement,scale,minFontSizePx:minFontPx(settings),path:node.path,textRasterPadding:options.textRasterPadding,direction:textDirection,
       ...(hint?.horizontal ? {horizontal:true} : {}),...(hint?.compact ? {compact:true} : {}),...(hint?.inlineHeader ? {inlineHeader:true} : {}),...(sizeScale !== undefined && sizeScale > 1 ? {sizeScale} : {}),
       ...(sizes === 'placed' && height > width && (hint?.grow || node.lone) ? {tall:true} : {}),
       sizeOffset: sizeOffset ?? (retained !== undefined ? retained : sizes === 'floor' ? -TIMELINE_FLOOR_OFFSET : sizes === 'placed' && hint?.sizeOffset !== undefined ? hint.sizeOffset : height > width && !hint && !node.lone ? TIMELINE_TALL_OFFSET : 0),
@@ -10499,13 +11023,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // A label that wraps at the larger size reads worse than the smaller one on its line: every label (the name, a date, an event)
     // keeps its line count; descriptions may wrap.
     const lines = (layout: TimelineLayout) => layout.parts.map(part => part.role === 'description' || part.role === 'event-description' ? 0 : part.onBlock ? 'block' : part.fit?.lines.length ?? 0).join() + (layout.rangeLinks?.length ?? 0);
-    // LH-144: growth stops at composition.maxFontSizePx.
+    // LH-144: growth stops at composition.maxFontSize.
     const capped = (layout: TimelineLayout) => largestPart(layout) <= capOf(settings) + FONT_GRID_EPSILON;
     // LH-16 owner review: a ranged rail fills its height even with tiny labels, so occupied bounds cannot decide growth.
     // Try the existing body type scale through its display limit before the historical +10 px timeline ceiling.
     if (ranged) {
       const start = Math.max(...placed.parts.map(part => part.requestedFontSize)), display = Math.max(start, Math.min(LONE_DISPLAY_SIZES.text * scale, capOf(settings)));
-      const candidates = [...new Set(Array.from({ length: 8 }, (_, index) => typeScaleStepsUp(start, index + 1, display, settings.minFontSizePx ?? 16, scale)))].sort((a, b) => b - a);
+      const candidates = [...new Set(Array.from({ length: 8 }, (_, index) => typeScaleStepsUp(start, index + 1, display, minFontPx(settings), scale)))].sort((a, b) => b - a);
       for (const size of candidates) {
         if (size <= start + FONT_GRID_EPSILON) continue;
         const grown = measureTimeline(node, box, settings, 'placed', (size - start) / scale);
@@ -10532,7 +11056,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const start = TIMELINE_ROLE_SIZES.what * scale, display = Math.max(start, Math.min(TIMELINE_DISPLAY_SIZE * scale, capOf(settings)));
       const fixed = (layout: TimelineLayout) => layout.parts.map(part => part.role === 'when' || part.role === 'name' ? part.fit?.lines.length ?? 0 : 0).join();
       const whatLines = (layout: TimelineLayout) => Math.max(0, ...layout.parts.filter(part => part.role === 'what').map(part => part.fit?.lines.length ?? 0));
-      const candidates = [...new Set(Array.from({ length: 8 }, (_, index) => typeScaleStepsUp(start, index + 1, display, settings.minFontSizePx ?? 16, scale)))].sort((a, b) => b - a);
+      const candidates = [...new Set(Array.from({ length: 8 }, (_, index) => typeScaleStepsUp(start, index + 1, display, minFontPx(settings), scale)))].sort((a, b) => b - a);
       for (const size of candidates) {
         if (size <= start * TIMELINE_STEP_MIN + FONT_GRID_EPSILON) continue;
         const grown = measureTimeline(node, box, settings, 'placed', 0, false, size / start);
@@ -10632,7 +11156,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (penalties) { penalties.fontReduction += reduction; penalties.textOverflow += internal.overflow ? 1000 : 0; }
     } else if (text) {
       const prose = proseMeasure(node, box.width);
-      const fit = fitContent(node.field,node.value,text,{...box,width:prose.width},prose.size,snapFontSizeUp((settings.minFontSizePx??16)*scale),node.path,node.payload.numbering);
+      const fit = fitContent(node.field,node.value,text,{...box,width:prose.width},prose.size,snapFontSizeUp(minFontPx(settings)*scale),node.path,node.payload.numbering);
       const reduction = Math.max(0,snapFontSizeDown(prose.size) - fit.fontSize) / scale;
       score += reduction + (fit.overflow ? 1000 : 0);
       if (penalties) { penalties.fontReduction += reduction; penalties.textOverflow += fit.overflow ? 1000 : 0; }
@@ -10677,7 +11201,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const node = nodes[index]!, text = proseLeaf(node) ? contentText(node.field, node.value) : undefined;
       if (text === undefined) return false;
       const box = payloadBox(cell), prose = proseMeasure(node, box.width);
-      const fit = fitContent(node.field, node.value, text, { ...box, width: prose.width }, prose.size, snapFontSizeUp((settings.minFontSizePx ?? 16) * scale), node.path, node.payload.numbering);
+      const fit = fitContent(node.field, node.value, text, { ...box, width: prose.width }, prose.size, snapFontSizeUp(minFontPx(settings) * scale), node.path, node.payload.numbering);
       return narrowMeasure(node, box.width, fit.fontSize);
     });
     while (cols > 1 && narrowAt(cols)) cols--;
@@ -10725,9 +11249,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const textual = nodes.every(node => !node.children && node.caption === undefined && (node.field === 'text' || node.field === 'list' || node.field === 'bullets'));
     if (textual && nodes.length > 1 && needs.reduce((sum, size) => sum + size, 0) > space + 1e-6) {
       // LH-17: the trial sizes are the type scale's, so the stack is sized for the size its blocks are set at.
-      for (const trial of scaleSizes(Math.max(...nodes.map(node => proseMeasure(node, area.width).size)), settings.minFontSizePx ?? 16)) {
+      for (const trial of scaleSizes(Math.max(...nodes.map(node => proseMeasure(node, area.width).size)), minFontPx(settings))) {
         const natural = nodes.map(node => naturalHeight(node, area.width, cards, undefined, settings, false, Math.min(trial, proseMeasure(node, area.width).size)));
-        if (natural.reduce((sum, height) => sum + height, 0) <= space + 1e-6) { heights = natural; halfTrial(trial, settings.minFontSizePx ?? 16); break; }
+        if (natural.reduce((sum, height) => sum + height, 0) <= space + 1e-6) { heights = natural; halfTrial(trial, minFontPx(settings)); break; }
       }
     }
     // A chart or picture never gets less than the equal share it had before WI-1, even when the measured blocks cannot fit at
@@ -10798,7 +11322,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const { icons: _icons, iconScale: _iconScale, ...bare } = listOptionsFor(node.field, node.path, node.payload.numbering, node.value);
     const chipped = node.field === 'list' && node.payload.numbering === undefined && !badgeLists.has(node.path) && values.some(entry => (record(entry).level ?? 0) === 0 && resolvedIcon(record(entry).icon) !== undefined);
     const listOptions: ListFitOptions = chipped ? { ...bare, icons: true, iconScale: ICON_CHIP } : bare, area = { ...box, width: prose.width };
-    const fit = fitList(values, area, prose.size, snapFontSizeUp((settings.minFontSizePx ?? 16) * scale), listOptions), atStart = fitList(values, area, prose.size, prose.size, listOptions);
+    const fit = fitList(values, area, prose.size, snapFontSizeUp(minFontPx(settings) * scale), listOptions), atStart = fitList(values, area, prose.size, prose.size, listOptions);
     return { size: fit.fontSize, cuts: fit.listEntries.some(blockCutsWord) || atStart.listEntries.some(blockCutsWord), overflow: fit.overflow };
   };
   // The type a block gives up in a cell, and its overflow (the scores' fontReduction and overflow penalties).
@@ -11053,7 +11577,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (node.field === 'shape') return frame(Number(record(node.host).aspectRatio) > 0 ? Number(record(node.host).aspectRatio) : presetAspect(typeof record(node.host).shape === 'string' ? record(node.host).shape : undefined));
     if (!MEASURED_FIELDS.has(node.field)) return cell.width * cell.height;
     if (stretch && node.field === 'code') return cell.width * cell.height;
-    const open = { x: 0, y: 0, width: Math.max(scale, cell.width), height: 1e6 }, floorSize = snapFontSizeUp((settings.minFontSizePx ?? 16) * scale);
+    const open = { x: 0, y: 0, width: Math.max(scale, cell.width), height: 1e6 }, floorSize = snapFontSizeUp(minFontPx(settings) * scale);
     if (node.field === 'text' || node.field === 'list' || node.field === 'bullets') {
       const prose = proseMeasure(node, open.width);
       return inkArea(fitContent(node.field, node.value, contentText(node.field, node.value) ?? '', { ...open, width: prose.width }, prose.size, floorSize, node.path, node.payload.numbering));
@@ -11342,7 +11866,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const sizes = (options as Record<symbol, unknown>)[ANCHOR_SIZES] as Map<string, number> | undefined;
     if (!sizes?.size) return settings;
     const own = [...sizes].filter(([at]) => at === node.path || at.startsWith(`${node.path}.`) || (node.hostPath !== undefined && at.startsWith(`${node.hostPath}.`))).map(([, size]) => size);
-    return own.length ? { ...settings, maxFontSizePx: Math.min(settings.maxFontSizePx ?? Infinity, Math.max(...own) / scale) } : settings;
+    return own.length ? { ...settings, maxFontSize: Math.min(settings.maxFontSize ?? Infinity, Math.max(...own) / scale * 3 / 4) } : settings;
   };
   // FR-15: the rows of a grid of several rows and columns whose container sets anchor.y top, middle or bottom, moved together toward the
   // anchor: each row as tall as its tallest block needs (at the type size the grid has without the anchor), the rows the grid's gap apart,
@@ -11505,7 +12029,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const head = node.children!.slice(0, -1).find(child => child.field === 'text');
     // Under a label drawn as the card's eyebrow, only a text set in bold is a heading: a plain one is the text the label names.
     if (!head || (node.eyebrow && !(Array.isArray(head.value) && head.value.every((run: unknown) => record(run).bold === true)))) return undefined;
-    const { size, width: measure } = proseMeasure(head, width), floor = Math.min(size, snapFontSizeUp((own.minFontSizePx ?? 16) * scale));
+    const { size, width: measure } = proseMeasure(head, width), floor = Math.min(size, snapFontSizeUp(minFontPx(own) * scale));
     return fitContent('text', head.value, contentText('text', head.value) ?? '', { x: 0, y: 0, width: measure, height: 1e6 }, size, floor, head.path).lines.length;
   };
   const shareTracks = (nodes: Pending[], boxes: LayoutBox[], settings: Composition, trackPath: string, automatic = false): void => {
@@ -11822,7 +12346,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const composeDiagram = (node: Pending, box: LayoutBox, settings: Composition, anchor: RegionAnchor): ComposedDiagramItem => {
     // C08, IM1: a diagram with room grows its base size past the nominal 32 px up to ARRANGEMENT_GROWTH times it (48 px, as an
     // arrangement's text does), never past the composition's cap, so a three-node flowchart is not a small strip in a large body.
-    const floor = snapFontSizeUp((settings.minFontSizePx ?? 16) * scale), nominal = Math.max(floor, Math.min(capOf(settings), snapFontSizeDown(DIAGRAM_NOMINAL_SIZE * scale * ARRANGEMENT_GROWTH)));
+    const floor = snapFontSizeUp(minFontPx(settings) * scale), nominal = Math.max(floor, Math.min(capOf(settings), snapFontSizeDown(DIAGRAM_NOMINAL_SIZE * scale * ARRANGEMENT_GROWTH)));
     const measure = diagramMeasure(options.textMeasurement, options.fontFamilies?.body ?? 'sans-serif', options.fontFamilies?.code ?? FALLBACK_CODE_FAMILY);
     try {
       // OPF 0.38: the highlight marks the drawing's nodes, links and sets (highlightDiagram); its findings are at their entries.
@@ -11864,13 +12388,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // chart's header row and small-chart labels, and nested rings their ring names (LH-92); boxes and a scatter take none.
     const plan = resolved.ok ? chartDrawPlan(node.value, resolved, {language}) : undefined;
     const drawn = plan?.fallback && resolved.ok ? {chart: {...(node.value as Record<string, unknown>), type: plan.type}, data: {...resolved, columns: plan.columns, rows: plan.rows, formats: plan.formats, types: plan.types}} : {chart: node.value, data: resolved};
-    const geometry = {box, scale, minFontSizePx: settings.minFontSizePx, measure, direction: rtl ? 'rtl' as const : 'ltr' as const, ...(language !== undefined ? {language} : {}), captioned: node.caption !== undefined};
+    const geometry = {box, scale, minFontSizePx: minFontPx(settings), measure, direction: rtl ? 'rtl' as const : 'ltr' as const, ...(language !== undefined ? {language} : {}), captioned: node.caption !== undefined};
     let layer = drawn.data.ok ? chartLayer(drawn.chart, drawn.data, geometry) : undefined;
     const references = drawn.data.ok ? chartReferences(drawn.chart) : [];
     const include = references.filter(ref=>ref.axis==='value').map(ref=>ref.value);
     // LH-119: a small chart without its value axis labels every point with its value, so a line's scale drops zero sooner (niceScale).
     const hiddenAxis = layer?.small?.valueAxis === false;
-    const axisFor = (headerHeight: number) => chartValueAxis(node.value, resolved, {width: box.width, height: Math.max(1, box.height - headerHeight), scale, minFontSizePx: settings.minFontSizePx, language, ...(hiddenAxis ? {labeled: true} : {}), ...(include?.length ? {include} : {})});
+    const axisFor = (headerHeight: number) => chartValueAxis(node.value, resolved, {width: box.width, height: Math.max(1, box.height - headerHeight), scale, minFontSizePx: minFontPx(settings), language, ...(hiddenAxis ? {labeled: true} : {}), ...(include?.length ? {include} : {})});
     let valueAxis = axisFor(layer?.header?.height ?? 0);
     // LH-105, LH-113: the series or categories the slide names are the chart's focus (chart-focus.ts): the title's, else what its other
     // texts, list entries, quotes and chart alts name together; a focus replaces the small chart's last-point emphasis.
@@ -11884,8 +12408,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const placeChartReferences = () => {
       if (!drawn.data.ok || !references.length || !valueAxis) return;
       const data = drawn.data;
-      const plotGeometry = {scale, minFontSizePx: settings.minFontSizePx, measure: (text: string, size: number) => measure(text, size, 400), direction: rtl ? 'rtl' as const : 'ltr' as const, ...(language !== undefined ? {language} : {})};
-      const secondaryValueAxis=chartComboAxes(drawn.chart,data,{width:box.width,height:Math.max(1,box.height-(layer?.header?.height??0)),scale,minFontSizePx:settings.minFontSizePx,language})?.secondary;
+      const plotGeometry = {scale, minFontSizePx: minFontPx(settings), measure: (text: string, size: number) => measure(text, size, 400), direction: rtl ? 'rtl' as const : 'ltr' as const, ...(language !== undefined ? {language} : {})};
+      const secondaryValueAxis=chartComboAxes(drawn.chart,data,{width:box.width,height:Math.max(1,box.height-(layer?.header?.height??0)),scale,minFontSizePx:minFontPx(settings),language})?.secondary;
       const plot = layer?.plot ?? (typeof (drawn.chart as {type?:unknown})?.type==='string'&&(drawn.chart as {type:string}).type==='bar' ? horizontalBarPlot(drawn.chart,data,layer,valueAxis,box,plotGeometry) ?? chartPlotInset(drawn.chart,data,{valueAxis,...(layer?{layer}:{})},{...plotGeometry,box}) : chartPlotInset(drawn.chart, data, {valueAxis,...(secondaryValueAxis?{secondaryValueAxis}:{}), ...(layer ? {layer} : {})}, {...plotGeometry, box}));
       const placed = plot ? placeReferences(references, data, {value:valueAxis,...(secondaryValueAxis?{secondary:secondaryValueAxis}:{})}, box, plot, {...plotGeometry,horizontal:(drawn.chart as {type?:unknown})?.type==='bar',chartType:(drawn.chart as {type?:string})?.type,chart:drawn.chart,...(layer?{layer}:{})}) : undefined;
       if (placed && plot) {
@@ -11929,15 +12453,46 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (stack) ({layer, valueAxis} = stack);
       placeChartReferences();
     }
+    // OPF 0.40: quadrant lines and names, and the brackets of comparisons, over the plot both engines draw (chart-overlays.ts).
+    if (drawn.data.ok) {
+      const data = drawn.data, overlayGeometry = {scale, minFontSizePx: minFontPx(settings), measure: (text: string, size: number) => measure(text, size, 400), measureBold: (text: string, size: number) => measure(text, size, 700), direction: rtl ? 'rtl' as const : 'ltr' as const, ...(language !== undefined ? {language} : {})};
+      if (chartQuadrants(drawn.chart) && layer?.numericAxes?.category) {
+        const plot = layer.plot ?? chartXyPlotInset(drawn.chart, data, data.columns.slice(data.hasX ? 2 : 1).map(String), {layer}, {...overlayGeometry, box});
+        const quadrants = plot ? placeQuadrants(drawn.chart, layer.numericAxes, box, plot, overlayGeometry) : undefined;
+        if (quadrants) layer = {...layer, quadrants};
+      }
+      const compared = valueAxis ? chartComparisons(drawn.chart, data, language) : [];
+      if (compared.length && valueAxis) {
+        const plot = comparisonsHeight(drawn.chart, data, box, overlayGeometry) ? layer?.plot ?? chartPlotInset(drawn.chart, data, {valueAxis, ...(layer ? {layer} : {})}, {...overlayGeometry, box}) : undefined;
+        const labels = (drawn.chart as {dataLabels?: unknown}).dataLabels, labeled = Boolean(layer?.small?.labels) || labels !== undefined && labels !== 'none';
+        const comparisons = plot ? placeComparisons(drawn.chart, data, valueAxis, box, plot, {...overlayGeometry, labeled}) : [];
+        if (plot && comparisons.length) layer = {...layer, plot, comparisons};
+        else diagnostics.push({code: 'chart-option-adapted', path: node.path, message: 'The chart is too low for the brackets of its comparisons, so none is drawn; give it more height or fewer comparisons.'});
+      }
+    }
     // FR-07: a bullet chart's plot, which the preview draws and the PowerPoint export writes as its inner plot layout.
-    const bullet = drawn.data.ok ? bulletPlot(drawn.chart, drawn.data, valueAxis, box, {scale, minFontSizePx: settings.minFontSizePx, measure: (text: string, size: number) => measure(text, size, 400), direction: rtl ? 'rtl' as const : 'ltr' as const, ...(language !== undefined ? {language} : {})}) : undefined;
+    const bullet = drawn.data.ok ? bulletPlot(drawn.chart, drawn.data, valueAxis, box, {scale, minFontSizePx: minFontPx(settings), measure: (text: string, size: number) => measure(text, size, 400), direction: rtl ? 'rtl' as const : 'ltr' as const, ...(language !== undefined ? {language} : {})}) : undefined;
     if (bullet) layer = {...layer, plot: bullet};
+    // OPF 0.40: the rings of a radial bar chart (chart-radial.ts).
+    const radial = chartRadialBars(drawn.chart, drawn.data, box, {scale, minFontSizePx: minFontPx(settings), measure: (text: string, size: number) => measure(text, size, 400), measureBold: (text: string, size: number) => measure(text, size, 700), ...(language !== undefined ? {language} : {})});
+    if (radial) {
+      layer = {...layer, radialBars: radial.bars};
+      if (radial.small) diagnostics.push({code: 'chart-option-adapted', path: node.path, message: `The names of this radial bar chart are small, because ${radial.bars.values.length} rings leave each little room; a bar chart holds more categories.`});
+    }
+    // OPF 0.40: a pictogram chart's rows of icons, which the preview draws and the PowerPoint export writes as its inner plot layout.
+    const pictogram = chartPictogram(drawn.chart, drawn.data, box, {scale, minFontSizePx: minFontPx(settings), measure: (text: string, size: number) => measure(text, size, 400), direction: rtl ? 'rtl' as const : 'ltr' as const, ...(language !== undefined ? {language} : {})});
+    if (pictogram) {
+      const written = record(record(drawn.chart).pictogram).icon, glyph = written === undefined ? undefined : resolvedIcon(written);
+      layer = {...layer, plot: pictogram.plot, pictogram: {...pictogram.pictogram, ...(glyph ? {icon: glyph.reference} : {}), ...(glyph?.parts ? {parts: glyph.parts} : {})}};
+      valueAxis = pictogram.valueAxis;
+      if (pictogram.raised !== undefined) diagnostics.push({code: 'chart-option-adapted', path: node.path, message: `A row of this pictogram chart needs more than ${PICTOGRAM_MAX_ICONS} icons when one icon stands for ${pictogram.raised}, so each stands for ${pictogram.pictogram.per}; set pictogram.per to choose the number.`});
+    }
     // FR-07 (owner, "1B"): the labels of labeled bands inside their bands, on the plot composition pins (the bullet's, a bar chart's, or the
     // category plot both engines lay out); the PowerPoint export writes them as data labels at the same boxes. When one does not fit or meets
     // a mark at both places, every band label of the chart goes to the legend (bands first), with a diagnostic.
     if (drawn.data.ok && valueAxis && chartBands(drawn.chart).some((band) => band.label !== undefined)) {
       const data = drawn.data, chartType = String((drawn.chart as {type?: unknown}).type ?? '');
-      const plotGeometry = {scale, minFontSizePx: settings.minFontSizePx, measure: (text: string, size: number) => measure(text, size, 400), direction: rtl ? 'rtl' as const : 'ltr' as const, ...(language !== undefined ? {language} : {})};
+      const plotGeometry = {scale, minFontSizePx: minFontPx(settings), measure: (text: string, size: number) => measure(text, size, 400), direction: rtl ? 'rtl' as const : 'ltr' as const, ...(language !== undefined ? {language} : {})};
       const horizontal = ['bar', 'stacked-bar', '100pct-stacked-bar'].includes(chartType);
       const plot = layer?.plot ?? (horizontal ? horizontalBarPlot(drawn.chart, data, layer, valueAxis, box, plotGeometry) ?? chartPlotInset(drawn.chart, data, {valueAxis, ...(layer ? {layer} : {})}, {...plotGeometry, box}) : chartPlotInset(drawn.chart, data, {valueAxis, ...(layer ? {layer} : {})}, {...plotGeometry, box}));
       const record = drawn.chart as Record<string, unknown>;
@@ -11994,7 +12549,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // A combo draws on its composed primary and secondary scales in both engines (FR-20, P7); one with reference lines (LH-110) on its
     // composed plot too, one without them on the preview's plot,
     // which the PPTX export writes as well (opf#1563).
-    const secondaryValueAxis=drawn.data.ok&&drawn.data.combo?chartComboAxes(drawn.chart,drawn.data,{width:box.width,height:Math.max(1,box.height-(layer?.header?.height??0)),scale,minFontSizePx:settings.minFontSizePx,language})?.secondary:undefined;
+    const secondaryValueAxis=drawn.data.ok&&drawn.data.combo?chartComboAxes(drawn.chart,drawn.data,{width:box.width,height:Math.max(1,box.height-(layer?.header?.height??0)),scale,minFontSizePx:minFontPx(settings),language})?.secondary:undefined;
     if(drawn.data.ok&&drawn.data.combo&&references.length&&valueAxis&&!layer?.plot){const plot=chartPlotInset(drawn.chart,drawn.data,{valueAxis,...(secondaryValueAxis?{secondaryValueAxis}:{}),...(layer?{layer}:{})},{...geometry,measure:(text:string,size:number)=>measure(text,size,400)});if(plot)layer={...layer,plot};}
     return valueAxis || layer ? {...(valueAxis ? {valueAxis} : {}),...(secondaryValueAxis?{secondaryValueAxis}:{}), ...(layer ? {layer} : {})} : undefined;
   };
@@ -12035,7 +12590,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const placePerson = (node: Pending, person: { image: Pending; text: Pending }, box: LayoutBox, settings: Composition, cards: boolean, frame?: LayoutBox): boolean => {
     const own = inheritedSettings(settings, { ...node.composition, mode: 'column' });
     const drop = cards && frame ? gap * CARD_FILL_SPACE : 0, cell = acceptedBox(frame ? { ...frame, y: frame.y + drop, height: Math.max(scale, frame.height - drop) } : box);
-    const inner = cards ? payloadBox(cell, true) : cell, between = PORTRAIT_GAP * scale, floorPx = own.minFontSizePx ?? 16, floor = snapFontSizeUp(floorPx * scale);
+    const inner = cards ? payloadBox(cell, true) : cell, between = PORTRAIT_GAP * scale, floorPx = minFontPx(own), floor = snapFontSizeUp(floorPx * scale);
     // LH-132 review: a text column beside a portrait keeps every name of the team on one line and holds at least PORTRAIT_SIDE_CHARS
     // characters a line of the role and line (their average width measured), as LH-77's heading list draws them: the name bold at
     // LIST_HEADING_SCALE times the list size, the description at the list size. Only an authored `side` is drawn without that.
@@ -12146,8 +12701,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     const frameAspect = size && sizesBothSides(size) && cell.height > 0 ? cell.width / cell.height : undefined;
     const shape = composeShape(host, roundBox(cell), { scale, rtl, anchorY: anchor === 'bottom' ? 'bottom' : anchor === 'top' ? 'top' : 'middle', ...(frameAspect ? { aspect: frameAspect } : {}) });
-    const shapeIcon = shapeIconOf(host, shape, hostPath, settings.minFontSizePx, diagnostics);
-    const alignment = shapeTextAlignment(host), text = fitShapeText(shape, host.text, textPath, settings.minFontSizePx, diagnostics, Infinity, alignment);
+    const shapeIcon = shapeIconOf(host, shape, hostPath, minFontPx(settings), diagnostics);
+    const alignment = shapeTextAlignment(host), text = fitShapeText(shape, host.text, textPath, minFontPx(settings), diagnostics, Infinity, alignment);
     shapeTexts.set(node.path, { value: host.text, textPath, alignment });
     items.push({ path: node.path, field: 'shape', type: 'shape', value: node.value, payload: node.payload, box: { ...shape.box }, shape, ...(text ? { text } : {}), ...(shapeIcon ? { shapeIcon } : {}), textStyle: { ...styleFor('text', textPath), ...(shape.textBold ? { fontWeight: 700 } : {}) }, composition: settings, alignment: shape.textWrap === 'none' ? 'center' : alignment });
   };
@@ -12349,7 +12904,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     // WI-4 (P34): a prose block in auto mode keeps a reading measure, placed by the content alignment. The measure never costs
     // size: a block that fits less well in it than across its whole cell takes the cell.
-    const floorSize = snapFontSizeUp((settings.minFontSizePx??16)*scale);
+    const floorSize = snapFontSizeUp(minFontPx(settings)*scale);
     const prose = textValue !== undefined && !internal ? proseMeasure(node, box.width) : undefined, wholeBox = box;
     if (prose && prose.width < box.width - .5) {
       const side = authoredAlignment(node) ?? alignmentFor(node.field), atEnd = rtl ? side === 'left' : side === 'right';
@@ -12448,7 +13003,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // LH-42: `auto` never deals a short list across columns: entries of 6 or fewer split into columns read as rows of a table
     // ("Queue | Route | Resolve"), so such a list shrinks in its one column instead. A fixed count is used as written.
     if (mode === 'auto' && values.length <= LIST_WHOLE_ENTRIES) return undefined;
-    const start = contentNominalSize(node.field) * scale, floor = snapFontSizeUp((settings.minFontSizePx ?? 16) * scale);
+    const start = contentNominalSize(node.field) * scale, floor = snapFontSizeUp(minFontPx(settings) * scale);
     // LH-07: a badge list is numbered (badgeNumbering when the payload is not), so its columns continue the count.
     const numbering = (badgeLists.has(node.path) ? badgeNumbering(node.path, node.payload.numbering) : node.payload.numbering) as NumberingInput | undefined;
     const listOptions: ListFitOptions = badgeLists.has(node.path) ? listOptionsFor(node.field, node.path, numbering) : { ...richOptions(styleFor(node.field, node.path)), ...listRows(values, node.path), ...markerOptions(), ...(numbering !== undefined ? { numbering, ...(noListBullet ? { bullet: 'none' as const } : {}) } : bulletImage ? { bulletImage } : noListBullet ? { bullet: 'none' as const } : {}) };
@@ -12487,7 +13042,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     };
     const quarter = width / 4;
     const counts = typeof mode === 'number' ? [mode] : [2, 3].filter(count => (box.width - columnGap(count) * (count - 1)) / count >= quarter);
-    // LH-144: the columns the role size chooses, set at composition.maxFontSizePx when they came out larger (the first page's columns).
+    // LH-144: the columns the role size chooses, set at composition.maxFontSize when they came out larger (the first page's columns).
     const cap = capOf(settings);
     const at = (columns: ComposedListColumn[], size: number) => columns.map(column => ({ ...column, text: renumber(fitList(chunk(column.start, column.end), column.box, size, size, listOptions), column.start) }));
     const capped = (columns: ComposedListColumn[]) => {
@@ -12512,9 +13067,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       }
       // LH-186: the list's one column, on the type scale (half steps) and under the cap, more than one step under its role size, is dealt into
       // the count (2 or 3) that sets it largest, on the scale, with no overflow; kept when that is at least one step larger (the fewer columns
-      // on a tie). As LH-144's columns, the choice is made without composition.maxFontSizePx, which then caps the columns (a page of a paginated
+      // on a tie). As LH-144's columns, the choice is made without composition.maxFontSize, which then caps the columns (a page of a paginated
       // slide is arranged as the first page). The guard then holds the slide to the one without it (no block smaller, no more findings).
-      const floorPx = settings.minFontSizePx ?? 16, onScale = (size: number) => typeScaleStep(size + FONT_GRID_EPSILON, floorPx, scale, true);
+      const floorPx = minFontPx(settings), onScale = (size: number) => typeScaleStep(size + FONT_GRID_EPSILON, floorPx, scale, true);
       const one = onScale(fitList(values, box, start, floor, listOptions).fontSize);
       if (!underRoleStep(one, start, floorPx, scale)) return undefined;
       let best: { columns: ComposedListColumn[]; size: number } | undefined;
@@ -12662,7 +13217,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // grows on to the display title's size, as one such text does, so two of them are not set far smaller than one.
     const display = ((options as Record<symbol, unknown>)[GRID_GROW] === true ? (shortTextBody() ? HEADING_DISPLAY_SIZES.title : COMPACT_GRID_DISPLAY) : LONE_DISPLAY_SIZES.list) * scale;
     let size = base.size;
-    for (let step = 0; step < bodySteps; step++) { const next = scaleAbove(size, composition.minFontSizePx ?? 16); if (next > display + 1e-9) break; size = next; }
+    for (let step = 0; step < bodySteps; step++) { const next = scaleAbove(size, minFontPx(composition)); if (next > display + 1e-9) break; size = next; }
     if (size === base.size || node.field !== 'text' || !(node.auto || node.measure)) return { size, width: base.width };
     return { size, width: estimatedLines(node.value, cellWidth, size) <= 1 ? cellWidth : Math.min(cellWidth, PROSE_MEASURE_CHARS * AVERAGE_CHARACTER_EM * size) };
   };
@@ -12679,7 +13234,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const tableMeasures = new WeakMap<Pending, Map<string, TableLayout | undefined>>();
   // FR-25: `automatic` measures it without its authored row height (table.rowHeight), as the same table that sets none.
   const measureTable = (node: Pending, width: number, settings: Composition, atFloor = false, automatic = false): TableLayout | undefined => {
-    const cache = tableMeasures.get(node) ?? new Map<string, TableLayout | undefined>(), key = `${round(width)}:${settings.minFontSizePx ?? 16}:${atFloor}:${growthOf.get(node) ?? 1}:${rowHeightOf.get(node) ?? 0}:${automatic}`;
+    const cache = tableMeasures.get(node) ?? new Map<string, TableLayout | undefined>(), key = `${round(width)}:${minFontPx(settings)}:${atFloor}:${growthOf.get(node) ?? 1}:${rowHeightOf.get(node) ?? 0}:${automatic}`;
     tableMeasures.set(node, cache);
     if (!cache.has(key)) {
       let measured: TableLayout | undefined;
@@ -12743,7 +13298,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const own = fixedBlockHeight(blockOwnSize, inner, scale, blockAspect)! + (node.caption !== undefined ? 32 * scale : 0);
       return own + verticalPad(own);
     }
-    const floorSize = snapFontSizeUp((naturalSettings.minFontSizePx ?? 16) * scale);
+    const floorSize = snapFontSizeUp(minFontPx(naturalSettings) * scale);
     let content: number, eyebrowNeed = 0;
     if (node.field === 'text' || node.field === 'list' || node.field === 'bullets') {
       const prose = proseMeasure(node, inner), size=sizeOverride ?? (atFloor ? floorSize : prose.size);
@@ -12840,6 +13395,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       try { return need(); } finally { if (badged) badgeLists.add(node.path); if (numerals) numeralLists.set(node.path, numerals); chiplessLists.delete(node.path); }
     };
     let best = plainNeed();
+    // OPF 0.40: a quote's large mark and logo are drawing too: a quote grows as it would without them, while all of it fits LONE_METRIC_TARGET.
+    const drawnQuote = (): number => {
+      const value = record(node.value), large = value.marks === 'large';
+      if (node.field !== 'quote' || !large && value.logo === undefined) return 0;
+      const authored = node.value, { logo: _logo, ...plain } = value, whole = need();
+      node.value = large ? { ...plain, marks: 'none' } : plain;
+      try { return Math.max(0, whole - need()); } finally { node.value = authored; }
+    };
     // FR-25: a table that sets its row height grows its type as the same table with automatic rows does: tall rows are room for the text,
     // not text that already fills the body. A step that would make a row taller than it is at the role size is refused, so the authored
     // height holds.
@@ -12900,7 +13463,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // LH-114: with a pull line the block and the pull line are one stack at the top of the body (pullStack).
       return huggedCell({ ...cell, y: pullItem ? cell.y : cell.y + (cell.height - height) / 2, height }, cell);
     };
-    if ((ownRows ? automaticNeed() : best) >= (panel ? LONE_TARGET : LONE_FILL) * (inner.height + (prose ? headingRoom : 0))) {
+    if ((ownRows ? automaticNeed() : best - drawnQuote()) >= (panel ? LONE_TARGET : LONE_FILL) * (inner.height + (prose ? headingRoom : 0))) {
       if (fillsPanel()) { growPanel(); return wholePanel(); }
       if (ruled) return spreadCell();
       // DD-23: a lone table that fits its cell at its role size sits in its middle, as a grown one does, its rows stretched when it covers
@@ -12911,14 +13474,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (prose && !cards && best <= LONE_TARGET * inner.height) return { ...cell, y: pullItem ? cell.y : cell.y + (cell.height - best) / 2, height: best };
       return undefined;
     }
-    const floor = snapFontSizeUp((settings.minFontSizePx ?? 16) * scale);
+    const floor = snapFontSizeUp(minFontPx(settings) * scale);
     if (prose) {
       // opf#1684: a wider heading gap moves the block down; it does not make it smaller while it still fits.
       const most = Math.min(inner.height, LONE_TARGET * (inner.height + headingRoom));
       const start = proseMeasure(node, inner.width).size, display = (node.field === 'text' ? LONE_DISPLAY_SIZES.text : LONE_DISPLAY_SIZES.list) * scale;
       let chosen: number | undefined;
       for (let size = start; ; ) {
-        const step = scaleAbove(size, settings.minFontSizePx ?? 16);
+        const step = scaleAbove(size, minFontPx(settings));
         if (step > display + 1e-9 || step > capOf(settings) + FONT_GRID_EPSILON) break;
         proseGrowth.set(node, step);
         const height = plainNeed(), measure = proseMeasure(node, inner.width);
@@ -12945,7 +13508,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         const tilesAllow = tileGrowth(node, chosen, inner);
         for (;;) {
           if (lines(size) > oneLine) break;
-          const step = scaleAbove(size, settings.minFontSizePx ?? 16);
+          const step = scaleAbove(size, minFontPx(settings));
           if (step <= display + 1e-9 || step > sparseCap * scale + 1e-9 || step > capOf(settings) + FONT_GRID_EPSILON || (tilesAllow && !tilesAllow(step))) break;
           proseGrowth.set(node, step);
           const height = plainNeed(), measure = proseMeasure(node, inner.width);
@@ -12972,7 +13535,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         displayTexts.add(node.path); messageTexts.add(node.path);
         let shown: number | undefined, lastLines: number | undefined;
         for (let size = reached; ; ) {
-          const step = scaleAbove(size, settings.minFontSizePx ?? 16);
+          const step = scaleAbove(size, minFontPx(settings));
           if (step > cap + 1e-9 || step > capOf(settings) + FONT_GRID_EPSILON) break;
           proseGrowth.set(node, step);
           const height = need(), measure = proseMeasure(node, inner.width);
@@ -13016,13 +13579,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
           fits = !layout.overflow && (layout.parts as readonly { fit?: { fontSize: number }; requestedFontSize: number; visible?: boolean }[]).every(part => part.visible === false || (part.fit !== undefined && part.fit.fontSize >= part.requestedFontSize - 1e-9));
           // opf#1593: the larger label and description never cost the figure a step.
           if (node.field === 'metric') for (const part of layout.parts as readonly { role: string; visible?: boolean; fit?: TextFit }[]) if ((part.role === 'label' || part.role === 'description') && part.visible !== false && part.fit) beside += Math.max(0, part.fit.fontSize - LONE_PLAIN_SIZES[part.role] * scale) / part.fit.fontSize * part.fit.lines.length * part.fit.lineHeight;
-          // LH-144: growth stops at composition.maxFontSizePx.
+          // LH-144: growth stops at composition.maxFontSize.
           if (largestPart(layout) > capOf(settings) + FONT_GRID_EPSILON) fits = false;
           // LH-188: a quote grown past LONE_DISPLAY_SIZES.quote keeps every word of its body whole.
           const quoteBody = node.field === 'quote' ? (layout.parts as readonly { role: string; text: string; fit?: TextFit }[]).find(part => part.role === 'body') : undefined;
           if (quoteBody?.fit && quoteBody.fit.fontSize > LONE_DISPLAY_SIZES.quote * scale + FONT_GRID_EPSILON && linesSplitWord(quoteBody.text, quoteBody.fit.lines)) fits = false;
           // LH-188: nor does it take a step that adds a line ending in a stub (stubLine).
           if (quoteBody?.fit && quoteBody.fit.fontSize > LONE_DISPLAY_SIZES.quote * scale + FONT_GRID_EPSILON && quoteLines !== undefined && fitLines(quoteBody.fit) > quoteLines && stubLine(quoteBody.fit)) fits = false;
+          if (node.field === 'quote') { beside = drawnQuote(); if (beside && height > LONE_METRIC_TARGET * inner.height) fits = false; }
           if (fits && quoteBody?.fit) quoteLines = fitLines(quoteBody.fit);
         }
         if ((ownRows ? automaticNeed() : height) - beside > target * inner.height || !fits) break;
@@ -13108,9 +13672,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       return found;
     };
     let needs: number[] = [], fitted = 0;
-    for (const trial of scaleSizes(Math.max(...starts), settings.minFontSizePx ?? 16)) {
+    for (const trial of scaleSizes(Math.max(...starts), minFontPx(settings))) {
       needs = measured(trial);
-      if (sumOf(needs) <= space + 1e-6) { fitted = trial; halfTrial(trial, settings.minFontSizePx ?? 16); break; }
+      if (sumOf(needs) <= space + 1e-6) { fitted = trial; halfTrial(trial, minFontPx(settings)); break; }
     }
     // LH-05: short text cells hug. Rows whose texts need under COMPACT_GRID_FILL of the area (or that LH-48 found under-filled and grows) stay
     // one gap apart and sit in the middle of the area, as growBody's centered body does; spread over the area they left a row of one-line
@@ -13201,7 +13765,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     for (const shape of paragraphShapes(units.length)) {
       const { cells, gap: between } = flowCells(shape, area, gap, true);
       const narrowest = Math.min(...cells.map(cell => cell.width - 2 * cardInsetOf(cell.width, cards)));
-      for (const size of scaleSizes(PROSE_NOMINAL_SIZE * scale, settings.minFontSizePx ?? 16)) {
+      for (const size of scaleSizes(PROSE_NOMINAL_SIZE * scale, minFontPx(settings))) {
         if (narrowest < PARAGRAPH_MEASURE_MIN * AVERAGE_CHARACTER_EM * size) continue;
         const needs = paragraphRowNeeds(units, shape, cells, cards, size, settings);
         if (needs.reduce((sum, need) => sum + need, 0) + between * (shape.rows - 1) > area.height + 1e-6) continue;
@@ -13209,13 +13773,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         break;
       }
     }
-    if (best) { fire('paragraph-columns'); halfTrial(best.size, settings.minFontSizePx ?? 16); }
+    if (best) { fire('paragraph-columns'); halfTrial(best.size, minFontPx(settings)); }
     return best;
   };
   // The height a paragraph grid needs at an area's width (an `auto` row): its rows at the size it chooses for a body-tall area, or at the floor.
   const paragraphNeed = (units: Pending[], plan: { shape: FlowShape; size: number }, width: number, cards: boolean, settings: Composition, atFloor: boolean): number => {
     const { cells, gap: between } = flowCells(plan.shape, { x: 0, y: 0, width, height: 1e6 }, gap, true);
-    const size = atFloor ? snapFontSizeUp((settings.minFontSizePx ?? 16) * scale) : plan.size;
+    const size = atFloor ? snapFontSizeUp(minFontPx(settings) * scale) : plan.size;
     return paragraphRowNeeds(units, plan.shape, cells, cards, size, settings).reduce((sum, need) => sum + need, 0) + between * (plan.shape.rows - 1);
   };
   // LH-67: lead plus stack. Of LEAD_STACK_MIN to LEAD_STACK_MAX sibling texts or quotes, a paragraph (at least PARAGRAPH_MIN_CHARS) at
@@ -13338,11 +13902,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     };
     const starts = units.map(unit => proseMeasure(unit, cell.width).size);
     let needs: number[] = [], between = gapSize / 2;
-    for (const trial of scaleSizes(Math.max(...starts), settings.minFontSizePx ?? 16)) {
+    for (const trial of scaleSizes(Math.max(...starts), minFontPx(settings))) {
       needs = units.map((unit, index) => cardNeed(unit, Math.min(trial, starts[index]!)));
       const total = needs.reduce((sum, need) => sum + need, 0);
       const fitting = [gapSize, gapSize / 2].find(size => total + size * (units.length - 1) <= cell.height + 1e-6);
-      if (fitting !== undefined) { between = fitting; halfTrial(trial, settings.minFontSizePx ?? 16); break; }
+      if (fitting !== undefined) { between = fitting; halfTrial(trial, minFontPx(settings)); break; }
     }
     const total = needs.reduce((sum, need) => sum + need, 0), space = Math.max(0, cell.height - between * (units.length - 1));
     // As LH-64's cards: rows whose text would fill under LONG_TEXT_HUG of their shared height (a few short paragraphs) hug their
@@ -13933,10 +14497,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (belowUnits.length && joint.size && [...joint, BELOW].every(name => unitsOf(name).every(proseLeaf))) {
       joint.add(BELOW);
       const start = Math.max(...[...joint].flatMap(name => unitsOf(name).map(unit => proseMeasure(unit, spanWidth(rects.get(name)!)).size)));
-      for (const trial of scaleSizes(start, composition.minFontSizePx ?? 16)) {
+      for (const trial of scaleSizes(start, minFontPx(composition))) {
         const tracks = allocateRows(demandsAt(joint, trial), frame.height - headingExtra, gap);
         const room = (rect: CellRect) => tracks.slice(rect.row, rect.row + rect.rowSpan).reduce((sum, size) => sum + size, 0) + gap * (rect.rowSpan - 1);
-        if ([...joint].every(name => regionNeed(name, spanWidth(rects.get(name)!), false, trial) <= room(rects.get(name)!) + 1e-6)) { heights = tracks; halfTrial(trial, composition.minFontSizePx ?? 16); break; }
+        if ([...joint].every(name => regionNeed(name, spanWidth(rects.get(name)!), false, trial) <= room(rects.get(name)!) + 1e-6)) { heights = tracks; halfTrial(trial, minFontPx(composition)); break; }
       }
     }
     const rowY: number[] = [];
@@ -13945,11 +14509,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // FR-16: the body rows under heading rows that drew start `headingExtra` lower (headingGap in place of the gap).
     const headingDrawn = heights.slice(0, headingRows).some(size => size > 0) && heights.slice(headingRows).some(size => size > 0);
     const headingShift = headingExtra !== 0 && headingDrawn ? headingExtra : 0;
-    headingRoom = Math.max(0, headingShift);
+    if (!footSlide) headingRoom = Math.max(0, headingShift);
     if (headingShift) for (let row = headingRows; row < rowY.length; row++) rowY[row] = rowY[row]! + headingShift;
-    if (headingGap !== undefined && !(headingApplies && headingDrawn) && !titleStart) {
+    if (headingGap !== undefined && !(headingApplies && headingDrawn) && !titleStart && !footSlide) {
       const shared = [...new Set(collapsed.grid.slice(0, headingRows).flat().filter(name => name !== 'title' && name !== 'subtitle' && name !== '.'))];
-      headingGapIgnored = !titleFields.length ? 'this slide has no tag, title or subtitle, so there is no heading group to set the body under'
+      headingGapIgnored = hiddenSlide ? 'the title is hidden (design.title.hidden), so there is no heading group to set the body under' : !titleFields.length ? 'this slide has no tag, title or subtitle, so there is no heading group to set the body under'
         : !rects.has('title') ? 'the layout has no title region, so its regions are not set under a heading group'
         : shared.length ? "the layout's rows beside the title also hold " + shared.join(", ") + ", so the space under its heading rows is the layout's own gap"
         : 'this slide has no body under its headings (it is drawn as a cover)';
@@ -13995,8 +14559,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // color, the automatic scrim's color (none under an `overlay` key), the author's overlay (a literal color, each gray seen through it) and
     // the scrim's margin; undefined when the picture is not measured (an estimated run), recolored or faded, or a color is not literal.
     const pictureInput = (background: ComposedBackgroundImage, keyed: boolean): Omit<PictureTextInput, 'places' | 'panel'> | undefined => {
-      const grid = !background.recolor && !(background.opacity !== undefined && background.opacity < 1) ? options.pictureLuminance?.(background.src) : undefined;
       const roles = options.roles ?? resolveColorRoles({}, { appearance: options.darkBackground ? 'dark' : 'light' });
+      const grid = !background.recolor && !(background.opacity !== undefined && background.opacity < 1) ? backgroundLuminance(background, options, roles.background) : undefined;
       const hex = (value: unknown) => typeof value === 'string' && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value) ? value.slice(0, 7) : undefined;
       const picture = background.picture?.image ?? { x: 0, y: 0, width, height }, text = hex(roles.text), base = hex(roles.background);
       if (!grid || !text || !base || !(picture.width > 0 && picture.height > 0)) return undefined;
@@ -14507,13 +15071,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const hugQuoteCards = (): void => {
     // LH-78: every quote card of the slide draws its mark (markQuote) or none does: the cards of a row read alike. The mark is drawn
     // in the card's padding, so no card takes a size from its quote.
-    const carded = [...quoteHugs].filter(index => items[index]!.quoteLayout && items[index]!.frameBox && !items[index]!.quoteLayout!.overflow);
+    // OPF 0.40: a quote whose `marks` the author set draws those.
+    const carded = [...quoteHugs].filter(index => items[index]!.quoteLayout && items[index]!.frameBox && !items[index]!.quoteLayout!.overflow && record(items[index]!.value).marks === undefined);
     const marked = carded.map(index => markQuote(items[index]!.quoteLayout!, items[index]!.frameBox!, { scale, fontFamilies: options.fontFamilies, textMeasurement: options.textMeasurement, direction: textDirection, ...(deckLanguage() !== undefined ? { language: deckLanguage()! } : {}), path: items[index]!.path, ...(citationMarker ? { citationMarker } : {}) }));
     if (carded.length && marked.every(layout => layout.mark)) carded.forEach((index, at) => { const item = items[index]!; item.quoteLayout = marked[at]!; item.text = marked[at]!.parts.find(part => part.role === 'body')?.fit ?? item.text; });
     for (const index of quoteHugs) {
       const item = items[index]!, layout = item.quoteLayout, frame = item.frameBox;
       if (!layout || !frame || layout.overflow) continue;
-      const bottom = Math.max(layout.bounds.y + layout.bounds.height, ...layout.parts.map(part => part.box.y + part.box.height), ...(layout.photo ? [layout.photo.box.y + layout.photo.box.height] : []));
+      const bottom = Math.max(layout.bounds.y + layout.bounds.height, ...layout.parts.map(part => part.box.y + part.box.height), ...[layout.photo, layout.logo].flatMap(picture => picture ? [picture.box.y + picture.box.height] : []));
       item.frameBox = acceptedBox({ ...frame, height: Math.min(frame.height, bottom - frame.y + (item.box.y - frame.y)) });
     }
   };
@@ -14602,7 +15167,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (!table || !note?.text || 'listEntries' in note.text || table.frameBox || note.frameBox || table.emphasis || note.emphasis || table.caption || note.caption) return;
     if (note.box.y < table.box.y + table.box.height - 1 || note.box.x > table.box.x + table.box.width - 1 || note.box.x + note.box.width < table.box.x + 1) return;
     let laid: TableLayout | undefined;
-    try { laid = layoutTable(table.value, table.box, { scale, minFontSizePx: table.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(table) }); } catch { laid = undefined; }
+    try { laid = layoutTable(table.value, table.box, { scale, minFontSizePx: minFontPx(table.composition), fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(table) }); } catch { laid = undefined; }
     if (!laid || laid.overflow) return;
     const fit = note.text, noteHeight = 'richLines' in fit ? (fit as RichTextFit).height : (fit as TextFit).placement?.height ?? fit.lines.length * fit.lineHeight;
     // The pair's area: from under the headings above the table (a region may have set the table lower in its cell already) to the note's foot.
@@ -14676,7 +15241,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   const sharePeerSizes = (): void => {
     for (const [index, start] of bodyStarts) {
-      const item = items[index]!, size = item.text!.fontSize, floorPx = item.composition.minFontSizePx ?? 16, step = scaleStep(size, floorPx);
+      const item = items[index]!, size = item.text!.fontSize, floorPx = minFontPx(item.composition), step = scaleStep(size, floorPx);
       if (size >= start - 1e-9 || step >= size - 1e-9) continue;
       const refit = fitContent(item.field, item.value, contentText(item.field, item.value) ?? '', item.box, step, snapFontSizeUp(floorPx * scale), item.path, item.payload.numbering, item.alignment);
       if (!refit.overflow && Math.abs(refit.fontSize - step) < 1e-9) { item.text = refit; halfTrial(step, floorPx); }
@@ -14753,12 +15318,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         const item = items[index]!;
         if (item.text!.fontSize <= size + 1e-9) continue;
         const text = contentText(item.field, item.value) ?? '';
-        const refit = fitContent(item.field, item.value, text, item.box, size, snapFontSizeUp((item.composition.minFontSizePx ?? 16) * scale), item.path, item.payload.numbering, item.alignment);
+        const refit = fitContent(item.field, item.value, text, item.box, size, snapFontSizeUp(minFontPx(item.composition) * scale), item.path, item.payload.numbering, item.alignment);
         if (!refit.overflow && Math.abs(refit.fontSize - size) < 1e-9) item.text = refit;
       }
     }
   };
-  // LH-144: `composition.maxFontSizePx` caps the body. No block grows past it (fillLone, placeTimeline), and a block composed larger is
+  // LH-144: `composition.maxFontSize` caps the body. No block grows past it (fillLone, placeTimeline), and a block composed larger is
   // laid out again in its own box at the cap, where it was placed: a paragraph or list, a quote's body, each metric part, and every
   // timeline role offset until its largest label fits under it; a list in columns keeps the columns its role size chose and sets them
   // at the cap (listColumnsFor). The arrangement is the one the slide has without the cap, so a page of a paginated slide is arranged
@@ -14786,10 +15351,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         for (let offset = TIMELINE_STEP_GROWTH[0]; refit && offset >= -TIMELINE_FLOOR_OFFSET; offset--) {
           const layout = refit(offset);
           if (!layout.overflow && largestPart(layout) <= cap + FONT_GRID_EPSILON) { item.timelineLayout = layout; break; }
-          if (largestPart(layout) <= snapFontSizeUp((item.composition.minFontSizePx ?? 16) * scale) + FONT_GRID_EPSILON) break;
+          if (largestPart(layout) <= snapFontSizeUp(minFontPx(item.composition) * scale) + FONT_GRID_EPSILON) break;
         }
       } else if (item.text && !item.codeLayout && !item.listColumns && (item.field === 'text' || item.field === 'list' || item.field === 'bullets') && item.text.fontSize > cap + FONT_GRID_EPSILON) {
-        const floor = snapFontSizeUp((item.composition.minFontSizePx ?? 16) * scale);
+        const floor = snapFontSizeUp(minFontPx(item.composition) * scale);
         const refit = fitContent(item.field, item.value, contentText(item.field, item.value) ?? '', item.box, cap, floor, item.path, item.payload.numbering, item.alignment);
         if (!refit.overflow) item.text = refit;
       }
@@ -15031,7 +15596,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (internal?.bounds) return [internal.bounds.y, internal.bounds.y + internal.bounds.height];
       if (item.field === 'table') {
         try {
-          const rows = layoutTable(item.value, item.box, { scale, minFontSizePx: item.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(item) }).rows.flatMap(row => row.cells.map(cell => cell.box));
+          const rows = layoutTable(item.value, item.box, { scale, minFontSizePx: minFontPx(item.composition), fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...tableSizing(item) }).rows.flatMap(row => row.cells.map(cell => cell.box));
           if (rows.length) return [Math.min(...rows.map(box => box.y)), Math.max(...rows.map(box => box.y + box.height))];
         } catch { /* the item's box below */ }
       }
@@ -15074,7 +15639,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   if (pullItem && pullQuote?.position === 'foot') items.push(pullItem);
   // LH-33: sibling charts of one unit share their value axis (chart-axis.ts); LH-93: and one plot height (chart-plot.ts).
   const chartMeasure = textWidthMeasurer(resolveTextStyle({fontFamily: options.fontFamilies?.body ?? 'sans-serif', fontWeight: 400, italic: false, path}, options.textMeasurement), options.textMeasurement);
-  const plotGeometry = (item: unknown) => ({scale, minFontSizePx: (item as ComposedItem).composition.minFontSizePx, measure: chartMeasure, direction: rtl ? 'rtl' as const : 'ltr' as const, language: chartNumberLanguage((item as ComposedItem).value, deckLanguage())});
+  const plotGeometry = (item: unknown) => ({scale, minFontSizePx: minFontPx((item as ComposedItem).composition), measure: chartMeasure, direction: rtl ? 'rtl' as const : 'ltr' as const, language: chartNumberLanguage((item as ComposedItem).value, deckLanguage())});
   const siblingCharts = shareSiblingChartAxes(items, options.presentation);
   shareSiblingPlots(siblingCharts, plotGeometry, options.presentation);
   // LH-109, LH-110: and so do a stacked chart's names and the reference marks. The bold face is resolved only for a slide that has them
@@ -15098,6 +15663,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const highlight = table.highlight !== undefined ? tableHighlightRows(table.highlight, resolved.rows) : tableSlideFocus(item.value, resolved.rows,
       resolved.rows.map(row => row.map((cell, column) => tableKeyText(tableCellDisplayValue(cell, resolved.formats[column])))), {sources: focusSources(), ...(language !== undefined ? {language} : {})});
     if (highlight?.length) item.tableHighlight = highlight;
+    const featured = tableHighlightColumns(table.highlight, resolved.columns), look = resolveTableLook([table.style, ...tableLevels]);
+    if (featured.length) item.tableHighlightColumns = featured;
+    if (!plainLines(look)) item.tableLook = look;
   }
   // LH-115: a horizontal bar chart beside a table of the same keys in the same order draws each bar on its table row (chart-rows.ts).
   const rounded = (box: LayoutBox): LayoutBox => ({ x: round(box.x), y: round(box.y), width: round(box.width), height: round(box.height) });
@@ -15114,13 +15682,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const resolved = resolveTableData(table.value, options.presentation);
       if (!sameKeys(categories, tableRowKeys(resolved.rows), deckLanguage())) continue;
       let layout: TableLayout;
-      try { layout = layoutTable(table.value, rounded(table.box), { scale, minFontSizePx: table.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...(rtl ? { direction: 'rtl' as const } : {}), ...tableSizing(table) }); } catch { continue; }
+      try { layout = layoutTable(table.value, rounded(table.box), { scale, minFontSizePx: minFontPx(table.composition), fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...(rtl ? { direction: 'rtl' as const } : {}), ...tableSizing(table) }); } catch { continue; }
       const body = layout.rows.filter(row => !row.cells.some(cell => cell.header));
       if (body.some(row => row.cells.some(cell => cell.rowSpan > 1))) continue;
       const layer = chart.chart.layer, authored = record(chart.value);
       // Each bar beside its key: the middle of the key cell's text (cells set their text at the top of the row).
       const centers = body.map(row => { const key = row.cells.find(cell => cell.column === 0) ?? row.cells[0]!; const fit = key.fit; return key.textBox.y + ('height' in fit ? fit.height : fit.lines.length * fit.lineHeight) / 2; });
-      const rows = alignBarRows(data, rounded(chart.box), body.map(row => row.box), centers, { scale, minFontSizePx: chart.composition.minFontSizePx, header: (layer.stack?.legend ?? layer.header)?.height ?? 0, hiddenAxis: layer.small?.valueAxis === false, labels: Boolean(layer.small?.labels || (authored.dataLabels !== undefined && authored.dataLabels !== false)), measure: chartMeasure });
+      const rows = alignBarRows(data, rounded(chart.box), body.map(row => row.box), centers, { scale, minFontSizePx: minFontPx(chart.composition), header: (layer.stack?.legend ?? layer.header)?.height ?? 0, hiddenAxis: layer.small?.valueAxis === false, labels: Boolean(layer.small?.labels || (authored.dataLabels !== undefined && authored.dataLabels !== false)), measure: chartMeasure });
       // LH-125: a horizontal stacked bar chart gives up its pinned plot and names row for the table's rows, keeping its legend (restackForRows).
       if (rows) {
         chart.chart.layer = restackForRows(chart.value, data, layer, rows, chart.box, chart.chart.valueAxis, plotGeometry(chart));
@@ -15132,9 +15700,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   }
   // LH-115 growth (0.35.1) and A11: `table` laid out in `at` with `growth`, and the largest step of the type scale's ratio (up to the table's
   // display size, LONE_DISPLAY_SIZES.table) at which every word stays whole, no cell is set under the grown size and `fits` holds.
-  const tableAt = (table: ComposedItem, at: LayoutBox, growth: number): TableLayout | undefined => { try { return layoutTable(table.value, at, { scale, minFontSizePx: table.composition.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...(rtl ? { direction: 'rtl' as const } : {}), growth }); } catch { return undefined; } };
+  const tableAt = (table: ComposedItem, at: LayoutBox, growth: number): TableLayout | undefined => { try { return layoutTable(table.value, at, { scale, minFontSizePx: minFontPx(table.composition), fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...(rtl ? { direction: 'rtl' as const } : {}), growth }); } catch { return undefined; } };
   const grownTable = (table: ComposedItem, at: LayoutBox, fits: (laid: TableLayout) => boolean): { growth: number; height: number } | undefined => {
-    const floor = snapFontSizeUp((table.composition.minFontSizePx ?? 16) * scale), start = table.tableGrowth ?? 1;
+    const floor = snapFontSizeUp(minFontPx(table.composition) * scale), start = table.tableGrowth ?? 1;
     let chosen: { growth: number; height: number } | undefined, size = gridFontSize(grownRoleSize(TABLE_NOMINAL_SIZE, start, LONE_DISPLAY_SIZES.table) * scale, floor);
     for (let power = 1; power <= 5; power++) {
       const growth = start * TYPE_SCALE_RATIO ** power, grown = gridFontSize(grownRoleSize(TABLE_NOMINAL_SIZE, growth, LONE_DISPLAY_SIZES.table) * scale, floor);
@@ -15175,7 +15743,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const body = laid?.rows.filter(row => !row.cells.some(cell => cell.header)) ?? [];
     const centers = body.map(row => { const key = row.cells.find(cell => cell.column === 0) ?? row.cells[0]!; const fit = key.fit; return key.textBox.y + ('height' in fit ? fit.height : fit.lines.length * fit.lineHeight) / 2; });
     const authored = record(chart.value);
-    const rows = laid && alignBarRows(data, box, body.map(row => row.box), centers, { scale, minFontSizePx: chart.composition.minFontSizePx, header: headerHeight, hiddenAxis: layer.small?.valueAxis === false, labels: Boolean(layer.small?.labels || (authored.dataLabels !== undefined && authored.dataLabels !== false)), measure: chartMeasure });
+    const rows = laid && alignBarRows(data, box, body.map(row => row.box), centers, { scale, minFontSizePx: minFontPx(chart.composition), header: headerHeight, hiddenAxis: layer.small?.valueAxis === false, labels: Boolean(layer.small?.labels || (authored.dataLabels !== undefined && authored.dataLabels !== false)), measure: chartMeasure });
     if (!laid || !rows) { table.box = before.box; if (before.growth === undefined) delete table.tableGrowth; else table.tableGrowth = before.growth; continue; }
     chart.chart!.layer = restackForRows(chart.value, data, layer, rows, chart.box, chart.chart!.valueAxis, plotGeometry(chart));
     entry.top = Math.min(...laid.rows.map(row => row.box.y)); entry.bottom = Math.max(...laid.rows.map(row => row.box.y + row.box.height));
@@ -15987,7 +16555,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // The sizes a card grid tries: the size its text has, then each step of the type scale above it up to `display`.
   const cardSizes = (from: number, display: number): number[] => {
     const sizes = [from];
-    for (let next = typeScaleStepsUp(from, 1, display, composition.minFontSizePx ?? 16, scale); next > sizes.at(-1)! + 1e-9; next = typeScaleStepsUp(next, 1, display, composition.minFontSizePx ?? 16, scale)) sizes.push(next);
+    for (let next = typeScaleStepsUp(from, 1, display, minFontPx(composition), scale); next > sizes.at(-1)! + 1e-9; next = typeScaleStepsUp(next, 1, display, minFontPx(composition), scale)) sizes.push(next);
     return sizes;
   };
   // LH-48's fill of a card grid: the height its text covers (the tallest text of each row) over the grid's area.
@@ -16422,6 +16990,43 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const left = Math.min(...outer.map(box => box.x)), right = Math.max(...outer.map(box => box.x + box.width)), top = Math.min(...outer.map(box => box.y));
     addIcon(pending.path, pending.owner, pending.icon, rtl ? right - r : left + r, top - lift - r, pending.diameter, placed.some(item => item.emphasis === true));
   }
+  // OPF 0.40: the icons in table cells, with no chip, over the cell they stand in: the primary where it reads on the cell, a gray of
+  // the text color for one that says "no" (absentIcon), or the color the cell writes.
+  for (const item of items) {
+    if (item.field !== 'table' || !documentIcons({ table: item.value }).length) continue;
+    let layout: TableLayout;
+    try { layout = layoutTable(item.value, rounded(item.box), { scale, minFontSizePx: minFontPx(item.composition), fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), path: item.path, ...(rtl ? { direction: 'rtl' as const } : {}), ...(item.tableHighlight ? { highlight: item.tableHighlight } : {}), ...(item.tableHighlightColumns ? { highlightColumns: item.tableHighlightColumns } : {}), ...(item.tableLook ? { look: item.tableLook } : {}), ...tableSizing(item) }); } catch { continue; }
+    const seat = item.frameBox ? cardGround ?? iconRoles.background : item.emphasis ? iconRoles.primary : iconRoles.background;
+    const paint = { ground: seat, text: item.emphasis ? iconRoles.background : iconRoles.text, highlight: colorOf('highlight') ?? iconRoles.primary };
+    for (const cell of layout.rows.flatMap(row => row.cells)) {
+      const icon = cell.icon && resolvedIcon(cell.icon.value);
+      if (!cell.icon || !icon) continue;
+      const box = roundBox(cell.icon.box), fill = tableCellFill(cell, paint), ground = (fill.hex ?? (fill.ref === undefined ? undefined : colorOf(fill.ref))) ?? seat;
+      const own = record(cell.icon.value).color, muted = own === undefined && !cell.header && absentIcon(icon.reference);
+      const look: IconChipSpec = { shape: 'none', ...(own !== undefined ? { color: own } : {}) };
+      const glyph: IconPaint = muted ? { hex: tableGroundMix(ground, paint.text, TABLE_ABSENT_ICON_MIX), role: 'tx1' } : chipColors(iconColors(iconRoles, slideDark), look, iconRoles, colorOf, ground).glyph;
+      icons.push({ path: cell.icon.path, owner: cell.sourcePath, reference: icon.reference, ...(cell.icon.alt !== undefined ? { alt: cell.icon.alt } : {}), chip: { cx: round(box.x + box.width / 2), cy: round(box.y + box.height / 2), radius: 0, shape: 'none' }, box,
+        ...(icon.parts ? { parts: icon.parts.map(part => ({ ...part, commands: placeIconCommands(part.commands, box), ...(part.stroke !== undefined ? { stroke: round(part.stroke * box.width / ICON_VIEWBOX) } : {}) })) } : {}),
+        ...(icon.picture ? { picture: icon.picture } : {}), colors: { chip: glyph, glyph } });
+    }
+  }
+  alignGaugeRows(items);
+  // OPF 0.40: the icons of a gauge whose style is `icons`, with no chip: the ones up to the value in the gauge's value color, the rest in its
+  // track's gray. A picture, or an icon that does not resolve, leaves the gauge's own circles.
+  for (const item of items) {
+    const gauge = item.metricLayout?.gauge, icon = gauge?.icon === undefined ? undefined : resolvedIcon(gauge.icon);
+    if (!gauge?.cells || !icon?.parts) continue;
+    const ground = item.emphasis ? iconRoles.primary : item.frameBox ? cardGround ?? iconRoles.background : iconRoles.background, text = item.emphasis ? iconRoles.background : iconRoles.text;
+    const band = gauge.valueBand === undefined ? undefined : gauge.bands.find(entry => entry.index === gauge.valueBand)?.color, own = band ?? record(item.value).color;
+    const lit = own === undefined && item.emphasis ? { hex: text, role: 'tx1' } as IconPaint : chipColors(iconColors(iconRoles, slideDark), { shape: 'none', ...(own !== undefined ? { color: own } : {}) }, iconRoles, colorOf, ground).glyph;
+    const rest: IconPaint = { hex: metricGaugeTrackFill({ surface: ground, text }), role: 'tx1' };
+    item.metricLayout = { ...item.metricLayout!, gauge: { ...gauge, glyph: true } };
+    gauge.cells.forEach((cell, index) => {
+      const box = roundBox(cell), glyph = index < gauge.filled! ? lit : rest;
+      icons.push({ path: `${item.path}.gauge.icon`, owner: item.path, index, reference: icon.reference, chip: { cx: round(box.x + box.width / 2), cy: round(box.y + box.height / 2), radius: 0, shape: 'none' }, box,
+        parts: icon.parts!.map(part => ({ ...part, commands: placeIconCommands(part.commands, box), ...(part.stroke !== undefined ? { stroke: round(part.stroke * box.width / ICON_VIEWBOX) } : {}) })), colors: { chip: glyph, glyph } });
+    });
+  }
   // FR-16: the slide's heading mark, where its heading group finally sits: no chip; a one-color icon fills its square in the primary (the
   // text color where the primary reads under 3:1 on the slide), a multicolor SVG is contained in its box in its own colors. FR-12: a slide
   // `chip` with a shape draws a one-color mark on that chip, as a group's icon (addIcon); its `color` colors a chipless glyph.
@@ -16455,7 +17060,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (owner?.region !== undefined) return `its block, in the region \`${owner.region}\`,`;
     return regionParts(steps[0] ?? '') ? `its block, in the cell \`${steps[0]}\` of the slide's grid,` : 'the slide';
   };
-  const iconDiagnostics: LayoutDiagnostic[] = [], drawnIcons = new Set([...icons.map(icon => icon.path), ...items.flatMap(item => item.shapeIcon ? [item.shapeIcon.path] : [])]);
+  const iconDiagnostics: LayoutDiagnostic[] = [], drawnIcons = new Set([...icons.map(icon => icon.path), ...items.flatMap(item => item.shapeIcon ? [item.shapeIcon.path] : []), ...items.flatMap(item => item.chart?.layer?.pictogram?.parts ? [`${item.path}.pictogram.icon`] : [])]);
   const reported = new Set(diagnostics.filter(entry => entry.code === 'icon-dropped').map(entry => entry.path));
   for (const found of documentIcons(slide)) {
     const at = path + found.path.slice('slide'.length), value = found.value;
@@ -16465,6 +17070,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (found.path.startsWith('slide.shapes.') || drawnIcons.has(at) || drawnIcons.has(iconAt) || reported.has(at) || reported.has(iconAt) || !resolveIcon(options.presentation ?? {}, value, { darkBackground: options.darkBackground === true }).ok) continue;
     iconDiagnostics.push({ code: 'icon-dropped', path: at, message: iconAt === `${path}.icon`
       ? "The mark is not drawn: a slide's icon stands at the top of its heading group, and this slide has no tag, title or subtitle. Add a heading, or draw the mark as an overlay shape."
+      : /\.chart\.pictogram\.icon$/.test(at)
+      ? 'The icon is not drawn: a pictogram chart draws its icon in the colors of the chart, and this one has colors of its own, so the rows hold circles. Use an icon of one color.'
       : ruleOn('icons') || ruleOn('icon-floor')
       ? 'The icon is not drawn: icons draw on the first-level entries of an unnumbered list, on metrics, on groups and on shapes, and this one marks none of them here.'
       : `The icon is not drawn: ${roomFor(at)} has no room for its chip, even on the floor chip with its text one step smaller. The text keeps its size.` });
@@ -16497,6 +17104,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   for (const [at, message] of chipNotices) iconDiagnostics.push({ code: 'icon-chip-adapted', path: at, message });
   // Notices that never fail a strict composition: the drawn number is still the one PowerPoint draws.
   const numberingDiagnostics: LayoutDiagnostic[] = [];
+  items.push(...footItems);
   for (const item of items) {
     for (const key of ["x", "y", "width", "height"] as const) item.box[key] = round(item.box[key]);
     if (item.field === "table") {
@@ -16557,7 +17165,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const listOptions = {...listOptionsFor(item.field, item.path, item.payload.numbering, values), ...(values.length > 1 ? {heading: false} : {})}, numbering = listOptions.numbering;
       const cap = options.fill === false || ownRunSizes(values) ? current.fontSize : Math.max(current.fontSize, Math.min(ARRANGEMENT_GROWTH * contentNominalSize(item.field) * scale, capOf(item.composition)));
       const sizes = [current.fontSize];
-      for (let next = typeScaleAbove(current.fontSize, item.composition.minFontSizePx ?? 16, scale), n = 0; next <= cap + FONT_GRID_EPSILON && n < 32; n++, next = typeScaleAbove(next, item.composition.minFontSizePx ?? 16, scale)) sizes.push(next);
+      for (let next = typeScaleAbove(current.fontSize, minFontPx(item.composition), scale), n = 0; next <= cap + FONT_GRID_EPSILON && n < 32; n++, next = typeScaleAbove(next, minFontPx(item.composition), scale)) sizes.push(next);
       let kept: ComposedListColumn[] | undefined;
       for (const size of sizes.reverse()) {
         for (const count of counts) {
@@ -16795,11 +17403,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // reason (opf/rule-not-drawn); a layout record's, the deck's or the theme's rule is a default that a slide without a title, or with a tag
   // where a rule above would stand, simply does not take.
   if (hints.sources['title.rule'] === 'slide' && titleRuleSpec && titleRuleSpec !== 'none' && !titleRule) {
-    const reason = annotationText(slide.title).trim() === '' ? 'the slide has no title'
-      : titleRuleSpec.position === 'above' && annotationText(slide.tag).trim() !== '' ? "the slide's tag stands where a rule above the title would" : undefined;
+    const reason = annotationText(headed.title).trim() === '' ? hints.title?.hidden === true ? 'the title is hidden (design.title.hidden)' : 'the slide has no title'
+      : titleRuleSpec.position === 'above' && annotationText(headed.tag).trim() !== '' ? "the slide's tag stands where a rule above the title would" : undefined;
     if (reason) diagnostics.push({ code: 'rule-not-drawn', path: hints.paths['title.rule'] ?? `${path}.design.title.rule`, message: `The slide's title rule is not drawn: ${reason}.` });
   }
-  const composed: SlideComposition = { width, height, contentBox, items, groups, flows, ...(useTemplate ? { regions: templateRegions, headingAreas } : {}), diagnostics, composition, design: hints, ...(furniture?{furniture}:{}), ...(backgroundImage?{backgroundImage}:{}), ...(logo?{logo}:{}), ...(rtl?{direction:'rtl' as const}:{}), ...(footnotes?{footnotes}:{}), ...(surface?{emphasis:surface}:{}), ...(composedSurfaces.length?{blockSurfaces:composedSurfaces}:{}), ...(steps.length?{steps}:{}),...(arrangements.length?{arrangements}:{}), ...(icons.length?{icons}:{}), ...(titleRule?{titleRule}:{}), ...(subtitleRule?{subtitleRule}:{}), ...(tagChip?{tagChip}:{}), ...(pictureText&&useTemplate?{pictureText}:{}), ...(explanation?{explanation}:{}) };
+  // OPF 0.40: a heading group at the foot reads first and is listed first, like one on top.
+  if (footItems.length) items.splice(0, items.length, ...footItems, ...items.filter(item => !footItems.includes(item)));
+  if (useTemplate && footArea) headingAreas.splice(0, headingAreas.length, footArea);
+  const composed: SlideComposition = { width, height, contentBox, items, groups, flows, ...(useTemplate ? { regions: templateRegions, headingAreas } : {}), diagnostics, composition, design: hints, ...(hiddenHeadings.length ? { hiddenHeadings } : {}), ...(furniture?{furniture}:{}), ...(backgroundImage?{backgroundImage}:{}), ...(logo?{logo}:{}), ...(rtl?{direction:'rtl' as const}:{}), ...(footnotes?{footnotes}:{}), ...(surface?{emphasis:surface}:{}), ...(composedSurfaces.length?{blockSurfaces:composedSurfaces}:{}), ...(steps.length?{steps}:{}),...(arrangements.length?{arrangements}:{}), ...(icons.length?{icons}:{}), ...(titleRule?{titleRule}:{}), ...(subtitleRule?{subtitleRule}:{}), ...(tagChip?{tagChip}:{}), ...(pictureText&&useTemplate?{pictureText}:{}), ...(explanation?{explanation}:{}) };
   // LH-155 with LH-158: the low stack's text ink scored at the foot (where it is), the middle and the top of the content box; a stack that
   // reads better elsewhere (choosePictureText, the foot first) is composed again there.
   if (stackPlace) {
@@ -16825,7 +17436,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const roomy = composeLayout(input, { ...options, [PAIR_ROOM]: pairNeed } as ComposeSlideOptions);
     if (roomy.emphasis?.arrow && overflowCount(roomy) <= overflowCount(composed) && !shrinks(roomy, composed, options)) return roomy;
   }
-  displayStyles(composed.items, displayFrom(scale), displayText, tightDisplay);
+  displayStyles([...composed.items, ...hiddenHeadings], displayFrom(scale), displayText, tightDisplay);
   if (atRequest) AT_REQUEST.add(composed);
   if (portraitFallback) PORTRAIT_FALLBACK.add(composed);
   // LH-149: the paragraphs and lists that shrank onto a half step of the scale, for the comparisons of arrangements (halfStepFloors).
@@ -16834,7 +17445,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     let skipped = 0;
     items.forEach((item, position) => {
       if (item.eyebrow) { skipped++; return; }
-      const start = bodyStarts.get(position - skipped), floorPx = item.composition.minFontSizePx ?? 16, size = item.text?.fontSize;
+      const start = bodyStarts.get(position - footItems.length - skipped), floorPx = minFontPx(item.composition), size = item.text?.fontSize;
       if (start === undefined || size === undefined || item.listColumns || size >= start - FONT_GRID_EPSILON) return;
       if (Math.abs(typeScaleStep(size + 1e-6, floorPx, scale) - size) > 1e-6 && Math.abs(typeScaleStep(size + 1e-6, floorPx, scale, true) - size) < 1e-6) stepped.add(item.path);
     });
@@ -16868,9 +17479,11 @@ export function resolveCanvasDimensions(input: unknown): { width: number; height
   return { width, height };
 }
 // RR-92: the value axis (scale, intervals and the axis of a category chart), shared by the preview and the PPTX export.
-export {chartAxisFraction,chartAxisScale,niceScale,maxIntervalsFor,stackCategoryValues,waterfallSteps,CHART_AXIS_MAX_OVERSHOOT,CHART_LABELED_ZERO_SHARE,chartValueAxis,chartComboAxes,shareSiblingChartAxes,chartTextSize,chartIntervalsFor,CHART_TEXT_PX,CHART_TEXT_FLOOR_PX,CHART_MIN_TICK_SPACING_PX,CHART_MAX_INTERVALS} from './chart-axis.js';
+export {chartAxisFraction,chartAxisScale,limitedScale,niceScale,maxIntervalsFor,stackCategoryValues,waterfallSteps,CHART_AXIS_MAX_OVERSHOOT,CHART_LABELED_ZERO_SHARE,chartValueAxis,chartComboAxes,shareSiblingChartAxes,chartTextSize,chartIntervalsFor,CHART_TEXT_PX,CHART_TEXT_FLOOR_PX,CHART_MIN_TICK_SPACING_PX,CHART_MAX_INTERVALS} from './chart-axis.js';
 export type {ChartScale,ChartValueAxis,ChartAxisGeometry,WaterfallStep} from './chart-axis.js';
-export {chartLabelsAtFoot,chartOptionSupport,chartOptionTarget,resolveChartOptions,dataLabelsForm,chartHighlightMarks,chartLabelMarks,formatChartLabelNumber,formatChartLabelPercent,chartNumberLanguage,chartLabelText,DEFAULT_CHART_LABEL_SEPARATOR} from './chart-options.js';
+export {CHART_AXIS_NAMES,chartAxisLimits,chartAxisTitle,chartSeriesEntries,withAxisTitles,withComboSeries} from './chart-series.js';
+export type {ChartAxisLimits,ChartAxisName,ChartSeriesEntry} from './chart-series.js';
+export {chartLabelsAtFoot,chartOptionSupport,chartOptionTarget,resolveChartOptions,dataLabelsForm,chartDataLabelsForm,chartHighlightMarks,chartLabelMarks,formatChartLabelNumber,formatChartLabelPercent,chartNumberLanguage,chartLabelText,DEFAULT_CHART_LABEL_SEPARATOR} from './chart-options.js';
 export {groupNumber,groupsThousands,groupsAxisTicks,groupsDataRange,NUMBER_GROUPING_MIN,GROUPED_LABEL_CODE} from './number-grouping.js';
 export {formatNumber,formatPercentNumber,localizeDigits,localizeNumberText,localizeNumberParts,localizePatternNumber,numberLocale,numberingSystemOf,numberingSystemExtension,isSupportedNumberingSystem,supportedNumberingSystems,plainLanguageTag,languageInEffect,numeralScripts,asciiDigits,NUMERAL_SHAPES,numeralShapePrefix,type NumberLocale} from './numerals.js';
 export {NUMBER_LOCALES,NUMBER_SEPARATOR_OVERRIDES,NUMBERING_SYSTEMS,NUMBER_LOCALE_SOURCE} from './number-locale-data.js';
@@ -16884,6 +17497,9 @@ export {CHART_REFERENCE_TYPES,chartReferenceSources} from './chart-references.js
 export {CHART_BAND_TYPES,CHART_BAND_NEUTRAL_CONTRASTS,CHART_BAND_MUTED_CONTRAST,chartBandMutedColor,neutralFill as chartBandNeutral,CHART_BAND_COLOR_SHARE,CHART_BAND_COLOR_CONTRASTS,chartBands,chartBandMaximum,chartBandRanges,chartBandFill,chartBandFills,chartBandDiagnostics,BULLET_CHART_TYPE,BULLET_BAR_SHARE,BULLET_TARGET_SHARE,BULLET_TARGET_WIDTH_PX,BULLET_GAP_WIDTH} from './chart-bands.js';
 export type {ChartBandSpec,ChartBandRange,ChartBandColors,ChartBandDiagnostic} from './chart-bands.js';
 export {bulletPlot,bandLegendNames} from './chart-bullet.js';
+export {CHART_COMPARISON_ARROW,CHART_COMPARISON_TYPES,CHART_OVERLAY_LINE_WIDTH,chartComparisons,chartQuadrants,comparisonText,placeComparisons,placeQuadrants,quadrantNameOpacity,type ChartLayerComparison,type ChartLayerQuadrants} from './chart-overlays.js';
+export {RADIAL_BAR_CHART_TYPE,RADIAL_BAR_SWEEP,chartRadialBars,isRadialBarChart,radialBarFull,radialBarLabel,type ChartLayerRadialBars} from './chart-radial.js';
+export {PICTOGRAM_CHART_TYPE,PICTOGRAM_NAME_GAP,pictogramIconShare,PICTOGRAM_MAX_ICONS,chartPictogram,isPictogramChart,pictogramCounts,type ChartLayerPictogram} from './chart-pictogram.js';
 export {placeBandLabels,placeBandLabelsBeside,bandLabelColor,BAND_LABEL_PADDING,BAND_LABEL_MIN_CONTRAST,BAND_LABEL_BESIDE_LIMIT} from './chart-band-labels.js';
 export type {ChartBandLabel,ChartLayerBandLabels} from './chart-band-labels.js';
 export type {ChartPlotGeometry,SiblingPlotChart} from './chart-plot.js';
@@ -16902,7 +17518,9 @@ export type {ChartErrorAmount,ChartErrorBarAxis,ChartErrorBarStroke,ResolvedChar
 export type {ChartNumericAxes} from './chart-numeric-axes.js';
 export {chartHistogram,histogramBins,paretoPlan,scottBinCount,histogramEdgeDecimals,histogramEdgeFormat,histogramEdgeText,HISTOGRAM_LABEL_SLOT,HISTOGRAM_MIN_BINS} from './chart-histogram.js';
 export type {ChartLayerHistogram,HistogramBin} from './chart-histogram.js';
-export {CHART_FILLED_RADAR_OPACITY,chartLayer,chartHeader,chartHeaderCaption,chartRingLabels,smallChart,chartLayerDataLabels,SMALL_CHART_MAX_SERIES,SMALL_CHART_MAX_POINTS,CHART_HEADER_MAX_LEGEND,CHART_HEADER_LEGEND_ROWS,chartValueAxisHidden,chartBarGeometry,chartBarSeriesOffset,CHART_BAR_GAP_WIDTH} from './chart-layer.js';
+export {CHART_AXIS_LINE_WIDTH,CHART_MARKER_SIZE,CHART_SERIES_LINE_WIDTH,CHART_SERIES_OUTLINE_WIDTH,chartAxisFontPx,chartAxisStyle,chartSeriesColors,chartSeriesRole,chartSeriesStyles,chartTakesStyle,type ChartAxisStyle,type ChartLineStyle,type ChartSeriesRole,type ChartSeriesStyle} from './chart-style.js';
+export {CHART_BAR_GAP_WIDTH,CHART_BAR_MAX_GAP_WIDTH,CHART_DOUGHNUT_HOLE,CHART_PULLED_SLICE,chartBarCorner,chartBarGapWidth,chartBarGrouping,chartBarRadius,chartLabelFontPx,chartSliceForm,chartSliceRadius,type ChartSliceForm} from './chart-form.js';
+export {CHART_FILLED_RADAR_OPACITY,chartLayer,chartHeader,chartHeaderCaption,chartRingLabels,smallChart,chartLayerDataLabels,SMALL_CHART_MAX_SERIES,SMALL_CHART_MAX_POINTS,CHART_HEADER_MAX_LEGEND,CHART_HEADER_LEGEND_ROWS,chartValueAxisHidden,chartBarGeometry,chartBarSeriesOffset} from './chart-layer.js';
 export {chartRadarLayout,RADAR_BOTTOM_LEGEND_GAIN} from './chart-radar.js';
 export type {ChartLayerRadar} from './chart-radar.js';
 export type {ChartLayer,ChartBarGeometry,ChartLayerSmall,ChartLayerHeader,ChartLayerRing,ChartPlotInset,ChartHeaderLegendEntry,ChartLayerGeometry,ChartEndLabel,ChartLayerEndLabels,ChartSliceLabel,ChartLayerSlices} from './chart-layer.js';
@@ -16929,5 +17547,5 @@ export { bindRegions, blockKind, placedImageBlocks, regionAccepts, regionRoleRan
 export { cellBlocks, cellsInReadingOrder, gridCells, isGridCell, type CellBlock, type GridCell } from './grid-cells.js';
 export { allocateRows, gridFlowShape, LIST_WHOLE_ENTRIES, listColumnBreaks, listGridShape, shareHeights, type FlowShape, type RowDemand } from './template-geometry.js';
 export { THEME_DESIGN_KEYS, resolveFurnitureContent } from './design-hints.js';
-export { isTitleRule, normalizeBlockRule, normalizeTitleRule, RULE_BOUNDS, type BlockRuleSpec, type RulePosition, type TitleRuleSpec } from './title-rule.js';
+export { isTitleRule, normalizeBlockRule, normalizeTitleRule, RULE_BOUNDS, type BlockRulePosition, type BlockRuleSpec, type RulePosition, type TitleRuleSpec } from './title-rule.js';
 export { FEATURED_LABEL_MAX_CHARACTERS, FEATURED_LABEL_MAX_WORDS, FEATURED_MARK_MAX_CHARACTERS, FEATURED_MAX_CELLS, featuredCells, type FeaturedCells, type FeaturedKind } from './featured-cards.js';

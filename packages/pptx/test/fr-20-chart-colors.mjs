@@ -32,7 +32,7 @@ const hex = color => color.slice(1).toUpperCase();
   const asWritten = await exportDeck(deckOf({type: 'line', data: {columns: ['Month', 'A', 'B'], rows: [['Jan', 1, 2], ['Feb', 3, 4]]}, colors: ['#F7B267', '#8FD3E8']}));
   assert.deepEqual(seriesOf(asWritten.chart).map(seriesFill), ['F7B267', '8FD3E8'], 'authored line colors as written');
   // On a white slide the pastels are under 3:1; adjust writes core's 3:1 shade of each.
-  const light = {background: {type: 'solid', color: '#FFFFFF'}};
+  const light = {background: '#FFFFFF'};
   const lineData = {columns: ['Month', 'A', 'B'], rows: [['Jan', 1, 2], ['Feb', 3, 4]]};
   const kept = await exportDeck(deckOf({type: 'line', data: lineData, colors: ['#F7B267', '#8FD3E8']}, {design: light}));
   assert.deepEqual(seriesOf(kept.chart).map(seriesFill), ['F7B267', '8FD3E8'], 'as written on white too');
@@ -109,7 +109,7 @@ const hex = color => color.slice(1).toUpperCase();
 
 // 6. A chart on a dark gradient: the authored colors as written and the chart text in the light text color the preview draws.
 {
-  const gradient = {type: 'gradient', gradient: {angle: 35, stops: [{color: '#1F2933', position: 0}, {color: '#52606D', position: 0.5}, {color: '#7B8794', position: 1}]}};
+  const gradient = {gradient: {angle: 35, stops: [{color: '#1F2933', position: 0}, {color: '#52606D', position: 0.5}, {color: '#7B8794', position: 1}]}};
   const chartData = {columns: ['Month', 'Ridge', 'Lake'], rows: [['Mar', 18, 9], ['Apr', 31, 17], ['May', 52, 33]]};
   const {chart} = await exportDeck(deckOf({type: 'line-with-markers', data: chartData, colors: ['#F7B267', '#8FD3E8'], dataLabels: 'all'}, {design: {background: gradient, variant: 'dark1'}}));
   assert.deepEqual(seriesOf(chart).map(seriesFill), ['F7B267', '8FD3E8'], 'series colors as written on the gradient');
@@ -168,7 +168,7 @@ const hex = color => color.slice(1).toUpperCase();
 {
   const anchored = shapes => ({slides: [{title: 'Anchored', blocks: [{id: 'bars', chart: {type: 'bar', legend: 'none', colors: ['#5B8C85'], data}}], ...(shapes ? {shapes} : {})}]});
   const plotLayout = async document => /<c:plotArea><c:layout><c:manualLayout>([\s\S]*?)<\/c:manualLayout>/.exec(decoder.decode(unzipSync(await toPptx(document))['ppt/charts/chart1.xml']))?.[1];
-  const pinned = await plotLayout(anchored([{shape: 'ellipse', fill: 'none', at: {block: 'bars', point: 'Cookbooks', edge: 'end', widthPx: 40, heightPx: 40}}]));
+  const pinned = await plotLayout(anchored([{shape: { name: 'ellipse', fill: 'none' }, at: {block: 'bars', point: 'Cookbooks', edge: 'end', widthPx: 40, heightPx: 40}}]));
   assert.match(pinned ?? '', /<c:layoutTarget val="inner"\/>/, 'the anchored chart writes the inner plot');
   assert.equal(await plotLayout(anchored()), pinned, 'the anchor does not move the plot the chart has without it');
   checks += 2;
@@ -185,7 +185,7 @@ const hex = color => color.slice(1).toUpperCase();
 
 // 12. E5: a series color with alpha is written with it: a transparent series (the offset of a floating bar) stays invisible.
 {
-  const light = {background: {type: 'solid', color: '#FFFFFF'}};
+  const light = {background: '#FFFFFF'};
   const span = {columns: ['Stage', 'Offset', 'Span'], rows: [['Plan', 10, 5], ['Build', 12, 8]]};
   const {chart} = await exportDeck(deckOf({type: 'stacked-bar', data: span, colors: ['#FFFFFF00', '#33669980']}, {design: light}));
   const fills = seriesOf(chart).map(ser => /<c:spPr><a:solidFill>(<a:srgbClr val="\w+"(?:\/>|>[\s\S]*?<\/a:srgbClr>))/.exec(ser)?.[1]);
@@ -209,17 +209,17 @@ const hex = color => color.slice(1).toUpperCase();
   const orders = {columns: ['Month', 'Orders', 'Returns'], rows: [['Jan', 120000, 52000], ['Feb', 152000, 61000], ['Mar', 171000, 70000], ['Apr', 166000, 64000]]};
   const scaleOf = xml => [...xml.matchAll(/<c:valAx>([\s\S]*?)<\/c:valAx>/g)].map(([, axis]) => ['min', 'max', 'majorUnit'].map(key => Number(new RegExp(`<c:${key} val="([^"]+)"`).exec(axis)?.[1])));
   const ticksOf = ([min, max, unit]) => Array.from({length: Math.round((max - min) / unit) + 1}, (_, index) => min + index * unit);
-  for (const chart of [{type: 'combo', data: orders, lineSeries: ['Returns']}, {type: 'combo', data: orders, lineSeries: ['Returns'], secondaryAxis: ['Returns']}]) {
+  for (const chart of [{type: 'combo', data: orders, series: [{ name: 'Returns', draw: 'line' }]}, {type: 'combo', data: orders, series: [{ name: 'Returns', draw: 'line', axis: 'secondary' }]}]) {
     const document = deckOf(chart);
     const scales = scaleOf((await exportDeck(document)).chart);
-    assert.equal(scales.length, chart.secondaryAxis ? 2 : 1);
+    assert.equal(scales.length, chart.series?.some(entry => entry.axis === 'secondary') ? 2 : 1);
     assert.ok(scales.every(scale => scale.every(Number.isFinite)), `every value axis has its scale (${JSON.stringify(scales)})`);
     const svg = toSvg(structuredClone(document), 1, {trace: true});
     const preview = [...svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)].filter(([, attrs]) => /data-opf-path="slides\.0\.chart"/.test(attrs))
       .map(([, , body]) => body.replace(/<[^>]+>/g, '').replace(/,/g, '')).filter(text => /^-?\d+(\.\d+)?$/.test(text)).map(Number);
     assert.deepEqual(preview, scales.flatMap(ticksOf), 'the preview draws the ticks the export writes');
   }
-  assert.deepEqual(scaleOf((await exportDeck(deckOf({type: 'combo', data: orders, lineSeries: ['Returns']}))).chart)[0], [0, 200000, 50000]);
+  assert.deepEqual(scaleOf((await exportDeck(deckOf({type: 'combo', data: orders, series: [{ name: 'Returns', draw: 'line' }]}))).chart)[0], [0, 200000, 50000]);
   checks += 3;
 }
 
@@ -239,7 +239,7 @@ const hex = color => color.slice(1).toUpperCase();
 // FR-20 (release lead, 2026-12-19): a chart on a slide gradient writes its text in the color the preview draws, one that reads on every
 // stop (core chartTextColor): white on a dark gradient under a light variant, not the dark text chosen for the variant's light background.
 {
-  const document = {design: {variant: 'light1', background: {type: 'gradient', gradient: {angle: 0, stops: [{color: '#1F2933', position: 0}, {color: '#46525E', position: 1}]}}}, slides: [{title: 'Chart', chart: {type: 'column', legend: 'bottom', data: {columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]]}}}]};
+  const document = {design: {variant: 'light1', background: { gradient: {angle: 0, stops: [{color: '#1F2933', position: 0}, {color: '#46525E', position: 1}]} }}, slides: [{title: 'Chart', chart: {type: 'column', legend: 'bottom', data: {columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]]}}}]};
   const {chart} = await exportDeck(document);
   const textFills = [...chart.matchAll(/<c:txPr>[\s\S]*?<a:solidFill>([\s\S]*?)<\/a:solidFill>/g)].map(match => match[1]);
   assert.ok(textFills.length > 0, 'the chart writes its text color');
@@ -253,10 +253,10 @@ const hex = color => color.slice(1).toUpperCase();
   const stops = ['#F8F5EF', '#29343C'];
   const onSlide = (background) => ({design: {variant: 'light1', background}, slides: [{title: 'Chart', chart: {type: 'column', data: {columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]]}, dataLabels: 'none', colors: ['#FDE68A', '#FBCFE8'], colorContrast: 'adjust'}}]});
   const backdrop = slideChartBackdrop({kind: 'gradient', stops: stops.map((color, position) => ({color, position}))});
-  const shaded = seriesOf((await exportDeck(onSlide({type: 'gradient', gradient: {angle: 0, stops: stops.map((color, position) => ({color, position}))}}))).chart).map(seriesFill);
+  const shaded = seriesOf((await exportDeck(onSlide({gradient: {angle: 0, stops: stops.map((color, position) => ({color, position}))}}))).chart).map(seriesFill);
   assert.deepEqual(shaded, ['#FDE68A', '#FBCFE8'].map(color => hex(chartColorForBackdrop(backdrop, color))), 'adjust writes what the preview draws on the slide gradient');
   assert.deepEqual(shaded, ['FDE68A', 'FBCFE8'], 'no shade holds from light to dark: the two series stay as written and apart');
-  const picture = {type: 'image', src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', fit: 'cover'};
+  const picture = {image: {src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', fit: 'cover'}};
   assert.deepEqual(seriesOf((await exportDeck(onSlide(picture))).chart).map(seriesFill), ['FDE68A', 'FBCFE8'], 'adjust writes the colors as written on a slide picture');
   checks += 2;
 }

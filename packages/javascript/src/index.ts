@@ -10,10 +10,10 @@
 //   await opf.save(deck, "deck.opf.md");
 //
 // The package's conditional exports give this build to the `node`, `bun` and `deno` conditions and the browser-safe build
-// (./browser.ts, the same names, where `open`, `save` and `convert` reject with `node-only`) to `browser`, `worker`, `workerd`
+// (./browser.ts, the same names, where `open` and `convert` take bytes and decks in memory and a path rejects with `node-only`) to `browser`, `worker`, `workerd`
 // and `default`. This file's declarations are the one type surface of both.
 //
-// Drawing and PowerPoint go through the optional peers @openpresentation/opf-render and @openpresentation/opf-pptx, loaded the
+// Drawing and PowerPoint go through the optional peers @openpresentation/opf-render, @openpresentation/opf-pptx and @openpresentation/opf-odp, loaded the
 // first time a call needs them; a missing one throws `peer-not-installed` with the install command. The Node engine itself
 // (./node/, which reads files) is loaded on the first call too. Output is deterministic: no network, no system fonts, no clock
 // unless `date` is passed.
@@ -25,14 +25,15 @@ import type { Presentation } from "./core.js";
 import type { Catalog } from "./catalog-refs.js";
 import { continueOverfull as continueDeck, edit as editDeck, embed as embedRecords, fix as fixDeck, paginate as paginateDeck, stats as deckStats, validate as validateDeck, createValidator as createDeckValidator } from "./core.js";
 import { OPFApiError, asApiError } from "./api-errors.js";
-import type { ConvertFormat, ConvertInput, ConvertOptions, ConvertResult, OpenOptions, SaveOptions, SaveResult } from "./node/conversion.js";
+import type { ConvertFormat, ConvertInput, ConvertOptions, ConvertResult, OpenOptions, SaveOptions, SaveResult } from "./engine/conversion.js";
 import { defaultCatalogs } from "./node/catalogs.js";
 import { OPFValidationError } from "./validator.js";
 
 export * from "./core.js";
-export type { ConvertFormat, ConvertInput, ConvertOptions, ConvertResult, ConvertedFile, OpenOptions, SaveOptions, SaveResult } from "./node/conversion.js";
-export type { ExportFormat } from "./node/export.js";
-export type { FontsHandle } from "./node/peers.js";
+export type { ConvertFormat, ConvertInput, ConvertOptions, ConvertResult, ConvertedFile, InputFormat, OpenOptions, SaveOptions, SaveResult } from "./engine/conversion.js";
+export type { ConvertEngines, ReadPicture } from "./engine/memory.js";
+export type { ExportFormat } from "./engine/export.js";
+export type { FontsHandle } from "./engine/peers.js";
 
 /**
  * The options with the gallery registered when they name no catalogs (an explicit `catalogs: []` registers none). Options that
@@ -51,6 +52,7 @@ export const createValidator: typeof createDeckValidator = () => {
 	const checker = createDeckValidator();
 	return {
 		validate: (input, options) => checker.validate(input, withDefaultCatalog(options)),
+		prepare: (document, options) => checker.prepare(document, withDefaultCatalog(options)),
 		clear: () => checker.clear(),
 		get cache() { return checker.cache; },
 	};
@@ -69,7 +71,7 @@ export const fix: typeof fixDeck = (document, options) => fixDeck(document, with
 export const edit: typeof editDeck = (deck, patch, options) => editDeck(deck, patch, withDefaultCatalog(options));
 
 /** The Node engine, loaded on the first file call. */
-const engine = () => import("./node/conversion.js");
+const engine = () => import("./node/engine.js");
 
 const rethrow = (error: unknown, fallback: string): never => {
 	if (error instanceof OPFValidationError) throw error;
@@ -77,22 +79,23 @@ const rethrow = (error: unknown, fallback: string): never => {
 };
 
 /**
- * Convert a file, a deck or the bytes of a `.pptx` file. With an `output` path the format comes from its extension and the
- * files are written: `.pdf`, `.pptx`, `.png` and `.svg` are exported (one PNG or SVG per slide, `slides/deck.png` giving
+ * Convert a file, a deck or the bytes of a `.pptx` or `.odp` file. With an `output` path the format comes from its extension and the
+ * files are written: `.pdf`, `.pptx`, `.odp` (LibreOffice Impress), `.marp.md`, `.slidev.md` and `.reveal.html` (with the files the deck names beside it), `.png` and `.svg` are exported (one PNG or SVG per slide, `slides/deck.png` giving
  * `slides/deck-1.png`, ... padded to the width of the largest slide number written, `-01` from ten slides; one selected slide is
  * written to `output` itself; `{n}` in the path is the slide number, so `slides/slide-{n}.png` always numbers its files, even
  * for one slide; any other `{key}` is refused), `.zip` is one archive of the slides (`format`
  * `png`, the default, or `svg`; its entries are named like the plain form, and `{n}` is refused), and `.opf.md`, `.yaml`/`.yml` or `.json` writes the deck in that form. Without an output path,
  * pass `{ format }`: nothing is written and the files come back with their names and bytes.
  *
- * A `.pptx` input is imported first. Local images resolve next to the input file unless `assetDir` says otherwise; pictures at
+ * A `.pptx`, `.odp`, `.otp`, `.marp.md`, `.slidev.md` or `.reveal.html` input is imported first (`from` names the tool of a plain `.md` or `.html`). Local images resolve next to the input file unless `assetDir` says otherwise; pictures at
  * https addresses are downloaded into the output (`offline: true` downloads nothing). Everything is produced before anything is written, and each file is written atomically, replacing an existing
  * output (`overwrite: false` refuses one with `output-exists`, as the commands do without `--force`). Throws `OPFApiError` for the request and the files (`invalid-option`, `input-not-found`,
  * `input-unreadable`, `invalid-presentation`, `output-exists`, `output-not-file`, `output-unwritable`), `OPFImportError` for the
  * import step and `OPFExportError` for the export step (`peer-not-installed`, `peer-too-old`, `peer-load-failed`,
  * `invalid-presentation`, `no-slides`, `all-slides-hidden`, `export-failed`, `import-failed`).
  *
- * Node only (also Bun and Deno): the browser build of the root rejects with `OPFApiError` `node-only`.
+ * In a browser or a worker: `convert(deck or bytes, { format, engines, fonts, readPicture, from })` returns the bytes; a path, `html` and
+ * `mp4` reject with `node-only`, and a missing engine or font handle with `engine-missing` or `fonts-missing`.
  */
 export async function convert(input: ConvertInput, output: string, options?: ConvertOptions): Promise<ConvertResult>;
 export async function convert(input: ConvertInput, options: ConvertOptions & { format: ConvertFormat }): Promise<ConvertResult>;
@@ -107,13 +110,13 @@ export async function convert(input: ConvertInput, output: string | (ConvertOpti
 }
 
 /**
- * Open a deck: a `.opf.md`, `.yaml`/`.yml` or `.json` file (the form named by the extension), or a PowerPoint file (a `.pptx`
- * path or its bytes), imported. Returns the presentation. A deck file that fails the format and references check throws
- * `OPFValidationError` (its findings located by line and column in the file); a PowerPoint file that cannot be imported throws
+ * Open a deck: a `.opf.md`, `.yaml`/`.yml` or `.json` file (the form named by the extension), or a PowerPoint file (`.pptx`) or
+ * LibreOffice Impress file (`.odp`, `.otp`), as a path or its bytes, or a Marp, Slidev or reveal.js deck (`.marp.md`, `.slidev.md`, `.reveal.html`), imported. Returns the presentation. A deck file that fails the format and references check throws
+ * `OPFValidationError` (its findings located by line and column in the file); a presentation file that cannot be imported throws
  * `OPFImportError`; a missing file throws `OPFApiError` `input-not-found`. Warnings are not returned: `validate` reports them,
  * and `convert("deck.pptx", "deck.opf.yaml")` returns what an import could not keep.
  *
- * Node only (also Bun and Deno): the browser build of the root rejects with `OPFApiError` `node-only`.
+ * In a browser or a worker: bytes, with `engines: { pptx }` for a PowerPoint file; a path rejects with `node-only`.
  */
 export async function open(input: string | Uint8Array | ArrayBuffer, options: OpenOptions = {}): Promise<Presentation> {
 	try {

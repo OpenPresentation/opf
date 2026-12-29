@@ -5,8 +5,8 @@
   "app": "powerpoint",
   "scriptGroup": "latin",
   "languages": [],
-  "major": "Skeena Display",
-  "minor": "Skeena",
+  "heading": "Skeena Display",
+  "body": "Skeena",
   "textSample": "Balanced contemporary style",
   "type": "sans-serif",
   "description": "Skeena is a sans serif OPF font scheme for Latin presentations, using Skeena Display for headings with Skeena for body text."

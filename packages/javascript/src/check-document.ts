@@ -16,9 +16,12 @@ import {
 	renamedLayoutChangesDrawing,
 	renamedLayoutTitlePosition,
 	unresolvedReference,
+	writtenRecord,
 	type CatalogKind,
 	type CatalogOptions,
+	type ResolvedReference,
 } from './catalog-refs.js';
+import { drawingProblem } from './drawing.js';
 import { schemaEntries, schemas, type SchemaName } from './schemas.js';
 import { recordIssues } from './record-validity.js';
 import { catalogSchemaNames } from './catalog-schemas.js';
@@ -29,10 +32,13 @@ import { validationDefinition } from './validation-definitions.js';
 import { unusedReferenceWarnings } from './annotation-validation.js';
 import { describeDurationRange, durationOutsideNarrative, durationRangeInverted, resolveNarrative, unknownBeatReferences } from './narrative-plan.js';
 import { chartNumberFixesByCell, repairNumberFormatQuotes, suggestCellTypeFix, unusedDatasets, type ChartNumberFix } from './chart-data.js';
+import { unknownCommentTargets } from './comments.js';
 import { isRecord, pathFor, visitContentPayloads } from './content-walk.js';
 import { ruleInfo } from './validation-rules.js';
 import { chartShapeHelp, chartShapePatch, FOREIGN_CHART_KEYS } from './chart-shape.js';
 import { splitPointer } from './rule-content.js';
+import { PICTURE_SETTINGS, SHAPE_SETTINGS } from './format-moves.js';
+import { blockSettings } from './block-settings.js';
 import { schemaFields } from './schema-fields.js';
 import { designTitleFieldOperations, droppedCopyOperations, staleCopyCause, staleCopyFix, staleCopyUsers, staleLayoutCopy } from './stale-records.js';
 import { assetsLastPatch, embeddedData, moveToAssetsPatch } from './embedded-assets.js';
@@ -192,9 +198,6 @@ export function issueFinding(
 			: 'Choose one of this schema branch’s allowed values; inspect the other alternatives if the field uses another form.';
 	} else if (issue.keyword === 'dependentRequired')
 		help = `${JSON.stringify(issue.params.property)} only applies together with ${JSON.stringify(issue.params.missingProperty)}: add ${JSON.stringify(issue.params.missingProperty)}, or remove ${JSON.stringify(issue.params.property)}.`;
-	// FR-14: SurfaceRadiusRule forbids adjust beside radius in one surface or card style (a boolean false subschema at the adjust key).
-	else if (issue.keyword === 'false schema' && /\/adjust$/.test(issue.path))
-		help = 'radius and adjust both set the corner: keep radius (reference pixels, the same corner on every size) or adjust (a fraction of the shorter side), not both.';
 	else if (issue.keyword === 'opf') help = semanticHelp(issue);
 	else if ((issue.keyword === 'oneOf' || issue.keyword === 'anyOf') && Array.isArray(issue.params.properties)) help = foreignObjectHelp(issue);
 	const allowed = Array.isArray(issue.params.allowedValues)
@@ -211,7 +214,9 @@ export function issueFinding(
 		help = `Did you mean ${JSON.stringify(nearest[0].value)}? ${JSON.stringify(typedName)} is not a field of this object. To keep custom metadata, put it in extensions; do not delete authored content to clear this error.`;
 	// No close known key means this is not a typo: a later release may define the key. A released validator cannot know what
 	// a later release adds, so it says only its own version (also as data, validation.params.validatorVersion).
-	const unknownKey = typedName !== undefined && nearest.length === 0 && renamedKeyAt(splitPointer(path)) === undefined;
+	const setting = typedName === undefined ? undefined : settingHelp(typedName, splitPointer(path));
+	if (setting) help = setting;
+	const unknownKey = typedName !== undefined && !setting && nearest.length === 0 && renamedKeyAt(splitPointer(path)) === undefined;
 	if (unknownKey) help = `${help} This validator is OPF ${OPF_CORE_VERSION}; a later OPF release may define ${JSON.stringify(typedName)}.`;
 	return finding(ruleId, {
 		...(severity ? { severity } : {}),
@@ -250,6 +255,17 @@ function foreignObjectHelp(issue: ValidationIssue): string {
 		return `To show these as ${kinds}, give each its own block whose ${kinds} holds these fields; to keep ${many} here, rewrite ${many} in one of the forms this place takes. Keep the authored content.`;
 	}
 	return `Rewrite ${many} in one of the forms this place takes, moving the authored content into the fields that form has; do not delete it to clear this error.`;
+}
+
+/** The help of a shape's or a picture's setting written on a slide, a block or an overlay entry; undefined for any other key. */
+function settingHelp(key: string, segments: readonly string[]): string | undefined {
+	const owner = segments.at(-2) ?? '', list = segments.at(-3);
+	if (!/^\d+$/.test(owner) || (list !== 'blocks' && list !== 'shapes' && list !== 'slides')) return undefined;
+	const shape = SHAPE_SETTINGS.includes(key), picture = PICTURE_SETTINGS.includes(key) && key !== 'decorative';
+	if (!shape && !picture) return undefined;
+	const name = JSON.stringify(key), inShape = `inside "shape", { "shape": { "name": "rectangle", ${name}: ... } }`, inImage = `inside "image", { "image": { "src": "...", ${name}: ... } }`;
+	const [what, where] = shape && picture ? ['a shape or a picture', `${inShape}, or ${inImage}`] : shape ? ['a shape', inShape] : ['a picture', inImage];
+	return `${name} is a setting of ${what}: write it ${where}. It has no meaning on another kind of content.`;
 }
 
 /** The most near-miss names a "did you mean" offers. */
@@ -385,7 +401,7 @@ const HELP: Record<string, string> = {
 	'metric-unit-repeated': "Drop the unit, or take the unit's text out of the number format: the unit is printed after the value, and the format already prints it.",
 	'number-format-scale': 'Write the value in the unit you want to show (1.3 with `0.0"M"`), or show the number in a metric with the format `short`. Quote a comma that is text.',
 	'metric-format-unscaled': 'Use `short` in place of the digits ("$short" draws $1.25M), or write the value in the unit the format prints (1.25 with "$0.00M"). A letter in a number format is text and does not scale the number.',
-	'datasource-credentials': 'Remove the user, password, key or token from the data source and keep the secret in your own store; name the connection in `connector` or `extensions`. A data source never holds credentials.',
+	'datasource-credentials': 'Remove the user, password, key or token from the data source and keep the secret in your own store; name the connection in `kind` or `extensions`. A data source never holds credentials.',
 	'dataset-stale': "Take the data from its data source again and update `retrieved`, or change the data source's `refreshEvery` to how often the data really needs taking.",
 	'chart-mapping-adapted': 'Choose a compatible chart type or mapping for the selected data. The message explains how the mapping or drawing was adapted.',
 	'chart-bands-order': 'Write the bands in increasing order of their to values. Every engine draws them sorted.',
@@ -426,8 +442,8 @@ const HELP: Record<string, string> = {
 /** The fix for a semantic format error, from what it reports; the generic sentence where the message already says it all. */
 function semanticHelp(issue: ValidationIssue): string {
 	const params = issue.params ?? {}, field = typeof params.field === 'string' ? params.field : undefined, quoted = JSON.stringify(field);
+	if (params.code === 'image-option-unsupported-payload' && field === 'shape' && params.type === 'image') return 'Write the outline inside the picture: { "image": { "src": "...", "shape": "ellipse" } }. A block is a shape or a picture, not both.';
 	if (params.code === 'image-option-unsupported-payload' && field) return `Remove ${quoted}, or put it on an image block ({ "image": ... }); it has no meaning on another kind of content.`;
-	if (params.code === 'shape-option-unsupported-payload' && field === 'alt' && params.type === 'image') return 'A picture\'s alt text goes inside its image object: { "image": { "src": "...", "alt": "..." } }.';
 	if (params.code === 'shape-option-unsupported-payload' && field) return `Remove ${quoted}, or draw this as a shape: a shape block ({ "shape": ... } with no "image") or an overlay shape in the slide's "shapes".`;
 	if (params.code === 'number-format-invalid') return "Write a pattern with a numeric part, such as \"0%\", \"0.0\", \"#,##0\" or \"$#,##0.00\", optionally followed by a negative and a zero section after \";\" (\"+0%;-0%\", \"0;(0);0\"; at most three, each with a numeric part). A negative section prints no minus of its own. There is no text section, color or condition. Text in quotes is printed as it is (\"0\\\"m\\\"\" in JSON prints 12m); to print a quote mark itself, put a backslash before it (\"0.0\\\\\\\"\" in JSON prints 12.0\"). opf fix escapes a quote that is not closed.";
 	if (params.code === 'text-option-unsupported-payload' && field) return `Remove ${quoted}, or put it on a block with ${field === 'lineHeight' || field === 'paragraphSpacing' ? 'text ({ "text": ... })' : 'text or a list ({ "text": ... }, { "list": [...] })'}, or on a run of that text.`;
@@ -441,14 +457,16 @@ function semanticHelp(issue: ValidationIssue): string {
 	return 'Resolve the reported structural conflict while preserving every content field. Preview the result after editing.';
 }
 
-const BACKGROUND_TYPES = ['theme', 'solid', 'gradient', 'image', 'pattern'];
-const BACKGROUND_HELP = `A background is a string (a theme slot such as "light1", a hex color, or an image source such as "asset:hero" or "./photo.jpg") or an object with "type": ${BACKGROUND_TYPES.map((type) => JSON.stringify(type)).join(', ')}, for example { "type": "solid", "color": "accent1" }.`;
+/** The color names a background takes, for a did-you-mean. */
+const BACKGROUND_COLORS: string[] = ['SlotOrRoleName', 'NamedColorName'].flatMap((name) => (schemas.presentation.$defs as Record<string, { enum?: string[] }>)[name]?.enum ?? []);
+const BACKGROUND_KEYS = ['color', 'gradient', 'pattern', 'image'];
+const BACKGROUND_HELP = `A background is a string (a color such as "light1", "accent1" or "#1E40AF", or an image source such as "asset:hero" or "./photo.jpg") or an object with one of ${BACKGROUND_KEYS.map((key) => JSON.stringify(key)).join(', ')}, for example { "color": "accent1", "opacity": 0.2 } or { "image": { "src": "./photo.jpg", "overlay": "dark1" } }.`;
 
 /**
  * Mistakes whose schema errors say nothing about the fix, reworded at the value the author wrote:
- *  - a shape `fill` written like a background (`{ "type": "solid", "color": ... }`, or `{ "color": ... }` with nothing else): one finding
+ *  - a shape `fill` written as an object (`{ "type": "solid", "color": ... }`, or `{ "color": ... }` with nothing else): one finding
  *    that says a solid fill is the color itself, with the fix, instead of an error for every branch of the fill union;
- *  - a `background` no form accepts: the forms and the `type` values, instead of the names of schema definitions;
+ *  - a `background` no form accepts: the forms, instead of the names of schema definitions;
  *  - `type: "list"` beside `bullets`: the raw "missing list" goes, the semantic finding says what to write;
  *  - the `if` half of a failed `if`/`then` ("must match \"then\" schema"), which repeats the `then` error beside it.
  */
@@ -477,8 +495,8 @@ function collapseAuthoringShapes(document: unknown, findings: Finding[]): void {
 			path: at,
 			message: solid ? `A shape's solid fill is the color itself, not an object: write "fill": ${color}.` : `A shape's fill has no "type": write "fill": { ${JSON.stringify(fill.type)}: { ... } }.`,
 			help: solid
-				? `Write "fill": ${color}. A fill is "none", a color ("accent1", "#1E40AF", or { "color": "accent1", "lighten": 0.4 }), { "gradient": { ... } } or { "pattern": { ... } }; only a slide background takes { "type": "solid", ... }.`
-				: `Remove "type": a fill is told apart by its key, { "gradient": { ... } } or { "pattern": { ... } }; only a slide background takes "type".`,
+				? `Write "fill": ${color}. A fill is "none", a color ("accent1", "#1E40AF", or { "color": "accent1", "lighten": 0.4 }), { "gradient": { ... } } or { "pattern": { ... } }.`
+				: `Remove "type": a fill is told apart by its key, { "gradient": { ... } } or { "pattern": { ... } }.`,
 			fixes: [solid && typeof fill.color === 'string'
 				? { id: 'fill-color', title: `Write the fill as ${color}`, kind: 'patch' as const, safe: false, patch: [{ op: 'replace' as const, path: at, value: fill.color }] }
 				: { id: 'fill-remove-type', title: 'Remove "type"', kind: 'patch' as const, safe: false, patch: [{ op: 'remove' as const, path: `${at}/type` }] }],
@@ -496,26 +514,31 @@ function collapseAuthoringShapes(document: unknown, findings: Finding[]): void {
 			findings[index] = fills.get(at)!;
 		}
 	}
-	// 2. A background no form accepts: no `type`, an unknown one, or a value that is neither a string nor an object. Every branch of
-	// the union would report its own missing keys; one finding names the forms.
-	const backgrounds = new Set<string>();
+	// 2. A background no form accepts: an object with none of its keys, or with a `type` of the author's own beside one, a string that is no
+	// color and no image source, or another value. Every branch of the union would report its own errors; one finding names the forms.
+	const backgrounds = new Set<string>(), typedBackground = (background: unknown): background is Record<string, unknown> => isRecord(background) && typeof background.type === 'string' && !['theme', 'solid', 'gradient', 'pattern', 'image'].includes(background.type) && BACKGROUND_KEYS.some((key) => Object.hasOwn(background, key));
 	for (const entry of findings) {
 		if (!schema(entry)) continue;
 		const at = /^((?:.*\/)?design\/background)(?:\/.*)?$/.exec(entry.path)?.[1];
 		if (!at || backgrounds.has(at)) continue;
-		const background = valueAt(at), type = isRecord(background) ? background.type : undefined;
-		if (typeof background === 'string' || (isRecord(background) && typeof type === 'string' && BACKGROUND_TYPES.includes(type))) continue;
+		const background = valueAt(at);
+		if (isRecord(background) && !typedBackground(background) && BACKGROUND_KEYS.some((key) => Object.hasOwn(background, key))) continue;
 		backgrounds.add(at);
 	}
 	for (const at of backgrounds) {
-		const background = valueAt(at), type = isRecord(background) ? background.type : undefined;
+		const background = valueAt(at);
 		const first = findings.findIndex((entry) => schema(entry) && (entry.path === at || entry.path.startsWith(`${at}/`)));
 		const { fixes: _fixes, suggestions: _suggestions, ...kept } = findings[first]!;
+		const typed = typedBackground(background), near = typeof background === 'string' ? respellings(background, BACKGROUND_COLORS).slice(0, NEAREST_PROPERTIES) : [];
 		const one: Finding = {
 			...kept,
-			path: at,
-			message: isRecord(background) ? (type === undefined ? 'A background object needs a "type".' : `${JSON.stringify(type)} is not a background type.`) : 'This is not a background OPF can read.',
-			help: BACKGROUND_HELP,
+			path: typed ? `${at}/type` : at,
+			// It answers for the whole union, so that a background an earlier release wrote gets its rewrite.
+			...(kept.validation ? { validation: { ...kept.validation, path: typed ? `${at}/type` : at, ...(typed ? {} : { keyword: 'anyOf' }) } } : {}),
+			message: typed ? 'A background has no "type": the key it holds (color, gradient, pattern or image) says what it is.' : isRecord(background) ? 'A background object needs a color, gradient, pattern or image.' : typeof background === 'string' ? `${JSON.stringify(background)} is not a color or an image source.` : 'This is not a background OPF can read.',
+			help: near.length ? `Did you mean ${near.map((name) => JSON.stringify(name)).join(' or ')}? ${BACKGROUND_HELP}` : BACKGROUND_HELP,
+			...(typed ? { fixes: [{ id: 'background-remove-type', title: 'Remove "type"', kind: 'patch' as const, safe: false, patch: [{ op: 'remove' as const, path: `${at}/type` }] }] } : {}),
+			...(near.length ? { suggestions: near.map((name) => ({ value: name, label: name, origin: 'schema' as const })) } : {}),
 		};
 		for (let index = findings.length - 1; index >= 0; index--) { const entry = findings[index]; if (schema(entry) && (entry.path === at || entry.path.startsWith(`${at}/`))) findings.splice(index, 1); }
 		findings.splice(first, 0, one);
@@ -526,6 +549,21 @@ function collapseAuthoringShapes(document: unknown, findings: Finding[]): void {
 		if (!schema(entry) || entry.validation?.keyword !== 'if') continue;
 		const stem = entry.validation.schemaPath.replace(/if$/, '');
 		if (findings.some((other) => other !== entry && schema(other) && other.path.startsWith(entry.path) && typeof other.validation?.schemaPath === 'string' && (other.validation.schemaPath.startsWith(`${stem}then`) || other.validation.schemaPath.startsWith(`${stem}else`)))) findings.splice(index, 1);
+	}
+	// A corner radius beside an outline that takes none (SurfaceRadiusRule): the union of the outline's two forms would report both.
+	for (let index = findings.length - 1; index >= 0; index--) {
+		const entry = findings[index];
+		if (!schema(entry) || !/\/(?:card|surface)\/shape(?:\/name)?$/.test(entry.path) || !['const', 'not', 'anyOf'].includes(entry.validation?.keyword ?? '')) continue;
+		const at = entry.path.replace(/\/name$/, ''), style = valueAt(at.slice(0, -'/shape'.length));
+		if (!isRecord(style) || style.radius === undefined) continue;
+		if (findings.some((other, place) => place < index && schema(other) && other.path.startsWith(at))) { findings.splice(index, 1); continue; }
+		const adjusted = isRecord(style.shape) && style.shape.adjust !== undefined;
+		findings[index] = {
+			...entry,
+			path: at,
+			message: adjusted ? 'radius and adjust both set the corner.' : 'radius rounds the corners of a roundedRectangle, and this shape is another.',
+			help: adjusted ? 'Keep radius (reference pixels, the same corner on every size) or the shape\'s adjust (a fraction of the shorter side), not both.' : 'Remove radius, or write "shape": "roundedRectangle" (or no shape).',
+		};
 	}
 	// 4. A 0.33 anchored overlay size in pixels above the schema's maximum of 8 (and up to 1280, the `widthPx` maximum, so the rename stays
 	// valid): the error says what the value most likely is and carries the rename opf/shape-anchor-size-unit offers below 8.
@@ -563,6 +601,8 @@ function collapseAuthoringShapes(document: unknown, findings: Finding[]): void {
 		if (!schema(entry) || !optionDefinition(entry)) continue;
 		const prefix = `${entry.path}/`;
 		if (findings.some((other) => other !== entry && other.path.startsWith(prefix) && !other.path.slice(prefix.length).includes('/') && OPTION_RULES.includes(other.ruleId))) findings.splice(index, 1);
+		// A shape beside another kind of content is reported at the block as two kinds of content.
+		else if (entry.validation?.keyword === 'not' && findings.some((other) => other !== entry && other.path === entry.path && Array.isArray(other.validation?.params?.inferredTypes))) findings.splice(index, 1);
 	}
 	// A block of a slide's blocks written as a bare string, number or list: the schema reports "must be object" and the raw "must NOT be
 	// valid" of the payload's own rules. One finding says a block holds a content payload, with the text form.
@@ -613,9 +653,9 @@ function collapseChartShape(document: unknown, findings: Finding[]): void {
 	if (!collapsed.size) return;
 	for (let index = findings.length - 1; index >= 0; index--) {
 		const entry = findings[index];
-		if (entry?.ruleId !== 'opf/schema' || entry.validation?.keyword !== 'additionalProperties') continue;
-		const at = entry.path.lastIndexOf('/');
-		if (collapsed.has(entry.path.slice(0, at)) && FOREIGN_CHART_KEYS.includes(entry.path.slice(at + 1))) findings.splice(index, 1);
+		if (entry?.ruleId !== 'opf/schema') continue;
+		// The key itself, or what stands inside it: a chart's `series` holds looks since 0.40, so the schema reads the entries and refuses their values.
+		if ([...collapsed].some((chart) => FOREIGN_CHART_KEYS.some((key) => entry.path === `${chart}/${key}` || entry.path.startsWith(`${chart}/${key}/`)))) findings.splice(index, 1);
 	}
 }
 
@@ -796,10 +836,38 @@ function nearestRecords(kind: CatalogKind, reference: string, candidates: string
 		: `No ${KIND_SINGULAR[kind]} is named like '${reference}'; ${listed} `;
 }
 
+/**
+ * OPF 0.40: a record whose chain of `extends` goes nowhere (opf/extends-chain), at the record's `extends` in the document, else at the
+ * reference that uses a catalog's record. A base that is missing is an unresolved reference: the document's own records report theirs
+ * where they write it, so only a catalog's record is reported here.
+ */
+function extendsFinding(document: unknown, found: ResolvedReference, path: string, options: CatalogOptions): Finding | undefined {
+	const { chain, problem } = found.extends!;
+	if (!problem) return undefined;
+	const last = chain.at(-1)!, where = found.origin === 'document' ? pointer(['catalogs', found.group, found.kind, found.id, 'extends']) : path;
+	const definition = `${schemas[catalogSchemaNames[found.kind]].$id}#/properties/extends`, lookup = ['opf', 'catalog', found.kind];
+	if (problem.code === 'missing')
+		return last.origin === 'document' ? undefined : finding('opf/unresolved-reference', {
+			path: where,
+			message: `${unresolvedReference(document, found.kind, problem.reference, path, options).message.replace(/; [^;]*$/, '')}; '${last.id}' builds on it, so only what '${last.id}' writes applies.`,
+			help: `Register a catalog that has ${JSON.stringify(problem.reference)}, or embed it in the document.`,
+			definition,
+			lookup,
+		});
+	const noun = KIND_SINGULAR[found.kind], base = String(chain[0]!.record.extends);
+	return finding('opf/extends-chain', {
+		path: where,
+		message: `${noun[0]!.toUpperCase()}${noun.slice(1)} '${found.id}' builds on '${base}', ${problem.code === 'cycle' ? `which leads back to a record of the same chain (${[...chain.map((entry) => `${entry.group}:${entry.id}`), problem.reference].join(' -> ')})` : 'more than eight records in all'}.`,
+		help: `Name a record that does not build on this one. A bare id is looked for in the record's own group first: write 'default:${last.id}' to build on the default record of that name.`,
+		definition,
+		lookup,
+	});
+}
+
 /** The unresolved content references, one finding each, with the nearest records as suggestions. */
 function contentReferenceFindings(document: unknown, options: CatalogOptions, findings: Finding[]): void {
 	const invalid = embeddedRecordFindings(document, options, findings);
-	const registeredChecked = new Set<string>();
+	const registeredChecked = new Set<string>(), extendsChecked = new Set<string>();
 	for (const site of catalogReferenceSites(document)) {
 		const path = pointerPath(site.path);
 		const parsed = parseReference(site.reference);
@@ -809,8 +877,13 @@ function contentReferenceFindings(document: unknown, options: CatalogOptions, fi
 		if (found?.origin === 'host' && !registeredChecked.has(recordKey(found.group, site.kind, found.id))) {
 			// A registered record the document uses is checked like an embedded one, once.
 			registeredChecked.add(recordKey(found.group, site.kind, found.id));
-			for (const issue of recordIssues(site.kind, found.id, found.record).errors)
+			for (const issue of recordIssues(site.kind, found.id, writtenRecord(found)).errors)
 				findings.push(issueFinding(issue, recordRuleId(issue), catalogSchemaNames[site.kind], pointer(['catalogs', found.group, site.kind, found.id]), 'context'));
+		}
+		if (found?.extends?.problem && !extendsChecked.has(recordKey(found.group, site.kind, found.id))) {
+			extendsChecked.add(recordKey(found.group, site.kind, found.id));
+			const issue = extendsFinding(document, found, path, options);
+			if (issue) findings.push(issue);
 		}
 		if (found && !(found.origin === 'document' && invalid.has(recordKey(found.group, site.kind, found.id)))) continue;
 		// The record is embedded but fails its schema: say so, never that it is not embedded (OPF 0.35: a copy of a built-in record from before 0.35).
@@ -950,7 +1023,7 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 	contentReferenceFindings(document, catalogs, findings);
 	const assetValues =
 		object(document) && object(document.assets) ? document.assets : {};
-	for (const field of schemaFields(document)) {
+	for (const field of schemaFields(document, (text) => text.startsWith('asset:'))) {
 		if (
 			typeof field.value === 'string' &&
 			field.value.startsWith('asset:') &&
@@ -983,6 +1056,20 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 		}
 	}
 	findings.push(...assetPlacementFindings(document));
+	for (const [id, value] of Object.entries(assetValues))
+		for (const [version, svg] of Object.entries(object(value) && object(value.drawing) ? value.drawing : {})) {
+			const problem = drawingProblem(svg);
+			if (problem)
+				findings.push(
+					finding('opf/asset-drawing', {
+						path: pointer(['assets', id, 'drawing', version]),
+						message: `The ${version} drawing of asset ${JSON.stringify(id)} is not drawn. ${problem}`,
+						help: "Write it as plain SVG: an svg element with viewBox \"0 0 width height\" that holds paths and rectangles, filled and stroked in scheme colors such as var(--accent1), with linear gradients in defs. Until then the asset's src is drawn.",
+						definition: schemas.presentation.$id + '#/$defs/Asset',
+						lookup: ['opf', 'schema', 'presentation', '/$defs/Asset'],
+					}),
+				);
+		}
 	const reportedCycles = new Set<string>();
 	for (const id of Object.keys(assetValues)) {
 		const chain: string[] = [],
@@ -1054,7 +1141,7 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 			finding('opf/tag-size-raised', {
 				path: issue.path,
 				message: `The tag's fontSize of ${issue.size} pt is under the readability floor of ${issue.floor} px (${Math.round(issue.floor * 75) / 100} pt), so the tag is drawn at the floor.`,
-				help: `Set design.tag.fontSize to ${Math.round(issue.floor * 75) / 100} or more, or lower composition.minFontSizePx on the slide.`,
+				help: `Set design.tag.fontSize to ${Math.round(issue.floor * 75) / 100} or more, or lower composition.minFontSize on the slide.`,
 				definition: schemas.presentation.$id + '#/$defs/TagStyle',
 				lookup: ['opf', 'schema', 'presentation', '/$defs/TagStyle'],
 			}),
@@ -1065,7 +1152,7 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 			finding('opf/header-footer-size-raised', {
 				path: issue.path,
 				message: `The ${issue.kind}'s fontSize of ${issue.size} pt is under the readability floor of ${issue.floor} px (${Math.round(issue.floor * 75) / 100} pt), so the ${issue.kind} is drawn at the floor.`,
-				help: `Set design.${issue.kind}.fontSize to ${Math.round(issue.floor * 75) / 100} or more, or lower composition.minFontSizePx on the slide.`,
+				help: `Set design.${issue.kind}.fontSize to ${Math.round(issue.floor * 75) / 100} or more, or lower composition.minFontSize on the slide.`,
 				definition: schemas.presentation.$id + '#/$defs/HeaderFooterStyle',
 				lookup: ['opf', 'schema', 'presentation', '/$defs/HeaderFooterStyle'],
 			}),
@@ -1075,10 +1162,24 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 		findings.push(
 			finding('opf/unused-dataset', {
 				path: `/datasets/${id.replaceAll('~', '~0').replaceAll('/', '~1')}`,
-				message: `Dataset ${JSON.stringify(id)} is never referenced; reference it from a chart ("data": { "dataset": ${JSON.stringify(id)} }) or a table ({ "dataset": ${JSON.stringify(id)} }), or remove it.`,
-				help: 'Reference the dataset from chart.data or a table so it is drawn, or remove the entry. Nothing is drawn for an unreferenced dataset.',
+				message: `Dataset ${JSON.stringify(id)} is never referenced; reference it from a chart or a table ("data": { "dataset": ${JSON.stringify(id)} }), or remove it.`,
+				help: 'Reference the dataset from chart.data or table.data so it is drawn, or remove the entry. Nothing is drawn for an unreferenced dataset.',
 				definition: schemas.presentation.$id + '#/$defs/Dataset',
 				lookup: ['opf', 'schema', 'presentation', '/$defs/Dataset'],
+			}),
+		);
+	// opf#1297: a comment whose block or slide is gone.
+	for (const { pointer: path, kind, id, ids } of unknownCommentTargets(document))
+		findings.push(
+			finding('opf/comment-target-unknown', {
+				path,
+				message: `This comment is about the ${kind} ${JSON.stringify(id)}, which the document does not have.`,
+				help: `Name the id of a ${kind} of this document, or remove '${kind}' to make it a comment on the whole deck.`,
+				definition: schemas.presentation.$id + '#/$defs/Comment',
+				lookup: ['opf', 'schema', 'presentation', '/$defs/Comment'],
+				...(ids.length
+					? { suggestions: ids.slice().sort((a, b) => distance(id, a) - distance(id, b) || (a < b ? -1 : a > b ? 1 : 0)).slice(0, 5).map((value) => ({ value, label: value, origin: 'document' as const, definition: `${schemas.presentation.$id}#/$defs/Comment` })) }
+					: {}),
 			}),
 		);
 	// LH-14: an icon that resolves nowhere (a set or name not found, with the nearest names) and an SVG that cannot be an icon. A registered
@@ -1245,7 +1346,7 @@ function lastLayoutAutoSite(document: unknown, group: string, options: CatalogOp
 }
 
 /** FR-13: the keys of an overlay shape that set its text; without `text` they do nothing. */
-const OVERLAY_TEXT_KEYS = ['anchor', 'padding', 'textDirection', 'fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing'] as const;
+const OVERLAY_TEXT_KEYS = ['fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing'] as const;
 /** FR-13: the characters of a text value (a string, runs, list entries with their descriptions), for the script test of letterSpacing. */
 function plainText(value: unknown, depth = 0): string {
 	if (typeof value === 'string') return value;
@@ -1276,7 +1377,7 @@ function textOptionIgnoredIssues(document: unknown): { path: string; message: st
 		const record = value as Record<string, unknown>;
 		if (typeof record.letterSpacing === 'number' && record.letterSpacing !== 0) {
 			const text = plainText(record.text ?? record.list ?? record.bullets);
-			if (record.textDirection === 'stacked' && !empty(record.text))
+			if (blockSettings(record).textDirection === 'stacked' && !empty(record.text))
 				issues.push({ path: `${path}/letterSpacing`, message: 'Stacked text sets one letter a line, so its letter spacing has nothing to space and is dropped.', help: 'Remove letterSpacing from the stacked text, or set the text horizontal.' });
 			else if (letterSpacingDropped(text))
 				issues.push({ path: `${path}/letterSpacing`, message: 'This text holds a joining script (Arabic and the like), whose joined letters letter spacing would pull apart, so its letterSpacing is dropped.', help: 'Remove letterSpacing from this text; the engines draw it with its own spacing.' });
@@ -1300,9 +1401,10 @@ function textOptionIgnoredIssues(document: unknown): { path: string; message: st
 				if (!shape || typeof shape !== 'object' || Array.isArray(shape)) return;
 				const host = shape as Record<string, unknown>;
 				if (host.connector !== undefined || !empty(host.text)) return;
-				const keys = OVERLAY_TEXT_KEYS.filter((key) => host[key] !== undefined);
+				const outline = isRecord(host.shape) ? host.shape : {};
+				const found = [...OVERLAY_TEXT_KEYS.filter((key) => host[key] !== undefined), ...['padding', 'textDirection'].filter((key) => outline[key] !== undefined).map((key) => `shape/${key}`)], keys = found.map((key) => key.replace('/', '.'));
 				if (keys.length)
-					issues.push({ path: `${at}/shapes/${shapeIndex}/${keys[0]}`, message: `This overlay shape has no text, so ${keys.join(', ')} ${keys.length === 1 ? 'does' : 'do'} nothing.`, help: `Give the shape text, or remove ${keys.join(', ')}.` });
+					issues.push({ path: `${at}/shapes/${shapeIndex}/${found[0]}`, message: `This overlay shape has no text, so ${keys.join(', ')} ${keys.length === 1 ? 'does' : 'do'} nothing.`, help: `Give the shape text, or remove ${keys.join(', ')}.` });
 			});
 		visit(own.blocks, `${at}/blocks`, 0);
 		visit(own.shapes, `${at}/shapes`, 0);
@@ -1312,7 +1414,7 @@ function textOptionIgnoredIssues(document: unknown): { path: string; message: st
 }
 /**
  * FR-18: header or footer text drawn larger than its design.header.fontSize or design.footer.fontSize (opf/header-footer-size-raised): the
- * slide's or the deck's size, in points, under the readability floor (the slide's composition.minFontSizePx, 16 reference pixels by
+ * slide's or the deck's size, in points, under the readability floor (the slide's composition.minFontSize, 12 points by
  * default) on a slide that draws that header or footer. Reported once per object that sets the size.
  */
 function headerFooterSizeRaisedIssues(document: unknown, options: CatalogOptions): { path: string; kind: 'header' | 'footer'; size: number; floor: number }[] {
@@ -1329,7 +1431,7 @@ function headerFooterSizeRaisedIssues(document: unknown, options: CatalogOptions
 		const own = objectOf(slide);
 		if (!own) return;
 		const composition = objectOf(own.composition) ?? {};
-		const floor = typeof composition.minFontSizePx === 'number' && composition.minFontSizePx > 0 ? composition.minFontSizePx : 16;
+		const floor = typeof composition.minFontSize === 'number' && composition.minFontSize > 0 ? composition.minFontSize * 4 / 3 : 16;
 		for (const kind of ['header', 'footer'] as const) {
 			const slideSize = sizeOf(own.design, kind), size = slideSize ?? sizeOf(root.design, kind);
 			if (size === undefined) continue;
@@ -1348,7 +1450,7 @@ function headerFooterSizeRaisedIssues(document: unknown, options: CatalogOptions
 }
 /**
  * FR-13: a tag drawn larger than its design.tag.fontSize (opf/tag-size-raised): the slide's or the deck's size, in points, under the
- * readability floor (the slide's composition.minFontSizePx, 16 reference pixels by default) is drawn at the floor. Reported once per
+ * readability floor (the slide's composition.minFontSize, 12 points by default) is drawn at the floor. Reported once per
  * design.tag that sets the size.
  */
 function tagSizeRaisedIssues(document: unknown): { path: string; size: number; floor: number }[] {
@@ -1368,7 +1470,7 @@ function tagSizeRaisedIssues(document: unknown): { path: string; size: number; f
 		const slideSize = sizeOf(own.design), size = slideSize ?? sizeOf(root.design);
 		if (size === undefined) return;
 		const composition = own.composition && typeof own.composition === 'object' ? (own.composition as Record<string, unknown>) : {};
-		const floor = typeof composition.minFontSizePx === 'number' && composition.minFontSizePx > 0 ? composition.minFontSizePx : 16;
+		const floor = typeof composition.minFontSize === 'number' && composition.minFontSize > 0 ? composition.minFontSize * 4 / 3 : 16;
 		const path = slideSize !== undefined ? `/slides/${index}/design/tag/fontSize` : '/design/tag/fontSize';
 		if ((size * 4) / 3 < floor - 1e-9 && !reported.has(path)) {
 			reported.add(path);

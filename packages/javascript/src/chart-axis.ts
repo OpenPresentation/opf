@@ -3,9 +3,12 @@
 // Before RR-92 the scale (`niceScale`) lived in opf-render only, sized by the plot the renderer laid out, and opf-pptx wrote just
 // `c:min 0`, so PowerPoint and Keynote chose their own major unit (the preview showed 0 to 800 in steps of 100, Keynote steps of 200).
 // Composition now derives the axis from the chart box and the chart text size, and the exporter writes it as c:max and c:majorUnit.
-import { chartOptionTarget, resolveChartOptions } from './chart-options.js';
+import { chartOptionSupport, chartOptionTarget, resolveChartOptions } from './chart-options.js';
+import {chartAxisLimits, type ChartAxisLimits} from './chart-series.js';
 import { chartNumber, resolveChartData, type ResolvedChartData } from './chart-data.js';
 import { chartDrawPlan } from './chart-fallback.js';
+import {chartBarGrouping} from './chart-form.js';
+import {chartAxisFontPx, chartAxisStyle, chartSteppedAxis} from './chart-style.js';
 import {chartReferences} from './chart-references.js';
 import {chartBandMaximum} from './chart-bands.js';
 import {chartErrorBarExtents} from './chart-error-bars.js';
@@ -166,6 +169,39 @@ export function niceScale(dataMin: number, dataMax: number, maxIntervals = 10, {
   return normalizedScale(dataMin, dataMax, limit);
 }
 
+const whole = (value: number, of: number) => Math.abs(value / of - Math.round(value / of)) < 1e-9;
+/** The step between two fixed ends: a round one that lands on both ends, else the smallest 1, 2 or 5 that fits `limit`. */
+function stepBetween(min: number, max: number, limit: number): number {
+  const range = max - min, power = 10 ** (Math.floor(Math.log10(range / limit)) - 1);
+  for (const [steps, landing] of [[[1, 2, 5], true], [[2.5, 3, 4, 6], true], [[1, 2, 5], false]] as const)
+    for (let scale = power; scale <= range; scale *= 10)
+      for (const mantissa of steps) {
+        const step = clean(mantissa * scale), intervals = range / step;
+        if (intervals <= limit + 1e-9 && intervals >= (landing ? Math.min(2, limit) : 1) - 1e-9 && (!landing || whole(range, step))) return step;
+      }
+  return range;
+}
+
+/**
+ * OPF 0.40: {@link niceScale} with the ends an author fixed (`chart.axes`: `min`, `max`). An end that would cut off a plotted value is not
+ * used, so an axis always holds its data; the other end, when it is not fixed, stays round. Without `limits` it is `niceScale`.
+ */
+export function limitedScale(dataMin: number, dataMax: number, maxIntervals: number, limits: ChartAxisLimits = {}, options: { percent?: boolean; endOnTick?: boolean; labeled?: boolean } = {}): ChartScale {
+  const { min, max } = chartLimitsUsed(dataMin, dataMax, limits);
+  if (min === undefined && max === undefined) return niceScale(dataMin, dataMax, maxIntervals, options);
+  const limit = Number.isFinite(maxIntervals) ? Math.max(1, Math.floor(maxIntervals)) : 10;
+  const free = niceScale(min ?? dataMin, max ?? dataMax, maxIntervals, { ...options, endOnTick: true });
+  const from = min ?? free.min;
+  if (max === undefined) return scaleFrom(from, clean(from + Math.max(1, Math.ceil((free.max - from) / free.step - 1e-9)) * free.step), free.step);
+  if (!(max > from) || !Number.isFinite(max - from)) return free;
+  return scaleFrom(from, max, stepBetween(from, max, limit));
+}
+
+/** The fixed ends that hold every value from `dataMin` to `dataMax`. */
+export function chartLimitsUsed(dataMin: number, dataMax: number, { min, max }: ChartAxisLimits): ChartAxisLimits {
+  return { ...(min !== undefined && min <= dataMin ? { min } : {}), ...(max !== undefined && max >= dataMax ? { max } : {}) };
+}
+
 // LH-59: end an axis whose top tick lies above `bound` at the first multiple of a finer 1/2/5 unit at or above `top` (the data maximum
 // plus its headroom), as {@link niceScale} describes. The units below the major unit (`mantissa` x 10^`exponent`) are tried from the
 // largest, so the end is as round as the bound allows; any unit up to the window `bound - top` fits. The ticks start at the minimum, so
@@ -182,7 +218,6 @@ function tighten(scale: ChartScale, top: number, bound: number, limit: number, m
     if (!(end <= bound)) continue;
     const kept = scaleFrom(scale.min, end, scale.step);
     if (kept.ticks.length > 1 && end - kept.ticks.at(-1)! <= scale.step / 2 + 1e-9 * scale.step) return kept;
-    const whole = (value: number, of: number) => Math.abs(value / of - Math.round(value / of)) < 1e-9;
     // LH-105: an axis with room for three intervals or more is not cut down to one (0 and 140 where 0, 50, 100 fit); a finer end is tried.
     const fewest = limit >= 3 ? 2 : 1;
     for (let intervals = limit; intervals >= fewest; intervals--) {
@@ -412,14 +447,20 @@ export function chartValueAxis(chart: unknown, resolved: ResolvedChartData, geom
   const legendBand = options.legend === 'top' || options.legend === 'bottom' ? lineHeight + pad : 0;
   const titleBand = options.axisTitles.category ? lineHeight : 0;
   const length = spec.horizontal ? width * 0.7 - 2 * pad - fontPx : height - 2 * pad - lineHeight * 1.5 - legendBand - titleBand;
-  const fitted = niceScale(dataMin, dataMax, chartIntervalsFor(Math.max(1, length), spec.horizontal ? 4 * fontPx : lineHeight * 1.2, scale), { percent, labeled: geometry.labeled === true && spec.kind === 'line' });
+  // OPF 0.40: the axis numbers' own size (`axes.value.labels`) decides how many fit, `axes.value.step` how far apart they stand, and `min` and `max` fix the ends.
+  const labelPx = chartAxisFontPx(chart, 'value', fontPx, scale) || fontPx;
+  const target = chartOptionTarget(authored), limits = target && chartOptionSupport(target).axisLimits.value ? chartAxisLimits(chart, 'value') : {};
+  const fitted = limitedScale(dataMin, dataMax, chartIntervalsFor(Math.max(1, length), spec.horizontal ? 4 * labelPx : labelPx * 1.8, scale), limits, { percent, labeled: geometry.labeled === true && spec.kind === 'line' });
+  const stepped = chartSteppedAxis(chart, 'value', fitted, dataMin, dataMax, percent);
+  if (stepped) return { min: stepped.min, max: stepped.max, majorUnit: stepped.step, ...(percent ? { percent: true as const } : {}) };
   // 0.35.2 (the gap above a column chart's plot): a column chart whose value axis is hidden and whose columns carry their value labels (the
   // small chart, LH-03) draws no tick, gridline or axis end, so nothing reads its scale and its round end (up to a quarter above the data,
   // LH-59) was only an empty band between the chart's heading and its tallest column. Its axis ends at the tallest column, which reaches
   // the top of the plot under the row its label takes (both engines keep that row). Columns that go below zero keep their scale.
-  if (geometry.labeled === true && spec.kind === 'bar' && !spec.horizontal && !percent && dataMin >= 0 && dataMax > 0 && fitted.max > dataMax) return { min: fitted.min, max: dataMax, majorUnit: fitted.step };
+  const fixedMax = chartLimitsUsed(dataMin, dataMax, limits).max !== undefined;
+  if (!fixedMax && geometry.labeled === true && spec.kind === 'bar' && !spec.horizontal && !percent && dataMin >= 0 && dataMax > 0 && fitted.max > dataMax) return { min: fitted.min, max: dataMax, majorUnit: fitted.step };
   // FR-07: a bullet chart's axis ends at the largest of its values, targets and band ends (the last band reaches the end of the row).
-  if (id === 'bullet' && dataMax > 0 && fitted.max > dataMax) return { min: fitted.min, max: dataMax, majorUnit: fitted.step };
+  if (!fixedMax && id === 'bullet' && dataMax > 0 && fitted.max > dataMax) return { min: fitted.min, max: dataMax, majorUnit: fitted.step };
   return { min: fitted.min, max: fitted.max, majorUnit: fitted.step, ...(percent ? { percent: true as const } : {}) };
 }
 
@@ -430,13 +471,20 @@ export function chartComboAxes(chart:unknown,resolved:ResolvedChartData,geometry
   const font=chartTextSize(geometry)*scale,lineHeight=font*1.5,pad=10*scale,options=resolveChartOptions(chart,chartOptionTarget('combo'));
   const legend=options.legend==='top'||options.legend==='bottom'?lineHeight+pad:0;
   const length=height-2*pad-lineHeight*1.5-legend-(options.axisTitles.category?lineHeight:0);
-  const intervals=chartIntervalsFor(Math.max(1,length),lineHeight*1.2,scale),refs=chartReferences(chart);
+  const intervalsOf=(axis:'value'|'secondary')=>chartIntervalsFor(Math.max(1,length),(chartAxisFontPx(chart,axis,font,scale)||font)*1.8,scale),refs=chartReferences(chart);
   const forAxis=(axis:'primary'|'secondary'):ChartValueAxis=>{
     const columns=resolved.combo!.flatMap((entry,index)=>entry.axis===axis?[index+1]:[]);
     const values=resolved.rows.flatMap(row=>columns.map(column=>chartNumber(row[column]))).filter((v):v is number=>v!==null);
+    // OPF 0.40: stacked columns reach their totals.
+    if(chartBarGrouping(chart,'clustered')==='stacked'){
+      const bars=resolved.combo!.flatMap((entry,index)=>entry.axis===axis&&entry.role==='bar'?[{values:resolved.rows.map(row=>chartNumber(row[index+1]))}]:[]);
+      values.push(...stackCategoryValues(bars,resolved.rows.length,'bar','stacked').flat().flatMap(point=>point?[point.to]:[]));
+    }
     if(resolved.combo!.some(entry=>entry.axis===axis&&entry.role==='bar'))values.push(0);
     values.push(...refs.filter(ref=>ref.axis===(axis==='primary'?'value':'secondary')).map(ref=>ref.value));
-    const fitted=niceScale(values.length?Math.min(...values):0,values.length?Math.max(...values):1,intervals,{endOnTick:true});
+    const name=axis==='primary'?'value':'secondary',low=values.length?Math.min(...values):0,high=values.length?Math.max(...values):1;
+    const fitted=limitedScale(low,high,intervalsOf(name),chartAxisLimits(chart,name),{endOnTick:true}),stepped=chartSteppedAxis(chart,name,fitted,low,high);
+    if(stepped)return {min:stepped.min,max:stepped.max,majorUnit:stepped.step};
     return {min:fitted.min,max:fitted.max,majorUnit:fitted.step};
   };
   return {value:forAxis('primary'),...(resolved.combo.some(entry=>entry.axis==='secondary')?{secondary:forAxis('secondary')}:{})};
@@ -463,7 +511,8 @@ export function shareSiblingChartAxes<T extends SiblingChart>(charts: readonly T
   const sets = new Map<string, T[]>();
   for (const item of charts) {
     const axis = item.chart?.valueAxis;
-    if (!axis) continue;
+    // An axis with a fixed end or a stated step keeps it: the author chose that chart's range.
+    if (!axis || Object.keys(chartAxisLimits(item.value, 'value')).length || chartAxisStyle(item.value, 'value')?.step !== undefined) continue;
     const type = typeof item.value === 'object' && item.value !== null ? (item.value as { type?: unknown }).type : undefined;
     const id = typeof type === 'string' ? type.trim().toLowerCase() : '';
     const resolved = resolveChartData(item.value, document);

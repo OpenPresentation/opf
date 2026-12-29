@@ -162,7 +162,7 @@ export function createContentBlock(kind,{source,shape}={}) {
     group:{composition:{mode:'column'},blocks:[{text:'First point'},{text:'Second point'}]}
   };
   // SH-06: a shape block with the preset chosen (a rectangle without one); text and styling are set afterwards.
-  if(kind==='shape')return {shape:typeof shape==='string'&&shape?shape:'rect'};
+  if(kind==='shape')return {shape:typeof shape==='string'&&shape?shape:'rectangle'};
   if(kind==='image'||kind==='video'){
     if(typeof source!=='string'||!source.trim())throw new TypeError('Choose a media file or enter its source.');
     return {[kind]:source};

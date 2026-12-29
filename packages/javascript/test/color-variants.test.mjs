@@ -13,7 +13,7 @@ describe('maps', () => {
 		assert.deepEqual(slots(undefined), ['light1', 'dark1', 'light2', 'dark2']);
 		assert.deepEqual(slots({ background: 'light1' }), ['light1', 'dark1', 'light2', 'dark2']);
 		assert.deepEqual(slots({ background: 'dark1' }), ['dark1', 'light1', 'dark2', 'light2']);
-		assert.deepEqual(slots({ background: 'light2' }), ['light2', 'dark1', 'light2', 'dark2']);
+		assert.deepEqual(slots({ background: 'light2' }), ['light2', 'dark1', 'light1', 'dark2']);
 		assert.deepEqual(slots({ background: 'dark2' }), ['dark2', 'light1', 'dark2', 'light2']);
 		assert.deepEqual(colorMapFor().accents, ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6']);
 	});
@@ -59,7 +59,7 @@ describe('roles from the map', () => {
 	test('a variant sets background, text, secondary text and surface through bg1, tx1, tx2 and bg2', () => {
 		const expected = {
 			light1: ['#FFFFFF', '#101820', '#2B3A4A', '#F2EFE9'],
-			light2: ['#F2EFE9', '#101820', '#2B3A4A', '#F2EFE9'],
+			light2: ['#F2EFE9', '#101820', '#2B3A4A', '#FFFFFF'],
 			dark1: ['#101820', '#FFFFFF', '#F2EFE9', '#2B3A4A'],
 			dark2: ['#2B3A4A', '#FFFFFF', '#F2EFE9', '#2B3A4A'],
 		};
@@ -91,7 +91,6 @@ describe('roles from the map', () => {
 		assert.deepEqual([roles.primary, roles.secondary, roles.accent], ['#8E44AD', '#C0392B', '#2874A6']);
 		assert.deepEqual(roles.accents, accents.map((slot) => scheme[slot]));
 		assert.equal(resolveColorRoles(scheme, { variant: { background: 'light1', accents }, }).map.accents[0], 'accent4');
-		assert.equal(resolveColorRoles({ ...scheme, primary: '#123456' }, { variant: { background: 'light1', accents } }).primary, '#123456', 'a role override still wins');
 	});
 
 	test('the series palette follows the accent order', () => {
@@ -99,10 +98,9 @@ describe('roles from the map', () => {
 		assert.deepEqual(chartSeriesPalette(scheme, undefined, { accents: ['accent4', 'accent1', 'accent2', 'accent3', 'accent5', 'accent6'] }).slice(0, 3), ['#8E44AD', '#C0392B', '#2874A6']);
 	});
 
-	test('role overrides on the scheme still apply on top of the map', () => {
-		const roles = resolveColorRoles({ ...scheme, surface: '#EFEFEF', textSecondary: '#445566', text: '#111111' }, { variant: { background: 'light1' } });
-		assert.deepEqual([roles.surface, roles.textSecondary, roles.text], ['#EFEFEF', '#445566', '#111111']);
-		assert.equal(resolveColorRoles({ ...scheme, text: '#111111' }, { variant: { background: 'dark1' } }).text, '#FFFFFF', 'a dark slide ignores the text override');
+	test('a role is always a slot: a role key on the scheme has no effect (OPF 0.40)', () => {
+		const roles = { primary: '#123456', secondary: '#123457', accent: '#123458', background: '#123459', surface: '#EFEFEF', textSecondary: '#445566', text: '#111112' };
+		for (const background of ['light1', 'dark1']) assert.deepEqual(resolveColorRoles({ ...scheme, ...roles }, { variant: { background } }), resolveColorRoles(scheme, { variant: { background } }));
 	});
 });
 
@@ -192,12 +190,12 @@ describe('slide resolution', () => {
 	});
 
 	test('a theme-slot background is the variant of that slot (the shorthand implies it)', () => {
-		for (const background of ['dark1', { type: 'theme', slot: 'dark1' }]) {
+		for (const background of ['dark1']) {
 			const found = roles(deck({ background }));
 			assert.deepEqual(found.variant, { background: 'dark1' });
 			assert.equal(found.surface, '#2B3A4A');
 		}
-		assert.equal(roles(deck({ background: 'light2' })).surface, '#F2EFE9');
+		assert.equal(roles(deck({ background: 'light2' })).surface, '#FFFFFF');
 		assert.equal(roles(deck({ background: 'dark1' }, { background: 'light1' })).dark, false, 'the slide\'s own background wins');
 	});
 
@@ -208,13 +206,13 @@ describe('slide resolution', () => {
 
 	test('a solid color decides by luminance; a picture or gradient takes its tone, else the one its colors imply, else the deck variant, else light', () => {
 		assert.equal(roles(deck({ background: '#101820' })).dark, true);
-		assert.equal(roles(deck({ background: { type: 'solid', color: '#FFFFFF' } })).dark, false);
-		const gradient = (tone) => ({ type: 'gradient', gradient: { stops: [{ color: '#101820', position: 0 }, { color: '#000000', position: 1 }] }, ...(tone ? { appearance: tone } : {}) });
+		assert.equal(roles(deck({ background: '#FFFFFF' })).dark, false);
+		const gradient = (tone) => ({ gradient: { angle: 0, stops: [{ color: '#101820', position: 0 }, { color: '#000000', position: 1 }] }, ...(tone ? { appearance: tone } : {}) });
 		assert.equal(roles(deck({ background: gradient('dark') })).dark, true);
 		assert.equal(roles(deck({ background: gradient('light') })).dark, false);
 		assert.equal(roles(deck({ background: gradient() })).dark, true, 'no appearance: the one its dark colors imply (#1305)');
 		assert.equal(roles(deck({ variant: { background: 'dark1' } }, { background: gradient() })).dark, true, 'no appearance: the deck variant applies');
-		const image = (tone) => ({ type: 'image', src: 'asset:cover', ...(tone ? { appearance: tone } : {}) });
+		const image = (tone) => ({ image: 'asset:cover', ...(tone ? { appearance: tone } : {}) });
 		assert.equal(roles(deck({ background: image('dark') })).dark, true);
 		assert.equal(roles(deck({ background: image() })).dark, false);
 	});
@@ -256,11 +254,11 @@ describe('schema', () => {
 	});
 
 	test('tone is dark or light on a picture or gradient background', () => {
-		const gradient = { type: 'gradient', gradient: { stops: [{ color: '#000000', position: 0 }, { color: '#111111', position: 1 }] } };
+		const gradient = { gradient: { angle: 0, stops: [{ color: '#000000', position: 0 }, { color: '#111111', position: 1 }] } };
 		assert.deepEqual(errors(doc({ background: { ...gradient, appearance: 'dark' } })), []);
-		assert.deepEqual(errors(doc({ background: { type: 'image', src: 'asset:x', appearance: 'light' } })), []);
+		assert.deepEqual(errors(doc({ background: { image: 'asset:x', appearance: 'light' } })), []);
 		assert.ok(errors(doc({ background: { ...gradient, appearance: 'grey' } })).length > 0);
-		assert.ok(errors(doc({ background: { type: 'image', src: 'asset:x', appearance: 'grey' } })).length > 0);
+		assert.ok(errors(doc({ background: { image: 'asset:x', appearance: 'grey' } })).length > 0);
 	});
 });
 

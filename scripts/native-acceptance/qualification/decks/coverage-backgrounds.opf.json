@@ -1,14 +1,11 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Coverage: slide backgrounds",
-  "description": "RR-105 format coverage: every background form (theme slot, solid, gradient, image, pattern and the shortcuts), opacity, tone, image fit, focus, recolor, overlays and where a cover places its heading on a picture.",
+  "description": "RR-105 format coverage: every background form (theme slot, solid, gradient, image, pattern and the shortcuts), opacity, tone, image fit, focus, recolor, overlays, where a cover places its heading on a picture, and a drawing in the deck's colors on a light and a dark slide.",
   "language": "en-US",
+  "variables": { "ground": "#EAF1F8" },
   "design": {
-    "background": {
-      "type": "theme",
-      "slot": "light2",
-      "opacity": 1
-    }
+    "background": "light2"
   },
   "slides": [
     {
@@ -45,14 +42,10 @@
       "title": "A solid scheme color at 85 percent",
       "text": "Solid accent 1, slightly transparent over the slide.",
       "design": {
-        "background": {
-          "type": "solid",
-          "color": {
+        "background": { "color": {
             "color": "accent1",
             "darken": 0.4
-          },
-          "opacity": 0.85
-        }
+          }, "opacity": 0.85 }
       }
     },
     {
@@ -61,25 +54,24 @@
       "text": "Three stops from navy to teal, read as a dark background.",
       "design": {
         "background": {
-          "type": "gradient",
           "appearance": "dark",
           "gradient": {
-            "angle": 45,
-            "stops": [
-              {
-                "color": "dark2",
-                "position": 0
-              },
-              {
-                "color": "#0F4C81",
-                "position": 0.6
-              },
-              {
-                "color": "accent1",
-                "position": 1
-              }
-            ]
-          },
+              "angle": 45,
+              "stops": [
+                {
+                  "color": "dark2",
+                  "position": 0
+                },
+                {
+                  "color": "#0F4C81",
+                  "position": 0.6
+                },
+                {
+                  "color": "accent1",
+                  "position": 1
+                }
+              ]
+            },
           "opacity": 1
         }
       }
@@ -90,10 +82,258 @@
       "text": "From white to light 2, read as a light background.",
       "design": {
         "background": {
-          "type": "gradient",
           "appearance": "light",
           "gradient": {
-            "angle": 90,
+              "angle": 90,
+              "stops": [
+                {
+                  "color": "light1",
+                  "position": 0
+                },
+                {
+                  "color": "light2",
+                  "position": 1
+                }
+              ]
+            }
+        }
+      }
+    },
+    {
+      "id": "pattern",
+      "title": "A patterned background",
+      "text": "A light diagonal pattern in two scheme colors.",
+      "design": {
+        "background": {
+          "pattern": {
+              "preset": "ltUpDiag",
+              "foregroundColor": "light2",
+              "backgroundColor": "light1"
+            },
+          "opacity": 0.9
+        }
+      }
+    },
+    {
+      "id": "image-contain",
+      "title": "A picture contained on a dark slide",
+      "text": "The whole picture shows, with bars on the sides.",
+      "design": {
+        "background": {
+          "image": { "src": "./assets/cover-image.png", "alt": "Harbor at dusk", "fit": "contain", "overlay": "none" },
+          "appearance": "dark"
+        }
+      }
+    },
+    {
+      "id": "image-stretch",
+      "title": "A stretched, faded picture",
+      "text": "Stretched to the slide and drawn at 30 percent.",
+      "design": {
+        "background": {
+          "image": { "src": "./assets/cover-image.png", "alt": "Harbor at dusk", "fit": "stretch", "opacity": 0.3 },
+          "appearance": "light"
+        }
+      }
+    },
+    {
+      "id": "image-tile",
+      "title": "A tiled, recolored picture",
+      "text": "Small tiles of the product shot in gray.",
+      "design": {
+        "background": {
+          "image": {
+            "src": "./assets/product-shot.png",
+            "alt": "Product shot",
+            "fit": "tile",
+            "recolor": "grayscale",
+            "opacity": 0.4
+          }
+        }
+      }
+    },
+    {
+      "id": "image-duotone",
+      "title": "A cropped picture in brand colors",
+      "text": "Cover fit around a focus point, recolored, with a band at the bottom.",
+      "design": {
+        "background": {
+          "image": {
+            "src": "./assets/cover-image.png",
+            "alt": "Harbor at dusk",
+            "fit": "cover",
+            "focus": {
+                "x": 0.7,
+                "y": 0.4
+              },
+            "recolor": {
+                "dark": "dark2",
+                "light": "accent1"
+              },
+            "overlay": {
+                "color": "dark1",
+                "opacity": 0.6,
+                "edge": "bottom",
+                "size": 0.5
+              }
+          }
+        }
+      }
+    },
+    {
+      "id": "cover-top-start",
+      "layout": "cover",
+      "title": "Heading at the top start",
+      "subtitle": "Harbor operations review, autumn 2026",
+      "design": {
+        "background": {
+          "image": {
+            "src": "./assets/cover-image.png",
+            "alt": "Harbor at dusk",
+            "overlay": {
+                "color": "dark1",
+                "opacity": 0.4
+              }
+          },
+          "textPlacement": "top-start"
+        }
+      }
+    },
+    {
+      "id": "cover-top-center",
+      "layout": "cover",
+      "title": "Heading at the top center",
+      "subtitle": "Harbor operations review, autumn 2026",
+      "design": {
+        "background": {
+          "image": {
+            "src": "./assets/cover-image.png",
+            "alt": "Harbor at dusk",
+            "overlay": {
+                "color": "dark1",
+                "opacity": 0.4
+              }
+          },
+          "textPlacement": "top-center"
+        }
+      }
+    },
+    {
+      "id": "cover-middle-start",
+      "layout": "cover",
+      "title": "Heading in the middle, at the start",
+      "subtitle": "Harbor operations review, autumn 2026",
+      "design": {
+        "background": {
+          "image": {
+            "src": "./assets/cover-image.png",
+            "alt": "Harbor at dusk",
+            "overlay": {
+                "color": "dark1",
+                "opacity": 0.4
+              }
+          },
+          "textPlacement": "middle-start"
+        }
+      }
+    },
+    {
+      "id": "cover-middle-center",
+      "layout": "cover",
+      "title": "Heading in the middle, centered",
+      "subtitle": "Harbor operations review, autumn 2026",
+      "design": {
+        "background": {
+          "image": {
+            "src": "./assets/cover-image.png",
+            "alt": "Harbor at dusk",
+            "overlay": {
+                "color": "dark1",
+                "opacity": 0.4
+              }
+          },
+          "textPlacement": "middle-center"
+        }
+      }
+    },
+    {
+      "id": "section-bottom-start",
+      "layout": "section",
+      "title": "Heading at the bottom start",
+      "subtitle": "Harbor operations review, autumn 2026",
+      "design": {
+        "background": {
+          "image": {
+            "src": "./assets/cover-image.png",
+            "alt": "Harbor at dusk",
+            "overlay": {
+                "color": "dark1",
+                "opacity": 0.4
+              }
+          },
+          "textPlacement": "bottom-start"
+        }
+      }
+    },
+    {
+      "id": "section-bottom-center",
+      "layout": "section",
+      "title": "Heading at the bottom center",
+      "subtitle": "Harbor operations review, autumn 2026",
+      "design": {
+        "background": {
+          "image": {
+            "src": "./assets/cover-image.png",
+            "alt": "Harbor at dusk",
+            "overlay": {
+                "color": "dark1",
+                "opacity": 0.4
+              }
+          },
+          "textPlacement": "bottom-center"
+        }
+      }
+    },
+    {
+      "id": "cover-panel",
+      "layout": "cover",
+      "title": "Heading on a side panel",
+      "subtitle": "Harbor operations review, autumn 2026",
+      "design": {
+        "background": { "image": { "src": "./assets/cover-image.png", "alt": "Harbor at dusk" }, "textPlacement": "panel" }
+      }
+    },
+    {
+      "id": "named-color",
+      "title": "A named color of the scheme",
+      "design": {
+        "background": "related"
+      }
+    },
+    {
+      "id": "variable-color",
+      "title": "A color kept in a variable",
+      "design": {
+        "background": "var:ground"
+      }
+    },
+    {
+      "id": "lighter-color",
+      "title": "A lighter accent",
+      "design": {
+        "background": {
+          "color": "accent1",
+          "lighten": 0.8
+        }
+      }
+    },
+    {
+      "id": "gradient-radial",
+      "title": "A round gradient",
+      "design": {
+        "background": {
+          "gradient": {
+            "type": "radial",
             "stops": [
               {
                 "color": "light1",
@@ -109,214 +349,67 @@
       }
     },
     {
-      "id": "pattern",
-      "title": "A patterned background",
-      "text": "A light diagonal pattern in two scheme colors.",
-      "design": {
-        "background": {
-          "type": "pattern",
-          "pattern": {
-            "preset": "ltUpDiag",
-            "foregroundColor": "light2",
-            "backgroundColor": "light1"
-          },
-          "opacity": 0.9
-        }
-      }
-    },
-    {
-      "id": "image-contain",
-      "title": "A picture contained on a dark slide",
-      "text": "The whole picture shows, with bars on the sides.",
-      "design": {
-        "background": {
-          "type": "image",
-          "src": "./assets/cover-image.png",
-          "alt": "Harbor at dusk",
-          "fit": "contain",
-          "appearance": "dark",
-          "overlay": "none"
-        }
-      }
-    },
-    {
-      "id": "image-stretch",
-      "title": "A stretched, faded picture",
-      "text": "Stretched to the slide and drawn at 30 percent.",
-      "design": {
-        "background": {
-          "type": "image",
-          "src": "./assets/cover-image.png",
-          "alt": "Harbor at dusk",
-          "fit": "stretch",
-          "opacity": 0.3,
-          "appearance": "light"
-        }
-      }
-    },
-    {
-      "id": "image-tile",
-      "title": "A tiled, recolored picture",
-      "text": "Small tiles of the product shot in gray.",
-      "design": {
-        "background": {
-          "type": "image",
-          "src": "./assets/product-shot.png",
-          "alt": "Product shot",
-          "fit": "tile",
-          "recolor": "grayscale",
-          "opacity": 0.4
-        }
-      }
-    },
-    {
-      "id": "image-duotone",
-      "title": "A cropped picture in brand colors",
-      "text": "Cover fit around a focus point, recolored, with a band at the bottom.",
-      "design": {
-        "background": {
-          "type": "image",
-          "src": "./assets/cover-image.png",
-          "alt": "Harbor at dusk",
-          "fit": "cover",
-          "focus": {
-            "x": 0.7,
-            "y": 0.4
-          },
-          "recolor": {
-            "dark": "dark2",
-            "light": "accent1"
-          },
-          "overlay": {
-            "color": "dark1",
-            "opacity": 0.6,
-            "edge": "bottom",
-            "size": 0.5
+      "id": "surface-pictures",
+      "title": "Cards filled with a picture",
+      "blocks": [
+        {
+          "text": "Harbor at noon",
+          "surface": {
+            "image": "./assets/context-photo.png"
+          }
+        },
+        {
+          "text": "Harbor at dusk",
+          "surface": {
+            "image": {
+              "src": "./assets/cover-image.png",
+              "alt": "Harbor at dusk",
+              "title": "Harbor",
+              "description": "Cranes against the evening sky.",
+              "mediaType": "image/png",
+              "overlay": {
+                "color": "dark1",
+                "opacity": 0.75
+              }
+            }
           }
         }
+      ]
+    },
+    {
+      "id": "drawing-light",
+      "title": "A drawing in the deck's colors",
+      "text": "Folds in accent 1 on the light 1 background.",
+      "design": {
+        "variant": "light1",
+        "background": "asset:soft-folds"
       }
     },
     {
-      "id": "cover-top-start",
-      "layout": "cover",
-      "title": "Heading at the top start",
-      "subtitle": "Harbor operations review, autumn 2026",
+      "id": "drawing-dark",
+      "title": "The same drawing on a dark slide",
+      "text": "The dark drawing of the same picture on the dark 1 background.",
       "design": {
-        "background": {
-          "type": "image",
-          "src": "./assets/cover-image.png",
-          "alt": "Harbor at dusk",
-          "textPlacement": "top-start",
-          "overlay": {
-            "color": "dark1",
-            "opacity": 0.4
-          }
-        }
+        "variant": "dark1",
+        "background": "asset:soft-folds"
       }
     },
     {
-      "id": "cover-top-center",
-      "layout": "cover",
-      "title": "Heading at the top center",
-      "subtitle": "Harbor operations review, autumn 2026",
-      "design": {
-        "background": {
-          "type": "image",
-          "src": "./assets/cover-image.png",
-          "alt": "Harbor at dusk",
-          "textPlacement": "top-center",
-          "overlay": {
-            "color": "dark1",
-            "opacity": 0.4
-          }
-        }
-      }
-    },
-    {
-      "id": "cover-middle-start",
-      "layout": "cover",
-      "title": "Heading in the middle, at the start",
-      "subtitle": "Harbor operations review, autumn 2026",
-      "design": {
-        "background": {
-          "type": "image",
-          "src": "./assets/cover-image.png",
-          "alt": "Harbor at dusk",
-          "textPlacement": "middle-start",
-          "overlay": {
-            "color": "dark1",
-            "opacity": 0.4
-          }
-        }
-      }
-    },
-    {
-      "id": "cover-middle-center",
-      "layout": "cover",
-      "title": "Heading in the middle, centered",
-      "subtitle": "Harbor operations review, autumn 2026",
-      "design": {
-        "background": {
-          "type": "image",
-          "src": "./assets/cover-image.png",
-          "alt": "Harbor at dusk",
-          "textPlacement": "middle-center",
-          "overlay": {
-            "color": "dark1",
-            "opacity": 0.4
-          }
-        }
-      }
-    },
-    {
-      "id": "section-bottom-start",
-      "layout": "section",
-      "title": "Heading at the bottom start",
-      "subtitle": "Harbor operations review, autumn 2026",
-      "design": {
-        "background": {
-          "type": "image",
-          "src": "./assets/cover-image.png",
-          "alt": "Harbor at dusk",
-          "textPlacement": "bottom-start",
-          "overlay": {
-            "color": "dark1",
-            "opacity": 0.4
-          }
-        }
-      }
-    },
-    {
-      "id": "section-bottom-center",
-      "layout": "section",
-      "title": "Heading at the bottom center",
-      "subtitle": "Harbor operations review, autumn 2026",
-      "design": {
-        "background": {
-          "type": "image",
-          "src": "./assets/cover-image.png",
-          "alt": "Harbor at dusk",
-          "textPlacement": "bottom-center",
-          "overlay": {
-            "color": "dark1",
-            "opacity": 0.4
-          }
-        }
-      }
-    },
-    {
-      "id": "cover-panel",
-      "layout": "cover",
-      "title": "Heading on a side panel",
-      "subtitle": "Harbor operations review, autumn 2026",
-      "design": {
-        "background": {
-          "type": "image",
-          "src": "./assets/cover-image.png",
-          "alt": "Harbor at dusk",
-          "textPlacement": "panel"
-        }
+      "id": "drawing-picture",
+      "title": "The drawing as a picture",
+      "blocks": [
+        { "image": { "src": "asset:soft-folds", "alt": "Folds that rise to the right", "fit": "contain" } },
+        { "text": "In an image block it is one group of shapes." }
+      ]
+    }
+  ],
+  "assets": {
+    "soft-folds": {
+      "src": "./assets/soft-folds.svg",
+      "drawing": {
+        "light": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1600 900\" width=\"1600\" height=\"900\"><defs><linearGradient id=\"s0\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"var(--accent1)\" stop-opacity=\"0.15\"/><stop offset=\"0.25\" stop-color=\"var(--accent1)\" stop-opacity=\"0.14\"/><stop offset=\"0.5\" stop-color=\"var(--accent1)\" stop-opacity=\"0.13\"/><stop offset=\"0.75\" stop-color=\"var(--accent1)\" stop-opacity=\"0.11\"/><stop offset=\"1\" stop-color=\"var(--accent1)\" stop-opacity=\"0.10\"/></linearGradient></defs><path d=\"M453.6 900C518.6 878.3 586.8 851.8 640 820C760 748.3 870 631.7 980 530C1090 428.3 1183.3 306.7 1300 210C1384.2 140.2 1511.7 58.4 1600 1.9L1600 900Z\" fill=\"url(#s0)\"/><path d=\"M453.6 900C518.6 878.3 586.8 851.8 640 820C760 748.3 870 631.7 980 530C1090 428.3 1183.3 306.7 1300 210C1384.2 140.2 1511.7 58.4 1600 1.9\" fill=\"none\" stroke=\"var(--accent1)\" stroke-width=\"1.6\" opacity=\"0.37\"/><defs><linearGradient id=\"s1\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"var(--accent1)\" stop-opacity=\"0.30\"/><stop offset=\"0.25\" stop-color=\"var(--accent1)\" stop-opacity=\"0.29\"/><stop offset=\"0.5\" stop-color=\"var(--accent1)\" stop-opacity=\"0.25\"/><stop offset=\"0.75\" stop-color=\"var(--accent1)\" stop-opacity=\"0.22\"/><stop offset=\"1\" stop-color=\"var(--accent1)\" stop-opacity=\"0.20\"/></linearGradient></defs><path d=\"M640 900C717.1 870.9 802.6 837.4 860 810C968.3 758.3 1041.7 717.5 1130 650C1218.3 582.5 1298.3 483.3 1390 405C1450 353.8 1534.9 289.3 1600 240.4L1600 900Z\" fill=\"url(#s1)\"/><path d=\"M640 900C717.1 870.9 802.6 837.4 860 810C968.3 758.3 1041.7 717.5 1130 650C1218.3 582.5 1298.3 483.3 1390 405C1450 353.8 1534.9 289.3 1600 240.4\" fill=\"none\" stroke=\"var(--accent1)\" stroke-width=\"1.6\" opacity=\"0.47\"/><defs><linearGradient id=\"s2\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"var(--accent1)\" stop-opacity=\"0.51\"/><stop offset=\"0.25\" stop-color=\"var(--accent1)\" stop-opacity=\"0.49\"/><stop offset=\"0.5\" stop-color=\"var(--accent1)\" stop-opacity=\"0.43\"/><stop offset=\"0.75\" stop-color=\"var(--accent1)\" stop-opacity=\"0.37\"/><stop offset=\"1\" stop-color=\"var(--accent1)\" stop-opacity=\"0.35\"/></linearGradient></defs><path d=\"M935.8 900C970.7 890.1 1003.6 879.9 1030 870C1125 834.2 1196.7 793.3 1270 745C1343.3 696.7 1401.7 635.8 1470 580C1507.8 549.1 1557.3 509 1600 474.6L1600 900Z\" fill=\"url(#s2)\"/><path d=\"M935.8 900C970.7 890.1 1003.6 879.9 1030 870C1125 834.2 1196.7 793.3 1270 745C1343.3 696.7 1401.7 635.8 1470 580C1507.8 549.1 1557.3 509 1600 474.6\" fill=\"none\" stroke=\"var(--accent1)\" stroke-width=\"1.6\" opacity=\"0.58\"/><defs><linearGradient id=\"s3\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"var(--accent1)\" stop-opacity=\"0.77\"/><stop offset=\"0.25\" stop-color=\"var(--accent1)\" stop-opacity=\"0.73\"/><stop offset=\"0.5\" stop-color=\"var(--accent1)\" stop-opacity=\"0.64\"/><stop offset=\"0.75\" stop-color=\"var(--accent1)\" stop-opacity=\"0.56\"/><stop offset=\"1\" stop-color=\"var(--accent1)\" stop-opacity=\"0.52\"/></linearGradient></defs><path d=\"M1266.4 900C1315.7 882.8 1359.1 862.2 1400 840C1458.3 808.3 1503.3 765.8 1550 730C1565.7 718 1583 704.2 1600 690.5L1600 900Z\" fill=\"url(#s3)\"/><path d=\"M1266.4 900C1315.7 882.8 1359.1 862.2 1400 840C1458.3 808.3 1503.3 765.8 1550 730C1565.7 718 1583 704.2 1600 690.5\" fill=\"none\" stroke=\"var(--accent1)\" stroke-width=\"1.6\" opacity=\"0.69\"/></svg>",
+        "dark": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1600 900\" width=\"1600\" height=\"900\"><defs><linearGradient id=\"g0\" x1=\"1\" y1=\"1\" x2=\"0\" y2=\"0\"><stop offset=\"0\" stop-color=\"var(--accent1)\" stop-opacity=\"0.85\"/><stop offset=\"0.13\" stop-color=\"var(--accent1)\" stop-opacity=\"0.79\"/><stop offset=\"0.26\" stop-color=\"var(--accent1)\" stop-opacity=\"0.64\"/><stop offset=\"0.39\" stop-color=\"var(--accent1)\" stop-opacity=\"0.42\"/><stop offset=\"0.52\" stop-color=\"var(--accent1)\" stop-opacity=\"0.21\"/><stop offset=\"0.65\" stop-color=\"var(--accent1)\" stop-opacity=\"0.06\"/><stop offset=\"0.78\" stop-color=\"var(--accent1)\" stop-opacity=\"0.00\"/><stop offset=\"1\" stop-color=\"var(--accent1)\" stop-opacity=\"0.00\"/></linearGradient></defs><rect width=\"1600\" height=\"900\" fill=\"url(#g0)\"/><defs><linearGradient id=\"s1\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"var(--accent1)\" stop-opacity=\"0.27\"/><stop offset=\"0.25\" stop-color=\"var(--accent1)\" stop-opacity=\"0.26\"/><stop offset=\"0.5\" stop-color=\"var(--accent1)\" stop-opacity=\"0.23\"/><stop offset=\"0.75\" stop-color=\"var(--accent1)\" stop-opacity=\"0.20\"/><stop offset=\"1\" stop-color=\"var(--accent1)\" stop-opacity=\"0.18\"/></linearGradient><linearGradient id=\"s1v\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"var(--light1)\" stop-opacity=\"0.06\"/><stop offset=\"0.25\" stop-color=\"var(--light1)\" stop-opacity=\"0.06\"/><stop offset=\"0.5\" stop-color=\"var(--light1)\" stop-opacity=\"0.05\"/><stop offset=\"0.75\" stop-color=\"var(--light1)\" stop-opacity=\"0.04\"/><stop offset=\"1\" stop-color=\"var(--light1)\" stop-opacity=\"0.03\"/></linearGradient></defs><path d=\"M453.6 900C518.6 878.3 586.8 851.8 640 820C760 748.3 870 631.7 980 530C1090 428.3 1183.3 306.7 1300 210C1384.2 140.2 1511.7 58.4 1600 1.9L1600 900Z\" fill=\"url(#s1)\"/><path d=\"M453.6 900C518.6 878.3 586.8 851.8 640 820C760 748.3 870 631.7 980 530C1090 428.3 1183.3 306.7 1300 210C1384.2 140.2 1511.7 58.4 1600 1.9L1600 900Z\" fill=\"url(#s1v)\"/><path d=\"M453.6 900C518.6 878.3 586.8 851.8 640 820C760 748.3 870 631.7 980 530C1090 428.3 1183.3 306.7 1300 210C1384.2 140.2 1511.7 58.4 1600 1.9\" fill=\"none\" stroke=\"var(--light1)\" stroke-width=\"1.6\" opacity=\"0.31\"/><defs><linearGradient id=\"s2\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"var(--accent1)\" stop-opacity=\"0.42\"/><stop offset=\"0.25\" stop-color=\"var(--accent1)\" stop-opacity=\"0.40\"/><stop offset=\"0.5\" stop-color=\"var(--accent1)\" stop-opacity=\"0.35\"/><stop offset=\"0.75\" stop-color=\"var(--accent1)\" stop-opacity=\"0.31\"/><stop offset=\"1\" stop-color=\"var(--accent1)\" stop-opacity=\"0.29\"/></linearGradient><linearGradient id=\"s2v\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"var(--light1)\" stop-opacity=\"0.14\"/><stop offset=\"0.25\" stop-color=\"var(--light1)\" stop-opacity=\"0.13\"/><stop offset=\"0.5\" stop-color=\"var(--light1)\" stop-opacity=\"0.10\"/><stop offset=\"0.75\" stop-color=\"var(--light1)\" stop-opacity=\"0.07\"/><stop offset=\"1\" stop-color=\"var(--light1)\" stop-opacity=\"0.06\"/></linearGradient></defs><path d=\"M640 900C717.1 870.9 802.6 837.4 860 810C968.3 758.3 1041.7 717.5 1130 650C1218.3 582.5 1298.3 483.3 1390 405C1450 353.8 1534.9 289.3 1600 240.4L1600 900Z\" fill=\"url(#s2)\"/><path d=\"M640 900C717.1 870.9 802.6 837.4 860 810C968.3 758.3 1041.7 717.5 1130 650C1218.3 582.5 1298.3 483.3 1390 405C1450 353.8 1534.9 289.3 1600 240.4L1600 900Z\" fill=\"url(#s2v)\"/><path d=\"M640 900C717.1 870.9 802.6 837.4 860 810C968.3 758.3 1041.7 717.5 1130 650C1218.3 582.5 1298.3 483.3 1390 405C1450 353.8 1534.9 289.3 1600 240.4\" fill=\"none\" stroke=\"var(--light1)\" stroke-width=\"1.6\" opacity=\"0.41\"/><defs><linearGradient id=\"s3\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"var(--accent1)\" stop-opacity=\"0.63\"/><stop offset=\"0.25\" stop-color=\"var(--accent1)\" stop-opacity=\"0.60\"/><stop offset=\"0.5\" stop-color=\"var(--accent1)\" stop-opacity=\"0.53\"/><stop offset=\"0.75\" stop-color=\"var(--accent1)\" stop-opacity=\"0.46\"/><stop offset=\"1\" stop-color=\"var(--accent1)\" stop-opacity=\"0.43\"/></linearGradient><linearGradient id=\"s3v\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"var(--light1)\" stop-opacity=\"0.22\"/><stop offset=\"0.25\" stop-color=\"var(--light1)\" stop-opacity=\"0.20\"/><stop offset=\"0.5\" stop-color=\"var(--light1)\" stop-opacity=\"0.16\"/><stop offset=\"0.75\" stop-color=\"var(--light1)\" stop-opacity=\"0.11\"/><stop offset=\"1\" stop-color=\"var(--light1)\" stop-opacity=\"0.09\"/></linearGradient></defs><path d=\"M935.8 900C970.7 890.1 1003.6 879.9 1030 870C1125 834.2 1196.7 793.3 1270 745C1343.3 696.7 1401.7 635.8 1470 580C1507.8 549.1 1557.3 509 1600 474.6L1600 900Z\" fill=\"url(#s3)\"/><path d=\"M935.8 900C970.7 890.1 1003.6 879.9 1030 870C1125 834.2 1196.7 793.3 1270 745C1343.3 696.7 1401.7 635.8 1470 580C1507.8 549.1 1557.3 509 1600 474.6L1600 900Z\" fill=\"url(#s3v)\"/><path d=\"M935.8 900C970.7 890.1 1003.6 879.9 1030 870C1125 834.2 1196.7 793.3 1270 745C1343.3 696.7 1401.7 635.8 1470 580C1507.8 549.1 1557.3 509 1600 474.6\" fill=\"none\" stroke=\"var(--light1)\" stroke-width=\"1.6\" opacity=\"0.50\"/><defs><linearGradient id=\"s4\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"var(--accent1)\" stop-opacity=\"0.89\"/><stop offset=\"0.25\" stop-color=\"var(--accent1)\" stop-opacity=\"0.84\"/><stop offset=\"0.5\" stop-color=\"var(--accent1)\" stop-opacity=\"0.74\"/><stop offset=\"0.75\" stop-color=\"var(--accent1)\" stop-opacity=\"0.64\"/><stop offset=\"1\" stop-color=\"var(--accent1)\" stop-opacity=\"0.60\"/></linearGradient><linearGradient id=\"s4v\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"var(--light1)\" stop-opacity=\"0.30\"/><stop offset=\"0.25\" stop-color=\"var(--light1)\" stop-opacity=\"0.28\"/><stop offset=\"0.5\" stop-color=\"var(--light1)\" stop-opacity=\"0.21\"/><stop offset=\"0.75\" stop-color=\"var(--light1)\" stop-opacity=\"0.14\"/><stop offset=\"1\" stop-color=\"var(--light1)\" stop-opacity=\"0.12\"/></linearGradient></defs><path d=\"M1266.4 900C1315.7 882.8 1359.1 862.2 1400 840C1458.3 808.3 1503.3 765.8 1550 730C1565.7 718 1583 704.2 1600 690.5L1600 900Z\" fill=\"url(#s4)\"/><path d=\"M1266.4 900C1315.7 882.8 1359.1 862.2 1400 840C1458.3 808.3 1503.3 765.8 1550 730C1565.7 718 1583 704.2 1600 690.5L1600 900Z\" fill=\"url(#s4v)\"/><path d=\"M1266.4 900C1315.7 882.8 1359.1 862.2 1400 840C1458.3 808.3 1503.3 765.8 1550 730C1565.7 718 1583 704.2 1600 690.5\" fill=\"none\" stroke=\"var(--light1)\" stroke-width=\"1.6\" opacity=\"0.60\"/></svg>"
       }
     }
-  ]
+  }
 }

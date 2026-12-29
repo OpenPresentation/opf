@@ -4,9 +4,9 @@ import {composeSlide} from '@openpresentation/opf/composition';
 import {validate} from '@openpresentation/opf';
 import {toPptx,fromPptx,OPFPptxError} from '../dist/index.js';
 const shapes=[
- {id:'glow',shape:'ellipse',x:0.2692,y:-0.1,width:0.42,height:0.75,fill:'#8000CC',stroke:'none',layer:'back',decorative:true,opacity:0.45,softEdge:60},
- {id:'left',shape:'rect',x:-0.1,y:0.3,width:0.2,height:0.2,fill:'#FF0000',stroke:'none'},
- {id:'right',shape:'rect',x:1.05,y:0.3,width:0.2,height:0.2,fill:'#00FF00',stroke:'none'}
+ {id:'glow',shape:{ name: 'ellipse', fill: '#8000CC', stroke: 'none', opacity: 0.45, decorative: true, softEdge: 60 },x:0.2692,y:-0.1,width:0.42,height:0.75,layer:'back'},
+ {id:'left',shape:{ name: 'rectangle', fill: '#FF0000', stroke: 'none' },x:-0.1,y:0.3,width:0.2,height:0.2},
+ {id:'right',shape:{ name: 'rectangle', fill: '#00FF00', stroke: 'none' },x:1.05,y:0.3,width:0.2,height:0.2}
 ];
 for(const direction of ['ltr','rtl']){
  const doc={name:'Bleed',language:direction==='rtl'?'ar-SA':'en-US',slides:[{title:'Slide',shapes}]};
@@ -28,11 +28,11 @@ for(const direction of ['ltr','rtl']){
  const oldY=Math.round(composition.overlayShapes[0].box.y*9525),nextY=-Math.round(0.2*720*9525);
  const editedXml=xml.replace('y="'+oldY+'"','y="'+nextY+'"');assert.notEqual(editedXml,xml);
  const changed=await fromPptx(zipSync({...parts,'ppt/slides/slide1.xml':strToU8(editedXml)}));
- assert.equal(changed.slides[0].shapes.find(s=>s.shape==='ellipse').y,-0.2,'current native position is authoritative');
+ assert.equal(changed.slides[0].shapes.find(s=>(s.shape?.name??s.shape)==='ellipse').y,-0.2,'current native position is authoritative');
 }
 console.log('SH-27 signed native shape export/import passed');
 
 for(const value of [1e300,-1e300,1e20,-1e20]){
- const doc={slides:[{shapes:[{shape:'rect',x:value,y:0,width:.2,height:.2}]}]};
+ const doc={slides:[{shapes:[{shape:'rectangle',x:value,y:0,width:.2,height:.2}]}]};
  await assert.rejects(()=>toPptx(doc),error=>error instanceof OPFPptxError&&error.code==='invalid-opf'&&error.findings.some(f=>f.path==='/slides/0/shapes/0/x'&&/safe integer native coordinate/.test(f.message)),'no archive with an unrepresentable transform');
 }

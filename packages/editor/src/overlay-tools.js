@@ -9,6 +9,7 @@
 // Connect. `connect()` starts a mode in which the canvas picks two things (a block or an overlay shape: the first click is the start, the second the end, Escape
 // cancels); the connector goes on top of the slide's overlays, its ends get ids where they had none, in one undoable `connectShapes`.
 // Importing this module needs no DOM; mounting does.
+import { ACCENT, HANDLE_STYLE, accentTint } from "./canvas-look.js";
 import { getValueAtPath, splitOpfPath } from "./index.js";
 import { connectShapes, detachOverlay, draggedFrame, prepareOverlayDetach, prepareOverlayFrame, setOverlayFrame, slideIsRtl } from "./shape-overlays.js";
 
@@ -223,7 +224,7 @@ export function createOverlayTools(root, options) {
     frame.setAttribute("aria-label", `Overlay shape frame ${path}`);
     frame.title = "Arrow keys move the shape (Shift resizes) · drag its outline to move it · drag a handle to resize · Esc cancels";
     frame.style.cssText = `position:absolute;box-sizing:border-box;pointer-events:none;left:${pct(box.x, W)};top:${pct(box.y, H)};width:${pct(box.width, W)};height:${pct(box.height, H)};outline:0`;
-    frame.addEventListener("focus", () => (frame.style.outline = "2px dashed #7765d0"));
+    frame.addEventListener("focus", () => (frame.style.outline = `1.5px solid ${ACCENT}`));
     frame.addEventListener("blur", () => (frame.style.outline = "0"));
     frame.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && active) {
@@ -244,7 +245,7 @@ export function createOverlayTools(root, options) {
       const node = doc.createElement("div");
       node.dataset.overlayHandle = handle;
       node.setAttribute("aria-hidden", "true");
-      node.style.cssText = `position:absolute;pointer-events:auto;touch-action:none;box-sizing:border-box;width:${size}px;height:${size}px;margin:${-size / 2}px 0 0 ${-size / 2}px;left:${fx * 100}%;top:${fy * 100}%;background:#fff;border:2px solid #7765d0;border-radius:3px;cursor:${CURSORS[handle]}`;
+      node.style.cssText = `position:absolute;pointer-events:auto;touch-action:none;box-sizing:border-box;width:${size}px;height:${size}px;margin:${-size / 2}px 0 0 ${-size / 2}px;left:${fx * 100}%;top:${fy * 100}%;${HANDLE_STYLE};cursor:${CURSORS[handle]}`;
       node.addEventListener("pointerdown", (event) => {
         if (event.button !== 0) return;
         event.preventDefault();
@@ -263,7 +264,7 @@ export function createOverlayTools(root, options) {
     grip.setAttribute("aria-hidden", "true");
     grip.title = "Drag to move the shape";
     grip.textContent = "✥";
-    grip.style.cssText = `position:absolute;pointer-events:auto;touch-action:none;box-sizing:border-box;width:${size + 9}px;height:${size + 9}px;margin:0 0 0 ${-(size + 9) / 2}px;left:50%;top:${-(size + 24)}px;display:flex;align-items:center;justify-content:center;font:${size + 2}px/1 system-ui;color:#fff;background:#7765d0;border-radius:50%;cursor:move;user-select:none`;
+    grip.style.cssText = `position:absolute;pointer-events:auto;touch-action:none;box-sizing:border-box;width:${size + 9}px;height:${size + 9}px;margin:0 0 0 ${-(size + 9) / 2}px;left:50%;top:${-(size + 24)}px;display:flex;align-items:center;justify-content:center;font:${size + 2}px/1 system-ui;color:#fff;background:${ACCENT};box-shadow:0 1px 3px #0f172a33;border-radius:50%;cursor:move;user-select:none`;
     grip.addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;
       event.preventDefault();
@@ -404,10 +405,10 @@ export function createOverlayTools(root, options) {
     layer.replaceChildren();
     const hover = doc.createElement("div");
     hover.dataset.connectHover = "";
-    hover.style.cssText = "position:absolute;pointer-events:none;box-sizing:border-box;border:2px dashed #7765d0;background:#7765d014;display:none";
+    hover.style.cssText = `position:absolute;pointer-events:none;box-sizing:border-box;border:1.5px dashed ${ACCENT};border-radius:4px;background:${accentTint(8)};display:none`;
     const start = doc.createElement("div");
     start.dataset.connectStart = "";
-    start.style.cssText = "position:absolute;pointer-events:none;box-sizing:border-box;border:2px solid #7765d0;background:#7765d026;display:none";
+    start.style.cssText = `position:absolute;pointer-events:none;box-sizing:border-box;border:1.5px solid ${ACCENT};border-radius:4px;background:${accentTint(12)};display:none`;
     layer.append(start, hover);
     const cover = doc.createElement("div");
     cover.dataset.connectCover = "";

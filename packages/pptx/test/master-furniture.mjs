@@ -16,7 +16,7 @@ const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', 
 const image = async name => new Uint8Array(await readFile(new URL(`./fixtures/images/${name}`, import.meta.url)));
 const uri = bytes => `data:image/png;base64,${Buffer.from(bytes).toString('base64')}`;
 const bytes = {square: await image('square.png'), tall: await image('tall.png'), wide: await image('wide.png')};
-const light = {type: 'solid', color: '#FFFFFF'}, dark = {type: 'solid', color: '#0B1220'};
+const light = '#FFFFFF', dark = '#0B1220';
 const organization = {id: 'acme', name: 'Acme', role: 'primary', logo: {full: uri(bytes.wide), icon: {onLight: uri(bytes.square), onDark: uri(bytes.tall)}}};
 const FIXED = {slideNumberFields: 'live', seed: 1, timestamp: '2026-01-01T00:00:00Z', date: '2026-09-10'};
 
@@ -288,7 +288,7 @@ const oneTone = {organization, design: {background: light, header: {end: {text: 
 // ---- 5. Slide content over the footer: PowerPoint draws master shapes beneath slide content, so on a slide where a picture bleeds
 // over the logo it stays a shape on that slide, above the picture as in the preview, with a diagnostic; the other slides share the master.
 {
-  const covered = {blocks: [{text: 'Body.'}, {image: uri(bytes.wide), placement: {edge: 'start'}}]};
+  const covered = {blocks: [{text: 'Body.'}, {image: { src: uri(bytes.wide), placement: {edge: 'start'} }}]};
   const deck = {organization, design: {background: light, footer: {start: {image: 'var:organization.logo.icon'}}}, slides: [{title: 'One', text: 'Body.'}, {title: 'Two', ...covered}, {title: 'Three', text: 'Body.'}]};
   const {entries, bytes: output, diagnostics} = await exportDeck(deck);
   assert.deepEqual(diagnostics.filter(item => item.code === 'furniture-on-slide').map(item => item.path), ['design.footer.start.image']);

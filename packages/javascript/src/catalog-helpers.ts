@@ -11,6 +11,7 @@ import {
   registeredCatalog,
   resolveReference,
   unresolvedReference,
+  writtenRecord,
   dottedPath,
   type Catalog,
   type CatalogKind,
@@ -86,7 +87,7 @@ export interface EmbedResult {
 
 /**
  * Embed every record the document references, once, in the group it resolves in, together with the records those
- * records reference (a theme's color and font schemes). A bare id that resolves in the host's default catalog is
+ * records reference (a theme's color and font schemes, the record another one builds on). A bare id that resolves in the host's default catalog is
  * embedded under `catalogs.default` (whose `source` is set to that catalog's). Records already embedded are kept as
  * they are, but for an embedded copy of a built-in layout record from before OPF 0.35 that fails the layout schema: `catalogs.default`
  * mirrors the built-in records, so it is replaced first (`refreshed`): it takes the current record (and the pins of its slides the 0.35
@@ -125,7 +126,7 @@ export function embed(document: unknown, options: CatalogOptions = {}): EmbedRes
       for (const key of Object.keys(group)) delete group[key];
       Object.assign(group, { source: found.source }, rest);
     }
-    const copy = embeddedCopy(found.record);
+    const copy = embeddedCopy(writtenRecord(found));
     kindsOf(group, site.kind)[found.id] = copy;
     added.push({ group: found.group, kind: site.kind, id: found.id, ...(found.source !== undefined ? { source: found.source } : {}) });
     queue.push(...recordReferenceSites(site.kind, copy, ['catalogs', found.group, site.kind, found.id], found.group));
@@ -212,7 +213,7 @@ export function copySlides(from: unknown, to: unknown, indexes: readonly number[
   /** The target group that holds records of catalog `catalogSource`, creating it when the target has none. */
   const targetGroupFor = (catalogSource: string, sourceGroupName: string): string => {
     for (const [name, value] of Object.entries(rec(target.catalogs))) if (name !== 'custom' && isRec(value) && value.source === catalogSource) return name;
-    if (rec(target.catalogs).default !== false && catalogGroupSource(target, 'default', catalogs) === catalogSource) return 'default';
+    if (rec(target.catalogs).default !== 'none' && catalogGroupSource(target, 'default', catalogs) === catalogSource) return 'default';
     let name = sourceGroupName === 'default' || sourceGroupName === 'custom' ? groupNameFor(catalogSource) : sourceGroupName;
     for (let n = 2; catalogGroupDeclared(target, name) || name === 'default' || name === 'custom'; n++) name = `${sourceGroupName === 'default' ? groupNameFor(catalogSource) : sourceGroupName}-${n}`;
     groups()[name] = { source: catalogSource };
@@ -250,7 +251,7 @@ export function copySlides(from: unknown, to: unknown, indexes: readonly number[
     const key = `${kind}\u0000${found.group}\u0000${found.source ?? ''}\u0000${found.id}`;
     const known = memo.get(key);
     if (known) return known;
-    const incoming = embeddedCopy(found.record);
+    const incoming = embeddedCopy(writtenRecord(found));
     const catalogSource = found.group === 'custom' ? undefined : found.source;
     const group = catalogSource === undefined ? 'custom' : targetGroupFor(catalogSource, found.group);
     // The records this one references land first; their references are written for the group this record lands in.
@@ -330,6 +331,9 @@ export interface CatalogRecordChange {
   embedded: Record<string, unknown>;
   /** The catalog's current record, as it would be embedded. */
   current: Record<string, unknown>;
+  /** OPF 0.40: the `version` the document has and the one the catalog is at, where the records say. */
+  embeddedVersion?: number;
+  currentVersion?: number;
 }
 /** An RFC 6902 operation of `CatalogUpdate.patch`. */
 export interface CatalogPatchOperation {
@@ -347,7 +351,7 @@ const pointerPart = (part: string) => part.replaceAll('~', '~0').replaceAll('/',
 
 /**
  * Compare the records a document embeds under `default` and its named groups with the current records of the catalogs
- * registered for their sources. Returns the differences and the patch that would adopt them; never changes the document.
+ * registered for their sources. A record that says a later `version` than the catalog's is left alone. Returns the differences and the patch that would adopt them; never changes the document.
  * `refs` limits the check to those references. `custom` records belong to the document and are never compared.
  */
 export function updateFromCatalog(document: unknown, catalogs: readonly Catalog[], refs?: readonly CatalogRef[]): CatalogUpdate {
@@ -368,7 +372,10 @@ export function updateFromCatalog(document: unknown, catalogs: readonly Catalog[
         if (wanted && !wanted.some((entry) => entry && entry.kind === kind && entry.group === group && entry.id === id)) continue;
         const current = registered[kind]?.[id];
         if (current === undefined || sameRecord(embedded, current)) continue;
-        changes.push({ kind, reference: group === 'default' ? id : `${group}:${id}`, group, id, source: catalogSource, embedded: rec(embedded), current: embeddedCopy(current) });
+        const from = rec(embedded).version, to = rec(current).version;
+        // The document was given a later version than this host's catalog has: there is nothing to update to.
+        if (typeof from === 'number' && typeof to === 'number' && to < from) continue;
+        changes.push({ kind, reference: group === 'default' ? id : `${group}:${id}`, group, id, source: catalogSource, embedded: rec(embedded), current: embeddedCopy(current), ...(typeof from === 'number' ? { embeddedVersion: from } : {}), ...(typeof to === 'number' ? { currentVersion: to } : {}) });
       }
   }
   return {

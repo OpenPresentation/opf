@@ -294,7 +294,7 @@ function valueAxisXml(options, pair, type) {
     (grid.style === 'none' ? '' : `<c:majorGridlines> <c:spPr>  <a:ln w="${Math.round((grid.size ?? 1) * 12700)}" cap="flat">  ${solid(grid.color ?? '888888')}   <a:prstDash val="solid"/><a:round/>  </a:ln> </c:spPr></c:majorGridlines>`) +
     (options.showValAxisTitle ? titleXml({text: options.valAxisTitle || 'Axis Title', color: options.valAxisTitleColor, font: options.valAxisTitleFontFace, size: options.valAxisTitleFontSize}) : '') +
     `<c:numFmt formatCode="${escape(options.valAxisLabelFormatCode) || 'General'}" sourceLinked="0"/>${indent}<c:majorTickMark val="${scatter ? 'none' : options.valAxisMajorTickMark ?? 'out'}"/>${indent}<c:minorTickMark val="none"/>` +
-    `${indent}<c:tickLblPos val="${scatter ? 'nextTo' : options.valAxisLabelPos ?? (column ? 'nextTo' : 'low')}"/>` +
+    `${indent}<c:tickLblPos val="${scatter ? (options.valAxisLabelPos === 'low' ? 'low' : 'nextTo') : options.valAxisLabelPos ?? (column ? 'nextTo' : 'low')}"/>` +
     ` <c:spPr>   ${axisLine(options.valAxisLineColor)}     <a:prstDash val="solid"/>     <a:round/>   </a:ln> </c:spPr>` +
     ' <c:txPr>  <a:bodyPr/>  <a:lstStyle/>  <a:p>    <a:pPr>' +
     `      <a:defRPr sz="${hundredths(options.valAxisLabelFontSize ?? 12)}" b="0" i="0" u="none" strike="noStrike">        ${solid(options.valAxisLabelColor ?? '000000')}` +

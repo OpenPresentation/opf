@@ -20,7 +20,7 @@ const covered = {
     {id: 'one', title: 'One', blocks: [{text: link('https://example.com/?a=1&b=2')}, {chart}, {table: {rows: [link('slide:two')].map(cell => [cell])}}, {image: {src: png, alt: 'p'}}]},
     {id: 'two', title: 'Two', blocks: [{chart}, {image: {src: png, alt: 'p'}}, {chart}, {text: link('slide:one')}], notes: 'n'},
   ]},
-  'backgrounds': {name: 'Backgrounds', slides: [{title: 'a', design: {background: '#102030'}}, {title: 'b', design: {background: {type: 'image', src: jpeg}}, image: {src: jpeg, alt: 'j'}}, {title: 'c', design: {background: {type: 'gradient', gradient: {angle: 90, stops: [{color: '#000000', position: 0}, {color: '#ffffff', position: 1}]}}}}]},
+  'backgrounds': {name: 'Backgrounds', slides: [{title: 'a', design: {background: '#102030'}}, {title: 'b', design: {background: jpeg}, image: {src: jpeg, alt: 'j'}}, {title: 'c', design: {background: { gradient: {angle: 90, stops: [{color: '#000000', position: 0}, {color: '#ffffff', position: 1}]} }}}]},
   'other media types': {name: 'Media', slides: [{title: 'a', image: {src: webp, alt: 'w'}}, {title: 'b', image: {src: jpeg, alt: 'j'}}]},
   'portrait': {name: 'Portrait', design: {dimensions: {widthInches: 7.5, heightInches: 13.333}}, slides: [{title: 'a', table}]},
   'more than nine slides': {name: 'Many', slides: Array.from({length: 11}, (_, index) => ({title: `Slide ${index + 1}`, chart}))},

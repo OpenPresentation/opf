@@ -1,12 +1,14 @@
 import { blockSurfaceLayers, chartItemBackdrop, chartTextBackdrop, chartTextColor, slideChartBackdrop, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, chartColorsAsWritten, type ChartBackdrop, chartHighlightAuthored, chartHighlightColors } from './color.js';
 import { chartTextSize } from './chart-axis.js';
-import { chartLabelsAtFoot, chartOptionTarget, dataLabelsForm } from './chart-options.js';
-import { type ComposedItem, type ComposedOverlayShape, type ComposedShape, type LayoutBox, textInkBox } from './composition.js';
+import { chartSeriesColors, chartSeriesRole, chartTakesStyle } from './chart-style.js';
+import { chartDataLabelsForm, chartLabelsAtFoot, chartOptionTarget } from './chart-options.js';
+import { type ComposedItem, type ComposedOverlayShape, type ComposedShape, type LayoutBox, drawingLuminance, minFontPx, sampledGrays, textInkBox } from './composition.js';
 import type { ResolvedDesign } from './rule-design.js';
 import { readingRows, visualReadingOrder } from './reading-order.js';
 import { tableGrid } from './table.js';
+import { resolveTableLook, tableCellFill, tableCellLook, tableGap } from './table-look.js';
 import { timelineTextColor } from './timeline-status.js';
-import { resolveChartData } from './chart-data.js';
+import { resolveChartData, tableKeyText } from './chart-data.js';
 import type { Finding, FindingFix } from './generated/types/finding.js';
 import type { RuleSlide, ValidationContext, ValidationRule } from './rule-context.js';
 import { languageOfText } from './language-inference.js';
@@ -81,7 +83,10 @@ function slideBackdrop(context: RuleSlide, box?: { x: number; y: number; width: 
 		const duotone = image.recolor?.type === 'duotone' ? ([resolveTextColor(image.recolor.dark, design, '#000000') ?? '#000000', resolveTextColor(image.recolor.light, design, '#FFFFFF') ?? '#FFFFFF'] as const) : undefined;
 		const edge = image.overlay?.edge ? image.overlay : undefined, reach = box ?? { x: 0, y: 0, ...design.dimensions };
 		const band = edge && overlaps(reach, edge.box) ? { color: resolveTextColor(edge.color, design, '#000000') ?? '#000000', opacity: edge.opacity, whole: within(reach, edge.box) } : undefined;
-		return backdropColors({ kind: 'image', opacity: image.opacity ?? 1, base: '#FFFFFF' }, box, design.dimensions, { overlay, ...(scrim?.grays ? { grays: scrim.grays } : {}), ...(duotone ? { duotone } : {}), ...(band ? { band } : {}) });
+		// A drawing's colors are the slide's own, so what is under the text is known.
+		const at = image.drawing && image.picture && !image.recolor ? image.picture.image : undefined;
+		const grays = at ? sampledGrays(drawingLuminance(image.drawing!, design.colors.background), { left: (reach.x - at.x) / at.width, top: (reach.y - at.y) / at.height, right: (reach.x + reach.width - at.x) / at.width, bottom: (reach.y + reach.height - at.y) / at.height }) : scrim?.grays;
+		return backdropColors({ kind: 'image', opacity: image.opacity ?? 1, base: '#FFFFFF' }, box, design.dimensions, { overlay, ...(grays ? { grays } : {}), ...(duotone ? { duotone } : {}), ...(band ? { band } : {}) });
 	}
 	const under = backdropColors(design.backdrop, box, design.dimensions);
 	// opf#1783: core's automatic scrim over a gradient, over the text region it covers at full opacity.
@@ -233,9 +238,9 @@ function chartTextSamples(context: RuleSlide, item: NonNullable<RuleSlide['compo
 	const surfaceBackdrop = item.blockSurface !== undefined ? layers?.[item.blockSurface]?.backdrop : undefined;
 	const textBackdrop = chartTextBackdrop(item, chartItemBackdrop(item, surfaceBackdrop, slideChartText(context)), composition?.backgroundScrims ?? composition?.backgroundImage?.scrims);
 	const chartText = chartTextColor(fill, textBackdrop, neutral, text), labelText = chartTextColor(fill, textBackdrop, text, [neutral]);
-	const sizePx = chartTextSize({ width: item.box.width, height: item.box.height, scale, minFontSizePx: (composition as { minFontSizePx?: number } | undefined)?.minFontSizePx });
+	const sizePx = chartTextSize({ width: item.box.width, height: item.box.height, scale, minFontSizePx: minFontPx(item.composition) });
 	const samples: TextSample[] = [{ path, color: chartText, sizePx, bold: false, backdrop, source: 'default', label: 'Chart text (axis labels, axis titles and legend)', chart: true }];
-	const labels = dataLabelsForm(chart.dataLabels);
+	const labels = chartDataLabelsForm(chart);
 	const position = labels !== null && typeof labels === 'object' ? String(rec(labels).position ?? 'auto') : 'auto';
 	const type = String(chart.type ?? '').toLowerCase();
 	const foot = chartLabelsAtFoot(chart, chartOptionTarget(type));
@@ -360,17 +365,27 @@ function collectSamples(context: RuleSlide): TextSample[] {
 			const grid = tableGrid(item.value, item.path);
 			// DD-23: a header cell is drawn on the ground mixed toward the text (core tableHeaderColor), a body cell with no fill of its own on
 			// the ground itself: the card's fill in a card, else the slide (or surface) backdrop.
-			const header = tableHeaderColor(!onSurface && item.frameBox && !item.emphasis ? design.neutrals.card.hex : itemDesign.colors.background, itemDesign.colors.text);
+			const ground = !onSurface && item.frameBox && !item.emphasis ? design.neutrals.card.hex : itemDesign.colors.background;
+			const header = tableHeaderColor(ground, itemDesign.colors.text);
+			// OPF 0.40: the look of the table (table.style, design.table) gives its cells a fill and a text color under their own.
+			const look = item.tableLook, headerRows = Number(grid.hasHeaders), gap = tableGap(item.value);
+			const featured = new Set(item.tableHighlightColumns ?? []);
+			const paint = { ground, text: itemDesign.colors.text, highlight: resolveTextColor('highlight', itemDesign, itemDesign.colors.primary) || itemDesign.colors.primary };
 			for (const row of grid.rows)
 				for (const cell of row) {
-					const fillRef = resolveTextColor(cell.style.fill, itemDesign, '');
-					const cellBackdrop: BackdropSample = fillRef ? { colors: [fillRef], unknown: false } : cell.header ? { colors: [header], unknown: false } : backdrop;
+					const cellLook = look || gap ? tableCellLook(look ?? resolveTableLook([]), cell, { headerRows, gap, empty: cell.icon === undefined && tableKeyText(cell.value) === '' }) : undefined;
+					const drawn = cellLook || featured.has(cell.column) ? tableCellFill({ header: cell.header, style: cell.style, ...(cellLook ? { look: cellLook } : {}), ...(featured.has(cell.column) ? { highlighted: true as const } : {}) }, paint) : undefined;
+					const fillRef = drawn ? drawn.hex ?? resolveTextColor(drawn.ref, itemDesign, '') : resolveTextColor(cell.style.fill, itemDesign, '');
+					const cellBackdrop: BackdropSample = fillRef ? { colors: [fillRef], unknown: false } : cell.header && !drawn ? { colors: [header], unknown: false } : backdrop;
 					const cellGround = cellBackdrop === backdrop ? undefined : cellBackdrop.colors[0];
 					const cellPath = pointerOfDotted(cell.valuePath);
 					const stylePath = pointerOfDotted(cell.path) + '/style/color';
 					if (cell.style.color != null) {
 						const color = resolveTextColor(cell.style.color, itemDesign, itemDesign.colors.text, { ground: cellGround });
 						if (color) samples.push({ path: stylePath, color, sizePx: 15, bold: cell.header, backdrop: cellBackdrop, source: 'override', colorPath: stylePath, label: 'Table cell text' });
+					} else if (cellLook?.color !== undefined && !featured.has(cell.column) && tableKeyText(cell.value) !== '') {
+						const color = resolveTextColor(cellLook.color, itemDesign, itemDesign.colors.text, { ground: cellGround });
+						if (color) samples.push({ path: cellPath, color, sizePx: 15, bold: cell.header, backdrop: cellBackdrop, source: 'override', label: 'Table cell text' });
 					}
 					if (Array.isArray(cell.value))
 						cell.value.forEach((run: unknown, index: number) => {
@@ -382,8 +397,12 @@ function collectSamples(context: RuleSlide): TextSample[] {
 				}
 			continue;
 		}
-		const parts: { path: string; sizePx: number; color: string; label: string }[] = [];
+		const parts: { path: string; sizePx: number; color: string; label: string; colorPath?: string }[] = [];
 		const layoutOf = item.quoteLayout ?? item.metricLayout ?? item.timelineLayout;
+		// OPF 0.40: a metric's own `color` draws its value (and a unit on its line), resolved as the engines do.
+		const valueGround = onSurface ? itemDesign.colors.background : item.frameBox && !item.emphasis ? design.neutrals.card.hex : itemDesign.colors.background, ownValueColor = item.metricLayout ? rec(item.value).color : undefined;
+		const valueColor = ownValueColor === undefined ? undefined : resolveTextColor(ownValueColor, itemDesign, itemDesign.colors.text, { ground: valueGround });
+		const valueRole = (role: string) => role === 'value' || (role === 'unit' && item.metricLayout?.arrangement === 'inline-unit');
 		if (layoutOf)
 			for (const part of layoutOf.parts as readonly Rec[]) {
 				// #1304: a name on a solid block has a color chosen for the block's fill (timelineBlockShape); on a hollow one it is on the slide.
@@ -392,8 +411,9 @@ function collectSamples(context: RuleSlide): TextSample[] {
 				parts.push({
 					path: typeof part.path === 'string' && part.path.startsWith('slides.') ? pointerOfDotted(part.path) : itemPath,
 					sizePx: part.fit.fontSize / scale,
-					color: role === 'footer' ? itemDesign.colors.mutedText : item.timelineLayout ? timelineTextColor(part as { status?: 'done' | 'current' | 'planned' }, { background: itemDesign.colors.background, primary: itemDesign.colors.primary, text: itemDesign.colors.text, mutedText: itemDesign.colors.mutedText }) : itemDesign.colors.text,
+					color: role === 'footer' ? itemDesign.colors.mutedText : valueColor && valueRole(role) ? valueColor : item.timelineLayout ? timelineTextColor(part as { status?: 'done' | 'current' | 'planned' }, { background: itemDesign.colors.background, primary: itemDesign.colors.primary, text: itemDesign.colors.text, mutedText: itemDesign.colors.mutedText }) : itemDesign.colors.text,
 					label: item.field === 'quote' ? (role === 'footer' ? 'Quote attribution' : 'Quote') : item.field === 'metric' ? (role === 'value' ? 'Metric value' : 'Metric label') : 'Timeline text',
+					...(ownValueColor !== undefined && valueRole(role) ? { colorPath: `${itemPath}/color` } : {}),
 				});
 			}
 		else if (heading && ownHeadingColor(context, item.field) !== undefined) {
@@ -410,7 +430,7 @@ function collectSamples(context: RuleSlide): TextSample[] {
 		const owners = textValues({ [item.field]: item.value }, '').map((owner) => ({ ...owner, path: pointer(...splitPointer(itemPath), ...splitPointer(owner.path).slice(1)) }));
 		// #1595: a text whose every run names its own color draws nothing in the theme's color, so only those runs are judged.
 		const recolored = new Set(owners.filter((owner) => typeof owner.value !== 'string' && runsOf(owner).every((run) => !run.text.trim() || !!run.style.color && !!resolveTextColor(run.style.color, itemDesign, ''))).map((owner) => owner.path));
-		for (const part of parts) if (!recolored.has(part.path)) samples.push({ path: part.path, color: part.color, sizePx: part.sizePx, bold, backdrop, source: 'default', label: part.label });
+		for (const part of parts) if (!recolored.has(part.path)) samples.push({ path: part.path, color: part.color, sizePx: part.sizePx, bold, backdrop, ...(part.colorPath ? { source: 'override' as const, colorPath: part.colorPath } : { source: 'default' as const }), label: part.label });
 		for (const owner of owners) {
 			if (typeof owner.value === 'string') continue;
 			for (const run of runsOf(owner)) {
@@ -528,7 +548,7 @@ const contrastRules: ValidationRule[] = [
 								path: sample.path,
 								slide,
 								message: `${sample.label} sits on a background picture. Contrast cannot be guaranteed from the document (against the lightest or darkest possible pixels it is as low as ${worst.ratio.toFixed(1)}:1; ${needed}:1 is needed at this size).`,
-								help: `${slide.composition?.backgroundImage?.overlay ? 'Add' : 'Remove overlay: "none" so core draws its automatic scrim behind the text, add'} a full-frame overlay to the image background (design.background.overlay: a color and an opacity high enough that text passes on any picture), use a solid or gradient background behind text, or place text on a card.`,
+								help: `${slide.composition?.backgroundImage?.overlay ? 'Add' : 'Remove overlay: "none" so core draws its automatic scrim behind the text, add'} a full-frame overlay to the image background (design.background.image.overlay: a color and an opacity high enough that text passes on any picture), use a solid or gradient background behind text, or place text on a card.`,
 								measured: { ratio: round(worst.ratio), needed, textColor: sample.color },
 							});
 						}
@@ -590,7 +610,7 @@ const contrastRules: ValidationRule[] = [
 						path: /^(slides\.\d+\.)?design\.background$/.test(background) ? pointerOfDotted(background) : `${slide.path}/title`,
 						slide,
 						message: `Text sits on a background picture. Core draws an automatic scrim behind it (the slide background color ${scrim.color} at ${Math.round(scrim.opacity * 100)}%, ${scrim.form === 'band' ? 'a band across the text' : `a gradient from the ${scrim.edge} edge`}), so it reads at ${scrim.target}:1 or better over ${scrim.basis === 'sampled' ? 'the picture under it' : 'any picture'}.`,
-						help: 'Set design.background.overlay to choose your own scrim, or overlay: "none" to show the picture without one; contrast then depends on the picture.',
+						help: 'Set design.background.image.overlay to choose your own scrim, or overlay: "none" to show the picture without one; contrast then depends on the picture.',
 						measured: { ratio: round(scrim.contrast), needed: scrim.target, scrimOpacity: scrim.opacity, textColor: slide.design.colors.text },
 					});
 				}
@@ -612,7 +632,7 @@ const GENERIC_ALT = /^(image|picture|photo|photograph|graphic|img|icon|figure|sc
 const FILE_ALT = /(\.(png|jpe?g|gif|svg|webp|bmp|tiff?|heic|avif)$)|^(img|dsc|image|screenshot|screen shot|photo|pic)[ _-]?\d+/i;
 const GENERIC_CHART_ALT = /^((a|an|the)\s+)?([a-z-]+\s+){0,2}(chart|graph|plot|diagram|figure)$/i;
 const kindLabel = (kind: string) =>
-	({ chart: 'Chart', image: 'Image', video: 'Video', furniture: 'Header/footer image', speaker: 'Speaker photo', 'quote-photo': 'Quote photo', organization: 'Organization logo' })[kind] ?? 'Picture';
+	({ chart: 'Chart', image: 'Image', video: 'Video', furniture: 'Header/footer image', speaker: 'Speaker photo', 'quote-photo': 'Quote photo', 'quote-logo': 'Quote logo', organization: 'Organization logo' })[kind] ?? 'Picture';
 
 function altFixes(path: string, value: unknown): FindingFix[] {
 	const decorative: FindingFix =
@@ -750,7 +770,8 @@ const readingOrderRules: ValidationRule[] = [
 				const isAbove = (item: (typeof body)[number]) => item.box.y + item.box.height <= title!.box.y + 1 && item.box.x < title!.box.x + title!.box.width && title!.box.x < item.box.x + item.box.width;
 				// OPF 0.38.2: a layout with a picture at the slide's edge beside its title puts it at the top of a slide taller than it is wide.
 				const isTopPicture = (item: (typeof body)[number]) => composition.height > composition.width && (item.field === 'image' || item.field === 'video') && item.box.y <= 0 && item.box.x <= 0 && item.box.width >= composition.width;
-				const above = title && body.find((item) => isAbove(item) && !isTopPicture(item));
+				// OPF 0.40: a title the design sets under its content (design.title.position "bottom") is read first and drawn last on purpose.
+				const above = title && composition.design.title?.position !== 'bottom' && body.find((item) => isAbove(item) && !isTopPicture(item));
 				if (above) {
 					context.report(readingOrderRule, {
 						path: pointerOfDotted(above.path),
@@ -938,12 +959,30 @@ function chartBackdrop(slide: RuleSlide, payloadPath: string, compose: boolean):
 	return { fill: background, backdrop: backdrop && !backdrop.unknown ? backdrop : undefined, card: false, ...(engine !== undefined ? { engine } : {}) };
 }
 
-/** FR-20: a chart's authored colors with where each one is written: every `colors` entry, then `highlight.color` and `highlight.mutedColor`. */
-function authoredChartColors(chart: Rec, at: string): { entry: unknown; path: string; label: string; muted: boolean }[] {
+/** OPF 0.40: the names of a chart's plotted series, which `series[].name` names. */
+function plottedSeries(chart: Rec, document: unknown): string[] {
+	const resolved = Array.isArray(chart.series) ? resolveChartData(chart, document) : undefined;
+	return resolved?.ok ? resolved.columns.slice(resolved.hasX ? 2 : 1).map(String) : [];
+}
+
+/** OPF 0.40: the entries of `chart.series` a chart draws. */
+const seriesEntries = (chart: Rec): { series: Rec; index: number }[] => Array.isArray(chart.series) && chartTakesStyle(chart.type) ? chart.series.map((entry: unknown, index: number) => ({ series: rec(entry), index })) : [];
+
+/**
+ * FR-20: a chart's authored colors with where each one is written: every `colors` entry, then the series' own (`names` in plotted order; `slot`
+ * is the series' place in the palette), then `highlight.color` and `highlight.mutedColor`.
+ */
+function authoredChartColors(chart: Rec, at: string, names: readonly string[] = []): { entry: unknown; path: string; label: string; muted: boolean; slot?: number }[] {
 	const highlight = rec(chart.highlight);
 	const base = `${at}/chart`;
 	return [
-		...(Array.isArray(chart.colors) ? chart.colors.map((entry: unknown, index: number) => ({ entry, path: `${base}/colors/${index}`, label: `Chart color ${index + 1}`, muted: false })) : []),
+		...(Array.isArray(chart.colors) ? chart.colors.map((entry: unknown, index: number) => ({ entry, path: `${base}/colors/${index}`, label: `Chart color ${index + 1}`, muted: false, slot: index })) : []),
+		...seriesEntries(chart).flatMap(({ series, index }) => {
+			const line = chartSeriesRole(chart, String(series.name), names) === 'line', stroke = rec(series.stroke).color, slot = names.indexOf(String(series.name));
+			// An outline shows a pale fill's edge, so the fill alone need not stand out.
+			const own = line || stroke !== undefined ? { entry: stroke, path: `${base}/series/${index}/stroke/color` } : { entry: series.fill, path: `${base}/series/${index}/fill` };
+			return own.entry === undefined || own.entry === 'none' ? [] : [{ ...own, label: `The color of the series ${JSON.stringify(series.name)}`, muted: false, ...(slot >= 0 && (line || stroke === undefined) ? { slot } : {}) }];
+		}),
 		...(highlight.color !== undefined ? [{ entry: highlight.color, path: `${base}/highlight/color`, label: 'The highlight color', muted: false }] : []),
 		...(highlight.mutedColor !== undefined ? [{ entry: highlight.mutedColor, path: `${base}/highlight/mutedColor`, label: 'The muted color', muted: true }] : []),
 	];
@@ -976,8 +1015,8 @@ const chartRules: ValidationRule[] = [
 					// of its own (or its group's or region's), on the surface's fill.
 					const design = chartDesign(slide, payload.path);
 					const surface = design.colors.background;
-					const paletteContext = chartColorContext(design);
-					const palette = chartPaletteForFill(surface, context.chartPalette ?? chartSeriesPalette(slide.design.colorScheme, chart.colors, paletteContext), { legible: context.chartPalette === undefined ? chartSchemeSeries(chart.colors, slide.design.colorScheme, paletteContext) : undefined, soften: context.chartPalette === undefined, asWritten: chartColorsAsWritten(chart) });
+					const paletteContext = chartColorContext(design), colors = slices ? chart.colors : chartSeriesColors(chart, data.columns.slice(1).map(String));
+					const palette = chartPaletteForFill(surface, context.chartPalette ?? chartSeriesPalette(slide.design.colorScheme, colors, paletteContext), { legible: context.chartPalette === undefined ? chartSchemeSeries(colors, slide.design.colorScheme, paletteContext) : undefined, soften: context.chartPalette === undefined, asWritten: chartColorsAsWritten(chart) });
 					if (!palette.length) continue;
 					// LH-161: a pie's or doughnut's last slice is moved off the first (at most 20 L*) when they would read as one tone, else every slice gets a
 					// surface-colored border, which separates the pair by shape (core chartSlicePlan), as the engines draw it.
@@ -1021,7 +1060,7 @@ const chartRules: ValidationRule[] = [
 			for (const slide of context.slides)
 				for (const payload of slidePayloads(slide.slide, slide.path)) {
 					const chart = rec(payload.node.chart);
-					const entries = authoredChartColors(chart, payload.path === slide.path ? slide.path : payload.path);
+					const names = plottedSeries(chart, context.document), entries = authoredChartColors(chart, payload.path === slide.path ? slide.path : payload.path, names);
 					if (!entries.length) continue;
 					// FR-20: measured against what the chart stands on (chartBackdrop: the card, else the backdrop under the chart box).
 					const { fill, backdrop, card, engine } = chartBackdrop(slide, payload.path, true);
@@ -1046,15 +1085,14 @@ const chartRules: ValidationRule[] = [
 					// FR-20 (owner, 2026-12-19, defect 4): under adjust the color measured is the one the engines draw (core chartPaletteForFill and
 					// chartHighlightColors with the same backdrop), against every color of the backdrop.
 					const scheme = slide.design.colorScheme;
-					const drawnPalette = asWritten ? undefined : chartPaletteForFill(fill, chartSeriesPalette(scheme, chart.colors, colorContext), { legible: chartSchemeSeries(chart.colors, scheme, colorContext), ...(engine !== undefined ? { backdrop: engine } : {}) });
+					const drawnPalette = asWritten ? undefined : chartPaletteForFill(fill, chartSeriesPalette(scheme, chartSeriesColors(chart, names), colorContext), { legible: chartSchemeSeries(chartSeriesColors(chart, names), scheme, colorContext), ...(engine !== undefined ? { backdrop: engine } : {}) });
 					const drawnAccent = asWritten ? undefined : chartHighlightColors(fill, design.colors.primary, design.colors.text, chartHighlightAuthored(chart, scheme, colorContext, engine)).accent;
 					resolved.forEach((color, index) => {
-						const { path, label, muted } = entries[index]!;
+						const { path, label, muted, slot } = entries[index]!;
 						// Unresolved colors are opf/chart-color-unresolved; translucent ones are not measured.
 						if (color === undefined || color.length === 9) return;
 						const floor = muted ? CHART_HIGHLIGHT_MUTED_MIN_CONTRAST : 3;
-						const at = /\/colors\/(\d+)$/.exec(path);
-						const drawn = (muted ? undefined : at ? drawnPalette?.[Number(at[1])] : drawnAccent) ?? color;
+						const drawn = (muted || /\/stroke\/color$/.test(path) && slot === undefined ? undefined : slot !== undefined ? drawnPalette?.[slot] : drawnAccent) ?? color;
 						const drawnHex = normalizeHexColor(drawn) ?? drawn;
 						const worst = worstContrast(drawnHex, backdrop);
 						if (worst.ratio >= floor) return;
@@ -1094,13 +1132,21 @@ const chartRules: ValidationRule[] = [
 							const color = rec(rec(line).stroke).color;
 							return color === undefined ? [] : [{ entry: color, path: `${root}/chart/${field}/${index}/stroke/color`, label: `The stroke color of ${field === 'errorBars' ? 'error bars' : 'reference line'} ${index + 1}`, muted: false, stroke: true }];
 						}));
-					const entries = [...authoredChartColors(chart, root).map((entry) => ({ ...entry, stroke: false })), ...strokes];
+					// OPF 0.40: the lines and labels of the axes, the markers and labels of single series, and the chart's labels.
+					const part = (entry: unknown, at: string, label: string) => entry === undefined || entry === 'none' ? [] : [{ entry, path: `${root}/chart/${at}`, label, muted: false, stroke: true }];
+					const labelParts = (labels: Rec, at: string, whose: string) => [...part(labels.color, `${at}/color`, `The color of ${whose}`), ...part(labels.chip, `${at}/chip`, `The box color of ${whose}`)];
+					const styles = !chartTakesStyle(chart.type) ? [] : (['category', 'value', 'secondary'] as const).flatMap((axis) => {
+						const style = rec(rec(chart.axes)[axis]);
+						return (['gridlines', 'labels', 'line'] as const).flatMap((key) => part(rec(style[key]).color, `axes/${axis}/${key}/color`, `The color of the ${axis} axis's ${key}`));
+					});
+					styles.push(...seriesEntries(chart).flatMap(({ series, index }) => [...part(rec(series.marker).fill, `series/${index}/marker/fill`, `The marker color of the series ${JSON.stringify(series.name)}`), ...labelParts(rec(series.dataLabels), `series/${index}/dataLabels`, `the labels of the series ${JSON.stringify(series.name)}`)]), ...labelParts(rec(chart.dataLabels), 'dataLabels', 'the data labels'));
+					const entries = [...authoredChartColors(chart, root).map((entry) => ({ ...entry, stroke: false })), ...strokes, ...styles];
 					if (!entries.length) continue;
 					const resolved = resolveChartColors(entries.map(({ entry }) => entry), slide.design.colorScheme, chartColorContext(chartDesign(slide, payload.path)));
 					resolved.forEach((color, index) => {
 						if (color !== undefined) return;
 						const { entry, path, label, muted, stroke } = entries[index]!;
-						const instead = stroke ? 'the default line color is used' : muted ? 'the default muted color is used' : label === 'The highlight color' ? 'the primary color is used' : 'the palette color of that position is used';
+						const instead = stroke ? /stroke\/color$|gridlines|line\/color$/.test(path) ? 'the default line color is used' : 'the default color is used' : muted ? 'the default muted color is used' : label === 'The highlight color' ? 'the primary color is used' : 'the palette color of that position is used';
 						context.report(chartColorUnresolvedRule, {
 							path,
 							slide,

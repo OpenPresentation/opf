@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Comments",
+  "slides": [
+    {
+      "id": "results",
+      "title": "Results",
+      "blocks": [
+        {
+          "id": "pass-rate",
+          "metric": {
+            "value": "94%",
+            "label": "Pass rate"
+          }
+        }
+      ]
+    }
+  ],
+  "comments": [
+    {
+      "slide": "results",
+      "text": "Check this."
+    }
+  ]
+}

@@ -12,9 +12,11 @@
 // them, as `ensureDiagrams` does for diagram types. Every icon is normalized to one form: path commands (M, L, C, Z only) in a
 // 24 x 24 viewBox, which the preview draws as SVG paths and the PPTX export as a native custom geometry. An SVG that is not one
 // color (a monochrome icon: one paint, or `currentColor`) is a picture with its own colors.
+import { presetOfShape } from './block-settings.js';
 import { applyHslTransforms, colorContrast, hexSaturation, normalizeHexColor, readableSchemeColor, softTint, type ResolvedColorRoles } from './color.js';
 import { ICON_SOURCE } from './image-source.js';
 import { gridCells } from './grid-cells.js';
+import { tableRows } from './table.js';
 import { parseLogoName, resolveOrganizationLogo } from './logos.js';
 import { pictureReads, rememberedPicture, rememberedPictures } from './picture-names.js';
 
@@ -493,8 +495,16 @@ export function documentIcons(input: unknown): { path: string; value: unknown }[
   const payload = (value: unknown, path: string, depth: number) => {
     if (!isRec(value) || depth > 40) return;
     add(value.icon, `${path}.icon`);
-    if (isRec(value.metric)) add(value.metric.icon, `${path}.metric.icon`);
+    if (isRec(value.metric)) { add(value.metric.icon, `${path}.metric.icon`); if (isRec(value.metric.gauge)) add(value.metric.gauge.icon, `${path}.metric.gauge.icon`); }
+    // OPF 0.40: the icon a pictogram chart repeats.
+    if (isRec(value.chart) && isRec(value.chart.pictogram)) add(value.chart.pictogram.icon, `${path}.chart.pictogram.icon`);
     if (Array.isArray(value.list)) value.list.forEach((entry, index) => { if (isRec(entry)) add(entry.icon, `${path}.list.${index}.icon`); });
+    // OPF 0.40: the icons in a table's cells.
+    if (isRec(value.table)) {
+      const cells = (row: readonly unknown[], at: string) => { row.forEach((cell, index) => { if (isRec(cell)) add(cell.icon, `${at}.${index}.icon`); }); };
+      if (Array.isArray(value.table.columns)) cells(value.table.columns, `${path}.table.columns`);
+      for (const row of tableRows(value.table, `${path}.table`)) cells(row.cells, row.cellsPath);
+    }
     if (Array.isArray(value.blocks)) value.blocks.forEach((block, index) => { payload(block, `${path}.blocks.${index}`, depth + 1); });
   };
   // A slide holds root payload fields (items, metric) or blocks, as a group does; a block placed in a cell of its grid is one of them.
@@ -517,8 +527,8 @@ export function documentIcons(input: unknown): { path: string; value: unknown }[
  */
 export function unusedChips(input: unknown): string[] {
   const found: string[] = [];
-  // A shape block's icon takes no chip (its `icon.color` colors it): a preset with no `image`, or a custom `path`, and no group (isShapeBlock).
-  const shapeBlock = (value: Record<string, unknown>) => !Array.isArray(value.blocks) && value.image === undefined && (value.type === 'shape' || typeof value.shape === 'string' || value.path !== undefined);
+  // A shape block's icon takes no chip (its `icon.color` colors it): a `shape` with no `image`, and no group (isShapeBlock).
+  const shapeBlock = (value: Record<string, unknown>) => !Array.isArray(value.blocks) && value.image === undefined && (value.type === 'shape' || value.shape !== undefined);
   const hasIcon = (value: unknown, depth: number): boolean => {
     if (!isRec(value) || depth > 40) return false;
     if ((iconName(value.icon) !== undefined && !shapeBlock(value)) || (isRec(value.metric) && iconName(value.metric.icon) !== undefined)) return true;
@@ -809,7 +819,7 @@ export function embedIcons(document: unknown, options: IconOptions = {}): { docu
   const groups = new Map<string, Rec>();
   const groupFor = (origin: string): Rec | undefined => {
     const current = isRec(catalogs.default) ? catalogs.default as Rec : undefined;
-    const name = catalogs.default === false || (current && typeof current.source === 'string' && current.source !== origin) ? 'custom' : 'default';
+    const name = catalogs.default === 'none' || (current && typeof current.source === 'string' && current.source !== origin) ? 'custom' : 'default';
     if (!groups.has(name)) {
       const base: Rec = isRec(catalogs[name]) ? { ...catalogs[name] as Rec } : {};
       if (name === 'default' && base.source === undefined) base.source = origin;
@@ -874,7 +884,7 @@ export interface IconChipSpec { shape?: string; fill?: unknown; color?: unknown;
 export function iconChipSpec(value: unknown): IconChipSpec | undefined {
   if (value === 'none') return { shape: 'none' };
   if (!isRec(value)) return undefined;
-  return { ...(typeof value.shape === 'string' ? { shape: value.shape } : {}), ...(value.fill !== undefined ? { fill: value.fill } : {}), ...(value.color !== undefined ? { color: value.color } : {}) };
+  return { ...(typeof value.shape === 'string' ? { shape: presetOfShape(value.shape) ?? value.shape } : {}), ...(value.fill !== undefined ? { fill: value.fill } : {}), ...(value.color !== undefined ? { color: value.color } : {}) };
 }
 /**
  * OPF 0.38 (A3): the look one `icon` value writes ({ name, color, size, chip }, or design.icon): its chip's fields, its `size`, and its

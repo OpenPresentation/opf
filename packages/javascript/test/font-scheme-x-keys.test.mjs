@@ -30,6 +30,6 @@ test('another unknown key is refused, with or without an x- key beside it', () =
 });
 
 test('a nested eastAsian block still refuses unknown keys, x- included', () => {
-	const report = validateCatalogRecord('fontSchemes', { ...base, eastAsian: { major: 'MS Gothic', 'x-note': 1 } });
+	const report = validateCatalogRecord('fontSchemes', { ...base, eastAsian: { heading: 'MS Gothic', 'x-note': 1 } });
 	assert.equal(report.valid, false);
 });

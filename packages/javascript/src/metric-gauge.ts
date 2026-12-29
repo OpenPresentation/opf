@@ -38,6 +38,13 @@ export const METRIC_GAUGE_MIN_WIDTH_PX = 96;
 export const METRIC_GAUGE_MAX_WIDTH_PX = 640;
 /** The room a value in the arc's bowl keeps from the track's inner edge, as a share of the arc's outer radius (supervisor, 2026-11-26). */
 export const METRIC_GAUGE_BOWL_GAP = 1 / 8;
+/** OPF 0.40: a gauge's looks (`gauge.style`); `arc` is the default. */
+export const METRIC_GAUGE_STYLES = ['arc', 'ring', 'bar', 'icons'] as const;
+export type MetricGaugeStyle = typeof METRIC_GAUGE_STYLES[number];
+/** OPF 0.40: a ring's thickness as a share of its outer radius, and the widest ring drawn, in reference pixels. */
+export const METRIC_GAUGE_RING_THICKNESS = 0.22, METRIC_GAUGE_RING_MAX_PX = 320;
+/** OPF 0.40: the most icons that stand for one unit each; a longer range, or one that is not a whole number, is drawn as METRIC_GAUGE_TENTHS icons. */
+export const METRIC_GAUGE_MAX_ICONS = 50, METRIC_GAUGE_TENTHS = 10;
 
 const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
@@ -45,6 +52,10 @@ const NAMES: ReadonlySet<string> = new Set(SCHEME_COLOR_NAMES);
 
 /** What layout needs to draw a gauge: the range, the number drawn, the sorted bands, the target and the ends' labels. */
 export interface MetricGaugeInput {
+  /** OPF 0.40: absent for the arc. */
+  style?: Exclude<MetricGaugeStyle, 'arc'>;
+  /** OPF 0.40: the icon reference the `icons` style repeats; absent, filled circles. */
+  icon?: string;
   min: number;
   max: number;
   /** The number the metric shows (its computed or written value). */
@@ -56,12 +67,13 @@ export interface MetricGaugeInput {
 }
 
 /** The authored gauge of a metric, read leniently (as engines draw it): undefined when the metric has none or it has no finite `max`. */
-export function metricGaugeSpec(metric: unknown): { min: number; max: number; bands: ChartBandSpec[]; target?: number } | undefined {
+export function metricGaugeSpec(metric: unknown): { style?: Exclude<MetricGaugeStyle, 'arc'>; icon?: string; min: number; max: number; bands: ChartBandSpec[]; target?: number } | undefined {
   if (!record(metric) || !record(metric.gauge)) return undefined;
   const gauge = metric.gauge;
   if (!finite(gauge.max)) return undefined;
   const min = finite(gauge.min) ? gauge.min : 0;
-  return { min, max: gauge.max, bands: readChartBands(gauge.bands), ...(finite(gauge.target) ? { target: gauge.target } : {}) };
+  const style = METRIC_GAUGE_STYLES.find((name) => name === gauge.style);
+  return { ...(style && style !== 'arc' ? { style } : {}), ...(style === 'icons' && typeof gauge.icon === 'string' && gauge.icon.trim() ? { icon: gauge.icon } : {}), min, max: gauge.max, bands: readChartBands(gauge.bands), ...(finite(gauge.target) ? { target: gauge.target } : {}) };
 }
 
 /** A number written as a metric's value is: with the value's number format when it has one, else the metric's number rules (grouped by the deck language). */
@@ -78,7 +90,7 @@ export function metricGaugeInput(metric: unknown, resolved: Pick<ResolvedMetric,
   const number = resolved.value?.isNumber ? resolved.value.number : undefined;
   if (!spec || !(spec.max > spec.min) || number === undefined || !Number.isFinite(number)) return undefined;
   const format = resolved.value?.format;
-  return { min: spec.min, max: spec.max, value: number, bands: spec.bands, ...(spec.target !== undefined ? { target: spec.target } : {}), ends: [metricGaugeNumber(spec.min, format, language), metricGaugeNumber(spec.max, format, language)] };
+  return { ...(spec.style ? { style: spec.style } : {}), ...(spec.icon ? { icon: spec.icon } : {}), min: spec.min, max: spec.max, value: number, bands: spec.bands, ...(spec.target !== undefined ? { target: spec.target } : {}), ends: [metricGaugeNumber(spec.min, format, language), metricGaugeNumber(spec.max, format, language)] };
 }
 
 /**
@@ -126,6 +138,18 @@ export interface MetricGaugeEnd { text: string; x: number; baseline: number; fon
  * in the arc's bowl.
  */
 export interface MetricGaugeLayout {
+  /** OPF 0.40: absent for the arc. */
+  style?: Exclude<MetricGaugeStyle, 'arc'>;
+  /** OPF 0.40: a bar's track; `center` is its middle and `thickness` its height. */
+  track?: LayoutBox;
+  /** OPF 0.40: the squares of the `icons` style in reading order, how many of them the value fills, and the icon it repeats. */
+  cells?: LayoutBox[];
+  filled?: number;
+  icon?: string;
+  /** OPF 0.40: the icon resolves to a one-color glyph, which composition lists among the slide's icons; the gauge draws no circles for it. */
+  glyph?: true;
+  /** OPF 0.40: a bar or icons that fill from the right, in a right-to-left metric. */
+  rtl?: true;
   min: number;
   max: number;
   value: number;
@@ -139,7 +163,8 @@ export interface MetricGaugeLayout {
   /** The authored index of the band the value falls in, when it falls in one. */
   valueBand?: number;
   target?: { value: number; share: number };
-  ends: [MetricGaugeEnd, MetricGaugeEnd];
+  /** Empty for a ring and for icons. */
+  ends: MetricGaugeEnd[];
   endStyle: TextStyle;
   /** The value (and a unit beside it) stands inside the arc's bowl. */
   inBowl: boolean;
@@ -171,11 +196,25 @@ export interface MetricGaugeColors extends ChartBandColors {
   primary: string;
   /** The secondary text color, for the ends' labels. */
   muted: string;
+  /** The scheme's own light1, on every background: the value arc's outline, as PowerPoint outlines a doughnut's slices. */
+  light: string;
 }
 
-/** One arc of a gauge as PowerPoint's `blockArc` preset: its part name, its square frame, its adjustments (OPF units: degrees, and a fraction of the frame), its fill. */
+/** OPF 0.40: the number of icons the `icons` style draws for a range, and how many of them `value` fills (rounded). */
+export function metricGaugeCount(input: Pick<MetricGaugeInput, 'min' | 'max' | 'value'>): { count: number; filled: number } {
+  const range = input.max - input.min, count = Number.isInteger(range) && range <= METRIC_GAUGE_MAX_ICONS ? range : METRIC_GAUGE_TENTHS;
+  return { count, filled: Math.round(metricGaugeShare(input.value, input.min, input.max) * count) };
+}
+
+/**
+ * One filled part of a gauge as a PowerPoint preset. An arc or a part of a ring is a `blockArc` (the default `shape`), a whole ring a `donut`,
+ * a bar's parts `roundRect` or `rect`, and a circle of the `icons` style an `ellipse` (OPF 0.40). For a `blockArc`: its part name, its square frame, its adjustments (OPF units: degrees, and a fraction of the frame), its fill. */
 export interface MetricGaugeArc {
   part: string;
+  /** OPF 0.40: the preset; absent, `blockArc`. */
+  shape?: 'donut' | 'roundRect' | 'rect' | 'ellipse';
+  /** OPF 0.40: the one adjustment of a `donut` (its thickness) or a `roundRect` (its corner), as a share of the frame's shorter side. */
+  adj?: number;
   role: 'track' | 'band' | 'value';
   /** The authored band index of a band segment. */
   band?: number;
@@ -183,6 +222,8 @@ export interface MetricGaugeArc {
   /** `adj1` the start angle and `adj2` the end angle (degrees clockwise from east, as DrawingML), `adj3` the thickness as a share of the frame. */
   adjust: { adj1: number; adj2: number; adj3: number };
   fill: string;
+  /** The value arc's outline; the track and the bands have none. */
+  line?: { color: string; width: number };
   /** The preset's outline at that frame and those adjustments (core presetGeometry), as SVG path data relative to the frame's top left. */
   d: string;
 }
@@ -292,6 +333,7 @@ export function blockArcPath(size: number, adjust: { adj1: number; adj2: number;
  */
 export function metricGaugeDrawing(gauge: MetricGaugeLayout, colors: MetricGaugeColors): MetricGaugeDrawing {
   const { center, radius: r, thickness: t } = gauge;
+  if (gauge.style) return metricGaugeStyleDrawing(gauge, colors);
   const frame = (radius: number): LayoutBox => ({ x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius });
   const segment = (start: number, end: number, radius: number, thickness: number) => ({ adj1: metricGaugeAngle(start), adj2: metricGaugeAngle(end), adj3: round(thickness / (2 * radius)) });
   const arcs: Omit<MetricGaugeArc, 'd'>[] = [];
@@ -304,7 +346,8 @@ export function metricGaugeDrawing(gauge: MetricGaugeLayout, colors: MetricGauge
   if (last < 1) arcs.push({ part: 'gauge track', role: 'track', frame: frame(r), adjust: segment(last, 1, r, t), fill: metricGaugeTrackFillFor(colors, value).toUpperCase() });
   if (gauge.fill > 0) {
     const inner = t * METRIC_GAUGE_VALUE_SHARE, radius = r - (t - inner) / 2;
-    arcs.push({ part: 'gauge value', role: 'value', frame: frame(radius), adjust: segment(0, gauge.fill, radius, inner), fill: value });
+    arcs.push({ part: 'gauge value', role: 'value', frame: frame(radius), adjust: segment(0, gauge.fill, radius, inner), fill: value,
+      line: { color: colors.light.slice(0, 7).toUpperCase(), width: gauge.targetWidth } });
   }
   const middle = r - t / 2, half = t * METRIC_GAUGE_TARGET_LENGTH / 2;
   const target = gauge.target ? (() => {
@@ -313,5 +356,55 @@ export function metricGaugeDrawing(gauge: MetricGaugeLayout, colors: MetricGauge
   })() : undefined;
   const muted = colors.muted.slice(0, 7).toUpperCase();
   const outlined = arcs.map((arc): MetricGaugeArc => ({ ...arc, d: blockArcPath(arc.frame.width, arc.adjust) }));
-  return { arcs: outlined, ...(target ? { target } : {}), ends: [{ part: 'gauge min', color: muted, end: gauge.ends[0] }, { part: 'gauge max', color: muted, end: gauge.ends[1] }] };
+  return { arcs: outlined, ...(target ? { target } : {}), ends: gaugeEnds(gauge, muted) };
+}
+
+const gaugeEnds = (gauge: MetricGaugeLayout, color: string) => gauge.ends.map((end, index) => ({ part: index ? 'gauge max' : 'gauge min', color, end }));
+const NO_ADJUST = { adj1: 0, adj2: 0, adj3: 0 };
+const circle = (c: number, r: number, sweep: 0 | 1) => `M ${round(c - r)} ${round(c)} A ${round(r)} ${round(r)} 0 1 ${sweep} ${round(c + r)} ${round(c)} A ${round(r)} ${round(r)} 0 1 ${sweep} ${round(c - r)} ${round(c)} Z`;
+
+/** OPF 0.40: the drawing plan of a ring, a bar or icons, in the arc's part names and colors (an icon's circles are `gauge icon <n>`). */
+function metricGaugeStyleDrawing(gauge: MetricGaugeLayout, colors: MetricGaugeColors): MetricGaugeDrawing {
+  const { center, radius: r, thickness: t } = gauge, value = metricGaugeValueFill(gauge, colors), rest = metricGaugeTrackFillFor(colors, value).toUpperCase();
+  const muted = colors.muted.slice(0, 7).toUpperCase(), ink = colors.text.slice(0, 7).toUpperCase(), ends = gaugeEnds(gauge, muted);
+  if (gauge.style === 'icons') {
+    if (gauge.glyph) return { arcs: [], ends };
+    return { arcs: gauge.cells!.map((cell, index): MetricGaugeArc => {
+      const size = cell.width * 0.8, frame = { x: cell.x + (cell.width - size) / 2, y: cell.y + (cell.height - size) / 2, width: size, height: size }, filled = index < gauge.filled!;
+      return { part: `gauge icon ${index + 1}`, shape: 'ellipse', role: filled ? 'value' : 'track', frame, adjust: NO_ADJUST, fill: filled ? value : rest, d: circle(size / 2, size / 2, 1) };
+    }), ends };
+  }
+  const rungs = metricGaugeNeutralContrasts(colors, value), last = gauge.bands.length ? gauge.bands[gauge.bands.length - 1]!.end : 0;
+  const bandFill = (band: MetricGaugeBand) => (band.color === undefined ? neutralFill(colors.surface, colors.text, rungs[Math.max(0, band.neutral ?? 0) % rungs.length]!) : chartBandFill(band, colors)).toUpperCase();
+  // Without bands the value covers the track; over bands it is narrower, so they stay visible around it.
+  const inner = gauge.bands.length ? t * METRIC_GAUGE_VALUE_SHARE : t, arcs: MetricGaugeArc[] = [];
+  const target = (x1: number, y1: number, x2: number, y2: number) => ({ target: { part: 'gauge target', x1: round(x1), y1: round(y1), x2: round(x2), y2: round(y2), width: gauge.targetWidth, color: ink } });
+  if (gauge.style === 'ring') {
+    const angle = (share: number) => round((270 + 360 * share) % 360);
+    const add = (part: string, role: MetricGaugeArc['role'], start: number, end: number, radius: number, thickness: number, fill: string, band?: number) => {
+      const size = 2 * radius, frame = { x: center.x - radius, y: center.y - radius, width: size, height: size }, share = round(thickness / size), own = { part, role, frame, fill, ...(band === undefined ? {} : { band }) };
+      if (end - start >= 1 - 1e-6) { arcs.push({ ...own, shape: 'donut', adj: share, adjust: NO_ADJUST, d: `${circle(radius, radius, 1)} ${circle(radius, radius - thickness, 0)}` }); return; }
+      const adjust = { adj1: angle(start), adj2: angle(end), adj3: share };
+      arcs.push({ ...own, adjust, d: blockArcPath(size, adjust) });
+    };
+    gauge.bands.forEach((band, index) => { if (band.end > band.start) add(`gauge band ${index + 1}`, 'band', band.start, band.end, r, t, bandFill(band), band.index); });
+    if (last < 1) add('gauge track', 'track', last, 1, r, t, rest);
+    if (gauge.fill > 0) add('gauge value', 'value', 0, gauge.fill, r - (t - inner) / 2, inner, value);
+    if (!gauge.target) return { arcs, ends };
+    const turn = (270 + 360 * gauge.target.share) * Math.PI / 180, half = t * METRIC_GAUGE_TARGET_LENGTH / 2, middle = r - t / 2, at = (radius: number) => [center.x + radius * Math.cos(turn), center.y + radius * Math.sin(turn)] as const;
+    return { arcs, ends, ...target(...at(middle - half), ...at(middle + half)) };
+  }
+  const track = gauge.track!, x = (share: number) => gauge.rtl ? track.x + track.width * (1 - share) : track.x + track.width * share;
+  const add = (part: string, role: MetricGaugeArc['role'], start: number, end: number, height: number, fill: string, band?: number) => {
+    // A rounded value is never shorter than it is high, so a small share still shows both round ends.
+    const rounded = !gauge.bands.length, width = Math.max(Math.abs(x(end) - x(start)), rounded ? Math.min(height, track.width) : 0), left = gauge.rtl ? x(start) - width : x(start), c = height / 2, w = round(width), h = round(height), k = round(c);
+    arcs.push({ part, shape: rounded ? 'roundRect' : 'rect', ...(rounded ? { adj: 0.5 } : {}), role, frame: { x: left, y: track.y + (track.height - height) / 2, width, height }, adjust: NO_ADJUST, fill, ...(band === undefined ? {} : { band }),
+      d: rounded ? `M ${k} 0 L ${round(width - c)} 0 A ${k} ${k} 0 0 1 ${round(width - c)} ${h} L ${k} ${h} A ${k} ${k} 0 0 1 ${k} 0 Z` : `M 0 0 L ${w} 0 L ${w} ${h} L 0 ${h} Z` });
+  };
+  gauge.bands.forEach((band, index) => { if (band.end > band.start) add(`gauge band ${index + 1}`, 'band', band.start, band.end, t, bandFill(band), band.index); });
+  if (last < 1) add('gauge track', 'track', last, 1, t, rest);
+  if (gauge.fill > 0) add('gauge value', 'value', 0, gauge.fill, inner, value);
+  if (!gauge.target) return { arcs, ends };
+  const at = x(gauge.target.share), half = t * METRIC_GAUGE_TARGET_LENGTH / 2;
+  return { arcs, ends, ...target(at, center.y - half, at, center.y + half) };
 }

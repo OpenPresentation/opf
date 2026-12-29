@@ -17,12 +17,16 @@
 //
 // An explicit option wins: `dataLabels` and `legend` keep the chart as authored (no default labels, no list, no names), `colors` keeps
 // a waterfall's palette positions. PPTX import does not write these defaults back as options.
+import { chartAxisTitle } from './chart-series.js';
 import {chartAxisScale, chartTextSize, stackCategoryValues, waterfallSteps, type ChartValueAxis} from './chart-axis.js';
 import {chartNumber, numberFormatError, resolveChartData, type ResolvedChartData} from './chart-data.js';
 import {hasNumberFormatSections} from './variables.js';
 import type {ChartLayerFocus} from './chart-focus.js';
 import type {ChartLayerRows} from './chart-rows.js';
 import {chartBarGeometry, chartValueAxisHidden, columnGroups, columnValueLabel, valueLabel, type ChartLayer, type ChartLayerGeometry, type ChartLayerHeader, type ChartLayerSlices, type ChartPlotInset} from './chart-layer.js';
+import type {ChartAxisName} from './chart-series.js';
+import {chartAxisStyle} from './chart-style.js';
+import {chartBarGapWidth, chartLabelFontPx, chartSliceForm, chartSliceRadius} from './chart-form.js';
 import {chartLabelText, chartOptionTarget, formatChartLabelPercent, resolveChartOptions, type ChartLabelContent} from './chart-options.js';
 import {BREAKABLE, categoryLabelLines, categoryLabelWidth, chartPlotInset, tickLabel, type ChartPlotGeometry} from './chart-plot.js';
 
@@ -125,10 +129,10 @@ export function chartWaterfall(chart: unknown, data: ResolvedChartData, geometry
     const widest = Math.max(0, ...values.map((value, index) => value === null ? 0 : geometry.measure(waterfallLabelText(value, format, roles[index]!, group, geometry.language), fontPx, roles[index] === 'total' ? 700 : 400)));
     if (widest + fontPx * 0.25 > band) labels = false;
   }
-  const titled = record(chart.axisTitles) && nonBlank(chart.axisTitles.value) !== undefined;
+  const titled = chartAxisTitle(chart, 'value') !== undefined;
   const valueAxis = !labels || titled;
   const waterfall: ChartLayerWaterfall = {roles, labels, valueAxis, colors: chart.colors === undefined};
-  const caption = valueAxis || geometry.captioned || !usable(box, scale) ? undefined : (record(chart.axisTitles) ? nonBlank(chart.axisTitles.value) : undefined) ?? (label(data.columns[column]) || undefined);
+  const caption = valueAxis || geometry.captioned || !usable(box, scale) ? undefined : chartAxisTitle(chart, 'value') ?? (label(data.columns[column]) || undefined);
   return {waterfall, ...(caption ? {header: captionHeader(caption, geometry)} : {})};
 }
 
@@ -198,7 +202,7 @@ export function chartValueList(chart: unknown, data: ResolvedChartData, geometry
   const listWidth = Math.max(needed, Math.min(area.width * 0.45, needed * 1.5)), between = 2 * fontPx;
   const pieWidth = area.width - listWidth - between;
   if (pieWidth <= 0) return undefined;
-  const header = (record(chart.axisTitles) ? nonBlank(chart.axisTitles.value) : undefined) ?? (label(data.columns[1]) || undefined);
+  const header = chartAxisTitle(chart, 'value') ?? (label(data.columns[1]) || undefined);
   const headerHeight = header ? lineHeight : 0;
   const pitch = Math.min(lineHeight * 2.4, (area.height - headerHeight) / entries.length);
   if (pitch < lineHeight * 1.25) return undefined;
@@ -213,8 +217,9 @@ export function chartValueList(chart: unknown, data: ResolvedChartData, geometry
   // the box (a pie that fills its share is placed as before).
   const offset = Math.max(0, (pieWidth - 2 * radius) / 2);
   const pie = mirror({x: area.x + offset, y: area.y + area.height / 2 - radius, width: 2 * radius, height: 2 * radius});
+  const form = chartSliceForm(chart, data.rows, data.columns.length - 1);
   const listX = area.x + offset + 2 * radius + between, listHeight = headerHeight + entries.length * pitch, top = area.y + (area.height - listHeight) / 2;
-  const hole = type === 'doughnut' ? doughnutHole(pie, entries, options.focus?.categories ?? [], {fontPx, textHeight: metrics(box, scale, geometry.minFontSizePx).textHeight, measure: geometry.measure}) : undefined;
+  const hole = type === 'doughnut' ? doughnutHole(pie, chartSliceRadius(radius, form) * form.hole, entries, options.focus?.categories ?? [], {fontPx, textHeight: metrics(box, scale, geometry.minFontSizePx).textHeight, measure: geometry.measure}) : undefined;
   return {
     pie,
     ...(hole ? {hole} : {}),
@@ -248,8 +253,9 @@ export interface ChartLayerDoughnut {
 export function chartDoughnut(chart: unknown, data: ResolvedChartData, geometry: ChartLayerGeometry, layer: ChartLayer | undefined): ChartLayerDoughnut | undefined {
   if (!record(chart) || !data.ok || data.columns.length < 2 || !data.rows.length) return undefined;
   if (typeOf(chart) !== 'doughnut') return undefined;
+  const form = chartSliceForm(chart, data.rows, data.columns.length - 1);
   const of = (pie: Box): ChartLayerDoughnut => {
-    const doughnut: ChartLayerDoughnut = {pie, hole: {cx: pie.x + pie.width / 2, cy: pie.y + pie.height / 2, r: pie.width / 4}};
+    const doughnut: ChartLayerDoughnut = {pie, hole: {cx: pie.x + pie.width / 2, cy: pie.y + pie.height / 2, r: chartSliceRadius(pie.width / 2, form) * form.hole}};
     const labels = doughnutLabelFit(chart, data, geometry, pie);
     return labels ? {...doughnut, labels} : doughnut;
   };
@@ -272,12 +278,14 @@ function doughnutLabelFit(chart: unknown, data: ResolvedChartData, geometry: Cha
   const values = data.rows.map(row => chartNumber(row[1]));
   const total = values.reduce<number>((sum, value) => sum + (value !== null && value > 0 ? value : 0), 0);
   if (total <= 0) return undefined;
-  const {fontPx, textHeight} = metrics(geometry.box, geometry.scale, geometry.minFontSizePx);
+  // OPF 0.40: labels around the ring need no room inside it.
+  if (options.dataLabels.position === 'outside-end') return undefined;
+  const text = metrics(geometry.box, geometry.scale, geometry.minFontSizePx), fontPx = chartLabelFontPx(chart, geometry.scale) ?? text.fontPx, textHeight = text.textHeight * fontPx / text.fontPx;
   const format = typeof data.formats[1] === 'string' && !numberFormatError(data.formats[1]) ? data.formats[1] : undefined;
   const group = columnGroups(data, 1) ? {language: geometry.language} : undefined;
-  const radius = pie.width / 2, inner = radius / 2, middle = (radius + inner) / 2, cx = pie.x + radius, cy = pie.y + pie.height / 2;
+  const form = chartSliceForm(chart, data.rows, data.columns.length - 1), radius = chartSliceRadius(pie.width / 2, form), inner = radius * form.hole, middle = (radius + inner) / 2, cx = pie.x + pie.width / 2, cy = pie.y + pie.height / 2;
   const fits = (content: readonly ChartLabelContent[]): boolean => {
-    let start = -Math.PI / 2;
+    let start = (form.startAngle - 90) * Math.PI / 180;
     return values.every((value, index) => {
       if (value === null || value <= 0) return true;
       const delta = value / total * Math.PI * 2, mid = start + delta / 2;
@@ -321,12 +329,15 @@ export function chartCircleSquare(chart: unknown, data: ResolvedChartData, geome
   const square = (area: Box, radius: number): Box => { const cx = area.x + area.width / 2, cy = area.y + area.height / 2; return {x: cx - radius, y: cy - radius, width: 2 * radius, height: 2 * radius}; };
   // A pie's outside names take room around it; outside data labels of the author's are the preview's text, measured only with `labels`.
   const pie = typeOf(chart) === 'pie';
-  const outsideLabels = pie && options.dataLabels && (options.dataLabels.position ?? 'outside-end') === 'outside-end';
-  if (outsideLabels && !labels) return undefined;
+  // OPF 0.40: a doughnut of one ring takes labels around it too.
+  const ring = typeOf(chart) === 'doughnut' && data.columns.length === 2;
+  const outsideLabels = options.dataLabels && ((pie && (options.dataLabels.position ?? 'outside-end') === 'outside-end') || (ring && options.dataLabels.position === 'outside-end'));
+  if (outsideLabels && pie && !labels) return undefined;
   const outside = outsideLabels ? pieLabelTexts(data, options.dataLabels!, geometry.language)
     : pie && !options.dataLabels && layer?.slices ? layer.slices.labels.filter(entry => entry.position === 'outside').map(entry => label(data.rows[entry.row]?.[0])) : [];
+  const labelPx = outsideLabels ? chartLabelFontPx(chart, scale) ?? fontPx : fontPx;
   const radiusIn = (area: Box) => outside.length
-    ? Math.max(1, Math.min(area.width / 2 - (Math.max(0, ...outside.map(text => geometry.measure(text, fontPx, 400) + fontPx * 0.5)) + fontPx * 0.25), area.height / 2 - (lineHeight + fontPx * 0.25)))
+    ? Math.max(1, Math.min(area.width / 2 - (Math.max(0, ...outside.map(text => geometry.measure(text, labelPx, 400) + labelPx * 0.5)) + labelPx * 0.25), area.height / 2 - (lineHeight * labelPx / fontPx + labelPx * 0.25)))
     : Math.max(1, Math.min(area.width, area.height) / 2 * 0.9);
   if (options.active || layer?.header) {
     // RR-35's explicit legend is carved from the chart before the circular plot. Keep the preview's existing geometry;
@@ -385,11 +396,11 @@ function pieLabelTexts(data: ResolvedChartData, dataLabels: {content?: readonly 
  * under 1.25 text sizes (then the hole stays empty); the category under it at the chart text size when it fits the same width and both
  * lines fit the hole's height. Two focused slices or none name no value.
  */
-function doughnutHole(pie: Box, entries: readonly {row: number; name: string; value: string}[], focus: readonly number[], m: {fontPx: number; textHeight: number; measure: (text: string, size: number, weight: 400 | 700) => number}): ChartValueListHole | undefined {
+function doughnutHole(pie: Box, radius: number, entries: readonly {row: number; name: string; value: string}[], focus: readonly number[], m: {fontPx: number; textHeight: number; measure: (text: string, size: number, weight: 400 | 700) => number}): ChartValueListHole | undefined {
   if (focus.length !== 1) return undefined;
   const entry = entries.find(candidate => candidate.row === focus[0]);
   if (!entry) return undefined;
-  const radius = pie.width / 2 / 2, usable = 2 * radius * 0.84, cx = pie.x + pie.width / 2, cy = pie.y + pie.height / 2;
+  const usable = 2 * radius * 0.84, cx = pie.x + pie.width / 2, cy = pie.y + pie.height / 2;
   const natural = m.measure(entry.value, m.fontPx, 700);
   const size = Math.min(m.fontPx * 2, natural > 0 ? usable * m.fontPx / natural : m.fontPx * 2);
   if (!(size >= m.fontPx * 1.25) || size * 1.22 > radius * 2 * 0.7) return undefined;
@@ -527,14 +538,14 @@ function stackMarks(chart: Record<string, unknown>, data: ResolvedChartData, axi
     const point = shape.stacks[j]![i];
     if (percent || value === null || !point || value === 0) return false;
     const text = columnValueLabel(data, j + 1, value, geometry.language), wide = geometry.measure(text, fontPx) + fontPx * 0.25;
-    if (shape.horizontal) return wide <= Math.abs(shape.at(point.to) - shape.at(point.from)) && textHeight <= chartBarGeometry(shape.band, 1, 'stacked').width;
+    if (shape.horizontal) return wide <= Math.abs(shape.at(point.to) - shape.at(point.from)) && textHeight <= chartBarGeometry(shape.band, 1, 'stacked', chartBarGapWidth(chart, 1, 'stacked')).width;
     // An area starts and ends at its first and last points: a value centered there would hang half outside the band.
     if (shape.kind === 'area' && (i === 0 || i === last)) {
       const end = shape.spaced ? areaEnd(shape, j, i, text, m, geometry) : undefined;
       if (end) ends.push(end);
       return false;
     }
-    const room = shape.kind === 'bar' ? chartBarGeometry(shape.band, 1, 'stacked').width : shape.band * 0.9;
+    const room = shape.kind === 'bar' ? chartBarGeometry(shape.band, 1, 'stacked', chartBarGapWidth(chart, 1, 'stacked')).width : shape.band * 0.9;
     return wide <= room && textHeight <= Math.abs(shape.at(point.to) - shape.at(point.from));
   }));
   return {values, ends};
@@ -630,7 +641,7 @@ const HORIZONTAL_BARS = new Set(['bar', 'stacked-bar', '100pct-stacked-bar']);
  */
 export function horizontalBarPlot(chart: unknown, data: ResolvedChartData, layer: ChartLayer | undefined, axis: ChartValueAxis, box: Box, geometry: Omit<ChartPlotGeometry, 'box'>): ChartPlotInset | undefined {
   if (!record(chart) || !data.ok || data.combo || data.hasX || !HORIZONTAL_BARS.has(typeOf(chart)) || layer?.rows) return undefined;
-  if (resolveChartOptions(chart, chartOptionTarget(typeOf(chart))).active) return undefined;
+  if (resolveChartOptions(chart, chartOptionTarget(typeOf(chart))).active || ['category', 'value'].some(axis => chartAxisStyle(chart, axis as ChartAxisName)?.labels !== undefined)) return undefined;
   if (layer?.stack) return layer.plot;
   const hidden = chartValueAxisHidden(layer), {fontPx} = metrics(box, geometry.scale, geometry.minFontSizePx);
   const labeled = hidden && layer?.small?.labels === true;
@@ -723,7 +734,7 @@ export function chartStack(chart: unknown, data: ResolvedChartData, layer: Chart
   // LH-142: a horizontal stacked bar chart whose every segment carries its value drops its value axis and gridlines (labels or an axis, not
   // both), unless the chart titles its value axis (a title keeps the axis, as for a small chart). The plot grows by the tick row, so the
   // segments are measured again against it, and the axis stays when one no longer holds its value.
-  if (horizontal && !typeOf(chart).startsWith('100pct') && !(record(chart.axisTitles) && nonBlank(chart.axisTitles.value) !== undefined) && labeledEverySegment(data, marks.values)) {
+  if (horizontal && !typeOf(chart).startsWith('100pct') && chartAxisTitle(chart, 'value') === undefined && labeledEverySegment(data, marks.values)) {
     const dropped = horizontalResult(true);
     const again = dropped && stackMarks(chart, data, dropped.valueAxis, plotOf(box, dropped.layer.plot!), {...plotGeometry, box});
     if (dropped && again && labeledEverySegment(data, again.values)) {

@@ -46,8 +46,8 @@ imply universal Office or full-catalog visual parity.
 
 ## Current source inventory
 
-This checkout's v0.34 source contains **181 JSON** example decks (101 gallery,
-80 technical), **48 default layouts** and a **62-slide sampler** (48 layouts plus
+This checkout's v0.34 source contains **182 JSON** example decks (101 gallery,
+81 technical), **48 default layouts** and a **62-slide sampler** (48 layouts plus
 14 dynamic compositions). Two Markdown decks and the quickstart fixture are
 outside the JSON catalog. These counts describe source, not an already-published
 v0.34 registry set. The recorded 0.33 release contains 137 JSON examples,
@@ -234,7 +234,7 @@ CLI consume the Gallery package (Gallery 2 in OPF 0.19; Gallery 3 in OPF 0.20), 
 | Capability | How | Notes |
 | --- | --- | --- |
 | JSON authoring | `*.opf.json` plus CLI `opf create` | Local files only |
-| Bundled examples catalog | `@openpresentation/opf/examples` | **181 JSON** decks in this source (101 gallery, 80 technical); published counts follow the installed release; two Markdown decks and quickstart JSON are outside this catalog |
+| Bundled examples catalog | `@openpresentation/opf/examples` | **182 JSON** decks in this source (101 gallery, 81 technical); published counts follow the installed release; two Markdown decks and quickstart JSON are outside this catalog |
 | Validate | `validate` / `opf validate` | One read-only checker: format, references, policy, accessibility, layout and content findings ([guide](validate.md)); no network catalog fetch |
 | Color references | `ColorRef`, `variables`, `resolveColorRef` | Core schema/resolution, renderer preview and PPTX resolved colors are shipped. Supported theme-slot colors write native `schemeClr` references; arbitrary native Office recoloring and full visual fidelity remain separately scoped. |
 | Embed catalog records | `embed` / `opf embed` | Embeds every record a document references, in the group it resolves in, so it renders with no catalog registered; remote media and data remain explicit host concerns. |
@@ -480,9 +480,10 @@ site40) remain unmerged. In particular, site40 is not independently shipped.
 CLI 0.9.2 and earlier do not render or export PPTX; CLI 0.10.0 adds `opf render`, `opf export` and `opf import`
 through the optional peers opf-render and opf-pptx ([CLI reference](cli.md)). The Node `toPng` / `toPdf`
 (`svgToPng` / `svgToPdf` before 0.18) APIs stay Node-only; renderer 0.12.0 adds the separate `@openpresentation/opf-render/export-browser` entry for browsers.
-Core's file API (`open`, `save`, `convert`) is Node-only too: it reads files, font files and the engines' native packages. From
-core 0.18 the root resolves to a browser-safe build in a browser or a worker, with the same names, where those three reject
-with `node-only`; every other core entry is browser-safe. In a browser, use the engines' browser entries.
+Core's root resolves to a browser-safe build in a browser or a worker, with the same names: `open` and `convert` work on bytes
+and decks in memory there, with the engines the caller passes, while a file name, `save`, HTML and MP4 are Node-only
+([exports without a file system](node.md#exports-without-a-file-system)). The separate `@openpresentation/opf-render/export-edge`
+entry draws PNG and PDF on an edge server.
 
 ## Predecessor notes
 

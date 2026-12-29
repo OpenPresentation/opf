@@ -23,7 +23,7 @@ const shownRels = (entries, number = 1) => Object.values(slideParts(entries, num
 // A picture bleeding off the right edge covers the right footer zone on both slides: the socials stay shapes on each slide, drawn above
 // it (furniture-on-slide), so the slides can disagree.
 const photo = `data:image/png;base64,${(await readFile(new URL('fixtures/images/wide.png', import.meta.url))).toString('base64')}`;
-const covered = {...source, slides: source.slides.map(slide => ({title: slide.title, blocks: [{text: 'Body'}, {image: photo, placement: {edge: 'end'}}]}))};
+const covered = {...source, slides: source.slides.map(slide => ({title: slide.title, blocks: [{text: 'Body'}, {image: { src: photo, placement: {edge: 'end'} }}]}))};
 
 const before = structuredClone(source), bytes = await toPptx(source);
 assert.deepEqual(source, before, 'Export leaves the source unchanged.');

@@ -32,12 +32,6 @@ describe('chartSeriesPalette', () => {
 		assert.equal(chartSeriesPalette({}).length, 12);
 	});
 
-	test('role overrides do not change it: series 1 to 3 stay accent1 to accent3', () => {
-		const withRoles = { ...scheme, primary: '#000000', secondary: '#111111', accent: '#222222' };
-		assert.deepEqual(chartSeriesPalette(withRoles), chartSeriesPalette(scheme));
-		assert.equal(resolveColorRoles(withRoles).primary, '#000000');
-	});
-
 	test('different schemes give different palettes, with the cool-horizon blues only for that scheme', () => {
 		const other = chartSeriesPalette({ ...scheme, accent1: '#7A3E9D' });
 		assert.notDeepEqual(other, chartSeriesPalette(scheme));
@@ -57,7 +51,7 @@ describe('the colour-blind rule follows the deck colour scheme', () => {
 	const chart = (colorScheme, series = 2) => ({
 		name: 'Palette',
 		language: 'en-US',
-		design: { background: { type: 'solid', color: '#FFFFFF' }, ...(colorScheme ? { colorScheme } : {}) },
+		design: { background: '#FFFFFF', ...(colorScheme ? { colorScheme } : {}) },
 		slides: [{ title: 'T', chart: { type: 'line', data: { columns: ['Quarter', ...Array.from({ length: series }, (_, i) => `S${i + 1}`)], rows: [['Q1', ...Array.from({ length: series }, (_, i) => i + 1)]] } } }],
 	});
 	const findings = (document, options = {}) => validate(document, { only: ['chart-color-only'], ...options }).findings;

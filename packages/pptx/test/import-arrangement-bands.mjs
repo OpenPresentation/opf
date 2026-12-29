@@ -17,7 +17,7 @@ const bandsOf = record => layoutFurniture(core.slide, {...core.options, layout: 
 
 for (const edge of ['header', 'footer']) {
   // The bands as they are when the slide's margin on that edge is zero, with the text floor of an imported arrangement and with the engine's.
-  const bands = minFontSizePx => bandsOf({composition: {gap: 0, padding: {top: 0, bottom: 0, start: 0.08, end: 0.08}, ...(minFontSizePx ? {minFontSizePx} : {})}});
+  const bands = minFontSize => bandsOf({composition: {gap: 0, padding: {top: 0, bottom: 0, start: 0.08, end: 0.08}, ...(minFontSize ? {minFontSize} : {})}});
   const drawn = bands(8), usual = bands();
   const [near, far] = edge === 'header' ? [drawn.headerBottom, usual.headerBottom] : [usual.footerTop, drawn.footerTop];
   assert.ok(far - near > 2, `${edge}: the band follows the text floor (${near}, ${far})`);

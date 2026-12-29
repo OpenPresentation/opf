@@ -686,8 +686,10 @@ const richText = (node) =>
         )
         .join("")
     : "";
+/** What the source chart says of one series (chart.series), or an empty entry. */
+const stated = (chart, name) => chart.series?.find((entry) => entry.name === name) ?? {};
 function singletonComboAxisPairs(chart, wanted, names, ordinary) {
-  if (wanted.type !== 'combo' || wanted.data.rows.length !== 1 || !wanted.secondaryAxis?.length) return;
+  if (wanted.type !== 'combo' || wanted.data.rows.length !== 1 || !wanted.series?.some(entry => entry.axis === 'secondary')) return;
   assert.equal(chart.axes.length, 4, 'Singleton combo requires its complete two category/value pairs');
   assert.equal(new Set(chart.axes.map(axis => axis.id)).size, 4, 'Singleton native axis IDs must be unique');
   const pairs = {};
@@ -700,7 +702,7 @@ function singletonComboAxisPairs(chart, wanted, names, ordinary) {
     for (const axis of [category,value]) assert.ok(/^\d+$/.test(axis.id) && Number.isInteger(Number(axis.id)) && Number(axis.id) <= 4294967295, 'Singleton native axis ID must be uint32');
     assert.equal(category.cross, value.id, 'Singleton category/value pair is not reciprocal');
     assert.equal(value.cross, category.id, 'Singleton value/category pair is not reciprocal');
-    const logical = wanted.secondaryAxis.includes(names[index]) ? 'secondary' : 'value';
+    const logical = stated(wanted, names[index]).axis === 'secondary' ? 'secondary' : 'value';
     if (pairs[logical]) {
       assert.equal(pairs[logical].category.id, category.id, 'Singleton ordinary groups disagree on their logical category axis');
       assert.equal(pairs[logical].value.id, value.id, 'Singleton ordinary groups disagree on their logical value axis');
@@ -744,7 +746,7 @@ export function assertReferenceWitnessSource(archive, source) {
       const line =
         wanted.type === "line" ||
         wanted.type === "line-with-markers" ||
-        (wanted.type === "combo" && wanted.lineSeries?.includes(names[j]));
+        (wanted.type === "combo" && stated(wanted, names[j]).draw === "line");
       assert.equal(
         group.construct,
         line ? "c:lineChart" : wanted.type === "area" ? "c:areaChart" : "c:barChart",
@@ -793,7 +795,7 @@ export function assertReferenceWitnessSource(archive, source) {
           ordinary.find(
             (x) =>
               (wanted.type === "combo" &&
-                wanted.secondaryAxis?.includes(x.series["c:tx"].values?.[0])) ===
+                stated(wanted, x.series["c:tx"].values?.[0]).axis === "secondary") ===
               (ref.axis === "secondary"),
           ) ?? ordinary[0];
         assert.deepEqual(

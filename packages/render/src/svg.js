@@ -1,13 +1,17 @@
 // The layout engine lives in core's `/composition` entry. Every name is a static import, so a core without one fails to
 // load instead of switching a feature (script fonts, right-to-left, patterns, code colors, trend arrows) off.
+import { isFrozenWhole } from "./frozen-whole.js";
 import {
+  drawingSource,
   layoutTable, fitList, fitRichText, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers, slideChartBackdrop, chartItemBackdrop, chartTextBackdrop, resolveTextStyle, textWidthMeasurer, fitText, styledText, smallCapsParts, SMALL_CAPS_SCALE, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
   resolveColorRef as resolveCoreColorRef, NAMED_COLOR_MARK_CONTRAST, NAMED_COLOR_TEXT_CONTRAST, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
   metricTrendMark as coreMetricTrendMark, metricSentimentColors, metricPillFill, metricValueColor, metricGaugeDrawing, tokenizeCode, codeLineRuns, codeSyntaxPaletteForRoles, readableSchemeColor, resolveChartData,
-  timelineBlockShape, timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor, chartHighlightScheme, tableHeaderColor,
-  arrangementPaint, colorContrast, hairlineColor,
+  timelineBlockShape, timelineMarkerShapes, timelineTextColor, layoutWatermark, chartHighlightScheme, 
+  arrangementPaint, arrangementText, HIERARCHY_CARD_OPACITY, colorContrast, hairlineColor,
+  tableCellFill,
   codeHighlightLines, codeLineNumbers, codeHighlightBands, codeHighlightColors, fitImage, pictureOverlay, intrinsicImageAspect, intrinsicImageSize, diagramPalette, paintDiagramGroup, iconPathData,
-  ENGINE_DEFAULT_THEME, ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME, ENGINE_DEFAULT_CHART_TYPES
+  ENGINE_DEFAULT_THEME, ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME, ENGINE_DEFAULT_CHART_TYPES,
+  minFontPx, backgroundSettings,
 } from "@openpresentation/opf/composition";
 // The renderer is a library: it never imports a catalog. Hosts register theirs (`options.catalogs`, core `Catalog[]`, for
 // example `defaultCatalog` from `@openpresentation/gallery`) and core resolves every reference against them.
@@ -32,7 +36,7 @@ import { fontPolicyFor } from "@openpresentation/opf/font-policy";
 import { disabledFeaturesStyle, FONT_COMPATIBILITY } from "./font-compatibility.js";
 import { isDatasetChart, isDatasetTable, renderCatalogChart } from "./charts.js";
 import { renderCaption, renderFootnotes } from "./annotations.js";
-import { linkAnchorAttrs, renderConnector, renderShapeBlock, strokeElements } from "./shapes.js";
+import { gradientBackdrop, linkAnchorAttrs, renderConnector, renderShapeBlock, strokeElements } from "./shapes.js";
 import { drawnFaces } from "./drawn-faces.js";
 import { dataUrlFsType, fsTypeOf, embeddingAllowed } from "./font-fstype.js";
 import { embeddedSource, withFields } from "./embedded-face.js";
@@ -171,7 +175,14 @@ function resolveTemplateInput(presentation, options) {
 // four deep (it throws OPFLayoutTemplateError), so such a record is refused here as the invalid document it is. Layout,
 // accessibility and content findings are otherwise `validate`'s job, and drawing a slide reports what it cannot fit.
 const TEMPLATE_RULES = new Set(["opf/layout-template", "opf/layout-region"]);
+// Documents frozen whole that passed the check below, with the catalogs they passed it with: an editor draws, measures and prepares
+// fonts from one snapshot, and each asks for the same check of the whole deck.
+const passedBoundary = new WeakMap();
+const sameCatalogs = (a, b) => a === b || Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((catalog, index) => catalog === b[index]);
+
 function assertValidBoundary(presentation, options) {
+  const known = presentation !== null && typeof presentation === "object" ? passedBoundary.get(presentation) : undefined;
+  if (known && sameCatalogs(known.catalogs, options.catalogs)) return;
   const full = validate(presentation, { only: ["format", "opf/layout-template", "opf/layout-region"], ...(options.catalogs !== undefined ? { catalogs: options.catalogs } : {}) });
   const refused = (finding) => finding.category === "format" || TEMPLATE_RULES.has(finding.ruleId);
   const findings = full.findings.filter(refused);
@@ -184,6 +195,7 @@ function assertValidBoundary(presentation, options) {
       report
     });
   }
+  if (presentation !== null && typeof presentation === "object" && isFrozenWhole(presentation)) passedBoundary.set(presentation, { catalogs: Array.isArray(options.catalogs) ? [...options.catalogs] : options.catalogs });
 }
 
 function stableJson(value) {
@@ -200,19 +212,6 @@ function cloneWithSortedKeys(value) {
 
 function isPlainObject(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
-}
-
-function colorFromScheme(scheme, slot, fallback) {
-  if (!slot) return fallback;
-  if (typeof slot === "string") {
-    if (slot.startsWith("#")) return normalizeColor(slot, fallback);
-    return normalizeColor(scheme[slot], fallback);
-  }
-  if (isPlainObject(slot)) {
-    if (slot.type === "theme") return normalizeColor(scheme[slot.slot], fallback);
-    if (slot.type === "solid") return normalizeColor(slot.color, fallback);
-  }
-  return fallback;
 }
 
 function normalizeColor(value, fallback) {
@@ -235,10 +234,10 @@ function resolveMarkColorRef(value, bound, fallback) {
 
 /**
  * The color of text: a named color of the scheme (positive, negative, ...) keeps 4.5:1 against the slide or panel, where a chart mark keeps 3:1.
- * `ground` is the fill the text stands on where it has one of its own (a table cell, a chip).
+ * `ground` is the fill the text stands on where it has one of its own (a table cell, a chip); on a diagram's nodes it is the design's `textGround`.
  */
 function resolveTextColorRef(value, bound, fallback, ground) {
-  return resolveColorRefIn(value, bound.design, fallback, {namedColorContrast: NAMED_COLOR_TEXT_CONTRAST, namedColorGround: ground});
+  return resolveColorRefIn(value, bound.design, fallback, {namedColorContrast: NAMED_COLOR_TEXT_CONTRAST, namedColorGround: ground ?? bound.design.textGround});
 }
 
 // `design` supplies colorScheme, colors (roles) and variables; resolveDesign passes a
@@ -287,15 +286,11 @@ function resolveBackgroundColor(value, design, fallback) {
   return resolveColorRefIn(value, { colorScheme: design.colorScheme, colors: { primary, secondary, accent }, variables: design.variables }, fallback);
 }
 
-// Image sources the background string shorthand accepts (a cover image); any other string is a theme slot or a hex color.
-const IMAGE_BACKGROUND_SOURCE = /^(asset:|https:\/\/|data:|\.\/|\.\.\/)/;
-
 // The slide's single background color, or null when there is none (a gradient, or no color the engine can read).
 // With no definition, or a picture, the scheme's default slide background (core defaultSlideBackground) is the canvas.
 function resolveBackground(background, colorScheme, design, canvas) {
   if (!background) return canvas;
-  if (typeof background === "string") return IMAGE_BACKGROUND_SOURCE.test(background) ? canvas : colorFromScheme(colorScheme, background, canvas);
-  if (background.type === "theme") return colorFromScheme(colorScheme, background.slot, canvas);
+  if (background.type === "theme") return normalizeColor(colorScheme[background.slot], canvas);
   if (background.type === "solid") return resolveBackgroundColor(background.color, design, canvas);
   if (background.type === "gradient") return null;
   if (background.type === "pattern") return resolveBackgroundColor(background.pattern?.backgroundColor, design, canvas);
@@ -396,12 +391,12 @@ export function isOpenableLink(href) {
 // _FONT_SCHEME; a layout to automatic composition) and reports `unresolved-reference`, which is forwarded as a render diagnostic.
 // A theme-slot background beside a variant at the same level is not drawn (core colorChoice): the slide is the variant's bg1,
 // so `{ background: "light1", variant: "dark1" }` paints dark1 under its light text, as the PPTX export does.
-const THEME_BACKGROUND_SLOTS = new Set(["light1", "light2", "dark1", "dark2"]);
-const isThemeSlotBackground = (value) => THEME_BACKGROUND_SLOTS.has(value) || (value?.type === "theme" && THEME_BACKGROUND_SLOTS.has(value.slot));
+// The background is core's backgroundSettings: what kind it is (`type`), whatever form the deck wrote.
 function drawnBackground(levels) {
   for (const level of levels) {
-    if (level.variant !== undefined) return isThemeSlotBackground(level.background) ? undefined : level.background;
-    if (level.background !== undefined && level.background !== null && level.background !== false) return level.background;
+    const background = backgroundSettings(level.background);
+    if (level.variant !== undefined) return background?.type === "theme" ? undefined : background;
+    if (background) return background;
   }
   return undefined;
 }
@@ -429,8 +424,7 @@ function resolveDesign(presentation, slide, slideContext) {
     theme,
     colorScheme,
     fontScheme,
-    // A `type` written beside the overriding families describes them; one that only the scheme's record gives does not (schemeType).
-    fontTypeAuthored: [slideDesign, deckDesign, theme].some(level => typeof level.fontScheme?.type === "string"),
+    fontSchemeFamilies: resolved.fontSchemeFamilies,
     dimensions,
     variables,
     background: backgroundDefinition,
@@ -896,8 +890,13 @@ function renderBackground(bound, width, height, options) {
   if (bound.geometry.backgroundImage) return renderBackgroundImage(bound.geometry.backgroundImage, bound, width, height, options);
   if (isPlainObject(background) && background.type === "gradient") {
     const id = `opf-s${bound.index + 1}-background`;
+    if ((background.gradient.type ?? "linear") !== "linear") {
+      // A round or rectangle gradient spreads from the middle of the slide, as in a shape of the slide's size.
+      const { defs, elements } = gradientBackdrop(background.gradient, id, { x: 0, y: 0, width, height }, { tag, resolveColorRef: (value, fallback) => resolveBackgroundColor(value, bound.design, fallback) });
+      return tag("g", { ...HIDDEN, opacity: background.opacity ?? 1, ...traceAttrs(options, `${bound.path}.design.background`) }, tag("defs", {}, defs) + elements);
+    }
     const stops = Array.isArray(background.gradient?.stops) ? background.gradient.stops : [];
-    const angle=(Number(background.gradient?.angle??0)*Math.PI)/180;
+    const angle=(Number(background.gradient.angle)*Math.PI)/180;
     const dx=Math.cos(angle)*50,dy=Math.sin(angle)*50;
     const stopTags = stops.map((stop, index) => tag("stop", {
       offset: stableNumber((stop.position ?? index / Math.max(1, stops.length - 1)) * 100) + "%",
@@ -951,7 +950,9 @@ function renderBackground(bound, width, height, options) {
 // reference px) from the canvas top-left. alt is the picture's accessible name; without alt the picture is decorative.
 function renderBackgroundImage(background, bound, width, height, options) {
   const canvas = tag("rect", { ...HIDDEN, x: 0, y: 0, width, height, fill: bound.design.backgroundColor ?? bound.design.colors.background, ...traceAttrs(options, `${bound.path}.design.background`) });
-  const item = { value: background.alt === undefined ? background.src : { src: background.src, alt: background.alt }, path: background.path };
+  // A drawing is its own marks in the slide's colors, whatever the asset's file shows.
+  const source = background.drawing ? drawingSource(background.drawing) : background.src;
+  const item = { value: background.alt === undefined ? source : { src: source, alt: background.alt }, path: background.path };
   const drawOptions = { ...options, imageDecorative: background.alt === undefined || background.alt === "" };
   const picture = background.fit === "tile"
     ? renderTiledImage(item, background.box, bound, drawOptions)
@@ -995,7 +996,7 @@ function renderTiledImage(item, box, bound, options) {
 function renderImageBlock(item, bound, options) {
   const image = item.image;
   if (!image) throw new OPFRenderError("missing-image-geometry", "Image rendering requires a coordinated core build with image block geometry (ComposedItem.image).", { path: item.path });
-  const picture = renderImage(item, image.box, bound, { ...options, imageFit: image.fit, imageFocus: image.focus, imagePicture: image.picture });
+  const picture = renderImage(item, image.box, bound, { ...options, imageFit: image.fit, imageFocus: image.focus, imagePicture: image.picture, imageDrawing: image.drawing });
   const trace = options.trace && image.placement ? { "data-opf-image-placement": image.placement.edge } : {};
   const labels = (image.callouts ?? []).map(callout => tag('g', options.trace ? {'data-opf-image-callout': callout.path} : {},
     tag('rect', {x: stableNumber(callout.box.x), y: stableNumber(callout.box.y), width: stableNumber(callout.box.width), height: stableNumber(callout.box.height), fill: bound.design.colors.background}) +
@@ -1168,10 +1169,11 @@ function cycleArrowPath(arrow, fill) {
   const n = stableNumber;
   return tag('path', {...HIDDEN, d: `M${arrow.points.map(([px, py]) => `${n(px)} ${n(py)}`).join(' L')} Z`, fill});
 }
+const boundArrangementPaint = ({design}) => arrangementPaint(design.colors.primary, design.roles.background, design.roles.text, colorContrast, design.colorScheme);
 function renderArrangements(bound, options) {
   const arrangements = bound.geometry.arrangements;
   if (!arrangements?.length) return '';
-  const roles = bound.design.roles, paint = arrangementPaint(bound.design.colors.primary, roles.background, roles.text, colorContrast, applyColorTransform), n = stableNumber;
+  const roles = bound.design.roles, paint = boundArrangementPaint(bound), n = stableNumber;
   return arrangements.map(arrangement => {
     // A card grid (a matrix of other than four entries) is drawn in the card neutral with its border, as every OPF card.
     const card = arrangement.paint === 'card', fill = card ? roles.neutrals.card.hex : paint.fill.hex;
@@ -1180,12 +1182,12 @@ function renderArrangements(bound, options) {
       const {x, y, width, height} = arrangement.background;
       parts.push(tag('path', {...HIDDEN, d: `M${n(x + width / 2)} ${n(y)} L${n(x + width)} ${n(y + height / 2)} L${n(x + width / 2)} ${n(y + height)} L${n(x)} ${n(y + height / 2)} Z`, fill: paint.background.hex}));
     }
-    for(const edge of arrangement.connectors??[])parts.push(tag('path',{...HIDDEN,d:'M'+edge.points.map(([x,y])=>n(x)+' '+n(y)).join(' L'),fill:'none',stroke:paint.fill.hex,'stroke-width':n(arrangement.lineWidth),'stroke-linecap':'butt','stroke-linejoin':'miter'}));
+    for(const edge of arrangement.connectors??[])parts.push(tag('path',{...HIDDEN,d:'M'+edge.points.map(([x,y])=>n(x)+' '+n(y)).join(' L'),fill:'none',stroke:paint.connector.hex,'stroke-width':n(arrangement.lineWidth),'stroke-linecap':'butt','stroke-linejoin':'miter'}));
     for (const node of arrangement.nodes) {
       const trace = options.trace && node.path ? {'data-opf-arrangement-path': node.path} : {};
       if(node.background)parts.push(tag('rect',{...HIDDEN,x:n(node.background.x),y:n(node.background.y),width:n(node.background.width),height:n(node.background.height),rx:n(node.radius??0),fill:paint.fill.hex,...stroke,...trace}));
-      // A hierarchy's foreground card and a Venn's overlap label are in the background color with the primary outline.
-      const nodeFill=arrangement.kind==='hierarchy'||node.overlap?paint.line.hex:fill,nodeStroke=arrangement.kind==='hierarchy'||node.overlap?{...stroke,stroke:paint.fill.hex}:stroke,alpha=arrangement.kind==='venn'&&node.preset==='ellipse'?.5:arrangement.kind==='hierarchy'?.9:1;
+      // A hierarchy's front card (light1) and a Venn's overlap label (the background) have the primary as their outline.
+      const nodeFill=arrangement.kind==='hierarchy'?paint.card.hex:node.overlap?paint.label.hex:fill,nodeStroke=arrangement.kind==='hierarchy'||node.overlap?{...stroke,stroke:paint.fill.hex}:stroke,alpha=arrangement.kind==='venn'&&node.preset==='ellipse'?.5:arrangement.kind==='hierarchy'?HIERARCHY_CARD_OPACITY:1;
       const nodePaint=alpha===1?nodeStroke:{...nodeStroke,'fill-opacity':alpha};
       if (node.points) parts.push(tag('path', {...HIDDEN, d: `M${node.points.map(([px, py]) => `${n(px)} ${n(py)}`).join(' L')} Z`, fill:nodeFill, ...nodePaint, ...trace}));
       else if (node.preset === 'ellipse') parts.push(cycleCircle(node, nodeFill, nodePaint, trace));
@@ -1217,7 +1219,7 @@ function iconSvg(icon, options) {
     for (const part of icon.parts ?? []) parts.push(tag("path", { ...HIDDEN, d: iconPathData(part.commands), fill: part.fill ? glyph : "none", ...(part.fill && part.evenOdd ? { "fill-rule": "evenodd" } : {}),
       ...(part.stroke !== undefined ? { stroke: glyph, "stroke-width": n(part.stroke), "stroke-linecap": part.linecap ?? "butt", "stroke-linejoin": part.linejoin ?? "miter" } : {}) }));
   }
-  return tag("g", options.trace ? { "data-opf-icon": icon.path, "data-opf-icon-owner": icon.owner } : {}, parts.join(""));
+  return tag("g", { ...(icon.alt ? { role: "img", "aria-label": icon.alt } : {}), ...(options.trace ? { "data-opf-icon": icon.path, "data-opf-icon-owner": icon.owner } : {}) }, parts.join(""));
 }
 // FR-12: a chip of core's (an icon's or a number's): a circle around (cx, cy) of `radius` (or `diameter`), the outline of another preset
 // (`path`), the square while that preset's geometry loads, or nothing for `none`.
@@ -1332,11 +1334,11 @@ function renderSlideContent(bound, width, height, options) {
   const used=new Set(bound.geometry.items.map(item=>item.blockSurface).filter(index=>index!==undefined));
   const unused=blockSurfaces.map((entry,index)=>used.has(index)?'':renderBlockSurface(entry,surfaceBounds[index],bound,width,height,options)).join('');
   // SH-09: the entries of a pyramid or matrix (geometry.arrangements) are drawn on its nodes, in the color arrangementPaint reads on the primary.
-  // Only entries drawn on their nodes take the color that reads on the primary; beside a level or on a card they keep the slide's.
-  const arranged=new Set((bound.geometry.arrangements??[]).filter(arrangement=>arrangement.text==='node').map(arrangement=>arrangement.path));
-  const onNodes=arranged.size ? {...bound,design:{...bound.design,colors:{...bound.design.colors,text:arrangementPaint(bound.design.colors.primary,bound.design.roles.background,bound.design.roles.text,colorContrast,applyColorTransform).text.hex}}} : undefined;
+  // Entries drawn on their nodes take the color that reads on the primary and a hierarchy's the one of its light cards; beside a level or on a card grid they keep the slide's.
+  const arrangementColors=bound.geometry.arrangements?.length?boundArrangementPaint(bound):undefined;
+  const arranged=new Map((bound.geometry.arrangements??[]).flatMap(arrangement=>{const written=arrangementText(arrangement,arrangementColors);return written?[[arrangement.path,{...bound,design:{...bound.design,textGround:written.ground,colors:{...bound.design.colors,text:written.color.hex}}}]]:[];}));
   const drawnItems = bound.geometry.items.map(item => {
-    const itemBound=item.blockSurface!==undefined ? surfaceBounds[item.blockSurface]??bound : item.emphasis&&onSurface ? onSurface : arranged.has(item.path) ? onNodes : bound;
+    const itemBound=item.blockSurface!==undefined ? surfaceBounds[item.blockSurface]??bound : item.emphasis&&onSurface ? onSurface : arranged.get(item.path) ?? bound;
     // LH-131: a featured before and after pair's arrow (emphasis.arrow), a primary block arrow as LH-07's flows draw theirs, with the surface.
     const under=item.emphasis&&onSurface&&!surfaceDrawn ? (surfaceDrawn=true, tag('rect',{...HIDDEN,x:emphasis.box.x,y:emphasis.box.y,width:emphasis.box.width,height:emphasis.box.height,rx:emphasis.radius,fill:onSurface.design.colors.background,...traceAttrs(options,emphasis.path)})
       +(emphasis.arrow?tag('path',{...HIDDEN,d:blockArrowPath(emphasis.arrow.box,emphasis.arrow.direction),fill:bound.design.colors.primary,...(options.trace?{'data-opf-emphasis-arrow':emphasis.path}:{})}):'')+overFrame(emphasis.box)) : '';
@@ -1473,7 +1475,7 @@ function renderList(item, box, bound, options) {
     return tag('g',{...traceAttrs(options,item.path),...(item.listColumns.some(column=>column.text.overflow)?{'data-opf-overflow':'true'}:{})},columns.join('\n'));
   }
   const scale=Math.min(bound.design.dimensions.width,bound.design.dimensions.height)/720;
-  const fit=item.text?.listEntries?item.text:fitList(item.value,box,25*scale,((bound.composition??bound.geometry.composition).minFontSizePx??16)*scale,{style:{fontFamily:bound.design.fonts.body,fontWeight:400,path:item.path},...(bound.design.fonts.code?{codeFontFamily:bound.design.fonts.code}:{}),textMeasurement:options.textMeasurement,...(item.payload?.numbering!==undefined?{numbering:item.payload.numbering}:{})});
+  const fit=item.text?.listEntries?item.text:fitList(item.value,box,25*scale,minFontPx(bound.composition??bound.geometry.composition)*scale,{style:{fontFamily:bound.design.fonts.body,fontWeight:400,path:item.path},...(bound.design.fonts.code?{codeFontFamily:bound.design.fonts.code}:{}),textMeasurement:options.textMeasurement,...(item.payload?.numbering!==undefined?{numbering:item.payload.numbering}:{})});
   return tag('g',{...traceAttrs(options,item.path),...(fit.overflow?{'data-opf-overflow':'true'}:{})},listEntriesSvg(item,fit,bound,options).join('\n'));
 }
 
@@ -1736,8 +1738,9 @@ function resolveBulletImage(bulletImage, bound, options) {
 // of the resolved source, for pictures a host imageResolver supplies) and
 // clipped to the box by a nested viewport. A logo keeps its anchor (`options.imageAnchor`).
 function renderImage(item, box, bound, options) {
-  const { asset, source, drawable, missingReference } = resolveImageSource(item, bound, options);
-  if (drawable) {
+  const { asset, source: file, drawable, missingReference } = resolveImageSource(item, bound, options), { imageDrawing } = options;
+  if (drawable || imageDrawing) {
+    const source = imageDrawing ? drawingSource(imageDrawing) : file;
     const fit = options.imageFit ?? "contain", focus = options.imageFocus;
     const attrs = { href: source, ...imageAccessibility(asset, options), ...traceAttrs(options, item.path), ...generatedAttrs(options) };
     if (fit === "cover" && focus && !options.imageAnchor && (focus.x !== 0.5 || focus.y !== 0.5)) {
@@ -1763,7 +1766,7 @@ function renderImage(item, box, bound, options) {
   const description=asset.alt??asset.title??'Image';
   const label=`Image unavailable\n${description}`;
   const style=resolveTextStyle({fontFamily:bound.design.fonts.body,fontWeight:600,path:item.path},options.textMeasurement);
-  const fit=fitText(label,inner,20*scale,((bound.composition??bound.geometry.composition).minFontSizePx??16)*scale,textWidthMeasurer(style,options.textMeasurement));
+  const fit=fitText(label,inner,20*scale,minFontPx(bound.composition??bound.geometry.composition)*scale,textWidthMeasurer(style,options.textMeasurement));
   const textColor=textColorForFill(fill,bound.design.colors.text);
   reportDiagnostic({code:'unresolved-asset',path:item.path,message,reason,source:asset.src,assetId:missingReference,description,placeholder:fit.overflow?'icon':'label'},options);
   const children = [
@@ -1908,7 +1911,7 @@ function renderEmbed(item, box, bound, options) {
     children.push(tag("image", { ...HIDDEN, href: picture, x: frame.x, y: frame.y, width: frame.width, height: frame.height, preserveAspectRatio: "xMidYMid meet" }));
   } else {
     const card = embedCardLayout({ frame, title, site, headingFamily: bound.design.fonts.heading, bodyFamily: bound.design.fonts.body, scale,
-      minFontSizePx: (bound.composition ?? bound.geometry.composition).minFontSizePx ?? 16, measurement: options.textMeasurement });
+      minFontSizePx: minFontPx(bound.composition ?? bound.geometry.composition), measurement: options.textMeasurement });
     children.push(tag("rect", { ...HIDDEN, x: frame.x, y: frame.y, width: frame.width, height: frame.height, rx: stableNumber(card.radius), fill: bound.design.colors.surface, stroke: bound.design.colors.border, "stroke-width": 1, ...traceAttrs(options, item.path) }));
     children.push(tag("circle", { ...HIDDEN, cx: stableNumber(card.icon.badge.x + card.icon.badge.width / 2), cy: stableNumber(card.icon.badge.y + card.icon.badge.height / 2), r: stableNumber(card.icon.badge.width / 2), fill: bound.design.colors.primary }));
     children.push(tag("path", { ...HIDDEN, d: `M ${card.icon.points.map(([x, y]) => `${stableNumber(x)} ${stableNumber(y)}`).join(" L ")} Z`, fill: readableSchemeColor(bound.design.colors.primary, bound.design.roles).hex }));
@@ -2004,15 +2007,22 @@ function renderMetric(item, box, bound, options) {
   if (layout.deltaPill) { const pill=layout.deltaPill.box; children.push(tag('rect',{...HIDDEN,x:stableNumber(pill.x),y:stableNumber(pill.y),width:stableNumber(pill.width),height:stableNumber(pill.height),rx:stableNumber(layout.deltaPill.radius),fill:pillFill,...(options.trace?{'data-opf-metric-role':'pill'}:{})})); }
   const trendMark=metricTrendMark(layout,bound,pillFill??backdrop);
   // FR-07, part 3: a gauge (layout.gauge) draws core's plan under the text: the arcs as the blockArc preset's outline, the target tick and the ends' labels.
-  if (layout.gauge) children.push(renderGauge(item,layout.gauge,bound,backdrop,options));
+  // OPF 0.40: the metric's own color, for the value and the filled part of its gauge.
+  const own=item.value?.color,ownColor=own===undefined?undefined:resolveTextColorRef(own,bound,bound.design.colors.primary,backdrop);
+  if (layout.gauge) children.push(renderGauge(item,layout.gauge,bound,backdrop,options,ownColor));
   // LH-53: a unit on its value's line is part of the figure and takes the value's color.
   // LH-135: a label drawn as the metric's eyebrow takes the eyebrow's color on its backdrop (eyebrowFill), in capitals with core's letterSpacing.
-  const partFill=part=>trendMark&&(part.role==='trend'||part.role==='delta')?trendMark.color:layout.eyebrow&&part.role==='label'?eyebrowFill(bound.design,item):bound.design.colors.text;
+  const partFill=part=>trendMark&&(part.role==='trend'||part.role==='delta')?trendMark.color:part.role==='value'||part.role==='unit'&&layout.arrangement==='inline-unit'?ownColor??bound.design.colors.text:layout.eyebrow&&part.role==='label'?eyebrowFill(bound.design,item):bound.design.colors.text;
   for (const part of layout.parts) {
     const invalid=/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/u.exec(part.text);
     if (invalid) throw new OPFRenderError('invalid-metric-text',`Metric text contains U+${invalid[0].codePointAt(0).toString(16).toUpperCase().padStart(4,'0')} at UTF-16 offset ${invalid.index}, which XML cannot represent; edit that character before rendering.`,{path:part.path});
     if (!part.visible) continue;
     if (!part.fit||part.linePositions?.length!==part.fit.sourceLines.length) throw new OPFRenderError('layout-overflow','Metric content has no accepted internal line positions; increase its cell size or coordinate package versions.',{path:part.path,diagnostics:layout.diagnostics});
+    // A label or description of runs draws like a quote's runs, on the lines and baselines core placed.
+    if (part.runs) {
+      children.push(tag('g',options.trace?{'data-opf-metric-role':part.role}:{},renderRichLines(part.runs,part.fit,part.box,bound,{path:part.path,fill:partFill(part),fontFamily:part.requestedStyle.fontFamily,align:layout.alignment,diagnosticsHandled:true,options})));
+      continue;
+    }
     const partRtl=paragraphRtl(bound,part.text);
     // Anchor untabbed lines at the accepted alignment edge, as PPTX export does,
     // so a shaper whose advance differs from the accepted width keeps the edge.
@@ -2031,7 +2041,7 @@ function renderMetric(item, box, bound, options) {
           'data-opf-text-end':line.end,'data-opf-text-next-start':line.nextStart,'data-opf-line-boundary':line.boundary}:{}),
       },line.segments.map(segment=>segmentSpan({
         ...(options.trace?{'data-opf-segment':segment.kind,'data-opf-text-start':segment.start,'data-opf-text-end':segment.end}:{}),
-      },segment,styledText(part.text.slice(segment.start,segment.end),part.style),part.style,bound,schemeType(bound,part.style),{rtl:partRtl(line.start),fontSize:part.fit.fontSize})).join(''));
+      },segment,styledText(part.text.slice(segment.start,segment.end),part.style),part.style,bound,schemeType(bound,part.style),{rtl:partRtl(line.start),fontSize:part.fit.fontSize,piece:line.segments.length>1})).join(''));
       return tag('text',{x:stableNumber(origin.x),y:stableNumber(origin.baseline),'text-anchor':'start',
         ...(exactStart&&factor?{'data-opf-anchor':factor===1?'end':'middle','data-opf-anchor-x':stableNumber(origin.x+line.width*factor)}:{}),
         'font-family':fontStack(part.style.fontFamily,schemeType(bound,part.style)),'font-size':stableNumber(part.fit.fontSize),
@@ -2042,7 +2052,7 @@ function renderMetric(item, box, bound, options) {
       },line.segments.map(segment=>segmentSpan({x:stableNumber(origin.x+segment.x),
         ...(segment.kind==='tab'?{textLength:stableNumber(segment.width),lengthAdjust:'spacingAndGlyphs'}:{}),
         ...(options.trace?{'data-opf-segment':segment.kind,'data-opf-text-start':segment.start,'data-opf-text-end':segment.end}:{}),
-      },segment,styledText(part.text.slice(segment.start,segment.end),part.style),part.style,bound,schemeType(bound,part.style),{rtl:partRtl(line.start),fontSize:part.fit.fontSize})).join(''));
+      },segment,styledText(part.text.slice(segment.start,segment.end),part.style),part.style,bound,schemeType(bound,part.style),{rtl:partRtl(line.start),fontSize:part.fit.fontSize,piece:line.segments.length>1})).join(''));
     });
     children.push(tag('g',{...traceAttrs(options,part.path),...(options.trace?{'data-opf-metric-role':part.role,
       'data-opf-box-x':part.box.x,'data-opf-box-y':part.box.y,'data-opf-box-width':part.box.width,'data-opf-box-height':part.box.height}:{}),
@@ -2053,15 +2063,15 @@ function renderMetric(item, box, bound, options) {
 }
 
 // FR-07, part 3: the colors a gauge is drawn in (core metricGaugeDrawing), against the metric's backdrop. The PowerPoint export passes the same.
-function gaugeColors(bound,backdrop) {
+function gaugeColors(bound,backdrop,ownColor) {
   const text=bound.design.colors.text;
-  return {surface:backdrop,text,primary:bound.design.colors.primary,muted:bound.design.colors.mutedText,resolve:name=>String(resolveMarkColorRef(name,bound,text)??text).slice(0,7).toUpperCase()};
+  return {surface:backdrop,text,primary:String(ownColor??bound.design.colors.primary),muted:bound.design.colors.mutedText,light:bound.design.colorScheme.light1??ENGINE_DEFAULT_COLOR_SCHEME.light1,resolve:name=>String(resolveMarkColorRef(name,bound,text)??text).slice(0,7).toUpperCase()};
 }
 // FR-07, part 3: a metric's gauge. Each arc is PowerPoint's blockArc preset at its frame and adjustments (core presetGeometry draws its
 // outline), so the preview draws what the native shapes draw; the target is a line, the ends' labels text centered under the arc's ends.
-function renderGauge(item,gauge,bound,backdrop,options) {
-  const drawing=metricGaugeDrawing(gauge,gaugeColors(bound,backdrop)),out=[];
-  for (const arc of drawing.arcs) out.push(tag('path',{...HIDDEN,d:arc.d,transform:`translate(${stableNumber(arc.frame.x)} ${stableNumber(arc.frame.y)})`,fill:arc.fill,...(options.trace?{'data-opf-metric-role':'mark','data-opf-gauge-part':arc.part}:{})}));
+function renderGauge(item,gauge,bound,backdrop,options,ownColor) {
+  const drawing=metricGaugeDrawing(gauge,gaugeColors(bound,backdrop,ownColor)),out=[];
+  for (const arc of drawing.arcs) out.push(tag('path',{...HIDDEN,d:arc.d,transform:`translate(${stableNumber(arc.frame.x)} ${stableNumber(arc.frame.y)})`,...(arc.shape==='donut'?{'fill-rule':'evenodd'}:{}),fill:arc.fill,...(arc.line?{stroke:arc.line.color,'stroke-width':stableNumber(arc.line.width),'stroke-linejoin':'miter'}:{}),...(options.trace?{'data-opf-metric-role':'mark','data-opf-gauge-part':arc.part}:{})}));
   if (drawing.target) { const t=drawing.target; out.push(tag('line',{...HIDDEN,x1:stableNumber(t.x1),y1:stableNumber(t.y1),x2:stableNumber(t.x2),y2:stableNumber(t.y2),stroke:t.color,'stroke-width':stableNumber(t.width),...(options.trace?{'data-opf-metric-role':'mark','data-opf-gauge-part':t.part}:{})})); }
   for (const {part,color,end} of drawing.ends) out.push(tag('text',{x:stableNumber(end.x),y:stableNumber(end.baseline),'text-anchor':'middle','font-family':fontStack(gauge.endStyle.fontFamily,schemeType(bound,gauge.endStyle)),'font-size':stableNumber(end.fontSize),
     'font-weight':gauge.endStyle.fontWeight,'xml:space':'preserve',style:'white-space:pre','text-rendering':'geometricPrecision',fill:color,direction:'ltr',...(options.trace?{'data-opf-metric-role':'mark','data-opf-gauge-part':part}:{})},escapeText(end.text)));
@@ -2083,7 +2093,7 @@ function renderQuote(item, box, bound, options) {
     const fill=part.role==='footer'?bound.design.colors.mutedText:bound.design.colors.text;
     // FA-10: a TextRun[] quote body is laid out by core's rich-text layouter; its runs (quotation marks joined to the first and last) draw like body runs.
     // FR-17: a quote's lines take the quote's alignment (its own align, its group's, else design.align), as the PPTX export writes them.
-    if(part.runs&&part.fit.richLines)return renderRichLines(part.runs,part.fit,part.box,bound,{path:part.path,fill,fontFamily:part.requestedStyle.fontFamily,diagnosticsHandled:true,textOffset:layout.mark?.hidden?0:-1,...(item.alignment?{align:item.alignment}:{}),options});
+    if(part.runs&&part.fit.richLines)return renderRichLines(part.runs,part.fit,part.box,bound,{path:part.path,fill,fontFamily:part.requestedStyle.fontFamily,diagnosticsHandled:true,textOffset:layout.mark?.hidden||item.value?.marks==='none'||item.value?.marks==='large'?0:-1,...(item.alignment?{align:item.alignment}:{}),options});
     return renderTextBox(part.text,part.box,bound,{
       path:part.path,fit:part.fit,textStyle:part.style,fontFamily:part.requestedStyle.fontFamily,
       fill,...(item.alignment?{align:item.alignment}:{}),
@@ -2092,7 +2102,9 @@ function renderQuote(item, box, bound, options) {
   });
   // FA-12: the attributed person's headshot, cropped to fill the core circle frame (the clip is the outline the native ellipse picture uses).
   if (layout.photo) children.push(renderQuotePhoto(layout.photo, item, bound, options));
-  // LH-78: a quote card's decorative mark, in the primary color against the card (as a metric's value is); core places it in the room above the text.
+  // OPF 0.40: the organization's logo, whole in core's box.
+  if (layout.logo) children.push(renderImage({ value: layout.logo.value, path: layout.logo.path }, layout.logo.box, bound, { ...options, imageFit: 'contain' }));
+  // LH-78: a quote card's decorative mark (OPF 0.40: or the one large mark of `marks`), in the primary color against the card (as a metric's value is); core places it in the room above the text.
   if (layout.mark) {
     const backdrop = onCard(item) ? bound.design.roles.neutrals.card.hex : bound.design.backgroundColor ?? bound.design.colors.background, mark = layout.mark;
     children.push(tag('g', options.trace ? {'data-opf-quote-mark': 'true'} : {}, renderTextBox(mark.text, mark.box, bound, {
@@ -2141,9 +2153,12 @@ function renderTimeline(item, box, bound, options) {
   }
   for(const part of layout.parts){
     if(!part.fit)throw new OPFRenderError('layout-overflow','Timeline field has no usable space; change the arrangement or paginate events.',{path:part.path,diagnostics:layout.diagnostics});
-    children.push(tag('g',options.trace?{'data-opf-timeline-role':part.role}:{},renderTextBox(part.text,part.box,bound,{
+    const fill=part.onBlock?blockText.get(part.eventIndex):part.status?timelineTextColor(part,statusColors):bound.design.colors.text;
+    children.push(tag('g',options.trace?{'data-opf-timeline-role':part.role}:{},part.runs?renderRichLines(part.runs,part.fit,part.box,bound,{
+      path:part.path,fill,fontFamily:part.requestedStyle.fontFamily,align:part.alignment,diagnosticsHandled:true,options,
+    }):renderTextBox(part.text,part.box,bound,{
       path:part.path,fit:part.fit,textStyle:part.style,fontFamily:part.requestedStyle.fontFamily,align:part.alignment,
-      fill:part.onBlock?blockText.get(part.eventIndex):part.status?timelineTextColor(part,statusColors):bound.design.colors.text,diagnosticsHandled:true,options,
+      fill,diagnosticsHandled:true,options,
     })));
   }
   // LH-121: the generated status word under each label; it traces to its event, not to a source field.
@@ -2164,14 +2179,15 @@ function tableScaleColors(bound) {
 
 function renderTable(item, box, bound, options) {
   const scale = Math.min(bound.design.dimensions.width, bound.design.dimensions.height) / 720;
-  const layout = layoutTable(item.value, box, {scale, minFontSizePx:(bound.composition ?? bound.geometry.composition).minFontSizePx, fontFamily:bound.design.fonts.body, ...(bound.design.fonts.code ? {codeFontFamily:bound.design.fonts.code} : {}), textMeasurement:options.textMeasurement, path:item.path, presentation:bound.presentation, ...(typeof bound.scriptFonts?.profile?.bcp47 === "string" ? {language:bound.scriptFonts.profile.bcp47} : {}), alignment:itemAlignment(bound.geometry.design.align), ...(bound.geometry?.direction === "rtl" ? {direction:"rtl"} : {}), ...(item.tableGrowth ? {growth:item.tableGrowth} : {}), ...(item.tableRowHeight ? {rowHeight:item.tableRowHeight} : {}), ...(item.tableHighlight ? {highlight:item.tableHighlight} : {}), ...(item.value?.colorScale ? {colorScale:tableScaleColors(bound)} : {})});
+  const layout = layoutTable(item.value, box, {scale, minFontSizePx:minFontPx(bound.composition ?? bound.geometry.composition), fontFamily:bound.design.fonts.body, ...(bound.design.fonts.code ? {codeFontFamily:bound.design.fonts.code} : {}), textMeasurement:options.textMeasurement, path:item.path, presentation:bound.presentation, ...(typeof bound.scriptFonts?.profile?.bcp47 === "string" ? {language:bound.scriptFonts.profile.bcp47} : {}), alignment:itemAlignment(bound.geometry.design.align), ...(bound.geometry?.direction === "rtl" ? {direction:"rtl"} : {}), ...(item.tableGrowth ? {growth:item.tableGrowth} : {}), ...(item.tableRowHeight ? {rowHeight:item.tableRowHeight} : {}), ...(item.tableHighlight ? {highlight:item.tableHighlight} : {}), ...(item.tableHighlightColumns ? {highlightColumns:item.tableHighlightColumns} : {}), ...(item.tableLook ? {look:item.tableLook} : {}), ...(item.value?.colorScale ? {colorScale:tableScaleColors(bound)} : {})});
   const children = [];
   // DD-23: the ground the table sits on: its card's fill in a card, else the slide (or emphasis surface) background.
   const ground = item.frameBox ? bound.design.roles.neutrals.card.hex : bound.design.backgroundColor ?? bound.design.colors.background;
   // LH-113: a highlighted row (table.highlight, or the rows the slide's texts name) draws on an accent tint of the ground.
-  const highlightFill = layout.rows.some((row) => row.cells.some((cell) => cell.highlighted)) ? tableHighlightColor(ground, chartHighlightScheme(bound.design.colorScheme, { accents: bound.design.roles.map.accents, roles: { ...bound.design.colors, textSecondary: bound.design.colors.mutedText }, variables: bound.design.variables }).highlight ?? bound.design.colors.primary, bound.design.colors.text) : undefined;
-  // DD-23: the header row is the ground mixed toward the text (core tableHeaderColor); its text keeps the text color.
-  const headerFill = tableHeaderColor(ground, bound.design.colors.text);
+  const highlight = layout.rows.some((row) => row.cells.some((cell) => cell.highlighted)) ? chartHighlightScheme(bound.design.colorScheme, { accents: bound.design.roles.map.accents, roles: { ...bound.design.colors, textSecondary: bound.design.colors.mutedText }, variables: bound.design.variables }).highlight ?? bound.design.colors.primary : bound.design.colors.primary;
+  // DD-23: the header row is the ground mixed toward the text (core tableHeaderColor); its text keeps the text color. FR-07: a number cell of
+  // a color scale takes the scale's fill. A body cell with none of these draws no fill: the ground shows. (core tableCellFill)
+  const paint = {ground, text:bound.design.colors.text, highlight};
   // RR-54: a dataset table has no rows or columns of its own to point at; every cell reports the table's authored path.
   const own = isDatasetTable(item, bound) ? () => item.path : (path) => path;
   // WI-5 (P20): a table draws horizontal rules only by default (the header rule and a rule under every row, as the PPTX export writes them).
@@ -2179,30 +2195,35 @@ function renderTable(item, box, bound, options) {
   const defaultEdges = [], explicitEdges = [];
   for (const row of layout.rows) for (const cell of row.cells) {
     const style = cell.style ?? {};
-    // FR-07: a number cell of a color scale takes the scale's fill (a fill of its own wins; the scale wins over the highlight tint).
-    // DD-23: a body cell with no fill of its own, no color scale and no highlight draws no fill: the ground shows.
-    const defaultFill = cell.header ? headerFill : cell.scaled ? cell.scaled.fill : cell.highlighted ? highlightFill : undefined;
-    const fill = style.fill == null
-      ? defaultFill
-      : resolveColorRef(style.fill, bound, defaultFill ?? ground);
-    const defaultText = cell.scaled && style.fill == null ? cell.scaled.text : textColorForFill(fill ?? ground, bound.design.colors.text);
+    const {ref, hex} = tableCellFill(cell, paint), behind = style.fill == null ? undefined : tableCellFill({...cell, style:undefined}, paint).hex;
+    const fill = ref === undefined ? hex : resolveColorRef(ref, bound, behind ?? ground);
+    const readable = cell.scaled && style.fill == null ? cell.scaled.text : textColorForFill(fill ?? ground, bound.design.colors.text);
+    // OPF 0.40: the look's text color (table.style, design.table), under the cell's own; a highlighted cell reads on its own fill.
+    const defaultText = cell.look?.color === undefined || cell.scaled || cell.highlighted ? readable : resolveTextColorRef(cell.look.color, bound, readable, fill);
+    const area = cell.tile ?? cell.box;
     const textFill = style.color == null
       ? defaultText
       : resolveTextColorRef(style.color, bound, defaultText, fill);
     children.push(tag("rect", {
       ...HIDDEN,
-      x: stableNumber(cell.box.x), y: stableNumber(cell.box.y),
-      width: stableNumber(cell.box.width), height: stableNumber(cell.box.height),
+      x: stableNumber(area.x), y: stableNumber(area.y),
+      width: stableNumber(area.width), height: stableNumber(area.height),
       fill: fill ?? "none",
       // E7: a filled cell draws with crisp edges, so two filled cells that share a fractional edge leave no anti-aliased seam of the ground between them.
       ...(fill ? {"shape-rendering": "crispEdges"} : {}),
       ...traceAttrs(options, own(cell.sourcePath ?? cell.path))
     }));
     {
-      const {x, y, width, height} = cell.box;
+      const {x, y, width, height} = area;
       const edges = {top:[x,y,x+width,y],right:[x+width,y,x+width,y+height],bottom:[x,y+height,x+width,y+height],left:[x,y,x,y+height]};
       for (const [edge, coordinates] of Object.entries(edges)) {
         const border = style.borders?.[edge];
+        // OPF 0.40: a look draws its own edges in place of the default rules, and an explicit border still wins.
+        if (!border && cell.look?.borders) {
+          const line = cell.look.borders[edge];
+          if (line) defaultEdges.push({coordinates, border:line, path:own(cell.sourcePath ?? cell.path)});
+          continue;
+        }
         // Default rules: under every cell, and over the first row only (a lower row's top edge is the rule under the row above).
         if (!border && (edge === "left" || edge === "right" || (edge === "top" && cell.row !== 0))) continue;
         (border ? explicitEdges : defaultEdges).push({coordinates, border, path:own(border ? `${cell.sourcePath ?? cell.path}.style.borders.${edge}` : (cell.sourcePath ?? cell.path))});
@@ -2483,14 +2504,14 @@ const cssIdentifierSequence = /^(?:-?(?:[A-Za-z_ -￿]|\\.)(?:[\w -￿-]|\\.)*
 const cssFamily = name => cssIdentifierSequence.test(name) && !/^(?:inherit|initial|unset|default|serif|sans-serif|monospace|cursive|fantasy|system-ui)$/i.test(name) ? name : `'${name.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
 /**
  * The generic family a font scheme gives `family` (a name, or a text style, whose authored name counts). A record's `type` describes the
- * record's own `major` and `minor` faces. A deck that names the record and overrides `heading` or `body` (the consolas scheme with Aptos
- * text) draws another family, which that type says nothing about, so it falls back to sans-serif, unless the deck writes a `type` too.
+ * record's own heading and body faces (core's `fontSchemeFamilies`). A deck that names the record and sets its own `heading` or `body` (the
+ * consolas scheme with Aptos text) draws another family, which that type says nothing about, so it falls back to sans-serif, unless the
+ * deck writes a `type` too.
  */
 function schemeType(bound, family) {
-  const { type, major, minor, heading, body } = bound.design.fontScheme;
+  const { type, heading, body } = bound.design.fontScheme, own = bound.design.fontSchemeFamilies;
   const name = typeof family === "string" ? family : family?.sourceFontFamily ?? family?.fontFamily;
-  const own = [major, minor].filter(value => typeof value === "string");
-  return !bound.design.fontTypeAuthored && own.length && !own.includes(name) && (name === heading || name === body) ? "sans-serif" : type;
+  return !own.includes(name) && (name === heading || name === body) ? "sans-serif" : type;
 }
 function fontStack(family, type) {
   const fallback = type === "serif" ? "serif" : type === "monospace" ? "monospace" : "sans-serif";
@@ -2501,9 +2522,20 @@ function fontStack(family, type) {
 // breaks) of a right-to-left-language deck takes one base direction from
 // paragraphDirection(text, deckDirection), the rule the PPTX export uses for
 // a:pPr rtl. Every wrapped line of a right-to-left paragraph is laid out as a
-// right-to-left isolate, so its lines never differ in direction. Absolute
+// right-to-left embedding, so its lines never differ in direction. Absolute
 // alignment and measured advances are unchanged.
+// opf#922: an embedding (U+202B, U+202C), not an isolate (U+2067, U+2069): Safari ignores the isolate marks in SVG text and drew the full
+// stop of a Hebrew line at its right edge. On a line of its own the two give the same order.
+const RIGHT_TO_LEFT_EMBEDDING = "\u202b", POP_DIRECTIONAL_FORMATTING = "\u202c";
+// The pieces of one text element that each have an x of their own keep the isolates: Safari puts embedded pieces in the wrong places
+// there, and mirrors some of their letters. It still ignores the isolate marks, so such a line can have a full stop at its wrong end.
 const RIGHT_TO_LEFT_ISOLATE = "\u2067", POP_DIRECTIONAL_ISOLATE = "\u2069";
+// The left-to-right isolates of a right-to-left line (its numbers) become embeddings too. The right-to-left marks around each keep what
+// an isolate gives: the text beside it, such as the dash of a range, still follows the line's direction. An isolate a line break left open ends with the line.
+function embedNumbers(text) {
+  for (let previous; previous !== text;) { previous = text; text = text.replace(/\u2066([^\u2066-\u2069]*)(?:\u2069|$)/g, "\u200f\u202a$1\u202c\u200f"); }
+  return text;
+}
 // Core owns the rule (paragraphDirection, core #134), so preview and export agree.
 // RR-05: authored alignment is logical for right-to-left text, so `left` is the start edge (drawn at the right of a
 // right-to-left line) and `right` the end edge. Core owns that rule too (physicalAlignment, imported above).
@@ -2550,16 +2582,17 @@ function rtlTrailingSpace(text) {
  * (RR-59, #175): a list entry's line has no placed origin from core, and drawn as one chunk of nested tspans resvg shapes the whole
  * chunk with the outer face first and, when a fallback face covers every character, replaces every glyph with that face's (the Latin
  * phrase of an Arabic item took a wider fallback face and ran into the bullet).
+ * `piece` says that the text becomes one of several tspans with an x of their own, which keep the isolate marks (opf#922).
  */
-function scriptLine(text, style, bound, type, { rtl = false, numbers = rtl, placement, runPlacement, trace, fontSize } = {}) {
+function scriptLine(text, style, bound, type, { rtl = false, numbers = rtl, placement, runPlacement, trace, fontSize, piece = false } = {}) {
   const value = String(text ?? "");
   const scripts = (style?.lang && bound.scriptFontsFor?.(style.lang)) || bound.scriptFonts;
   rtl = rtl && value !== "";
-  const isolate = content => rtl ? `${RIGHT_TO_LEFT_ISOLATE}${content}${POP_DIRECTIONAL_ISOLATE}` : content;
-  // LH-118: inside a right-to-left line each number is a left-to-right isolate, so "+16%" keeps its sign before its digits (core
+  const isolate = content => !rtl ? content : piece ? `${RIGHT_TO_LEFT_ISOLATE}${content}${POP_DIRECTIONAL_ISOLATE}` : `${RIGHT_TO_LEFT_EMBEDDING}${content}${POP_DIRECTIONAL_FORMATTING}`;
+  // LH-118: inside a right-to-left line each number is a left-to-right unit, so "+16%" keeps its sign before its digits (core
   // isolateNumbers; the PPTX export writes the same numbers as en-US runs).
-  // `numbers` asks for it in a fragment of a flowing right-to-left line, which is one isolate across its fragments.
-  const escaped = text => escapeText(numbers && text ? isolateNumbers(text) : text);
+  // `numbers` asks for it in a fragment of a flowing right-to-left line, which is one embedding across its fragments.
+  const escaped = text => escapeText(!numbers || !text ? text : piece ? isolateNumbers(text) : embedNumbers(isolateNumbers(text)));
   const runs = value && scripts ? scripts.plan(value, style) : [{ text: value, own: true }];
   // opf#1472: a tracked line (letter-spacing; a single run draws without textLength) of the line's own face and glyphs replaced at their
   // exact advance flows like the single run it replaces: a rasterizer applies the letter-spacing again inside a positioned tspan's textLength.
@@ -2584,6 +2617,7 @@ function scriptLine(text, style, bound, type, { rtl = false, numbers = rtl, plac
     return { content: isolate(runs.map(run => run.own ? escaped(run.text)
       : tag("tspan", { "font-family": fontStack(run.stack ?? run.family, type), "font-size": adjusted(run), style: nestedReset(style, run) }, escaped(run.text))).join("")), ...shiftOf(runs) };
   }
+  piece = true;
   const natural = symbols ? scripts.runWidths(runs, placement.fontSize, style, { natural: true }) : undefined;
   const total = widths.reduce((sum, width) => sum + width, 0), factor = total > 0 ? placement.width / total : 1;
   let advance = 0, offset = 0;
@@ -2745,7 +2779,7 @@ function renderEmbeddedFonts(fonts = []) {
 
 function renderRichTextBox(value, box, bound, config) {
   const scale=Math.min(bound.design.dimensions.width,bound.design.dimensions.height)/720;
-  const fit=config.fit??fitRichText(value,box,config.fontSize*scale,((bound.composition??bound.geometry.composition).minFontSizePx??16)*scale,{style:{fontFamily:config.fontFamily,fontWeight:config.fontWeight??400,path:config.path},...(bound.design.fonts.code?{codeFontFamily:bound.design.fonts.code}:{}),textMeasurement:config.options.textMeasurement});
+  const fit=config.fit??fitRichText(value,box,config.fontSize*scale,minFontPx(bound.composition??bound.geometry.composition)*scale,{style:{fontFamily:config.fontFamily,fontWeight:config.fontWeight??400,path:config.path},...(bound.design.fonts.code?{codeFontFamily:bound.design.fonts.code}:{}),textMeasurement:config.options.textMeasurement});
   if(fit.overflow&&!config.diagnosticsHandled){const diagnostic={code:'text-overflow',path:config.path,message:'Mixed-style text exceeds its cell at the minimum font size.'};reportDiagnostic(diagnostic,config.options);if((bound.composition??bound.geometry.composition).overflow==='error')throw new OPFRenderError('layout-overflow',diagnostic.message,{diagnostics:[diagnostic]});}
   return renderRichLines(value,fit,box,bound,config);
 }
@@ -2863,7 +2897,7 @@ function renderRichLines(value,fit,box,bound,config) {
     if(scripted.positioned)fixedAdvance=false;
     // FR-13: small capitals drawn as core measured them.
     const capitals=fragment.kind==='tab'?scripted.content:smallCapsContent(scripted.content,sourceText,fragment.style,adjustedFontSize(fragment.fontSize,scripted.sizeAdjust));
-    const content=`${edges.first?RIGHT_TO_LEFT_ISOLATE:''}${capitals}${edges.last?POP_DIRECTIONAL_ISOLATE:''}`;
+    const content=`${edges.first?RIGHT_TO_LEFT_EMBEDDING:''}${capitals}${edges.last?POP_DIRECTIONAL_FORMATTING:''}`;
     // RR-34: a citation/footnote marker is generated text (no source range): it is traced as a marker
     // segment without text offsets, so editors never read it as part of the run, and it is not linked.
     const marker=fragment.kind==='marker';
@@ -2918,8 +2952,9 @@ function renderTextBox(text, box, bound, config) {
   assertXmlText(text, config.path);
   const scale = Math.min(bound.design.dimensions.width, bound.design.dimensions.height) / 720;
   const style = config.textStyle ?? resolveTextStyle({fontFamily:config.fontFamily,fontWeight:config.fontWeight ?? 400,italic:config.italic ?? false,path:config.path},config.options.textMeasurement);
+  // `minFontSizePx`: a size core has fixed below the slide's minimum (and reported), which is drawn as it is.
   const fit = config.fit ?? fitText(String(text ?? ""), box, config.fontSize * scale,
-    ((bound.composition ?? bound.geometry.composition).minFontSizePx ?? 16) * scale, textWidthMeasurer(style,config.options.textMeasurement));
+    (config.minFontSizePx ?? minFontPx(bound.composition ?? bound.geometry.composition)) * scale, textWidthMeasurer(style,config.options.textMeasurement));
   if (fit.overflow && !config.diagnosticsHandled) {
     const diagnostic = { code: "text-overflow", path: config.path,
       message: "Text exceeds its cell at the minimum font size; shorten it, increase its space, or split the slide." };
@@ -2959,7 +2994,7 @@ function renderTextBox(text, box, bound, config) {
     if(tabs) content=sourceLine.segments.map(segment=>{
       const segmentText=line.slice(segment.start-sourceLine.start,segment.end-sourceLine.start),fixed=segment.kind==='tab'||placed;
       const traced=(start,end)=>config.options.trace?{'data-opf-source-start':sourceOffset+start,'data-opf-source-end':sourceOffset+end,'data-opf-segment':segment.kind}:{};
-      const scripted=segment.kind==='tab'?{content:escapeText(segmentText)}:scriptLine(styledText(segmentText,style),style,bound,type,{rtl,
+      const scripted=segment.kind==='tab'?{content:escapeText(segmentText)}:scriptLine(styledText(segmentText,style),style,bound,type,{rtl,piece:true,
         placement:placed?{x:origin+segment.x,width:segment.width,fontSize:size}:undefined,fontSize:size,
         trace:config.options.trace?(start,end)=>traced(segment.start+start,segment.start+end):undefined});
       if(scripted.positioned)return scripted.content;

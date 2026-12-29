@@ -949,7 +949,7 @@ function reduceLogo(id: string, logo: LogoReference | { error: string }, path: s
 }
 
 const skippedKeys = new Set(["extensions"]);
-const skippedRootKeys = new Set(["variables", "catalogs", "$schema", "template"]);
+const skippedRootKeys = new Set(["comments", "variables", "catalogs", "$schema", "template"]);
 
 /** A group inside a slide: a block that holds `blocks`, at any depth under a slide (never the slide itself). */
 const groupPathPattern = /^\/slides\/\d+\/.+/;

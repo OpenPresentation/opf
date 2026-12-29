@@ -16,7 +16,7 @@ for (const [name, chart] of [
   ['column', { type: 'column', data }],
   ['line', { type: 'line', data }],
   ['area', { type: 'area', data }],
-  ['combo', { type: 'combo', data, lineSeries: ['Plan'], secondaryAxis: ['Plan'] }],
+  ['combo', { type: 'combo', data, series: [{ name: 'Plan', draw: 'line', axis: 'secondary' }] }],
 ]) test(`${name}: the line reaches both edges of the plot in the preview and the export, and imports back`, async () => {
   const second = { value: 15, ...(name === 'combo' ? { axis: 'secondary' } : {}), span: 'plot' };
   const authored = { ...chart, referenceLines: [{ ...line, span: 'plot' }, { value: 22 }, second] };
@@ -60,4 +60,23 @@ test('a trendline edited in PowerPoint is not read as the reference: its series 
   assert.equal(back.referenceLines, undefined);
   assert.equal(back.data.columns.length, 4);
   assert.ok(found.includes('chart-reference-ownership-uncertain'));
+});
+
+test('opf#1944: a value label the full-width line runs through moves above it, because PowerPoint draws a trendline over the labels', async () => {
+  const chart = (span) => ({ type: 'column', dataLabels: 'all', data: { columns: ['Quarter', 'Sales'], rows: [['Q1', 20], ['Q2', 47], ['Q3', 80], ['Q4', 30]] }, referenceLines: [{ value: 50, ...(span ? { span } : {}) }] });
+  const labels = async (span) => {
+    const bytes = await toPptx(deck(chart(span))), ser = /<c:ser>[\s\S]*?<\/c:ser>/.exec(strFromU8(unzipSync(bytes)[part]))[0];
+    return { bytes, own: [...ser.matchAll(/<c:dLbl>[\s\S]*?<\/c:dLbl>/g)].map(([label]) => ({ index: Number(/<c:idx val="(\d+)"/.exec(label)[1]), lift: Number(/<c:manualLayout><c:x val="0"\/><c:y val="([^"]+)"/.exec(label)?.[1] ?? 0), plate: /<c:spPr>\s*<a:solidFill>/.test(label) })) };
+  };
+  const whole = await labels('plot'), moved = whole.own.filter((label) => label.lift);
+  assert.deepEqual(moved.map((label) => label.index), [1]);
+  assert.ok(moved[0].lift < 0 && moved[0].lift > -0.15 && !moved[0].plate, JSON.stringify(moved));
+  assert.deepEqual((await labels()).own.filter((label) => label.lift), [], 'a line under the labels keeps the fill instead');
+  // The line touches only the top of Q4's 70, which has room to come down; Q2's 72 stands on the line and goes above it.
+  const near = await toPptx(deck({ ...chart('plot'), data: { columns: ['Quarter', 'Sales'], rows: [['Q1', 62], ['Q2', 72], ['Q3', 84], ['Q4', 69.5]] }, referenceLines: [{ value: 75, label: 'Target', span: 'plot' }] }));
+  const shifts = [...strFromU8(unzipSync(near)[part]).matchAll(/<c:idx val="(\d+)"\/><c:layout><c:manualLayout><c:x val="0"\/><c:y val="([^"]+)"/g)].map(([, index, lift]) => [index, Math.sign(lift)]);
+  assert.deepEqual(shifts, [['1', -1], ['3', 1]]);
+  const back = (await fromPptx(whole.bytes)).slides[0].chart;
+  assert.equal(back.dataLabels, 'all');
+  assert.deepEqual(back.referenceLines.map(({ value, span }) => [value, span]), [[50, 'plot']]);
 });

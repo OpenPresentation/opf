@@ -5,7 +5,7 @@ import { toSvg } from '../dist/index.js';
 import { ENGINE_DEFAULT_COLOR_SCHEME } from '@openpresentation/opf/composition';
 
 const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-const deck = (background) => ({ $schema: 'https://openpresentation.org/schema/opf/v1', language: 'en-US', design: { background: 'light1' }, slides: [{ title: 'Harbor title', design: { background: { type: 'image', src: PIXEL, alt: 'Harbor', ...background } } }] });
+const deck = ({ appearance, ...picture }) => ({ $schema: 'https://openpresentation.org/schema/opf/v1', language: 'en-US', design: { background: 'light1' }, slides: [{ title: 'Harbor title', design: { background: { image: { src: PIXEL, alt: 'Harbor', ...picture }, ...(appearance ? { appearance } : {}) } } }] });
 // The deck names no color scheme: light text is the engine default light1, dark text its dark1 (DD-07b: studio's).
 const { light1: LIGHT, dark1: DARK } = ENGINE_DEFAULT_COLOR_SCHEME;
 const titleFill = (document) => toSvg(document, 1).match(/<text fill="([^"]+)"[^>]*>Harbor/)?.[1];

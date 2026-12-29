@@ -5,7 +5,7 @@ import {paginateSlide,OPFPaginationError} from '../dist/pagination.js';
 
 test('accepted code uses rounded cells and preserves body compatibility without repeated explanation measurements',()=>{
   const code={source:'  const value = "two  spaces";\r\n\treturn value;  \n',filename:'src/CaseSensitive.ts',language:'TypeScript'};
-  const slide={composition:{mode:'column',minFontSizePx:24},blocks:[{blocks:[{code}]}]},before=structuredClone(slide);
+  const slide={composition:{mode:'column',minFontSize:18},blocks:[{blocks:[{code}]}]},before=structuredClone(slide);
   let calls=0;
   const options={width:731.2345678,height:1280,fontFamilies:{code:'Source Code'},textMeasurement:{measure:(text,size)=>{calls++;assert.ok(!text.includes('\t'));return text.length*size*.5;}}};
   const ordinary=composeSlide(slide,options),count=calls;
@@ -22,7 +22,7 @@ test('accepted code uses rounded cells and preserves body compatibility without 
 });
 
 test('candidate penalties include complete code metadata and charge overflowing leaves once',()=>{
-  const slide={composition:{minFontSizePx:24},blocks:[
+  const slide={composition:{minFontSize:18},blocks:[
     {code:{source:'a',filename:'file'.repeat(120),language:'long-language-'.repeat(8)}},
     {code:{source:'b',filename:'file'.repeat(120),language:'long-language-'.repeat(8)}},
   ]};
@@ -66,7 +66,7 @@ test('pagination preserves exact code bytes, metadata, ranges and floors across 
     let offset=0;
     for (const [index,page] of result.slides.entries()) {
       assert.equal(page.code.filename,code.filename);assert.equal(page.code.language,code.language);
-      assert.equal(page.composition.minFontSizePx,24);assert.equal(page.notes,index===0?'Original notes':undefined);
+      assert.equal(page.composition.minFontSize,18);assert.equal(page.notes,index===0?'Original notes':undefined);
       const geometry=composeSlide(page,dimensions),body=geometry.items[0].codeLayout.parts.at(-1);
       assert.deepEqual(geometry.diagnostics,[]);
       assert.equal(body.fit.sourceLines.map(line=>body.text.slice(line.start,line.nextStart)).join(''),page.code.source);

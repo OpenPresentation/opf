@@ -19,7 +19,7 @@ import { createCanvasEditor } from ${JSON.stringify(posix('src/canvas.js'))};
 import { convert } from ${JSON.stringify(posix('src/export.js'))};
 import { gallery as defaultCatalog } from '@openpresentation/gallery';
 const photo = (rgb) => { const canvas = document.createElement('canvas'); canvas.width = 160; canvas.height = 90; const context = canvas.getContext('2d'); context.fillStyle = rgb; context.fillRect(0, 0, 160, 90); return canvas.toDataURL('image/png'); };
-const deck = (rgb, variant = 'dark1') => ({ name: 'Photo cover', slides: [{ id: 'cover', title: 'A cover over a photo', subtitle: 'Subtitle', design: { variant, background: { type: 'image', src: photo(rgb) } } }] });
+const deck = (rgb, variant = 'dark1') => ({ name: 'Photo cover', slides: [{ id: 'cover', title: 'A cover over a photo', subtitle: 'Subtitle', design: { variant, background: { image: photo(rgb) } } }] });
 const mount = (document_, options = {}) => {
   const container = document.createElement('div'); container.style.width = '960px'; document.body.append(container);
   const editor = createEditorSession(document_, { rejectInvalid: true, catalogs: [defaultCatalog] });
@@ -64,7 +64,7 @@ try {
     const hostSampler = mount(deck('rgb(232,232,222)'), { renderOptions: { pictureLuminance: () => ({ columns: 1, rows: 1, values: [0.01], high: [0.01] }) } });
     out.hostSampler = scrims(hostSampler.container);
     // The edit that swaps the photo is measured again: the dark one becomes light and its scrim returns.
-    dark.editor.applyPatch([{ op: 'replace', path: '/slides/0/design/background/src', value: window.harness.deck('rgb(232,232,222)').slides[0].design.background.src }]);
+    dark.editor.applyPatch([{ op: 'replace', path: '/slides/0/design/background/image', value: window.harness.deck('rgb(232,232,222)').slides[0].design.background.image }]);
     out.swapped = await settle(dark.container, 1);
     // The export measures too: an SVG of the dark deck has no scrim, with the picture measured by the same browser decode.
     const svg = await convert(deck('rgb(16,22,38)'), { format: 'svg', catalogs: [window.harness.defaultCatalog] });
@@ -73,7 +73,7 @@ try {
     out.exportDarkHostWorst = (new TextDecoder().decode(svgOff.files[0].bytes).match(/<linearGradient\b/g) ?? []).length;
     // opf#1777: a file picture the host's resolver returns is placed as the same picture embedded in the deck, in the canvas and in the export.
     const embedded = (() => { const canvas = document.createElement('canvas'); canvas.width = 120; canvas.height = 208; canvas.getContext('2d').fillRect(0, 0, 120, 208); return canvas.toDataURL('image/png'); })();
-    const pictures = (src) => ({ name: 'Pictures', slides: [{ id: 'whole', title: 'A whole picture', blocks: [{ text: 'The site opened in May.' }, { image: { src, alt: 'Tall' }, fit: 'contain' }] }] });
+    const pictures = (src) => ({ name: 'Pictures', slides: [{ id: 'whole', title: 'A whole picture', blocks: [{ text: 'The site opened in May.' }, { image: { src, alt: 'Tall', fit: 'contain' } }] }] });
     const imageResolver = (src) => (src === './tall.png' ? embedded : undefined);
     const place = (root) => ['x', 'y', 'width', 'height'].map((name) => root.querySelector('image').getAttribute(name)).join();
     out.inlinePlace = place(mount(pictures(embedded)).container);

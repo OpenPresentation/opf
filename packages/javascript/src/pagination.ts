@@ -5,7 +5,7 @@ import {isOverlayConnector, slideBlockIds} from "./overlay-shapes.js";
 import { codeHighlightSlice } from './code-highlight.js';
 import {tableRowBoundaries} from './table.js';
 import {pinTableColorScale} from './table-color-scale-range.js';
-import { composeSlide, OPFCompositionError, type ComposeSlideOptions, type Fonts, type LayoutDiagnostic, type SlideComposition } from './composition.js';
+import { composeSlide, minFontPx, OPFCompositionError, type ComposeSlideOptions, type Fonts, type LayoutDiagnostic, type SlideComposition } from './composition.js';
 import { checkCatalogsOption, type Catalog, type CatalogOptions } from './catalog-refs.js';
 import { resolveSlideContext, type SlideContextDiagnostic } from './slide-context.js';
 import { resolveDrawnFontFamilies } from './drawn-font-families.js';
@@ -28,7 +28,7 @@ export interface PaginationOptions extends Omit<ComposeSlideOptions, 'textMeasur
   catalogs?: readonly Catalog[];
   /**
    * Readability floor used while choosing page breaks. Default 24 reference pixels; with `wholeBlocks`, the slide's own floor
-   * (its `composition.minFontSizePx`, its layout's, else 16), and the pages keep the slide's composition as authored.
+   * (its `composition.minFontSize`, its layout's, else 16), and the pages keep the slide's composition as authored.
    */
   minFontSizePx?: number;
   /**
@@ -172,7 +172,7 @@ function leafFor(path: string, field: string, value: any): Leaf {
 
 /**
  * LH-144: the largest size a composed slide draws for each kind of body block, in reference pixels: a paragraph's or list's text
- * (`text`, `list`), a quote's, metric's or timeline's largest part. Tables, code and charts are not capped (composition.maxFontSizePx).
+ * (`text`, `list`), a quote's, metric's or timeline's largest part. Tables, code and charts are not capped (composition.maxFontSize).
  */
 function bodySizes(composed: SlideComposition, options: ComposeSlideOptions = {}): Map<string, number> {
   const sizes = new Map<string,number>();
@@ -194,11 +194,11 @@ export function paginateSlide(input: unknown, options: PaginationOptions = {}): 
   const sourceIndex = options.slideIndex ?? 0, sourceBase = `slides.${sourceIndex}`;
   const withReadability = (slide: Record<string, any>, warn = false): Record<string, any> => {
     const result = clone(slide);
-    const rootMinimum = Math.max(minFontSizePx ?? 0,result.composition?.minFontSizePx ?? (options.layout?.composition as any)?.minFontSizePx ?? 16);
-    result.composition = {...result.composition,minFontSizePx:rootMinimum};
+    const rootMinimum = Math.max(minFontSizePx ?? 0,minFontPx(result.composition?.minFontSize === undefined ? options.layout?.composition : result.composition));
+    result.composition = {...result.composition,minFontSize:rootMinimum * 3 / 4};
     const visit = (node: Record<string, any>, inheritedMinimum: number) => {
-      const minimum = Math.max(minFontSizePx ?? 0,node.composition?.minFontSizePx ?? inheritedMinimum);
-      if (node.composition) node.composition = { ...node.composition, minFontSizePx:minimum, ...(warn?{overflow:'warn'}:{}) };
+      const minimum = Math.max(minFontSizePx ?? 0,node.composition?.minFontSize === undefined ? inheritedMinimum : minFontPx(node.composition));
+      if (node.composition) node.composition = { ...node.composition, minFontSize:minimum * 3 / 4, ...(warn?{overflow:'warn'}:{}) };
       if (Array.isArray(node.blocks)) node.blocks.forEach(child=>{ visit(child,minimum); });
     };
     visit(result,rootMinimum);
@@ -395,7 +395,7 @@ export function paginateSlide(input: unknown, options: PaginationOptions = {}): 
   const diagnosticsFor = (portions: Map<string,Portion>) => fit(geometry(project(portions,slides.length).slide,slides.length).diagnostics);
   // LH-144: the pages after the first share their type sizes, so a last page with one timeline, list or paragraph does not read larger
   // than the pages before it. Each page is first drawn as an unpaginated slide would be (its body grows to fill it); then every later page
-  // is capped (composition.maxFontSizePx), for each kind of block it holds, at the larger of the first page's size and the smallest size any
+  // is capped (composition.maxFontSize), for each kind of block it holds, at the larger of the first page's size and the smallest size any
   // later page draws for that kind on its own. The cap never sets a page under the first page's size or under what every later page
   // reaches, so continuation pages that all grow (an arrangement beside a side title) keep their growth (RR-105, the v0.33.0 sizes), and
   // only a page that would read larger than its siblings is held to them. A cap only lowers sizes, so a page that fits without it fits
@@ -423,7 +423,7 @@ export function paginateSlide(input: unknown, options: PaginationOptions = {}): 
     for (let index = 1; index < slides.length; index++) {
       const slide = slides[index]!, cap = Math.max(0, ...[...drawnSizes[index]!.kinds].map(kind => Math.max(first.get(kind) ?? 0, shared.get(kind) ?? 0)));
       if (!cap) continue;
-      slide.composition = {...slide.composition, maxFontSizePx: Math.min(Math.max(8, cap), 200, slide.composition?.maxFontSizePx ?? Infinity)};
+      slide.composition = {...slide.composition, maxFontSize: Math.min(Math.max(6, cap * 3 / 4), 150, slide.composition?.maxFontSize ?? Infinity)};
       const issues = fit(geometry(slide,index).diagnostics);
       if (issues.length) throw new OPFPaginationError('A continuation page does not fit at its final page number. No partial result was returned.',issues);
     }
@@ -450,7 +450,7 @@ export function paginateSlide(input: unknown, options: PaginationOptions = {}): 
     const inspect = (from: number,to: number,pageIndex: number,caps?: Map<string,number>) => {
       const selected=portions(from,to),projection=project(selected,pageIndex);
       const cap=caps&&Math.max(0,...[...selected.values()].map(portion=>caps.get(kindOf(portion.leaf.field))??0));
-      if(cap)projection.slide.composition={...projection.slide.composition,maxFontSizePx:Math.min(Math.max(8,cap),200,projection.slide.composition?.maxFontSizePx??Infinity)};
+      if(cap)projection.slide.composition={...projection.slide.composition,maxFontSize:Math.min(Math.max(6,cap*3/4),150,projection.slide.composition?.maxFontSize??Infinity)};
       const drawn=geometry(projection.slide,pageIndex),issues=fit(drawn.diagnostics);
       const mappings=projection.mappings;
       // composeSlide keeps the source slide index; projection mappings carry output page indexes.
@@ -612,6 +612,14 @@ export function blockUnits(slide: unknown): { kind: string; units: number[][] } 
   return units.length >= 2 ? {kind,units} : undefined;
 }
 
+export interface ContinueOverfullOptions extends PresentationPaginationOptions {
+  /**
+   * Leave the slide at this source index as written, without measuring it: a host that asks again after an edit answers true for the
+   * slides it already knows do not continue. Called only for slides of block units.
+   */
+  keep?: (sourceSlideIndex: number) => boolean;
+}
+
 /**
  * LH-90: the deck an export draws. A slide of two or more block units (`blockUnits`: sibling blocks of one kind, each with the
  * blocks that follow it) that the engines draw overflowing (`text-overflow` or `small-cell` at its own readability floor)
@@ -621,14 +629,14 @@ export function blockUnits(slide: unknown): { kind: string; units: number[][] } 
  * still refuse. Content is never dropped, and `continued` lists every slide the split changed, so a host can report the new
  * slide count.
  */
-export function continueOverfull(input: unknown, options: PresentationPaginationOptions = {}): ContinuationResult {
+export function continueOverfull(input: unknown, options: ContinueOverfullOptions = {}): ContinuationResult {
   const layout = options.fonts ? 'measured' : 'estimated';
   const found = new Map<number, { kind: string; units: number[][] }>();
   let result: ReturnType<typeof paginateSlides>;
   try {
     result = paginateSlides(input,options,'continueOverfull',options.maxSlides ?? 10000,(slide,slideOptions,index)=>{
       const units = blockUnits(slide);
-      if (!units) return undefined;
+      if (!units || options.keep?.(index)) return undefined;
       try {
         const split = paginateSlide(slide,{...slideOptions,wholeBlocks:true,minFontSizePx:options.minFontSizePx});
         if (split.slides.length < 2) return undefined;
@@ -682,6 +690,7 @@ function paginateSlides(input: unknown, options: PresentationPaginationOptions, 
   checkCatalogsOption(options.catalogs, name);
   assertValid(input, { only: ['format'] });
   const presentation = clone(input) as Record<string, any>;
+  const slides: unknown[] = presentation.slides;
   if (!Number.isInteger(maxSlides) || maxSlides < 1 || maxSlides > 10000) throw new RangeError('maxSlides must be an integer between 1 and 10000.');
   // Reserve every id already in the document — slide and payload alike — so a
   // generated continuation id can never collide with one an author chose.
@@ -724,6 +733,7 @@ function paginateSlides(input: unknown, options: PresentationPaginationOptions, 
   }
   const {output,pages,splits} = result;
   presentation.slides=output;
-  assertValid(presentation, { only: ['format'] });
+  // Nothing was split: this is the copy of the input, which was checked above.
+  if (splits.length || output.some((slide,index)=>slide!==slides[index])) assertValid(presentation, { only: ['format'] });
   return {presentation,pages,splits};
 }

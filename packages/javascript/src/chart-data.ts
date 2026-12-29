@@ -4,14 +4,16 @@
 // value is a number (or a gap) in exactly the same cases everywhere. See docs/chart-table-data.md.
 //
 // Browser-safe and synchronous: no file access, no network, no fonts or DOM.
+import { chartSeriesEntries, type ChartSeriesEntry } from './chart-series.js';
 import { chartOptionTarget } from './chart-options.js';
 import { CHART_REFERENCE_TYPES } from './chart-reference-types.js';
 import { formatVariableNumber, numberFormatScaleCommas, numberPatternSection, numberPatternSections, numberPatternText, type NumberPatternLiteral } from './variables.js';
 import { localizeNumberText } from './numerals.js';
 import { dataProvenance, unknownDataSourceDiagnostics, type DataGenerator, type DataProvenance, type DataSource } from './data-sources.js';
-import { tableRows } from './table.js';
+import { cellReading, tableRows } from './table.js';
 import { tableColorScaleDiagnostics } from './table-color-scale-range.js';
 import { isTimeLabel } from './chart-time-order.js';
+import { chartTakesStyle } from './chart-style.js';
 import { chartBandDiagnostics } from './chart-bands.js';
 import { chartErrorAmount, chartErrorAmountColumn, chartErrorAmountIsZero, chartErrorBarAxis, chartErrorBarLengths, chartErrorBarStroke, chartErrorBarsSupported, chartOffsetSupported, type ResolvedChartErrorBars } from './chart-error-bars.js';
 
@@ -661,22 +663,22 @@ export function inlineDatasets<T>(document: T): T {
       const inline = inlinedData(payload.chart.data, datasets);
       if (inline) payload.chart.data = inline;
     }
-    if (record(payload.table) && isDatasetRef(payload.table)) payload.table = inlineTable(payload.table, datasets) ?? payload.table;
+    if (record(payload.table) && isDatasetRef(payload.table.data)) payload.table = inlineTable(payload.table, datasets) ?? payload.table;
   });
   return copy as T;
 }
 
 /** The inline form of a dataset-backed table (`{ columns, rows }`), or undefined when the id or a field is unknown. */
 function inlineTable(table: Record<string, any>, datasets: Record<string, unknown>): Record<string, unknown> | undefined {
-  const inline = inlinedData(table, datasets, true);
+  const inline = inlinedData(table.data, datasets, true);
   if (!inline) return undefined;
-  const { dataset: _dataset, fields: _fields, ...rest } = table;
+  const { data: _data, ...rest } = table;
   return { ...rest, columns: inline.columns, rows: inline.rows };
 }
 
 /** A table in inline form: a dataset-backed table is copied from the document's dataset; anything else is returned as is. */
 export function inlineTableData<T>(table: T, document?: unknown): T {
-  if (!record(table) || !isDatasetRef(table)) return table;
+  if (!record(table) || !isDatasetRef(table.data)) return table;
   return (inlineTable(table, datasetsOf(document)) ?? table) as T;
 }
 
@@ -711,7 +713,7 @@ export function unusedDatasets(document: unknown): string[] {
   const used = new Set<string>();
   visitDataPayloads(document, payload => {
     if (record(payload.chart) && isDatasetRef(payload.chart.data)) used.add(payload.chart.data.dataset);
-    if (record(payload.table) && isDatasetRef(payload.table)) used.add(payload.table.dataset);
+    if (record(payload.table) && isDatasetRef(payload.table.data)) used.add(payload.table.data.dataset);
     // FR-06: a metric computed from a dataset uses it.
     if (record(payload.metric) && record(payload.metric.data) && typeof payload.metric.data.dataset === 'string') used.add(payload.metric.data.dataset);
   });
@@ -958,39 +960,41 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
     series = [x];
     x = undefined;
   }
-  // FA-15: a combo chart draws its series as clustered columns, except the ones `lineSeries` names (default: the last series),
-  // which are lines with markers; `secondaryAxis` moves line series to a secondary value axis. Column series come first, then
+  // OPF 0.40: the entries of `chart.series` by the column they name. A name the data does not have is an error on every chart type.
+  const named = new Map<number, ChartSeriesEntry>();
+  for (const entry of chartSeriesEntries(chart)) {
+    const path = at(base, 'series', entry.index, 'name');
+    const column = known(entry.name, path);
+    if (column === undefined) continue;
+    if (!series.includes(column)) diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `${JSON.stringify(entry.name)} is not a plotted series of the chart; the entry is ignored` });
+    else if (named.has(column)) diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `series ${JSON.stringify(entry.name)} is listed twice; the first entry counts` });
+    else named.set(column, entry);
+  }
+  // FA-15: a combo chart draws its series as clustered columns, except the ones an entry of `series` draws as a line (default: the last series),
+  // which are lines with markers; `axis: "secondary"` moves a line series to a secondary value axis. Column series come first, then
   // the primary-axis lines, then the secondary-axis lines (one native chart group each, so the PPTX series order is this order).
   let combo: ChartComboSeries[] | undefined;
   if (record(chart) && chartOptionTarget(chart.type)?.kind === 'combo') {
-    const listed = (option: 'lineSeries' | 'secondaryAxis', problem: (column: number) => string | undefined): Set<number> => {
-      const found = new Set<number>();
-      const value = chart[option];
-      if (!Array.isArray(value)) return found;
-      value.forEach((name: unknown, index: number) => {
-        const path = at(base, option, index);
-        const column = known(name, path);
-        if (column === undefined) return;
-        const reason = problem(column);
-        if (reason) diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `${JSON.stringify(name)} ${reason}` });
-        else found.add(column);
-      });
-      return found;
-    };
-    const notPlotted = 'is not a plotted series of the chart';
-    const lines = listed('lineSeries', column => series.includes(column) ? undefined : `${notPlotted}; it is not drawn as a line`);
-    if (chart.lineSeries === undefined && series.length >= 2) lines.add(series[series.length - 1]!);
+    const drawn = chartSeriesEntries(chart).some(entry => entry.draw === 'line');
+    const lines = new Set([...named].filter(([, entry]) => entry.draw === 'line').map(([column]) => column));
+    if (!drawn && series.length >= 2) {
+      const last = series.filter(column => named.get(column)?.draw !== 'column').at(-1);
+      if (last !== undefined) lines.add(last);
+    }
     if (series.length && series.every(column => lines.has(column))) {
       lines.delete(series[0]!);
-      diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path: at(base, chart.lineSeries === undefined ? 'type' : 'lineSeries'), message: series.length === 1
+      diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path: at(base, drawn ? 'series' : 'type'), message: series.length === 1
         ? `a combo chart needs at least two series, one drawn as columns and one as a line; its one series ${JSON.stringify(names[series[0]!])} is drawn as columns`
         : `a combo chart keeps at least one column series; ${JSON.stringify(names[series[0]!])} is drawn as columns, not as a line` });
     } else if (series.length === 1) {
       diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path: at(base, 'type'), message: `a combo chart needs at least two series, one drawn as columns and one as a line; its one series ${JSON.stringify(names[series[0]!])} is drawn as columns` });
     }
-    const secondary = listed('secondaryAxis', column => !series.includes(column)
-      ? `${notPlotted}; it has no axis to move to`
-      : !lines.has(column) ? 'is drawn as columns; only a line series can use the secondary axis, so it stays on the primary axis' : undefined);
+    const secondary = new Set<number>();
+    for (const [column, entry] of named) {
+      if (entry.axis !== 'secondary') continue;
+      if (lines.has(column)) secondary.add(column);
+      else diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path: at(base, 'series', entry.index, 'axis'), message: `${JSON.stringify(entry.name)} is drawn as columns; only a line series can use the secondary axis, so it stays on the primary axis` });
+    }
     const bars = series.filter(column => !lines.has(column));
     const primaryLines = series.filter(column => lines.has(column) && !secondary.has(column));
     const secondaryLines = series.filter(column => lines.has(column) && secondary.has(column));
@@ -1118,6 +1122,42 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
       if (typeof name === 'string' && labels?.has(name)) return;
       const shown = labels ? [...labels].slice(0, 12).map(entry => JSON.stringify(entry)).join(', ') : '';
       diagnostics.push({ code: 'chart-highlight-unknown-name', severity: 'error', path: at(marksPath, 'categories', index), message: `dataLabels.marks names category ${JSON.stringify(name)}, which no row of the chart data has as its label${shown ? `; the labels are ${shown}${labels!.size > 12 ? ', ...' : ''}` : ''}` });
+    });
+  }
+  // OPF 0.40: series[].forecastFrom names one of the categories.
+  if (record(chart) && Array.isArray(chart.series) && chartTakesStyle(chart.type)) {
+    const labels = out.map(row => (row[0] === null || row[0] === undefined ? '' : String(row[0])));
+    const listed = (values: readonly string[]): string => `${values.slice(0, 12).map(entry => JSON.stringify(entry)).join(', ')}${values.length > 12 ? ', ...' : ''}`;
+    chart.series.forEach((entry, index) => {
+      if (!record(entry) || typeof entry.name !== 'string') return;
+      const path = at(at(base, 'series'), String(index));
+      if (typeof entry.forecastFrom === 'string' && !labels.includes(entry.forecastFrom)) diagnostics.push({ code: 'chart-highlight-unknown-name', severity: 'error', path: at(path, 'forecastFrom'), message: `forecastFrom names ${JSON.stringify(entry.forecastFrom)}, which no row of the chart data has as its label${labels.length ? `; the labels are ${listed(labels)}` : ''}` });
+    });
+  }
+  // OPF 0.40: slices.pulled names category labels too; rings of several series have no slice to pull and no room around each ring.
+  if (record(chart) && ['pie', 'doughnut'].includes(chartOptionTarget(chart.type)?.kind ?? '')) {
+    const pulled: unknown[] = record(chart.slices) && Array.isArray(chart.slices.pulled) ? chart.slices.pulled : [];
+    const labels = new Set(out.map(row => (row[0] === null || row[0] === undefined ? '' : String(row[0]))));
+    pulled.forEach((name, index) => {
+      if (typeof name === 'string' && labels.has(name)) return;
+      const shown = [...labels].slice(0, 12).map(entry => JSON.stringify(entry)).join(', ');
+      diagnostics.push({ code: 'chart-highlight-unknown-name', severity: 'error', path: at(at(at(base, 'slices'), 'pulled'), index), message: `slices.pulled names ${JSON.stringify(name)}, which no row of the chart data has as its label${shown ? `; the labels are ${shown}${labels.size > 12 ? ', ...' : ''}` : ''}` });
+    });
+    if (series.length > 1) {
+      if (pulled.length) diagnostics.push({ code: 'chart-option-adapted', severity: 'warning', path: at(at(base, 'slices'), 'pulled'), message: `slices.pulled moves a slice of one ring; this chart draws ${series.length} rings, so no slice is pulled out` });
+      if (chartOptionTarget(chart.type)?.kind === 'doughnut' && record(chart.dataLabels) && chart.dataLabels.position === 'outside-end') diagnostics.push({ code: 'chart-option-adapted', severity: 'warning', path: at(at(base, 'dataLabels'), 'position'), message: `labels stand around a doughnut of one ring; this chart draws ${series.length} rings, so its labels sit inside them` });
+    }
+  }
+  // OPF 0.40: comparisons name two categories and a series, matched exactly.
+  if (record(chart) && Array.isArray(chart.comparisons)) {
+    const labels = out.map(row => (row[0] === null || row[0] === undefined ? '' : String(row[0]))), plotted = order.slice(x === undefined ? 1 : 2).map(index => String(names[index]));
+    const listed = (list: readonly string[]) => list.length ? `; use one of ${list.slice(0, 12).map(entry => JSON.stringify(entry)).join(', ')}${list.length > 12 ? ', ...' : ''}` : '';
+    chart.comparisons.forEach((entry: unknown, index: number) => {
+      if (!record(entry)) return;
+      const path = at(at(base, 'comparisons'), index);
+      for (const key of ['from', 'to'] as const) if (typeof entry[key] === 'string' && !labels.includes(entry[key])) diagnostics.push({ code: 'chart-highlight-unknown-name', severity: 'error', path: at(path, key), message: `comparisons names ${JSON.stringify(entry[key])}, which no row of the chart data has as its label${listed(labels)}` });
+      if (typeof entry.series === 'string' && !plotted.includes(entry.series)) diagnostics.push({ code: 'chart-highlight-unknown-name', severity: 'error', path: at(path, 'series'), message: `comparisons names the series ${JSON.stringify(entry.series)}, which the chart does not plot${listed(plotted)}` });
+      if (typeof entry.from === 'string' && entry.from === entry.to) diagnostics.push({ code: 'chart-option-adapted', severity: 'warning', path, message: `this comparison goes from ${JSON.stringify(entry.from)} to itself, so no bracket is drawn; name two different categories` });
     });
   }
   // FR-20: one color per category belongs to a chart of one series; with more, each series keeps its color (the engines ignore colorBy).
@@ -1361,19 +1401,19 @@ export function resolveTableData(table: unknown, document?: unknown, options: Da
   const base = options.path ?? '';
   const diagnostics: DataDiagnostic[] = [];
   if (!record(table)) return { rows: [], formats: [], diagnostics };
-  if (isDatasetRef(table)) {
-    const id = table.dataset;
+  if (isDatasetRef(table.data)) {
+    const id = table.data.dataset;
     const datasets = datasetsOf(document);
     const dataset = own(datasets, id) ? datasets[id] : undefined;
     if (!record(dataset) || !Array.isArray(dataset.columns) || !Array.isArray(dataset.rows)) {
-      diagnostics.push({ code: 'dataset-unknown', severity: 'error', path: at(base, 'dataset'), message: `unknown dataset '${id}'; add it to the top-level datasets map` });
+      diagnostics.push({ code: 'dataset-unknown', severity: 'error', path: at(base, 'data', 'dataset'), message: `unknown dataset '${id}'; add it to the top-level datasets map` });
       return { rows: [], formats: [], dataset: id, diagnostics };
     }
     const columnsPath = at('/datasets', id, 'columns');
     formatDiagnostics(dataset.columns, columnsPath, diagnostics);
-    const selection = selectFields(dataset.columns, table.fields, at(base, 'fields'), columnsPath, diagnostics);
+    const selection = selectFields(dataset.columns, table.data.fields, at(base, 'data', 'fields'), columnsPath, diagnostics);
     const rows = dataset.rows.map((row: unknown) => selection.indices.map(index => (Array.isArray(row) && index < row.length ? row[index] : null) as DataTableCell));
-    highlightDiagnostics(table, rows, base, diagnostics);
+    highlightDiagnostics(table, selection.columns, rows, base, diagnostics);
     diagnostics.push(...tableColorScaleDiagnostics(table, selection.columns, rows, base, selection.types));
     return { columns: selection.columns as DataTableHeader[], rows, formats: selection.formats, types: selection.types, dataset: id, diagnostics };
   }
@@ -1393,7 +1433,7 @@ export function resolveTableData(table: unknown, document?: unknown, options: Da
   bodyRows.forEach((row, rowIndex) => {
     row.cells.forEach((cell, index) => { check(cell, row.object ? at(base, 'rows', rowIndex, 'cells', index) : at(base, 'rows', rowIndex, index)); });
   });
-  highlightDiagnostics(table, rows, base, diagnostics);
+  highlightDiagnostics(table, columns, rows, base, diagnostics);
   diagnostics.push(...tableColorScaleDiagnostics(table, columns, rows, base));
   return { ...(columns ? { columns } : {}), rows, formats, diagnostics };
 }
@@ -1402,12 +1442,22 @@ export function resolveTableData(table: unknown, document?: unknown, options: Da
 export function tableKeyText(cell: unknown): string {
   const text = (value: unknown): string => value === null || value === undefined ? '' : typeof value === 'string' ? value : typeof value === 'number' || typeof value === 'boolean' ? String(value)
     : Array.isArray(value) ? value.map(text).join('') : record(value) ? text(value.text ?? value.value) : '';
-  return text(cell).replace(/\s+/g, ' ').trim();
+  return text(cellReading(cell)).replace(/\s+/g, ' ').trim();
 }
 
 /** LH-113: `table.highlight.rows` names body rows by their key (first-column) text; a name no row has is `table-highlight-unknown-name`. */
-function highlightDiagnostics(table: unknown, rows: readonly (readonly unknown[])[], base: string, diagnostics: DataDiagnostic[]): void {
-  if (!record(table) || !record(table.highlight) || !Array.isArray(table.highlight.rows)) return;
+function highlightDiagnostics(table: unknown, columns: readonly unknown[] | undefined, rows: readonly (readonly unknown[])[], base: string, diagnostics: DataDiagnostic[]): void {
+  if (!record(table) || !record(table.highlight)) return;
+  // OPF 0.40: a highlighted column is named by its header text.
+  if (Array.isArray(table.highlight.columns)) {
+    const headers = new Set((columns ?? []).map(header => record(header) && typeof header.name === 'string' ? header.name : tableKeyText(header)).filter(Boolean));
+    table.highlight.columns.forEach((name: unknown, index: number) => {
+      if (typeof name === 'string' && headers.has(name)) return;
+      const shown = [...headers].slice(0, 12).map(entry => JSON.stringify(entry)).join(', ');
+      diagnostics.push({ code: 'table-highlight-unknown-name', severity: 'error', path: at(base, 'highlight', 'columns', index), message: `highlight names column ${JSON.stringify(name)}, which no column has as its header${shown ? `; the columns are ${shown}${headers.size > 12 ? ', ...' : ''}` : ''}` });
+    });
+  }
+  if (!Array.isArray(table.highlight.rows)) return;
   const keys = new Set(rows.map(row => tableKeyText(row[0])));
   table.highlight.rows.forEach((name: unknown, index: number) => {
     if (typeof name === 'string' && keys.has(name)) return;

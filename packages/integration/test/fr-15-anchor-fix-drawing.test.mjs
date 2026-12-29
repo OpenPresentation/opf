@@ -11,6 +11,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { toSvg } from "@openpresentation/opf-render";
+import { shapeNameOf } from "@openpresentation/opf/composition";
 import { toPptx } from "@openpresentation/opf-pptx";
 import { inflateRawSync } from "node:zlib";
 
@@ -41,11 +42,18 @@ const drawing = async (deck) => {
 // The 0.38 form of each fixture, written by hand, and the same deck without the anchor.
 const set = (deck, keys, edit) => { const copy = structuredClone(deck); let at = copy; for (const key of keys.slice(0, -1)) at = at[key]; edit(at, keys.at(-1)); return copy; };
 const rename = (to) => (owner, key) => { owner[to] = owner[key]; delete owner[key]; };
+// OPF 0.40: a shape holds its own settings, and its name is spelled out.
+const intoShape = (owner, key) => {
+	const { shape, fill, [key]: verticalAlign } = owner;
+	delete owner[key];
+	delete owner.fill;
+	owner.shape = { name: shapeNameOf(shape), ...(fill === undefined ? {} : { fill }), verticalAlign };
+};
 const toY = (owner, key) => { owner[key] = { y: owner[key] }; };
 const drop = (owner, key) => { delete owner[key]; };
 const CASES = {
-	shape: { at: [["slides", 0, "blocks", 0, "anchor"]], form: rename("verticalAlign") },
-	overlay: { at: [["slides", 0, "shapes", 0, "anchor"]], form: rename("verticalAlign") },
+	shape: { at: [["slides", 0, "blocks", 0, "anchor"]], form: intoShape },
+	overlay: { at: [["slides", 0, "shapes", 0, "anchor"]], form: intoShape },
 	cell: { at: [["slides", 0, "table", "rows", 0, 0, "style", "anchor"], ["slides", 0, "table", "rows", 2, 1, "style", "anchor"]], form: rename("verticalAlign") },
 	record: { at: [["catalogs", "custom", "layouts", "low", "anchor"]], form: toY },
 	split: { at: [["catalogs", "custom", "layouts", "low", "regions", 1, "anchor"]], form: toY },
@@ -60,7 +68,7 @@ for (const [name, { at, form }] of Object.entries(CASES)) {
 		assert.deepEqual(result.document, written, "the fix writes the 0.38 form");
 		assert.deepEqual(opf.validate(result.document).findings.filter((finding) => finding.severity === "error"), []);
 		assert.deepEqual(await drawing(result.document), await drawing(written));
-		const bare = at.reduce((deck, keys) => set(deck, keys, drop), old);
+		const bare = opf.fix(at.reduce((deck, keys) => set(deck, keys, drop), old)).document;
 		assert.notDeepEqual((await drawing(result.document)).svg, (await drawing(bare)).svg, "the anchor is honored: not the default drawing");
 		const again = opf.fix(structuredClone(result.document));
 		assert.deepEqual(again.document, result.document);

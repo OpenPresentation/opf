@@ -6,6 +6,7 @@
 // differs. Links are content, never defaults. Tagged line shapes (the export writes one native text box per laid-out line)
 // are joined with the boundaries their tags record; soft wraps insert nothing and hard boundaries keep their separator.
 
+import {readBackgroundColor} from './background.js';
 import {splitWeightFace} from './font-weights.js';
 import {rejoinDetachedSpace} from './content-topology.js';
 import {isWrappedInQuoteMarks, unwrapQuoteMarks} from '@openpresentation/opf/composition';
@@ -60,7 +61,7 @@ const sameFamily = (a, b) => typeof a === 'string' && typeof b === 'string' && (
 // Whether a run's value for a look property is the heading's own default (what the exporter wrote on every run).
 const isDefault = {
   bold: (value, base) => value === base.bold,
-  color: (value, base) => sameColor(value, base.color),
+  color: (value, base) => sameColor(value, base.color) || sameColor(value, base.mappedColor),
   fontSize: (value, base) => Number.isFinite(value) && Math.abs(value - base.fontSize) <= 0.011,
   fontFamily: (value, base) => sameFamily(value, base.fontFamily)
 };
@@ -82,6 +83,13 @@ export function headingValue(parts, base) {
   const lineBreak = run => /^[\r\n]+$/.test(run.text);
   // FR-13: a run that came back with its weight (a named face) says its weight, which wins over bold.
   if (defaults?.bold === true) for (const run of runs) if (run.bold !== true && run.fontWeight === undefined && !lineBreak(run)) run.bold = false;
+  // A base in a named weight face ("Figtree Medium") has that weight: a run in it has none of its own, and a run in the regular
+  // face is a lighter one. An italic run says nothing: a family without an italic of that weight is drawn in the nearest one it has.
+  const own = defaults?.fontFamily ? splitWeightFace(defaults.fontFamily)?.weight : undefined;
+  if (own !== undefined && runs.some(run => run.fontWeight === own)) for (const run of runs) {
+    if (run.fontWeight === own) delete run.fontWeight;
+    else if (run.fontWeight === undefined && run.bold !== true && run.italic !== true && !lineBreak(run)) run.fontWeight = 400;
+  }
   // FR-13: a weight every run of the heading shares (its face, "Roboto SemiBold" on every line) is the heading's look, as a shared family is.
   const weighted = runs.filter(run => !lineBreak(run));
   if (weighted.length && weighted.every(run => run.fontWeight !== undefined && run.fontWeight === weighted[0].fontWeight)) for (const run of runs) delete run.fontWeight;
@@ -128,7 +136,49 @@ export function unwrapQuoteRuns(value) {
   return kept.every(run => typeof run === 'string') ? kept.join('') : kept;
 }
 
+const textOfRun = run => typeof run === 'string' ? run : typeof run?.text === 'string' ? run.text : '';
+/** The characters of a string or TextRun[] text field. */
+export const plainText = value => Array.isArray(value) ? value.map(textOfRun).join('') : typeof value === 'string' ? value : '';
+/** The part of a `string | TextRun[]` value between two offsets of its characters; a part without formatting is a string. */
+export function sliceRuns(value, from, to) {
+  if (!Array.isArray(value)) return value.slice(from, to);
+  const kept = [];
+  let at = 0;
+  for (const run of value) {
+    const text = textOfRun(run), part = text.slice(Math.max(0, from - at), Math.max(0, to - at));
+    at += text.length;
+    if (part) kept.push(typeof run === 'string' ? part : {...run, text: part});
+  }
+  return kept.every(run => typeof run === 'string') ? kept.join('') : kept;
+}
+/**
+ * The runs of a tagged text part (its line shapes in order) as `string | TextRun[]`, for a part whose export recorded its own look (`base`,
+ * on the tag of its first line): a plain part records none and stays a string. The native text is authoritative: runs that do not read as
+ * `text` are not used.
+ */
+export function taggedPartValue(lines, text, base, readBody, separatorOf) {
+  const parts = base ? joinRichLines(lines, readBody, separatorOf) : undefined, value = parts ? headingValue(parts, base) : undefined;
+  return Array.isArray(value) && plainText(value) === text ? value : text;
+}
+/** The separator between two tagged lines: a hard line break as it was written, nothing at a soft wrap. */
+export const tagSeparator = (line, last) => last ? '' : line.data.boundary === 'hard' ? line.data.separator || '\n' : '';
+
 export const isRichValue = value => Array.isArray(value) && value.some(run => object(run));
+
+const TEXT_MAPS = [{bg1: 'lt1', tx1: 'dk1', bg2: 'lt2', tx2: 'dk2'}, {bg1: 'dk1', tx1: 'lt1', bg2: 'dk2', tx2: 'lt2'}];
+
+/**
+ * A recorded look on a slide whose color map changed since the export (a Background Style chosen in PowerPoint). The export writes the slide's
+ * text and secondary text as tx1 and tx2, so the recorded color flips with the map: where it is the theme's tx1 or tx2 under the light or the
+ * dark map, `mappedColor` is that role's color now. A run in it still has the look, and is no color the author set.
+ */
+export function mappedLook(look, theme) {
+  if (!look?.color || !theme?.colors) return look;
+  const read = (role, mapping) => readBackgroundColor({'a:schemeClr': {val: role}}, {colors: theme.colors, mapping})?.hex;
+  const role = ['tx1', 'tx2'].find(name => TEXT_MAPS.some(map => sameColor(read(name, map), look.color)));
+  const color = role && read(role, theme.mapping);
+  return color && !sameColor(color, look.color) ? {...look, mappedColor: color} : look;
+}
 
 /** The recorded defaults of a rich heading or quote body, kept only where each value has the expected type. */
 export function cleanBase(raw) {

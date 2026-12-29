@@ -3,7 +3,7 @@
 // Core owns the normalization and the per-type support table (`resolveChartOptions`); this module owns the drawing.
 // A chart that carries none of the three fields resolves to `active: false` and never reaches any code here, so
 // its SVG is exactly what it was before.
-import { chartLabelText, formatChartLabelNumber, formatChartLabelPercent, formatDataNumber, resolveChartOptions, textColorForFill } from "@openpresentation/opf/composition";
+import { chartLabelText, formatChartLabelNumber, formatChartLabelPercent, formatDataNumber, resolveChartOptions, resolveColorRef, textColorForFill } from "@openpresentation/opf/composition";
 
 const INACTIVE = Object.freeze({ active: false, axisTitles: {}, diagnostics: [] });
 
@@ -66,7 +66,7 @@ export function drawAxisTitles(c) {
   if (!c.axisTitleBands?.length) return;
   const outer = c.axisTitleOuter, inner = c.box, plot = c.plotArea;
   for (const { axis, side, text } of c.axisTitleBands) {
-    const path = `${c.path}.axisTitles.${axis}`;
+    const path = `${c.path}.axes.${axis}.title`;
     if (side === "bottom") {
       const span = plot ? { x: plot.x, width: plot.width } : { x: inner.x, width: inner.width };
       const foot = outer.y + outer.height - c.lineHeight;
@@ -103,7 +103,33 @@ export function labelString(c, { category, value, share, format, group }) {
   return chartLabelText(parts, labels.content, labels.separator);
 }
 
-const labelSize = (c, text) => ({ width: c.width(text) + c.fontPx * 0.5, height: c.lineHeight });
+/** A color a chart states for its text: a named color of the scheme keeps 4.5:1 on the chart's surface, or on `ground`, the box behind the text. */
+export function chartTextRef(c, reference, ground = c.surface) {
+  const color = resolveColorRef(reference, { colorScheme: c.bound.design.colorScheme, ...c.colorContext, fallback: "", namedColorContrast: 4.5, namedColorGround: String(ground).slice(0, 7) });
+  return color || undefined;
+}
+
+/** OPF 0.40: the labels' own size (canvas pixels), text color and box color (`dataLabels.fontSize`, `color`, `chip`); undefined without any. */
+export function labelStyleOf(c, labels) {
+  if (labels.fontSize === undefined && labels.color === undefined && labels.chip === undefined) return undefined;
+  const resolve = (value) => value === undefined ? undefined : c.resolveColorRef(value, undefined);
+  const chip = resolve(labels.chip), color = labels.color === undefined ? undefined : chartTextRef(c, labels.color, chip) ?? resolve(labels.color);
+  const drawn = color ?? (chip ? textColorForFill(chip.slice(0, 7), c.labelColor, c.bound.design.colors.background) : undefined);
+  return { fontPx: labels.fontSize === undefined ? c.fontPx : labels.fontSize * c.pt, size: labels.fontSize === undefined ? undefined : labels.fontSize * 4 / 3, color: drawn, chip };
+}
+
+const labelPx = (c) => c.labelStyle?.fontPx ?? c.fontPx;
+const labelWidth = (c, text) => c.measure(String(text), labelPx(c));
+const labelLine = (c) => c.lineHeight * labelPx(c) / c.fontPx;
+const labelSize = (c, text) => ({ width: labelWidth(c, text) + labelPx(c) * 0.5, height: labelLine(c) });
+
+// One label's text, over its box where the labels have one: a rounded rectangle, as PowerPoint draws the label's own shape.
+function placeLabel(c, text, rect, path, fill, weight) {
+  const style = c.labelStyle;
+  if (style?.chip) c.mark("rect", { ...rect, rx: c.num(rect.height / 6), fill: style.chip }, path);
+  const element = c.textElement(text, rect, path, "center", style?.color ?? fill, weight, style?.size);
+  if (element) c.children.push(element);
+}
 
 function drawLabel(c, text, rect, path, fill, weight = 400, outside = false) {
   if (!text) return;
@@ -113,16 +139,14 @@ function drawLabel(c, text, rect, path, fill, weight = 400, outside = false) {
     (c.crossedLabels ??= []).push({ text, rect, path, fill, weight });
     return;
   }
-  const element = c.textElement(text, rect, path, "center", fill, weight);
-  if (element) c.children.push(element);
+  placeLabel(c, text, rect, path, fill, weight);
 }
 
 /** The labels held back because a reference line crosses them, over the drawn lines, each on a plate of the chart's surface. */
 export function drawCrossedLabels(c) {
   for (const { text, rect, path, fill, weight } of c.crossedLabels ?? []) {
-    c.mark("rect", { ...rect, fill: c.surface }, path);
-    const element = c.textElement(text, rect, path, "center", fill, weight);
-    if (element) c.children.push(element);
+    if (!c.labelStyle?.chip) c.mark("rect", { ...rect, fill: c.surface }, path);
+    placeLabel(c, text, rect, path, fill, weight);
   }
   c.crossedLabels = undefined;
 }
@@ -168,7 +192,7 @@ function wrapLabel(c, text, limit) {
   const lines = [];
   for (const word of String(text).split(" ")) {
     const joined = lines.length ? `${lines.at(-1)} ${word}` : word;
-    if (lines.length && c.width(joined) <= limit) lines[lines.length - 1] = joined;
+    if (lines.length && labelWidth(c, joined) <= limit) lines[lines.length - 1] = joined;
     else lines.push(word);
   }
   return lines;
@@ -201,14 +225,14 @@ export function drawPointLabel(c, text, point, path, position = c.dataLabels.pos
   let { width, height } = labelSize(c, text);
   // A label wider than the whole chart is set on as many lines as it needs.
   if (width > c.frame.width) {
-    const lines = wrapLabel(c, text, c.frame.width - c.fontPx * 0.5);
+    const lines = wrapLabel(c, text, c.frame.width - labelPx(c) * 0.5);
     text = lines.join("\n");
     width = c.frame.width;
-    height = c.lineHeight * lines.length;
+    height = labelLine(c) * lines.length;
   }
   // 0.38: a bubble's label stands off the bubble's edge (`markRadius` is the bubble's radius); every other point marker is 3 pt.
   const [x, y] = pointLabelRect(c, { width, height }, point, position, markRadius + c.fontPx * 0.25, markRadius);
-  if (plate) c.mark("rect", { x, y, width, height, fill: c.surface }, path);
+  if (plate && !c.labelStyle?.chip) c.mark("rect", { x, y, width, height, fill: c.surface }, path);
   drawLabel(c, text, { x, y, width, height }, path, color, 400, position !== "center");
 }
 
@@ -222,10 +246,10 @@ export function drawCenteredLabel(c, text, x, y, path, fill) {
 export function drawSliceLabel(c, text, { cx, cy, r, inner, mid }, path, fill, own) {
   const { width, height } = labelSize(c, text);
   const cos = Math.cos(mid), sin = Math.sin(mid);
-  const position = inner ? "center" : own ?? c.dataLabels.position ?? "outside-end";
+  const position = inner && own !== "outside-end" ? "center" : own ?? c.dataLabels.position ?? "outside-end";
   const half = (width * Math.abs(cos) + height * Math.abs(sin)) / 2;
   let radius;
-  if (inner) radius = (r + inner) / 2;
+  if (inner && position === "center") radius = (r + inner) / 2;
   else if (position === "center") radius = r / 2;
   else if (position === "inside-end") radius = Math.max(0, r - half - c.fontPx * 0.25);
   else radius = r + half + c.fontPx * 0.25;
@@ -235,6 +259,6 @@ export function drawSliceLabel(c, text, { cx, cy, r, inner, mid }, path, fill, o
 
 /** The room a pie needs around it for outside-end labels: the widest label and one line. */
 export function outsideLabelReserve(c, texts) {
-  const widest = Math.max(0, ...texts.map((text) => c.width(text) + c.fontPx * 0.5));
-  return { x: widest + c.fontPx * 0.25, y: c.lineHeight + c.fontPx * 0.25 };
+  const widest = Math.max(0, ...texts.map((text) => labelWidth(c, text) + labelPx(c) * 0.5));
+  return { x: widest + labelPx(c) * 0.25, y: labelLine(c) + labelPx(c) * 0.25 };
 }

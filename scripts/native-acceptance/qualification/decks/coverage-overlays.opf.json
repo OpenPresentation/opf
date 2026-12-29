@@ -14,50 +14,50 @@
       "shapes": [
         {
           "id": "band",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "fill": "light2", "decorative": true },
           "x": 0,
           "y": 0.82,
           "width": 1,
           "height": 0.18,
-          "fill": "light2",
-          "layer": "back",
-          "decorative": true
+          "layer": "back"
         },
         {
-          "shape": "ellipse",
+          "shape": {
+            "name": "ellipse",
+            "fill": {
+              "color": "accent1",
+              "lighten": 0.3
+            },
+            "opacity": 0.8,
+            "verticalAlign": "middle",
+            "alt": "New badge"
+          },
           "x": 0.8,
           "y": 0.1,
           "width": 0.14,
           "height": 0.25,
-          "fill": {
-            "color": "accent1",
-            "lighten": 0.3
-          },
-          "opacity": 0.8,
           "text": "New",
-          "verticalAlign": "middle",
-          "layer": "front",
-          "alt": "New badge"
+          "layer": "front"
         },
         {
-          "shape": "rect",
+          "shape": { "name": "rectangle", "fill": "accent1", "decorative": true },
           "x": -0.2,
           "y": 0.95,
           "width": 1.4,
-          "height": 0.03,
-          "fill": "accent1",
-          "decorative": true
+          "height": 0.03
         },
         {
-          "shape": "star5",
+          "shape": {
+            "name": "star5",
+            "fill": "accent2",
+            "rotate": 15,
+            "flip": "horizontal",
+            "alt": "Star hanging over the edge"
+          },
           "x": -0.04,
           "y": 0.7,
           "width": 0.12,
-          "height": 0.21,
-          "fill": "accent2",
-          "rotate": 15,
-          "flip": "horizontal",
-          "alt": "Star hanging over the edge"
+          "height": 0.21
         }
       ]
     },
@@ -73,7 +73,7 @@
       ],
       "shapes": [
         {
-          "shape": "wedgeRectCallout",
+          "shape": { "name": "rectangleCallout", "fill": "light2", "verticalAlign": "top" },
           "text": "Top",
           "at": {
             "block": "plan",
@@ -81,12 +81,10 @@
             "offset": 12,
             "widthPx": 140,
             "heightPx": 56
-          },
-          "fill": "light2",
-          "verticalAlign": "top"
+          }
         },
         {
-          "shape": "wedgeRectCallout",
+          "shape": { "name": "rectangleCallout", "fill": "light2", "verticalAlign": "bottom" },
           "text": "Bottom",
           "at": {
             "block": "plan",
@@ -94,49 +92,45 @@
             "offset": -8,
             "widthPx": 160,
             "heightPx": 56
-          },
-          "fill": "light2",
-          "verticalAlign": "bottom"
+          }
         },
         {
-          "shape": "roundRect",
+          "shape": { "name": "roundedRectangle", "fill": "accent1", "textDirection": "vertical270" },
           "text": "Start",
           "at": {
             "block": "plan",
             "edge": "start",
             "width": 0.25,
             "height": 0.5
-          },
-          "fill": "accent1",
-          "textDirection": "vertical270"
+          }
         },
         {
-          "shape": "roundRect",
+          "shape": { "name": "roundedRectangle", "fill": "accent1", "textDirection": "vertical" },
           "text": "End",
           "at": {
             "block": "plan",
             "edge": "end",
             "widthPx": 120,
             "height": 0.5
-          },
-          "fill": "accent1",
-          "textDirection": "vertical"
+          }
         },
         {
-          "shape": "ellipse",
+          "shape": {
+            "name": "ellipse",
+            "fill": "none",
+            "stroke": {
+              "color": "accent2",
+              "width": 2,
+              "dash": "dash"
+            },
+            "alt": "Ring around the middle"
+          },
           "at": {
             "block": "plan",
             "edge": "center",
             "width": 0.1,
             "heightPx": 40
-          },
-          "fill": "none",
-          "stroke": {
-            "color": "accent2",
-            "width": 2,
-            "dash": "dash"
-          },
-          "alt": "Ring around the middle"
+          }
         }
       ]
     },
@@ -182,7 +176,7 @@
       ],
       "shapes": [
         {
-          "shape": "wedgeRoundRectCallout",
+          "shape": { "name": "roundedRectangleCallout", "fill": "accent3", "style": "moderate" },
           "text": "Best quarter",
           "at": {
             "block": "sales",
@@ -191,12 +185,10 @@
             "series": "North",
             "widthPx": 150,
             "heightPx": 50
-          },
-          "fill": "accent3",
-          "style": "moderate"
+          }
         },
         {
-          "shape": "wedgeEllipseCallout",
+          "shape": { "name": "ellipseCallout", "fill": "light2", "style": "subtle" },
           "text": "Recovery",
           "at": {
             "block": "sales",
@@ -205,24 +197,24 @@
             "series": 1,
             "widthPx": 130,
             "heightPx": 50
-          },
-          "fill": "light2",
-          "style": "subtle"
+          }
         },
         {
-          "shape": "ellipse",
+          "shape": {
+            "name": "ellipse",
+            "fill": "none",
+            "stroke": {
+              "color": "accent2",
+              "width": 2
+            },
+            "style": "none",
+            "alt": "First quarter marked"
+          },
           "at": {
             "block": "sales",
             "edge": "center",
             "point": 0
-          },
-          "fill": "none",
-          "stroke": {
-            "color": "accent2",
-            "width": 2
-          },
-          "style": "none",
-          "alt": "First quarter marked"
+          }
         }
       ]
     },
@@ -232,20 +224,17 @@
       "blocks": [
         {
           "id": "draft",
-          "shape": "roundRect",
-          "fill": "light2",
+          "shape": { "name": "roundedRectangle", "fill": "light2" },
           "text": "Draft"
         },
         {
           "id": "review",
-          "shape": "roundRect",
-          "fill": "light2",
+          "shape": { "name": "roundedRectangle", "fill": "light2" },
           "text": "Review"
         },
         {
           "id": "ship",
-          "shape": "roundRect",
-          "fill": "accent1",
+          "shape": { "name": "roundedRectangle", "fill": "accent1" },
           "text": "Ship"
         }
       ],
@@ -254,34 +243,34 @@
           "connector": {
             "from": "draft",
             "to": "review",
-            "route": "straight"
-          },
-          "stroke": {
-            "color": "dark2",
-            "width": 2,
-            "end": {
-              "type": "triangle"
+            "route": "straight",
+            "stroke": {
+              "color": "dark2",
+              "width": 2,
+              "end": {
+                "type": "triangle"
+              }
             }
           }
         },
         {
           "connector": {
             "from": {
-              "id": "review",
-              "site": 2
-            },
+                "id": "review",
+                "site": 2
+              },
             "to": {
-              "id": "ship",
-              "site": 0
-            },
-            "route": "elbow"
-          },
-          "stroke": {
-            "color": "dark2",
-            "width": 2,
-            "dash": "dash",
-            "end": {
-              "type": "stealth"
+                "id": "ship",
+                "site": 0
+              },
+            "route": "elbow",
+            "stroke": {
+              "color": "dark2",
+              "width": 2,
+              "dash": "dash",
+              "end": {
+                "type": "stealth"
+              }
             }
           }
         },
@@ -289,17 +278,17 @@
           "connector": {
             "from": "ship",
             "to": "draft",
-            "route": "curved"
-          },
-          "stroke": {
-            "color": "accent2",
-            "width": 2,
-            "end": {
-              "type": "arrow"
+            "route": "curved",
+            "adjust": {
+              "adj1": 0.5
+            },
+            "stroke": {
+              "color": "accent2",
+              "width": 2,
+              "end": {
+                "type": "arrow"
+              }
             }
-          },
-          "adjust": {
-            "adj1": 0.5
           }
         }
       ]
@@ -315,100 +304,98 @@
       ],
       "shapes": [
         {
-          "shape": "roundRect",
+          "shape": { "name": "roundedRectangle", "fill": "light2", "style": "intense", "shadow": "soft" },
           "x": 0.05,
           "y": 0.55,
           "width": 0.18,
           "height": 0.16,
-          "fill": "light2",
-          "shadow": "soft",
-          "text": "Shadow",
-          "style": "intense"
+          "text": "Shadow"
         },
         {
-          "shape": "roundRect",
+          "shape": {
+            "name": "roundedRectangle",
+            "fill": "light2",
+            "innerShadow": {
+              "blur": 8,
+              "distance": 3,
+              "angle": 90
+            }
+          },
           "x": 0.28,
           "y": 0.55,
           "width": 0.18,
           "height": 0.16,
-          "fill": "light2",
-          "innerShadow": {
-            "blur": 8,
-            "distance": 3,
-            "angle": 90
-          },
           "text": "Inner"
         },
         {
-          "shape": "roundRect",
+          "shape": {
+            "name": "roundedRectangle",
+            "fill": "light2",
+            "glow": {
+              "color": "accent1",
+              "radius": 8
+            }
+          },
           "x": 0.51,
           "y": 0.55,
           "width": 0.18,
           "height": 0.16,
-          "fill": "light2",
-          "glow": {
-            "color": "accent1",
-            "radius": 8
-          },
           "text": "Glow"
         },
         {
-          "shape": "roundRect",
+          "shape": { "name": "roundedRectangle", "fill": "light2", "softEdge": 6 },
           "x": 0.74,
           "y": 0.55,
           "width": 0.18,
           "height": 0.16,
-          "fill": "light2",
-          "softEdge": 6,
           "text": "Soft edge"
         },
         {
-          "shape": "roundRect",
+          "shape": {
+            "name": "roundedRectangle",
+            "fill": "light2",
+            "reflection": {
+              "opacity": 0.3,
+              "size": 0.4
+            }
+          },
           "x": 0.05,
           "y": 0.76,
           "width": 0.18,
           "height": 0.14,
-          "fill": "light2",
-          "reflection": {
-            "opacity": 0.3,
-            "size": 0.4
-          },
           "text": "Reflection"
         },
         {
-          "shape": "roundRect",
+          "shape": { "name": "roundedRectangle", "fill": "light2", "blur": 2 },
           "x": 0.28,
           "y": 0.76,
           "width": 0.18,
           "height": 0.14,
-          "fill": "light2",
-          "blur": 2,
           "text": "Blur"
         },
         {
-          "shape": "rect",
+          "shape": {
+            "name": "rectangle",
+            "fill": "light2",
+            "verticalAlign": "top",
+            "padding": {
+              "start": 20,
+              "top": 4
+            },
+            "textDirection": "horizontal"
+          },
           "x": 0.51,
           "y": 0.76,
           "width": 0.18,
           "height": 0.14,
-          "fill": "light2",
-          "padding": {
-            "start": 20,
-            "top": 4
-          },
-          "verticalAlign": "top",
-          "textDirection": "horizontal",
           "text": "Padded"
         },
         {
-          "shape": "rect",
+          "shape": { "name": "rectangle", "fill": "light2", "padding": 4, "textDirection": "stacked" },
           "x": 0.74,
           "y": 0.76,
           "width": 0.18,
           "height": 0.14,
-          "fill": "light2",
-          "padding": 4,
-          "textDirection": "stacked",
           "text": "AB"
         }
       ]
@@ -424,40 +411,42 @@
       ],
       "shapes": [
         {
-          "path": {
-            "d": "M 0 100 L 50 0 L 100 100 Z",
-            "viewBox": "0 0 100 100"
+          "shape": {
+            "path": {
+              "d": "M 0 100 L 50 0 L 100 100 Z",
+              "viewBox": "0 0 100 100"
+            },
+            "fill": "accent2",
+            "flip": "vertical",
+            "alt": "A custom triangle"
           },
           "x": 0.06,
           "y": 0.55,
           "width": 0.16,
-          "height": 0.3,
-          "fill": "accent2",
-          "flip": "vertical",
-          "alt": "A custom triangle"
+          "height": 0.3
         },
         {
-          "shape": "roundRect",
-          "adjust": {
-            "adj": 0.45
+          "shape": {
+            "name": "roundedRectangle",
+            "adjust": {
+              "adj": 0.45
+            },
+            "fill": "accent1",
+            "opacity": 0.9
           },
           "x": 0.3,
           "y": 0.6,
           "width": 0.2,
           "height": 0.2,
-          "fill": "accent1",
-          "text": "Pill",
-          "opacity": 0.9
+          "text": "Pill"
         },
         {
-          "shape": "roundRect",
+          "shape": { "name": "roundedRectangle", "fill": "accent3", "link": "https://openpresentation.org/" },
           "x": 0.56,
           "y": 0.6,
           "width": 0.2,
           "height": 0.2,
-          "fill": "accent3",
           "text": "Docs",
-          "link": "https://openpresentation.org/",
           "extensions": {
             "review": {
               "owner": "ana"
@@ -465,25 +454,20 @@
           }
         },
         {
-          "shape": "rect",
+          "shape": { "name": "rectangle", "fill": "accent4", "flip": "both" },
           "x": 0.8,
           "y": 0.6,
           "width": 0.14,
           "height": 0.2,
-          "fill": "accent4",
           "hidden": true,
-          "flip": "both",
           "text": "Hidden"
         },
         {
-          "shape": "rect",
+          "shape": { "name": "rectangle", "fill": "accent5", "stroke": "none", "decorative": true },
           "x": 0.8,
           "y": 0.3,
           "width": 0.14,
-          "height": 0.1,
-          "fill": "accent5",
-          "stroke": "none",
-          "decorative": true
+          "height": 0.1
         }
       ]
     },
@@ -496,11 +480,13 @@
           "y": 0.38,
           "width": 0.14,
           "height": 0.2,
-          "shape": "roundRect",
-          "fill": "#DDE8F3",
-          "stroke": {
-            "color": "#1F4E79",
-            "width": 2
+          "shape": {
+            "name": "roundedRectangle",
+            "fill": "#DDE8F3",
+            "stroke": {
+              "color": "#1F4E79",
+              "width": 2
+            }
           },
           "text": "Plan"
         },
@@ -510,11 +496,13 @@
           "y": 0.38,
           "width": 0.14,
           "height": 0.2,
-          "shape": "roundRect",
-          "fill": "#DDE8F3",
-          "stroke": {
-            "color": "#1F4E79",
-            "width": 2
+          "shape": {
+            "name": "roundedRectangle",
+            "fill": "#DDE8F3",
+            "stroke": {
+              "color": "#1F4E79",
+              "width": 2
+            }
           },
           "text": "Build"
         },
@@ -524,46 +512,48 @@
           "y": 0.38,
           "width": 0.14,
           "height": 0.2,
-          "shape": "roundRect",
-          "fill": "#DDE8F3",
-          "stroke": {
-            "color": "#1F4E79",
-            "width": 2
+          "shape": {
+            "name": "roundedRectangle",
+            "fill": "#DDE8F3",
+            "stroke": {
+              "color": "#1F4E79",
+              "width": 2
+            }
           },
           "text": "Ship"
         },
         {
           "connector": {
             "from": "e7-plan",
-            "to": "e7-build"
-          },
-          "stroke": {
-            "color": "#333333",
-            "width": 1,
-            "end": {
-              "type": "triangle",
-              "width": "large",
-              "length": "large"
+            "to": "e7-build",
+            "stroke": {
+              "color": "#333333",
+              "width": 1,
+              "end": {
+                "type": "triangle",
+                "width": "large",
+                "length": "large"
+              }
             }
           }
         },
         {
           "connector": {
             "from": "e7-build",
-            "to": "e7-ship"
-          },
-          "stroke": {
-            "color": "#333333",
-            "width": 2,
-            "start": {
-              "type": "oval",
-              "width": "small",
-              "length": "small"
-            },
-            "end": {
-              "type": "triangle",
-              "width": "large",
-              "length": "large"
+            "to": "e7-ship",
+            "stroke": {
+              "color": "#333333",
+              "width": 2,
+              "start": {
+                "type": "oval",
+                "width": "small",
+                "length": "small"
+              },
+              "end": {
+                "type": "triangle",
+                "width": "large",
+                "length": "large"
+              }
             }
           }
         },
@@ -572,14 +562,16 @@
           "y": 0.78,
           "width": 0.8,
           "height": 0,
-          "shape": "line",
-          "stroke": {
-            "color": "#333333",
-            "width": 4,
-            "end": {
-              "type": "stealth",
-              "width": "medium",
-              "length": "medium"
+          "shape": {
+            "name": "line",
+            "stroke": {
+              "color": "#333333",
+              "width": 4,
+              "end": {
+                "type": "stealth",
+                "width": "medium",
+                "length": "medium"
+              }
             }
           }
         }
@@ -590,9 +582,7 @@
       "subtitle": "The title sits on an opaque band, so no scrim fades the picture",
       "design": {
         "background": {
-          "type": "image",
-          "src": "./assets/cover-image.png",
-          "alt": "Harbor at dusk with cranes and containers"
+          "image": { "src": "./assets/cover-image.png", "alt": "Harbor at dusk with cranes and containers" }
         }
       },
       "shapes": [
@@ -601,17 +591,15 @@
           "y": 0.25,
           "width": 1,
           "height": 0.5,
-          "shape": "rect",
-          "fill": "light1",
-          "layer": "back",
-          "decorative": true
+          "shape": { "name": "rectangle", "fill": "light1", "decorative": true },
+          "layer": "back"
         }
       ]
     },
     {
       "id": "overlay-icons",
       "title": "Icons on shapes",
-      "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "major": "Aptos Display", "minor": "Aptos" } },
+      "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "heading": "Aptos Display", "body": "Aptos" } },
       "blocks": [
         {
           "region": "top",
@@ -620,21 +608,17 @@
       ],
       "shapes": [
         {
-          "shape": "ellipse",
+          "shape": { "name": "ellipse", "fill": "light2", "stroke": "none", "alt": "Calendar" },
           "icon": { "name": "lucide:calendar", "color": "accent1" },
-          "fill": "light2",
-          "stroke": "none",
           "x": 0.08,
           "y": 0.55,
           "width": 0.1,
-          "height": 0.178,
-          "alt": "Calendar"
+          "height": 0.178
         },
         {
-          "shape": "roundRect",
+          "shape": { "name": "roundedRectangle", "style": "subtle" },
           "icon": "lucide:sun",
           "text": "Open in all weather",
-          "style": "subtle",
           "x": 0.3,
           "y": 0.58,
           "width": 0.32,
@@ -645,16 +629,15 @@
     {
       "id": "shape-block-icon",
       "title": "A shape block with an icon",
-      "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "major": "Aptos Display", "minor": "Aptos" } },
+      "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "heading": "Aptos Display", "body": "Aptos" } },
       "blocks": [
         {
           "text": "Members book a slot before they collect a tool."
         },
         {
-          "shape": "roundRect",
+          "shape": { "name": "roundedRectangle", "style": "subtle" },
           "text": "Book a slot",
-          "icon": { "name": "lucide:clock", "color": "accent2" },
-          "style": "subtle"
+          "icon": { "name": "lucide:clock", "color": "accent2" }
         }
       ]
     },
@@ -676,14 +659,14 @@
           "followedHyperlink": "#551A8B"
         },
         "fontScheme": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         }
       },
       "text": "An overlay note sits in the lower left corner.",
       "shapes": [
         {
-          "shape": "roundRect",
+          "shape": "roundedRectangle",
           "x": 0.06,
           "y": 0.72,
           "width": 0.42,
@@ -703,23 +686,21 @@
       "design": {
         "decoration": [
           {
-            "shape": "rect",
+            "shape": { "name": "rectangle", "fill": "accent2", "stroke": "none" },
             "x": 0,
             "y": 0.96,
             "width": 1,
-            "height": 0.04,
-            "fill": "accent2",
-            "stroke": "none"
+            "height": 0.04
           },
           {
             "image": {
-              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAIAAAAt/+nTAAAAPklEQVR42u3PMQ0AMAgAMJzsxd2MzOk+FKCBg69JDTTO/avq5aoQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEJhq4YJ8taJq6+UAAAAASUVORK5CYII="
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAIAAAAt/+nTAAAAPklEQVR42u3PMQ0AMAgAMJzsxd2MzOk+FKCBg69JDTTO/avq5aoQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEJhq4YJ8taJq6+UAAAAASUVORK5CYII=",
+              "fit": "contain"
             },
             "x": 0.86,
             "y": 0.04,
             "width": 0.1,
-            "height": 0.08,
-            "fit": "contain"
+            "height": 0.08
           }
         ]
       },
@@ -728,43 +709,108 @@
         {
           "image": {
             "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAIAAAAt/+nTAAAAPklEQVR42u3PMQ0AMAgAMJzsxd2MzOk+FKCBg69JDTTO/avq5aoQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEJhq4YJ8taJq6+UAAAAASUVORK5CYII=",
-            "alt": "Two color fields, filling the frame"
+            "alt": "Two color fields, filling the frame",
+            "fit": "cover",
+            "focus": {
+              "x": 0.2,
+              "y": 0.5
+            }
           },
           "x": 0.06,
           "y": 0.68,
           "width": 0.2,
-          "height": 0.2,
-          "fit": "cover",
-          "focus": {
-            "x": 0.2,
-            "y": 0.5
-          }
+          "height": 0.2
         },
         {
           "image": {
             "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAIAAAAt/+nTAAAAPklEQVR42u3PMQ0AMAgAMJzsxd2MzOk+FKCBg69JDTTO/avq5aoQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEJhq4YJ8taJq6+UAAAAASUVORK5CYII=",
-            "alt": "Two color fields, stretched"
+            "alt": "Two color fields, stretched",
+            "shape": "ellipse",
+            "fit": "stretch"
           },
           "x": 0.3,
           "y": 0.68,
           "width": 0.2,
-          "height": 0.2,
-          "fit": "stretch",
-          "shape": "ellipse"
+          "height": 0.2
         },
         {
           "image": {
             "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAIAAAAt/+nTAAAAPklEQVR42u3PMQ0AMAgAMJzsxd2MzOk+FKCBg69JDTTO/avq5aoQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEJhq4YJ8taJq6+UAAAAASUVORK5CYII=",
-            "alt": "Two color fields, recolored"
+            "alt": "Two color fields, recolored",
+            "fit": "contain",
+            "recolor": "grayscale"
           },
           "x": 0.54,
           "y": 0.68,
           "width": 0.2,
-          "height": 0.2,
-          "fit": "contain",
-          "recolor": "grayscale"
+          "height": 0.2
         }
       ]
+    },
+    {
+      "id": "picture-settings",
+      "title": "Pictures with an outline, a line and a see-through finish",
+      "text": "Each picture holds its own settings.",
+      "shapes": [
+        {
+          "id": "plain-picture",
+          "image": {
+            "src": "./assets/context-photo.png",
+            "alt": ""
+          },
+          "x": 0.06,
+          "y": 0.62,
+          "width": 0.2,
+          "height": 0.26
+        },
+        {
+          "id": "cut-picture",
+          "image": {
+            "src": "./assets/product-shot.png",
+            "alt": "Product shot, cut to a triangle",
+            "title": "Product shot",
+            "description": "The product on a plain ground.",
+            "mediaType": "image/png",
+            "shape": {
+              "path": "M0.5 0L1 1L0 1Z"
+            },
+            "opacity": 0.7
+          },
+          "x": 0.4,
+          "y": 0.62,
+          "width": 0.2,
+          "height": 0.26
+        },
+        {
+          "id": "line-picture",
+          "image": {
+            "src": "./assets/context-photo.png",
+            "alt": "",
+            "stroke": {
+              "color": "light1",
+              "width": 4
+            }
+          },
+          "x": 0.74,
+          "y": 0.62,
+          "width": 0.2,
+          "height": 0.26
+        },
+        {
+          "connector": {
+            "from": "cut-picture",
+            "to": "line-picture",
+            "decorative": true
+          }
+        }
+      ]
+    }
+  ],
+  "comments": [
+    {
+      "block": "plan",
+      "author": "Ana Ribeiro",
+      "text": "Can the arrow start closer to this?"
     }
   ]
 }

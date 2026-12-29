@@ -98,7 +98,7 @@ assert.equal(arrows(toSvg(metricDeck({value: 42, label: 'Latency', delta: '+3'})
 assert.equal(arrows(toSvg(metricDeck(42), 1)).length, 0);
 
 // ---------------------------------------------------------------- patterns
-const patternDeck = (preset, extra = {}) => ({design: {fontScheme: 'roboto', background: {type: 'pattern', pattern: {preset, foregroundColor: '#112233', backgroundColor: '#FFEECC', ...extra}}}, slides: [{title: 'Pattern'}]});
+const patternDeck = (preset, extra = {}) => ({design: {fontScheme: 'roboto', background: { pattern: {preset, foregroundColor: '#112233', backgroundColor: '#FFEECC', ...extra} }}, slides: [{title: 'Pattern'}]});
 const drawn = svg => {
   const tile = /<pattern\b[^>]*id="opf-s1-pattern"[^>]*>([\s\S]*?)<\/pattern>/.exec(svg)?.[1];
   const path = tile && /<path d="([^"]*)" fill="(#[0-9A-F]{6})" shape-rendering="crispEdges"\/>/.exec(tile);

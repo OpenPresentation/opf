@@ -17,21 +17,21 @@ const picture = 'https://example.com/bg.jpg';
 const FIXED = {
 	'hex shorthand (dark)': '#0B1020',
 	'hex shorthand (light)': '#FAF7F0',
-	'solid hex': { type: 'solid', color: '#7A1F3D' },
-	'solid var:': { type: 'solid', color: 'var:brand' },
-	'gradient with a tone': { type: 'gradient', appearance: 'dark', gradient: { angle: 90, stops: [{ color: '#0B1020', position: 0 }, { color: '#1F4E79', position: 1 }] } },
-	'gradient without a tone': { type: 'gradient', gradient: { angle: 90, stops: [{ color: '#FFFFFF', position: 0 }, { color: '#F2EFE9', position: 1 }] } },
-	pattern: { type: 'pattern', pattern: { preset: 'pct5', foregroundColor: '#2B3A4A', backgroundColor: '#FFFFFF' } },
+	'solid hex': '#7A1F3D',
+	'solid var:': 'var:brand',
+	'gradient with a tone': { appearance: 'dark', gradient: { angle: 90, stops: [{ color: '#0B1020', position: 0 }, { color: '#1F4E79', position: 1 }] } },
+	'gradient without a tone': { gradient: { angle: 90, stops: [{ color: '#FFFFFF', position: 0 }, { color: '#F2EFE9', position: 1 }] } },
+	pattern: { pattern: { preset: 'pct5', foregroundColor: '#2B3A4A', backgroundColor: '#FFFFFF' } },
 	'picture shorthand': picture,
-	'picture with a tone': { type: 'image', src: picture, appearance: 'dark' },
+	'picture with a tone': { image: picture, appearance: 'dark' },
 };
 // Scheme-based backgrounds: the layout variant still applies.
 const SCHEME_BASED = {
 	none: undefined,
 	'theme slot shorthand': 'light2',
-	'theme slot object': { type: 'theme', slot: 'dark1' },
-	'solid slot name': { type: 'solid', color: 'accent2' },
-	'solid role name': { type: 'solid', color: 'primary' },
+	'theme slot object': 'dark1',
+	'solid slot name': 'accent2',
+	'solid role name': 'primary',
 };
 
 const catalog = (themeBackground) => ({
@@ -59,7 +59,7 @@ describe('which backgrounds are fixed', () => {
 	test('hex, var:, gradient, pattern and picture are fixed; none, theme slots and slot or role names are scheme-based', () => {
 		for (const [name, background] of Object.entries(FIXED)) assert.equal(isFixedBackground(background), true, name);
 		for (const [name, background] of Object.entries(SCHEME_BASED)) assert.equal(isFixedBackground(background), false, name);
-		assert.equal(isFixedBackground({ type: 'solid', color: 'background' }), false, 'the background role is scheme-based');
+		assert.equal(isFixedBackground('background'), false, 'the background role is scheme-based');
 		assert.equal(isFixedBackground(null), false);
 		assert.equal(isFixedBackground(false), false);
 	});

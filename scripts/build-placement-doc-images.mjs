@@ -36,8 +36,8 @@ const IMAGES={
   ['Three blocks in a group',{title:'Three plans',composition:{mode:'row'},blocks:[
    {surface:'card',blocks:[{text:'Starter'},{text:'$40 a month'}]},{surface:'card',blocks:[{text:'Studio'},{text:'$80 a month'}]},{surface:'card',blocks:[{text:'Bakery'},{text:'$120 a month'}]}]}]]},
  'd02-bottom':{what:'Put this at the bottom: a list beside a portrait, without and with anchor y bottom',panels:[
-  ['No anchor',{title:'Before the morning bake',composition:{mode:'row'},blocks:[{image:{src:PORTRAIT,alt:'The baker at the oven'},aspectRatio:0.75},{list:['Tune the oven','Bake the test batch']}]}],
-  ['anchor y: bottom',{title:'Before the morning bake',composition:{mode:'row'},blocks:[{image:{src:PORTRAIT,alt:'The baker at the oven'},aspectRatio:0.75},{list:['Tune the oven','Bake the test batch'],anchor:{y:'bottom'}}]}]]},
+  ['No anchor',{title:'Before the morning bake',composition:{mode:'row'},blocks:[{image:{ src: PORTRAIT, alt: 'The baker at the oven', aspectRatio: 0.75 }},{list:['Tune the oven','Bake the test batch']}]}],
+  ['anchor y: bottom',{title:'Before the morning bake',composition:{mode:'row'},blocks:[{image:{ src: PORTRAIT, alt: 'The baker at the oven', aspectRatio: 0.75 }},{list:['Tune the oven','Bake the test batch'],anchor:{y:'bottom'}}]}]]},
  'd03-center':{what:'Center these three: lines at the top, then anchor y middle with align center',panels:[
   ['No keys',{title:'How an order moves',composition:{mode:'column'},blocks:TEXT3}],
   ['anchor y: middle, align: center',{title:'How an order moves',design:{align:'center'},composition:{mode:'column',anchor:{y:'middle'}},blocks:TEXT3}]]},
@@ -56,21 +56,21 @@ const IMAGES={
   ['mode: grid, columns: 2',{title:'Four ovens',composition:{mode:'grid',columns:2},blocks:four}]]},
  'd08-nine':{what:'A small round shape in nine positions of its space (x start, center, end by y top, middle, bottom)',panels:[
   ['anchor x and y',{title:'Nine places for a small shape',composition:{mode:'grid',columns:3,gap:0.02},blocks:
-   ['top','middle','bottom'].flatMap(y=>['start','center','end'].map(x=>({surface:'card',blocks:[{shape:'ellipse',aspectRatio:1,size:{widthPx:56},fill:'accent1',anchor:{x,y}}]})))}]]},
+   ['top','middle','bottom'].flatMap(y=>['start','center','end'].map(x=>({surface:'card',blocks:[{shape:{ name: 'ellipse', aspectRatio: 1, fill: 'accent1' },size:{widthPx:56},anchor:{x,y}}]})))}]]},
  'd09-on-or-in':{what:'The guide\'s slide: anchor in the first card (words at its foot, the card keeps its height) and on the second card (the card shrinks to its words and sits at the foot)',panels:[
   ['Left card: anchor in its composition. Right card: anchor on the card',{title:'Two ways to say bottom',composition:{mode:'row'},blocks:[{surface:'card',composition:{anchor:{y:'bottom'}},blocks:[{text:'Starter'},{text:'$40'}]},{surface:'card',anchor:{y:'bottom'},blocks:[{text:'Bakery'},{text:'$120'}]}]}]]},
  'd10-size':{what:'A shape one half of its space wide, then 160 pixels wide, each beside text',panels:[
-  ['size width 0.5 (a share)',{title:'A badge beside the text',composition:{mode:'row'},blocks:[{shape:'roundRect',size:{width:0.5,heightPx:64},fill:'accent2',text:'New'},{text:'Sourdough every Saturday from March.'}]}],
-  ['size widthPx 160 (pixels)',{title:'A badge beside the text',composition:{mode:'row'},blocks:[{shape:'roundRect',size:{widthPx:160,heightPx:64},fill:'accent2',text:'New'},{text:'Sourdough every Saturday from March.'}]}]]},
+  ['size width 0.5 (a share)',{title:'A badge beside the text',composition:{mode:'row'},blocks:[{shape:{ name: 'roundedRectangle', fill: 'accent2' },size:{width:0.5,heightPx:64},text:'New'},{text:'Sourdough every Saturday from March.'}]}],
+  ['size widthPx 160 (pixels)',{title:'A badge beside the text',composition:{mode:'row'},blocks:[{shape:{ name: 'roundedRectangle', fill: 'accent2' },size:{widthPx:160,heightPx:64},text:'New'},{text:'Sourdough every Saturday from March.'}]}]]},
  'd11-cards':{what:'Three cards: one fills the row, one hugs at the top, one hugs at the foot',panels:[
   ['Cards that fill and cards that hug',{title:'Cards that fill and cards that hug',composition:{mode:'row'},blocks:[
    {surface:'card',blocks:[{text:'Fills the row'},{text:'No key'}]},
    {surface:'card',anchor:{y:'top'},blocks:[{text:'Hugs at the top'},{text:'anchor y top'}]},
    {surface:'card',anchor:{y:'bottom'},blocks:[{text:'Hugs at the foot'},{text:'anchor y bottom'}]}]}]]},
  'd12-vertical-align':{what:'The same half-height shape three times: no key, anchor y bottom (the shape moves), verticalAlign bottom (its words move)',panels:[
-  ['No key',{title:'A shape and its words',composition:{mode:'row'},blocks:[{shape:'rect',fill:'accent1',text:'Fresh today',size:{height:0.5}},{text:'Beside the text.'}]}],
-  ['anchor y: bottom',{title:'A shape and its words',composition:{mode:'row'},blocks:[{shape:'rect',fill:'accent1',text:'Fresh today',size:{height:0.5},anchor:{y:'bottom'}},{text:'The shape moves.'}]}],
-  ['verticalAlign: bottom',{title:'A shape and its words',composition:{mode:'row'},blocks:[{shape:'rect',fill:'accent1',text:'Fresh today',size:{height:0.5},verticalAlign:'bottom'},{text:'The words move.'}]}]]},
+  ['No key',{title:'A shape and its words',composition:{mode:'row'},blocks:[{shape:{ name: 'rectangle', fill: 'accent1' },text:'Fresh today',size:{height:0.5}},{text:'Beside the text.'}]}],
+  ['anchor y: bottom',{title:'A shape and its words',composition:{mode:'row'},blocks:[{shape:{ name: 'rectangle', fill: 'accent1' },text:'Fresh today',size:{height:0.5},anchor:{y:'bottom'}},{text:'The shape moves.'}]}],
+  ['verticalAlign: bottom',{title:'A shape and its words',composition:{mode:'row'},blocks:[{shape:{ name: 'rectangle', fill: 'accent1', verticalAlign: 'bottom' },text:'Fresh today',size:{height:0.5}},{text:'The words move.'}]}]]},
  'd13-spacing':{what:'The same slide with the default distances, then with gap, padding, headingGap and a card padding all changed',panels:[
   ['Default distances',{title:'Four distances',composition:{mode:'row'},blocks:[{surface:'card',blocks:[{text:'Mix'},{text:'Rest'}]},{surface:'card',blocks:[{text:'Bake'},{text:'Pack'}]}]}],
   ['gap 0.08, padding 0.14, headingGap 0.12, card padding 40',{title:'Four distances',composition:{mode:'row',gap:0.08,padding:0.14,headingGap:0.12},blocks:[{surface:{preset:'card',padding:40},blocks:[{text:'Mix'},{text:'Rest'}]},{surface:{preset:'card',padding:40},blocks:[{text:'Bake'},{text:'Pack'}]}]}]]},

@@ -4,19 +4,19 @@ import { composeSlide, ensureShapes, imageShape, shapesPending } from '../dist/c
 
 const photo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9V3iWggAAAAASUVORK5CYII=';
 // Pictures masked by the four built-in masks need nothing loaded.
-const pictures = { slides: [{ title: 'Team', blocks: [{ image: photo, shape: 'ellipse' }, { image: photo, shape: 'roundRect', adjust: { adj: 0.2 } }, { image: photo, shape: 'hexagon' }] }] };
+const pictures = { slides: [{ title: 'Team', blocks: [{ image: { src: photo, shape: 'ellipse' } }, { image: { src: photo, shape: { name: 'roundedRectangle', adjust: { adj: 0.2 } } } }, { image: { src: photo, shape: 'hexagon' } }] }] };
 assert.deepEqual(shapesPending(pictures), []);
 assert.equal(imageShape('roundRect', { x: 0, y: 0, width: 100, height: 50 }).preset, 'roundRect');
 // A shape block, a custom path or another mask needs the geometry.
 assert.deepEqual(shapesPending({ slides: [{ blocks: [{ shape: 'chevron', text: 'Plan' }] }] }), ['shapes']);
-assert.deepEqual(shapesPending({ slides: [{ blocks: [{ path: 'M0 0 L1 1 L0 1 Z' }] }] }), ['shapes']);
-assert.deepEqual(shapesPending({ slides: [{ blocks: [{ image: photo, shape: 'star5' }] }] }), ['shapes']);
+assert.deepEqual(shapesPending({ slides: [{ blocks: [{ shape: { path: 'M0 0 L1 1 L0 1 Z' } }] }] }), ['shapes']);
+assert.deepEqual(shapesPending({ slides: [{ blocks: [{ image: { src: photo, shape: 'star5' } }] }] }), ['shapes']);
 // So does a sketched picture line: the sketch is computed by the same module, drawn as the plain line until it loads.
-const sketchedPicture = { slides: [{ blocks: [{ image: photo, stroke: { sketch: 'freehand' } }] }] };
+const sketchedPicture = { slides: [{ blocks: [{ image: { src: photo, stroke: { sketch: 'freehand' } } }] }] };
 assert.deepEqual(shapesPending(sketchedPicture), ['shapes']);
 assert.equal(composeSlide(sketchedPicture.slides[0], { presentation: sketchedPicture }).items.find((item) => item.field === 'image').image.stroke.sketched, undefined);
 // Before it loads, a shape composes with its frame and text and no outline; a star mask is drawn as a rectangle.
-const deck = { slides: [{ title: 'Plan', blocks: [{ shape: 'chevron', text: 'Plan', adjust: { adj: 0.9 } }, { image: photo, shape: 'star5' }] }] };
+const deck = { slides: [{ title: 'Plan', blocks: [{ shape: { name: 'chevron', adjust: { adj: 0.9 } }, text: 'Plan' }, { image: { src: photo, shape: 'star5' } }] }] };
 const before = composeSlide(deck.slides[0], { presentation: deck });
 const shape = before.items.find((item) => item.field === 'shape');
 assert.equal(shape.shape.loading, true);

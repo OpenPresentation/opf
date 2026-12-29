@@ -169,24 +169,23 @@
       },
       "design": {
         "background": {
-          "type": "gradient",
           "gradient": {
-            "angle": 35,
-            "stops": [
-              {
-                "color": "#1F2933",
-                "position": 0
-              },
-              {
-                "color": "#323F4B",
-                "position": 0.5
-              },
-              {
-                "color": "#46525E",
-                "position": 1
-              }
-            ]
-          }
+              "angle": 35,
+              "stops": [
+                {
+                  "color": "#1F2933",
+                  "position": 0
+                },
+                {
+                  "color": "#323F4B",
+                  "position": 0.5
+                },
+                {
+                  "color": "#46525E",
+                  "position": 1
+                }
+              ]
+            }
         },
         "variant": "dark1"
       }

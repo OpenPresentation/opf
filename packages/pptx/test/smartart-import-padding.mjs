@@ -26,6 +26,6 @@ for (const rtl of [false, true]) {
   assert.equal(outside.text, undefined);
   assert.equal(label.text, 'Outside');
   // The first text rectangle also ends five pixels before the shape's right edge.
-  assert.deepEqual(inside.padding, {top: 2, bottom: 4, start: rtl ? 8 : 1, end: rtl ? 1 : 8});
-  assert.deepEqual(label.padding, {top: 2, bottom: 4, start: rtl ? 3 : 1, end: rtl ? 1 : 3});
+  assert.deepEqual(inside.shape.padding, {top: 2, bottom: 4, start: rtl ? 8 : 1, end: rtl ? 1 : 8});
+  assert.deepEqual(label.shape.padding, {top: 2, bottom: 4, start: rtl ? 3 : 1, end: rtl ? 1 : 3});
 }

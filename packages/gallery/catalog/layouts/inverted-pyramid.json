@@ -1,5 +1,5 @@
 {
-  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
   "id": "inverted-pyramid",
   "name": "Inverted pyramid",
   "summary": "Levels that narrow to a point, with the widest first.",

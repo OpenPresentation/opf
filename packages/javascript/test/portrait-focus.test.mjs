@@ -8,7 +8,7 @@ import { composeSlide, defaultImageFocus, fitImage, PORTRAIT_FOCUS_Y } from '../
 const svg = (width, height) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="#ccc"/></svg>`)}`;
 const portrait = svg(200, 400), landscape = svg(400, 200);
 const wideLayout = { name: 'Wide picture', direction: 'column', regions: [{ name: 'title' }, { name: 'body', accepts: ['image'], role: 'primary', max: 1 }] };
-const imageOf = (block, options = {}) => composeSlide({ title: 'Heading', blocks: [{ type: 'image', fit: 'cover', ...block }] }, { layout: wideLayout, ...options }).items.find(item => item.field === 'image').image;
+const imageOf = (block, options = {}) => composeSlide({ title: 'Heading', blocks: [{ type: 'image', image: { fit: 'cover', ...(typeof block.image === 'string' ? { src: block.image } : block.image) } }] }, { layout: wideLayout, ...options }).items.find(item => item.field === 'image').image;
 const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 1e-4, `${label}: ${actual} vs ${expected}`);
 
 test('a portrait picture cover-cropped into a wider frame defaults to focus y 0.3', () => {
@@ -28,18 +28,18 @@ test('a portrait picture cover-cropped into a wider frame defaults to focus y 0.
 });
 
 test('an authored focus wins, including the center', () => {
-  const centered = imageOf({ image: portrait, focus: { x: 0.5, y: 0.5 } });
+  const centered = imageOf({ image: { src: portrait, focus: { x: 0.5, y: 0.5 } } });
   assert.deepEqual(centered.focus, { x: 0.5, y: 0.5 });
   near(centered.picture.crop.top, centered.picture.crop.bottom, 'a centered crop trims both sides alike');
-  const top = imageOf({ image: portrait, focus: { x: 0.5, y: 0 } });
+  const top = imageOf({ image: { src: portrait, focus: { x: 0.5, y: 0 } } });
   near(top.picture.crop.top, 0, 'focus y 0 keeps the top');
-  assert.deepEqual(imageOf({ image: portrait, focus: { x: 0.2, y: 0.9 } }).focus, { x: 0.2, y: 0.9 });
+  assert.deepEqual(imageOf({ image: { src: portrait, focus: { x: 0.2, y: 0.9 } } }).focus, { x: 0.2, y: 0.9 });
 });
 
 test('other crops stay centered', () => {
   assert.deepEqual(imageOf({ image: landscape }).focus, { x: 0.5, y: 0.5 }, 'a landscape picture');
-  assert.deepEqual(imageOf({ image: portrait, fit: 'contain' }).focus, { x: 0.5, y: 0.5 }, 'a contained picture');
-  assert.deepEqual(imageOf({ image: portrait, fit: 'stretch' }).focus, { x: 0.5, y: 0.5 }, 'a stretched picture');
+  assert.deepEqual(imageOf({ image: { src: portrait, fit: 'contain' } }).focus, { x: 0.5, y: 0.5 }, 'a contained picture');
+  assert.deepEqual(imageOf({ image: { src: portrait, fit: 'stretch' } }).focus, { x: 0.5, y: 0.5 }, 'a stretched picture');
   assert.deepEqual(imageOf({ image: svg(300, 300) }).focus, { x: 0.5, y: 0.5 }, 'a square picture');
   // A portrait picture in a frame taller than itself crops the sides, not the top: centered.
   assert.deepEqual(defaultImageFocus({ x: 0, y: 0, width: 100, height: 400 }, 'cover', 0.5), { x: 0.5, y: 0.5 });
@@ -48,13 +48,13 @@ test('other crops stay centered', () => {
 });
 
 test('a circular headshot crop keeps the head: the portrait picture in a round frame', () => {
-  const image = imageOf({ image: portrait, shape: 'ellipse', aspectRatio: 1 });
+  const image = imageOf({ image: { src: portrait, shape: 'ellipse', aspectRatio: 1 } });
   assert.equal(image.shape.preset, 'ellipse');
   assert.deepEqual(image.focus, { x: 0.5, y: 0.3 });
 });
 
 test('a portrait picture as a cover background keeps its heads too, and an authored focus wins', () => {
-  const background = (extra = {}) => composeSlide({ title: 'Heading', blocks: [{ type: 'text', text: 'Body' }], design: { background: { type: 'image', src: portrait, fit: 'cover', ...extra } } }).backgroundImage;
+  const background = (extra = {}) => composeSlide({ title: 'Heading', blocks: [{ type: 'text', text: 'Body' }], design: { background: { image: { src: portrait, fit: 'cover', ...extra } } } }).backgroundImage;
   assert.deepEqual(background().focus, { x: 0.5, y: 0.3 });
   assert.deepEqual(background({ focus: { x: 0.5, y: 0.5 } }).focus, { x: 0.5, y: 0.5 });
   assert.deepEqual(background({ fit: 'contain' }).focus, { x: 0.5, y: 0.5 });

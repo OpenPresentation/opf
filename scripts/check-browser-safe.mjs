@@ -3,7 +3,7 @@
 //
 //   1. Sources. For each tsup entry of packages/javascript except the Node build of the root (`index`) and the CLI engine
 //      (`node-engine`), this bundles the entry's source with esbuild (browser ESM), with Node builtins and the optional peers
-//      (@openpresentation/opf-render, @openpresentation/opf-pptx) left external so that an import of one stays visible in the
+//      (@openpresentation/opf-render, @openpresentation/opf-pptx, @openpresentation/opf-odp) left external so that an import of one stays visible in the
 //      metafile, and fails when the bundle imports a Node builtin or a peer, or includes a module of the Node engine (src/node/,
 //      src/index.ts, src/node-engine.ts). The browser build of the root (`browser`) is one of these entries. The Node entries
 //      must hold the engine.
@@ -11,8 +11,9 @@
 //      `import * as opf from "@openpresentation/opf"`, for the browser (platform browser), for a worker (conditions `worker` and
 //      `workerd`, no `browser`) and for a bundler with no runtime condition (`default`). Each bundle must reach dist/browser.js
 //      and not the Node build, load the schema engine its conditions name (CE-01: the precompiled validators for `worker`, `workerd` and
-//      `edge-light`, Ajv otherwise), import no builtin and no peer, and, when run, export the Node build's names with `open`, `save`
-//      and `convert` rejecting with `OPFApiError` `node-only`. Under platform node the root must reach the Node build
+//      `edge-light`, Ajv otherwise), import no builtin and no peer, and, when run, export the Node build's names, with `open`,
+//      `save` and `convert` of a file name rejecting with `OPFApiError` `node-only` while `open` and `convert` of what is in memory
+//      work, and a conversion that needs an engine nobody passed names it (`engine-missing`). Under platform node the root must reach the Node build
 //      and the precompiled validators.
 //
 //   node scripts/check-browser-safe.mjs
@@ -27,9 +28,9 @@ import { packageManagerInvocation } from './package-manager.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const packageRoot = path.join(root, 'packages', 'javascript');
-const PEERS = /^@openpresentation\/opf-(render|pptx)(\/|$)/;
+const PEERS = /^@openpresentation\/opf-(render|pptx|odp)(\/|$)/;
 const BUILTINS = ['fs', 'path', 'url', 'os', 'crypto', 'zlib', 'module', 'child_process', 'net', 'stream', 'util', 'worker_threads'];
-const EXTERNAL = ['node:*', '@openpresentation/opf-render', '@openpresentation/opf-render/*', '@openpresentation/opf-pptx', '@openpresentation/opf-pptx/*', ...BUILTINS, ...BUILTINS.map((item) => `${item}/*`)];
+const EXTERNAL = ['node:*', '@openpresentation/opf-render', '@openpresentation/opf-render/*', '@openpresentation/opf-pptx', '@openpresentation/opf-pptx/*', '@openpresentation/opf-odp', '@openpresentation/opf-odp/*', ...BUILTINS, ...BUILTINS.map((item) => `${item}/*`)];
 const isBuiltin = (specifier) => specifier.startsWith('node:') || BUILTINS.some((name) => specifier === name || specifier.startsWith(`${name}/`));
 const slash = (input) => input.split('\\').join('/');
 
@@ -99,7 +100,11 @@ export const results = {
   open: await settle(() => opf.open('deck.opf.md')),
   save: await settle(() => opf.save({ slides: [] }, 'deck.opf.md')),
   convertFile: await settle(() => opf.convert('deck.opf.md', 'deck.pdf')),
-  convertInMemory: await settle(() => opf.convert({ slides: [{ title: 'x' }] }, { format: 'svg' })),
+};
+export const memory = {
+  open: (await opf.open(new TextEncoder().encode('# One'), { from: 'markdown' })).slides.length,
+  convert: (await opf.convert({ slides: [{ title: 'x' }] }, { format: 'yaml' })).files.length,
+  draw: await settle(() => opf.convert({ slides: [{ title: 'x' }] }, { format: 'svg' })),
 };
 `;
 
@@ -141,6 +146,8 @@ async function checkRoot(build) {
       for (const [call, outcome] of Object.entries(run.results)) {
         if (outcome?.code !== 'node-only' || outcome.name !== 'OPFApiError' || !outcome.sameClass) found.push(`root (${target.name}): ${call} must reject with OPFApiError node-only (got ${JSON.stringify(outcome)})`);
       }
+      const { open, convert, draw } = run.memory;
+      if (open !== 1 || convert !== 1 || draw?.code !== 'engine-missing' || !draw.sameClass) found.push(`root (${target.name}): open and convert must work in memory and name a missing engine (got ${JSON.stringify(run.memory)})`);
     }
   } finally {
     rmSync(app, { recursive: true, force: true });

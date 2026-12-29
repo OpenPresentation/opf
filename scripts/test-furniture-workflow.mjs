@@ -54,7 +54,7 @@ try{
  for(const measured of [false,true])for(const [width,height]of [[1280,720],[720,1280]])for(const floor of [16,32])for(const local of [false,true]){
   const original=local?'':'  A  B\tC\u00a0D\r\n\r\ntrail  \r';
   const header={start:{text:original},center:{text:'{{organization.name}}'},end:{text:'{{slide.section}}'}},footer={start:{date:' 2026-09-10 '},end:{text:'{{slide.number}}'}};
-  const deck = withRecords({organization:{id:'openpresentation',name:'OpenPresentation'},design:{fontScheme:'roboto',dimensions:{widthInches:width/96,heightInches:height/96},header,footer},slides:[{title:'Shared furniture',section:'Review',text:'Body content keeps its own space.',composition:{minFontSizePx:floor,overflow:'error'},...(local?{design:{header}}:{})}]});
+  const deck = withRecords({organization:{id:'openpresentation',name:'OpenPresentation'},design:{fontScheme:'roboto',dimensions:{widthInches:width/96,heightInches:height/96},header,footer},slides:[{title:'Shared furniture',section:'Review',text:'Body content keeps its own space.',composition:{minFontSize:floor*.75,overflow:'error'},...(local?{design:{header}}:{})}]});
   const fieldPath=local?'slides.0.design.header.start.text':'design.header.start.text';activeCase={measured,width,height,floor,local,deck};
   await page.evaluate(args=>mount(args),{deck,faces:registry.embeddedFonts,measured});
   const geometry=await page.evaluate(async()=>{
@@ -104,7 +104,7 @@ try{
    }
   }
   const target=page.locator(`[data-canvas-target][data-opf-path="${fieldPath}"]`);assert.equal(await target.count(),1);
-  if(!original){const part=geometry.furniture.parts.find(part=>part.path===fieldPath),selection=await target.locator(':scope > rect.opf-selection').evaluate(node=>({x:+node.getAttribute('x'),y:+node.getAttribute('y'),width:+node.getAttribute('width'),height:+node.getAttribute('height')}));assert.deepEqual(selection,{x:part.box.x-4,y:part.box.y-4,width:part.box.width+8,height:part.box.height+8});}
+  if(!original){const part=geometry.furniture.parts.find(part=>part.path===fieldPath),selection=await target.locator(':scope > rect.opf-selection').evaluate(node=>({x:+node.getAttribute('x'),y:+node.getAttribute('y'),width:+node.getAttribute('width'),height:+node.getAttribute('height')}));assert.deepEqual(selection,{x:part.box.x-8,y:part.box.y-4,width:part.box.width+16,height:part.box.height+8});}
   await target.dblclick();let input=page.getByRole('textbox',{name:'Edit text inline',exact:true});await input.press('Control+Enter');assert.equal(await page.evaluate(path=>editor.get(path),fieldPath),original);assert.equal(await page.evaluate(()=>editor.canUndo),false);
   await target.dblclick();input=page.getByRole('textbox',{name:'Edit text inline',exact:true});
   const edit=original?original.replace('A','Edited'):'  New\tlabel  ';await input.fill(edit);await input.press('Control+Enter');const accepted=await page.evaluate(()=>editor.presentation);assert.equal(await page.evaluate(path=>editor.get(path),fieldPath),edit);

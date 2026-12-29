@@ -52,10 +52,10 @@ console.log('shared engine default font scheme (Figtree): estimated and measured
 const unknownCases = [
   ['string id', {design: {fontScheme: 'no-such-scheme'}}, ['Figtree'], 'design.fontScheme'],
   ['object id', {design: {fontScheme: {id: 'no-such-scheme'}}}, ['Figtree'], 'design.fontScheme.id'],
-  ['object id with a family pair', {design: {fontScheme: {id: 'no-such-scheme', major: 'Inter', minor: 'Inter'}}}, ['Inter'], 'design.fontScheme.id'],
+  ['object id with a family pair', {design: {fontScheme: {id: 'no-such-scheme', heading: 'Inter', body: 'Inter'}}}, ['Inter'], 'design.fontScheme.id'],
   ['slide design', {slideDesign: {fontScheme: 'no-such-scheme'}}, ['Figtree'], 'slides.0.design.fontScheme'],
   ['theme record', {design: {theme: 'bare-unknown'}, catalogs: {custom: {themes: {'bare-unknown': {name: 'Bare', fontScheme: 'no-such-scheme'}}}}}, ['Figtree'], 'catalogs.custom.themes.bare-unknown.fontScheme'],
-  ['inline scheme without id', {design: {fontScheme: {major: 'Inter', minor: 'Inter'}}}, ['Inter'], undefined],
+  ['inline scheme without id', {design: {fontScheme: {heading: 'Inter', body: 'Inter'}}}, ['Inter'], undefined],
   ['inline code role without id', {design: {fontScheme: {code: 'JetBrains Mono'}}}, ['Figtree'], undefined],
 ];
 const unknownDeck = ({design, slideDesign, catalogs: groups}) => ({name: 'Unknown font scheme', ...(design ? {design} : {}), ...(groups ? {catalogs: groups} : {}), slides: [{id: 't', title: 'Title', text: 'Body', ...(slideDesign ? {design: slideDesign} : {})}, {id: 'u', title: 'Second', text: 'Body'}]});

@@ -1,3 +1,6 @@
+import {ungroupChartOverlays} from './chart-overlays.js';
+import {ungroupTableIcons} from './icons.js';
+import {isDrawingShape, shownDrawingShapes} from './background-drawing.js';
 import {nativeRunStyleEvidence, hasSourceRunStyles} from './source-run-styles.js';
 import {XMLParser} from './xml.js';
 import {decodeTextTag, encodeTextTag} from './code-provenance.js';
@@ -9,7 +12,7 @@ import {entryIdRecord, validateEntryIdRecord} from './entry-ids.js';
 import {undrawnIconRecord, validateUndrawnIconRecord} from './undrawn-icons.js';
 import {validateCatalogRecord} from '@openpresentation/opf';
 import {SMART_ART_URI} from './smart-art.js';
-import {normalizeColorVariant, parseReference, renamedLayout, renamedLayoutTitlePosition, resolveReference, resolveSocialProfile} from '@openpresentation/opf/composition';
+import {normalizeColorVariant, parseReference, renamedLayout, renamedLayoutTitlePosition, resolveReference, resolveSocialProfile, writtenRecord} from '@openpresentation/opf/composition';
 
 // FF-32: document and slide references survive a PPTX round trip.
 //
@@ -45,7 +48,7 @@ import {normalizeColorVariant, parseReference, renamedLayout, renamedLayoutTitle
 // OPF_DOCUMENT_V1.catalogs (FA-23) is the document's grouped catalogs
 // (`catalogs.<group>.<kind>.<id>`), pruned to the records the stored values
 // reference (a reference inside a theme resolves in the theme's group first);
-// every group declaration (`source`, `default: false`) is kept, since a
+// every group declaration (`source`, `default: "none"`) is kept, since a
 // `name:id` reference is only valid while its group is declared. The 0.14
 // shapes (`catalogs.<kind>.records`, a layoutRecord carrying its own `id`) are
 // not read: a tag written by an older exporter restores without them.
@@ -133,7 +136,8 @@ export const BRAND_ASSETS = Object.freeze(['logo']);
 export const TYPOGRAPHY_HINTS = Object.freeze(['tag']);
 // OPF 0.38 (cleanup B): design.list and design.image (0.37: listBullet, listStyle, imageFit) are keys older importers do not know, so
 // they are stored under supplement; a 0.37 file's stored flat key is moved on read through core's renameRecordKeys.
-export const GROUPED_HINTS = Object.freeze(['list', 'image']);
+// OPF 0.40: design.table (the look of every table) is stored the same way.
+export const GROUPED_HINTS = Object.freeze(['list', 'image', 'table']);
 const SUPPLEMENT_DESIGN = Object.freeze([...BRAND_ASSETS, ...TYPOGRAPHY_HINTS, ...GROUPED_HINTS]);
 // A logo reference names an organization's logo, which 'references-only' mode does not store: the reference stays out with it.
 const storesOnlyWithOrganization = (key, value) => key === 'logo' && typeof value === 'string';
@@ -306,8 +310,8 @@ function withResolvedRelationships(node, rels, entries) {
 // left. The background evidence is also compared with the export's forms rebuilt from such a copy, never stored: 'edges' gives every
 // a:srcRect its missing edges as 0, and a stretched picture fill without one an a:srcRect with four zero edges (a back picture's crop,
 // src/image-provenance.js, always writes all four); 'element' gives a stretched picture fill without an a:srcRect the empty one the
-// slide background fill writes for an uncropped picture (src/background.js). Both are the identity on the export's own forms. The
-// whitespace the export writes inside a back picture (p:pic) cannot be rebuilt, so a saved back picture still reads as changed.
+// slide background fill writes for an uncropped picture (src/background.js). Both are the identity on the export's own forms. A save
+// also drops the spaces between the elements of a back picture (p:pic); withPictureSpaces puts back those src/picture-writer.js writes.
 const CROP_EDGES = ['l', 't', 'r', 'b'];
 function withCropEdges(node, form) {
   if (Array.isArray(node)) return node.map(item => withCropEdges(item, form));
@@ -322,6 +326,9 @@ function withCropEdges(node, form) {
   return out;
 }
 
+const withPictureSpaces = ({objects, ...background}) => ({...background, objects: objects.map(item => item.blipFill === undefined ? item
+  : {...item, spPr: {'#text': '  ', ...item.spPr}, blipFill: {'#text': '  ', ...item.blipFill}})});
+
 function box(xfrm, frame) {
   if (!object(xfrm)) return 'inherit';
   const off = xfrm['a:off'], ext = xfrm['a:ext'];
@@ -330,7 +337,7 @@ function box(xfrm, frame) {
   return [off?.x, off?.y, ext?.cx, frame ? '' : ext?.cy, xfrm.rot ?? '0', xfrm.flipH ?? '0', xfrm.flipV ?? '0'].map(value => String(value ?? '')).join(',');
 }
 
-function structure(tree) {
+function structure(tree, frameBox = xfrm => box(xfrm, true)) {
   const kinds = {};
   const add = (kind, value) => (kinds[kind] ??= []).push(value);
   for (const node of array(tree?.['p:sp'])) add('sp', box(node?.['p:spPr']?.['a:xfrm']));
@@ -349,14 +356,48 @@ function structure(tree) {
   for (const node of array(tree?.['p:cxnSp'])) add('cxnSp', box(node?.['p:spPr']?.['a:xfrm']));
   for (const node of array(tree?.['p:graphicFrame'])) {
     if (isSmartArt(node)) add('smartArt', center(node?.['p:xfrm']));
-    else add('graphicFrame', box(node?.['p:xfrm'], true));
+    else add('graphicFrame', frameBox(node?.['p:xfrm'], node));
   }
   for (const node of wrapped) add('smartArt', center(node?.['p:xfrm']));
-  for (const node of array(tree?.['p:grpSp'])) add('grpSp', `${box(node?.['p:grpSpPr']?.['a:xfrm'])}[${structure(node)}]`);
+  for (const node of array(tree?.['p:grpSp'])) add('grpSp', `${box(node?.['p:grpSpPr']?.['a:xfrm'])}[${structure(node, frameBox)}]`);
   if (tree?.['p:contentPart'] !== undefined) add('p:contentPart', String(array(tree['p:contentPart']).length));
   if (alternates.length > wrapped.length) add('mc:AlternateContent', String(alternates.length - wrapped.length));
   // Stacking order is not structure; object kinds, positions and sizes are.
   return canonical(Object.fromEntries(Object.entries(kinds).map(([kind, values]) => [kind, values.sort()])));
+}
+
+// A PowerPoint save makes a table's frame as wide as its columns. The export rounds the frame and each column to whole EMU on their own, so
+// the two differ by up to half an EMU for each of them; a right-to-left table keeps its right edge. The structure a record holds is also
+// compared with such tables at the widths the export may have written, for the first few tables of a slide.
+const ROUNDED_TABLES = 3;
+function sameStructure(stored, observed, entries, path) {
+  if (stored === observed) return true;
+  const tree = parser.parse(dec.decode(entries[path]))?.['p:sld']?.['p:cSld']?.['p:spTree'], tables = new Map();
+  structure(tree, (xfrm, node) => {
+    const table = node?.['a:graphic']?.['a:graphicData']?.['a:tbl'], columns = array(table?.['a:tblGrid']?.['a:gridCol']).map(column => Number(column?.w));
+    if (columns.length && object(xfrm) && columns.reduce((sum, width) => sum + width, 0) === Number(xfrm['a:ext']?.cx)) {
+      tables.set(node, {reach: Math.floor((columns.length + 1) / 2), rightToLeft: ['1', 'true'].includes(String(table['a:tblPr']?.rtl))});
+    }
+    return '';
+  });
+  if (!tables.size || tables.size > ROUNDED_TABLES) return false;
+  const offsets = new Map(), nodes = [...tables.keys()];
+  const shifted = (xfrm, node) => {
+    const offset = offsets.get(node) ?? 0;
+    if (!offset) return box(xfrm, true);
+    const off = tables.get(node).rightToLeft ? {...xfrm['a:off'], x: Number(xfrm['a:off']?.x) - offset} : xfrm['a:off'];
+    return box({...xfrm, 'a:off': off, 'a:ext': {...xfrm['a:ext'], cx: Number(xfrm['a:ext'].cx) + offset}}, true);
+  };
+  const search = position => {
+    if (position === nodes.length) return hash(structure(tree, shifted)) === stored;
+    const {reach} = tables.get(nodes[position]);
+    for (let offset = -reach; offset <= reach; offset += 1) {
+      offsets.set(nodes[position], offset);
+      if (search(position + 1)) return true;
+    }
+    return false;
+  };
+  return search(0);
 }
 
 function styleSignature(tree) {
@@ -394,23 +435,26 @@ function inheritedBackground(entries, rels) {
 // `saved` (import only): also the background hashes of the crop forms a PowerPoint save leaves (withCropEdges), which the export never stores,
 // and that of an inherited background as files before 0.40 recorded it (nothing on the slide).
 function nativeSlide(entries, path, includeRunStyles = true, {saved = false} = {}) {
-  const root = parser.parse(dec.decode(entries[path]))?.['p:sld'];
+  // OPF 0.40: a table and the icons of its cells, and a chart and its overlays, are read as the importer reads them, on the slide itself.
+  const root = parser.parse(ungroupChartOverlays(ungroupTableIcons(dec.decode(entries[path]))).xml)?.['p:sld'];
   const cSld = root?.['p:cSld'], tree = cSld?.['p:spTree'];
   const rels = relationships(entries, path);
   // FA-23: an image background with alt text is a back picture and its overlay is a shape (src/image-provenance.js); both
   // are evidence of design.background with the native slide background, so moving or recoloring them is a background edit.
-  const named = (nodes, key) => array(nodes).filter(node => /^OPF background /.test(String(node?.[key]?.['p:cNvPr']?.name ?? '')));
+  // A background drawing is evidence by the number of its shapes the slide shows: they are the layout's, and a save rewrites their outlines.
+  const drawing = shownDrawingShapes(entries, path, part => relationships(entries, part));
+  const named = (nodes, key) => array(nodes).filter(node => { const name = String(node?.[key]?.['p:cNvPr']?.name ?? ''); return /^OPF background /.test(name) && !isDrawingShape(name); });
   const backgroundObjects = [...named(tree?.['p:pic'], 'p:nvPicPr').map(node => ({spPr: node['p:spPr'], blipFill: node['p:blipFill']})),
     ...named(tree?.['p:sp'], 'p:nvSpPr').map(node => ({spPr: node['p:spPr']}))];
   const background = backgroundObjects.length ? {bg: cSld?.['p:bg'] ?? null, objects: backgroundObjects} : cSld?.['p:bg'] ?? null;
   const inherited = background === null ? inheritedBackground(entries, rels) : null;
   const backgroundHash = (form, evidence = inherited ? {inherited: inherited.bg} : background) =>
-    hash(canonical(withResolvedRelationships(form ? withCropEdges(withoutExtensions(evidence), form) : withoutExtensions(evidence), inherited?.rels ?? rels, entries)));
+    hash((drawing ? `drawing ${drawing} ` : '') + canonical(withResolvedRelationships(form ? withCropEdges(withoutExtensions(evidence), form) : withoutExtensions(evidence), inherited?.rels ?? rels, entries)));
   return {
     structure: hash(structure(tree)),
     ...(includeRunStyles ? {runStyles: nativeRunStyleEvidence(withoutExtensions(tree ?? null), hash)} : {}),
     background: backgroundHash(),
-    ...(saved ? {savedBackgrounds: [backgroundHash('edges'), backgroundHash('element'), ...(inherited ? [backgroundHash(undefined, null)] : [])]} : {}),
+    ...(saved ? {savedBackgrounds: [backgroundHash('edges'), backgroundHash('element'), ...(backgroundObjects.length ? [undefined, 'edges', 'element'].map(form => backgroundHash(form, withPictureSpaces(background))) : []), ...(inherited ? [backgroundHash(undefined, null)] : [])]} : {}),
     style: hash(styleSignature(withoutExtensions(tree ?? null)))
   };
 }
@@ -428,7 +472,7 @@ const SOURCE_PREFIX = /^(asset:|data:|https?:|file:|\.\.?\/)/i;
 // Metadata fields that hold content references (OPF 0.15: `id` or `name:id`; for audience and purpose a string that is not
 // a reference is free text). `language` is an engine vocabulary (a BCP-47 tag), not a catalog reference.
 const METADATA_REFERENCES = Object.freeze(['narrative', 'tone', 'purpose', 'audience']);
-const LAYOUT_SCHEMA = 'https://openpresentation.org/schema/opf-layout/v2';
+const LAYOUT_SCHEMA = 'https://openpresentation.org/schema/opf-layout/v1';
 const GROUP_NAME = /^[a-z][a-z0-9-]*$/;
 
 function collectStrings(value, into = new Set()) {
@@ -475,13 +519,13 @@ function documentReferences(doc) {
 
 // The embedded catalogs a set of references needs: each referenced record once, in the group it resolves in, plus the
 // records it references (a theme's color and font schemes, resolved in the theme's group first), and every group
-// declaration (its `source`, or `default: false`). Only embedded records are kept; nothing resolves in a host catalog here.
+// declaration (its `source`, or `default: "none"`). Only embedded records are kept; nothing resolves in a host catalog here.
 export function referencedCatalogs(catalogs, references) {
   if (!object(catalogs)) return undefined;
   const document = {catalogs};
   const result = {};
   for (const [name, group] of Object.entries(catalogs)) {
-    if (name === 'default' && group === false) result[name] = false;
+    if (name === 'default' && group === 'none') result[name] = 'none';
     else if (object(group) && typeof group.source === 'string') result[name] = {source: group.source};
   }
   const queue = [...references], seen = new Set();
@@ -493,9 +537,11 @@ export function referencedCatalogs(catalogs, references) {
     const found = resolveReference(document, kind, reference, {catalogs: [], ...(group !== undefined ? {group} : {})});
     if (!found || found.origin !== 'document') continue;
     const holder = result[found.group] = object(result[found.group]) ? result[found.group] : {};
-    holder[kind] = {...(object(holder[kind]) ? holder[kind] : {}), [found.id]: clone(found.record)};
+    holder[kind] = {...(object(holder[kind]) ? holder[kind] : {}), [found.id]: clone(writtenRecord(found))};
+    if (found.extends) queue.push({kind, reference: found.extends.chain[0].record.extends, group: found.group});
+    const written = writtenRecord(found);
     if (kind === 'themes') for (const [schemeKind, field] of [['colorSchemes', 'colorScheme'], ['fontSchemes', 'fontScheme']]) {
-      const inner = referenceOf(found.record[field]);
+      const inner = referenceOf(written[field]);
       if (inner !== undefined && parseReference(inner)) queue.push({kind: schemeKind, reference: inner, group: found.group});
     }
   }
@@ -1066,7 +1112,7 @@ export function opfSlideOwnership(entries, paths) {
       const container = root?.['p:cSld']?.['p:custDataLst'];
       if (array(container?.['p:tags']).length !== 1) return false;
       const found = readTag(entries, container, relationships(entries, path), SLIDE_TAG);
-      return !found.missing && validateSlide(found.value).native.structure === nativeSlide(entries, path, false).structure;
+      return !found.missing && sameStructure(validateSlide(found.value).native.structure, nativeSlide(entries, path, false).structure, entries, path);
     } catch { return false; }
   });
 }
@@ -1136,9 +1182,9 @@ export function slideListRecord(entries, path, root, rels, report = () => {}) {
     const record = validateSlide(found.value);
     // RR-105 (opf#1293): each look in the theme's current faces (currentThemeFace).
     const runs = record.listRuns === undefined ? null : new Map(record.listRuns.map(([list, looks]) => [list, Object.fromEntries(Object.entries(looks).map(([role, look]) => [role, currentThemeLook(entries, look)]))]));
-    const breaks = record.lists === undefined || record.native.structure !== nativeSlide(entries, path).structure ? null : new Map(record.lists.map(([list, lines]) => [list, new Map(lines)]));
-    const roles = record.listRoles === undefined || record.native.structure !== nativeSlide(entries, path).structure || record.native.listIdentity !== nativeListIdentity(entries, path) ? null : new Map(record.listRoles.map(([list, lines, markerless, plain]) => [list, markerless ? Object.assign([...lines], {markerless: new Set(markerless), plain: new Set(plain)}) : lines]));
-    const scalars = record.listScalars === undefined || record.native.structure !== nativeSlide(entries, path).structure || record.native.listIdentity !== nativeListIdentity(entries, path) ? null : new Map(record.listScalars);
+    const breaks = record.lists === undefined || !sameStructure(record.native.structure, nativeSlide(entries, path).structure, entries, path) ? null : new Map(record.lists.map(([list, lines]) => [list, new Map(lines)]));
+    const roles = record.listRoles === undefined || !sameStructure(record.native.structure, nativeSlide(entries, path).structure, entries, path) || record.native.listIdentity !== nativeListIdentity(entries, path) ? null : new Map(record.listRoles.map(([list, lines, markerless, plain]) => [list, markerless ? Object.assign([...lines], {markerless: new Set(markerless), plain: new Set(plain)}) : lines]));
+    const scalars = record.listScalars === undefined || !sameStructure(record.native.structure, nativeSlide(entries, path).structure, entries, path) || record.native.listIdentity !== nativeListIdentity(entries, path) ? null : new Map(record.listScalars);
     if (record.listRoles !== undefined && !roles) report({code:'list-line-role-changed',message:'Native list names, positions or structure changed; list roles were not restored.'});
     if (record.listScalars !== undefined && !scalars) report({code:'list-scalar-reference-changed',message:'Native list names, positions or structure changed; scalar source intent was not restored.'});
     return {breaks, runs, roles, scalars};
@@ -1257,7 +1303,9 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
       const found = readTag(entries, root?.['p:cSld']?.['p:custDataLst'], rels, SLIDE_TAG);
       if (found.missing) return null;
       // A legacy record walked its cells in the order of its own (left/right) keys: import rebuilds them in that order (rebuildContent).
-      return {record: remapMedia(validateSlide(found.value), entries), native: nativeSlide(entries, path, true, {saved: true}), regionOrder: legacyRegionOrder(found.value)};
+      const record = validateSlide(found.value), native = nativeSlide(entries, path, true, {saved: true});
+      if (sameStructure(record.native.structure, native.structure, entries, path)) native.structure = record.native.structure;
+      return {record: remapMedia(record, entries), native, regionOrder: legacyRegionOrder(found.value)};
     } catch (error) {
       report({code: 'invalid-document-provenance', path: `slides.${index}`, message: `${error.message} This slide keeps the values observed in the PPTX.`});
       return null;
@@ -1395,7 +1443,7 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
   const storedDesign = document.design ?? {};
   // RR-105 (opf#1293): runs name the theme's heading and body fonts, so a deck whose theme fonts were changed in PowerPoint (Design >
   // Variants > Fonts, another theme) draws in the new faces. When the Latin heading and body faces changed, the imported document's
-  // font scheme is the stored one (its code and script faces kept) with the new faces as major and minor, so the deck's text follows,
+  // font scheme is the stored one (its code and script faces kept) with the new faces as heading and body, so the deck's text follows,
   // rather than every run gaining a direct family. A deck exported before runs named theme fonts (no slide names +mj-lt or +mn-lt)
   // still draws its literal faces, so it keeps the earlier behavior.
   const nativeLatin = kind => native.fonts?.[kind]?.latin;
@@ -1403,8 +1451,7 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
     && (storedDesign.fontScheme !== undefined || storedDesign.theme !== undefined) && referencesThemeFonts(entries)
     ? (() => {
       const base = typeof storedDesign.fontScheme === 'string' ? {id: storedDesign.fontScheme} : object(storedDesign.fontScheme) ? clone(storedDesign.fontScheme) : {};
-      delete base.heading; delete base.body;
-      return {...base, major: nativeLatin('major'), minor: nativeLatin('minor')};
+      return {...base, heading: nativeLatin('major'), body: nativeLatin('minor')};
     })() : undefined;
   const gates = {
     theme: [match.colors && (match.fonts || observedFontScheme !== undefined), () => `The PPTX theme colors or fonts changed since export (${[match.colors ? '' : changedSlots(stored.colors, native.colors), match.fonts ? '' : `${changedSlots(stored.fonts, native.fonts)} font`].filter(Boolean).join('; ')}).`],
@@ -1418,7 +1465,7 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
     // Keys FF-24 recovers that the source never stated (a theme-only deck
     // gains its colorScheme) are left as observed; see docs/document-roundtrip.md.
     if (storedDesign[key] === undefined) continue;
-    if (!ok && key === 'fontScheme' && observedFontScheme) { restoredStyle[key] = 'observed'; changed(`design.${key}`, `${why()} design.${key} ${label(storedDesign[key])} was imported with the PPTX theme's heading font '${observedFontScheme.major}' and body font '${observedFontScheme.minor}'.`); continue; }
+    if (!ok && key === 'fontScheme' && observedFontScheme) { restoredStyle[key] = 'observed'; changed(`design.${key}`, `${why()} design.${key} ${label(storedDesign[key])} was imported with the PPTX theme's heading font '${observedFontScheme.heading}' and body font '${observedFontScheme.body}'.`); continue; }
     if (!ok) { restoredStyle[key] = false; changed(`design.${key}`, `${why()} design.${key} ${label(storedDesign[key])} was not restored; the imported document keeps the values observed in the PPTX.`); continue; }
     const value = restorable(`design.${key}`, storedDesign[key]);
     if (value === undefined) { restoredStyle[key] = false; continue; }
@@ -1607,7 +1654,7 @@ export function layoutIntent(storedCatalogs, slideRecords, entries, group, repor
       const target = declared(own.group);
       if (unresolved) { own = undefined; problem = 'media'; }
       else if (!validLayoutRecord(value, own.id)) { own = undefined; problem = 'schema'; }
-      else if (own.group !== 'custom' && target !== undefined && (target === false || !object(target) || target.source !== own.source)) { own = undefined; problem = 'source'; }
+      else if (own.group !== 'custom' && target !== undefined && (target === 'none' || !object(target) || target.source !== own.source)) { own = undefined; problem = 'source'; }
       else own = {...own, record: value};
     }
     return {structureMatch, layout, own, problem, stated: record.layoutRecord};
@@ -1667,7 +1714,7 @@ export function layoutIntent(storedCatalogs, slideRecords, entries, group, repor
       const {group: name, id, source} = item.add;
       const catalogs = object(doc.catalogs) ? {...doc.catalogs} : {};
       const current = catalogs[name];
-      if (current === false) continue;
+      if (current === 'none') continue;
       const holder = object(current) ? {...current} : (name !== 'custom' && source !== undefined ? {source} : {});
       holder.layouts = {...(object(holder.layouts) ? holder.layouts : {}), [id]: clone(item.record)};
       catalogs[name] = holder;

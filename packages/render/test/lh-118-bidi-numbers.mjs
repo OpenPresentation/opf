@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict';
 import { toSvg } from './catalog-harness.mjs';
 
-const LRI = String.fromCharCode(0x2066), PDI = String.fromCharCode(0x2069);
+// opf#922: Safari ignores isolate marks in SVG text, so an embedding between right-to-left marks does the isolate's work.
+const LRI = String.fromCharCode(0x200f, 0x202a), PDI = String.fromCharCode(0x202c, 0x200f);
 const attributesOf = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
 const texts = (svg) => [...svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)].map(([, a, body]) => ({ ...attributesOf(a), raw: body, body: body.replace(/<[^>]*>/g, '') }));
 let checks = 0;

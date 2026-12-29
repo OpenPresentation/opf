@@ -19,10 +19,10 @@ const catalogs = [gallery];
 {
   const adapter = contentStudios["font-scheme"];
   for (const [scheme, label, key, initial] of [
-    [{ id: "consolas", heading: "Aptos Display", major: "Lora" }, "Heading face", "heading", "Aptos Display"],
+    [{ id: "consolas", heading: "Aptos Display" }, "Heading face", "heading", "Aptos Display"],
     [{ heading: "Inter", body: "Inter" }, "Body face", "body", "Inter"],
-    [{ major: "Inter", minor: "Lora" }, "Heading face", "major", "Inter"],
-    [{ major: "Inter", minor: "Lora" }, "Body face", "minor", "Lora"],
+    [{ heading: "Inter", body: "Lora" }, "Heading face", "heading", "Inter"],
+    [{ heading: "Inter", body: "Lora" }, "Body face", "body", "Lora"],
     [{ id: "consolas", code: "Consolas" }, "Code face", "code", "Consolas"],
     [{ id: "figtree" }, "Accent face", "accent", "Inherit"],
     ["consolas", "Body face", "body", "Inherit"],
@@ -48,7 +48,6 @@ const catalogs = [gallery];
     const remaining = { ...original };
     delete remaining[key];
     assert.deepEqual(session.presentation.design.fontScheme, remaining.id && Object.keys(remaining).length === 1 ? remaining.id : remaining);
-    if (original.heading && original.major) assert.equal(control().value, "Lora");
     session.undo();
     session.undo();
     assert.deepEqual(session.presentation, deck);
@@ -115,7 +114,7 @@ const catalogs = [gallery];
   const file = new File([atob(asset.value.src.split(",")[1])], "morning.svg", { type: "image/svg+xml" });
   const path = await addPictureAsset(editor, file);
   assert.equal(slide, 2);
-  assert.equal(session.presentation.slides[2].blocks[0].image, "asset:" + path.slice(7));
+  assert.deepEqual(session.presentation.slides[2].blocks[0].image, { src: "asset:" + path.slice(7), fit: "contain" });
   assert.deepEqual(session.presentation.assets["lake.pm"], asset.value);
   session.undo();
   assert.deepEqual(session.presentation, deck);
@@ -412,7 +411,7 @@ const mixed = { name: "Market", slides: [{ blocks: [{ blocks: [{
   text: [{ text: "Intro", italic: true }, { text: " link", link: "https://example.com/" }],
   bullets: ["Pack", { text: ["Check ", { text: "dates", bold: true }], level: 1 }],
   numbering: ["numbers", "none"],
-}] }, { shape: "rect", text: "Shape label" }] }] };
+}] }, { shape: "rectangle", text: "Shape label" }] }] };
 const mixedSession = createEditorSession(mixed, { catalogs, rejectInvalid: true });
 const mixedEditor = { session: mixedSession, getDocument: () => mixedSession.presentation };
 for (const kind of ["text", "list"]) {
@@ -451,20 +450,20 @@ assert.equal(new Set(presets.map((entry) => entry.name)).size, 187);
 for (const { name } of presets) {
   setShapePreset(markerSession, "slides.0.blocks.0.shape", name);
   const [item] = drawingObjects(markerSession.presentation, 0, "shape");
-  assert.equal(item.value.shape, name);
+  assert.equal(item.value.shape.name, name);
   assert.equal(item.value.text, "Dispatch");
   assert.equal(validate(drawingStudy("shape", item.value), { catalogs }).valid, true, name);
 }
 const drawings = { slides: [{
-  blocks: [{ blocks: [{ shape: "roundRect", fill: "accent1", shadow: "soft", glow: { radius: 8 } }] },
-    { image: { src: "photo.png" }, shape: "ellipse", stroke: { width: 1 } }],
+  blocks: [{ blocks: [{ shape: { name: "roundedRectangle", fill: "accent1", shadow: "soft", glow: { radius: 8 } } }] },
+    { image: { src: "photo.png", shape: "ellipse", stroke: { width: 1 } } }],
   shapes: [{ shape: "hexagon", x: 0, y: 0, width: 0.2, height: 0.4 }],
 }] };
 assert.deepEqual(drawingObjects(drawings, 0, "shape").map((item) => item.path), ["slides.0.blocks.0.blocks.0.shape", "slides.0.shapes.0.shape"]);
-assert.deepEqual(drawingObjects(drawings, 0, "stroke").map((item) => item.path), ["slides.0.blocks.1.stroke"]);
+assert.deepEqual(drawingObjects(drawings, 0, "stroke").map((item) => item.path), ["slides.0.blocks.1.image.stroke"]);
 assert.deepEqual(drawingObjects(drawings, 0, "effect").map((item) => item.value), [{ shadow: "soft" }, { glow: { radius: 8 } }]);
 {
-  const band = { shape: "rect", x: 0, y: 0.93, width: 1, height: 0.07, fill: "accent1" };
+  const band = { shape: { name: "rectangle", fill: "accent1" }, x: 0, y: 0.93, width: 1, height: 0.07 };
   const decorated = { name: "Harbor plan", design: { decoration: [band] }, slides: [{ title: "Spring" }, { title: "Summer", design: { decoration: [] } }] };
   const session = createEditorSession(decorated, { catalogs, rejectInvalid: true });
   const [target] = drawingObjects(decorated, 0, "shape");
@@ -475,7 +474,7 @@ assert.deepEqual(drawingObjects(drawings, 0, "effect").map((item) => item.value)
     if (label === "Rotation") update("45");
     if (label === "Fill color") update("accent2");
   }, (entries, apply) => apply({ label: "Pier 4", alt: "Pier sign" }));
-  assert.deepEqual(session.presentation.design.decoration[0], { ...band, shape: "hexagon", rotate: 45, fill: "accent2", text: "Pier 4", alt: "Pier sign" });
+  assert.deepEqual(session.presentation.design.decoration[0], { ...band, shape: { name: "hexagon", fill: "accent2", rotate: 45, alt: "Pier sign" }, text: "Pier 4" });
   for (let i = 0; i < 4; i += 1) session.undo();
   assert.deepEqual(session.presentation, decorated);
 }

@@ -110,3 +110,11 @@ The `Bar`, `Title` and `Layer` rows restyle one part each and derive from the co
 1. Both schemes: open the editor with `colorScheme: "light"` and `"dark"` and look at the source pane, the export menu, the review panel and Layout Studio.
 2. Focus: tab through the bar; every control shows the `focus` ring on `surface` and on `background`.
 3. A touch device: `controlHeight` grows with `data-density="touch"` (the editor sets it from the `density` option); a custom value is raised to 44px on a coarse pointer by the package.
+
+## The box around a text on the slide
+
+What the canvas draws over the slide (the box around a text, its handles, the selected characters) lies on the document's colors, so it does not follow the `--opf-ui-*` tokens or the page's dark scheme. It is blue, and light blue where the slide's text is light. Two properties on the canvas's container, or on any element around it, change that:
+
+```css
+.my-editor { --opf-canvas-accent: #0f766e; --opf-canvas-accent-on-dark: #99f6e4; }
+```

@@ -1,5 +1,7 @@
+import {CHIP_STYLE, LINE, isLightColor} from './canvas-look.js';
 import {richTextContent, updateRichTextInput} from './rich-text.js';
 import {textInputMap} from './text-input.js';
+import {richNodeMap} from './text-pointer.js';
 
 /** Native input owns keyboard/IME; caret and selection use the canonical SVG glyphs. */
 export function createRichTextInput(root, overlay, {path, value, getTarget, onInput, onCommit, onCancel, onFormat, onError, selectAll=true}) {
@@ -12,7 +14,7 @@ export function createRichTextInput(root, overlay, {path, value, getTarget, onIn
   actions.style.cssText='position:absolute;bottom:8px;left:8px;display:flex;gap:6px;pointer-events:auto;z-index:4';
   for(const [label,action] of [['Format selection',()=>{const map=currentMap();onFormat(map.toSource(input.selectionStart),map.toSource(input.selectionEnd));}],['Done',onCommit]]) {
     const button=doc.createElement('button');button.type='button';button.textContent=label;
-    button.style.cssText='padding:6px 10px;background:#fff;color:#574774;border:1px solid #d5cce5;border-radius:5px';
+    button.style.cssText=CHIP_STYLE;
     button.onmousedown=event=>event.preventDefault();button.onclick=action;actions.append(button);
   }
   overlay.append(marks,input,actions);
@@ -22,23 +24,32 @@ export function createRichTextInput(root, overlay, {path, value, getTarget, onIn
   function remember() {
     history.splice(historyIndex+1);history.push({value:structuredClone(current),start:input.selectionStart,end:input.selectionEnd});historyIndex++;
   }
-  function fragments() { return [...(getTarget(path)?.querySelectorAll('text[data-opf-text-start],tspan[data-opf-text-start]')??[])]; }
+  function fragments() { return [...(getTarget(path())?.querySelectorAll('text[data-opf-text-start],tspan[data-opf-text-start]')??[])]; }
+  // Safari gives a Range inside SVG text its left and right edges but puts it at the top of the slide (opf#930); the letter's own extent
+  // has the height and the vertical place in every browser. Turned text keeps the Range, whose box covers all its letters.
   function rect(node,start,end) {
-    const range=doc.createRange();range.setStart(node.firstChild,start);range.setEnd(node.firstChild,end);return range.getBoundingClientRect();
+    const range=doc.createRange();range.setStart(node.firstChild,start);range.setEnd(node.firstChild,end);
+    const box=range.getBoundingClientRect(),matrix=node.getScreenCTM?.();
+    if(!matrix||matrix.b||matrix.c)return box;
+    let letter;try{letter=node.getExtentOfChar(start);}catch{return box;}
+    if(!letter.height)return box;
+    const edges=[letter.y,letter.y+letter.height].map(y=>new win.DOMPoint(letter.x,y).matrixTransform(matrix).y),top=Math.min(...edges);
+    return {left:box.left,right:box.right,width:box.width,top,bottom:Math.max(...edges),height:Math.abs(edges[1]-edges[0])};
   }
   function boundaries() {
     // A rich quote draws its quotation marks inside its first and last run (FA-10): they sit just outside the text, so their offsets clamp to its ends.
-    const result=[],total=richTextContent(current).length,clampOffset=offset=>Math.max(0,Math.min(total,offset));
+    const result=[],source=richTextContent(current),total=source.length,clampOffset=offset=>Math.max(0,Math.min(total,offset));
     for(const node of fragments()) {
       if(!node.firstChild)continue;
-      const start=Number(node.dataset.opfTextStart),text=node.textContent;
+      const map=richNodeMap(node,source),text=node.textContent;
       for(const part of new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(text)) {
+        if(map.marked(part.index))continue;
         const box=rect(node,part.index,part.index+part.segment.length),rtl=win.getComputedStyle(node).direction==='rtl';
-        result.push({offset:clampOffset(start+part.index),x:rtl?box.right:box.left,y:box.top,height:box.height,node});
-        result.push({offset:clampOffset(start+part.index+part.segment.length),x:rtl?box.left:box.right,y:box.top,height:box.height,node});
+        result.push({offset:clampOffset(map.sourceAt(part.index)),x:rtl?box.right:box.left,y:box.top,height:box.height,node});
+        result.push({offset:clampOffset(map.sourceAt(part.index+part.segment.length-1)+1),x:rtl?box.left:box.right,y:box.top,height:box.height,node});
       }
     }
-    const target=getTarget(path),matrix=target?.getScreenCTM();
+    const target=getTarget(path()),matrix=target?.getScreenCTM();
     if(matrix)for(const line of JSON.parse(target.dataset.opfRichLines??'[]')) {
       if(line.start!==line.end)continue;
       const point=new win.DOMPoint(line.x,line.y).matrixTransform(matrix);
@@ -48,22 +59,25 @@ export function createRichTextInput(root, overlay, {path, value, getTarget, onIn
   }
   function update() {
     if(disposed)return;marks.replaceChildren();
-    const map=currentMap(),origin=root.getBoundingClientRect(),start=map.toSource(input.selectionStart),end=map.toSource(input.selectionEnd);
+    marks.toggleAttribute('data-opf-on-dark',isLightColor(getTarget(path)?.querySelector('text')?.getAttribute('fill')));
+    const source=richTextContent(current),map=currentMap(),origin=root.getBoundingClientRect(),start=map.toSource(input.selectionStart),end=map.toSource(input.selectionEnd);
     const append=(box,caret=false)=>{
       const mark=doc.createElement('div');mark.className=caret?'opf-rich-caret':'opf-rich-range';
-      mark.style.cssText=`position:absolute;left:${box.left-origin.left}px;top:${box.top-origin.top}px;width:${caret?1.5:box.width}px;height:${Math.max(12,box.height)}px;background:${caret?(box.color??'#6551ba'):'#8975d955'}`;
+      mark.style.cssText=`position:absolute;left:${box.left-origin.left}px;top:${box.top-origin.top}px;width:${caret?1.5:box.width}px;height:${Math.max(12,box.height)}px;background:${caret?(box.color??LINE):`color-mix(in srgb,${LINE} 26%,transparent)`}`;
       marks.append(mark);
     };
     if(start!==end)for(const node of fragments()) {
-      const a=Math.max(0,start-Number(node.dataset.opfTextStart)),b=Math.min(node.textContent.length,end-Number(node.dataset.opfTextStart));
-      if(a<b&&node.firstChild)append(rect(node,a,b));
+      const from=Math.max(start,Number(node.dataset.opfTextStart)),to=Math.min(end,Number(node.dataset.opfTextEnd));
+      if(from>=to||!node.firstChild)continue;
+      const map=richNodeMap(node,source),a=map.indexAt(from),b=map.indexAt(to-1)+1;
+      if(a<b)append(rect(node,a,b));
     }
     const points=boundaries();
     if(points.length)emptyAnchor=points[0];
     const offset=input.selectionDirection==='backward'?start:end;
     // Prefer the beginning of the next fragment at wrapped line boundaries.
     const point=points.findLast(p=>p.offset===offset)??points.reduce((best,p)=>!best||Math.abs(p.offset-offset)<Math.abs(best.offset-offset)?p:best,null);
-    const target=emptyAnchor?{left:emptyAnchor.x,top:emptyAnchor.y,width:1,height:emptyAnchor.height}:getTarget(path)?.getBoundingClientRect();
+    const target=emptyAnchor?{left:emptyAnchor.x,top:emptyAnchor.y,width:1,height:emptyAnchor.height}:getTarget(path())?.getBoundingClientRect();
     const box=point?{left:point.x,top:point.y,width:1,height:point.height,color:point.node?win.getComputedStyle(point.node).fill:undefined}:target;
     if(box) {
       if(start===end)append(box,true);
@@ -90,7 +104,7 @@ export function createRichTextInput(root, overlay, {path, value, getTarget, onIn
     input.setSelectionRange(a,b,'forward');
   }
   function pointerDown(event,entry=false) {
-    if(!entry&&(event.button!==0||!getTarget(path)?.contains(event.target)))return;
+    if(!entry&&(event.button!==0||!getTarget(path())?.contains(event.target)))return;
     event.preventDefault();event.stopPropagation();
     const map=currentMap(),repeat=!entry&&!event.shiftKey&&lastDown&&event.timeStamp-lastDown.time<500&&Math.hypot(event.clientX-lastDown.x,event.clientY-lastDown.y)<5;
     const count=repeat?lastDown.count+1:1;lastDown={time:event.timeStamp,x:event.clientX,y:event.clientY,count};

@@ -134,7 +134,9 @@ for (const [id, {source, importSha256, identity}] of Object.entries(fixture.deck
   if (id === 'layout-harvest') assert.equal(restored, 6, `${id}: the two backgrounds and four portraits import as their bytes`);
   // opf#1307: the icons this export cannot draw (the deck's lucide references, without a loaded set) come back as the deck names them. Without
   // them the import is the recorded one.
-  const icons = {'layout-harvest': 'a513197b7cdc1a08e30cb969c6223109cfb8145d8f3f04437f2b716e4243a38c'};
+  // OPF 0.40 re-pinned layout-harvest: its backgrounds and portraits come back in the deck's new form (`background: {image}`, `image.shape`).
+  // Its combo chart re-pinned chart-type-sampler: `lineSeries`, `secondaryAxis` and `axisTitles` are now `series` and `axes`.
+  const icons = {'chart-type-sampler': '635b002cf806697b74a5dc56e2027863b3ec9bc269838948ff49e8d6eecc7ba5', 'layout-harvest': '930a36ef5922087033e18d98768e3e6fb966984606ad6c3d530c3dc9a21460c8'};
   // OPF 0.39: a list's entries are `list` and the 1, 2, 3 style is `numbers`; the recorded documents hold `items` and `arabic`, in the same places.
   assert.equal(sha256(JSON.stringify(formerListNames(withPaths))), icons[id] ?? importSha256, `${id}: all other imported content matches the recorded document`);
   assert.equal(assertPictureFallbacks(entries, id), identity.length, `${id}: every chartex chart has its picture`);

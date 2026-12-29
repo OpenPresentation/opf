@@ -103,17 +103,17 @@ const SITES = [
   ['asset', ['organization', 'logo'], { organization: { id: 'a', name: 'A', logo: '' } }],
   ['asset', ['assets', 'logo', 'src'], { assets: { logo: { src: '' } } }],
   ['asset', ['speaker', 'photo'], { speaker: { name: 'A', photo: '' } }],
-  ['asset', ['slides', 0, 'design', 'background', 'src'], { slides: [{ design: { background: { type: 'image', src: '' } } }] }],
+  ['asset', ['slides', 0, 'design', 'background', 'image'], { slides: [{ design: { background: { image: '' } } }] }],
+  ['asset', ['slides', 0, 'design', 'background', 'image', 'src'], { slides: [{ design: { background: { image: { src: '' } } } }] }],
   ['dataset', ['slides', 0, 'chart', 'data', 'dataset'], { slides: [{ chart: { data: { dataset: '' } } }] }],
-  ['dataset', ['slides', 0, 'table', 'dataset'], { slides: [{ table: { dataset: '' } }] }],
+  ['dataset', ['slides', 0, 'table', 'data', 'dataset'], { slides: [{ table: { data: { dataset: '' } } }] }],
   ['datasource', ['datasets', 'sales', 'datasource'], { datasets: { sales: { columns: ['a'], rows: [], datasource: '' } } }],
   ['datasource', ['slides', 0, 'chart', 'data', 'datasource'], { slides: [{ chart: { data: { columns: ['a'], rows: [], datasource: '' } } }] }],
-  ['datasetColumn', ['slides', 0, 'table', 'fields', 0], { slides: [{ table: { dataset: 'a', fields: [''] } }] }],
+  ['datasetColumn', ['slides', 0, 'table', 'data', 'fields', 0], { slides: [{ table: { data: { dataset: 'a', fields: [''] } } }] }],
   ['datasetColumn', ['slides', 0, 'chart', 'data', 'fields', 1], { slides: [{ chart: { data: { dataset: 'a', fields: ['x', ''] } } }] }],
   ['datasetColumn', ['slides', 0, 'chart', 'mapping', 'category'], { slides: [{ chart: { mapping: { category: '' } } }] }],
   ['datasetColumn', ['slides', 0, 'chart', 'mapping', 'x'], { slides: [{ chart: { mapping: { x: '' } } }] }],
-  ['datasetColumn', ['slides', 0, 'chart', 'lineSeries', 0], { slides: [{ chart: { lineSeries: [''] } }] }],
-  ['datasetColumn', ['slides', 0, 'chart', 'secondaryAxis', 0], { slides: [{ chart: { secondaryAxis: [''] } }] }],
+  ['datasetColumn', ['slides', 0, 'chart', 'series', 0, 'name'], { slides: [{ chart: { series: [{ name: '', draw: 'line' }] } }] }],
   ['datasetColumn', ['slides', 0, 'chart', 'highlight', 'series', 0], { slides: [{ chart: { highlight: { series: [''] } } }] }],
   ['datasetColumn', ['slides', 0, 'chart', 'mapping', 'series', 0], { slides: [{ chart: { mapping: { series: [''] } } }] }],
   ['cite', ['slides', 0, 'title', 0, 'cite'], { slides: [{ title: [{ text: 'x', cite: '' }] }] }],
@@ -122,7 +122,7 @@ const SITES = [
   ['beat', ['slides', 0, 'beat', 1], { slides: [{ beat: ['a', ''] }] }],
   ['region', ['slides', 0, 'blocks', 0, 'region'], { slides: [{ blocks: [{ region: '' }] }] }],
   ['color', ['slides', 0, 'title', 0, 'color'], { slides: [{ title: [{ text: 'x', color: '' }] }] }],
-  ['color', ['slides', 0, 'design', 'background', 'color'], { slides: [{ design: { background: { type: 'solid', color: '' } } }] }],
+  ['color', ['slides', 0, 'design', 'background', 'color'], { slides: [{ design: { background: { color: '' } } }] }],
   ['color', ['slides', 0, 'chart', 'colors', 0], { slides: [{ chart: { colors: [''] } }] }],
   ['color', ['slides', 0, 'table', 'rows', 0, 0, 'style', 'fill'], { slides: [{ table: { rows: [[{ text: 'a', style: { fill: '' } }]] } }] }],
   ['chartCategory', ['slides', 0, 'chart', 'highlight', 'categories', 0], { slides: [{ chart: { highlight: { categories: [''] } } }] }],
@@ -168,7 +168,7 @@ assert.deepEqual(facts.references, [{ id: 'smith2020', text: 'Smith, 2020.' }]);
 assert.equal(facts.narrative, 'classic-story');
 assert.deepEqual(factsOf(undefined).assets, []);
 assert.deepEqual(factsOf({ assets: 3, datasets: [], variables: 'x', references: {} }).datasets, [], 'malformed parts are ignored');
-assert.deepEqual(factsOf({ datasources: { warehouse: { title: 'Finance warehouse', connector: 'postgres' }, feed: { src: './a.csv' }, bare: {} } }).datasources, [{ id: 'warehouse', title: 'Finance warehouse', detail: 'postgres' }, { id: 'feed', title: '', detail: './a.csv' }, { id: 'bare', title: '', detail: '' }], 'the data sources of a draft');
+assert.deepEqual(factsOf({ datasources: { warehouse: { title: 'Finance warehouse', kind: 'postgres' }, feed: { src: './a.csv' }, bare: {} } }).datasources, [{ id: 'warehouse', title: 'Finance warehouse', detail: 'postgres' }, { id: 'feed', title: '', detail: './a.csv' }, { id: 'bare', title: '', detail: '' }], 'the data sources of a draft');
 // The same deck as JSON text and as YAML text gives the same facts (the JSON reader skips the rows).
 const jsonText = JSON.stringify(DECK);
 const fromJson = factsOf(jsonDeckParts(parseTree(jsonText), getNodeValue));
@@ -177,7 +177,7 @@ const yamlText = 'name: x\nnarrative: classic-story\nassets:\n  logo: logo.png\n
 assert.deepEqual(factsOf(yamlDeckParts(yamlText)), { ...facts, deck: { name: 'x' } }, 'YAML facts (and the deck name the built-ins read)');
 assert.deepEqual(factsOf(yamlDeckParts('assets:\n  logo: [unclosed\nreferences:\n  - id: ok\n    text: fine\n')).references, [{ id: 'ok', text: 'fine' }], 'a block that does not parse does not hide the others');
 const readFrom = (document) => (path) => valueAt(document, path);
-assert.deepEqual(columnSourceFor({ path: ['slides', 0, 'table', 'fields'] }, readFrom({ slides: [{ table: { dataset: 'sales' } }] })), { dataset: 'sales' });
+assert.deepEqual(columnSourceFor({ path: ['slides', 0, 'table', 'data', 'fields'] }, readFrom({ slides: [{ table: { data: { dataset: 'sales' } } }] })), { dataset: 'sales' });
 assert.deepEqual(columnSourceFor({ path: ['slides', 0, 'chart', 'mapping', 'category'] }, readFrom({ slides: [{ chart: { data: { dataset: 'sales' } } }] })), { dataset: 'sales' });
 assert.deepEqual(columnSourceFor({ path: ['slides', 0, 'chart', 'highlight', 'series'] }, readFrom({ slides: [{ chart: { data: { columns: ['Q', { name: 'R' }], rows: [] } } }] })), { inline: ['Q', 'R'] }, 'a chart with its own data: its columns');
 assert.equal(columnSourceFor({ path: ['slides', 0, 'chart', 'mapping', 'series'] }, () => undefined), null);
@@ -197,9 +197,9 @@ const JSON_LISTS = [
   ['{"slides":[{"chart":{"type":"sunburst","data":{"columns":["Zone","City","Orders"],"rows":[["West","LA",7],["West","SF",12]]},"mapping":{"levels":["City"]},"highlight":{"categories":["|"]}}}]}', ['West','LA','SF'], ['City','Orders','7']],
   ['{"assets":{"logo":"a.png"},"slides":[{"image":"|"}]}', ['asset:logo'], []],
   [`{${SALES},"slides":[{"chart":{"data":{"dataset":"|"}}}]}`, ['sales', 'pipeline'], []],
-  ['{"datasources":{"warehouse":{"connector":"postgres"},"feed":{"src":"./a.csv"}},"datasets":{"sales":{"columns":["Q"],"rows":[],"datasource":"|"}}}', ['warehouse', 'feed'], ['sales']],
+  ['{"datasources":{"warehouse":{"kind":"postgres"},"feed":{"src":"./a.csv"}},"datasets":{"sales":{"columns":["Q"],"rows":[],"datasource":"|"}}}', ['warehouse', 'feed'], ['sales']],
   ['{"datasources":{"warehouse":{}},"slides":[{"chart":{"data":{"columns":["Q"],"rows":[],"datasource":"|"}}}]}', ['warehouse'], []],
-  [`{${SALES},"slides":[{"table":{"dataset":"sales","fields":["|"]}}]}`, ['Quarter', 'Revenue'], ['Stage']],
+  [`{${SALES},"slides":[{"table":{"data":{"dataset":"sales","fields":["|"]}}}]}`, ['Quarter', 'Revenue'], ['Stage']],
   [`{${SALES},"slides":[{"chart":{"data":{"dataset":"pipeline"},"mapping":{"series":["|"]}}}]}`, ['Stage'], ['Quarter']],
   ['{"references":[{"id":"r1","text":"R"}],"slides":[{"title":[{"text":"x","cite":"|"}]}]}', ['r1'], []],
   ['{"narrative":"classic-story","slides":[{"beat":"|"}]}', ['opening', 'closing'], []],
@@ -222,7 +222,7 @@ const YAML_LISTS = [
   ['slides:\n  - chart:\n      type: bubble\n      data:\n        columns: [City, X, Y, Reach]\n      mapping:\n        size: |', ['Reach']],
   ['slides:\n  - chart:\n      type: column\n      data:\n        columns: [City, Orders]\n        rows: [[London, 2], [Leeds, 1]]\n      highlight:\n        categories: [|]', ['London', 'Leeds']],
   ['assets:\n  logo: a.png\nslides:\n  - image: |', ['asset:logo']],
-  ['datasets:\n  sales:\n    columns: [Quarter, Revenue]\n    rows: []\nslides:\n  - table:\n      dataset: sales\n      fields: [|]', ['Quarter', 'Revenue']],
+  ['datasets:\n  sales:\n    columns: [Quarter, Revenue]\n    rows: []\nslides:\n  - table:\n      data:\n        dataset: sales\n        fields: [|]', ['Quarter', 'Revenue']],
   ['datasets:\n  sales:\n    columns: [Quarter, Revenue]\n    rows: []\nslides:\n  - chart:\n      data:\n        dataset: sales\n      mapping:\n        category: |', ['Quarter', 'Revenue']],
   ['references:\n  - id: r1\n    text: R\nslides:\n  - title:\n      - text: x\n        cite: |', ['r1']],
   ['narrative: classic-story\nslides:\n  - beat: |', ['opening']],
@@ -235,7 +235,7 @@ for (const [doc, has] of YAML_LISTS) {
 const MD_LISTS = [
   ['---\nnarrative: classic-story\n---\n\n# A\n<!-- slide: beat=| -->\n', ['opening', 'closing']],
   ['---\nassets:\n  logo: a.png\n---\n\n# A\n\n```opf-slide\nimage: |\n```\n', ['asset:logo']],
-  ['---\ndatasets:\n  sales:\n    columns: [Quarter, Revenue]\n    rows: []\n---\n\n# A\n\n```opf-block\ntable:\n  dataset: sales\n  fields: [|]\n```\n', ['Quarter', 'Revenue']],
+  ['---\ndatasets:\n  sales:\n    columns: [Quarter, Revenue]\n    rows: []\n---\n\n# A\n\n```opf-block\ntable:\n  data:\n    dataset: sales\n    fields: [|]\n```\n', ['Quarter', 'Revenue']],
   ['---\nvariables:\n  brand:\n    type: text\n    value: Acme\n---\n\n# Hello {{|', ['brand']],
 ];
 for (const [doc, has] of MD_LISTS) {

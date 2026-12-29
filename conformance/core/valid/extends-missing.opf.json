@@ -1,0 +1,24 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "A base that is gone",
+  "design": {
+    "colorScheme": "acme"
+  },
+  "slides": [
+    {
+      "id": "results",
+      "title": "Results"
+    }
+  ],
+  "catalogs": {
+    "custom": {
+      "colorSchemes": {
+        "acme": {
+          "name": "Acme",
+          "extends": "gone",
+          "accent1": "#0B5FFF"
+        }
+      }
+    }
+  }
+}

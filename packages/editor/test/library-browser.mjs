@@ -5,7 +5,7 @@ import { startWorkspacePage, deck } from './support/workspace-page.mjs';
 
 // CE-22 in a real browser: the library browser (src/library-panel.js) on a bare page with the package stylesheet and the gallery catalog. Each kind
 // with its picture, search, applying to the deck and to a slide as one undoable edit, the record in use, Undo, a source at a web address (slow,
-// failing, tried again), suggestions, the keyboard, read-only, the picker dialog, a phone width, an axe pass, and destroy without leaks.
+// failing, tried again), suggestions, the keyboard, read-only, a tab of the Studio, a phone width, an axe pass, and destroy without leaks.
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const checks = [];
 const mark = (name) => checks.push(name);
@@ -55,7 +55,7 @@ try {
   }
   await kind('Themes').click();
   await card('Night').waitFor();
-  assert.notEqual(await card('Night').locator('.opf-design-menu-thumb').evaluate((node) => getComputedStyle(node).backgroundColor), await card('Studio').locator('.opf-design-menu-thumb').evaluate((node) => getComputedStyle(node).backgroundColor), 'a theme is drawn in its own colors');
+  assert.deepEqual(await card('Night').locator('.opf-design-menu-thumb').evaluate((node) => { const paint = (color) => Object.assign(document.createElement('i'), { style: `color:${color}` }).style.color; return [node.style.backgroundColor, node.firstElementChild.style.backgroundColor].map((color) => color === paint(window.opfWs.gallery.colorSchemes.night.dark1) ? 'dark1' : color === paint(window.opfWs.gallery.colorSchemes.night.light1) ? 'light1' : color); }), ['dark1', 'light1'], 'a dark theme is drawn dark');
   mark('kinds and pictures');
 
   // ---- applying -----------------------------------------------------------------------------------------------------------------------------
@@ -177,34 +177,42 @@ try {
   assert.equal(listeners, 0);
   mark('read-only, axe and destroy');
 
-  // ---- the picker, on a phone ------------------------------------------------------------------------------------------------------------------
-  await page.setViewportSize({ width: 390, height: 780 });
-  await ev(() => {
+  // ---- a tab of the Studio, wide and on a phone: no dialog ---------------------------------------------------------------------------------------
+  const openStudio = (width) => ev(async ({ source, width }) => {
+    window.ed?.destroy();
+    document.querySelector('#host')?.remove();
+    const host = Object.assign(document.createElement('div'), { id: 'host' });
+    host.style.cssText = `width:${width}px;height:760px;position:relative`;
+    document.body.append(host);
     const { opfWs, opfLib } = window;
-    document.querySelector('#host').innerHTML = '<button id="trigger" type="button">Open</button>';
-    const session = opfWs.createEditorSession(window.t.session.presentation, { catalogs: [opfWs.gallery] });
-    const picker = opfLib.createLibraryPicker(document.body, { editor: session, kinds: ['layouts', 'colorSchemes'], getSlideIndex: () => 0 });
-    window.t = { session, picker };
-    document.querySelector('#trigger').onclick = () => picker.open('colorSchemes');
-  });
-  await page.locator('#trigger').click();
-  const dialog = page.getByRole('dialog', { name: 'Library' });
-  await cards.first().waitFor();
-  assert.equal(await search.evaluate((node) => node === document.activeElement), true);
-  assert.equal(await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth), true, 'nothing is cut at 390px');
+    const ed = window.ed = opfWs.createOpfEditor(host, { fonts: window.fonts, catalogs: [opfWs.gallery], document: source, layout: 'studio', studio: { hostPanels: [{ id: 'library', label: 'Library', mount(element, editor) {
+      const library = opfLib.mountLibrary(element, { editor: editor.session, getSlideIndex: () => editor.slideIndex });
+      return library.destroy;
+    } }] } });
+    await ed.ready;
+  }, { source: deck(3), width });
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await openStudio(1400);
+  await page.getByRole('tab', { name: 'Library' }).click();
+  await card('Night').click();
+  assert.equal(await ev(() => window.ed.session.presentation.design.theme), 'night');
+  assert.equal(await page.locator('.opf-library').evaluate((node) => node.scrollWidth <= node.clientWidth), true, 'nothing is cut in the tab');
+  if (process.env.OPF_SHOTS) await page.screenshot({ path: `${process.env.OPF_SHOTS}/library-studio.png` });
+  await page.setViewportSize({ width: 390, height: 780 });
+  await openStudio(380);
+  await page.locator('.opf-studio-sheetbar').getByRole('button', { name: 'Design' }).click();
+  await page.getByRole('tab', { name: 'Library' }).click();
+  await kind('Colors').click();
+  await cards.nth(2).waitFor();
+  assert.equal(await page.locator('.opf-library').evaluate((node) => node.scrollWidth <= node.clientWidth), true, 'nothing is cut on a phone');
   if (process.env.OPF_SHOTS) await page.screenshot({ path: `${process.env.OPF_SHOTS}/library-phone.png` });
   const name = await cards.nth(2).evaluate((node) => JSON.parse(node.dataset.key)[3]);
-  await search.press('ArrowDown');
   await cards.nth(2).click();
-  assert.equal(await dialog.count(), 0, 'a choice closes it');
-  assert.equal(await page.locator('#trigger').evaluate((node) => node === document.activeElement), true, 'and focus goes back');
-  assert.equal((await doc()).design.colorScheme, name);
-  await page.locator('#trigger').click();
-  await page.keyboard.press('Escape');
-  assert.equal(await dialog.count(), 0);
-  await ev(() => window.t.picker.destroy());
-  assert.equal(await page.locator('.opf-library-dialog').count(), 0);
-  mark('picker');
+  assert.equal(await ev(() => window.ed.session.presentation.design.colorScheme), name);
+  assert.equal(await page.locator('dialog, [aria-modal=true]').evaluateAll((nodes) => nodes.filter((node) => node.getClientRects().length).length), 0);
+  await ev(() => window.ed.destroy());
+  assert.equal(await page.locator('.opf-library').count(), 0);
+  mark('a Studio tab');
 
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ passed: true, checks }));

@@ -72,6 +72,9 @@ function blipEffects(effects) {
   return xml;
 }
 
+// Whether a picture's bytes are the exported ones: its PNG's, or its SVG's where PowerPoint kept only that.
+const sameMedia = (manifest, key) => key !== undefined && (key === manifest.media || key === manifest.svg);
+
 // Native blip fill without its package-local relationship id.
 export function blipFillIdentity(blipFill) {
   const {['a:blip']: blip, ...rest} = normalizeCrop(blipFill) ?? {};
@@ -190,8 +193,10 @@ export function placeImages(entries, images, overlays, {metadataFor, fail, fitIm
       if (image.treatment !== undefined) {
         const node = parser.parse(picture)['p:pic'];
         const media = mediaKeyFor ? mediaKeyFor(part, embed) : undefined;
+        // PowerPoint drops the PNG beside an SVG when it saves (opf#1316), so an SVG's picture is known by either.
+        const svg = media === undefined ? undefined : picture.match(/<asvg:svgBlip\b[^>]*r:embed="([^"]+)"/)?.[1], svgKey = svg && mediaKeyFor(part, svg);
         manifests.set(name, {v: 1, role: image.role, slide: image.slide, path: image.path, treatment: image.treatment, properties: node['p:spPr'], blipFill: blipFillIdentity(node['p:blipFill']),
-          ...(media !== undefined ? {media} : {}), ...(media !== undefined && image.src !== undefined ? {src: image.src} : {})});
+          ...(media !== undefined ? {media} : {}), ...(svgKey ? {svg: svgKey} : {}), ...(media !== undefined && image.src !== undefined ? {src: image.src} : {})});
       }
       return picture;
     });
@@ -259,7 +264,7 @@ export function importDecorationPictures({pictures, relationships, entries, medi
     try { manifest = ownTag(picture['p:nvPicPr']?.['p:nvPr']?.['p:custDataLst'], relationships, entries, IMAGE_TAG); } catch { continue; }
     if (manifest?.v !== 1 || manifest.role !== 'overlay' || !object(manifest.treatment) || !/\.design\.decoration\.\d+$/.test(manifest.path)) continue;
     if (canonical(picture['p:spPr']) !== canonical(manifest.properties) || canonical(blipFillIdentity(picture['p:blipFill'])) !== canonical(normalizeCrop(manifest.blipFill))) continue;
-    const own = typeof manifest.media === 'string' && mediaKeyOf(picture) === manifest.media && recordableImageSource(manifest.src) === manifest.src ? manifest.src : undefined;
+    const own = typeof manifest.media === 'string' && sameMedia(manifest, mediaKeyOf(picture)) && recordableImageSource(manifest.src) === manifest.src ? manifest.src : undefined;
     found.set(picture, {fields: pick(manifest.treatment, OVERLAY_PICTURE_KEYS), ...(own !== undefined ? {src: own} : {})});
   }
   return found;
@@ -307,8 +312,7 @@ export function importImages({pictures, shapes, relationships, entries, slideInd
     return found.overlay;
   };
   const restoredSource = (manifest, picture) => {
-    const key = typeof manifest.media === 'string' ? mediaKeyOf(picture) : undefined;
-    return key !== undefined && key === manifest.media && recordableImageSource(manifest.src) === manifest.src ? manifest.src : undefined;
+    return typeof manifest.media === 'string' && sameMedia(manifest, mediaKeyOf(picture)) && recordableImageSource(manifest.src) === manifest.src ? manifest.src : undefined;
   };
   const edges = new Set();
   for (const [index, picture] of pictures.entries()) {
@@ -321,7 +325,7 @@ export function importImages({pictures, shapes, relationships, entries, slideInd
     // RR-94: a plain block (no treatment) carries a tag only for its source and its crop to stay quiet. Once its bytes are another
     // picture's (Change Picture), or it was moved or resized, the tag has nothing to give back: it reads as the ordinary picture.
     const plain = role === 'block' && object(manifest?.treatment) && Object.keys(manifest.treatment).length === 0;
-    if (plain && typeof manifest.media === 'string' && mediaKeyOf(picture) !== manifest.media) continue;
+    if (plain && typeof manifest.media === 'string' && !sameMedia(manifest, mediaKeyOf(picture))) continue;
     const path = role === 'background' ? `${slide}.design.background` : slide;
     try {
       if (manifest?.v !== 1 || manifest.slide !== slide || !['block', 'background', 'overlay'].includes(role) || !object(manifest.treatment)) throw Error('Invalid image manifest.');
@@ -337,7 +341,7 @@ export function importImages({pictures, shapes, relationships, entries, slideInd
       // RR-94: an unchanged picture (its bytes still hash as exported) gives back the authored relative path or URL.
       const src = restoredSource(manifest, picture) ?? item?.payload?.image?.src;
       const fields = pick(manifest.treatment, BACKGROUND_IMAGE_KEYS.filter(key => key !== 'overlay'));
-      const overlay = takeOverlay(name, `${path}.overlay`);
+      const overlay = takeOverlay(name, `${path}.image.overlay`);
       const value = {type: 'image', src, ...fields, ...(overlay ? {overlay} : {})};
       if (typeof src !== 'string' || background || !valid('background', value)) { invalid(path, 'A tagged OPF background picture does not form a valid image background; it was imported as an ordinary picture.'); continue; }
       background = value;
@@ -366,7 +370,7 @@ export function importImages({pictures, shapes, relationships, entries, slideInd
     if (source !== undefined && object(item.payload.image)) sources.set(index, source);
   }
   // The overlay of a native slide background fill.
-  backgroundOverlay = takeOverlay('background', `${slide}.design.background.overlay`);
+  backgroundOverlay = takeOverlay('background', `${slide}.design.background.image.overlay`);
   const backgroundOverlayShape = backgroundOverlay ? overlays.get('background').index : undefined;
   for (const [owner, found] of overlays) if (!found.edited && !consumedShapes.has(found.index) && owner !== 'background') {
     invalid(`${slide}`, 'A tagged OPF image overlay no longer has its picture; it was imported as an ordinary shape.');
@@ -380,12 +384,14 @@ export function importImages({pictures, shapes, relationships, entries, slideInd
 // editable shape. In `full` mode the panel carries OPF_IMAGE_PLACEHOLDER_V1: the slide, the block path, the authored image value
 // and the block's own fields. Import turns an intact tagged panel back into that image block and consumes its label shapes;
 // without a valid tag (provenance false or references-only, a damaged tag) the shapes stay ordinary content, as before.
+// An image block whose asset has a drawing in the deck's colors is the same group, `OPF image drawing N group`: a clear panel of the
+// picture's size and one shape per mark (`... mark i`, background-drawing.js).
 export const IMAGE_PLACEHOLDER_TAG = 'OPF_IMAGE_PLACEHOLDER_V1';
 export const imagePlaceholderGroupName = panel => `${panel} group`;
-const PLACEHOLDER_PANEL = /^OPF image placeholder \d+$/;
-const PLACEHOLDER_GROUP = /^OPF image placeholder \d+ group$/;
+const PLACEHOLDER_PANEL = /^OPF image (?:placeholder|drawing) \d+$/;
+const PLACEHOLDER_GROUP = /^OPF image (?:placeholder|drawing) \d+ group$/;
 const BLOCK_PATH = /^slides\.\d+(?:\.[A-Za-z0-9_:+-]{1,64}){1,32}$/;
-const placeholderPart = (panel, name) => typeof name === 'string' && name.startsWith(`${panel} `) && /^(?:text line|icon) \d+$/.test(name.slice(panel.length + 1));
+const placeholderPart = (panel, name) => typeof name === 'string' && name.startsWith(`${panel} `) && /^(?:text line|icon|mark) \d+$/.test(name.slice(panel.length + 1));
 
 /** Whether a native group is an exported image placeholder group with an identity transform (its children keep their boxes). */
 export function isImagePlaceholderGroup(group) {

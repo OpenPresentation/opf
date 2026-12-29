@@ -10,13 +10,13 @@ const scenarios=[
  ['clustered', {type:'bar',data},'low'],
  ['stacked', {type:'stacked-bar',data},'low'],
  ['all-negative', {type:'bar',data:{columns:['Stage','Current'],rows:[['Lead',-20],['Won',-30]]}},'low'],
- ['authored-options',{type:'bar',axisTitles:{category:'Stage title',value:'Value title'},legend:'bottom',dataLabels:'none',data},'low'],
+ ['authored-options',{type:'bar',axes:{category: { title: 'Stage title' }, value: { title: 'Value title' }},legend:'bottom',dataLabels:'none',data},'low'],
  ['nonnegative',{type:'bar',data:{columns:['Stage','Current'],rows:[['Lead',20],['Won',30]]}},'nextTo'],
  ['percent',{type:'100pct-stacked-bar',data:{columns:['Stage','Current','Expansion'],rows:[['Lead',20,80],['Won',30,70]]}},'nextTo'],
  ['negative-column',{type:'column',data},'low'],
 ];
 for(const[name,chart,position]of scenarios){
- const deck={name,design:{fontScheme:{major:'Arial',minor:'Arial'}},slides:[{title:'Requests by stage',chart}]},bytes=await toPptx(deck),parts=unzipSync(bytes),xml=strFromU8(parts['ppt/charts/chart1.xml']),axis=/<c:catAx>[\s\S]*?<\/c:catAx>/.exec(xml)?.[0];
+ const deck={name,design:{fontScheme:{heading:'Arial',body:'Arial'}},slides:[{title:'Requests by stage',chart}]},bytes=await toPptx(deck),parts=unzipSync(bytes),xml=strFromU8(parts['ppt/charts/chart1.xml']),axis=/<c:catAx>[\s\S]*?<\/c:catAx>/.exec(xml)?.[0];
  assert.ok(axis,name+': actual native category axis');assert.match(axis,new RegExp(`<c:tickLblPos val="${position}"/>`),name+': category label policy');
  assert.match(axis,/<c:crosses val="autoZero"\/>/,name+': axis itself still crosses at zero');
  if(name==='authored-options'){
@@ -31,7 +31,7 @@ console.log('LH-93 negative category labels: clustered, stacked, all-negative, a
 
 // Horizontal bars keep a left category gutter in RTL too; only columns/lines/areas reverse their category slots.
 for(const language of [{bcp47:'en-US',direction:'rtl'},{bcp47:'he-IL'}]){
- const deck={language,design:{fontScheme:{major:'Arial',minor:'Arial'}},slides:[{title:'Negative RTL categories',chart:{type:'stacked-bar',data}}]},context=resolveSlideContext(deck,0),geometry=composeSlide(context.slide,context.options),item=geometry.items.find(i=>i.field==='chart'),plot=item.chart.layer.plot;
+ const deck={language,design:{fontScheme:{heading:'Arial',body:'Arial'}},slides:[{title:'Negative RTL categories',chart:{type:'stacked-bar',data}}]},context=resolveSlideContext(deck,0),geometry=composeSlide(context.slide,context.options),item=geometry.items.find(i=>i.field==='chart'),plot=item.chart.layer.plot;
  assert.equal(geometry.direction,'rtl');assert.ok(plot,'stacked plot is shared with renderer/export');
  const svg=toSvg(deck,1,{trace:true}),label=[...svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)].find(match=>match[1].includes('data-opf-path="slides.0.chart.data.rows.0.0"'));
  assert.ok(label,'actual rendered category text is traced');const x=Number(/\bx="([^"]+)"/.exec(label[1])?.[1]);assert.ok(x<item.box.x+plot.left,'RTL preview category anchor stays physically left of the plot');assert.ok(label[2].includes('Lead'));

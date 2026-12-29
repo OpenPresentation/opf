@@ -133,18 +133,19 @@ const chipUnused: RuleText = () => ({
 });
 
 const imageOptionUnsupportedPayload: RuleText = (finding) => {
-  const field = text(params(finding).field) ?? match(finding.message, /^(\w+) is only valid on an image (?:payload|or shape block)/)?.[1];
+  const field = text(params(finding).field) ?? match(finding.message, /^(\w+) is only valid on (?:a|an image or) shape block/)?.[1];
   const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
   const kind = type ?? (/a group cannot carry them/.test(finding.message) ? "group" : undefined);
   if (!field) return undefined;
-  // FR-21: an option shape blocks take too (schema-check's shapeImageFields) names both.
-  if (/ is only valid on an image or shape block/.test(finding.message)) return {
-    message: `${code(field)} only applies to pictures and shapes; this block is ${kind ? kindPhrase(kind) : "neither"}.`,
-    next: `remove ${code(field)}, or move it onto an image or shape block.`,
+  if (field === "shape" && kind === "image") return {
+    message: "A block is a picture or a shape, and this block has both `image` and `shape`.",
+    next: "to cut the picture to the shape, write `shape` inside `image`; for a shape, remove `image`.",
   };
+  // FR-21: `size` is an option of pictures and shapes.
+  const both = field !== "shape";
   return {
-    message: `${code(field)} only applies to pictures; this block is ${kind ? kindPhrase(kind) : "not a picture"}.`,
-    next: `remove ${code(field)}, or move it onto an image.`,
+    message: `${code(field)} only applies to ${both ? "pictures and shapes" : "shapes"}; this block is ${kind ? kindPhrase(kind) : both ? "neither" : "not a shape"}.`,
+    next: `remove ${code(field)}, or ${both ? "move it onto an image or shape block" : "write the text of the block inside a shape block"}.`,
   };
 };
 
@@ -164,7 +165,7 @@ const shapeOptionUnsupportedPayload: RuleText = (finding) => {
   if (!field) return undefined;
   return {
     message: `${code(field)} only applies to shapes; this block is ${kind ? kindPhrase(kind) : "not a shape"}.`,
-    next: `remove ${code(field)}, or make the block a shape with \`shape\` (a preset such as roundRect) or \`path\`.`,
+    next: `remove ${code(field)}, or make the block a shape with \`shape\` (such as roundedRectangle).`,
   };
 };
 
@@ -205,8 +206,8 @@ const surfaceIgnored: RuleText = (finding) => {
   if (reason === "radius") {
     const owner = { slide: "the slide's `design.card`", layout: "the slide's layout", deck: "the deck's `design.card`", theme: "the theme" }[text(source) ?? ""];
     return {
-      message: `This ${code("radius")} changes nothing: the card's shape is ${text(shape) ?? "not roundRect"}${owner ? `, set by ${owner}` : ""}, and a radius rounds only a roundRect card.`,
-      next: `remove ${code("radius")}, or add ${code('"shape": "roundRect"')} next to it.`,
+      message: `This ${code("radius")} changes nothing: the card's shape is ${text(shape) ?? "not roundedRectangle"}${owner ? `, set by ${owner}` : ""}, and a radius rounds only a roundedRectangle card.`,
+      next: `remove ${code("radius")}, or add ${code('"shape": "roundedRectangle"')} next to it.`,
     };
   }
   if (reason === "emphasis") return { message: "This surface is inside a block or group on the emphasis surface, so it is not drawn.", next: "remove the surface, or move the block out of the group with `surface: emphasis`." };
@@ -426,6 +427,15 @@ const chartHighlightUnknownName: RuleText = (finding) => {
 };
 
 const tableHighlightUnknownName: RuleText = (finding) => {
+  const column = match(finding.message, /^highlight names column ("(?:[^"\\]|\\.)*"), which no column has as its header(?:; the columns are (.+))?$/);
+  if (column) {
+    const name = unquote(column[1]);
+    const headers = unquoteList(column[2]);
+    return {
+      message: `${code(`highlight: "${name}"`)} matches no column.${headers.length ? ` Available: ${plainList(headers)}${/\.\.\.$/.test(column[2] ?? "") ? ", …" : ""}.` : ""}`,
+      next: headers.length ? chooseNext(name, headers) : "name a column by its header text, or remove the entry.",
+    };
+  }
   const row = match(finding.message, /^highlight names row ("(?:[^"\\]|\\.)*"), which no body row has as its first cell(?:; the rows are (.+))?$/);
   if (!row) return undefined;
   const name = unquote(row[1]);
@@ -688,6 +698,15 @@ const assetCycle: RuleText = (finding) => {
   };
 };
 
+const assetDrawing: RuleText = (finding) => {
+  const found = match(finding.message, /^The (light|dark) drawing of asset (".*?") is not drawn\. ([\s\S]+)$/);
+  if (!found) return undefined;
+  return {
+    message: `The ${found[1]} drawing of asset ${code(unquote(found[2]!))} cannot follow the deck's colors, so the asset's ${code("src")} is drawn. ${found[3]}`,
+    next: `use scheme colors such as ${code("var(--accent1)")}, and only paths, rectangles and linear gradients.`,
+  };
+};
+
 const embeddedDataInline: RuleText = (finding) => {
   const found = match(finding.message, /^(?:An|(\d+)) embedded files? \((\d+) characters\)/);
   if (!found) return undefined;
@@ -882,7 +901,7 @@ const unusedDataset: RuleText = (finding, _context, helpers) => {
   if (!id) return undefined;
   return {
     message: `Dataset ${code(id)} is not used by any chart or table.`,
-    next: `point a chart or table at it with ${code(`dataset: "${id}"`)}, or remove it.`,
+    next: `point a chart or table at it with ${code(`data: { dataset: "${id}" }`)}, or remove it.`,
   };
 };
 
@@ -897,6 +916,26 @@ const unknownBeat: RuleText = (finding, _context, helpers) => {
   return {
     message: `Slide ${found[1]} names beat ${code(beat)}, which narrative ${code(narrative)} does not define.${beats.length ? ` Its beats include ${plainList(beats.slice(0, 5))}.` : ""}`,
     next: close.length ? `did you mean ${code(close[0])}?` : beats.length ? `use one of ${codeList(beats, 5, "or")}, or remove ${code("beat")}.` : `use a beat the narrative defines, or remove ${code("beat")}.`,
+  };
+};
+
+const extendsChain: RuleText = (finding) => {
+  const found = match(finding.message, /^([A-Z][a-z ]*?) '(.+?)' builds on '(.+?)', (which|more than)/);
+  if (!found) return undefined;
+  const noun = found[1]!, id = found[2]!, base = found[3]!, own = id.replace(/^.*:/, "") === base;
+  return found[4] === "which"
+    ? { message: `${noun} ${code(id)} builds on ${code(base)}, which builds on it in turn.`, next: own ? `write ${code(`default:${base}`)} to build on the default record of that name, or name another record.` : `change ${code("extends")} to a record that does not build on this one, or remove it.` }
+    : { message: `${noun} ${code(id)} builds on ${code(base)}, more than eight records in all.`, next: `build on a record nearer to the first one.` };
+};
+
+const commentTargetUnknown: RuleText = (finding) => {
+  const found = match(finding.message, /^This comment is about the (block|slide) ("(?:[^"\\]|\\.)*"), which/);
+  if (!found) return undefined;
+  const kind = found[1]!, id = unquote(found[2]);
+  const ids = (finding.suggestions ?? []).map((entry) => String(entry.value));
+  return {
+    message: `This comment is about the ${kind} ${code(id)}, which the document does not have.`,
+    next: chooseNext(id, ids, `remove ${code(kind)} to make it a comment on the whole deck`),
   };
 };
 
@@ -983,6 +1022,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/undeclared-catalog": undeclaredCatalog,
   "opf/asset-reference": assetReference,
   "opf/asset-cycle": assetCycle,
+  "opf/asset-drawing": assetDrawing,
   "opf/embedded-data-inline": embeddedDataInline,
   "opf/assets-not-last": assetsNotLast,
   "opf/catalog-record": catalogRecord,
@@ -996,6 +1036,8 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/icon-unknown": iconUnknown,
   "opf/icon-invalid": iconInvalid,
   "opf/unknown-beat": unknownBeat,
+  "opf/comment-target-unknown": commentTargetUnknown,
+  "opf/extends-chain": extendsChain,
   "opf/slide-theme-dimensions": slideThemeDimensions,
   "opf/variable-unknown": variableUnknown,
   "opf/variable-unknown-value": variableUnknownValue,

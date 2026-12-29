@@ -1,4 +1,4 @@
-import {rowCells} from '@openpresentation/opf';
+import {cellReading, isCellObject, rowCells} from '@openpresentation/opf';
 // LH-20: the pictures-only PPTX (`toPptx(deck, {as: 'images'})`, `opf convert deck.opf.json deck.pptx --as images`). Each slide
 // is one full-bleed PNG drawn by opf-render, so the file looks exactly like the preview in every viewer and needs no fonts. It
 // keeps the slide's speaker notes, its hidden flag and its section, and the picture's alternative text (the `descr` screen
@@ -17,7 +17,7 @@ import {cellBlocks, cellsInReadingOrder} from '@openpresentation/opf/composition
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const runsText = value => typeof value === 'string' ? value : Array.isArray(value)
   ? value.map(run => typeof run === 'string' ? run : isObject(run) && typeof run.text === 'string' ? run.text : '').join('') : '';
-const cellText = cell => Array.isArray(cell) ? runsText(cell) : isObject(cell) ? (Object.hasOwn(cell, 'value') ? (Array.isArray(cell.value) || typeof cell.value === 'string' ? runsText(cell.value) : String(cell.value ?? '')) : typeof cell.name === 'string' ? cell.name : '') : cell == null ? '' : String(cell);
+const cellText = cell => Array.isArray(cell) ? runsText(cell) : isObject(cell) ? (isCellObject(cell) ? (Array.isArray(cellReading(cell)) || typeof cellReading(cell) === 'string' ? runsText(cellReading(cell)) : String(cellReading(cell) ?? '')) : typeof cell.name === 'string' ? cell.name : '') : cell == null ? '' : String(cell);
 
 // The payloads of a slide in reading order: its blocks (groups depth first; blocks placed in the cells of the slide's grid cell by
 // cell, rows from the top, each from its start column) or the slide itself.
@@ -77,7 +77,6 @@ export function slideText(slide) {
     for (const field of ['chart', 'image', 'diagram']) {
       const value = payload[field];
       if (isObject(value) && typeof value.alt === 'string') lines.push(value.alt);
-      else if (field === 'image' && typeof payload.alt === 'string') lines.push(payload.alt);
     }
     lines.push(runsText(isObject(payload.caption) ? payload.caption.text : payload.caption));
   }
@@ -122,7 +121,7 @@ export async function pictureDeck(presentation, rasterize) {
       ...(slide.hidden === true ? {hidden: true} : {}),
       ...(typeof slide.section === 'string' ? {section: slide.section} : {}),
       ...(slide.notes !== undefined ? {notes: slide.notes} : {}),
-      design: {background: {type: 'image', src: `data:image/png;base64,${base64(png)}`, fit: 'stretch', alt: slideText(slide) || `Slide ${index + 1}`}},
+      design: {background: {image: {src: `data:image/png;base64,${base64(png)}`, fit: 'stretch', alt: slideText(slide) || `Slide ${index + 1}`}}},
     };
     slides.push(picture);
   }

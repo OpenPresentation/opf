@@ -1,8 +1,8 @@
 {
   "design": {
     "fontScheme": {
-      "major": "Arial",
-      "minor": "Arial",
+      "heading": "Arial",
+      "body": "Arial",
       "scriptGroup": "cs"
     }
   },

@@ -139,8 +139,7 @@ test('percent secondary combo uses the SAME composed native axes and retains ass
           ['B', 20, 0.3],
         ],
       },
-      lineSeries: ['Margin'],
-      secondaryAxis: ['Margin'],
+      series: [{ name: 'Margin', draw: 'line', axis: 'secondary' }],
     },
   );
   const e = await exported(d),
@@ -490,7 +489,7 @@ test('same-axis edited helpers remain lines; marker adaptations are explicit', a
         rewrite(e.entries, 'ppt/charts/chart1.xml', (x) => editHelpers(x, (s) => s.replace('<c:v>25</c:v>', '<c:v>26</c:v>'))),
       );
     assert.equal(out.chart.type, type);
-    assert.equal(out.chart.lineSeries, undefined);
+    assert.equal(out.chart.series, undefined);
     assert.deepEqual(
       out.chart.data.rows.map((r) => r.slice(1)),
       [
@@ -511,7 +510,7 @@ test('secondary helpers without an ordinary secondary data line are retained as 
         ['B', 20, 0.3],
       ],
     },
-    secondaryAxis: ['Margin'],
+    series: [{ name: 'Margin', axis: 'secondary' }],
   });
   const e = await exported(d),
     bytes = rewrite(e.entries, 'ppt/charts/chart1.xml', (xml) =>
@@ -534,7 +533,7 @@ test('native labels carry explicit legible paint/body font on light and dark bac
       id: 'cool-horizon',
       dark1: background === '#FFFFFF' ? '#101820' : '#FFFFFF',
       light1: background === '#FFFFFF' ? '#101820' : '#FFFFFF',
-      text: background === '#FFFFFF' ? '#101820' : '#FFFFFF',
+     
       dark2: background,
       light2: background,
     };
@@ -628,9 +627,9 @@ test('actual legacy band rectangle retains its native fill and frame as a visibl
     ),
   );
   const out = await imported(zipSync(copy)),
-    shape = out.document.slides[0].shapes.find((s) => s.fill === '#123456');
+    shape = out.document.slides[0].shapes.find((s) => s.shape?.fill === '#123456');
   assert.ok(shape);
-  assert.equal(shape.shape, 'rect');
+  assert.equal(shape.shape.name, 'rectangle');
   assert.equal(shape.width, 0.078125);
   assert.equal(shape.height, 0.069444);
   assert.ok(out.diagnostics.some((d) => d.code === 'legacy-chart-reference-overlay'));
@@ -646,7 +645,7 @@ test('moving a constant helper onto an unused secondary axis never yields an inv
         ['B', 20, 0.3],
       ],
     },
-    secondaryAxis: ['Margin'],
+    series: [{ name: 'Margin', axis: 'secondary' }],
   });
   const e = await exported(d),
     groups = [...e.xml.matchAll(/<c:lineChart>[\s\S]*?<\/c:lineChart>/g)].map((m) => m[0]),
@@ -676,7 +675,7 @@ test('separate-axis ordinary line groups disclose required primary-column adapta
           ['B', 20, 0.3],
         ],
       },
-      secondaryAxis: ['Margin'],
+      series: [{ name: 'Margin', axis: 'secondary' }],
     }),
     e = await exported(d),
     out = await imported(
@@ -689,8 +688,7 @@ test('separate-axis ordinary line groups disclose required primary-column adapta
     ['B', 0.3, 0.5],
   ]);
   assert.ok(out.diagnostics.some((d) => /first current series 'Margin'.*primary-axis columns/.test(d.message)));
-  assert.ok(!out.chart.lineSeries?.includes('Margin'));
-  assert.ok(!out.chart.secondaryAxis?.includes('Margin'));
+  assert.ok(!out.chart.series?.some(entry => entry.name === 'Margin'));
 });
 test('native stroke above the mathematically rounded schema maximum remains ordinary data', async () => {
   const d = doc('line', [{ ...ref, stroke: { ...ref.stroke, width: 64 } }]);
@@ -717,7 +715,7 @@ test('actual bar and singleton labels use full native label paint while default 
           id: 'cool-horizon',
           dark1: background === '#FFFFFF' ? '#101820' : '#FFFFFF',
           light1: background === '#FFFFFF' ? '#101820' : '#FFFFFF',
-          text: background === '#FFFFFF' ? '#101820' : '#FFFFFF',
+         
           dark2: background,
           light2: background,
         },

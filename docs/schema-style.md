@@ -63,7 +63,7 @@ One word has one meaning in every schema. A new key takes the existing word; a n
 | `edge` | Which side of a box something hugs | `top`, `bottom`, `start`, `end` |
 | `chip` | A filled shape behind a small mark (an icon, a number, the tag) | `"none"` or `{ shape, fill, color }` |
 | `surface` | The ground a block, group or region is drawn on | `"card"`, `"emphasis"`, `"none"` or an object |
-| `rule` | A line beside a title or a block | `"above"`, `"below"`, `"none"` or `{ position, length, width, color, gap }` |
+| `rule` | A line beside a title or a block | `"above"`, `"below"`, `"none"`, on a group `"between"`, or `{ position, length, width, color, gap }` |
 | `highlight` | The data that carries the message | an object that names it (`series`, `nodes`, `rows`, `lines`) |
 | `shape` | A PowerPoint preset shape name | |
 | `opacity` | 0 (clear) to 1 (solid) | |
@@ -92,7 +92,7 @@ One word has one meaning in every schema. A new key takes the existing word; a n
 
 4.6 Angles are degrees. Durations follow the key's description.
 
-4.7 A key in any other unit carries the unit in its name: `widthPx`, `minFontSizePx`, `widthInches`. Two keys for one measure in two units exclude each other in the schema.
+4.7 A key in any other unit carries the unit in its name: `widthPx`, `widthInches`. Two keys for one measure in two units exclude each other in the schema.
 
 4.8 The lengths of one object share one unit, unless 4.7 marks the exception.
 
@@ -136,7 +136,6 @@ These break a rule on purpose. Do not copy them, and do not "fix" them without a
 | `Stroke.align` | 3 | PowerPoint's word for where a line sits on an outline |
 | `legend`, `dataLabels.position`: `left`, `right` | 3.1 | PowerPoint's chart positions do not mirror |
 | `textPlacement` on an image background | 3 | One choice among seven pictures |
-| `minFontSizePx`, `maxFontSizePx` | 4.1 | Marked by the suffix (4.7) |
 | `TextRun.color` accepts any string | 5.1 | Imported decks stay valid; validation warns |
 | `padding` and `gap`: shares in `composition`, px elsewhere | 3 | 4.5 |
 | A layout record's `type: "titleOnly"` | 3.4 | PowerPoint's layout type name, as `title` and `section` are; the owner's pick (2026-12-19) |

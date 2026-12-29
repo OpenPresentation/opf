@@ -47,8 +47,8 @@ test("a name becomes an asset once, wherever it stands, and each library is aske
 
 test("a background takes the library's tone and focus unless the deck writes them", async () => {
   const short = (await expandPictures(deck({ design: { background: "opf-backgrounds:dune" } }), { catalogs })).document.slides[0].design.background;
-  assert.deepEqual(short, { focus: { x: 0.2, y: 0.5 }, appearance: "dark", type: "image", src: "asset:opf-backgrounds.dune" });
-  const long = (await expandPictures(deck({ design: { background: { type: "image", src: "opf-backgrounds:dune", appearance: "light" } } }), { catalogs })).document.slides[0].design.background;
+  assert.deepEqual(short, { image: { focus: { x: 0.2, y: 0.5 }, src: "asset:opf-backgrounds.dune" }, appearance: "dark" });
+  const long = (await expandPictures(deck({ design: { background: { image: "opf-backgrounds:dune", appearance: "light" } } }), { catalogs })).document.slides[0].design.background;
   assert.equal(long.appearance, "light");
 });
 

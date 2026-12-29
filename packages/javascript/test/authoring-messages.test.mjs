@@ -7,25 +7,26 @@ const deck=(slide,extra={})=>({name:'Messages',language:'en-US',slides:[{title:'
 
 test('a shape fill written like a background is one finding with the fix, not an error per branch of the union',()=>{
  for(const [fill,fixed,pattern] of [[{type:'solid',color:'accent1'},'accent1',/solid fill is the color itself.*"fill": "accent1"/],[{color:'#1E40AF'},'#1E40AF',/"fill": "#1E40AF"/]]){
-  for(const slide of [{blocks:[{shape:'rect',text:'Plan',fill}]},{text:'Body',shapes:[{shape:'rect',x:.1,y:.1,width:.2,height:.1,fill}]}]){
+  for(const slide of [{blocks:[{shape:{ name: 'rectangle', fill },text:'Plan'}]},{text:'Body',shapes:[{shape:{ name: 'rectangle', fill },x:.1,y:.1,width:.2,height:.1}]}]){
    const found=errors(deck(slide));assert.equal(found.length,1,JSON.stringify(found.map(f=>[f.path,f.message])));
-   const [finding]=found;assert.match(finding.path,/\/fill$/);assert.match(finding.message,pattern);assert.match(finding.help,/only a slide background takes/);
+   const [finding]=found;assert.match(finding.path,/\/fill$/);assert.match(finding.message,pattern);assert.match(finding.help,/A fill is "none", a color/);
    assert.deepEqual(finding.fixes[0].patch,[{op:'replace',path:finding.path,value:fixed}]);
   }
  }
- const typed=errors(deck({blocks:[{shape:'rect',text:'Plan',fill:{type:'gradient',gradient:{stops:[{color:'accent1',position:0},{color:'accent2',position:1}]}}}]}));
- assert.equal(typed.length,1);assert.match(typed[0].message,/has no "type"/);assert.deepEqual(typed[0].fixes[0].patch,[{op:'remove',path:'/slides/0/blocks/0/fill/type'}]);
+ const typed=errors(deck({blocks:[{shape:{ name: 'rectangle', fill: {type:'gradient',gradient:{stops:[{color:'accent1',position:0},{color:'accent2',position:1}]}} },text:'Plan'}]}));
+ assert.equal(typed.length,1);assert.match(typed[0].message,/has no "type"/);assert.deepEqual(typed[0].fixes[0].patch,[{op:'remove',path:'/slides/0/blocks/0/shape/fill/type'}]);
  // A real fill mistake that is not this one keeps its own errors, and a valid fill has none.
- assert.ok(errors(deck({blocks:[{shape:'rect',text:'Plan',fill:{gradient:{stops:[]}}}]})).length);
- for(const fill of ['accent1','none',{color:'accent1',lighten:.4},{gradient:{stops:[{color:'accent1',position:0},{color:'accent2',position:1}]}}])assert.deepEqual(errors(deck({blocks:[{shape:'rect',text:'Plan',fill}]})),[]);
+ assert.ok(errors(deck({blocks:[{shape:{ name: 'rectangle', fill: {gradient:{stops:[]}} },text:'Plan'}]})).length);
+ for(const fill of ['accent1','none',{color:'accent1',lighten:.4},{gradient:{stops:[{color:'accent1',position:0},{color:'accent2',position:1}]}}])assert.deepEqual(errors(deck({blocks:[{shape:{ name: 'rectangle', fill },text:'Plan'}]})),[]);
 });
 
-test('a background no form accepts names the forms and the types, not schema definitions',()=>{
- for(const [background,message] of [[{type:'color',color:'accent1'},/"color" is not a background type/],[{color:'accent1'},/needs a "type"/],[42,/not a background OPF can read/]]){
+test('a background no form accepts is one finding that names the forms, not schema definitions',()=>{
+ for(const [background,path,message] of [[{type:'color',color:'accent1'},'/design/background/type',/A background has no "type"/],[{opacity:.5},'/design/background',/needs a color, gradient, pattern or image/],[{type:'solid'},'/design/background',/needs a color, gradient, pattern or image/],['acent1','/design/background',/"acent1" is not a color or an image source/],[42,'/design/background',/not a background OPF can read/]]){
   const found=errors(deck({text:'Body'},{design:{background}}));assert.equal(found.length,1,JSON.stringify(found.map(f=>f.message)));
-  assert.equal(found[0].path,'/design/background');assert.match(found[0].message,message);assert.match(found[0].help,/"theme", "solid", "gradient", "image", "pattern"/);assert.doesNotMatch(found[0].message+found[0].help,/BackgroundShortcut/);
+  assert.equal(found[0].path,path);assert.match(found[0].message,message);assert.match(found[0].help,/"color", "gradient", "pattern", "image"/);assert.doesNotMatch(found[0].message+found[0].help,/BackgroundShortcut/);
  }
- assert.equal(errors(deck({text:'Body',design:{background:{type:'solid'}}})).some(f=>/BackgroundShortcut/.test(f.message)),false);
+ assert.match(errors(deck({text:'Body'},{design:{background:'acent1'}}))[0].help,/Did you mean "accent1"/);
+ for(const background of ['accent1',{color:'accent1'},{color:'accent1',lighten:.4}])assert.deepEqual(errors(deck({text:'Body'},{design:{background}})),[]);
 });
 
 test('type list beside bullets is one finding that says what to write',()=>{
@@ -49,10 +50,10 @@ test('a failed if/then reports its then-error once; a dependent key says both wa
 });
 
 test('an option on the wrong kind of content says where it belongs',()=>{
- const found=errors(deck({blocks:[{image:{src:'./a.png',alt:'A'},shadow:'soft',alt:'Photo'},{text:'Body',fit:'cover'}],caption:undefined}));
+ const found=errors(deck({blocks:[{image:{ src: './a.png', alt: 'A' },shadow:'soft'},{text:'Body',fit:'cover',alt:'Photo'}],caption:undefined}));
  const help=path=>found.find(f=>f.path===path)?.help??'';
- assert.match(help('/slides/0/blocks/0/shadow'),/shape block .* or an overlay shape/);
- assert.match(help('/slides/0/blocks/0/alt'),/alt text goes inside its image object/);
- assert.match(help('/slides/0/blocks/1/fit'),/put it on an image block/);
+ assert.match(help('/slides/0/blocks/0/shadow'),/a setting of a shape: write it inside "shape"/);
+ assert.match(help('/slides/0/blocks/1/alt'),/a setting of a shape or a picture/);
+ assert.match(help('/slides/0/blocks/1/fit'),/a setting of a picture: write it inside "image"/);
  const caption=errors(deck({text:'Short',caption:'Not here'}));assert.match(caption.find(f=>f.path==='/slides/0/caption').help,/image, chart, table, video, views, embed or diagram/);
 });

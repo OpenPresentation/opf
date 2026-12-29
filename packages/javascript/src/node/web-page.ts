@@ -1,10 +1,9 @@
 // opf#1865: a deck as a web page that presents itself (`format: "html"`), and as an offline package (`zip: true`): that page, the deck with its
 // media beside it, and an inventory with the SHA-256 of every file. Both open from a disk and make no request.
 import { createHash } from "node:crypto";
-import type { Catalog } from "../core.js";
-import type { ExportFile } from "./export.js";
-import type { Diagnostic } from "./peers.js";
-import { createZip } from "./zip.js";
+import type { ExportFile } from "../engine/export.js";
+import type { VideoRun, WebPageRun } from "../engine/host.js";
+import { createZip } from "../engine/zip.js";
 
 const MEGABYTE = 1024 * 1024;
 /** The clips one page carries inside it. A package keeps them as files, where a browser can seek in them without reading them whole. */
@@ -73,42 +72,15 @@ function withPaths(value: unknown, paths: ReadonlyMap<string, string>): unknown 
 	return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, WORDS.has(key) && typeof entry === "string" ? entry : withPaths(entry, paths)]));
 }
 
-/** What the page and the video take. */
-export interface PresentRun {
-	presentation: unknown;
-	stem: string;
-	fonts: unknown;
-	renderOptions: Record<string, unknown>;
-	catalogs: readonly Catalog[];
-	date?: string;
-	continuation: boolean;
-	clip(source: string): Promise<Uint8Array | null>;
-	report(diagnostic: Diagnostic): void;
-}
-export interface WebPageRun extends PresentRun {
-	zip: boolean;
-	module: WebPageModule;
-	/** The pictures the deck draws, by source, and how one is read. */
-	pictures: readonly string[];
-	picture(source: string): { bytes: Uint8Array; mediaType: string } | undefined;
-}
-
 export interface VideoModule {
 	toVideo(deck: unknown, options: Record<string, unknown>): Promise<{ bytes: Uint8Array; width: number; height: number; duration: number }>;
 }
-export interface VideoRun extends PresentRun {
-	module: VideoModule;
-	clickSeconds: number;
-	fps?: number;
-	height?: number;
-}
-
 const notA = (source: string, kind: "video" | "captions") => new Error(`The file "${shown(source)}" is not ${kind === "video" ? "an MP4 or WebM clip" : "a WebVTT captions file"}.`);
 const shown = (source: string) => (source.length > 80 ? `${source.slice(0, 77)}...` : source);
 
 /** opf#1865: the deck as a video, recorded by the renderer in a browser that is installed on this computer. */
-export async function writeVideo(run: VideoRun): Promise<ExportFile> {
-	const { bytes, width, height } = await run.module.toVideo(run.presentation, {
+export async function writeVideo(module: VideoModule, run: VideoRun): Promise<ExportFile> {
+	const { bytes, width, height } = await module.toVideo(run.presentation, {
 		fonts: run.fonts, renderOptions: { ...run.renderOptions, catalogs: run.catalogs }, ...(run.date ? { date: run.date } : {}), continuation: run.continuation, onDiagnostic: run.report,
 		clickSeconds: run.clickSeconds, ...(run.fps === undefined ? {} : { fps: run.fps }), ...(run.height === undefined ? {} : { height: run.height }),
 		mediaResolver: async (source: string, { kind }: { kind: "video" | "captions" }) => {
@@ -120,7 +92,7 @@ export async function writeVideo(run: VideoRun): Promise<ExportFile> {
 	return { name: `${run.stem}.mp4`, type: "video/mp4", bytes, width, height };
 }
 
-export async function writeWebPage(run: WebPageRun): Promise<ExportFile> {
+export async function writeWebPage(module: WebPageModule, run: WebPageRun): Promise<ExportFile> {
 	const folder = run.zip ? mediaFolder() : undefined;
 	const missing: string[] = [];
 	let carried = 0;
@@ -142,7 +114,7 @@ export async function writeWebPage(run: WebPageRun): Promise<ExportFile> {
 		// A page opened from a disk may not read a file beside it as text, so its captions are always inside it.
 		return path && kind === "video" ? path : dataUri(clip);
 	};
-	const html = await run.module.toWebPage(run.presentation, {
+	const html = await module.toWebPage(run.presentation, {
 		fonts: run.fonts, renderOptions: { ...run.renderOptions, catalogs: run.catalogs }, ...(run.date ? { date: run.date } : {}), continuation: run.continuation, mediaResolver, onDiagnostic: run.report,
 	});
 	const page = new TextEncoder().encode(html);
@@ -153,7 +125,9 @@ export async function writeWebPage(run: WebPageRun): Promise<ExportFile> {
 		if (picture && extension) folder.add(source, picture.bytes, picture.mediaType, extension);
 		else missing.push(source);
 	}
-	const deck = new TextEncoder().encode(`${JSON.stringify(withPaths(run.presentation, folder.paths), null, 2)}\n`);
+	// The package goes to an audience, so its deck has no review comments (docs/comments.md).
+	const { comments: _comments, ...shared } = withPaths(run.presentation, folder.paths) as Record<string, unknown>;
+	const deck = new TextEncoder().encode(`${JSON.stringify(shared, null, 2)}\n`);
 	const files = [
 		{ path: "index.html", bytes: page, mediaType: "text/html" },
 		{ path: "deck.opf.json", bytes: deck, mediaType: "application/json" },

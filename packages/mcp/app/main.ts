@@ -1204,7 +1204,7 @@ async function start(args: ShowDeckArguments, example?: string): Promise<void> {
 	let scopeChanged = false;
 	// Select the new scope before the canvas reacts to a patch and reads image paths.
 	stopExampleHistory = session.subscribe(change => {
-		if (change.type === "catalogs") return;
+		if (change.type === "catalogs" || change.type === "permissions") return;
 		const previous = exampleHistory.current();
 		const replacedByTool = byTool && change.patches.some(patch => patch.path === "" && patch.op !== "test");
 		const replacement = change.meta?.replaceDocument ? openingExample ?? {}

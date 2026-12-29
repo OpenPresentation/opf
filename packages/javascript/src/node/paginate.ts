@@ -5,9 +5,9 @@ import { type Catalog, type Fonts, type PresentationPaginationResult, paginate }
 import { OPFApiError } from "../api-errors.js";
 import { defaultCatalogs } from "./catalogs.js";
 import { leaseSharedFonts, listFontDirectories, prepareFonts } from "./fonts.js";
-import { type Renderer, loadRenderer, missingPeerFrom } from "./peers.js";
+import { type FontReportRow, type Renderer, loadFontProfile, loadRenderer, missingPeerFrom } from "./peers.js";
 import { isRendererValidationFailure } from "./validation-fonts.js";
-import type { Reporter } from "./reporter.js";
+import type { Reporter } from "../engine/reporter.js";
 
 export interface PaginateDeckOptions {
 	/** Folders of `.ttf` and `.otf` files, loaded before the bundled pack (as `--fonts`). They need opf-render. */
@@ -62,6 +62,8 @@ export interface MeasuringFonts {
 	estimated?: OPFApiError;
 	/** A real renderer format refusal; the caller must still validate the original source and return its report. */
 	invalidDocument?: true;
+	/** opf#1971: per font and style, what the deck asked for and what is drawn. Draws the deck once; call it before `release`. */
+	report?(): Promise<FontReportRow[]>;
 	/** Returns a shared handle; call it when the measurement is done. */
 	release(): void;
 }
@@ -77,9 +79,11 @@ export async function measuringFonts(deck: unknown, options: MeasuringFontsOptio
 	try {
 		renderer = await loadRenderer();
 		const userFonts = await listFontDirectories([...folders], options.flags ? "--fonts" : "fonts");
-		const lease = await leaseSharedFonts(renderer, deck, userFonts, options.reporter, false, { catalogs: options.catalogs ?? defaultCatalogs() });
-		const handle = lease?.handle ?? (await prepareFonts(renderer, deck, userFonts, options.reporter, false, { catalogs: options.catalogs ?? defaultCatalogs() })).handle;
-		return { fonts: handle as Fonts, release: () => lease?.release() };
+		const catalogs = options.catalogs ?? defaultCatalogs();
+		const lease = await leaseSharedFonts(renderer, deck, userFonts, options.reporter, false, { catalogs });
+		const prepared = lease ?? (await prepareFonts(renderer, deck, userFonts, options.reporter, false, { catalogs }));
+		const { handle } = prepared, aliases = "aliases" in prepared ? prepared.aliases : {};
+		return { fonts: handle as Fonts, report: async () => (await loadFontProfile()).fontReport(deck, { fonts: handle, catalogs, aliases }), release: () => lease?.release() };
 	} catch (error) {
 		if (options.reportInvalidDocument && isRendererValidationFailure(error, renderer?.render.module.OPFRenderError)) return { invalidDocument: true, release: () => {} };
 		if (error instanceof OPFApiError && (error.code === "peer-not-installed" || error.code === "peer-too-old") && !folders.length) return { estimated: error, release: () => {} };

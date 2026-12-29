@@ -6,7 +6,7 @@ import { describe, test } from "node:test";
 import { OPFApiError, Reporter, resolveExportOptions, runExport } from "../dist/node-engine.js";
 
 const deck = { name: "Reader", slides: [{ title: "A title" }] };
-const KEYNOTE = { typefaces: "safe", slideNumberFields: "static", smartArt: "shapes" };
+const KEYNOTE = { typefaces: "safe", slideNumberFields: "static", smartArt: "shapes", backgroundOpacity: "mixed" };
 const spy = ({ reader = true } = {}) => {
   const calls = [];
   const module = {
@@ -49,9 +49,9 @@ describe("pptx reader", () => {
 
   test("other values, other formats and as images are invalid", () => {
     assert.throws(() => resolveExportOptions({ format: "pptx", reader: "impress" }), /reader must be one of: powerpoint, keynote/);
-    assert.throws(() => resolveExportOptions({ format: "pdf", reader: "keynote" }), /reader, embedFonts and as apply to format pptx/);
+    assert.throws(() => resolveExportOptions({ format: "pdf", reader: "keynote" }), /typefaces and reader apply to formats pptx and potx/);
     assert.throws(() => resolveExportOptions({ format: "pptx", embedFonts: "all" }), /embedFonts must be one of: none, open/);
-    assert.throws(() => resolveExportOptions({ format: "pdf", embedFonts: "open" }), /embedFonts and as apply to format pptx/);
+    assert.throws(() => resolveExportOptions({ format: "pdf", embedFonts: "open" }), /embedFonts applies to formats pptx, potx, marp, slidev and reveal/);
     assert.equal(resolveExportOptions({ format: "pptx", embedFonts: "open" }).embedFonts, "open");
     assert.throws(() => resolveExportOptions({ format: "pptx", as: "images", reader: "keynote" }), /reader and embedFonts do not apply to as: "images"/);
     assert.throws(() => resolveExportOptions({ format: "pptx", as: "images", reader: "powerpoint" }), /reader and embedFonts do not apply to as: "images"/);

@@ -5,7 +5,7 @@
 // this file.
 //
 // One deck per record a minor or patch release must draw the same. A theme, color scheme or font scheme gets the sample deck
-// below with that record as its design. A layout (an OPF 0.19 grid template, opf-layout/v2) gets two slides: one with sample
+// below with that record as its design. A layout (an OPF 0.19 grid template, opf-layout/v1) gets two slides: one with sample
 // content in every region (three blocks in a flowing region, one in a `none` region, each pinned to its region) and one with
 // every region empty, which exercises collapse. A layout's fixture is built from the PREVIOUS release's record, so both releases
 // draw the same content and only the record differs.
@@ -56,7 +56,7 @@ export function sampleBlock(kind, index = 0) {
     case "diagram":
       return { diagram: pick(["flowchart LR\n  Plan --> Pilot --> Launch", "flowchart LR\n  Brief --> Review --> Build", "flowchart LR\n  Collect --> Analyze --> Report"], index) };
     case "shape":
-      return { shape: pick(["roundRect", "chevron", "ellipse"], index), text: pick(["Plan", "Build", "Launch"], index) };
+      return { shape: pick(["roundedRectangle", "chevron", "ellipse"], index), text: pick(["Plan", "Build", "Launch"], index) };
     case "group":
       return { blocks: [sampleBlock("image", index), { text: pick(["Ana Ruiz, Chief Executive", "Sam Lee, Head of Product", "Kai Moreau, Engineering Lead"], index) }] };
     default:

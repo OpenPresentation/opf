@@ -22,7 +22,7 @@ const deck = {
     {title: 'No mark', blocks: [{text: 'Plain slide'}]},
     {icon: 'var:organization.logo.icon', title: 'Our own mark'},
     // FR-12: an icon.chip with a shape draws the mark on that chip.
-    {icon: {name: 'lucide:compass', chip: {shape: 'roundRect', fill: 'light2'}}, title: 'A mark on a chip'},
+    {icon: {name: 'lucide:compass', chip: {shape: 'roundedRectangle', fill: 'light2'}}, title: 'A mark on a chip'},
   ],
 };
 const bytes = await toPptx(deck, {catalogs: [gallery, galleryIconSets]});
@@ -57,7 +57,7 @@ assert.equal(presentation.slides[2].icon, undefined);
 assert.equal(presentation.slides[3].icon, 'var:organization.logo.icon', 'the logo mark comes back as the reference');
 assert.equal(presentation.icons?.wide, WIDE);
 assert.deepEqual(presentation.slides[1].composition, composition, 'the per-side padding and the heading gap come back');
-assert.deepEqual(presentation.slides[4].icon, {name: 'lucide:compass', chip: {shape: 'roundRect', fill: 'light2'}}, 'FR-12: the mark\'s chip comes back on its icon');
+assert.deepEqual(presentation.slides[4].icon, {name: 'lucide:compass', chip: {shape: 'roundedRectangle', fill: 'light2'}}, 'FR-12: the mark\'s chip comes back on its icon');
 assert.equal(typeof presentation.slides[0].icon, 'string');
 checks += 2;
 assert.doesNotMatch(JSON.stringify(presentation), /OPF icon/, 'no mark shape comes back as content');

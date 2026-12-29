@@ -1,5 +1,7 @@
 // SH-25: source-backed point identities; geometry is composed separately from the actual shared plot.
 import { chartNumber, formatDataNumber, resolveChartData, type ResolvedChartData } from './chart-data.js';
+import { chartAxisFontPx } from './chart-style.js';
+import { CHART_PULLED_SLICE, chartBarGapWidth, chartSliceForm, chartSliceRadius } from './chart-form.js';
 import { chartDrawPlan, type ChartDrawPlan } from './chart-fallback.js';
 import { chartAxisFraction, chartAxisScale, chartTextSize, stackCategoryValues } from './chart-axis.js';
 import { groupNumber, groupsDataRange } from './number-grouping.js';
@@ -132,7 +134,7 @@ export function chartPointGeometry(chart: unknown, composed: ComposedChart, refe
         y: number;
     };
     if (kind === 'bar') {
-        const band = (horizontal ? plot.height : plot.width) / count, bar = chartBarGeometry(band, series.length, grouping), shift = chartBarSeriesOffset(bar, selected.series, series.length, !horizontal && geometry.direction === 'rtl');
+        const band = (horizontal ? plot.height : plot.width) / count, bar = chartBarGeometry(band, series.length, grouping, chartBarGapWidth(chart, series.length, grouping)), shift = chartBarSeriesOffset(bar, selected.series, series.length, !horizontal && geometry.direction === 'rtl');
         const a = valueAt(Math.min(axis.max, Math.max(axis.min, entry.from))), b = valueAt(entry.to), sign = entry.to >= entry.from ? 1 : -1;
         box = horizontal ? { x: Math.min(a, b), y: plot.y + selected.row * band + bar.offset + shift, width: Math.abs(b - a), height: bar.width } : { x: plot.x + slot * band + bar.offset + shift, y: Math.min(a, b), width: bar.width, height: Math.abs(b - a) };
         const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
@@ -209,18 +211,21 @@ function scatterPlot(chart: unknown, composed: ComposedChart, selected: ChartPoi
         box = { x: box.x + left, y: box.y, width: Math.max(1, box.width - left), height: Math.max(1, box.height - bottom) };
     }
     const legendWidth = !managed && names.length > 1 ? Math.min(box.width * .45, keyWidth + gap + textWidth + font * .5) + pad : 0;
-    const top = box.y + pad + line / 2, bottom = box.y + box.height - pad - line;
+    // OPF 0.40: the axes' numbers in their own size (axes.<axis>.labels); 0 where an axis has none.
+    const yPx = chartAxisFontPx(chart, 'value', font, scale), xPx = chartAxisFontPx(chart, 'category', font, scale);
+    const sized = (text: string, size: number) => size ? geometry.measure(text, size) : 0;
+    const top = box.y + pad + Math.max(line, yPx * 1.5) / 2, bottom = box.y + box.height - pad - (xPx ? xPx * 1.5 : yPx * .75);
     const clean = (value: number) => { const rounded = Number(value.toPrecision(12)); return Object.is(rounded, -0) ? 0 : rounded; };
     const tick = (value: number, format: string | undefined, group: string | undefined | false) => format !== undefined ? formatDataNumber(clean(value), format) : group !== false ? groupNumber(clean(value), group) : String(clean(value));
     const yFormat = plan.formats[first], xFormat = hasX ? plan.formats[1] : undefined;
     const xs = plan.rows.map((row, index) => hasX ? chartNumber(row[1]) : index + 1);
     const ys = plan.rows.flatMap((row, index) => xs[index] === null ? [] : plan.columns.slice(first).map((_, offset) => chartNumber(row[first + offset]))).filter((entry): entry is number => entry !== null);
     const yGroup = yFormat === undefined && groupsDataRange(ys, { zeroBased: false }) ? geometry.language : false;
-    const tickWidth = Math.max(...valueScale.ticks.map(entry => width(tick(entry, yFormat, yGroup)))) + font * .5;
+    const tickWidth = Math.max(...valueScale.ticks.map(entry => sized(tick(entry, yFormat, yGroup), yPx))) + (yPx || font) * .5;
     let x = box.x + pad + tickWidth, plotWidth = Math.max(1, box.x + box.width - pad - legendWidth - font - x);
     if (xFormat !== undefined && categoryScale.ticks.length) {
         // RR-54: a formatted X axis keeps its end labels inside the chart (insetForEndLabels, on core's fixed scale).
-        const firstHalf = width(tick(categoryScale.ticks[0]!, xFormat, false)) / 2, lastHalf = width(tick(categoryScale.ticks.at(-1)!, xFormat, false)) / 2;
+        const firstHalf = sized(tick(categoryScale.ticks[0]!, xFormat, false), xPx) / 2, lastHalf = sized(tick(categoryScale.ticks.at(-1)!, xFormat, false), xPx) / 2;
         const nextX = Math.max(x, box.x + pad + firstHalf);
         plotWidth = Math.max(1, Math.min(x + plotWidth, box.x + box.width - pad - lastHalf) - nextX);
         x = nextX;
@@ -261,9 +266,14 @@ function circularPoint(chart: unknown, composed: ComposedChart, selected: ChartP
     const plot = { x: area.x + (area.width - side) / 2, y: area.y + (area.height - side) / 2, width: side, height: side };
     if (![plot.x, plot.y, side].every(Number.isFinite) || side <= 0)
         return missing('point', 'The circular point has no usable shared square.');
-    const cx = plot.x + side / 2, cy = plot.y + side / 2, r = side / 2, rings = selected.type === 'doughnut' ? selected.plan.columns.length - 1 : 1, hole = selected.type === 'doughnut' ? r * .5 : 0, thickness = (r - hole) / rings;
-    const inner = hole + selected.series * thickness, outer = inner + thickness, start = -Math.PI / 2 + values.slice(0, selected.row).reduce((a, b) => a + b, 0) / total * 2 * Math.PI, end = start + values[selected.row]! / total * 2 * Math.PI, mid = (start + end) / 2;
-    const radii = [inner, outer], angles = [start, end, ...[0, Math.PI / 2, Math.PI, Math.PI * 1.5, Math.PI * 2].filter(angle => angle >= start && angle <= end)], points = radii.flatMap(radius => angles.map(angle => ({ x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle) })));
+    let cx = plot.x + side / 2, cy = plot.y + side / 2;
+    const form = chartSliceForm({ slices: record(chart).slices }, selected.plan.rows, selected.plan.columns.length - 1), r = chartSliceRadius(side / 2, form), rings = selected.type === 'doughnut' ? selected.plan.columns.length - 1 : 1, hole = selected.type === 'doughnut' ? r * form.hole : 0, thickness = (r - hole) / rings;
+    const inner = hole + selected.series * thickness, outer = inner + thickness, start = (form.startAngle - 90) * Math.PI / 180 + values.slice(0, selected.row).reduce((a, b) => a + b, 0) / total * 2 * Math.PI, end = start + values[selected.row]! / total * 2 * Math.PI, mid = (start + end) / 2;
+    if (rings === 1 && form.pulled.includes(selected.row)) {
+        cx += r * CHART_PULLED_SLICE * Math.cos(mid);
+        cy += r * CHART_PULLED_SLICE * Math.sin(mid);
+    }
+    const radii = [inner, outer], angles = [start, end, ...[0, Math.PI / 2, Math.PI, Math.PI * 1.5, Math.PI * 2, Math.PI * 2.5, Math.PI * 3, Math.PI * 3.5].filter(angle => angle >= start && angle <= end)], points = radii.flatMap(radius => angles.map(angle => ({ x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle) })));
     const x = Math.min(...points.map(p => p.x)), y = Math.min(...points.map(p => p.y)), box = { x, y, width: Math.max(...points.map(p => p.x)) - x, height: Math.max(...points.map(p => p.y)) - y };
     const radius = at.edge === 'start' ? inner : at.edge === 'center' ? (inner + outer) / 2 : outer, radial = { x: Math.cos(mid), y: Math.sin(mid) };
     const position = at.edge === 'top' ? { x: x + box.width / 2, y } : at.edge === 'bottom' ? { x: x + box.width / 2, y: y + box.height } : { x: cx + radius * radial.x, y: cy + radius * radial.y };

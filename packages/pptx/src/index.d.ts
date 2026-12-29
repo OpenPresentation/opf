@@ -143,13 +143,26 @@ export interface ToPptxOptions {
   /**
    * NT-09: the application the file will be read in, standing for a set of the options below (`readerOptions`); an option set here
    * as well wins over the set. "powerpoint" (the default) sets none, so the file is the default export byte for byte. "keynote" sets
-   * `typefaces: "safe"`, `slideNumberFields: "static"` and `smartArt: "shapes"`. `bodyText: "native"` stays an option a caller adds:
+   * `typefaces: "safe"`, `slideNumberFields: "static"`, `smartArt: "shapes"`, `backgroundOpacity: "mixed"` and `mixedCharts: "picture"`. `bodyText: "native"` stays an option a caller adds:
    * Keynote lays a body placeholder out wider than OPF's measured boxes (2 slides worse, 4 better in Keynote 16.0). A bare slide number
    * stays a live field. What it costs a PowerPoint reader of the same file: Arial, Georgia and Courier New replace the deck's faces,
    * slide numbers with words around them are fixed text that PowerPoint does not renumber, and there is no live SmartArt. Any other value throws
    * `invalid-reader-option`, and so does a reader with `as: "images"`.
    */
   reader?: PptxReader;
+  /**
+   * How a slide background with an opacity below 1 (a color, gradient or pattern) is written. "live" (default) keeps the color and its
+   * transparency, which PowerPoint lays on white. "mixed" writes the color it shows on white, without transparency, for Keynote, which
+   * lays it on black. The authored color and opacity stay in OPF's record in the file. Any other value throws `invalid-background-opacity`.
+   */
+  backgroundOpacity?: "live" | "mixed";
+  /**
+   * How a chart Keynote draws wrong is written: one with bands, a bullet target or reference lines, or a column, bar or line chart whose
+   * highlighted points are series of their own. "live" (default) writes the live chart alone. "picture" also writes a picture of
+   * OPF's preview of it, which Keynote shows; PowerPoint keeps showing and editing the live chart. Other apps may show either.
+   * Without a renderer or rasterizer the live chart stands alone (`chart-picture-unavailable`). Any other value throws `invalid-mixed-charts`.
+   */
+  mixedCharts?: "live" | "picture";
   /**
    * How a footer or header text with words around `{{slide.number}}` (`{{slide.number}} / {{deck.slideCount}}`, `Page {{slide.number}}`)
    * writes its number. "live" (default since RR-102) keeps PowerPoint's slide-number field with the words as fixed runs, in the Slide
@@ -219,6 +232,13 @@ export interface ToPptxOptions {
    * also written as PowerPoint's native section list whatever this option says.
    */
   provenance?: "full" | "references-only" | false;
+  /**
+   * Write the deck's `comments` as PowerPoint comments, with their replies and resolved marks, on the slide or the
+   * object they are about (a comment about the whole deck goes on the first slide). Default false: a file that leaves
+   * the team carries no review notes, and the `comments-omitted` diagnostic says how many were left out. Import always
+   * reads the comments of a file.
+   */
+  comments?: boolean;
   /**
    * Literal footer text: "native" (default) keeps the first eligible one-line footer text bound to PowerPoint's Footer
    * placeholder. "shape" omits only that slide-local ftr binding, retaining its measured editable text shape, locks,
@@ -312,8 +332,10 @@ export interface ToPptxOptions {
    * background. It must be deterministic for the export to be. Default in Node: opf-render's `toPng` (resvg with the bundled fonts), loaded only when an
    * SVG is exported (optional peer `@openpresentation/opf-render`). Without it, and without opf-render, an SVG picture exports as the "Image unavailable"
    * placeholder with an `unresolved-asset` diagnostic (`reason: "svg-rasterizer-unavailable"`); a browser build has no default.
+   * On an edge server (Cloudflare Workers) pass `svgRasterizer({ rasterizer, fonts })` of `@openpresentation/opf-render/export-edge`: its
+   * `webpToPng` also makes the compatible PNG of a WebP picture, for which such a host has no decoder.
    */
-  svgRasterizer?: (svg: string, size: { width: number; height: number; scale: number; text: boolean }) => Uint8Array | Promise<Uint8Array>;
+  svgRasterizer?: ((svg: string, size: { width: number; height: number; scale: number; text: boolean }) => Uint8Array | Promise<Uint8Array>) & { webpToPng?(bytes: Uint8Array): Uint8Array | Promise<Uint8Array> };
   /** Has no effect: the export uses no random values. */
   seed?: number;
   strictAssets?: boolean;
@@ -389,33 +411,35 @@ export declare class OPFPptxError extends Error {
 
 export declare function toPptx(input: unknown, options?: ToPptxOptions): Promise<Uint8Array>;
 
-export declare function fromPptx(input: Uint8Array | ArrayBuffer, options?: Omit<FromPptxOptions, "signals"> & { signals?: false | null }): Promise<Record<string, unknown>>;
-export declare function fromPptx(input: Uint8Array | ArrayBuffer, options: Omit<FromPptxOptions, "signals"> & { signals: true | PptxSignalOptions }): Promise<PptxImportWithSignals>;
-export declare function fromPptx(input: Uint8Array | ArrayBuffer, options?: FromPptxOptions): Promise<Record<string, unknown> | PptxImportWithSignals>;
-
-/** A note `fromOdp` reports about content it left out or changed. */
-export interface OdpImportDiagnostic {
-  /** `odp-line-skipped`, `odp-object-skipped`, `odp-picture-skipped`, `odp-custom-shape-skipped`, `odp-chart-skipped` or `odp-chart-combo-flattened`. */
-  code: string;
-  message: string;
-  /** The slide's number, from 1. */
-  slide?: number;
-  /** The package member concerned, when there is one. */
-  path?: string;
-}
-
-export interface FromOdpOptions {
-  onDiagnostic?: (diagnostic: OdpImportDiagnostic) => void;
+export interface ToPotxOptions extends Omit<ToPptxOptions, "as" | "scale" | "slideRasterizer"> {
+  /**
+   * What becomes of the deck's slides. `none` (the default): the template has every layout of the deck's catalogs in the deck's design, with
+   * one empty title slide; no text, picture, note or number of the slides is in the file. `keep`: the presentation as `toPptx` writes it, as a template.
+   */
+  slides?: "none" | "keep";
 }
 
 /**
- * Imports an OpenDocument presentation (.odp, or an .otp template, as LibreOffice Impress saves it) as a valid OPF
- * document: titles and subtitles, bulleted and numbered lists with their levels, text with its run formatting, tables,
- * pictures, charts with their data, preset shapes as overlay shapes, speaker notes, solid backgrounds and hidden slides.
- * Pure JavaScript on the bytes: it runs in Node, browsers and edge runtimes. Throws `OPFPptxError` with code
- * `invalid-odp` for a file that is not a readable presentation.
+ * A deck's design as a PowerPoint template (`.potx`): theme, slide master and one native slide layout for each layout of the document's and
+ * the registered catalogs (omitted `catalogs`: the default catalog), with their backgrounds, logos, title rules, footers and decoration.
  */
-export declare function fromOdp(input: Uint8Array | ArrayBuffer, options?: FromOdpOptions): Promise<Record<string, unknown>>;
+export declare function toPotx(input: unknown, options?: ToPotxOptions): Promise<Uint8Array>;
+
+export interface FromPotxOptions extends Pick<FromPptxOptions, "onDiagnostic" | "fallbackName" | "schema" | "catalogs"> {
+  /** The template's own sample slides: left out by default (`template-slides-left-out` counts them; the deck starts with one title slide), or kept. */
+  slides?: "none" | "keep";
+}
+
+/**
+ * A PowerPoint template (`.potx`, `.potm`) as a deck that starts from it: its design, its slide layouts as embedded layouts
+ * (`custom:<name>`) and a title slide. A layout `toPotx` wrote comes back as its catalog record while nobody changed it. Reports
+ * `template-layout-simplified`, `template-background-lost` and `template-slides-left-out` beside the diagnostics of `fromPptx`.
+ */
+export declare function fromPotx(input: Uint8Array | ArrayBuffer, options?: FromPotxOptions): Promise<Record<string, unknown>>;
+
+export declare function fromPptx(input: Uint8Array | ArrayBuffer, options?: Omit<FromPptxOptions, "signals"> & { signals?: false | null }): Promise<Record<string, unknown>>;
+export declare function fromPptx(input: Uint8Array | ArrayBuffer, options: Omit<FromPptxOptions, "signals"> & { signals: true | PptxSignalOptions }): Promise<PptxImportWithSignals>;
+export declare function fromPptx(input: Uint8Array | ArrayBuffer, options?: FromPptxOptions): Promise<Record<string, unknown> | PptxImportWithSignals>;
 
 // ---------------------------------------------------------------------------
 // Import signals: `fromPptx(bytes, {signals: true})`.
@@ -769,6 +793,6 @@ export declare function checkTypefaces(input: Uint8Array | ArrayBuffer | Record<
 export declare const READERS: readonly PptxReader[];
 /**
  * NT-09: the toPptx options `reader` stands for, as a new object: `{}` for "powerpoint"; for "keynote"
- * `{ typefaces: "safe", slideNumberFields: "static", smartArt: "shapes" }`. Any other value throws `invalid-reader-option`.
+ * `{ typefaces: "safe", slideNumberFields: "static", smartArt: "shapes", backgroundOpacity: "mixed", mixedCharts: "picture" }`. Any other value throws `invalid-reader-option`.
  */
-export declare function readerOptions(reader: PptxReader): Pick<ToPptxOptions, "typefaces" | "slideNumberFields" | "smartArt" | "bodyText">;
+export declare function readerOptions(reader: PptxReader): Pick<ToPptxOptions, "typefaces" | "slideNumberFields" | "smartArt" | "backgroundOpacity" | "mixedCharts" | "bodyText">;

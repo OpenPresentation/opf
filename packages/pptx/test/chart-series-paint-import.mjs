@@ -42,7 +42,10 @@ for (const [label, paints, indices] of [
 ]) {
   const result = await read(archive(paints));
   assert.deepEqual(result.paint.map(({option, path}) => ({option, path})), indices.map(index => ({option: `series.${index}.line.color`, path: `slides.0.charts.0.series.${index}.line.color`})), label);
-  assert.deepEqual(result.document, baseline.document, `${label}: current data/design/highlight/provenance and unrelated objects unchanged`);
+  // OPF 0.40: a line without a fill is a series drawn without its line.
+  const expected = structuredClone(baseline.document);
+  if (label === 'no fill') (expected.slides[0].chart ?? expected.slides[0].blocks.find(block => block.chart).chart).series = [{name: 'Demand', stroke: 'none'}];
+  assert.deepEqual(result.document, expected, `${label}: current data/design/highlight/provenance and unrelated objects unchanged`);
   for (const diagnostic of result.paint) {
     assert.ok(diagnostic.message.includes(diagnostic.option.includes('.0.') ? "'Demand'" : "'Supply'"), label);
     assert.match(diagnostic.message, /not retained as per-series formatting/);
@@ -56,7 +59,7 @@ const bareDiagnostics = [];
 await fromPptx(zipSync(bareEntries), {onDiagnostic: diagnostic => bareDiagnostics.push(diagnostic)});
 assert.equal(bareDiagnostics.filter(diagnostic => /^series\.\d+\.line\.color$/.test(diagnostic.option ?? '')).length, 2, 'Current line paint is diagnosed without source provenance');
 // Mixed charts retain their series order: only the line series' paint gets this bounded warning.
-const comboSource = {design: source.design, slides: [{title: 'Mixed current chart', chart: {...source.slides[0].chart, type: 'combo', lineSeries: ['Supply'], highlight: undefined}}]};
+const comboSource = {design: source.design, slides: [{title: 'Mixed current chart', chart: {...source.slides[0].chart, type: 'combo', series: [{ name: 'Supply', draw: 'line' }], highlight: undefined}}]};
 const comboDiagnostics = [];
 await fromPptx(await toPptx(comboSource), {onDiagnostic: diagnostic => comboDiagnostics.push(diagnostic)});
 assert.deepEqual(comboDiagnostics.filter(diagnostic => /^series\.\d+\.line\.color$/.test(diagnostic.option ?? '')).map(diagnostic => [diagnostic.option, diagnostic.path]), [['series.1.line.color', 'slides.0.charts.0.series.1.line.color']], 'Column-series paint is outside the line-only diagnostic');

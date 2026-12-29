@@ -3,7 +3,7 @@
   "slides": [
     {
       "title": "Features",
-      "design": { "icon": { "chip": { "shape": "roundRect", "fill": { "color": "accent1", "lighten": 0.8 }, "color": "accent1" } } },
+      "design": { "icon": { "chip": { "shape": "roundedRectangle", "fill": { "color": "accent1", "lighten": 0.8 }, "color": "accent1" } } },
       "list": [
         { "text": "Offline mode", "icon": { "name": "lucide:wifi-off", "chip": { "fill": "accent2" } } },
         { "text": "Shared folders", "icon": "lucide:folder" }
@@ -17,7 +17,7 @@
     {
       "title": "Glyphs",
       "blocks": [{ "icon": { "size": 48, "chip": "none" }, "list": [{ "text": "Fast", "icon": "lucide:zap" }] }],
-      "shapes": [{ "shape": "ellipse", "icon": { "name": "lucide:calendar", "color": "accent1" }, "fill": "light1", "x": 0.8, "y": 0.1, "width": 0.1, "height": 0.18 }]
+      "shapes": [{ "shape": { "name": "ellipse", "fill": "light1" }, "icon": { "name": "lucide:calendar", "color": "accent1" }, "x": 0.8, "y": 0.1, "width": 0.1, "height": 0.18 }]
     }
   ]
 }

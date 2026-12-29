@@ -54,7 +54,7 @@ test('a custom layout record with type section takes design.titleSlide', () => {
 });
 
 test("no bleed: the deck's design.title.fontSize never reaches a title slide; design.titleSlide.title.fontSize sizes every title slide and no supporting slide", () => {
-  assert.deepEqual([...TITLE_SLIDE_OWN_FIELDS], ['fontSize', 'color']);
+  assert.deepEqual([...TITLE_SLIDE_OWN_FIELDS], ['fontSize', 'color', 'hidden']);
   const small = { design: { title: { fontSize: 28 } } };
   for (const id of TITLE_SLIDES) assert.equal(title(compose({ layout: id, title: 'Revenue grew in every region' }, { presentation: small })).requestedSize, undefined, id);
   assert.equal(title(compose({ layout: 'text', title: 'Revenue grew', blocks: [list] }, { presentation: small })).requestedSize?.size, 28);
@@ -139,7 +139,7 @@ test('behavior change: a deck title.position "top" no longer overrides matrix, c
   }
   // On a supporting record that sets no position, the deck's value reaches it.
   assert.equal(resolveDesignHints({ presentation: { design: { title: { position: 'start' } } }, layout: gallery.layouts.text }).title.position, 'start');
-  assert.deepEqual([...TITLE_POSITIONS], ['top', 'start']);
+  assert.deepEqual([...TITLE_POSITIONS], ['top', 'start', 'bottom']);
 });
 
 test("the title rule: above or below, its length, width, color and gap; a layout record's rule keeps LH-130's guard", () => {
@@ -470,7 +470,7 @@ test('the validator: position under design.titleSlide.title names design.title.p
   const findingAt = (design, prefix) => validate(deck([{ title: 'T', list: ['a'], design }])).findings.find((finding) => finding.path.startsWith(prefix));
   const titleSlide = findingAt({ titleSlide: { title: { position: 'start' } } }, '/slides/0/design/titleSlide/title');
   assert.match(titleSlide.message, /design\.title\.position/);
-  assert.match(titleSlide.help, /beside the body \(start\) or above it \(top\)/);
+  assert.match(titleSlide.help, /beside the body \(start\), under it \(bottom\) or above it \(top\)/);
   assert.ok(!titleSlide.fixes.some((entry) => entry.safe), 'a move to design.title.position changes supporting slides, so it is not safe');
   for (const value of ['end', 'beside', 'middle']) {
     const unknown = findingAt({ title: { position: value } }, '/slides/0/design/title/position');
@@ -513,7 +513,7 @@ test('design.tag.chip: a chip around the tag text at its aligned side; the text 
   // The title moves down by the two insets.
   assert.ok(Math.abs(title(chipped).box.y - title(plain).box.y - 2 * inset.y) < 0.02);
   // Centered tag: the chip is centered on the text; right to left: at the right edge.
-  const centered = at({ tag: { chip: { shape: 'rect' } }, title: { align: 'center' } });
+  const centered = at({ tag: { chip: { shape: 'rectangle' } }, title: { align: 'center' } });
   assert.ok(Math.abs(centered.tagChip.box.x + centered.tagChip.box.width / 2 - (tagOf(centered).box.x + tagOf(centered).box.width / 2)) < 0.02);
   assert.equal(centered.tagChip.shape, 'rect');
   const rtl = composeSlide({ tag: 'סקירה רבעונית', title: 'ההכנסות גדלו', list: ['צפון'], design: { tag: { chip: {} } } }, { slideIndex: 0, presentation: { language: 'he' } });
@@ -524,14 +524,14 @@ test('design.tag.chip: a chip around the tag text at its aligned side; the text 
 });
 
 test('design.tag.chip resolves on the one cascade, and the schema takes a Chip only', () => {
-  const record = { id: 'l', regions: [{ name: 'title' }, { name: 'body', accepts: ['list'] }], design: { tag: { chip: { shape: 'rect' } } } };
+  const record = { id: 'l', regions: [{ name: 'title' }, { name: 'body', accepts: ['list'] }], design: { tag: { chip: { shape: 'rectangle' } } } };
   const hints = (slide, presentation = {}) => resolveDesignHints({ slide, layout: record, presentation: { design: presentation } });
-  assert.deepEqual(hints({}, { tag: { chip: {} } }).tag.chip, { shape: 'rect' });
-  assert.deepEqual(hints({ design: { tag: { chip: { fill: 'accent2' } } } }).tag.chip, { fill: 'accent2', shape: 'rect' }, 'A7: field by field, the record\'s shape under the slide\'s fill');
-  assert.equal(hints({ design: { tag: { chip: { shape: 'blob' } } } }).tag.chip.shape, 'rect', 'an unknown preset is skipped');
+  assert.deepEqual(hints({}, { tag: { chip: {} } }).tag.chip, { shape: 'rectangle' });
+  assert.deepEqual(hints({ design: { tag: { chip: { fill: 'accent2' } } } }).tag.chip, { shape: 'rectangle', fill: 'accent2' }, 'A7: field by field, the record\'s shape under the slide\'s fill');
+  assert.equal(hints({ design: { tag: { chip: { shape: 'blob' } } } }).tag.chip.shape, 'rectangle', 'an unknown preset is skipped');
   const report = (chip) => validate(deck([{ tag: 'Q3', title: 'T', list: ['a'], design: { tag: { chip } } }]));
   assert.equal(report({}).schemaValid, true);
-  assert.equal(report({ shape: "flowChartTerminator", fill: "accent1", color: "light1" }).schemaValid, true);
+  assert.equal(report({ shape: 'flowChartTerminator', fill: 'accent1', color: "light1" }).schemaValid, true);
   for (const chip of [{ size: 40 }, { shape: 'none' }]) assert.equal(report(chip).schemaValid, false, JSON.stringify(chip));
   // A4 (OPF 0.38): one Chip for the tag, a list number and an icon; "none" switches the tag's chip off.
   assert.equal(report('none').schemaValid, true);
@@ -541,7 +541,7 @@ test('design.tag.chip resolves on the one cascade, and the schema takes a Chip o
 
 test('A4: numbering[].chip and an icon chip take the same Chip; "none" draws no number chip', () => {
   const numbered = (chip) => deck([{ title: 'Steps', list: ['Plan', 'Write'], numbering: { chip } }]);
-  for (const chip of [{}, 'none', { shape: 'roundRect', fill: 'accent1', color: 'light1' }]) assert.equal(validate(numbered(chip)).schemaValid, true, JSON.stringify(chip));
+  for (const chip of [{}, 'none', { shape: 'roundedRectangle', fill: 'accent1', color: 'light1' }]) assert.equal(validate(numbered(chip)).schemaValid, true, JSON.stringify(chip));
   for (const chip of [{ shape: 'none' }, { size: 40 }]) assert.equal(validate(numbered(chip)).schemaValid, false, JSON.stringify(chip));
   const entries = (chip) => composeSlide({ title: 'Steps', list: ['Plan', 'Write'], numbering: { chip } }, { slideIndex: 0 }).items.find((item) => item.field === 'list').text.listEntries;
   assert.ok(entries({}).every((entry) => entry.numberChip));
@@ -655,10 +655,10 @@ test("Fable's sweep: every deck value of every shared key keeps its 0.37 effect 
   assert.equal(cases, 21 * ids.length);
 });
 
-test('TitleSlideTitleStyle keeps the keys of TitleStyle apart from position', () => {
+test('TitleSlideTitleStyle keeps the keys of TitleStyle apart from position, width and hidden, which place the heading group', () => {
   const schema = JSON.parse(readFileSync(new URL('../../../spec/schemas/opf.schema.json', import.meta.url), 'utf8'));
   const keys = (name) => Object.keys(schema.$defs[name].properties).sort();
-  assert.deepEqual(keys('TitleSlideTitleStyle'), keys('TitleStyle').filter((key) => key !== 'position'));
+  assert.deepEqual(keys('TitleSlideTitleStyle'), keys('TitleStyle').filter((key) => !['position', 'width', 'hidden'].includes(key)));
 });
 
 // The four gallery layouts that carried contentBox: false since RR-20 (surface: "none" after FR-14) set no surface now. In the single
@@ -691,7 +691,7 @@ test('A6 (OPF 0.38): a title rule\'s gap is in reference pixels, scaled to the s
 });
 
 test('A7 (OPF 0.38): a title rule and the tag chip merge field by field over slide, layout record, deck and theme', () => {
-  const record = { id: 'l', regions: [{ name: 'title' }, { name: 'body', accepts: ['list'] }], design: { title: { rule: { length: 'full', color: 'accent4' } }, tag: { chip: { shape: 'rect', color: 'accent3' } } } };
+  const record = { id: 'l', regions: [{ name: 'title' }, { name: 'body', accepts: ['list'] }], design: { title: { rule: { length: 'full', color: 'accent4' } }, tag: { chip: { shape: 'rectangle', color: 'accent3' } } } };
   const hints = (slide, presentation, theme = {}) => resolveDesignHints({ slide: { design: slide }, layout: record, presentation: { design: presentation }, theme: { design: theme } });
   // The rule: the slide's width, the deck's short form (its position), the theme's gap; the record's fields are defaults, read last.
   const rule = hints({ title: { rule: { width: 3 } } }, { title: { rule: 'below' } }, { title: { rule: { position: 'above', gap: 12, color: 'accent2' } } }).title.rule;
@@ -705,9 +705,9 @@ test('A7 (OPF 0.38): a title rule and the tag chip merge field by field over sli
   assert.equal(validate(deck([{ title: 'T', list: ['a'], design: { title: { rule: {} } } }])).schemaValid, false);
   // The tag chip: the slide's fill, the record's shape and color over the deck's, the theme's fill unused.
   const chip = hints({ tag: { chip: { fill: 'light2' } } }, { tag: { chip: { shape: 'ellipse', color: 'dark1' } } }, { tag: { chip: { fill: 'accent6' } } }).tag.chip;
-  assert.deepEqual(chip, { fill: 'light2', shape: 'rect', color: 'accent3' });
+  assert.deepEqual(chip, { shape: 'rectangle', fill: 'light2', color: 'accent3' });
   assert.equal(resolveDesignHints({ slide: { design: { tag: { chip: { fill: 'light2' } } } }, presentation: { design: { tag: { chip: 'none' } } } }).tag.chip, 'none', 'a fill does not draw a chip the deck switched off');
-  assert.deepEqual(resolveDesignHints({ slide: { design: { tag: { chip: { shape: 'rect' } } } }, presentation: { design: { tag: { chip: 'none' } } } }).tag.chip, { shape: 'rect' });
+  assert.deepEqual(resolveDesignHints({ slide: { design: { tag: { chip: { shape: 'rectangle' } } } }, presentation: { design: { tag: { chip: 'none' } } } }).tag.chip, { shape: 'rectangle' });
   // The composed slide draws the merged rule: the deck's position with the slide's color.
   const composed = composeSlide({ title: 'Revenue grew', list: ['North'], design: { title: { rule: { color: 'accent3' } } } }, { slideIndex: 0, presentation: { design: { title: { rule: 'above' } } } });
   assert.deepEqual([composed.titleRule.position, composed.titleRule.color], ['above', 'accent3']);

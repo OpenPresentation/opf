@@ -45,27 +45,27 @@ assert.ok(COLOR_NAMES.includes("hyperlink") && COLOR_NAMES.includes("followedHyp
 
 // Each form: the patch, one undo step, a valid document, a preview that changes where the renderer draws it, and an export.
 const forms = [
-  { name: "theme slot", spec: { type: "theme", slot: "light1" }, stored: "light1", draws: true },
+  { name: "theme slot", spec: "light1", stored: "light1", draws: true },
   { name: "hex shorthand", spec: "#1f2937", stored: "#1F2937", draws: true },
-  { name: "solid with a scheme color", spec: { type: "solid", color: "accent2" }, stored: { type: "solid", color: "accent2" }, draws: true },
-  { name: "solid with opacity", spec: { type: "solid", color: "#336699", opacity: 0.5 }, stored: { type: "solid", color: "#336699", opacity: 0.5 }, draws: true },
+  { name: "solid with a scheme color", spec: "accent2", stored: "accent2", draws: true },
+  { name: "solid with opacity", spec: { color: "#336699", opacity: 0.5 }, stored: { color: "#336699", opacity: 0.5 }, draws: true },
   {
     name: "linear gradient with scheme slots",
-    spec: { type: "gradient", gradient: { angle: 45, stops: [{ color: "accent1", position: 0 }, { color: "#FFFFFF", position: 1 }] } },
-    stored: { type: "gradient", gradient: { angle: 45, stops: [{ color: "accent1", position: 0 }, { color: "#FFFFFF", position: 1 }] } },
+    spec: { gradient: { angle: 45, stops: [{ color: "accent1", position: 0 }, { color: "#FFFFFF", position: 1 }] } },
+    stored: { gradient: { angle: 45, stops: [{ color: "accent1", position: 0 }, { color: "#FFFFFF", position: 1 }] } },
     draws: true,
   },
-  { name: "image with fit", spec: { type: "image", src: "asset:photo", fit: "tile", opacity: 0.8 }, stored: { type: "image", src: "asset:photo", fit: "tile", opacity: 0.8 }, draws: true },
-  { name: "image with focus, alt and overlay", spec: { type: "image", src: "asset:photo", alt: "A photo", fit: "stretch", focus: { x: 0.5, y: 0.7 }, overlay: { color: "dark1", opacity: 0.4 } }, stored: { type: "image", src: "asset:photo", alt: "A photo", fit: "stretch", focus: { x: 0.5, y: 0.7 }, overlay: { color: "dark1", opacity: 0.4 } }, draws: true },
+  { name: "image with fit", spec: { image: { src: "asset:photo", fit: "tile", opacity: 0.8 } }, stored: { image: { src: "asset:photo", fit: "tile", opacity: 0.8 } }, draws: true },
+  { name: "image with focus, alt and overlay", spec: { image: { src: "asset:photo", alt: "A photo", fit: "stretch", focus: { x: 0.5, y: 0.7 }, overlay: { color: "dark1", opacity: 0.4 } } }, stored: { image: { src: "asset:photo", alt: "A photo", fit: "stretch", focus: { x: 0.5, y: 0.7 }, overlay: { color: "dark1", opacity: 0.4 } } }, draws: true },
   // LH-02: `overlay: 'none'` turns off core's automatic scrim under text on the picture.
-  { name: "image without the automatic scrim", spec: { type: "image", src: "asset:photo", overlay: "none" }, stored: { type: "image", src: "asset:photo", overlay: "none" }, draws: true },
+  { name: "image without the automatic scrim", spec: { image: { src: "asset:photo", overlay: "none" } }, stored: { image: { src: "asset:photo", overlay: "none" } }, draws: true },
   // LH-158: the author picks where a cover's heading group goes on the picture.
-  { name: "image with a text placement", spec: { type: "image", src: "asset:photo", textPlacement: "top-start" }, stored: { type: "image", src: "asset:photo", textPlacement: "top-start" }, draws: true },
+  { name: "image with a text placement", spec: { image: "asset:photo", textPlacement: "top-start" }, stored: { image: "asset:photo", textPlacement: "top-start" }, draws: true },
   { name: "image shorthand", spec: "asset:photo", stored: "asset:photo", draws: true },
   {
     name: "pattern with colors",
-    spec: { type: "pattern", pattern: { preset: "wdUpDiag", foregroundColor: "accent1", backgroundColor: "#FFFFFF" } },
-    stored: { type: "pattern", pattern: { preset: "wdUpDiag", foregroundColor: "accent1", backgroundColor: "#FFFFFF" } },
+    spec: { pattern: { preset: "wdUpDiag", foregroundColor: "accent1", backgroundColor: "#FFFFFF" } },
+    stored: { pattern: { preset: "wdUpDiag", foregroundColor: "accent1", backgroundColor: "#FFFFFF" } },
     draws: true,
   },
 ];
@@ -89,41 +89,41 @@ for (const form of forms) {
 
 // Gradient stops are validated and sorted; text positions from a form are numbers.
 {
-  const spec = { type: "gradient", gradient: { angle: "90", stops: [{ color: "#000000", position: "1" }, { color: "accent1", position: "0" }, { color: "#888888", position: 0.5 }] } };
-  assert.deepEqual(normalizeBackground(spec), { type: "gradient", gradient: { angle: 90, stops: [{ color: "accent1", position: 0 }, { color: "#888888", position: 0.5 }, { color: "#000000", position: 1 }] } });
+  const spec = { gradient: { angle: "90", stops: [{ color: "#000000", position: "1" }, { color: "accent1", position: "0" }, { color: "#888888", position: 0.5 }] } };
+  assert.deepEqual(normalizeBackground(spec), { gradient: { angle: 90, stops: [{ color: "accent1", position: 0 }, { color: "#888888", position: 0.5 }, { color: "#000000", position: 1 }] } });
   const fails = (value, pattern) => assert.throws(() => normalizeBackground(value), (error) => error.code === "invalid-background" && pattern.test(error.message), JSON.stringify(value).slice(0, 80));
-  fails({ type: "image", src: "asset:photo", textPlacement: "left" }, /Text placement is one of/);
-  fails({ type: "gradient", gradient: { stops: [{ color: "#000", position: 0 }] } }, /at least two color stops/);
-  fails({ type: "gradient", gradient: { stops: [{ color: "#000", position: 0 }, { color: "teal", position: 1 }] } }, /Stop 2: the color must be a hex color/);
-  fails({ type: "gradient", gradient: { stops: [{ color: "#000", position: 0 }, { color: "#fff", position: 2 }] } }, /Stop 2: the position is a number from 0/);
-  fails({ type: "gradient", gradient: { angle: "steep", stops: [{ color: "#000", position: 0 }, { color: "#fff", position: 1 }] } }, /gradient angle is a number/);
-  fails({ type: "solid", color: "nope" }, /solid background color must be a hex color/);
-  fails({ type: "solid", color: "#000", opacity: 3 }, /opacity is a number from 0 to 1/);
-  fails({ type: "image", src: "  " }, /needs an image/);
-  fails({ type: "image", src: "asset:photo", fit: "crop" }, /Image fit is one of cover, contain, stretch, tile/);
-  fails({ type: "image", src: "http://example.com/photo.jpg" }, /image source is/);
-  fails({ type: "image", image: { src: "asset:photo" } }, /needs an image/);
+  fails({ image: "asset:photo", textPlacement: "left" }, /Text placement is one of/);
+  fails({ gradient: { angle: 0, stops: [{ color: "#000", position: 0 }] } }, /at least two color stops/);
+  fails({ gradient: { angle: 0, stops: [{ color: "#000", position: 0 }, { color: "teal", position: 1 }] } }, /Stop 2: the color must be a hex color/);
+  fails({ gradient: { angle: 0, stops: [{ color: "#000", position: 0 }, { color: "#fff", position: 2 }] } }, /Stop 2: the position is a number from 0/);
+  fails({ gradient: { angle: "steep", stops: [{ color: "#000", position: 0 }, { color: "#fff", position: 1 }] } }, /gradient angle is a number/);
+  fails("nope", /A background written as a string is a color/);
+  fails({ color: "#000", opacity: 3 }, /opacity is a number from 0 to 1/);
+  fails({ image: "  " }, /needs an image/);
+  fails({ image: { src: "asset:photo", fit: "crop" } }, /Image fit is one of cover, contain, stretch, tile/);
+  fails({ image: "http://example.com/photo.jpg" }, /image source is/);
+  fails({ type: "image", image: { src: "asset:photo" } }, /has no "type"/);
   fails("photo", /image source/);
   assert.equal(normalizeBackground("photo.jpg"), "photo.jpg");
   assert.equal(normalizeBackground("opf-backgrounds:dune"), "opf-backgrounds:dune");
-  fails({ type: "pattern", pattern: { preset: "" } }, /needs a preset/);
-  fails({ type: "pattern", pattern: { preset: "pct5", foregroundColor: "blue" } }, /pattern foreground color/);
-  fails({ type: "theme", slot: "mid" }, /names a slot/);
-  fails({ type: "radial" }, /Background type is one of/);
+  fails({ pattern: { preset: "" } }, /needs a preset/);
+  fails({ pattern: { preset: "pct5", foregroundColor: "blue" } }, /pattern foreground color/);
+  fails("mid", /a theme slot such as light1/);
+  fails({ type: "radial" }, /color|gradient/);
   fails("blue", /theme slot/);
-  fails(5, /Describe the background/);
+  fails(5, /A background is a color/);
   const editor = session();
-  assert.throws(() => setBackground(editor, { type: "gradient", gradient: { stops: [] } }));
+  assert.throws(() => setBackground(editor, { gradient: { angle: 0, stops: [] } }));
   assert.equal(editor.snapshot().undoDepth, 0);
 }
 
 // Engine-defined pattern ids are accepted as text; the renderer's legacy diagStripe stays valid.
-assert.deepEqual(normalizeBackground({ type: "pattern", pattern: { preset: "diagStripe" } }), { type: "pattern", pattern: { preset: "diagStripe" } });
+assert.deepEqual(normalizeBackground({ pattern: { preset: "diagStripe" } }), { pattern: { preset: "diagStripe" } });
 
 // All 54 presets: valid, one step each, and each survives a PPTX round trip under its own name.
 for (const preset of PATTERN_PRESETS) {
   const editor = session();
-  setBackground(editor, { type: "pattern", pattern: { preset, foregroundColor: "#112233", backgroundColor: "#EEEEEE" } });
+  setBackground(editor, { pattern: { preset, foregroundColor: "#112233", backgroundColor: "#EEEEEE" } });
   assert.equal(editor.get("design.background.pattern.preset"), preset);
   assert.equal(validate(editor.presentation, { only: ["format"] }).valid, true, preset);
   assert.equal(editor.snapshot().undoDepth, 1, preset);
@@ -137,9 +137,9 @@ for (const preset of PATTERN_PRESETS) {
 {
   const editor = session();
   setBackground(editor, "#112233");
-  const slide = setBackground(editor, { type: "pattern", pattern: { preset: "pct50" } }, { slideIndex: 1 });
+  const slide = setBackground(editor, { pattern: { preset: "pct50" } }, { slideIndex: 1 });
   assert.equal(slide.scope, "slide");
-  assert.deepEqual(readBackground(editor.presentation, { slideIndex: 1 }), { type: "pattern", preset: "pct50", foregroundColor: undefined, backgroundColor: undefined, opacity: undefined, scope: "slide", value: { type: "pattern", pattern: { preset: "pct50" } } });
+  assert.deepEqual(readBackground(editor.presentation, { slideIndex: 1 }), { type: "pattern", preset: "pct50", scope: "slide", value: { pattern: { preset: "pct50" } } });
   assert.equal(readBackground(editor.presentation, { slideIndex: 0 }).scope, "deck");
   assert.equal(readBackground(editor.presentation, { slideIndex: 0 }).type, "solid");
   const deckChange = setBackground(editor, "dark2");
@@ -158,9 +158,9 @@ for (const preset of PATTERN_PRESETS) {
   const read = (value) => readBackground({ design: { background: value }, slides: [{ title: "x", text: "y" }] });
   assert.deepEqual([read("light2").type, read("light2").slot], ["theme", "light2"]);
   assert.deepEqual([read("#abc").type, read("#abc").color], ["solid", "#abc"]);
-  assert.deepEqual(read({ type: "gradient", gradient: { angle: 10, stops: [{ color: "#000", position: 0 }, { color: "#fff", position: 1 }] }, opacity: 0.4 }).stops.length, 2);
-  assert.equal(read({ type: "image", src: "asset:photo", fit: "contain" }).fit, "contain");
-  assert.deepEqual(read({ type: "image", src: "asset:photo", focus: { x: 0, y: 1 } }).focus, { x: 0, y: 1 });
+  assert.deepEqual(read({ gradient: { angle: 10, stops: [{ color: "#000", position: 0 }, { color: "#fff", position: 1 }] }, opacity: 0.4 }).stops.length, 2);
+  assert.equal(read({ image: { src: "asset:photo", fit: "contain" } }).fit, "contain");
+  assert.deepEqual(read({ image: { src: "asset:photo", focus: { x: 0, y: 1 } } }).focus, { x: 0, y: 1 });
   assert.equal(read("asset:photo").type, "image", "an image source shorthand reads as an image");
   assert.equal(read(undefined).type, undefined);
 }

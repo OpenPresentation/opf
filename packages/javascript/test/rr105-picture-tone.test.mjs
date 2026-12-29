@@ -5,11 +5,11 @@ import { resolveSlideContext, validate } from '../dist/index.js';
 // RR-105 (coverage findings 17 and 18): a picture background that names no tone takes the one its recolor, opacity and overlay imply, so
 // text over a darkened picture turns light; an explicit tone always wins, and a photograph with nothing over it keeps the old default.
 
-const deck = (background, extra = {}) => ({
+const deck = ({ appearance, ...picture }, extra = {}) => ({
   $schema: 'https://openpresentation.org/schema/opf/v1',
   language: 'en-US',
   design: { background: 'light1' },
-  slides: [{ title: 'A cropped picture in brand colors', text: 'Cover fit around a focus point, recolored, with a band at the bottom.', design: { background: { type: 'image', src: 'https://example.com/harbor.png', alt: 'Harbor', ...background } }, ...extra }],
+  slides: [{ title: 'A cropped picture in brand colors', text: 'Cover fit around a focus point, recolored, with a band at the bottom.', design: { background: { image: { src: 'https://example.com/harbor.png', ...picture }, ...(appearance ? { appearance } : {}) } }, ...extra }],
 });
 const dark = (document) => resolveSlideContext(document, 0).resolved.roles.dark;
 
@@ -27,7 +27,7 @@ test('a full-frame dark overlay makes a photograph dark, a light one keeps it li
   assert.equal(dark(deck({ overlay: { color: 'dark1', opacity: 0.4 } })), true);
   assert.equal(dark(deck({ overlay: { color: 'light1', opacity: 0.4 } })), false);
   // A layout's own variant does not outrank the slide's picture: a cover over a darkened photograph draws light text.
-  assert.equal(dark({ ...deck({ overlay: { color: 'dark1', opacity: 0.4 } }), slides: [{ layout: 'cover', title: 'Heading', subtitle: 'Harbor review', design: { background: { type: 'image', src: 'https://example.com/harbor.png', overlay: { color: 'dark1', opacity: 0.4 } } } }] }), true);
+  assert.equal(dark({ ...deck({ overlay: { color: 'dark1', opacity: 0.4 } }), slides: [{ layout: 'cover', title: 'Heading', subtitle: 'Harbor review', design: { background: { image: { src: 'https://example.com/harbor.png', overlay: { color: 'dark1', opacity: 0.4 } } } } }] }), true);
 });
 
 test('a photograph with nothing over it implies no tone: the old default holds', () => {

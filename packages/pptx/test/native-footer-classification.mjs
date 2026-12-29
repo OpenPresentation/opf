@@ -44,10 +44,11 @@ const FIXTURE_THEME_SLOTS = {'#2874A6': 'accent1', '#011842': 'light1'};
 const renameSides = (sides, names) => Object.fromEntries(Object.entries(sides).map(([key, value]) => [names[key] ?? key, value]));
 const toLogical = cell => { for (const key of ['padding', 'borders']) cell.style[key] = renameSides(cell.style[key], {left: 'start', right: 'end'}); };
 const toPhysical = cell => { for (const key of ['padding', 'borders']) cell.style[key] = renameSides(cell.style[key], {start: 'left', end: 'right'}); };
+// OPF 0.40: a background of one color is that color; the sealed control has { type: 'solid', color }.
 const slotFills = value => {
   if (Array.isArray(value)) return value.map(slotFills);
   if (!value || typeof value !== 'object') return value;
-  return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, key === 'fill' && typeof entry === 'string' && FIXTURE_THEME_SLOTS[entry.toUpperCase()] ? FIXTURE_THEME_SLOTS[entry.toUpperCase()] : slotFills(entry)]));
+  return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, key === 'background' && entry?.type === 'solid' ? entry.color : key === 'fill' && typeof entry === 'string' && FIXTURE_THEME_SLOTS[entry.toUpperCase()] ? FIXTURE_THEME_SLOTS[entry.toUpperCase()] : slotFills(entry)]));
 };
 for (const [index, fixture] of manifest.fixtures.entries()) {
   const bytes = new Uint8Array(await readFile(new URL(fixture.file, directory)));
@@ -103,11 +104,15 @@ for (const [index, fixture] of manifest.fixtures.entries()) {
     assert.equal(chart.dataLabels, undefined);
     chart.dataLabels = 'none'; // OPF 0.38 (B10): false is "none"
   }
+  // OPF 0.40: the column chart's own column width imports as `chart.bars`; the sealed control predates it.
+  expected.slides[9].blocks[0].chart.bars = {width: 0.4};
   // opf#1479: Keynote wrote the two pictures' object names as their descriptions. The sealed control has them as alt text; now they are reported.
   for (const slideIndex of [7, 8]) {
-    const {image} = expected.slides[slideIndex].blocks[0];
-    assert.equal(image.alt, `OPF image ${slideIndex - 6}`);
-    delete image.alt;
+    // OPF 0.40: the picture's fit is inside `image`; the sealed control has it beside it.
+    const block = expected.slides[slideIndex].blocks[0], {alt, ...image} = block.image;
+    assert.equal(alt, `OPF image ${slideIndex - 6}`);
+    block.image = {...image, ...(block.fit === undefined ? {} : {fit: block.fit})};
+    delete block.fit;
   }
   assert.deepEqual(current.issues.filter(value => value.code === 'generated-alt-dropped').map(value => value.path), ['slides.7.pictures.0', 'slides.8.pictures.0']);
   current.issues = current.issues.filter(value => value.code !== 'generated-alt-dropped');
@@ -118,6 +123,19 @@ for (const [index, fixture] of manifest.fixtures.entries()) {
   for (const slide of expected.slides) for (const [at, block] of (slide.blocks ?? []).entries()) if (block.items) {
     slide.blocks[at] = Object.fromEntries(Object.entries(block).map(([key, value]) => [key === 'items' ? 'list' : key, value]));
   }
+  // opf#1480: the shape names Keynote kept rebuild the blocks; the sealed control has the loose lines, each with its own size and color.
+  assert.deepEqual(current.issues.filter(value => value.code === 'structure-from-names').map(value => value.path), Array.from({length: 16}, (_, slide) => `slides.${slide}`));
+  current.issues = current.issues.filter(value => value.code !== 'structure-from-names');
+  const {subtitle: _none, blocks: [subtitle], ...cover} = expected.slides[0], {notes, layout, ...head} = cover;
+  expected.slides[0] = {...head, subtitle: subtitle.text[0].text, notes, layout};
+  const lines = slide => expected.slides[slide].blocks.map(block => block.text[0].text);
+  expected.slides[1].blocks = [{type: 'text', text: lines(1).join('\n')}];
+  expected.slides[3].blocks[0].list = ['KN_ORIGINAL_LIST', {text: 'Parent item', description: 'Description remains attached.'}, {text: 'Nested child', level: 1}, 'Final item'];
+  expected.slides[4].blocks = [{type: 'text', text: lines(4).join('')}];
+  const [long, second, [third, description]] = expected.slides[5].blocks[0].list;
+  expected.slides[5].blocks[0].list = [long[0].text, second[0].text, {text: third.text, description: description.text}];
+  expected.slides[6].blocks = [{type: 'text', text: lines(6)[0]}, {type: 'metric', metric: {value: '24', label: 'teams in the pilot'}}];
+  for (const slide of [8, 13, 14, 15]) for (const block of expected.slides[slide].blocks) if (block.type === 'text') block.text = block.text[0].text;
   assert.deepEqual(current.document, expected, 'Only literal-block removal and footer addition differ from the same-final-runtime diagnostic control');
   assert.deepEqual(current.issues, before[index].issues, 'All twenty ordered diagnostics remain exact, including the K11 paint finding');
   assert.equal(current.issues.length, 20);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { gallery } from "@openpresentation/gallery";
-import { validate } from "@openpresentation/opf";
+import { resolveReference, validate } from "@openpresentation/opf";
 import { createEditorSession } from "../src/index.js";
 import { applyLibraryRecord, documentSource, gallerySource, LIBRARY_KINDS, listLibrary, prepareLibraryRecord, searchLibrary, urlSource } from "../src/library.js";
 
@@ -73,13 +73,67 @@ assert.equal(applyLibraryRecord(editor, theirs, { slideIndex: 0 }).changed, fals
 // A changed record never replaces the version the deck holds.
 const changed = { ...orchard, themes: { night: { ...orchard.themes.night, name: "Orchard dusk" } } };
 const before = editor.presentation;
-assert.throws(() => applyLibraryRecord(editor, { ...theirs, record: changed.themes.night, catalog: changed }, { slideIndex: 1 }), { code: "library-record-differs" });
+const newer = await pick(urlSource("https://orchard.example/new", { fetch: respond(changed) }), "themes", "night");
+assert.throws(() => applyLibraryRecord(editor, newer, { slideIndex: 1 }), { code: "library-record-differs" });
 assert.deepEqual(editor.presentation, before);
 // The document's own records.
 const own = await listLibrary(editor.presentation, documentSource(), "themes");
 assert.deepEqual(own.map((record) => record.reference), ["orchard-example:night"]);
 applyLibraryRecord(editor, own[0]);
 assert.equal(editor.presentation.design.theme, "orchard-example:night");
+
+// A record that builds on others (`extends`) is shown whole and brings all of them: from its own catalog, from the others of its source (a document
+// that embeds them), or, when the deck finds the same record itself, from there.
+const studio = gallery.colorSchemes.studio;
+const catalogs = [gallery];
+const layered = {
+  source: "https://layers.example/",
+  themes: {
+    top: { name: "Top", extends: "middle", colorScheme: "tinted" },
+    middle: { name: "Middle", extends: "base", fontScheme: "press" },
+    base: { ...gallery.themes.night, name: "Base" },
+    lost: { name: "Lost", extends: "gone" },
+    loop: { name: "Loop", extends: "loop", colorScheme: "tinted" },
+  },
+  colorSchemes: { tinted: { name: "Tinted", extends: "studio", accent1: "#123456" } },
+  fontSchemes: orchard.fontSchemes,
+};
+const layers = urlSource("https://layers.example/catalog.json", { fetch: respond(layered) });
+const top = (await listLibrary(deck(), layers, "themes", { catalogs })).find((record) => record.id === "top");
+assert.equal(top.record.background !== undefined, gallery.themes.night.background !== undefined, "with what the record below gives");
+assert.equal(top.record.extends, undefined);
+const tinted = (await listLibrary(deck(), layers, "colorSchemes", { catalogs }))[0];
+assert.deepEqual([tinted.record.accent1, tinted.record.accent2], ["#123456", studio.accent2]);
+const layeredDeck = session();
+applyLibraryRecord(layeredDeck, top);
+const copied = layeredDeck.presentation.catalogs["layers-example"];
+assert.deepEqual([Object.keys(copied.themes), Object.keys(copied.colorSchemes), Object.keys(copied.fontSchemes)], [["top", "middle", "base"], ["tinted"], ["press"]]);
+assert.deepEqual(copied.themes.top, layered.themes.top, "as it is written");
+const whole = resolveReference(layeredDeck.presentation, "themes", "layers-example:top", { catalogs });
+assert.equal(whole.extends.problem, undefined);
+assert.deepEqual(whole.extends.chain.map((record) => record.id), ["top", "middle", "base"]);
+assert.equal(resolveReference(layeredDeck.presentation, "colorSchemes", "tinted", { catalogs, group: "layers-example" }).record.accent2, studio.accent2);
+assert.equal(validate(layeredDeck.presentation, { catalogs }).findings.some((finding) => finding.severity === "error"), false);
+assert.equal(applyLibraryRecord(layeredDeck, top).changed, false);
+layeredDeck.undo();
+assert.deepEqual(layeredDeck.presentation, deck(), "one step");
+// What cannot come along stops the choice, with the deck as it was.
+const lost = (await listLibrary(deck(), layers, "themes", { catalogs })).filter((record) => ["lost", "loop"].includes(record.id));
+assert.throws(() => applyLibraryRecord(layeredDeck, lost[0]), { code: "library-record-incomplete" });
+const alone = createEditorSession(deck());
+assert.throws(() => applyLibraryRecord(alone, { ...tinted, context: { catalogs: { library: layered } } }), { code: "library-record-incomplete" }, "nothing has the scheme below");
+applyLibraryRecord(alone, tinted);
+assert.deepEqual(Object.keys(alone.presentation.catalogs["layers-example"].colorSchemes), ["tinted", "studio"], "a deck without the gallery gets the scheme below too");
+assert.deepEqual(layeredDeck.presentation, deck());
+// A deck that embeds its own older studio scheme: the copy is what its author saw, not this gallery's.
+const older = { ...studio, accent2: "#654321" };
+const authored = { ...deck(), catalogs: { default: { source: gallery.source, colorSchemes: { studio: older } }, custom: { colorSchemes: { mine: { name: "Mine", extends: "studio", accent1: "#0B5FFF" } } } } };
+const mine = (await listLibrary(deck(), urlSource("https://decks.example/mine", { fetch: respond(authored) }), "colorSchemes", { catalogs })).find((record) => record.id === "mine");
+assert.equal(mine.record.accent2, "#654321");
+const borrowed = session();
+const { reference } = applyLibraryRecord(borrowed, mine);
+assert.equal(resolveReference(borrowed.presentation, "colorSchemes", reference, { catalogs }).record.accent2, "#654321");
+assert.equal(resolveReference(borrowed.presentation, "colorSchemes", "studio", { catalogs }).record.accent2, studio.accent2, "the deck's own reference keeps its meaning");
 
 // A document at an address is a library too; anything else says so, and a failed read is tried again.
 const published = urlSource("https://decks.example/a.opf.json", { fetch: respond(editor.presentation) });

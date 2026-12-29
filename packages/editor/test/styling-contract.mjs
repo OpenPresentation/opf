@@ -29,6 +29,9 @@ const PARTS = {
   'Toolbar actions': { root: '.opf-actions', js: ['toolbar-actions.js'], css: ['toolbar-actions.css'], types: 'toolbar-actions.d.ts' },
   'Slide navigator': { root: '.opf-nav', js: ['slide-navigator.js'], css: ['navigator.css'], types: 'slide-navigator.d.ts' },
   'Thumbnail strip': { root: '.opf-thumbs', js: ['thumbnail-strip.js'], css: ['thumbnails.css'], types: 'thumbnail-strip.d.ts' },
+  'Collaborators': { root: '.opf-collaborators', js: ['collaborators.js'], css: ['collaborators.css'], types: 'workspace.d.ts' },
+  'Changes panel': { root: '.opf-changes', js: ['changes-panel.js', 'changes.js'], css: ['changes.css'], types: 'changes-panel.d.ts' },
+  'Forms': { root: '.opf-form', js: ['object-form.js', 'deck-details.js'], css: ['forms.css'], types: 'object-form.d.ts' },
   'The element': { root: 'opf-editor', js: ['element.js'], css: ['expand.css'], types: 'element.d.ts' },
 };
 // Stylesheets that are not part of this contract (yet).

@@ -13,7 +13,7 @@ const portrait = await (async () => {
   for (let y = 0; y < 120; y++) for (let x = 0; x < 60; x++) raw.set(y < 40 ? [220, 30, 30] : [30, 30, 220], (y * 60 + x) * 3);
   return `data:image/png;base64,${(await sharp(raw, { raw: { width: 60, height: 120, channels: 3 } }).png().toBuffer()).toString('base64')}`;
 })();
-const deckFor = (block = {}) => ({ slides: [{ title: 'Team', blocks: [{ type: 'image', image: { src: portrait, alt: 'Portrait' }, fit: 'cover', placement: { edge: 'top', size: 0.45 }, ...block }, { type: 'text', text: 'Body copy under the picture.' }] }] });
+const deckFor = (picture = {}) => ({ slides: [{ title: 'Team', blocks: [{ type: 'image', image: { src: portrait, alt: 'Portrait', fit: 'cover', placement: { edge: 'top', size: 0.45 }, ...picture } }, { type: 'text', text: 'Body copy under the picture.' }] }] });
 const imageItem = deck => composeSlide(deck.slides[0], resolveSlideContext(deck, 0, {}).options).items.find(item => item.field === 'image');
 const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) <= 0.01, `${label}: ${actual} vs ${expected}`);
 // The nested <svg> viewport of a cropped picture and its <image>, as the preview draws them.

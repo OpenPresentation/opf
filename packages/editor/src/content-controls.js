@@ -24,6 +24,9 @@ import {
   groupBlocks,
   shiftListItems,
   ungroupBlock,
+  readMetricData,
+  setMetricData,
+  setQuoteLook,
 } from "./content-actions.js";
 import { getSurface, regionSurfacePath, setSurface, SURFACE_PRESETS } from "./design-options.js";
 import { ICONS } from "./studio-kit/dom.js";
@@ -52,10 +55,11 @@ export const IMAGE_DESTINATIONS = Object.freeze([
 ]);
 
 // OPF 0.35: the cells a slide's blocks name (`region` on a slide without a layout), or none.
+const METRIC_COLORS = [{ value: "positive", label: "Good (positive)" }, { value: "negative", label: "Bad (negative)" }, { value: "highlight", label: "Highlight" }, { value: "text", label: "Text" }];
 const cellsOfSlide = (slide) => cellBlocks(slide)?.map((entry) => entry.cell) ?? [];
 const DESIGN_IMAGE_LABELS = { background: "background image", watermark: "watermark" };
-// An image block's own framing fields (FA-22) do not stop it being "a block that holds only an image".
-const IMAGE_BLOCK_FIELDS = new Set(["id", "extensions", "type", "fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait", BLOCK_SIZE_KEY]);
+// The keys beside `image` (FA-22) that do not stop a block being "a block that holds only an image".
+const IMAGE_BLOCK_FIELDS = new Set(["id", "extensions", "type", BLOCK_SIZE_KEY]);
 const messageOf = (error) => error?.issues?.[0]?.message ?? error?.message ?? String(error);
 const lossText = (prepared) => (prepared.loss?.length ? `Not carried over: ${prepared.loss.join(", ")}.` : "");
 const SVG = "http://www.w3.org/2000/svg";
@@ -94,7 +98,7 @@ export function setActionState(button, { label, enabled, reason, shortcut, loss 
  * (`groupPath` is a selected group, which has no content of its own).
  */
 export function createContentControls(ctx) {
-  const { editor, h, selectField, run, nextId, getSlide, reselect } = ctx;
+  const { editor, h, selectField, checkField, run, nextId, getSlide, reselect } = ctx;
   const updaters = [];
   const ctxState = { current: {} };
   // DD-46: what the controls only read comes from the session's snapshot (one frozen object per version of the document);
@@ -211,7 +215,7 @@ export function createContentControls(ctx) {
   const alignable = (path) => {
     const block = path ? editor.get(path) : undefined;
     if (!block || typeof block !== "object" || Array.isArray(block)) return false;
-    return Array.isArray(block.blocks) || block.quote !== undefined || block.metric !== undefined || (block.text !== undefined && block.shape === undefined && block.path === undefined);
+    return Array.isArray(block.blocks) || block.quote !== undefined || block.metric !== undefined || (block.text !== undefined && block.shape === undefined);
   };
   const alignPath = (state) => [state.blockPath, state.groupPath].find(alignable);
   const blockAlign = selectField("block-align", "Text alignment", {
@@ -230,6 +234,44 @@ export function createContentControls(ctx) {
   updaters.push((state) => {
     blockAlign.wrap.hidden = !state.alignPath;
     if (state.alignPath) blockAlign.set(editor.get(`${state.alignPath}.align`) ?? "");
+  });
+
+  // --- how the selected quote or metric is drawn (OPF 0.40) ---------------------------------------------
+
+  const quoteMarks = selectField("quote-marks", "Quotation marks", {
+    empty: "In the text (default)",
+    help: "Around the words, one large mark over them, or none",
+    onChange: (value) => run(() => setQuoteLook(editor, ctxState.current.blockPath, { marks: value || null }), "Quotation marks changed."),
+  });
+  quoteMarks.setOptions([{ value: "large", label: "One large mark" }, { value: "none", label: "None" }]);
+  const quoteOrder = checkField("quote-order", "Name first", {
+    help: "The logo, name and role over the quote instead of under it",
+    onChange: (on) => run(() => setQuoteLook(editor, ctxState.current.blockPath, { order: on ? "credit-first" : null }), on ? "The name comes first." : "The quote comes first."),
+  });
+  const metricOrder = checkField("metric-order", "Label on top", {
+    help: "The label over the value instead of under it",
+    onChange: (on) => run(() => setMetricData(editor, ctxState.current.blockPath, { order: on ? "label-first" : null }), on ? "The label is on top." : "The value is on top."),
+  });
+  const metricColor = selectField("metric-color", "Value color", {
+    empty: "Theme (default)",
+    help: "The color of the value and of its gauge",
+    onChange: (value) => run(() => setMetricData(editor, ctxState.current.blockPath, { color: value || null }), value ? "Value color set." : "The value takes the theme's color."),
+  });
+  const quoteLook = h("div", { "data-role": "quote-look" }, quoteMarks.wrap, quoteOrder.wrap), metricLook = h("div", { "data-role": "metric-look" }, metricOrder.wrap, metricColor.wrap);
+  updaters.push((state) => {
+    const kind = state.blockPath ? state.content?.kind : undefined, quote = kind === "quote" ? editor.get(`${state.blockPath}.quote`) : undefined;
+    quoteLook.hidden = kind !== "quote";
+    metricLook.hidden = kind !== "metric";
+    if (kind === "quote") {
+      quoteMarks.set(quote?.marks === "inline" ? "" : quote?.marks ?? "");
+      quoteOrder.set(quote?.order === "credit-first");
+    }
+    if (kind === "metric") {
+      const own = readMetricData(deck(), state.blockPath), color = typeof own?.color === "string" ? own.color : undefined;
+      metricOrder.set(own?.order === "label-first");
+      metricColor.setOptions([...METRIC_COLORS, ...(color && !METRIC_COLORS.some((entry) => entry.value === color) ? [{ value: color, label: color }] : [])]);
+      metricColor.set(color ?? "");
+    }
   });
 
   // --- arrange the selected block -------------------------------------------------------------------
@@ -440,7 +482,7 @@ export function createContentControls(ctx) {
 
   return {
     /** Nodes for the "Selected content" section: the arrange toolbar, list levels, the text alignment, the group-of-metrics conversion and the image destination. */
-    nodes: { arrange, list, align: blockAlign.wrap, metrics: metrics.wrap, image: imageUse.wrap, surface: blockSurface.wrap, regionSurface: regionSurface.wrap },
+    nodes: { arrange, list, align: blockAlign.wrap, quote: quoteLook, metric: metricLook, metrics: metrics.wrap, image: imageUse.wrap, surface: blockSurface.wrap, regionSurface: regionSurface.wrap },
     /** The node for the "Slide structure" section. */
     slideNode: slideBox,
     /** Update every control from the session and the current selection. */

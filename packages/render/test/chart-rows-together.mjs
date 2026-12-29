@@ -12,8 +12,8 @@ const deck = (count) => ({
   datasets: { taskTimes: { columns: ['Prototype', 'Minutes'], rows: [['Prototype A', 5.8], ['Prototype B', 6.7], ['Prototype C', 4.9], ['Prototype D', 7.3]].slice(0, count) } },
   slides: [{
     title: 'Compare the two prototypes', subtitle: 'Illustrative data · median task time, minutes',
-    chart: { type: 'bar', data: { dataset: 'taskTimes' }, axisTitles: { category: 'Prototype', value: 'Median task time (min)' }, dataLabels: { content: ['value'] } },
-    table: { dataset: 'taskTimes' },
+    chart: { type: 'bar', data: { dataset: 'taskTimes' }, axes: { category: { title: 'Prototype' }, value: { title: 'Median task time (min)' } }, dataLabels: { content: ['value'] } },
+    table: { data: { dataset: 'taskTimes' } },
   }],
 });
 let checks = 0;
@@ -21,7 +21,7 @@ let checks = 0;
 for (const count of [2, 4]) {
   const svg = toSvg(deck(count), 1, { trace: true });
   const all = texts(svg);
-  const title = all.find((entry) => entry['data-opf-path'] === 'slides.0.chart.axisTitles.value');
+  const title = all.find((entry) => entry['data-opf-path'] === 'slides.0.chart.axes.value.title');
   assert.ok(title, `${count}: the value axis title is drawn`);
   const ticks = all.filter((entry) => entry['data-opf-path'] === 'slides.0.chart' && /^\d+$/.test(entry.body));
   assert.ok(ticks.length >= 2, `${count}: tick labels`);

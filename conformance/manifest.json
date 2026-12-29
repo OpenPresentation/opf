@@ -389,6 +389,14 @@
       "basis": "opf.schema.json#/$defs/TitleStyle, #/$defs/SubtitleStyle, #/$defs/TitleRule"
     },
     {
+      "id": "core.valid.key-design-title-placement",
+      "file": "core/valid/key-design-title-placement.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "OPF 0.40: a slide title under the body (`position: \"bottom\"`), in a narrower column beside it (`width`), and not drawn (`hidden`).",
+      "basis": "opf.schema.json#/$defs/TitleStyle, #/$defs/TitlePosition"
+    },
+    {
       "id": "core.valid.key-table-anchor",
       "file": "core/valid/key-table-anchor.opf.json",
       "levels": ["reader", "writer"],
@@ -437,20 +445,44 @@
       "basis": "opf.schema.json#/properties/keywords"
     },
     {
-      "id": "core.valid.key-composition-min-font-size-px",
-      "file": "core/valid/key-composition-min-font-size-px.opf.json",
+      "id": "core.valid.key-table-data",
+      "file": "core/valid/key-table-data.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "A composition limits the smallest text size in reference pixels with `minFontSizePx`.",
-      "basis": "opf.schema.json#/$defs/Composition/properties/minFontSizePx"
+      "description": "A table shows a shared dataset with `data`, as a chart does.",
+      "basis": "opf.schema.json#/$defs/Table/properties/data"
     },
     {
-      "id": "core.valid.key-composition-max-font-size-px",
-      "file": "core/valid/key-composition-max-font-size-px.opf.json",
+      "id": "core.valid.key-color-scheme-slots",
+      "file": "core/valid/key-color-scheme-slots.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "A composition limits the largest body text size in reference pixels with `maxFontSizePx`.",
-      "basis": "opf.schema.json#/$defs/Composition/properties/maxFontSizePx"
+      "description": "A color scheme sets slots and named colors; a named color can name a role, which is a slot.",
+      "basis": "opf.schema.json#/$defs/ColorScheme"
+    },
+    {
+      "id": "core.valid.key-font-scheme-roles",
+      "file": "core/valid/key-font-scheme-roles.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A font scheme names its fonts by role: `heading` and `body`.",
+      "basis": "opf.schema.json#/$defs/FontScheme"
+    },
+    {
+      "id": "core.valid.key-composition-min-font-size",
+      "file": "core/valid/key-composition-min-font-size.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A composition limits the smallest text size in points with `minFontSize`.",
+      "basis": "opf.schema.json#/$defs/Composition/properties/minFontSize"
+    },
+    {
+      "id": "core.valid.key-composition-max-font-size",
+      "file": "core/valid/key-composition-max-font-size.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A composition limits the largest body text size in points with `maxFontSize`.",
+      "basis": "opf.schema.json#/$defs/Composition/properties/maxFontSize"
     },
     {
       "id": "core.valid.key-reference-link",
@@ -473,8 +505,16 @@
       "file": "core/valid/key-chart-line-series.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "A combo chart names the columns it draws as lines with `lineSeries`.",
-      "basis": "opf.schema.json#/$defs/Chart/properties/lineSeries"
+      "description": "A combo chart says how single series are drawn in `series`, and names and fixes its axes in `axes`.",
+      "basis": "opf.schema.json#/$defs/Chart/properties/series"
+    },
+    {
+      "id": "core.valid.key-styled-small-text",
+      "file": "core/valid/key-styled-small-text.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "The texts of a quote, a metric's label and description and a timeline's texts are a string or text runs, which can cite and carry footnotes.",
+      "basis": "opf.schema.json#/$defs/TimelineEvent/properties/what"
     },
     {
       "id": "core.valid.key-chart-reference-line-dash-presets",
@@ -864,7 +904,7 @@
       "id": "core.invalid.image-placement-cell-off-edge",
       "file": "core/invalid/image-placement-cell-off-edge.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/placement/edge" },
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/image/placement/edge" },
       "description": "A picture placed on the start edge names the end cell, which does not lie along that edge.",
       "basis": "docs/validate.md, rule opf/image-placement-invalid"
     },
@@ -1245,20 +1285,116 @@
       "basis": "opf.schema.json#/properties/keywords"
     },
     {
+      "id": "core.invalid.key-table-data-old",
+      "file": "core/invalid/key-table-data-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/table/dataset" },
+      "description": "0.39 spelling: a table names its shared dataset itself. OPF 0.40 writes it in `data`; `opf fix` moves it.",
+      "basis": "opf.schema.json#/$defs/Table/properties/data"
+    },
+    {
+      "id": "core.invalid.key-color-scheme-roles-old",
+      "file": "core/invalid/key-color-scheme-roles-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/colorScheme" },
+      "description": "0.39 spelling: a color scheme sets the roles `primary` and `text`. OPF 0.40 sets the slots `accent1` and `dark1`; `opf fix` rewrites them.",
+      "basis": "opf.schema.json#/$defs/ColorScheme"
+    },
+    {
+      "id": "core.valid.key-shape-settings",
+      "file": "core/valid/key-shape-settings.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A shape is a name, or an object that names it and holds its settings, in a block and over the slide.",
+      "basis": "opf.schema.json#/$defs/Shape"
+    },
+    {
+      "id": "core.invalid.key-shape-settings-old",
+      "file": "core/invalid/key-shape-settings-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0" },
+      "description": "0.39 spelling: a shape's `fill` beside `shape`. OPF 0.40 writes `shape: { name, fill }`; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/ContentPayload"
+    },
+    {
+      "id": "core.invalid.key-shape-name-old",
+      "file": "core/invalid/key-shape-name-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/shape" },
+      "description": "0.39 spelling: the shape `roundRect`. OPF 0.40 spells it out, `roundedRectangle`; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/ShapePreset"
+    },
+    {
+      "id": "core.valid.key-picture-settings",
+      "file": "core/valid/key-picture-settings.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A picture holds its own settings, its outline and its place at the slide's edge.",
+      "basis": "opf.schema.json#/$defs/Picture"
+    },
+    {
+      "id": "core.invalid.key-picture-settings-old",
+      "file": "core/invalid/key-picture-settings-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0" },
+      "description": "0.39 spelling: a picture's `fit` beside `image`. OPF 0.40 writes `image: { src, fit }`; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/ContentPayload"
+    },
+    {
+      "id": "core.invalid.key-shape-and-picture",
+      "file": "core/invalid/key-shape-and-picture.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0" },
+      "description": "A block holds a shape or a picture. A picture's outline is `image.shape`.",
+      "basis": "opf.schema.json#/$defs/ContentPayload"
+    },
+    {
+      "id": "core.valid.key-background-fill",
+      "file": "core/valid/key-background-fill.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A background is a color, or an object with one of `color`, `gradient`, `pattern` and `image`, as a shape's fill is.",
+      "basis": "opf.schema.json#/$defs/Background"
+    },
+    {
+      "id": "core.invalid.key-background-type-old",
+      "file": "core/invalid/key-background-type-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/background" },
+      "description": "0.39 spelling: a background with a `type`. OPF 0.40 writes the color alone; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/Background"
+    },
+    {
+      "id": "core.invalid.key-font-scheme-roles-old",
+      "file": "core/invalid/key-font-scheme-roles-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/fontScheme" },
+      "description": "0.39 spelling: a font scheme names its fonts `major` and `minor`. OPF 0.40 names them `heading` and `body`; `opf fix` rewrites them.",
+      "basis": "opf.schema.json#/$defs/FontScheme"
+    },
+    {
+      "id": "core.invalid.key-datasource-kind-old",
+      "file": "core/invalid/key-datasource-kind-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/datasources/warehouse/connector" },
+      "description": "0.39 spelling: a data source names its kind with `connector`. OPF 0.40 renamed the key to `kind`; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/DataSource/properties/kind"
+    },
+    {
       "id": "core.invalid.key-composition-min-font-size-px-old",
       "file": "core/invalid/key-composition-min-font-size-px-old.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/composition/minFontSize" },
-      "description": "0.36 spelling: a composition limits the smallest text size in reference pixels with `minFontSizePx`. OPF 0.37 renamed the key; `opf fix` rewrites it.",
-      "basis": "opf.schema.json#/$defs/Composition/properties/minFontSizePx"
+      "expect": { "valid": false, "errorAt": "/slides/0/composition/minFontSizePx" },
+      "description": "0.39 spelling: a composition limits the smallest text size in reference pixels with `minFontSizePx`. OPF 0.40 writes it in points with `minFontSize`; `opf fix` converts it.",
+      "basis": "opf.schema.json#/$defs/Composition/properties/minFontSize"
     },
     {
       "id": "core.invalid.key-composition-max-font-size-px-old",
       "file": "core/invalid/key-composition-max-font-size-px-old.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/composition/maxFontSize" },
-      "description": "0.36 spelling: a composition limits the largest body text size in reference pixels with `maxFontSizePx`. OPF 0.37 renamed the key; `opf fix` rewrites it.",
-      "basis": "opf.schema.json#/$defs/Composition/properties/maxFontSizePx"
+      "expect": { "valid": false, "errorAt": "/slides/0/composition/maxFontSizePx" },
+      "description": "0.39 spelling: a composition limits the largest body text size in reference pixels with `maxFontSizePx`. OPF 0.40 writes it in points with `maxFontSize`; `opf fix` converts it.",
+      "basis": "opf.schema.json#/$defs/Composition/properties/maxFontSize"
     },
     {
       "id": "core.invalid.key-reference-link-old",
@@ -1281,8 +1417,24 @@
       "file": "core/invalid/key-chart-line-series-old.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/slides/0/chart/line" },
-      "description": "0.36 spelling: a combo chart names the columns it draws as lines with `lineSeries`. OPF 0.37 renamed the key; `opf fix` rewrites it.",
-      "basis": "opf.schema.json#/$defs/Chart/properties/lineSeries"
+      "description": "0.36 spelling: a combo chart names the columns it draws as lines with `line`. OPF 0.40 writes `series: [{ name, draw: \"line\" }]`; `opf fix` moves it.",
+      "basis": "opf.schema.json#/$defs/Chart/properties/series"
+    },
+    {
+      "id": "core.invalid.key-timeline-when-runs",
+      "file": "core/invalid/key-timeline-when-runs.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/timeline/0/when" },
+      "description": "The date label of a timeline event is plain text.",
+      "basis": "opf.schema.json#/$defs/TimelineEvent/properties/when"
+    },
+    {
+      "id": "core.invalid.key-chart-axes-old",
+      "file": "core/invalid/key-chart-axes-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/axisTitles" },
+      "description": "0.39 spelling: a chart names its axes in `axisTitles`. OPF 0.40 writes the title inside each axis of `axes`; `opf fix` moves it.",
+      "basis": "opf.schema.json#/$defs/Chart/properties/axes"
     },
     {
       "id": "core.invalid.key-content-alignment-old",
@@ -1315,6 +1467,14 @@
       "expect": { "valid": false, "errorAt": "/slides/0/design/title/fontSize" },
       "description": "`design.title.fontSize` in points is greater than 0 and at most 4000.",
       "basis": "opf.schema.json#/$defs/TitleStyle/properties/fontSize"
+    },
+    {
+      "id": "core.invalid.key-design-title-width-over-maximum",
+      "file": "core/invalid/key-design-title-width-over-maximum.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/design/title/width" },
+      "description": "`design.title.width` is a share of the content width from 0.15 to 0.6.",
+      "basis": "opf.schema.json#/$defs/TitleStyle/properties/width"
     },
     {
       "id": "core.invalid.key-design-title-slide-title-keyword",
@@ -1555,6 +1715,70 @@
       "expect": { "valid": false, "errorAt": "/design/tag/notATagKey" },
       "description": "design.tag holds a run's look only (fontSize, fontWeight, color, letterSpacing and caps): any other key is an error.",
       "basis": "opf.schema.json#/$defs/TagStyle/additionalProperties"
+    },
+    {
+      "id": "core.valid.comments",
+      "file": "core/valid/comments.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Comments about a block, a slide and the whole deck, with a reply and a resolved mark.",
+      "basis": "opf.schema.json#/$defs/Comment"
+    },
+    {
+      "id": "core.valid.comment-target-unknown",
+      "file": "core/valid/comment-target-unknown.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A comment on a block that is gone is a warning at most: the deck is still valid.",
+      "basis": "docs/comments.md"
+    },
+    {
+      "id": "core.invalid.comment-block-and-slide",
+      "file": "core/invalid/comment-block-and-slide.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/comments/0/slide" },
+      "description": "A comment is about a block or a slide, never both.",
+      "basis": "docs/comments.md"
+    },
+    {
+      "id": "core.invalid.comment-without-author",
+      "file": "core/invalid/comment-without-author.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/comments/0" },
+      "description": "A comment names its author.",
+      "basis": "opf.schema.json#/$defs/Comment"
+    },
+    {
+      "id": "core.valid.extends",
+      "file": "core/valid/extends.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A theme, a color scheme and a font scheme that build on another record and write only what differs.",
+      "basis": "docs/extends.md"
+    },
+    {
+      "id": "core.valid.extends-missing",
+      "file": "core/valid/extends-missing.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A record it builds on that is not found is a warning at most: the deck is still valid.",
+      "basis": "docs/extends.md"
+    },
+    {
+      "id": "core.invalid.extends-loop",
+      "file": "core/invalid/extends-loop.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/colorSchemes/acme/extends" },
+      "description": "Records may not build on each other in a circle.",
+      "basis": "docs/extends.md"
+    },
+    {
+      "id": "core.invalid.extends-layout",
+      "file": "core/invalid/extends-layout.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/mine" },
+      "description": "A layout does not build on another layout.",
+      "basis": "docs/extends.md"
     }
   ]
 }

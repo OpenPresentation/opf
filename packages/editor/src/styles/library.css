@@ -1,7 +1,6 @@
 /* CE-22: the library browser (src/library-panel.js). The drawings of a theme, color scheme and layout are in design-menu.css. */
 .opf-library,
-.opf-library *,
-.opf-library-head * { box-sizing: border-box; }
+.opf-library * { box-sizing: border-box; }
 .opf-library [hidden] { display: none; }
 
 .opf-library {
@@ -13,8 +12,7 @@
   font: 14px/1.4 var(--opf-ui-font);
 }
 .opf-library button,
-.opf-library select,
-.opf-library-head button {
+.opf-library select {
   min-height: 36px;
   padding: 6px 12px;
   border: 1px solid var(--opf-ui-border);
@@ -24,11 +22,12 @@
   font: inherit;
   cursor: pointer;
 }
-.opf-library button:hover:not(:disabled),
-.opf-library-head button:hover { background: var(--opf-ui-muted); }
+.opf-library button:hover:not(:disabled) { background: var(--opf-ui-muted); }
 .opf-library button:disabled { cursor: not-allowed; opacity: 0.6; }
-.opf-library :focus-visible,
-.opf-library-head :focus-visible { outline: 2px solid var(--opf-ui-ring); outline-offset: 2px; }
+.opf-library :focus-visible { outline: 2px solid var(--opf-ui-ring); outline-offset: 2px; }
+
+/* In a tab of the Studio, which has no space of its own around a host's panel. */
+.opf-studio-tabpanel .opf-library { padding: 14px 16px; }
 
 .opf-library-kinds { display: flex; flex: none; flex-wrap: wrap; gap: 6px; }
 .opf-library-kinds button[aria-pressed="true"] { border-color: var(--opf-ui-ring); background: var(--opf-ui-muted); font-weight: 600; }
@@ -100,29 +99,8 @@
 .opf-library-type > :first-child { font-size: 32px; line-height: 1.1; }
 .opf-library-foot { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
 
-.opf-library-dialog {
-  width: min(940px, 94vw);
-  max-width: 94vw;
-  height: min(760px, 88dvh);
-  max-height: 88dvh;
-  margin: auto;
-  padding: 18px;
-  box-sizing: border-box;
-  border: 1px solid var(--opf-ui-border);
-  border-radius: var(--opf-ui-radius-lg);
-  background: var(--opf-ui-surface);
-  color: var(--opf-ui-fg);
-  box-shadow: var(--opf-ui-shadow-pop);
-}
-.opf-library-dialog[open] { display: flex; flex-direction: column; gap: 12px; }
-.opf-library-dialog::backdrop { background: color-mix(in srgb, var(--opf-ui-fg) 36%, transparent); }
-.opf-library-dialog > .opf-library { flex: 1; }
-.opf-library-head { display: flex; flex: none; align-items: center; justify-content: space-between; font: 14px/1.4 var(--opf-ui-font); }
-.opf-library-head h2 { margin: 0; font: 600 18px/1.3 var(--opf-ui-font); }
-
 @media (pointer: coarse) {
   .opf-library button,
   .opf-library select,
-  .opf-library-search,
-  .opf-library-head button { min-height: 44px; }
+  .opf-library-search { min-height: 44px; }
 }

@@ -324,10 +324,7 @@
           "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
           "colorScheme": "gazette",
           "fontScheme": "lora-figtree",
-          "background": {
-            "type": "theme",
-            "slot": "light1"
-          },
+          "background": "light1",
           "dimensions": "widescreen",
           "variants": [
             {
@@ -731,8 +728,8 @@
           "name": "Lora and Figtree",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Lora",
-          "minor": "Figtree",
+          "heading": "Lora",
+          "body": "Figtree",
           "textSample": "A story worth telling",
           "type": "serif",
           "summary": "A calligraphic serif heading over a friendly geometric sans body.",

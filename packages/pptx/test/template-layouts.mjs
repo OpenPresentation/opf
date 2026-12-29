@@ -37,7 +37,7 @@ for (const id of ['process', 'vertical-process', 'org-chart', 'hierarchy', 'venn
 }
 for (const entry of layoutIndex.records) {
   const {$schema, id, ...record} = JSON.parse(await readFile(new URL('../../gallery/catalog/layouts/' + entry.file, import.meta.url), 'utf8'));
-  assert.equal($schema, 'https://openpresentation.org/schema/opf-layout/v2');
+  assert.equal($schema, 'https://openpresentation.org/schema/opf-layout/v1');
   assert.equal(id, entry.id, entry.file + ' retains its authoritative identity');
   assert.equal(record.name, entry.name);
   assert.deepEqual(templates[id], record, id + ': the complete compiled record matches the authoritative source');
@@ -333,7 +333,7 @@ assert.deepEqual(diagnostics.filter(item => /layout|region|packaging/.test(item.
   for (const contentBox of [undefined, true]) {
   const twoLines = layout => block => block.text !== undefined ? {text: 'First line.\nSecond line.', surface: contentBox || templates[layout].design?.surface === 'card' ? 'card' : 'none'} : block;
   const deck = {name: 'Bands', catalogs: {custom: {layouts: templates}}, design: {...(contentBox !== undefined ? {surface: 'card'} : {}), footer: {start: {text: 'Board review'}, end: {text: '{{slide.number}}'}}},
-    slides: contentSlides().map(slide => ({...slide, title: templates[slide.layout].name, subtitle: 'Subtitle', blocks: [{image: {src: square}, placement: band}, ...(slide.blocks ?? []).map(twoLines(slide.layout))]}))};
+    slides: contentSlides().map(slide => ({...slide, title: templates[slide.layout].name, subtitle: 'Subtitle', blocks: [{image: { src: square, placement: band }}, ...(slide.blocks ?? []).map(twoLines(slide.layout))]}))};
   const {entries: parts} = await exportDeck(deck);
   const emu = value => Math.round(value * 9525), boxOf = box => [box.x, box.y, box.width, box.height].map(emu);
   let compared = 0;

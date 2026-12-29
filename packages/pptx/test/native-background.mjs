@@ -21,7 +21,7 @@ for(const group of manifest.groups) {
  const source=JSON.parse(await readFile(new URL(group.source,root)));
  // The opacity group keeps a native reference for a gradient with no stops (transparent). A gradient needs two stops (FA-07), so
  // the exporter is given a fully transparent solid fill for that slide and the preview renders the legacy source unvalidated.
- const exportable={...source,slides:source.slides.map(slide=>(slide.design?.background?.gradient?.stops?.length??2)<2?{...slide,design:{...slide.design,background:{type:'solid',color:'#FFFFFF',opacity:0}}}:slide)};
+ const exportable={...source,slides:source.slides.map(slide=>(slide.design?.background?.gradient?.stops?.length??2)<2?{...slide,design:{...slide.design,background:{ color: '#FFFFFF', opacity: 0 }}}:slide)};
  const restored=await fromPptx(await toPptx(exportable));
  assert.ok(restored.slides.every(slide=>!slide.title&&!slide.blocks),'Blank slides remain blank after this exporter round-trips');
  for(let i=0;i<group.pngs.length;i++) {

@@ -33,10 +33,10 @@ describe("schema errors name the form the value chose", () => {
     assert.deepEqual(error.validation.alternatives, ["TableCellValue: must be string, number, boolean, null or array"]);
   });
 
-  test("an object cell without 'value' names the styled form's missing field", () => {
+  test("an object cell without content names the fields that can hold it", () => {
     const deck = { name: "No value", slides: [{ table: { columns: ["A"], rows: [[{ style: { align: "end" } }]] } }] };
     const messages = schemaErrors(deck).map((error) => [error.path, error.message]);
-    assert.deepEqual(messages, [["/slides/0/table/rows/0/0", "must have required property 'value'"]]);
+    assert.deepEqual(messages, [["/slides/0/table/rows/0/0", "must have required property 'value', 'icon' or 'paragraphs'"]]);
   });
 
   test("a value that fits no form keeps the union, named by the types it accepts", () => {

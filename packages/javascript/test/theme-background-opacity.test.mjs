@@ -19,21 +19,21 @@ const check = (background, expected) => {
 
 test('theme-slot opacity is typed consistently in public Node, browser and theme-catalog validation', () => {
   for (const slot of ['light1', 'light2', 'dark1', 'dark2']) {
-    check({ type: 'theme', slot }, true);
-    for (const opacity of [0, .25, .5, 1]) check({ type: 'theme', slot, opacity }, true);
+    check(slot, true);
+    for (const opacity of [0, .25, .5, 1]) check({ color: slot, opacity }, true);
   }
 });
 
 test('theme-slot opacity rejects values outside 0..1 and non-numbers', () => {
   for (const opacity of [-.01, 1.01, '0.25', null, false, {}, []]) {
-    check({ type: 'theme', slot: 'dark1', opacity }, false);
+    check({ color: 'dark1', opacity }, false);
   }
 });
 
 test('adding the supported property preserves strict document-background vocabulary', () => {
-  for (const extra of [{ opactiy: .25 }, { color: '#123456' }, { unexpected: true }]) {
+  for (const extra of [{ opactiy: .25 }, { gradient: 'none' }, { unexpected: true }]) {
     for (const run of [validate, browserValidate]) {
-      const result = run(deck({ type: 'theme', slot: 'dark1', opacity: .25, ...extra }), { only: ['format'] });
+      const result = run(deck({ color: 'dark1', opacity: .25, ...extra }), { only: ['format'] });
       assert.equal(result.schemaValid, false);
       assert.ok(result.findings.some(finding => finding.ruleId === 'opf/schema' && finding.path.endsWith(`/${Object.keys(extra)[0]}`)));
     }

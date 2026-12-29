@@ -10,11 +10,11 @@ const slide = {title: 'T'};
 
 test('solid, gradient and pattern background colors accept ColorRef forms', () => {
   for (const background of [
-    {type: 'solid', color: 'var:brand'},
-    {type: 'solid', color: 'accent2'},
-    {type: 'solid', color: 'primary', opacity: 0.5},
-    {type: 'gradient', gradient: {angle: 90, stops: [{color: 'accent1', position: 0}, {color: 'var:brand', position: 1}]}},
-    {type: 'pattern', pattern: {preset: 'pct5', foregroundColor: 'text', backgroundColor: 'var:brand'}},
+    'var:brand',
+    'accent2',
+    {color: 'primary', opacity: 0.5},
+    {gradient: {angle: 90, stops: [{color: 'accent1', position: 0}, {color: 'var:brand', position: 1}]}},
+    {pattern: {preset: 'pct5', foregroundColor: 'text', backgroundColor: 'var:brand'}},
   ]) {
     const result = check({name: 'Deck', variables: {brand: '#B42318'}, design: {background}, slides: [slide]});
     assert.equal(result.valid, true, JSON.stringify(background));

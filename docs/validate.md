@@ -6,7 +6,9 @@
 
 For repeated editing-session reviews, `createValidator()` returns `{ validate, clear, cache }`. Its `validate(input, options)` runs the same complete selected checks and rebuilds every finding, fix and source location. It can reuse only equivalent derived slide geometry. Plain `validate()` always starts cold and remains the comparison oracle. In Node, each session has the same default gallery registration as Node `validate()`; the browser/worker session registers no catalog unless the host passes one. An explicit `catalogs: []` disables the Node fallback for that call, and custom catalogs are passed through unchanged.
 
-The session cache retains detached plain data for at most 64 slide compositions and 8 MiB of logical keys/data, including at most 2 MiB of shared exact keys. These are retention limits, not measured JavaScript heap sizes. Global metadata/catalog/options changes invalidate the cache; slide order, IDs, prior section/citation/message context and each chart/table's referenced data are part of equivalence. An oversized or opaque input and a failed composition are checked cold. Keys share one current-deck snapshot and prefix tokens rather than copying the whole deck into every entry.
+The session cache retains detached plain data for as many slide compositions as the deck has slides, so a review of a long deck after a small edit composes only what the edit touched. Its limits grow with the deck: 64 to 2,000 slides, 8 to 96 MiB of logical keys/data (64 KiB for each slide), of which 2 to 16 MiB are shared exact keys; `checker.cache` reports the current ones. A deck over the limits keeps its first slides. These are retention limits, not measured JavaScript heap sizes. Global metadata/catalog/options changes invalidate the cache; slide order, IDs, prior section/citation/message context and each chart/table's referenced data are part of equivalence. An oversized or opaque input and a failed composition are checked cold. Keys share one current-deck snapshot and prefix tokens rather than copying the whole deck into every entry.
+
+`checker.prepare(input, options)` does the expensive part of a check in steps, for a long deck that is opened in a page a person is already using: `prepare(...).step(stop)` works until `stop()` returns true, and returns true itself when nothing is left. Call it from successive tasks, then call `validate` with the same input and options: it finds the work done. Skipping it changes only the time, never the report.
 
 Keep host measurement callbacks and lazy catalog loaders deterministic until `checker.clear()` or their identity changes. Clear after their backing fonts, icons or diagram engines load/change. The editor workspace does this for font readiness; custom hosts call `panel.invalidate()` before scheduling a review after other external resource changes. This cache does not certify native output or replace visual review.
 
@@ -244,11 +246,11 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/video-trim-order`](#opfvideo-trim-order) | Format | error | structure | A clip's trim stops before it starts. |
 | [`opf/slide-link-unknown`](#opfslide-link-unknown) | Format | error | structure | A link names a slide the document does not have. |
 | [`opf/caption-unsupported-payload`](#opfcaption-unsupported-payload) | Format | error | structure | A caption is on a payload that cannot carry one. |
-| [`opf/image-option-unsupported-payload`](#opfimage-option-unsupported-payload) | Format | error | structure | An image option is on a payload that is not an image. |
+| [`opf/image-option-unsupported-payload`](#opfimage-option-unsupported-payload) | Format | error | structure | A picture or shape option is on a payload that takes none. |
 | [`opf/chip-unsupported-payload`](#opfchip-unsupported-payload) | Format | error | structure | An icon look with no icon is on a block that draws no icons. |
 | [`opf/text-option-unsupported-payload`](#opftext-option-unsupported-payload) | Format | error | structure | A typography option is on a payload that has no text. |
 | [`opf/align-unsupported-payload`](#opfalign-unsupported-payload) | Format | error | structure | An align option is on a block that has no text alignment. |
-| [`opf/shape-option-unsupported-payload`](#opfshape-option-unsupported-payload) | Format | error | structure | A shape option is on a payload that is not a shape block. |
+| [`opf/shape-option-unsupported-payload`](#opfshape-option-unsupported-payload) | Format | error | structure | `hidden` is on a block that is not a shape. |
 | [`opf/shape-adjust-unknown`](#opfshape-adjust-unknown) | Format | warning | structure | An adjust value names a guide the preset does not have. |
 | [`opf/shape-adjust-range`](#opfshape-adjust-range) | Format | warning | structure | An adjust value is outside the range of the preset's handle. |
 | [`opf/surface-ignored`](#opfsurface-ignored) | Format | warning | structure | A surface is written where it cannot be drawn. |
@@ -270,7 +272,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/number-format-invalid`](#opfnumber-format-invalid) | Format | error | structure | A number format cannot be read. |
 | [`opf/variable-invalid-value`](#opfvariable-invalid-value) | Format | error | structure | A variable value does not match its declared type. |
 | [`opf/variable-unknown-builtin`](#opfvariable-unknown-builtin) | Format | error | structure | A token names a built-in variable that does not exist. |
-| [`opf/table-highlight-unknown-name`](#opftable-highlight-unknown-name) | Format | error | structure | A table highlight names a row the table does not have. |
+| [`opf/table-highlight-unknown-name`](#opftable-highlight-unknown-name) | Format | error | structure | A table highlight names a row or column the table does not have. |
 | [`opf/table-color-scale-unknown-column`](#opftable-color-scale-unknown-column) | Format | error | structure | A table color scale names a column the table does not have. |
 | [`opf/chart-highlight-unknown-name`](#opfchart-highlight-unknown-name) | Format | error | structure | A chart highlight names a series or category the chart does not have. |
 | [`opf/diagram-highlight-unknown-name`](#opfdiagram-highlight-unknown-name) | Format | error | structure | A diagram highlight names a node, set or link the diagram does not have. |
@@ -287,6 +289,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/undeclared-catalog`](#opfundeclared-catalog) | Format | error | structure | A reference names a catalog group the document does not declare. |
 | [`opf/asset-reference`](#opfasset-reference) | References | error | structure | An `asset:` reference names an asset that is not in the registry. |
 | [`opf/asset-cycle`](#opfasset-cycle) | References | error | structure | Asset references form a cycle. |
+| [`opf/asset-drawing`](#opfasset-drawing) | References | warning | structure | The `drawing` of an asset cannot be drawn in the deck's colors. |
 | [`opf/embedded-data-inline`](#opfembedded-data-inline) | References | warning | structure | An embedded file is written inside a slide instead of in `assets`. |
 | [`opf/assets-not-last`](#opfassets-not-last) | References | info | structure | `assets` is not the last key of the document. |
 | [`opf/catalog-record`](#opfcatalog-record) | References | error | structure | An embedded or registered catalog record is invalid. |
@@ -297,6 +300,8 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/unused-reference`](#opfunused-reference) | References | warning | structure | A reference is never cited. |
 | [`opf/chip-unused`](#opfchip-unused) | References | warning | structure | A list's or group's icon look has no icon under it. |
 | [`opf/unused-dataset`](#opfunused-dataset) | References | warning | structure | A dataset is never used. |
+| [`opf/extends-chain`](#opfextends-chain) | References | error | structure | A theme, color scheme or font scheme builds on itself, or on a chain of more than eight others. |
+| [`opf/comment-target-unknown`](#opfcomment-target-unknown) | References | warning | structure | A comment is about a block or slide the document does not have. |
 | [`opf/icon-unknown`](#opficon-unknown) | References | warning | structure | An icon names a set or an icon that does not exist. |
 | [`opf/icon-invalid`](#opficon-invalid) | References | warning | structure | The SVG of an icon cannot be drawn as an icon. |
 | [`opf/unknown-beat`](#opfunknown-beat) | References | warning | structure | A slide names a beat its narrative does not define. |
@@ -485,9 +490,9 @@ Default severity: **error**. Cost: structure. A caption is on a payload that can
 
 ### `opf/image-option-unsupported-payload`
 
-Default severity: **error**. Cost: structure. An image option is on a payload that is not an image.
+Default severity: **error**. Cost: structure. A picture or shape option is on a payload that takes none.
 
-**Why.** `fit`, `focus`, the image treatments (`shape`, `adjust`, `stroke`, `opacity`, `recolor`, `overlay`, `aspectRatio`), `size`, `placement` and `portrait` describe how a picture is drawn; a group, text or chart block has no picture for them to apply to. A shape block takes `shape`, `adjust`, `stroke`, `opacity`, `aspectRatio` and `size` too.
+**Why.** `size` is only valid on an image or shape block, and `shape` makes a block a shape: beside another payload, or on a group, it is a mistake. To cut a picture to an outline, write the outline inside the picture (`image.shape`).
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -517,9 +522,9 @@ Default severity: **error**. Cost: structure. An align option is on a block that
 
 ### `opf/shape-option-unsupported-payload`
 
-Default severity: **error**. Cost: structure. A shape option is on a payload that is not a shape block.
+Default severity: **error**. Cost: structure. `hidden` is on a block that is not a shape.
 
-**Why.** `fill`, `style`, `rotate`, `flip`, `anchor`, `padding`, `textDirection`, `alt`, `decorative`, `hidden`, `link` and the effects (`shadow`, `innerShadow`, `glow`, `softEdge`, `reflection`, `blur`) describe how a shape block is drawn; a text, chart or image block, or a group, has no shape for them to apply to.
+**Why.** `hidden` keeps a shape block in the file without drawing it; a text, chart or image block, or a group, has no such switch. Everything else about a shape is written inside `shape`.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -527,7 +532,7 @@ Default severity: **error**. Cost: structure. A shape option is on a payload tha
 
 Default severity: **warning**. Cost: structure. An adjust value names a guide the preset does not have.
 
-**Why.** Each preset has its own adjust handles (DrawingML's avLst guides: `adj`, `adj1`, `adj2`, ...); a name the preset does not have changes nothing, and a custom `path` has none. The preset's default is drawn.
+**Why.** Each preset has its own adjust handles (DrawingML's avLst guides: `adj`, `adj1`, `adj2`, ...); a name the preset does not have changes nothing, and an outline of your own (`shape.path`) has none. The preset's default is drawn.
 
 **Basis.** ECMA-376 Part 1, 20.1.10.56 (ST_ShapeType) and presetShapeDefinitions.xml
 
@@ -545,7 +550,7 @@ Default severity: **warning**. Cost: structure. An adjust value is outside the r
 
 Default severity: **warning**. Cost: structure. A surface is written where it cannot be drawn.
 
-**Why.** The `surface` of a block is not drawn inside a block or group on the emphasis surface (`none` there is not reported; one in a layout region on it is reported by composition as opf/unresolved-content), on a shape block (it draws its own fill and outline) or on a placed block (drawn at a slide edge); the `opacity` of a surface with no fill, variant or preset, or with `fill: "none"`, changes nothing. A card's corner `radius` (in `design.card` or on a `preset: "card"` surface) changes nothing where the card's shape, read from the slide, its layout record, the deck or the theme, is not `roundRect`.
+**Why.** The `surface` of a block is not drawn inside a block or group on the emphasis surface (`none` there is not reported; one in a layout region on it is reported by composition as opf/unresolved-content), on a shape block (it draws its own fill and outline) or on a placed block (drawn at a slide edge); the `opacity` of a surface with no fill, variant or preset, or with `fill: "none"`, changes nothing. A card's corner `radius` (in `design.card` or on a `preset: "card"` surface) changes nothing where the card's shape, read from the slide, its layout record, the deck or the theme, is not `roundedRectangle`.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -561,7 +566,7 @@ Default severity: **warning**. Cost: structure. A hidden shape carries a link.
 
 Default severity: **warning**. Cost: structure. A custom path is written on a grid far larger than the 0 to 1 box.
 
-**Why.** A custom `path` without a `viewBox` is drawn in a 0 to 1 box stretched to the frame. Coordinates from 0 to 100 (or an icon's 0 to 24) put the outline far outside the frame, so it floods the slide or is not seen, with no other sign. Give the path a `viewBox` for its own grid, or write it from 0 to 1.
+**Why.** A custom `shape.path` without a `viewBox` is drawn in a 0 to 1 box stretched to the frame. Coordinates from 0 to 100 (or an icon's 0 to 24) put the outline far outside the frame, so it floods the slide or is not seen, with no other sign. Give the path a `viewBox` for its own grid, or write it from 0 to 1.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -697,9 +702,9 @@ Default severity: **error**. Cost: structure. A token names a built-in variable 
 
 ### `opf/table-highlight-unknown-name`
 
-Default severity: **error**. Cost: structure. A table highlight names a row the table does not have.
+Default severity: **error**. Cost: structure. A table highlight names a row or column the table does not have.
 
-**Why.** `table.highlight` emphasizes body rows by their first-column text; a name that matches no row highlights nothing, so the table is not drawn as authored.
+**Why.** `table.highlight` emphasizes body rows by their first-column text and columns by their header text; a name that matches none highlights nothing, so the table is not drawn as authored.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -838,6 +843,14 @@ Default severity: **error**. Cost: structure. Asset references form a cycle.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
+### `opf/asset-drawing`
+
+Default severity: **warning**. Cost: structure. The `drawing` of an asset cannot be drawn in the deck's colors.
+
+**Why.** A drawing follows the color scheme and the background of each slide only when every color in it is the name of a scheme color and every element has a native PowerPoint shape that looks the same. With anything else in it the asset's `src` is drawn, in its own colors.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
 ### `opf/embedded-data-inline`
 
 Default severity: **warning**. Cost: structure. An embedded file is written inside a slide instead of in `assets`.
@@ -923,6 +936,22 @@ Default severity: **warning**. Cost: structure. A list's or group's icon look ha
 Default severity: **warning**. Cost: structure. A dataset is never used.
 
 **Why.** A dataset no chart or table references is not drawn anywhere.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/extends-chain`
+
+Default severity: **error**. Cost: structure. A theme, color scheme or font scheme builds on itself, or on a chain of more than eight others.
+
+**Why.** A record with `extends` takes what it does not write from the record it names. A chain that comes back to a record it already has, or goes on past eight, never reaches a record that is whole. The slides draw with what the chain gives before that point.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/comment-target-unknown`
+
+Default severity: **warning**. Cost: structure. A comment is about a block or slide the document does not have.
+
+**Why.** A comment names its block or slide by `id`. When nothing has that id, a tool cannot show where the comment belongs. The slides draw the same.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -1163,7 +1192,7 @@ Default severity: **info**. Cost: structure. The presentation does not declare i
 
 Default severity: **warning**. Cost: structure. A chart option cannot be shown by the chart type.
 
-**Why.** An axis title, legend, data label, highlight or colorBy option the chart type (or the rest of the chart) does not support is adapted by every engine, so the chart is not drawn exactly as authored.
+**Why.** An axis title or end, legend, data label, highlight or colorBy option the chart type (or the rest of the chart) does not support is adapted by every engine, so the chart is not drawn exactly as authored.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -1245,7 +1274,7 @@ Default severity: **info**. Cost: composition. An icon chip is drawn otherwise t
 
 Default severity: **warning**. Cost: composition. A composition.headingGap moves nothing.
 
-**Why.** `composition.headingGap` is the space between a slide's heading group and the body under it. It has no effect in a group's composition, beside a title placed at the start (`design.title.position: "start"`), on a slide with no tag, title or subtitle, on a cover (a slide with no body), and on a layout whose rows beside the title hold other regions or that has no title region. The first two are found from the document alone, the others when the slide is composed.
+**Why.** `composition.headingGap` is the space between a slide's heading group and the body under it. It has no effect in a group's composition, beside a title placed at the start (`design.title.position: "start"`), with a hidden title (`design.title.hidden: true`), on a slide with no tag, title or subtitle, on a cover (a slide with no body), and on a layout whose rows beside the title hold other regions or that has no title region. The first two are found from the document alone, the others when the slide is composed.
 
 ### `opf/arrangement-adapted`
 
@@ -1297,7 +1326,7 @@ Default severity: **warning**. Cost: structure. Text uses a font family that is 
 
 **Why.** The font scheme is the deck's font choice. A run that names another family will not follow a font-scheme change, may be missing on the viewer's machine, and breaks the deck's typographic consistency.
 
-**Approximations.** Compares the run's fontFamily (case-insensitively) with the heading, body, code and accent families of the slide's resolved font scheme and the scheme's major/minor fonts. Families that the host substitutes are still different names here.
+**Approximations.** Compares the run's fontFamily (case-insensitively) with the heading, body, code and accent families of the slide's resolved font scheme. Families that the host substitutes are still different names here.
 
 ### `opf/image-resolution`
 
@@ -1442,21 +1471,21 @@ Default severity: **warning**. Cost: structure. A text option has nothing to act
 
 Default severity: **warning**. Cost: structure. The header's or footer's size is under the readability floor.
 
-**Why.** design.footer.fontSize and design.header.fontSize are in points; a size under the slide's readability floor (composition.minFontSizePx, 16 reference pixels or 12 points by default) is drawn at the floor, so the text is larger than written.
+**Why.** design.footer.fontSize and design.header.fontSize are in points; a size under the slide's readability floor (composition.minFontSize, 12 points by default) is drawn at the floor, so the text is larger than written.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
-**Approximations.** Checks the slide's and the deck's design.header and design.footer on the slides that draw them against the slide's own composition.minFontSizePx; a size a theme or layout record sets, and a floor they set, are not checked.
+**Approximations.** Checks the slide's and the deck's design.header and design.footer on the slides that draw them against the slide's own composition.minFontSize; a size a theme or layout record sets, and a floor they set, are not checked.
 
 ### `opf/tag-size-raised`
 
 Default severity: **warning**. Cost: structure. The tag's size is under the readability floor.
 
-**Why.** design.tag.fontSize is in points; a size under the slide's readability floor (composition.minFontSizePx, 16 reference pixels or 12 points by default) is drawn at the floor, so the tag is larger than written.
+**Why.** design.tag.fontSize is in points; a size under the slide's readability floor (composition.minFontSize, 12 points by default) is drawn at the floor, so the tag is larger than written.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
-**Approximations.** Checks the slide's and the deck's design.tag against the slide's own composition.minFontSizePx; a size a theme or layout record sets, and a floor they set, are not checked.
+**Approximations.** Checks the slide's and the deck's design.tag against the slide's own composition.minFontSize; a size a theme or layout record sets, and a floor they set, are not checked.
 
 ### `opf/chart-value-not-numeric`
 
@@ -1534,7 +1563,7 @@ Default severity: **warning**. Cost: structure. A metric's number format prints 
 
 Default severity: **warning**. Cost: structure. A data source holds a credential.
 
-**Why.** A data source says where data lives and never holds credentials. A `src` with a user and password, or a query parameter named like a key or a token, writes a secret into a document that is shared, versioned and exported. Keep the secret in the host's own store and name the connection in `connector` or `extensions`.
+**Why.** A data source says where data lives and never holds credentials. A `src` with a user and password, or a query parameter named like a key or a token, writes a secret into a document that is shared, versioned and exported. Keep the secret in the host's own store and name the connection in `kind` or `extensions`.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -1752,7 +1781,7 @@ Default severity: **info**. Cost: structure. A combo chart plots a series on a s
 
 **Basis.** Stephen Few, Show Me the Numbers (2012), on dual-scaled graphs.
 
-**Approximations.** Reports a `combo` chart whose `secondaryAxis` names at least one plotted line series (the axis core resolves). A combo chart on one axis is not reported.
+**Approximations.** Reports a `combo` chart with at least one plotted line series on `axis` "secondary" (the axis core resolves). A combo chart on one axis is not reported.
 
 ### `opf/chart-pie-many-slices`
 

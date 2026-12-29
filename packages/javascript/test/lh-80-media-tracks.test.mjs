@@ -22,7 +22,7 @@ test('LH-80: the first block\'s picture takes a bled, cover-cropped track at the
   assert.equal(result.track.path, 'slides.0.blocks.0');
   assert.ok(result.track.size >= 0.35 && result.track.size <= 0.5, `${result.track.size}`);
   assert.equal(image.image.fit, 'cover');
-  assert.deepEqual(image.image.placement, { edge: 'left', size: result.track.size, inset: false, path: 'slides.0.blocks.0.placement', automatic: true });
+  assert.deepEqual(image.image.placement, { edge: 'left', size: result.track.size, inset: false, path: 'slides.0.blocks.0.image.placement', automatic: true });
   assert.deepEqual(image.image.box, { x: 0, y: 0, width: 1280 * result.track.size, height: 720 }, 'full height, bled to the slide edges');
   for (const item of result.items.filter((entry) => entry.field !== 'image')) assert.ok(item.box.x >= image.image.box.width, `${item.field} beside the track`);
   assert.deepEqual(findings(result), []);
@@ -53,7 +53,7 @@ test('LH-80: a portrait picture takes a narrower track than a landscape one; a v
 });
 
 test('LH-80: an authored fit, frame, placement, layout, weights or a second picture keep the composition as before', () => {
-  const blocks = (image) => [{ image: svg(1600, 1000), ...image }, { text: paragraph }];
+  const blocks = (image) => [{ image: { src: svg(1600, 1000), ...image } }, { text: paragraph }];
   assert.equal(composeSlide({ title: 'T', blocks: blocks({ fit: 'contain' }) }).track, undefined);
   assert.equal(composeSlide({ title: 'T', design: { image: { fit: 'contain' } }, blocks: blocks({}) }).track, undefined);
   assert.equal(composeSlide({ title: 'T', blocks: blocks({ shape: 'ellipse' }) }).track, undefined);

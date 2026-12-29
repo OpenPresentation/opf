@@ -49,7 +49,7 @@ for (const [family, text] of samples) {
 
 // Only a face whose license allows it is cut: a Reserved Font Name in the face's name (Carlito), a host's own face, or an
 // fsType that forbids subsetting keeps the whole face.
-const carlito = toSvg({ name: 'Carlito', design: { fontScheme: 'x-one' }, catalogs: { custom: { fontSchemes: { 'x-one': { name: 'Carlito', app: 'powerpoint', scriptGroup: 'latin', languages: [], major: 'Carlito', minor: 'Carlito', textSample: 'x', type: 'sans-serif' } } } }, slides: [{ title: 'Quarterly review' }] }, 1, { fonts });
+const carlito = toSvg({ name: 'Carlito', design: { fontScheme: 'x-one' }, catalogs: { custom: { fontSchemes: { 'x-one': { name: 'Carlito', app: 'powerpoint', scriptGroup: 'latin', languages: [], heading: 'Carlito', body: 'Carlito', textSample: 'x', type: 'sans-serif' } } } }, slides: [{ title: 'Quarterly review' }] }, 1, { fonts });
 const carlitoFaces = embedded(carlito).filter((face) => face.family === 'Carlito');
 assert.ok(carlitoFaces.length > 0 && carlitoFaces.every((face) => Buffer.compare(Buffer.from(face.data), Buffer.from(whole(face))) === 0), 'Carlito reserves its name: embedded whole');
 const roboto = fonts.registry.exportFaces().find((face) => face.family === 'Roboto').data;
@@ -73,7 +73,7 @@ assert.equal(faces.length, cutFaces.length, `the PDF embeds the ${cutFaces.lengt
   const { toHtml } = await import('../dist/element.js');
   const titles = ['One', 'Two', 'Three'], bodies = ['Measured body', 'Other words here', 'Zebra quiz 42%'];
   // Roboto inline: toHtml here registers no catalog, so the id 'roboto' drew the engine default (Intos until DD-07b, then studio's smaller Figtree).
-  const page = { name: 'Shared', design: { fontScheme: { major: 'Roboto', minor: 'Roboto' } }, slides: titles.map((title, index) => ({ title, text: bodies[index] })) };
+  const page = { name: 'Shared', design: { fontScheme: { heading: 'Roboto', body: 'Roboto' } }, slides: titles.map((title, index) => ({ title, text: bodies[index] })) };
   const shared = toHtml(page, '1-', {fonts, fontMode: 'shared'}), whole = toHtml(page, '1-', {fonts, fontMode: 'shared', renderOptions: { subsetFonts: false }});
   const sharedFaces = embedded(shared);
   assert.deepEqual(sharedFaces.map((face) => face.weight).sort(), [400, 700], 'Roboto regular and bold, once for the page');
