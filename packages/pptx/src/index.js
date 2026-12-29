@@ -98,7 +98,7 @@ import {applyBubbleOpacity, applyFilledRadarOpacity, applyPointNameLabels, delet
 import {applyStockConstruct} from './chart-stock.js';
 import {applyChartErrorBars, applyChartOffset, designerErrorColor, readNativeErrorBars, readNativeOffset, withErrorBarGray} from './chart-error-bars.js';
 import {joinPointSeries, splitPointSeries, writePointSeriesWorkbook} from './chart-point-series.js';
-import {attachChartPictures, readChartPictures} from './chart-pictures.js';
+import {attachChartPictures, drawnWrongInKeynote, hasChangeBracket, readChartPictures, writeTableFallbacks} from './chart-pictures.js';
 import {orderChartSeries} from './chart-order.js';
 import {markLoneLinePoints} from './chart-lone-points.js';
 import {curvedTextName, curvedTextRecord, drawEffects, lineXml, linkShapeBlocks, shapeBlockRecord, writeShapeBlocks} from './shape-blocks.js';
@@ -596,6 +596,7 @@ async function writeDeck(input, options) {
   context.overlayGroups = [];
   // OPF 0.40: the tables with icons in their cells, frame name to table path, and what each icon says, by its path (groupTableIcons).
   context.tableIconGroups = new Map();
+  context.tableIconLines = new Map();
   context.chartOverlayGroups = new Map();
   // OPF 0.40 (opf#1955): the frame of each chart by its path, and the overlay shapes that stand at a point of a chart, by name.
   context.chartFrames = new Map();
@@ -6469,7 +6470,10 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
   }));
   const objectName = `OPF table ${context.tableHeaders.size + 1}`;
   context.tableHeaders.set(objectName, hasHeaders);
-  if (layout.rows.some(row => row.cells.some(cell => cell.icon))) context.tableIconGroups.set(objectName, String(path));
+  if (layout.rows.some(row => row.cells.some(cell => cell.icon))) {
+    context.tableIconGroups.set(objectName, String(path));
+    context.tableIconLines.set(objectName, layout.rows.flatMap(row => row.cells).filter(cell => cell.icon && cell.fit?.lines?.length > 1).map(cell => cell.fit.lines.map(line => String(line.text ?? line))));
+  }
   if (table?.colorScale) context.colorRamps.add(objectName);
   recordPayloadData(context, objectName, 'table', presentation, path, layout);
   // FA-27: the table's text alternative (the frame's descr; the empty string is PowerPoint's decorative marker).
@@ -9111,15 +9115,19 @@ async function normalizePptxZip(entries, context) {
     if (pictures.size && !/<Default\b[^>]*\bExtension="png"/i.test(types)) output['[Content_Types].xml'] = [encodeText(types.replace(/(<Types\b[^>]*>)/, '$1<Default Extension="png" ContentType="image/png"/>')), output['[Content_Types].xml'][1]];
   }
   // opf#1541, opf#1494: for Keynote, a picture beside each live chart Keynote draws wrong: one that mixes chart groups for its bands,
-  // target or reference lines, or whose colored points became series of their own (above).
+  // target or reference lines, whose colored points became series of their own (above), or whose finished part Keynote reads otherwise.
   const pictures = new Map();
   for (const [name, chart] of context.classicCharts) {
-    if (!chart.mixed && !splitCharts.has(chartPartOf(output, chart.part, name))) continue;
+    const part = chartPartOf(output, chart.part, name);
+    if (!chart.mixed && !splitCharts.has(part) && !(part && drawnWrongInKeynote(decodeText(output[part][0]))) && !hasChangeBracket(decodeText(output[chart.part][0]), name)) continue;
     const png = await chart.draw();
     if (png) pictures.set(name, {part: chart.part, png});
   }
   if (pictures.size) attachChartPictures(pictures, {read: path => decodeText(output[path][0]), write: (path, xml) => { output[path] = [encodeText(xml), output[path][1]]; },
     add: (path, bytes) => { output[path] = [bytes, {level: context.compressionLevel, mtime: context.zipDate}]; }});
+  if (context.mixedCharts === 'picture' && context.tableHeaders.size) for (const path of Object.keys(output)) {
+    if (/^ppt\/slides\/slide\d+\.xml$/.test(path)) output[path] = [encodeText(writeTableFallbacks(decodeText(output[path][0]), context.tableIconLines)), output[path][1]];
+  }
 
   // DD-30: last, once every part names its final fonts and every record is sealed: the open faces those fonts are, as font parts.
   if (context.embedFonts) {
