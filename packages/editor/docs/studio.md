@@ -47,12 +47,12 @@ const { commands, run } = useOpfCommands(editor);  // for a host palette
 ## The shell
 
 - **Bar:** File, the presentation's name, the Select (V), Hand (H) and Text (T) tools, Insert, + Slide, Undo and Redo, the zoom menu, Source, Present, the host's `topbarEnd` and Export.
-- **Left:** Slides (the filmstrip: click, Shift and Cmd or Ctrl to select, Alt+arrows and drag to reorder, Enter adds a slide after the focused one with its layout, Delete removes) over Layers (the current slide's tree). The divider between them and the panel's width are resizable.
+- **Left:** Slides (the filmstrip: click, Shift and Cmd or Ctrl to select, Alt+arrows and drag to reorder, Enter adds a slide after the focused one with its layout, Delete removes). The panel's width is resizable.
 - **Center:** the slide in a viewport (zoom 25% to 400%, Fit, Fit width; Ctrl or Cmd with the wheel, a trackpad pinch, two fingers; Space or the hand tool to pan), with the source as a split to the right or below (Ctrl+\`).
-- **Right:** Design (bound to the selection), Review and the host's tabs.
+- **Right:** Design (bound to the selection), Review and the host's tabs, over Layers (the current slide's tree). The divider between them and the panel's width are resizable.
 - **Status:** validity (a click opens Review, or the source when it has errors), the slide counter, the format, autosave, the live messages and the zoom controls.
 
-Below 1100px the left panel is a rail of two buttons; below 760px the canvas fills the screen and Slides, Layers, Design and Review open in a bottom sheet.
+Below 1100px the slides become a button that opens them, and the layers stay in the right panel; below 760px the canvas fills the screen and Slides, Layers, Design and Review open in a bottom sheet.
 
 ## Selection and editing
 

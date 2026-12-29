@@ -46,8 +46,8 @@ The classes, state attributes and icon names of each part are the styling contra
 | Bar | `barPadding` | `--opf-ui-bar-padding` | `6px 12px` (`4px 8px` in the `embed` layout) | same |
 | Bar | `barHeight` | `--opf-ui-bar-height` | `0px` | same |
 | Title | `titleFont` | `--opf-ui-title-font` | `var(--opf-ui-font)` | same |
-| Title | `titleSize` | `--opf-ui-title-size` | `15px` | same |
-| Title | `titleWeight` | `--opf-ui-title-weight` | `600` | same |
+| Title | `titleSize` | `--opf-ui-title-size` | `13px` | same |
+| Title | `titleWeight` | `--opf-ui-title-weight` | `500` | same |
 | Title | `titleText` | `--opf-ui-title-fg` | `var(--opf-ui-fg)` | same |
 | Layer | `overlayZ` | `--opf-ui-z-overlay` | `1000` | same |
 
