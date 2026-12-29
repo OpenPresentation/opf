@@ -31,7 +31,7 @@ const said = ({series, from, to, text}) => `Change${series === undefined ? '' : 
  * `paint`: `text` (the full text color), `surface` (#RRGGBB), `varied` (a picture or gradient behind the chart), `accent` and `onAccent`.
  * `grid`: whether the chart draws the gridlines at the values of its `x` and `y` axis.
  */
-export function addChartOverlays(slide, chart, layer, phase, {name, paint, font, groups, grid}) {
+export function addChartOverlays(slide, chart, layer, phase, {name, paint, font, groups, grid, ofPart}) {
   const text = (objectName, value, place, options) => slide.addText(value, {...box(place), objectName, margin: 0, fontFace: font, bold: true, valign: 'middle', fit: 'none', wrap: false, paraSpaceAfter: 0, lineSpacingMultiple: 1, ...options});
   const quadrants = layer?.quadrants, comparisons = layer?.comparisons ?? [], rings = layer?.radialBars?.labels ?? [];
   if (!quadrants && !comparisons.length && !rings.length) return;
@@ -52,6 +52,7 @@ export function addChartOverlays(slide, chart, layer, phase, {name, paint, font,
     slide.addShape('custGeom', {objectName: `${objectName} bracket`, x: inches(left), y: inches(top), w: inches(Math.max(...xs) - left), h: inches(Math.max(...ys) - top),
       points: entry.points.map(([x, y]) => ({x: inches(x - left), y: inches(y - top)})), fill: {type: 'none'}, line: {color: hex(paint.text), width: entry.strokeWidth * 0.75, join: 'miter', endArrowType: 'triangle'}});
     text(`${objectName} label`, entry.text, entry.box, {shape: 'roundRect', rectRadius: inches(entry.box.height / 2), align: 'center', fontSize: entry.fontSize * 0.75, fill: {color: hex(paint.accent)}, line: {type: 'none'}, color: hex(paint.onAccent)});
+    for (const part of ['bracket', 'label']) ofPart?.(`${objectName} ${part}`, entry.mark);
     groups.get(name).set(`${objectName} bracket`, said({...entry, series: chart?.comparisons?.[entry.index]?.series}));
   }
 }

@@ -6282,8 +6282,10 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   ];
   const secondary=chartLayout?.secondaryValueAxis;
   if(comboArgs&&secondary)comboArgs[1].valAxes=[{valAxisMinVal:chartLayout.valueAxis.min,valAxisMaxVal:chartLayout.valueAxis.max,valAxisMajorUnit:chartLayout.valueAxis.majorUnit},{...comboArgs[1].valAxes?.[1],valAxisMinVal:secondary.min,valAxisMaxVal:secondary.max,valAxisMajorUnit:secondary.majorUnit}];
+  // opf#250: what stands beside the marks and belongs to one series or category arrives with it.
+  const ofPart = (name, mark) => context.revealParts?.set(name, {path, mark});
   // OPF 0.40: quadrants and comparisons, in one group with the chart (src/chart-overlays.js).
-  const addOverlays = phase => addChartOverlays(slide, chart, layer, phase, {name: objectName, font: context.fonts.body, groups: context.chartOverlayGroups,
+  const addOverlays = phase => addChartOverlays(slide, chart, layer, phase, {name: objectName, font: context.fonts.body, groups: context.chartOverlayGroups, ofPart,
     grid: {x: chartOptionsXml.catGridLine?.style !== 'none', y: chartOptionsXml.valGridLine?.style !== 'none'},
     paint: {text: markLabelColor, strong: row => highlight?.marks.categories[row] === true, surface: panelFill.slice(0, 7), varied: context.chartTextBackdrop !== undefined, accent: palette[0], onAccent: normalizeHex(textColorForFill(`#${normalizeHex(palette[0]).slice(0, 6)}`, `#${markLabelColor}`, labelBackground))}});
   if(referenceLines.some(l=>l.native)){
@@ -6299,7 +6301,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   }
   if(comboArgs){slide.addChart(...comboArgs);addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});return;}
   // LH-108 to LH-110: the period band under the chart frame, then the chart, then its reference lines, value list and stacked names over it.
-  const marks = layer && (layer.references || layer.valueList || layer.doughnut || layer.stack?.names || layer.stack?.ends) ? {chart: objectName, font: context.fonts.body, size: textSize / 100, scale, rtl: context.direction === 'rtl', tags: context.chartMarkTags, ofSeries: (name, series) => context.revealParts?.set(name, {path, series}),
+  const marks = layer && (layer.references || layer.valueList || layer.doughnut || layer.stack?.names || layer.stack?.ends) ? {chart: objectName, font: context.fonts.body, size: textSize / 100, scale, rtl: context.direction === 'rtl', tags: context.chartMarkTags, ofPart,
     paint: {text: markLabelColor, chartText: labelColor, grid: gridColor, surface: panelFill.slice(0, 7),
       slice: row => (highlight?.pointFills(0) ?? palette)[row % (highlight?.pointFills(0) ?? palette).length],
       series: index => (highlight ? highlight.seriesFills : palette)[index % (highlight ? highlight.seriesFills : palette).length],

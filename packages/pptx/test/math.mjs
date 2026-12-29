@@ -31,6 +31,20 @@ for (const tex of ['\\frac{a}{b}', '\\sqrt[3]{x}', 'x_i^2', '\\sum_{i=1}^{n}i', 
   assert.equal(twice.omml, once.omml, `${tex}: and is the same equation`);
 }
 
+// PowerPoint centers the columns of a matrix, so `cases` are lines with marks at the start of both parts and a gap between them. They come back
+// without the marks and the gap, also when PowerPoint has joined the gap with the words after it.
+for (const tex of ['\\begin{cases} x^2 & \\text{if }x\\ge0 \\\\ -x & \\text{otherwise} \\end{cases}', '\\begin{cases} \\frac{a}{b} & \\alpha \\\\ 0 \\end{cases}', '\\begin{cases} \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix} & x \\\\ 0 & \\text{else} \\end{cases}']) {
+  const {omml, tex: back} = mathRoundTrip(tex);
+  assert.equal(back, tex);
+  assert.match(omml, /<m:begChr m:val="\{"\/>[\s\S]*?<m:eqArr>/);
+}
+{
+  const [tex] = ['\\begin{cases} x^2 & \\text{if }x\\ge0 \\\\ -x & \\text{otherwise} \\end{cases}'], all = unzipSync(await write({name: 'Cases', slides: [{title: 'T', math: tex}]})), name = 'ppt/slides/slide1.xml';
+  const xml = strFromU8(all[name]), joined = xml.replace(/\u2003\u2003<\/m:t><\/m:r><m:r><m:rPr><m:nor\/><\/m:rPr>[\s\S]*?<m:t>/g, '\u2003\u2003');
+  assert.notEqual(joined, xml);
+  assert.deepEqual(found((await fromPptx(zipSync({...all, [name]: strToU8(joined)}))).slides), [tex]);
+}
+
 const bytes = await write(deck), parts = unzipSync(bytes);
 for (const [name, data] of Object.entries(parts)) if (/\.(xml|rels)$/.test(name)) assert.ok(!PRIVATE.test(strFromU8(data)), `${name} holds no private character`);
 // A block stands alone (m:oMathPara), an equation in a line does not; a program without them has a picture.
