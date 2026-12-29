@@ -144,4 +144,18 @@ for (const provenance of [false, 'full']) {
   assert.deepEqual(diagnostics.filter(d => /provenance|reference-changed|image-crop/.test(d.code)), []);
   checked++;
 }
+// PowerPoint puts white behind a see-through background fill. A faded picture on a dark slide is therefore the full-slide picture over the slide's
+// color, so light text stays readable; on a near-white slide it stays the slide's own background fill.
+{
+  const image = {src: wide, opacity: 0.3};
+  const deck = {name: 'Faded', slides: [{title: 'Light', design: {background: {image}}}, {title: 'Dark', design: {background: {image, appearance: 'dark'}}}]};
+  const bytes = await toPptx(deck, {imageFormat: 'preserve'}), files = unzipSync(new Uint8Array(bytes));
+  const [light, dark] = [1, 2].map(number => strFromU8(files[`ppt/slides/slide${number}.xml`]));
+  assert.match(light, /<p:bg>.*?<a:alphaModFix amt="30000"\/>.*?<\/p:bg>/s);
+  assert.doesNotMatch(light, /<p:pic>/);
+  assert.match(dark, /<p:bg><p:bgPr><a:solidFill>/);
+  assert.match(dark, /<p:pic>.*?<a:alphaModFix amt="30000"\/>/s);
+  assert.deepEqual((await fromPptx(bytes, {onDiagnostic: () => {}})).slides.map(slide => slide.design.background), deck.slides.map(slide => slide.design.background));
+  checked++;
+}
 console.log(`background images: ${checked} native picture checks passed`);
