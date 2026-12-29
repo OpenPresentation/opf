@@ -3,7 +3,7 @@
 // (no missing-fonts banner, the lines break where the file does), `slideNumberFields: "static"` (a slide number with words around it is
 // fixed text: Keynote keeps the words, and the number does not skip a hidden slide) and `smartArt: "shapes"` (a pyramid, matrix or cycle
 // as native shapes instead of one fallback picture), `backgroundOpacity: "mixed"` (a see-through slide background is written as the
-// color it shows on white: Keynote lays it on black, so it came out much darker, opf#1418)
+// color it shows on white: Keynote lays it on black, so it came out much darker, opf#1418; a tiled, faded or recolored picture as one finished picture, opf#1416)
 // and `mixedCharts: "picture"` (a chart with bands, a target, reference lines or highlighted columns, or one of drawnWrongInKeynote, keeps its live form for PowerPoint and
 // gets a picture of the preview, which Keynote shows: it draws the live one wrong, opf#1541, opf#1494). A bare slide number stays a live field, so the wrong number after a hidden slide
 // is not fixed by the set.

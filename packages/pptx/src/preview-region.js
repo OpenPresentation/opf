@@ -57,3 +57,12 @@ export function chartRegionSvg(svg, path, box) {
     box, missing: `the preview draws no chart at ${path}`,
   });
 }
+
+/** The slide's canvas color and the background picture on it, without the scrims, shapes and text above: the first two things the preview draws. */
+export function backgroundRegionSvg(svg, box) {
+  return previewRegionSvg(svg, {
+    classify: () => 'layer',
+    pick: found => { const layers = found.filter(entry => entry.kind === 'layer').sort((a, b) => a.start - b.start).slice(0, 2); return layers.length === 2 && /<image\b|url\(#[^)]*background-tile\)/.test(layers[1].text) ? layers : undefined; },
+    box, missing: 'the preview draws no background picture',
+  });
+}

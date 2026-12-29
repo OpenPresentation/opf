@@ -28,12 +28,17 @@ const POINT_LABEL = /<c:dLbl>(?:(?!<\/c:dLbl>)[\s\S])*<\/c:dLbl>/g;
  * - a line over stacked columns becomes one more stacked column;
  * - a style of single bars, columns or line sections (a highlight, a forecast) is dropped, or moves the outer columns;
  * - labels lose their box, a text of their own (names at the end of lines and on bubbles), or all of them when some are left out;
- * - a value axis whose range is no whole number of steps gets other steps, and a second axis with gridlines loses its numbers.
+ * - a value axis whose range is no whole number of steps gets other steps, and a second axis with gridlines loses its numbers;
+ * - a value axis with steps below 1 (5%, 10%) keeps its first and its last number only (the shares of a percent stacked chart are right);
+ * - an area runs on over a gap, and its labels stand at the top of the area and are cut off at the plot's edges;
+ * - category names in the labels of bars, columns and lines are left out;
+ * - stacked lines are drawn from zero, each on its own, and a stock chart becomes four lines.
  */
 export function drawnWrongInKeynote(xml) {
   const plots = plotsOf(xml), of = (...types) => plots.filter(([type]) => types.includes(type)).map(([, body]) => body);
   if (of('bar').some(body => body.includes('<a:blipFill')) || of('bar', 'line', 'area').some(body => body.includes('<c:dPt>'))) return true;
   if (of('doughnut').some(body => body.split('<c:ser>').length > 2)) return true;
+  if (xml.includes('<c:stockChart>') || of('line').some(body => /<c:grouping val="(?:stacked|percentStacked)"/.test(body))) return true;
   if (of('line').length && of('bar').some(body => /<c:grouping val="(?:stacked|percentStacked)"/.test(body))) return true;
   for (const [, labels] of xml.matchAll(/<c:dLbls>([\s\S]*?)<\/c:dLbls>/g)) {
     const own = labels.match(POINT_LABEL) ?? [], rest = labels.replace(POINT_LABEL, '');
@@ -43,8 +48,15 @@ export function drawnWrongInKeynote(xml) {
   const axes = [...xml.matchAll(/<c:valAx>([\s\S]*?)<\/c:valAx>/g)].map(match => match[1]).filter(axis => /<c:delete val="0"/.test(axis));
   const number = (axis, name) => { const value = new RegExp(`<c:${name} val="([^"]+)"`).exec(axis)?.[1]; return value === undefined ? NaN : Number(value); };
   if (axes.some(axis => { const steps = (number(axis, 'max') - number(axis, 'min')) / number(axis, 'majorUnit'); return Number.isFinite(steps) && Math.abs(steps - Math.round(steps)) > 1e-6; })) return true;
+  if (!plots.some(([, body]) => /<c:grouping val="percentStacked"/.test(body)) && axes.some(axis => number(axis, 'majorUnit') < 1)) return true;
+  if (of('area').some(body => /<c:showVal val="1"/.test(body) || [...body.matchAll(/<c:val>([\s\S]*?)<\/c:val>/g)].some(([, values]) => (values.match(/<c:pt\b/g)?.length ?? 0) < Number(/<c:ptCount val="(\d+)"/.exec(values)?.[1] ?? 0)))) return true;
+  if (of('bar', 'line', 'area').some(body => /<c:showCatName val="1"/.test(body))) return true;
   return of('bar', 'line', 'area').length > 0 && axes.slice(1).some(axis => axis.includes('<c:majorGridlines>'));
 }
+
+/** The finished chart part with no fill inside the lines of a line radar: Keynote fills it, PowerPoint and the import read the line alone. */
+export const radarLinesOnly = xml => /<c:radarStyle val="(?:standard|marker)"\/>/.test(xml)
+  ? xml.replace(/(<\/c:tx>\s*<c:spPr>)<a:solidFill>[\s\S]*?<\/a:solidFill>(?=<a:ln\b)/g, '$1<a:noFill/>') : xml;
 
 /** Whether the slide `xml` has brackets with a change over the chart `name`: Keynote centers the chart's title, and they cover it. */
 export const hasChangeBracket = (xml, name) => xml.includes(` name="${name} comparison `);
