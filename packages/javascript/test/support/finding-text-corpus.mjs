@@ -103,6 +103,7 @@ export const CASES = [
 	{ name: 'asset-reference', rule: 'opf/asset-reference', input: deck([{ title: 'T', image: 'asset:lgog' }], { assets: { logo: 'https://e.com/a.png' } }) },
 	{ name: 'asset-cycle', rule: 'opf/asset-cycle', input: deck([{ title: 'T', image: 'asset:a' }], { assets: { a: 'asset:b', b: 'asset:a' } }) },
 	{ name: 'embedded-data-inline', rule: 'opf/embedded-data-inline', input: deck([{ title: 'T', image: { src: `data:image/png;base64,${'A'.repeat(1978)}`, alt: 'A team' } }]) },
+	{ name: 'asset-drawing', rule: 'opf/asset-drawing', input: deck([{ title: 'T', design: { background: 'asset:waves' } }], { assets: { waves: { src: 'https://e.com/waves.svg', drawing: { light: '<svg viewBox="0 0 1600 900"><path d="M0 800H1600V900H0Z" fill="#0B7285"/></svg>' } } } }) },
 	{ name: 'assets-not-last', rule: 'opf/assets-not-last', input: { assets: { logo: 'https://e.com/a.png' }, ...deck([{ title: 'T', image: 'asset:logo' }]) } },
 	{ name: 'catalog-record', rule: 'opf/catalog-record', input: deck([{ title: 'T', text: 'x' }], { catalogs: { custom: { themes: { custom: { name: 'C', design: 'light1' } } } } }) },
 	{ name: 'layout-template', rule: 'opf/layout-template', input: layoutDeck({ name: 'M', direction: 'row', regions: [{ name: 'title' }, { name: 'a', accepts: ['text'], size: 'auto' }, { name: 'b', accepts: ['text'] }] }) },

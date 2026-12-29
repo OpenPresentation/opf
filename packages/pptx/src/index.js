@@ -19,7 +19,7 @@ import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedC
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,seriesInOrder,tableDataRecord,tableCellEvidence,tableEnvironments} from './data-provenance.js';
 import {restoreChartLook} from './chart-look.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
-import {minFontPx, paragraphDirection, paragraphDirectionAt, paretoPlan, categoryLabelPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
+import {drawingSvg, minFontPx, paragraphDirection, paragraphDirectionAt, paretoPlan, categoryLabelPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
 import {attachChartexFallbacks,attachChartexParts,chartexFallbackName,chartFromChartex,CHARTEX_GRAPHIC_DATA_URI,funnelLabel} from './chartex.js';
 import {chartRegionSvg} from './preview-region.js';
 import {mapChartSlideSvg} from './map-chart.js';
@@ -68,6 +68,7 @@ import {INVALID_XML_CHARACTER, nativeSections, writeSectionList} from './section
 import {DEFAULT_DATE_FORMAT, attachFurnitureFields, zoneDateParts, dateFormatOfField, furniturePartFields, isBareSlideNumber, lineFields, nativeDateField, nativeFieldType} from './furniture-fields.js';
 import {attachNativePlaceholders, defaultPlaceholderGeometry, nativeDateText, nativeFurnitureParts, nativePlaceholderForPart, writeNativeMasters} from './native-furniture.js';
 import {liftMasterFurniture} from './master-furniture.js';
+import {addBackgroundDrawing, nativeDrawing, shownDrawingShapes} from './background-drawing.js';
 import {decorationName, decorationReader, settleDecoration} from './master-decoration.js';
 import {nameLayouts} from './layout-names.js';
 import {gallery} from '@openpresentation/gallery';
@@ -419,6 +420,8 @@ async function writeDeck(input, options) {
   context.logoPlaceholderTags = new Map();
   context.bulletImages = new Map();
   context.backgroundFills = new Map();
+  // The shapes of each slide's background drawing (src/background-drawing.js).
+  context.backgroundDrawings = [];
   context.cardTags = new Map();
   context.surfaceTags = new Map();
   context.mediaTags = new Map();
@@ -1534,7 +1537,9 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
     report: diagnostic => options.onDiagnostic?.(diagnostic)});
   // The slide's background as read ({type: ...}) becomes design.background once everything that belongs to it is known.
   const imageBackground = images.background ?? (background?.type === 'image' && images.backgroundOverlay ? {...background, overlay: images.backgroundOverlay} : background);
-  if (images.backgroundOverlay && imageBackground === background) {
+  // A background drawing is the layout's shapes, and the deck's record gives it back with its overlay.
+  const drawing = shownDrawingShapes(entries, slidePath, path => parseRelationships(entries, path)) > 0;
+  if (images.backgroundOverlay && imageBackground === background && !drawing) {
     images.consumedShapes.delete(images.backgroundOverlayShape);
     options.onDiagnostic?.({code: 'invalid-image-provenance', path: `slides.${slideIndex}.design.background.image.overlay`, message: 'The tagged OPF background overlay no longer sits on an image background; it was imported as an ordinary shape.'});
   }
@@ -1549,8 +1554,8 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
       for (const tone of ['dark', 'light']) if (isScrimName(name, toneScrimName(opfSlide, tone))) { images.consumedShapes.add(index); toned = {...imageBackground, appearance: tone}; }
     });
   }
-  // opf#1783: so are its scrims over a gradient background.
-  if (imageBackground?.type === 'gradient') nativeContext.shapes.forEach((shape, index) => {
+  // opf#1783: so are its scrims over a gradient background, and over a background drawing.
+  if (imageBackground?.type === 'gradient' || drawing) nativeContext.shapes.forEach((shape, index) => {
     const name = shape['p:nvSpPr']?.['p:cNvPr']?.name;
     if (typeof name === 'string' && isScrimName(name, scrimName(`slides.${slideIndex}`))) images.consumedShapes.add(index);
   });
@@ -4094,7 +4099,9 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   }
   const furnitureSlide = Object.keys(hidden).length ? {...authoredSlide, design: {...authoredSlide.design, ...hidden}} : authoredSlide;
   await addFurniture(slide,presentation,furnitureSlide,geometry.furniture,{...slideContext,direction:geometry.direction},options,slideIndex);
-  context.furnitureParts[slideIndex].decoration = decorationOf(geometry, slideIndex).map(entry => `OPF shape ${entry.path}`);
+  // A background drawing moves to the master or a layout too; a scrim or an overlay on it stays on the slide, and so does a decoration above that.
+  const drawn = context.backgroundDrawings[slideIndex] ?? [], covered = drawn.length && (geometry.backgroundImage.overlay || geometry.backgroundImage.scrims?.length || geometry.backgroundScrims?.length);
+  context.furnitureParts[slideIndex].decoration = [...drawn, ...(covered ? [] : decorationOf(geometry, slideIndex).map(entry => `OPF shape ${entry.path}`))];
   // SH-04: the slide's overlay (core geometry.overlayShapes) over everything else, in array order, as the preview draws it.
   await addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'front', iconPicture, overlayPicture);
   // RR-105: each chartex chart's fallback picture, cut from this slide's preview (drawn once, shared with the SmartArt fallbacks). It is
@@ -5021,7 +5028,9 @@ const isScrimName = (name, base) => name === base || name === `${base} 2` || nam
 
 // An image background (core SlideComposition.backgroundImage). With alt text it is a full-slide picture at the back of
 // the slide over the canvas color, carrying the alt text as its descr; without alt it is the native slide background
-// fill (written at packaging). Its overlay is one shape directly above the picture.
+// fill (written at packaging). A drawing in the deck's colors is native shapes over the plain background instead
+// (background-drawing.js), or that full-slide picture when a setting applies to it as a whole: PowerPoint shows white behind a clear
+// background fill, not the slide's color. Its overlay is one shape directly above the picture.
 async function addBackgroundImage(slide, presentation, background, slideIndex, slideContext, context, options) {
   const slidePath = `slides.${slideIndex}`, part = `ppt/slides/slide${slideIndex + 1}.xml`;
   const box = { x: 0, y: 0, w: slideContext.dimensions.widthInches, h: slideContext.dimensions.heightInches };
@@ -5029,12 +5038,13 @@ async function addBackgroundImage(slide, presentation, background, slideIndex, s
   const effects = imageEffects({ opacity: background.opacity, recolor: background.recolor }, slideContext);
   let owner = 'background', overlayName = backgroundOverlayName(slidePath);
   // Only the background's own alt text makes it meaningful (FA-22): a referenced asset's alt does not count.
-  const alt = background.alt;
-  if (typeof alt === 'string' && alt) {
+  const alt = background.alt, drawing = nativeDrawing(background), source = background.drawing ? `data:image/svg+xml,${encodeURIComponent(drawingSvg(background.drawing))}` : background.src;
+  if (drawing) context.backgroundDrawings[slideIndex] = addBackgroundDrawing(slide, drawing, background, slideIndex, slideContext);
+  else if (background.drawing || (typeof alt === 'string' && alt)) {
     const treatment = isPlainObject(authored) ? Object.fromEntries(BACKGROUND_IMAGE_KEYS.filter(key => key !== 'overlay' && authored[key] !== undefined).map(key => [key, structuredClone(authored[key])])) : {};
-    const name = await addImagePicture(slide, presentation, background.src, box, background.path, { ...slideContext, slidePath }, options, {
+    const name = await addImagePicture(slide, presentation, source, box, background.path, { ...slideContext, slidePath }, options, {
       fit: background.fit, focus: background.focus, effects: background.opacity === undefined && !background.recolor ? null : effects, shrink: false,
-      treatment, alt, role: 'background', objectName: backgroundImageName(slidePath)
+      treatment, alt: alt ?? '', role: 'background', objectName: backgroundImageName(slidePath)
     });
     // addImagePicture reported the unresolved source once (opf-pptx#210).
     if (!name) { useFallbackBackground(slide, presentation, background, slideIndex, slideContext, context, options); return; }
@@ -5044,7 +5054,7 @@ async function addBackgroundImage(slide, presentation, background, slideIndex, s
   } else {
     // An SVG background is its PNG raster at the slide's size: a slide background picture fill carries no SVG.
     const outcome = { box, cover: background.fit === 'cover' };
-    const resolved = await resolveImage(background.src, presentation, options, background.path, outcome);
+    const resolved = await resolveImage(source, presentation, options, background.path, outcome);
     if (!resolved) {
       if (!outcome.reported) options.onDiagnostic?.(backgroundUnresolved(background.path));
       useFallbackBackground(slide, presentation, background, slideIndex, slideContext, context, options);

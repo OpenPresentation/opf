@@ -37,6 +37,9 @@ import {chartDrawPlan} from './chart-fallback.js';
 import {intrinsicImageAspect,intrinsicImageSize,withPictureSizes,type PictureSizes} from './image-aspect.js';
 import {embedAspect} from './embed.js';
 import {designIconLevels,isTitleSlideLayout,itemAlignment,layoutType,listBulletStyle,mergeCardLine,resolveDesignHints,resolveFurnitureContent,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
+import {type ComposedDrawing,composeDrawing,drawingLuminance,parseDrawing} from './drawing.js';
+/** A picture drawn in the deck's colors (an asset's `drawing`): its marks, and the picture an engine draws from them. */
+export {DRAWING_COLORS,composeDrawing,drawingLuminance,drawingProblem,drawingSource,drawingSvg,parseDrawing,type ComposedDrawing,type Drawing,type DrawingColor,type DrawingMark,type DrawingPaint,type DrawingStop} from './drawing.js';
 import {normalizeBlockRule,normalizeTitleRule,type BlockRuleSpec,type RulePosition,type TitleRuleSpec} from './title-rule.js';
 import {visualReadingOrder} from './reading-order.js';
 import { distributeWins } from './block-place-checks.js';
@@ -1207,6 +1210,11 @@ export interface ComposedBackgroundImage {
   picture?: ImageFitPlacement;
   /** LH-158: the background's `textPlacement`, when the author picked where a heading group goes on the picture (SlideComposition.pictureText). */
   textPlacement?: PictureTextPlacement;
+  /**
+   * The asset's `drawing` for this slide, in the slide's colors. An engine draws it (drawingSource) in place of `src`, or its marks
+   * (parseDrawing) as native shapes.
+   */
+  drawing?: ComposedDrawing;
 }
 /**
  * The deck logo drawn on a cover or section slide, at the top-left of the free area and above the
@@ -1827,10 +1835,23 @@ function composeImage(host: Record<string, any>, hostPath: string, region: Layou
   return result;
 }
 
+/** The drawing a picture source leads to: its asset's, or the one a library gave for its name (expandPictures with `remember`). */
+function drawingOfSource(source: string, assets: unknown): unknown {
+  const seen = new Set<string>();
+  for (let at: unknown = source; typeof at === 'string';) {
+    if (!at.startsWith('asset:')) return rememberedPicture(at)?.drawing;
+    const id = at.slice(6), entry: unknown = Object.hasOwn(record(assets), id) ? record(assets)[id] : undefined;
+    if (seen.has(id) || record(entry).drawing !== undefined) return record(entry).drawing;
+    seen.add(id);
+    at = typeof entry === 'string' ? entry : record(entry).src;
+  }
+  return undefined;
+}
+
 /** The effective background (slide, deck, theme) when it is a picture; it fills the canvas and moves nothing. A layout variant hides a scheme-based background of the deck and the theme (LH-01), never a picture (LH-103). */
 /** LH-158: the picture backgrounds whose authored record has an `overlay` key. */
 const OVERLAY_KEYED = new WeakSet<ComposedBackgroundImage>();
-function resolveBackgroundImage(slide: Record<string, any>, presentation: unknown, themeBackground: unknown, layout: unknown, width: number, height: number, path: string, mirrorSide: (side: string) => string, diagnostics: LayoutDiagnostic[]): ComposedBackgroundImage | undefined {
+function resolveBackgroundImage(slide: Record<string, any>, presentation: unknown, themeBackground: unknown, layout: unknown, width: number, height: number, path: string, mirrorSide: (side: string) => string, diagnostics: LayoutDiagnostic[], drawingOf: (src: string) => ComposedDrawing | undefined): ComposedBackgroundImage | undefined {
   const own = record(slide.design), deck = record(record(presentation).design);
   if (layoutVariantApplies(own, layout, deck, themeBackground)) return undefined;
   const [value, at] = own.background !== undefined ? [own.background, `${path}.design.background`]
@@ -1847,11 +1868,14 @@ function resolveBackgroundImage(slide: Record<string, any>, presentation: unknow
   // LH-158: an `overlay` key (an overlay of the author's, or `false`) leaves no automatic scrim and no panel to place text with.
   if (background.overlay !== undefined) OVERLAY_KEYED.add(result);
   if (background.textPlacement) result.textPlacement = background.textPlacement;
-  const aspect = background.fit === 'tile' ? undefined : intrinsicImageAspect(background.src, record(presentation).assets);
+  const drawing = drawingOf(background.src), drawn = drawing && parseDrawing(drawing.svg);
+  // A drawing is made for the whole slide, so it has no size of its own to tile at.
+  if (drawing) Object.assign(result, { drawing }, background.fit === 'tile' ? { fit: 'cover' } : {});
+  const aspect = result.fit === 'tile' ? undefined : drawn ? drawn.width / drawn.height : intrinsicImageAspect(background.src, record(presentation).assets);
   if (aspect) {
     // LH-84: a portrait picture the author gave no focus keeps its heads (defaultImageFocus).
-    if (authoredFocus(backgroundFocus(value)) === undefined) result.focus = defaultImageFocus(box, background.fit as ImageFit, aspect);
-    result.picture = fitImage(box, background.fit as ImageFit, aspect, result.focus);
+    if (authoredFocus(backgroundFocus(value)) === undefined) result.focus = defaultImageFocus(box, result.fit as ImageFit, aspect);
+    result.picture = fitImage(box, result.fit as ImageFit, aspect, result.focus);
   }
   return result;
 }
@@ -7315,6 +7339,10 @@ function opaqueBackdrop(entry: ComposedOverlayShape): boolean {
   if (entry.picture || entry.layer !== 'back' || shape.preset !== 'rect' || shape.rotate || shape.hidden || shape.loading || shape.effects?.softEdge !== undefined || shape.effects?.blur !== undefined || fill.type !== 'solid' || (fill.opacity ?? 1) < 1) return false;
   return !(typeof fill.color === 'string' && /^#[0-9a-f]{8}$/i.test(fill.color) && !/ff$/i.test(fill.color));
 }
+/** How light and dark a picture background is: a drawing's from its own marks, any other picture's as the host measured it. */
+const backgroundLuminance = (background: ComposedBackgroundImage, options: ComposeSlideOptions, ground: string): PictureLuminance | undefined =>
+  background.drawing ? drawingLuminance(background.drawing, ground) : options.pictureLuminance?.(background.src);
+
 /**
  * LH-02: the automatic scrims of a picture background (picture-scrim.ts) over the slide's final geometry; they change no box or size. They
  * cover every item drawn straight on the picture (not a picture, video, code panel or table, which draw on fills of their own, nor an
@@ -7337,7 +7365,7 @@ function withPictureScrim(input: unknown, options: ComposeSlideOptions, result: 
   if (background.overlay || imageBackground(authored)?.overlay !== undefined) return result;
   const panel = result.pictureText?.panel, { groups, texts, line } = scrimTexts(options, result, roles);
   // A recolored picture's pixels are not the ones measured, so it is bounded by the worst case.
-  const luminance = background.recolor ? undefined : options.pictureLuminance?.(background.src);
+  const luminance = background.recolor ? undefined : backgroundLuminance(background, options, roles.background);
   const scrims = pictureScrims({
     path: background.path, width: result.width, height: result.height, groups, texts, color: roles.background, bases: [roles.background, '#FFFFFF'],
     ...(background.opacity !== undefined ? { opacity: background.opacity } : {}), ...(background.picture ? { picture: background.picture.image } : {}),
@@ -9572,8 +9600,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const imageDiagnostics: LayoutDiagnostic[] = [], imageCalloutDiagnostics: LayoutDiagnostic[] = [];
   // A right-to-left deck mirrors placements and edge overlays: `left` is the start side, drawn at the right.
   const mirrorSide = (side: string): string => !rtl ? side : side === 'left' ? 'right' : side === 'right' ? 'left' : side;
-  const backgroundImage = resolveBackgroundImage(slide, options.presentation, options.themeBackground, options.layout, width, height, path, mirrorSide, imageDiagnostics);
-  measuredPicture = backgroundImage !== undefined && typeof options.pictureLuminance === 'function';
+  const backgroundImage = resolveBackgroundImage(slide, options.presentation, options.themeBackground, options.layout, width, height, path, mirrorSide, imageDiagnostics,
+    source => composeDrawing(drawingOfSource(source, record(options.presentation).assets), iconRoles.dark === true, colorOf));
+  measuredPicture = backgroundImage !== undefined && (backgroundImage.drawing !== undefined || typeof options.pictureLuminance === 'function');
   const regions = Object.keys(slide).filter(key => regionParts(key)).sort();
   let regionTracks = cellTracks(regions.map(key => regionParts(key)!), backgroundImage === undefined);
   const assets = record(options.presentation).assets;
@@ -14077,8 +14106,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // color, the automatic scrim's color (none under an `overlay` key), the author's overlay (a literal color, each gray seen through it) and
     // the scrim's margin; undefined when the picture is not measured (an estimated run), recolored or faded, or a color is not literal.
     const pictureInput = (background: ComposedBackgroundImage, keyed: boolean): Omit<PictureTextInput, 'places' | 'panel'> | undefined => {
-      const grid = !background.recolor && !(background.opacity !== undefined && background.opacity < 1) ? options.pictureLuminance?.(background.src) : undefined;
       const roles = options.roles ?? resolveColorRoles({}, { appearance: options.darkBackground ? 'dark' : 'light' });
+      const grid = !background.recolor && !(background.opacity !== undefined && background.opacity < 1) ? backgroundLuminance(background, options, roles.background) : undefined;
       const hex = (value: unknown) => typeof value === 'string' && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value) ? value.slice(0, 7) : undefined;
       const picture = background.picture?.image ?? { x: 0, y: 0, width, height }, text = hex(roles.text), base = hex(roles.background);
       if (!grid || !text || !base || !(picture.width > 0 && picture.height > 0)) return undefined;

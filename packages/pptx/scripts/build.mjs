@@ -42,6 +42,7 @@ await copyFile(new URL('src/native-furniture.js', root), new URL('native-furnitu
 await copyFile(new URL('src/native-footer-classification.js', root), new URL('native-footer-classification.js', dist));
 await copyFile(new URL('src/master-furniture.js', root), new URL('master-furniture.js', dist));
 await copyFile(new URL('src/master-decoration.js', root), new URL('master-decoration.js', dist));
+await copyFile(new URL('src/background-drawing.js', root), new URL('background-drawing.js', dist));
 await copyFile(new URL('src/plain-characters-import.js', root), new URL('plain-characters-import.js', dist));
 for (const name of ['template-export.js', 'template-import.js', 'template-layouts.js', 'template-probe.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
 await copyFile(new URL('src/chart-workbook.js', root), new URL('chart-workbook.js', dist));

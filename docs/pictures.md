@@ -40,6 +40,41 @@ A library's picture is `<library>:<picture>`, as an icon is `<set>:<name>` ([Ico
 
 Core bundles no library. The libraries named in the examples stand for the ones a host registers.
 
+## Drawings in the deck's colors
+
+A picture background keeps its own colors. A drawing takes the deck's: it changes with the color scheme, and with the background of each
+slide (`light1`, `light2`, `dark2` or `dark1`).
+
+```json
+{
+  "design": { "background": "asset:hills" },
+  "slides": [{ "title": "Where we stand" }, { "title": "What comes next", "design": { "variant": "dark2" } }],
+  "assets": {
+    "hills": {
+      "src": "https://brand.acme.com/hills.svg",
+      "drawing": {
+        "light": "<svg viewBox=\"0 0 1600 900\"><path d=\"M900 900C1200 800 1400 500 1600 0V900Z\" fill=\"var(--accent1)\" fill-opacity=\"0.2\"/></svg>",
+        "dark": "<svg viewBox=\"0 0 1600 900\"><path d=\"M900 900C1200 800 1400 500 1600 0V900Z\" fill=\"var(--text)\" fill-opacity=\"0.15\"/></svg>"
+      }
+    }
+  }
+}
+```
+
+- `light` is drawn on light slides and `dark` on dark ones. Without `dark`, `light` is drawn on both.
+- Every color is a name: `var(--accent1)` to `var(--accent6)`, `var(--light1)`, `var(--light2)`, `var(--dark1)`, `var(--dark2)`,
+  `var(--background)` and `var(--text)`. The last two are the slide's own background and text color.
+- Leave the ground out. The slide's background shows wherever nothing is drawn.
+- A drawing holds `path` and `rect`, in `g` or alone, with plain fills, lines and linear gradients (in `defs`, their points given as shares
+  of the shape's box). No transforms, styles, text, filters or pictures. With anything else in it, or for a tool that knows no drawings,
+  `src` is drawn; `opf validate` says why (`opf/asset-drawing`).
+- PowerPoint gets native shapes in theme colors on the slide's layout, so the drawing changes when someone picks another color scheme or
+  another background style there. With `opacity`, `recolor` or `alt` on the background, it is a picture in today's colors instead.
+- It is made for a whole slide: `fit: "tile"` draws it as `cover`.
+- The text on a drawing is measured against it, so it gets a scrim only where it needs one.
+
+A library's picture can have a `drawing` too. It then follows the deck as soon as the deck names it.
+
 ## Registering a library
 
 A host registers libraries on a catalog, as `pictureLibraries`: each a record, or a function that loads one.
@@ -69,6 +104,7 @@ await convert(deck, { format: "pptx", catalogs: [acme] });
 | `png` | An SVG's PNG copy, for a host that cannot make one |
 | `alt`, `title`, `credit` | What the picture shows, its title and whom to credit (`credit` can also stand on the library) |
 | `appearance`, `focus` | `dark` or `light`, and the point to keep in view, for a background |
+| `drawing` | The picture in the deck's colors: [Drawings in the deck's colors](#drawings-in-the-decks-colors) |
 | `mediaType`, `width`, `height` | The file's type and its size in pixels |
 
 A loader that returns only the pictures it was asked for lists every name in `names`, so a wrong name gets suggestions.

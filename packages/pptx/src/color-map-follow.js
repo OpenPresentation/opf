@@ -12,6 +12,7 @@
 //
 // On the style the deck is written in, every color is what it was: the transforms give the color the preview draws.
 import {applyHslTransforms, clrMapAttributes, resolveColorRoles} from '@openpresentation/opf/composition';
+import {isDrawingShape} from './background-drawing.js';
 
 const OPPOSITE = Object.freeze({light1: 'dark1', light2: 'dark2', dark1: 'light1', dark2: 'light2'});
 const ROLE = /<a:schemeClr val="(bg1|tx1|bg2|tx2)"/g;
@@ -364,6 +365,8 @@ export function pinToGrounds(xml, map, onFrame, {inverse, keep, signals, ramps} 
       });
     }
     const name = /<p:cNvPr\b[^>]*\bname="([^"]*)"/.exec(item)?.[1] ?? '';
+    // A background drawing is part of the slide's ground: text on it follows the slide's style.
+    if (isDrawingShape(name)) return item;
     let written = under === 'fixed' || KEEPS_FILL.test(name) || ramps?.has(/^(OPF diagram \d+) node /.exec(name)?.[1])
       || (NODE.test(name) && FRONT_CARD.test(/<p:spPr\b[^>]*>[\s\S]*?<\/p:spPr>/.exec(item)?.[0] ?? '')) ? pin(item, map) : item;
     if (tag === 'sp') {

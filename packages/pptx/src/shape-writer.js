@@ -2,7 +2,7 @@
 // and `textWriterPlan` check every option and value and name what the writer does not know. The XML, white space included, is that of
 // PptxGenJS (pptxgenjs-plus 4.3.4, MIT; see DEPENDENCY-NOTES.md), which wrote shapes before: the later rewrites in index.js find the text
 // they expect. PptxGenJS read a length of 100 inches or more as EMU, so a shape far off the slide landed in its corner; here it stays off.
-import {PARAGRAPH_OPTIONS, RUN_OPTIONS, hasOnly, isColor, isFlag, isHex, isLength, isLink, isPercent, isSize, isText, linkXml, paragraphsXml, solidFillXml, unknownOption} from './text-writer.js';
+import {PARAGRAPH_OPTIONS, RUN_OPTIONS, colorXml, hasOnly, isColor, isFlag, isHex, isLength, isLink, isPercent, isSize, isText, linkXml, paragraphsXml, solidFillXml, unknownOption} from './text-writer.js';
 import {escapeXmlText as escape} from './xml-text.js';
 
 const EMU_PER_INCH = 914400, EMU_PER_POINT = 12700;
@@ -14,7 +14,8 @@ export const isPlace = value => Number.isFinite(value), isExtent = value => isLe
 const isAngle = value => Number.isFinite(value) && Math.abs(value) <= 720;
 const oneOf = (...values) => value => values.includes(value);
 const isFillColor = value => isColor(value) || (hasOnly(value, 'baseColor', 'satMod', 'lumMod', 'lumOff') && isColor(value.baseColor) && !isHex(value.baseColor) && [value.satMod, value.lumMod, value.lumOff].every(part => part === undefined || Number.isFinite(part)));
-const isFill = value => value?.type === 'none' ? hasOnly(value, 'type') : hasOnly(value, 'type', 'color', 'transparency') && oneOf(undefined, 'solid')(value.type) && isFillColor(value.color) && (value.transparency === undefined || isPercent(value.transparency));
+const isStop = stop => hasOnly(stop, 'position', 'color', 'transparency') && Number.isFinite(stop.position) && isColor(stop.color) && isPercent(stop.transparency);
+const isFill = value => value?.type === 'gradient' ? hasOnly(value, 'type', 'angle', 'stops') && Number.isFinite(value.angle) && value.stops.length > 1 && value.stops.every(isStop) : value?.type === 'none' ? hasOnly(value, 'type') : hasOnly(value, 'type', 'color', 'transparency') && oneOf(undefined, 'solid')(value.type) && isFillColor(value.color) && (value.transparency === undefined || isPercent(value.transparency));
 const DASHES = ['solid', 'dash', 'dashDot', 'lgDash', 'lgDashDot', 'lgDashDotDot', 'sysDash', 'sysDashDot', 'sysDashDotDot', 'sysDot', 'dot'], ARROWS = ['none', 'triangle', 'arrow', 'diamond', 'oval', 'stealth'];
 const LINE = {
   type: oneOf('solid', 'none'), color: isColor, transparency: isPercent, width: isLength, dashType: oneOf(...DASHES), cap: oneOf('flat', 'sq', 'rnd'),
@@ -93,7 +94,9 @@ function geometryXml(shape, {rectRadius, angleRange, arcThicknessRatio, paths, p
   return `<a:custGeom><a:avLst /><a:gdLst></a:gdLst><a:ahLst /><a:cxnLst></a:cxnLst><a:rect l="l" t="t" r="r" b="b" /><a:pathLst>${paths.map(path => `<a:path w="${Math.round(pathW)}" h="${Math.round(pathH)}">${path.map(step).join('')}</a:path>`).join('')}</a:pathLst></a:custGeom>`;
 }
 
-const fillXml = fill => !fill || fill.type === 'none' ? '<a:noFill/>' : solidFillXml(fill.color, fill.transparency);
+// Along its angle, from corner to corner of the shape's box.
+const gradientXml = ({angle, stops}) => `<a:gradFill rotWithShape="1"><a:gsLst>${stops.map(stop => `<a:gs pos="${Math.round(stop.position * 100000)}">${colorXml(stop.color, stop.transparency)}</a:gs>`).join('')}</a:gsLst><a:lin ang="${Math.round(angle * 60000) % 21600000}" scaled="0"/></a:gradFill>`;
+const fillXml = fill => fill?.type === 'gradient' ? gradientXml(fill) : !fill || fill.type === 'none' ? '<a:noFill/>' : solidFillXml(fill.color, fill.transparency);
 
 function outlineXml({type, color, transparency, width, cap, dashType, join, beginArrowType, endArrowType}) {
   const end = (tag, value) => value ? `<a:${tag} type="${value}"/>` : '';

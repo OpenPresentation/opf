@@ -289,6 +289,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/undeclared-catalog`](#opfundeclared-catalog) | Format | error | structure | A reference names a catalog group the document does not declare. |
 | [`opf/asset-reference`](#opfasset-reference) | References | error | structure | An `asset:` reference names an asset that is not in the registry. |
 | [`opf/asset-cycle`](#opfasset-cycle) | References | error | structure | Asset references form a cycle. |
+| [`opf/asset-drawing`](#opfasset-drawing) | References | warning | structure | The `drawing` of an asset cannot be drawn in the deck's colors. |
 | [`opf/embedded-data-inline`](#opfembedded-data-inline) | References | warning | structure | An embedded file is written inside a slide instead of in `assets`. |
 | [`opf/assets-not-last`](#opfassets-not-last) | References | info | structure | `assets` is not the last key of the document. |
 | [`opf/catalog-record`](#opfcatalog-record) | References | error | structure | An embedded or registered catalog record is invalid. |
@@ -838,6 +839,14 @@ Default severity: **error**. Cost: structure. An `asset:` reference names an ass
 Default severity: **error**. Cost: structure. Asset references form a cycle.
 
 **Why.** An asset whose source points back at itself never resolves to a file.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/asset-drawing`
+
+Default severity: **warning**. Cost: structure. The `drawing` of an asset cannot be drawn in the deck's colors.
+
+**Why.** A drawing follows the color scheme and the background of each slide only when every color in it is the name of a scheme color and every element has a native PowerPoint shape that looks the same. With anything else in it the asset's `src` is drawn, in its own colors.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
