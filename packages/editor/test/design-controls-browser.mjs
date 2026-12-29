@@ -263,6 +263,8 @@ try {
     await waitDoc(current => current.design.title === undefined, 'title hidden undone');
     await settle();
   }
+  await step('diagram shapes', () => field(design, 'Diagram shapes').selectOption('pale'), current => current.design.list?.nodeStyle === 'pale');
+  await step('diagram shapes default', () => field(design, 'Diagram shapes').selectOption(''), current => !current.design.list?.nodeStyle);
   await step('title position back on top', () => field(design, 'Title position').selectOption('top'), current => current.design.title?.position === 'top');
   await step('title size auto', () => field(design, 'Title size').selectOption('auto'), current => current.design.title?.fontSize === 'auto');
   await step('title size in points', async () => { const input = field(design, 'Title size in points'); await input.fill('44'); await input.press('Enter'); }, current => current.design.title?.fontSize === 44);

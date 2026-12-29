@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { composeSlide } from "@openpresentation/opf/composition";
 import { resolveSlideContext } from "@openpresentation/opf";
 import { createEditorSession } from "../dist/index.js";
-import { IMAGE_TREATMENT_FIELDS, prepareImageTreatment, readImageTreatments, setImageTreatment } from "../dist/image-options.js";
+import { IMAGE_TREATMENT_FIELDS, imageShadowChoice, prepareImageTreatment, readImageTreatments, setImageTreatment } from "../dist/image-options.js";
 import { IMAGE_BACKGROUND_FITS, normalizeBackground, readBackground, setBackground } from "../dist/background-options.js";
 import { DESIGN_OPTIONS, setDesignOption } from "../dist/design-options.js";
 import { switchDimension } from "../dist/switches.js";
@@ -35,6 +35,7 @@ const deck = () => ({
     placement: { edge: "end", size: 0.45 },
     // LH-132: how a person's picture is drawn in a team (it changes nothing on a lone picture).
     portrait: "side",
+    shadow: "soft",
   };
   // FR-21: a placed picture takes no size (its band is its frame), so size is set in fr-21-block-size.mjs.
   assert.deepEqual(Object.keys(fields).sort(), IMAGE_TREATMENT_FIELDS.filter((key) => key !== "size").sort());
@@ -133,6 +134,18 @@ const deck = () => ({
   assert.equal(editor.get("slides.0.design.image.fit"), "contain");
   assert.throws(() => setDesignOption(editor, "slideImage", "asset:photo"), (error) => error.code === "unknown-design-option");
   assert.deepEqual(IMAGE_DESTINATIONS.map((entry) => entry.target), ["background", "watermark"]);
+}
+
+// --- a picture's shadow is the image's own field, beside its source ---
+{
+  const editor = createEditorSession({ name: "Shadow", slides: [{ blocks: [{ image: { src: "https://example.com/a.png", alt: "A" } }] }] });
+  setImageTreatment(editor, "slides.0.blocks.0", { shadow: "soft" });
+  assert.equal(editor.get("slides.0.blocks.0.image.shadow"), "soft");
+  assert.equal(editor.get("slides.0.blocks.0.shadow"), undefined);
+  assert.equal(imageShadowChoice("soft").value, "soft");
+  assert.deepEqual([imageShadowChoice({ blur: 4 }).value, imageShadowChoice({ blur: 4 }).options.at(-1).value], ["own", "own"]);
+  editor.undo();
+  assert.equal(editor.get("slides.0.blocks.0.image.shadow"), undefined);
 }
 
 console.log("image options ok: block fit, focus, treatments and placement; image backgrounds; the removed design keys are refused");

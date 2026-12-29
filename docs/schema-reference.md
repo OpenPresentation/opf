@@ -1068,7 +1068,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: An entry of slide 'shapes', drawn over the composed slide above the content and the furniture, later entries on top; it never moves content. An entry holds one of 'shape', 'image' and 'connector', with its settings inside; an entry with none of them is a rectangle. 'image' makes it a picture placed freely, such as a logo or a photo behind the text: it takes no text. 'connector' makes it a connector between two blocks or overlay shapes: beside it stand only 'id', 'hidden' and 'extensions'; cor...
+- Purpose: An entry of slide 'shapes', drawn over the composed slide above the content and the furniture, later entries on top; it never moves content. An entry holds one of 'shape', 'image' and 'connector', with its settings inside; an entry with none of them is a rectangle. 'image' makes it a picture placed freely, such as a logo or a photo behind the text: it takes no text. 'connector' makes it a connector between two blocks or overlay shapes: beside it stand only 'id', 'hidden', 'group' and 'extensi...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -1091,6 +1091,7 @@ _No named properties._
 | `icon` | no | `ref:ShapeIcon` | An icon drawn inside the shape, the shape's fill its ground (no chip): centered in the text rectangle without text; with text, before it, the glyph and the text aligned as one group as the text is aligned (centered te... |
 | `align` | no | `enum:start \| center \| end` | Horizontal alignment of the text in the text rectangle less the padding (a:pPr algn). Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is... |
 | `hidden` | no | `boolean` | Keep the shape in the file but do not draw it (p:cNvPr hidden). A link on a hidden shape is a validation finding (opf/shape-link-hidden). |
+| `group` | no | `string` | The name of a group: the entries of one slide with the same name are drawn together, at the place of the last of them, and PPTX export writes them as one PowerPoint group, so they are selected and moved as one object.... |
 | `extensions` | no | `object` | Custom data passthrough for agent workflows; ignored by the engine but preserved across read/write round-trips. |
 
 
@@ -1105,21 +1106,24 @@ _No named properties._
 
 ### OverlayAnchor
 
-- Type: `allOf:schema + schema`
+- Type: `allOf:schema + schema + schema + schema`
 - Required fields: `block`, `edge`
 - Purpose: Places an overlay shape against a composed block's box, so the shape follows the block wherever composition puts it. 'edge' puts the shape outside that edge, centered along it ('start' and 'end' follow the deck's direction: left and right in a left-to-right deck, right and left in a right-to-left one); 'center' puts it on the block's center. A block id that is not on the slide is a finding (opf/shape-anchor-missing) and the shape is not drawn. With point, block must carry a supported classic...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `block` | yes | `string` | The id of a block on this slide (a content payload or a group, at any depth). |
-| `edge` | yes | `enum:top \| bottom \| start \| end \| center` | The edge of the block the shape sits outside of, or its center. |
-| `offset` | no | `number` | The gap between the block's edge and the shape, in reference pixels at a 720-pixel short edge; a negative offset overlaps the block. Default 0. Ignored for 'center'. |
+| `edge` | yes | `enum:top \| bottom \| start \| end \| center \| top-start \| top-end \| bottom-start \| bottom-end` | The edge of the block the shape sits outside of, its center, or a corner that carries the shape's center ('top-end' is the top right corner in a left-to-right deck). |
+| `offset` | no | `number` | The gap between the block's edge and the shape, in reference pixels at a 720-pixel short edge; a negative offset overlaps the block. At a corner it moves the shape's center that far away from the block along both axes... |
 | `width` | no | `number` | The shape's width as a fraction of its target's width: the block's box, or with 'point' the chart mark's bounds. 1 is the target's own width and 1.08 a frame 8% wider, up to 8. For a size in pixels use 'widthPx'; not... |
 | `height` | no | `number` | The shape's height as a fraction of its target's height, up to 8. For a size in pixels use 'heightPx'; not both. Default as for width. |
 | `widthPx` | no | `number` | The shape's width in reference pixels at a 720-pixel short edge, whatever size its target has: a badge or a ring of a fixed size. Instead of 'width'. |
 | `heightPx` | no | `number` | The shape's height in reference pixels at a 720-pixel short edge. Instead of 'height'. |
 | `point` | no | `oneOf:string / integer` | Exact unique category label or zero-based data row index of the chart. Numeric strings name labels; numbers index rows. Empty/duplicate labels can be selected by index. Requires a supported classic chart block. |
 | `series` | no | `oneOf:string / integer` | Exact unique plotted value-column name or zero-based plotted-series index; omission selects the first plotted series. Requires point. Scatter X is not a value series. |
+| `column` | no | `oneOf:string / integer` | Of a table block: the column the shape follows, by the exact text of its header or counted from 0. Alone it is the whole column with its header; with 'row' it is the one cell. The shape is placed and sized against tha... |
+| `row` | no | `oneOf:string / integer` | Of a table block: the row the shape follows, by the exact text of its first cell or counted from 0 after the header. Alone it is the whole row; with 'column' it is the one cell. |
+| `clip` | no | `boolean` | Cut the shape along the edges of the block (of the whole block, also with 'column', 'row' or 'point'), as a ribbon across a picture's corner. The cut edge has no line. PPTX export writes the cut outline, and the shape... |
 
 
 ### Connector
@@ -1330,6 +1334,7 @@ _No named properties._
 | `verticalAlign` | no | `enum:top \| middle \| bottom` | Where the text sits up and down in the shape's text rectangle: top, middle or bottom (a:bodyPr anchor t, ctr, b). Default 'middle'. align lines up its lines side to side; anchor places the shape itself in its cell. |
 | `padding` | no | `ref:Padding` | Text insets inside the text rectangle (a:bodyPr lIns, tIns, rIns, bIns), in reference pixels at a 720-pixel short edge: one number for every side or { top, bottom, start, end }. Default 9.6 at the start and end, 4.8 a... |
 | `textDirection` | no | `enum:horizontal \| vertical \| vertical270 \| stacked` | Text direction (a:bodyPr vert horz, vert, vert270, wordArtVert): vertical turns the text 90 degrees clockwise, vertical270 270, stacked stacks the letters top to bottom. Default horizontal. |
+| `textCurve` | no | `enum:circle \| arch-up \| arch-down \| wave` | Run the text along a curve inside the shape's frame, as one line: around a 'circle' (centered text has its middle at the top), over an arch ('arch-up'), under one ('arch-down') or along a 'wave'. The text takes the la... |
 | `alt` | no | `string` | Alternative text for screen readers (p:cNvPr descr). Without it a shape's text is what is read. |
 | `decorative` | no | `boolean` | Mark the shape decorative (a16:decorative): screen readers skip it and the accessibility checker does not ask for alt text. |
 | `link` | no | `string` | Link followed when the shape is clicked in a slide show (a:hlinkClick): an http(s) URL, a 'mailto:' address, a 'tel:' number or 'slide:<id>', a jump to the slide of this deck with that id (ppaction://hlinksldjump). An... |
@@ -1370,6 +1375,7 @@ _No named properties._
 | `shape` | no | `ref:FrameShape` | The outline the picture is cut to, exported as the picture's native preset geometry (a:prstGeom): a shape name, or { name, adjust }. 'ellipse' makes the frame square. Default rectangle. |
 | `stroke` | no | `ref:Stroke` | The line along the frame's outline. Default none. |
 | `opacity` | no | `number` | The picture's opacity, exported as a native alphaModFix; the stroke and the overlay keep their own. Default 1. |
+| `shadow` | no | `ref:Shadow` | The picture's shadow, along the outline of its mask: 'soft', 'hard' or its own values, as a shape's. |
 | `recolor` | no | `ref:ImageRecolor` | Grayscale or duotone treatment of the picture's pixels. |
 | `overlay` | no | `ref:Overlay` | Scrim over the picture in the frame's shape, or a band along one edge of a rectangle frame. |
 | `placement` | no | `ref:ImagePlacement` | Only on a top-level block (slides.N.blocks.I), at most one per edge. Bleeds the image to one slide edge; the headings and the other blocks compose in the rest of the slide. To move a block within its cell, use anchor. |
@@ -2544,12 +2550,13 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: How the lists of a slide are drawn (design.list, OPF 0.38): the marker (bullet) and the arrangement of the entries (style). Each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.
+- Purpose: How the lists of a slide are drawn (design.list, OPF 0.38): the marker (bullet), the arrangement of the entries (style) and the fill of a diagram's nodes (nodeStyle). Each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `bullet` | no | `ref:ListBullet` | Marker style for list and bullets entries: a type, or an object that also sets the bullet's character, color and size. Effective value: the slide's design, then the slide's layout record's design, then the deck's desi... |
 | `style` | no | `enum:stack \| rows` | How list entries are arranged. 'stack' draws each entry's text with its description under it, the entries close together, as before. 'rows' draws ruled rows: a hairline between two first-level entries (the scheme's bo... |
+| `nodeStyle` | no | `enum:filled \| pale \| outline \| tints` | How a diagram drawn from a list (a layout such as process, chevrons, cycle, pyramid or hub) fills its nodes: 'filled' in the full color, 'pale' in a light tint of it, 'outline' as an outline without a fill, 'tints' fr... |
 
 
 ### DesignImage

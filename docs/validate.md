@@ -336,7 +336,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/rule-not-drawn`](#opfrule-not-drawn) | Layout | info | composition | A rule the slide asks for is not drawn. |
 | [`opf/icon-chip-adapted`](#opficon-chip-adapted) | Layout | info | composition | An icon chip is drawn otherwise than written. |
 | [`opf/heading-gap-ignored`](#opfheading-gap-ignored) | Layout | warning | composition | A composition.headingGap moves nothing. |
-| [`opf/arrangement-adapted`](#opfarrangement-adapted) | Layout | info | composition | A diagram arrangement (a pyramid, matrix, cycle, row of chevrons, process, tree or Venn) is drawn another way. |
+| [`opf/arrangement-adapted`](#opfarrangement-adapted) | Layout | info | composition | A diagram arrangement (a pyramid, matrix, cycle, row of chevrons, process, tree, Venn or another list diagram) is drawn another way. |
 | [`opf/chart-label-collision`](#opfchart-label-collision) | Layout | warning | composition | A reference label meets another label, a data line or a mark at both ends of its line. |
 | [`opf/timeline-period-short`](#opftimeline-period-short) | Layout | warning | composition | A timeline period is too short to read. |
 | [`opf/shape-off-slide`](#opfshape-off-slide) | Layout | warning | composition | A shape or image callout lies wholly outside the slide. |
@@ -1260,9 +1260,9 @@ Default severity: **warning**. Cost: composition. A composition.headingGap moves
 
 ### `opf/arrangement-adapted`
 
-Default severity: **info**. Cost: composition. A diagram arrangement (a pyramid, matrix, cycle, row of chevrons, process, tree or Venn) is drawn another way.
+Default severity: **info**. Cost: composition. A diagram arrangement (a pyramid, matrix, cycle, row of chevrons, process, tree, Venn or another list diagram) is drawn another way.
 
-**Why.** A region whose `arrangement` is `pyramid`, `inverted-pyramid`, `matrix`, `cycle`, `chevrons`, `process`, `vertical-process`, `org-chart`, `hierarchy` or `venn` draws a list of one level of short entries as that diagram (docs/smartart.md). A matrix needs exactly four entries for its quadrants; with another count its entries are drawn as a grid of cards. A list the arrangement does not draw (nested entries, descriptions, icons, numbering, too many entries), or whose entries fit neither PowerPoint's design nor OPF's at the list's size, is drawn as a list.
+**Why.** A region whose `arrangement` is `pyramid`, `inverted-pyramid`, `matrix`, `cycle`, `chevrons`, `process`, `vertical-process`, `org-chart`, `hierarchy`, `venn`, `stairs`, `hub`, `nested-circles`, `linked-rings`, `converging`, `honeycomb`, `path` or `funnel` draws a list of one level of short entries as that diagram (docs/smartart.md). A matrix needs exactly four entries for its quadrants; with another count its entries are drawn as a grid of cards. A list the arrangement does not draw (nested entries, numbering, too few or too many entries), or whose entries fit neither PowerPoint's design nor OPF's at the list's size (a little smaller with descriptions, icons or pictures), is drawn as a list.
 
 ### `opf/chart-label-collision`
 
@@ -1445,7 +1445,7 @@ Default severity: **warning**. Cost: structure. A run's bold and fontWeight disa
 
 Default severity: **warning**. Cost: structure. A text option has nothing to act on.
 
-**Why.** An overlay shape's text keys (anchor, padding, textDirection, fontWeight, letterSpacing, caps, lineHeight, paragraphSpacing) set its text, and a slide's design.tag sets its tag; without the text or the tag they do nothing. An author's letterSpacing is dropped on stacked text, which sets one letter a line, and on text of a script the engine's own letter spacing leaves alone (a joined script such as Arabic, whose joining it would break, or full-width text).
+**Why.** An overlay shape's text keys (anchor, padding, textDirection, textCurve, fontWeight, letterSpacing, caps, lineHeight, paragraphSpacing) set its text, and a slide's design.tag sets its tag; without the text or the tag they do nothing. An author's letterSpacing is dropped on stacked text, which sets one letter a line, and on text of a script the engine's own letter spacing leaves alone (a joined script such as Arabic, whose joining it would break, or full-width text).
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 

@@ -1352,7 +1352,7 @@ function textOptionIgnoredIssues(document: unknown): { path: string; message: st
 				const host = shape as Record<string, unknown>;
 				if (host.connector !== undefined || !empty(host.text)) return;
 				const outline = isRecord(host.shape) ? host.shape : {};
-				const found = [...OVERLAY_TEXT_KEYS.filter((key) => host[key] !== undefined), ...['padding', 'textDirection'].filter((key) => outline[key] !== undefined).map((key) => `shape/${key}`)], keys = found.map((key) => key.replace('/', '.'));
+				const found = [...OVERLAY_TEXT_KEYS.filter((key) => host[key] !== undefined), ...['padding', 'textDirection', 'textCurve'].filter((key) => outline[key] !== undefined).map((key) => `shape/${key}`)], keys = found.map((key) => key.replace('/', '.'));
 				if (keys.length)
 					issues.push({ path: `${at}/shapes/${shapeIndex}/${found[0]}`, message: `This overlay shape has no text, so ${keys.join(', ')} ${keys.length === 1 ? 'does' : 'do'} nothing.`, help: `Give the shape text, or remove ${keys.join(', ')}.` });
 			});

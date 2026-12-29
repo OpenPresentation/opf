@@ -240,7 +240,7 @@ export function detachOverlay(editor, path, frame, meta = {}) {
 /** Attach a shape to a block or a source-backed chart point as one atomic, validated edit. */
 export function prepareOverlayAnchor(presentation, path, anchor) {
   const found = requireOverlay(presentation, path, "shape");
-  if (!isObject(anchor)) throw bad("An anchor is an object with block and edge, and optionally point and series.", {anchor});
+  if (!isObject(anchor)) throw bad("An anchor is an object with block and edge, and optionally point and series, or column and row.", {anchor});
   const parts = splitOpfPath(found.path), pointer = key => opfPathToJsonPointer([...parts, key]);
   const patches = ["x", "y", "width", "height"].filter(key => Object.hasOwn(found.entry, key)).map(key => ({op: "remove", path: pointer(key)}));
   if (!same(found.entry.at, anchor)) patches.push({op: Object.hasOwn(found.entry, "at") ? "replace" : "add", path: pointer("at"), value: structuredClone(anchor)});
@@ -249,6 +249,20 @@ export function prepareOverlayAnchor(presentation, path, anchor) {
 export function setOverlayAnchor(editor, path, anchor, meta = {}) {
   requireEditor(editor);
   return applyPrepared(editor, prepareOverlayAnchor(editor.presentation, path, anchor), meta, "overlay-anchor");
+}
+/** The edges and corners of its block (or cell, or chart mark) a shape can sit on, in the order a form lists them. */
+export const OVERLAY_ANCHOR_EDGES = Object.freeze(["center", "top", "bottom", "start", "end", "top-start", "top-end", "bottom-start", "bottom-end"]);
+/** Table blocks a shape can follow, with the names of their columns and rows (`{ index, name }`; a row is named by its first cell). */
+export function listTableCellTargets(presentation, slideIndex) {
+  const plain = (cell) => (isObject(cell) && !Array.isArray(cell) ? plain(cell.value ?? cell.text) : Array.isArray(cell) ? cell.map((run) => (typeof run === "string" ? run : (run?.text ?? ""))).join("") : String(cell ?? ""));
+  return listConnectionEnds(presentation, slideIndex).flatMap((end) => {
+    if (end.kind !== "block" || !end.id) return [];
+    const table = getValueAtPath(presentation, splitOpfPath(end.path))?.table;
+    if (!isObject(table) || !Array.isArray(table.rows)) return [];
+    const cellsOf = (row) => (Array.isArray(row) ? row : (row?.cells ?? []));
+    const columns = Array.isArray(table.columns) ? table.columns : cellsOf(table.rows[0]);
+    return [{ id: end.id, path: end.path, label: end.label, columns: columns.map((cell, index) => ({ index, name: plain(cell) })), rows: table.rows.map((row, index) => ({ index, name: plain(cellsOf(row)[0]) })) }];
+  });
 }
 /** Chart blocks a shape can follow, with zero-based point/series choices (indexes disambiguate repeated names). */
 export function listChartPointTargets(presentation, slideIndex) {

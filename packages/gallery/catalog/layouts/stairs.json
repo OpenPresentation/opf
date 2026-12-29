@@ -1,0 +1,27 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
+  "id": "stairs",
+  "name": "Stairs",
+  "summary": "Steps that rise to a goal, the first at the bottom.",
+  "keywords": [
+    "Groups of items"
+  ],
+  "direction": "column",
+  "regions": [
+    {
+      "name": "title"
+    },
+    {
+      "name": "body",
+      "accepts": [
+        "list"
+      ],
+      "max": 1,
+      "arrangement": "stairs"
+    }
+  ],
+  "description": "Show 2 to 8 stages that each stand higher than the one before, such as levels of trust or maturity. Write one short list entry per step, the lowest first.",
+  "preview": {
+    "vectorSrc": "https://www.pptx.gallery/layout-previews/stairs.svg"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Unknown node style",
+  "slides": [
+    {
+      "layout": "process",
+      "title": "A",
+      "design": {
+        "list": {
+          "nodeStyle": "dashed"
+        }
+      },
+      "list": [
+        "B",
+        "C"
+      ]
+    }
+  ]
+}

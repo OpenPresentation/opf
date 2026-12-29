@@ -265,7 +265,7 @@ function outlineOf(xml) {
         for (let step = 1; step <= 12; step += 1) current.push([centerX + radiusX * Math.cos(start + sweep * step / 12), centerY + radiusY * Math.sin(start + sweep * step / 12)]);
         continue;
       }
-      const points = [...inner.matchAll(/<a:pt x="(-?\d+)" y="(-?\d+)"\/>/g)].map(match => [Number(match[1]), Number(match[2])]);
+      const points = [...inner.matchAll(/<a:pt x="(-?\d+)" y="(-?\d+)"\s*\/>/g)].map(match => [Number(match[1]), Number(match[2])]);
       if (name === 'moveTo') { current = [...points]; outlines.push({points: current, width, height}); continue; }
       if (!current?.length || !points.length) continue;
       if (name === 'lnTo') { current.push(points[0]); continue; }

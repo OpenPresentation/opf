@@ -9,6 +9,7 @@ import {entryIdRecord, validateEntryIdRecord} from './entry-ids.js';
 import {undrawnIconRecord, validateUndrawnIconRecord} from './undrawn-icons.js';
 import {validateCatalogRecord} from '@openpresentation/opf';
 import {SMART_ART_URI} from './smart-art.js';
+import {picturesFromCutShapes} from './image-provenance.js';
 import {normalizeColorVariant, parseReference, renamedLayout, renamedLayoutTitlePosition, resolveReference, resolveSocialProfile} from '@openpresentation/opf/composition';
 
 // FF-32: document and slide references survive a PPTX round trip.
@@ -431,7 +432,8 @@ function inheritedBackground(entries, rels) {
 // `saved` (import only): also the background hashes of the crop forms a PowerPoint save leaves (withCropEdges), which the export never stores,
 // and that of an inherited background as files before 0.40 recorded it (nothing on the slide).
 function nativeSlide(entries, path, includeRunStyles = true, {saved = false} = {}) {
-  const root = parser.parse(dec.decode(entries[path]))?.['p:sld'];
+  // A cut picture the package holds as a shape counts as the picture it is, as the import reads it.
+  const root = parser.parse(picturesFromCutShapes(dec.decode(entries[path])))?.['p:sld'];
   const cSld = root?.['p:cSld'], tree = cSld?.['p:spTree'];
   const rels = relationships(entries, path);
   // FA-23: an image background with alt text is a back picture and its overlay is a shape (src/image-provenance.js); both

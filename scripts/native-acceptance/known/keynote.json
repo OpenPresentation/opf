@@ -1071,6 +1071,64 @@
       "status": "open"
     },
     {
+      "id": "kn-curved-text",
+      "title": "Text on a curve (`textCurve`)",
+      "feature": "shapes",
+      "sees": "Straight text in the middle of the shape; text on a full circle stands upright as one line (PowerPoint draws the curve)",
+      "workaround": "Keep the words readable without the curve, and nothing on top of the middle of the shape",
+      "where": [
+        {
+          "deck": "overlay-shape-options",
+          "slide": 4
+        },
+        {
+          "deck": "overlay-shape-options",
+          "slide": 5
+        },
+        {
+          "deck": "overlay-shape-options",
+          "slide": 7
+        }
+      ],
+      "grade": "wrong",
+      "workaroundTried": null,
+      "whose": "application",
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": "OpenPresentation/opf#1954",
+      "skill": true,
+      "status": "open"
+    },
+    {
+      "id": "kn-cut-picture-line",
+      "title": "Overlay picture with a line, cut off by `at.clip`",
+      "feature": "pictures",
+      "sees": "The cut and the line are right, but the whole picture is squeezed into the part that is left, because Keynote ignores the crop of a picture fill",
+      "workaround": "Leave out the line",
+      "where": [],
+      "grade": "wrong",
+      "workaroundTried": null,
+      "whose": "application",
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": "OpenPresentation/opf#1954",
+      "skill": true,
+      "status": "open",
+      "located": false
+    },
+    {
       "id": "kn-quote-beside-portrait",
       "title": "Quote beside a portrait",
       "feature": "fonts",

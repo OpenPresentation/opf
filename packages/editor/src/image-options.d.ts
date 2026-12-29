@@ -5,8 +5,14 @@ export declare const IMAGE_SHAPES: readonly string[];
 export declare const IMAGE_EDGES: readonly ["start", "end", "top", "bottom"];
 /** LH-132: how a person's picture is drawn in a team. */
 export declare const IMAGE_PORTRAITS: readonly ["avatar", "side", "top"];
-export declare const IMAGE_TREATMENT_FIELDS: readonly ["fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait"];
+export declare const IMAGE_TREATMENT_FIELDS: readonly ["fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait", "shadow"];
 
+/** The named shadows of a picture (`image.shadow`). */
+export declare const IMAGE_SHADOWS: readonly ["soft", "hard", "perspective"];
+/** A picture's shadow: a named one, or its own values (reference pixels, degrees). */
+export type ImageShadow = (typeof IMAGE_SHADOWS)[number] | { color?: string | { color: string; lighten?: number; darken?: number }; opacity?: number; blur?: number; distance?: number; angle?: number; size?: number };
+/** What a form's shadow list holds and shows for a picture's `image.shadow`. */
+export declare function imageShadowChoice(shadow: unknown): { options: { value: string; label: string; disabled?: boolean }[]; value: string };
 export interface ImageFocus { x: number; y: number }
 /** One overlay, shared by image backgrounds and image blocks: the whole picture, or a band along `edge` (`size` 0.05 to 1). */
 export interface ImageOverlay { color: string; opacity: number; edge?: (typeof IMAGE_EDGES)[number]; size?: number }
@@ -26,6 +32,8 @@ export interface ImageTreatments {
   placement?: ImagePlacement | null;
   /** LH-132: a person's picture in a team: the avatar, beside the text or across the top of the card (the first person's applies to the team). */
   portrait?: (typeof IMAGE_PORTRAITS)[number] | null;
+  /** The picture's shadow, written on its image (`image.shadow`). */
+  shadow?: ImageShadow | null;
 }
 export interface ImageTreatmentState extends Omit<ImageTreatments, "fit" | "focus"> {
   path: string;

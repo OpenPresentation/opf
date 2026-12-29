@@ -1,7 +1,7 @@
 // SH-05: what the importer settles about the shapes it read, once the document's own colors can be resolved and the content form is
 // rebuilt: the values that are only the theme style's (the fill, line, shadow and text color a style gives, which the exporter writes out
 // explicitly) go back to absent, and the overlay shapes and connectors are assembled into `slide.shapes` in the order they were drawn.
-import {blockSettings, overlayIssues, slideBlockIds, isShapeBlock, shapeStyleLook, shapeTextColor} from '@openpresentation/opf/composition';
+import {OVERLAY_EDGES, blockSettings, overlayIssues, slideBlockIds, isShapeBlock, shapeStyleLook, shapeTextColor} from '@openpresentation/opf/composition';
 import {logicalProvenancePath} from './legacy-tags.js';
 import {EFFECT_DEFAULTS} from './effects.js';
 import {ROOT_PAYLOAD_FIELDS, TYPOGRAPHY, blockTypography, restoreTypography} from './content-topology.js';
@@ -98,6 +98,7 @@ export function restoreShapes(imported, resolveFor) {
 const slug = name => String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'shape';
 const MAX_OVERLAYS = 1000;
 const MAX_ID = 256;
+const MAX_CUT = 20000;
 const clone = value => JSON.parse(JSON.stringify(value));
 /** Runs with, of size and face, only the `keys` their text stated. */
 const withKeys = (text, keys) => !Array.isArray(text) ? text : text.map(run => {
@@ -110,10 +111,12 @@ const withKeys = (text, keys) => !Array.isArray(text) ? text : text.map(run => {
 /**
  * The record an exported slide stores for its overlay: `[[index, {id?, at?}]]`, one row per entry of `slide.shapes` that has an id (a connector
  * names its ends by it) or is placed against a block (`at`: the native shape holds only the frame it was composed at). No words, only names
- * and numbers; undefined when no entry has either.
+ * and numbers; undefined when no entry has either. An entry cut along its block (`at.clip`) also records the shape it was cut from (`cut`),
+ * since the native outline is what the cut left, and the only member of a `group` its name, since a native group holds two or more.
  */
 export function overlayRecord(slide) {
-  const rows = [];
+  const rows = [], layerOf = entry => entry.layer === 'back' && !object(entry.connector) ? 'back' : 'front';
+  const groupSize = entry => slide.shapes.filter(other => object(other) && other.group === entry.group && layerOf(other) === layerOf(entry)).length;
   (Array.isArray(slide?.shapes) ? slide.shapes : []).forEach((entry, index) => {
     if (!object(entry)) return;
     const row = {};
@@ -128,6 +131,12 @@ export function overlayRecord(slide) {
     const {adjust} = object(entry.connector) ? blockSettings(entry) : {};
     if (object(adjust) && Object.values(adjust).every(Number.isFinite)) row.adjust = clone(adjust);
     if (object(entry.at) && typeof entry.at.block === 'string' && entry.at.block.length <= MAX_ID) row.at = clone(entry.at);
+    if (row.at?.clip === true && entry.image === undefined) {
+      const flat = blockSettings(entry), ends = object(flat.stroke) ? Object.fromEntries(['start', 'end'].filter(key => flat.stroke[key] !== undefined).map(key => [key, clone(flat.stroke[key])])) : {};
+      row.cut = {...Object.fromEntries(['shape', 'path', 'adjust'].filter(key => flat[key] !== undefined).map(key => [key, clone(flat[key])])), ...ends};
+      if (JSON.stringify(row.cut).length > MAX_CUT) delete row.cut;
+    }
+    if (typeof entry.group === 'string' && entry.group.length <= MAX_ID && groupSize(entry) === 1) row.group = entry.group;
     // A connector's sites are the pair that face each other unless it names them: which of the two it named (a row for every connector also says its route is the export's own, not PowerPoint's).
     if (object(entry.connector)) row.sites = [object(entry.connector.from) && entry.connector.from.site !== undefined ? 1 : 0, object(entry.connector.to) && entry.connector.to.site !== undefined ? 1 : 0];
     if (Object.keys(row).length) rows.push([index, row]);
@@ -142,17 +151,20 @@ export function validateOverlayRecord(value) {
   for (const row of value) {
     if (!Array.isArray(row) || row.length !== 2 || !Number.isSafeInteger(row[0]) || row[0] <= previous || !object(row[1]) || !Object.keys(row[1]).length) throw Error('Invalid overlay record row.');
     previous = row[0];
-    const {id, at, sites, layer, adjust, typo, sized, ...rest} = row[1];
+    const {id, at, sites, layer, adjust, typo, sized, cut, group, ...rest} = row[1];
+    if (group !== undefined && (typeof group !== 'string' || !group || group.length > MAX_ID)) throw Error('Invalid overlay group.');
+    if (cut !== undefined && (!object(cut) || at?.clip !== true || JSON.stringify(cut).length > MAX_CUT || Object.keys(cut).some(key => !['shape', 'path', 'adjust', 'start', 'end'].includes(key)))) throw Error('Invalid overlay cut.');
     if (sized !== undefined && (!Array.isArray(sized) || !sized.length || new Set(sized).size !== sized.length || !sized.every(key => ['fontSize', 'fontFamily'].includes(key)))) throw Error('Invalid overlay text sizes.');
     if (typo !== undefined && (!object(typo) || !Object.keys(typo).length || Object.entries(typo).some(([key, value]) => !TYPOGRAPHY[key]?.(value)))) throw Error('Invalid overlay typography.');
     if (adjust !== undefined && (!object(adjust) || !Object.values(adjust).every(Number.isFinite))) throw Error('Invalid overlay adjust.');
     if (layer !== undefined && layer !== 'back') throw Error('Invalid overlay layer.');
     if (sites !== undefined && (!Array.isArray(sites) || sites.length !== 2 || !sites.every(site => site === 0 || site === 1))) throw Error('Invalid overlay connector sites.');
     if (Object.keys(rest).length || (id !== undefined && (typeof id !== 'string' || !id || id.length > MAX_ID))) throw Error('Invalid overlay record entry.');
-    if (at !== undefined && (!object(at) || typeof at.block !== 'string' || !at.block || at.block.length > MAX_ID || !['top', 'bottom', 'start', 'end', 'center'].includes(at.edge)
-      || Object.keys(at).some(key => !['block', 'edge', 'offset', 'width', 'height', 'widthPx', 'heightPx', 'point', 'series'].includes(key)) || ['offset', 'width', 'height', 'widthPx', 'heightPx'].some(key => at[key] !== undefined && !Number.isFinite(at[key])))) throw Error('Invalid overlay anchor.');
+    if (at !== undefined && (!object(at) || typeof at.block !== 'string' || !at.block || at.block.length > MAX_ID || !OVERLAY_EDGES.includes(at.edge)
+      || Object.keys(at).some(key => !['block', 'edge', 'offset', 'width', 'height', 'widthPx', 'heightPx', 'point', 'series', 'column', 'row', 'clip'].includes(key)) || ['offset', 'width', 'height', 'widthPx', 'heightPx'].some(key => at[key] !== undefined && !Number.isFinite(at[key])))) throw Error('Invalid overlay anchor.');
     const pointKey = key => typeof key === 'string' && key.length > 0 || Number.isSafeInteger(key) && key >= 0;
     if (at && (at.point !== undefined && !pointKey(at.point) || at.series !== undefined && (!pointKey(at.series) || at.point === undefined))) throw Error('Invalid chart point anchor.');
+    if (at && (['column', 'row'].some(key => at[key] !== undefined && (!pointKey(at[key]) || at.point !== undefined)) || at.clip !== undefined && typeof at.clip !== 'boolean')) throw Error('Invalid table cell anchor.');
   }
   return value;
 }
@@ -246,10 +258,20 @@ export function assembleOverlayShapes(imported, contexts, restored, records = []
       if (row?.at !== undefined && slideBlockIds(slide, 'slides.' + index).has(row.at.block)) {
         const current = {...slide, shapes: [{...entry, at: row.at}]};
         delete current.shapes[0].x; delete current.shapes[0].y; delete current.shapes[0].width; delete current.shapes[0].height;
-        if (row.at.point === undefined || !overlayIssues(current, 'slides.' + index, imported).some(issue => issue.code === 'shape-anchor-missing')) {
+        const named = row.at.point !== undefined || row.at.column !== undefined || row.at.row !== undefined;
+        if (!named || !overlayIssues(current, 'slides.' + index, imported).some(issue => issue.code === 'shape-anchor-missing')) {
           delete entry.x; delete entry.y; delete entry.width; delete entry.height; entry.at = clone(row.at);
-        } else report({code: 'shape-property-dropped', path: 'slides.' + index + '.shapes.' + overlay.index, property: 'chart point anchor', message: 'The saved chart point no longer exists in the current native chart; the current native shape position was kept.'});
+          if (row.cut !== undefined) {
+            const {start, end, ...geometry} = clone(row.cut);
+            delete entry.shape; delete entry.path; delete entry.adjust;
+            Object.assign(entry, geometry);
+            if (object(entry.stroke)) Object.assign(entry.stroke, {...(start !== undefined ? {start} : {}), ...(end !== undefined ? {end} : {})});
+            overlay.uncut = true;
+          }
+        } else report({code: 'shape-property-dropped', path: 'slides.' + index + '.shapes.' + overlay.index, ...(row.at.point === undefined ? {property: 'table cell anchor', message: 'The saved table row or column no longer exists in the current native table; the current native shape position was kept.'} : {property: 'chart point anchor', message: 'The saved chart point no longer exists in the current native chart; the current native shape position was kept.'})});
       }
+      if (row?.group !== undefined) entry.group = row.group;
+      if (!overlay.uncut) for (const report of overlay.cutReports ?? []) report();
       entries.push({z: overlay.z, entry});
     }
     for (const connector of state.connectors) {
@@ -266,6 +288,17 @@ export function assembleOverlayShapes(imported, contexts, restored, records = []
       } else entries.push({z: connector.z, entry: connector.id !== undefined ? {id: connector.id, ...free} : free});
     }
     entries.sort((a, b) => a.z - b.z);
+    // A native group whose members are all overlay entries is their `group`, by its name (a second group of a name takes its own).
+    const groupNames = new Set();
+    for (const {name, members} of state.groups ?? []) {
+      const own = entries.filter(item => members.includes(item.z));
+      if (own.length < 2 || own.length !== members.length) continue;
+      const layers = ['back', 'front'].filter(layer => own.some(item => (item.entry.layer === 'back' ? 'back' : 'front') === layer));
+      let key = name, n = 1;
+      while (layers.some(layer => groupNames.has(`${layer} ${key}`))) key = `${name} ${++n}`;
+      for (const layer of layers) groupNames.add(`${layer} ${key}`);
+      for (const item of own) item.entry.group = key;
+    }
     slide.shapes = entries.map(item => item.entry);
   });
 }

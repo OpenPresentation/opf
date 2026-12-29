@@ -16,6 +16,7 @@ import {XMLParser} from './xml.js';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 import {schemeColorValue} from './theme-colors.js';
 import {currentListPath} from './legacy-tags.js';
+import {curvedTextName} from './shape-blocks.js';
 
 const ICON_TAG = 'OPF_ICON_V1', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/tags';
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false});
@@ -33,17 +34,22 @@ export const iconShapeName = (path, role) => `OPF icon ${path} ${role}`;
 export function iconColor(paint, context) {
   // FR-12: an author's color (a chip's fill or color, an icon's color, a list marker's color): the theme slot the ColorRef names
   // where the deck theme holds that color, else the literal core resolved (a lighter or darker color included).
+  const transformed = paint.satMod !== undefined || paint.lumMod !== undefined || paint.lumOff !== undefined;
+  const withTransform = slot => ({baseColor: slot, ...(paint.satMod !== undefined ? {satMod: paint.satMod / 1000} : {}), ...(paint.lumMod !== undefined ? {lumMod: paint.lumMod / 1000} : {}), ...(paint.lumOff !== undefined ? {lumOff: paint.lumOff / 1000} : {})});
+  if (paint.role === 'ref' && transformed) {
+    const slot = typeof paint.ref === 'string' && paint.base ? schemeColorValue(paint.ref, `#${hex(paint.base)}`, context, {vendor: true}) : undefined;
+    return slot ? withTransform(slot) : hex(paint.hex);
+  }
   if (paint.role === 'ref') return (typeof paint.ref === 'string' ? schemeColorValue(paint.ref, `#${hex(paint.hex)}`, context, {vendor: true}) : undefined) || hex(paint.hex);
   const role = paint.role === 'primary' ? 'primary' : paint.role === 'bg1' ? 'background' : 'text';
   const base = paint.role === 'primary' ? context.colors?.accent ?? paint.hex : paint.hex;
-  const transformed = paint.satMod !== undefined || paint.lumMod !== undefined || paint.lumOff !== undefined;
   const slot = schemeColorValue(role, `#${hex(transformed ? base : paint.hex)}`, context, {vendor: true});
   if (!slot) return hex(paint.hex);
-  return transformed ? {baseColor: slot, ...(paint.satMod !== undefined ? {satMod: paint.satMod / 1000} : {}), ...(paint.lumMod !== undefined ? {lumMod: paint.lumMod / 1000} : {}), ...(paint.lumOff !== undefined ? {lumOff: paint.lumOff / 1000} : {})} : slot;
+  return transformed ? withTransform(slot) : slot;
 }
 
 /** Core's path commands (canvas pixels) as the package writer's custGeom points in EMU, relative to `origin` (canvas pixels). */
-function geometryPoints(commands, origin) {
+export function geometryPoints(commands, origin) {
   const x = value => Math.round((value - origin.x) / 96 * EMU), y = value => Math.round((value - origin.y) / 96 * EMU);
   const points = [];
   let start, closed = false;
@@ -170,7 +176,7 @@ export function restoreIcons(document, references) {
       if (node === undefined) break;
     }
     if (node === undefined || parent === undefined) continue;
-    if (typeof node === 'string' && keys.at(-2) === 'list') parent[key] = {text: node, icon: reference};
+    if ((typeof node === 'string' || Array.isArray(node)) && keys.at(-2) === 'list') parent[key] = {text: node, icon: reference};
     else if ((typeof node === 'string' || typeof node === 'number') && keys.at(-1) === 'metric') parent[key] = {value: node, icon: reference};
     else if (node && typeof node === 'object' && !Array.isArray(node)) node.icon = reference;
   }
@@ -213,12 +219,13 @@ export function writtenIcon(slide, slideIndex, iconPath) {
 }
 
 /** FR-12: the name of the group that holds a shape and its icon's glyph (`OPF shape <path> icon group`). */
-export const shapeIconGroupName = shapePath => `OPF shape ${shapePath} icon group`;
+export const shapeIconGroupName = (shapePath, part = 'icon') => `OPF shape ${shapePath} ${part} group`;
 
 /**
  * FR-12: in a finished slide part, put each shape that has an icon (`OPF shape <path>`, its name in `shapes`) and the icon's glyph shapes
  * or picture written right after it (`OPF icon <path>.icon …`) into one p:grpSp (`OPF shape <path> icon group`), so they move together in
- * PowerPoint. The transform is the identity (chOff and chExt equal off and ext, the members' union): every member keeps its box and stays
+ * PowerPoint; a shape whose text runs along a curve is grouped with that text (`OPF curved text <path>`) the same way (`OPF shape <path> text
+ * group`). The transform is the identity (chOff and chExt equal off and ext, the members' union): every member keeps its box and stays
  * an editable shape with its own name and tags.
  */
 export function groupShapeIcons(xml, shapes) {
@@ -232,12 +239,13 @@ export function groupShapeIcons(xml, shapes) {
       const name = nameOf(members[index]), path = name.startsWith('OPF shape ') ? name.slice('OPF shape '.length) : undefined;
       if (path === undefined || !shapes.has(path)) { out += members[index]; continue; }
       const group = [members[index]];
-      while (index + 1 < members.length && nameOf(members[index + 1]).startsWith(`OPF icon ${path}.icon `)) group.push(members[++index]);
+      const own = name => name.startsWith(`OPF icon ${path}.icon `) || name === curvedTextName(path);
+      while (index + 1 < members.length && own(nameOf(members[index + 1]))) group.push(members[++index]);
       const boxes = group.map(shape => shape.match(/<a:off x="(-?\d+)" y="(-?\d+)"\/><a:ext cx="(\d+)" cy="(\d+)"\/>/)).filter(Boolean).map(match => match.slice(1).map(Number));
       if (group.length < 2 || !boxes.length) { out += group.join(''); continue; }
       const x = Math.min(...boxes.map(box => box[0])), y = Math.min(...boxes.map(box => box[1]));
       const cx = Math.max(...boxes.map(box => box[0] + box[2])) - x, cy = Math.max(...boxes.map(box => box[1] + box[3])) - y;
-      out += `<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${next++}" name="${shapeIconGroupName(path)}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>`
+      out += `<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${next++}" name="${shapeIconGroupName(path, group.some(shape => nameOf(shape).startsWith('OPF icon ')) ? 'icon' : 'text')}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>`
         + `<p:grpSpPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${cx}" cy="${cy}"/><a:chOff x="${x}" y="${y}"/><a:chExt cx="${cx}" cy="${cy}"/></a:xfrm></p:grpSpPr>${group.join('')}</p:grpSp>`;
     }
     return out;
@@ -246,7 +254,7 @@ export function groupShapeIcons(xml, shapes) {
 
 /** FR-12: whether a native group is an exported shape-and-icon group with an identity transform (its members keep their boxes). */
 export function isShapeIconGroup(group) {
-  if (!/^OPF shape .+ icon group$/.test(String(group?.['p:nvGrpSpPr']?.['p:cNvPr']?.name ?? ''))) return false;
+  if (!/^OPF shape .+ (?:icon|text) group$/.test(String(group?.['p:nvGrpSpPr']?.['p:cNvPr']?.name ?? ''))) return false;
   const xfrm = group?.['p:grpSpPr']?.['a:xfrm'];
   return ['x', 'y'].every(key => String(xfrm?.['a:off']?.[key]) === String(xfrm?.['a:chOff']?.[key]))
     && ['cx', 'cy'].every(key => String(xfrm?.['a:ext']?.[key]) === String(xfrm?.['a:chExt']?.[key]));

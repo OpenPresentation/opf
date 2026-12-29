@@ -59,11 +59,50 @@ export const backgroundOverlayName = slide => `OPF background overlay ${slide}`;
 // recolor/alpha effects applied in that order.
 // E7: a mask no preset draws (core's `custom`, a bled rounded picture squared at the slide's edge) is a:custGeom of its outline in `frame`
 // (slide pixels), which PowerPoint scales to the picture's frame.
-const presetXml = (shape, frame) => shape?.preset === 'custom' && frame ? geometryXml({box: frame, paths: [{d: shape.path, fill: 'norm', stroke: true}]}) : `<a:prstGeom prst="${shape?.preset ?? 'rect'}"><a:avLst>${Object.entries(shape?.adjust ?? {}).map(([name, value]) => `<a:gd name="${name}" fmla="val ${value}"/>`).join('')}</a:avLst></a:prstGeom>`;
+// A picture cut along its block's edge (core shape.line) is filled along the cut outline and lined along what is left of its own.
+const presetXml = (shape, frame) => shape?.preset === 'custom' && frame ? geometryXml({box: frame, paths: shape.line === undefined ? [{d: shape.path, fill: 'norm', stroke: true}] : [{d: shape.path, fill: 'norm', stroke: false}, ...(shape.line ? [{d: shape.line, fill: 'none', stroke: true}] : [])]}) : `<a:prstGeom prst="${shape?.preset ?? 'rect'}"><a:avLst>${Object.entries(shape?.adjust ?? {}).map(([name, value]) => `<a:gd name="${name}" fmla="val ${value}"/>`).join('')}</a:avLst></a:prstGeom>`;
 const colorXml = ({hex, alpha}, extraAlpha = 1) => {
   const value = Math.round(alpha * extraAlpha * 100000);
   return `<a:srgbClr val="${hex}">${value < 100000 ? `<a:alpha val="${value}"/>` : ''}</a:srgbClr>`;
 };
+/**
+ * The frame (inches) and crop of a picture cut along its block's edge (core shape.line): the part of core's frame the cut outline spans.
+ * PowerPoint stretches a picture over the bounds of its outline, not over its frame, so a frame larger than the outline squeezes it.
+ */
+function cutFrame(frame, box, shape) {
+  if (shape?.line === undefined || frame.rotation || frame.flipH || frame.flipV || /A/i.test(shape.path)) return frame;
+  const values = (shape.path.match(/-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) ?? []).map(value => Number(value) / 96);
+  if (values.length < 6) return frame;
+  const span = (axis, start, size) => {
+    const points = values.filter((_, index) => index % 2 === axis), from = Math.max(start, Math.min(...points)), to = Math.min(start + size, Math.max(...points));
+    return to > from ? [from, to] : [start, start + size];
+  };
+  const [left, right] = span(0, box.x, box.w), [top, bottom] = span(1, box.y, box.h), crop = frame.crop ?? {l: 0, t: 0, r: 0, b: 0};
+  const across = 100000 - crop.l - crop.r, down = 100000 - crop.t - crop.b;
+  return {...frame, x: left, y: top, w: right - left, h: bottom - top, crop: {
+    l: Math.round(crop.l + across * (left - box.x) / box.w), t: Math.round(crop.t + down * (top - box.y) / box.h),
+    r: Math.round(crop.r + across * (box.x + box.w - right) / box.w), b: Math.round(crop.b + down * (box.y + box.h - bottom) / box.h)}};
+}
+const CUT_PICTURE = 'OPF shape ';
+/**
+ * A picture cut along its block's edge that has a line, as a shape filled with the picture: PowerPoint draws the open line of a p:pic twice as
+ * wide and past the cut, and that of a shape as it is. The last step of the export; `picturesFromCutShapes` is its reverse, the import's first.
+ */
+export const cutPicturesAsShapes = xml => !xml.includes('fill="none"') ? xml : xml.replace(/<p:pic>[\s\S]*?<\/p:pic>/g, picture => {
+  const name = /<p:cNvPr\b[^>]*\bname="([^"]*)"/.exec(picture)?.[1], blip = /<p:blipFill\b[^>]*>([\s\S]*?)<\/p:blipFill>/.exec(picture);
+  if (!name?.startsWith(CUT_PICTURE) || !blip || !/<a:path\b[^>]*\bfill="none"[\s\S]*?<\/a:custGeom>\s*<a:ln\b/.test(picture)) return picture;
+  return picture.replace(blip[0], '').replace('</a:custGeom>', () => `</a:custGeom><a:blipFill>${blip[1]}</a:blipFill>`)
+    .replace(/<p:cNvPicPr\b[^>]*\/>|<p:cNvPicPr\b[\s\S]*?<\/p:cNvPicPr>/, '<p:cNvSpPr><a:spLocks noChangeAspect="1"/></p:cNvSpPr>')
+    .replace(/(<\/?)p:nvPicPr>/g, '$1p:nvSpPr>').replace(/(<\/?)p:pic>/g, '$1p:sp>');
+});
+/** The reverse of `cutPicturesAsShapes`; a shape someone wrote text on stays a shape. */
+export const picturesFromCutShapes = xml => !xml.includes('</a:custGeom><a:blipFill') ? xml : xml.replace(/<p:sp>[\s\S]*?<\/p:sp>/g, shape => {
+  const name = /<p:cNvPr\b[^>]*\bname="([^"]*)"/.exec(shape)?.[1], blip = /<\/a:custGeom><a:blipFill\b[^>]*>([\s\S]*?)<\/a:blipFill>/.exec(shape);
+  if (!name?.startsWith(CUT_PICTURE) || !blip || /<a:t>[^<]/.test(shape)) return shape;
+  return shape.replace(blip[0], '</a:custGeom>').replace(/<p:txBody>[\s\S]*?<\/p:txBody>/, '').replace('</p:nvSpPr>', () => `</p:nvSpPr><p:blipFill>${blip[1]}</p:blipFill>`)
+    .replace(/<p:cNvSpPr\b[^>]*\/>|<p:cNvSpPr\b[\s\S]*?<\/p:cNvSpPr>/, '<p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr>')
+    .replace(/(<\/?)p:nvSpPr>/g, '$1p:nvPicPr>').replace(/(<\/?)p:sp>/g, '$1p:pic>');
+});
 function blipEffects(effects) {
   let xml = '';
   if (effects?.recolor?.type === 'grayscale') xml += '<a:grayscl/>';
@@ -172,7 +211,7 @@ export function placeImages(entries, images, overlays, {metadataFor, fail, fitIm
       const embed = picture.match(/<a:blip\b[^>]*r:embed="([^"]+)"/)?.[1];
       const metadata = metadataFor(part, embed);
       if (!metadata) fail(image.path);
-      const frame = pictureFrame(metadata, image, fitImage);
+      const whole = pictureFrame(metadata, image, fitImage), frame = cutFrame(whole, image.box, image.effects?.shape);
       const emu = value => Math.round(value * EMUS_PER_INCH);
       const attributes = `${frame.rotation ? ` rot="${frame.rotation * 60000}"` : ''}${frame.flipH ? ' flipH="1"' : ''}${frame.flipV ? ' flipV="1"' : ''}`;
       picture = picture.replace(/<a:xfrm\b[^>]*>[\s\S]*?<\/a:xfrm>/, `<a:xfrm${attributes}><a:off x="${emu(frame.x)}" y="${emu(frame.y)}"/><a:ext cx="${emu(frame.w)}" cy="${emu(frame.h)}"/></a:xfrm>`);
@@ -181,7 +220,7 @@ export function placeImages(entries, images, overlays, {metadataFor, fail, fitIm
       if (image.fit === 'tile') picture = picture.replace(/<a:stretch>[\s\S]*?<\/a:stretch>|<a:stretch\/>/, `<a:tile tx="0" ty="0" sx="${srcRectValue((metadata.dpiX ?? 96) / 96)}" sy="${srcRectValue((metadata.dpiY ?? 96) / 96)}" flip="none" algn="tl"/>`);
       const effects = image.effects;
       if (effects) {
-        picture = picture.replace(/<a:prstGeom\b[\s\S]*?<\/a:prstGeom>/, presetXml(effects.shape, {x: image.box.x * 96, y: image.box.y * 96, width: image.box.w * 96, height: image.box.h * 96}) + (effects.fillXml ?? '') + (effects.strokeXml ?? ''));
+        picture = picture.replace(/<a:prstGeom\b[\s\S]*?<\/a:prstGeom>/, presetXml(effects.shape, frame === whole ? {x: image.box.x * 96, y: image.box.y * 96, width: image.box.w * 96, height: image.box.h * 96} : {x: frame.x * 96, y: frame.y * 96, width: frame.w * 96, height: frame.h * 96}) + (effects.fillXml ?? '') + (effects.strokeXml ?? '') + (effects.effectXml ?? ''));
         const blip = blipEffects(effects);
         if (blip) picture = picture.replace(/<a:blip\b([^>]*?)(?:\/>|>([\s\S]*?)<\/a:blip>)/, (_, attributes, inner = '') => `<a:blip${attributes}>${blip}${inner}</a:blip>`);
       }

@@ -424,6 +424,14 @@
       "source": "examples/technical/title-placement.opf.json"
     },
     {
+      "id": "overlay-shape-options",
+      "source": "examples/technical/overlay-shape-options.opf.json"
+    },
+    {
+      "id": "list-diagrams",
+      "source": "examples/technical/list-diagrams.opf.json"
+    },
+    {
       "id": "coverage-text",
       "source": "scripts/native-acceptance/qualification/decks/coverage-text.opf.json"
     },

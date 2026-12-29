@@ -4,3 +4,4 @@
 export * from './shape-geometry.js';
 export { sketchPathData, sketchSeed } from './shape-sketch.js';
 export { starOutline } from './shape-gradient.js';
+export { clipShapePaths } from './shape-clip.js';

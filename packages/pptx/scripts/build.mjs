@@ -77,6 +77,7 @@ await copyFile(new URL('src/shape-restore.js', root), new URL('shape-restore.js'
 await copyFile(new URL('src/entry-ids.js', root), new URL('entry-ids.js', dist));
 await copyFile(new URL('src/undrawn-icons.js', root), new URL('undrawn-icons.js', dist));
 await copyFile(new URL('src/connectors.js', root), new URL('connectors.js', dist));
+await copyFile(new URL('src/overlay-groups.js', root), new URL('overlay-groups.js', dist));
 await copyFile(new URL('src/chart-scheme-colors.js', root), new URL('chart-scheme-colors.js', dist));
 await copyFile(new URL('src/chart-order.js', root), new URL('chart-order.js', dist));
 await copyFile(new URL('src/chart-look.js', root), new URL('chart-look.js', dist));

@@ -2,8 +2,8 @@
   "$schema": "https://openpresentation.org/schema/opf-catalog-index/v1",
   "kind": "layouts",
   "version": "1",
-  "description": "The built-in slide layouts of OPF 0.19: 48 region-list templates (opf-layout/v1) named by intent, in six groups (Openers and closers, Text, Groups of items, Numbers, Visuals, Mixed), in picker order. Each entry names the record's id, name, one-line summary and group; the full record (its direction and ordered list of regions) lives in the per-id JSON file alongside this index.",
-  "contentSha256": "6c697ed6d79b3c83f505693d65a9c9b7b8c29be1ae0add7f62c12b4c140f9470",
+  "description": "The built-in slide layouts of OPF 0.19: 56 region-list templates (opf-layout/v1) named by intent, in six groups (Openers and closers, Text, Groups of items, Numbers, Visuals, Mixed), in picker order. Each entry names the record's id, name, one-line summary and group; the full record (its direction and ordered list of regions) lives in the per-id JSON file alongside this index.",
+  "contentSha256": "0cfaf04dfc1a53fee42f8e58c00990a5f9cd6db3f6c4932f1f9bb43981eb53df",
   "records": [
     {
       "id": "cover",
@@ -221,6 +221,62 @@
       "summary": "One to seven overlapping sets, with one short label per set.",
       "group": "Groups of items",
       "file": "venn.json"
+    },
+    {
+      "id": "stairs",
+      "name": "Stairs",
+      "summary": "Steps that rise to a goal, the first at the bottom.",
+      "group": "Groups of items",
+      "file": "stairs.json"
+    },
+    {
+      "id": "hub",
+      "name": "Hub and spoke",
+      "summary": "A center and what it connects, the first entry in the middle.",
+      "group": "Groups of items",
+      "file": "hub.json"
+    },
+    {
+      "id": "nested-circles",
+      "name": "Nested circles",
+      "summary": "Circles inside each other, from the whole to its core.",
+      "group": "Groups of items",
+      "file": "nested-circles.json"
+    },
+    {
+      "id": "linked-rings",
+      "name": "Linked rings",
+      "summary": "Two to five rings in a chain, for parts that depend on each other.",
+      "group": "Groups of items",
+      "file": "linked-rings.json"
+    },
+    {
+      "id": "converging",
+      "name": "Converging",
+      "summary": "Several inputs that flow into one result, the last entry.",
+      "group": "Groups of items",
+      "file": "converging.json"
+    },
+    {
+      "id": "honeycomb",
+      "name": "Honeycomb",
+      "summary": "Cells around a center, the first entry in the middle.",
+      "group": "Groups of items",
+      "file": "honeycomb.json"
+    },
+    {
+      "id": "path",
+      "name": "Path",
+      "summary": "A winding road with a numbered stop for each entry.",
+      "group": "Groups of items",
+      "file": "path.json"
+    },
+    {
+      "id": "funnel",
+      "name": "Funnel",
+      "summary": "Stages that narrow, the widest first.",
+      "group": "Groups of items",
+      "file": "funnel.json"
     },
     {
       "id": "metrics",

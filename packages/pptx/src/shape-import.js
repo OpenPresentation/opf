@@ -15,12 +15,17 @@ import {XMLParser} from './xml.js';
 import {applyColorTransform, colorTransform, presetAspect} from '@openpresentation/opf/composition';
 import {drawingObject, pathCommands} from './background-import.js';
 import {colorTransforms, presetPatterns, readBackgroundColor} from './background.js';
-import {SHADOW_PRESETS} from './effects.js';
+import {EFFECT_DEFAULTS, SHADOW_PRESETS} from './effects.js';
 import {readFrameAlt} from './frame-alt.js';
 
 // The exporter names a shape block `OPF shape slides.N.blocks.I.shape` and an overlay shape `OPF shape slides.N.shapes.I` (I is its entry in
 // `slide.shapes`), and a connector `OPF connector slides.N.shapes.I`: the name says which each is.
 const EXPORTED_SHAPE = /^OPF shape (slides\.\d+\.(.+))$/;
+/** PowerPoint's text effects that run a line of text along a curve, as OPF's `textCurve`. */
+const TEXT_CURVES = {textCircle: 'circle', textArchUp: 'arch-up', textArchDown: 'arch-down', textWave1: 'wave'};
+const warpOf = props => props?.['p:txBody']?.['a:bodyPr']?.['a:prstTxWarp']?.prst;
+/** The outline of a shape the export cut along its block's edge (shape-blocks.js cutGeometry), by the guides it names. */
+const isCutGeometry = geometry => array(geometry?.['a:gdLst']?.['a:gd']).some(guide => guide?.name === 'textL');
 const EXPORTED_DECORATION = /^design\.decoration\.\d+$/;
 const SURFACE_BAR = /\.surface\.bar$/;
 const EXPORTED_CONNECTOR = /^OPF connector slides\.\d+\.shapes\.(\d+)$/;
@@ -595,6 +600,9 @@ export function readShape(drawn, context) {
     if (number(body.numCol) > 1) drop('text columns');
     if (object(body['a:spAutoFit']) || object(body['a:normAutofit'])) drop('autofit');
     if (object(body['a:scene3d']) || object(body['a:sp3d'])) drop('3-D format');
+    const warp = context.curve ?? warpOf(props);
+    if (TEXT_CURVES[warp]) { if (context.hasText) fields.textCurve = TEXT_CURVES[warp]; }
+    else if (warp !== undefined && warp !== 'textNoShape' && context.hasText) drop(`text effect ${warp}`);
   }
   // Accessibility and behavior.
   const alt = readFrameAlt(cNvPr);
@@ -768,8 +776,10 @@ export function placement(frame, {width, height, rtl}, report, name, slideIndex)
 export function importNativeShape(entry, role, context) {
   const cNvPr = entry.props['p:nvSpPr']?.['p:cNvPr'] ?? {};
   const name = String(cNvPr.name ?? ''), frame = entry.frame;
-  const read = readShape(entry, context);
-  reportDropped(read.dropped, name, context.slideIndex, context.report);
+  const read = readShape(entry, {...context, hasText: context.text !== undefined});
+  // A cut outline fills and lines different paths; the stored record gives the shape back whole, so the outline is reported only without it.
+  const mode = 'custom path fill or stroke mode', cut = role === 'overlay' && exportedShape(name) && isCutGeometry(entry.props['p:spPr']?.['a:custGeom']) && read.dropped.includes(mode);
+  reportDropped(cut ? read.dropped.filter(property => property !== mode) : read.dropped, name, context.slideIndex, context.report);
   const fields = read.fields;
   if (context.text !== undefined) fields.text = context.text;
   if (context.align !== undefined) fields.align = context.align;
@@ -802,7 +812,7 @@ export function importNativeShape(entry, role, context) {
   const shape = {...placement(frame, context, context.report, name, context.slideIndex), ...fields};
   // Whether it hides what is under it: an opaque fill (its own, or its style's).
   const opaque = fields.fill !== 'none' && (fields.fill !== undefined || (fields.style ?? 'moderate') !== 'none') && (fields.opacity ?? 1) > 0.5;
-  context.state.overlays.push({z: entry.z, nativeId, name, entry: shape, index: exportedShape(name)?.index, frame, opaque, sizedText: context.sizedText});
+  context.state.overlays.push({z: entry.z, nativeId, name, entry: shape, index: exportedShape(name)?.index, frame, opaque, sizedText: context.sizedText, ...(cut ? {cutReports: [() => reportDropped([mode], name, context.slideIndex, context.report)]} : {})});
   return undefined;
 }
 
@@ -829,6 +839,42 @@ export function importNativeConnectors(drawn, context) {
     const free = {...placement(entry.frame, context, context.report, name, context.slideIndex), ...read.shape.fields};
     context.state.connectors.push({z: entry.z, nativeId: number(cNvPr.id), name, read, free, index: Number(EXPORTED_CONNECTOR.exec(name)?.[1] ?? NaN)});
   }
+}
+
+/**
+ * opf#1954: the text of a shape whose text runs along a curve is a shape of its own beside it (`OPF curved text <path>`): Map of a shape's
+ * index to `{index, curve}`, the index of its text and the text effect. A text whose shape is gone has no entry and reads as ordinary text.
+ */
+export function curvedTexts(drawnShapes) {
+  const nameOf = entry => String(entry.props['p:nvSpPr']?.['p:cNvPr']?.name ?? ''), shapes = new Map(), found = new Map();
+  for (const entry of drawnShapes) if (nameOf(entry).startsWith('OPF shape ')) shapes.set(nameOf(entry).slice('OPF shape '.length), entry.index);
+  for (const entry of drawnShapes) {
+    const path = /^OPF curved text (.+)$/.exec(nameOf(entry))?.[1], curve = warpOf(entry.props);
+    if (path !== undefined && shapes.has(path) && TEXT_CURVES[curve]) found.set(shapes.get(path), {index: entry.index, curve});
+  }
+  return found;
+}
+
+/**
+ * The native groups of a slide (`names`: the names of its top groups, in order) as `{ name, members }`, the members by their place in the
+ * z order: what assembleOverlayShapes reads as the `group` of overlay entries. A shape's own parts (its icon, its text on a curve) are no members.
+ */
+export function overlayGroups(drawn, names) {
+  const nameOf = entry => String((entry.props?.['p:nvSpPr'] ?? entry.props?.['p:nvPicPr'] ?? entry.props?.['p:nvCxnSpPr'])?.['p:cNvPr']?.name ?? '');
+  const part = entry => /^OPF (?:icon|curved text) /.test(nameOf(entry));
+  return names.flatMap((name, group) => {
+    if (!name || name.length > 256 || /^OPF /.test(name)) return [];
+    const members = drawn.filter(entry => entry.group === group && !part(entry)).map(entry => entry.z);
+    return members.length > 1 ? [{name, members}] : [];
+  });
+}
+
+/** The shadow of a native picture as `image.shadow`: a preset's name, or its values without the defaults. Undefined without one. */
+export function pictureShadow(effects, {mapping, scale}) {
+  const {shadow} = readEffects(effects, {mapping}, () => {}, scale);
+  if (!object(shadow)) return shadow;
+  return Object.fromEntries(Object.entries(shadow).filter(([key, value]) => key === 'color' ? !(typeof value === 'string' && value.toUpperCase() === String(EFFECT_DEFAULTS.shadow.color).toUpperCase())
+    : !(typeof value === 'number' && Math.abs(value - EFFECT_DEFAULTS.shadow[key]) <= 0.01)));
 }
 
 // ---------------------------------------------------------------------------

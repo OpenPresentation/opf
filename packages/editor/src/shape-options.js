@@ -18,7 +18,7 @@ export { SHAPE_CATALOG, SHAPE_CATEGORIES, loadShapeEngine, shapeEngine };
 
 const INDEX = /^(0|[1-9][0-9]*)$/;
 /** The keys an overlay connector shares with a shape (PartB: a connector has its own line, accessibility keys and `connector`, nothing else). */
-export const CONNECTOR_PROPERTY_KEYS = Object.freeze(["stroke", "alt", "decorative", "hidden", "adjust"]);
+export const CONNECTOR_PROPERTY_KEYS = Object.freeze(["stroke", "alt", "decorative", "hidden", "adjust", "group"]);
 const CONNECTOR_PATH = /^slides\.(0|[1-9][0-9]*)\.shapes\.(0|[1-9][0-9]*)$/;
 const DECORATION_PATH = /^(?:slides\.(?:0|[1-9]\d*)\.)?design\.decoration\.(?:0|[1-9]\d*)$/;
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -27,12 +27,12 @@ const bad = (message, details) => fail("invalid-shape", message, details);
 /**
  * Where each key of the flat settings below is written: on the block, or (every other one) inside its `shape`, `image` or `connector`.
  */
-const BLOCK_KEYS = new Set([BLOCK_SIZE_KEY, "text", "align", "anchor", "hidden", "layer"]);
+const BLOCK_KEYS = new Set([BLOCK_SIZE_KEY, "text", "align", "anchor", "hidden", "layer", "group"]);
 
 /** The keys of a shape block this module edits, as one flat record (they are written where the format keeps them: inside `shape`, but for the size, the text, its alignment, `hidden` and `layer`): the preset and its adjust values, the fill, the line, the theme style, the effects, the transform, the text and the accessibility keys. */
 export const SHAPE_PROPERTY_KEYS = Object.freeze([
   "shape", "adjust", "aspectRatio", BLOCK_SIZE_KEY, "fill", "opacity", "stroke", "style", "shadow", "innerShadow", "glow", "softEdge", "reflection", "blur",
-  "rotate", "flip", "text", "align", "verticalAlign", "anchor", "padding", "textDirection", "alt", "decorative", "hidden", "link", "layer", "fit",
+  "rotate", "flip", "text", "align", "verticalAlign", "anchor", "padding", "textDirection", "textCurve", "alt", "decorative", "hidden", "link", "layer", "group", "fit",
 ]);
 
 // --- the catalog ------------------------------------------------------------------------------------------------------------------
@@ -180,6 +180,9 @@ function normalize(key, value) {
     case "alt":
     case "link":
       if (typeof value !== "string") throw bad(`${key} is text.`, { key, value });
+      return value.trim() === "" ? null : value.trim();
+    case "group":
+      if (typeof value !== "string") throw bad("A group is a name: the entries of a slide that share it are one object in PowerPoint.", { key, value });
       return value.trim() === "" ? null : value.trim();
     case "decorative":
     case "hidden":

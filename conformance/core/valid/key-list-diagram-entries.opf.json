@@ -1,0 +1,35 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "List diagram entries",
+  "slides": [
+    {
+      "layout": "process",
+      "title": "How an order moves",
+      "design": {
+        "list": {
+          "nodeStyle": "pale"
+        }
+      },
+      "list": [
+        {
+          "text": "Order",
+          "phase": "Warehouse",
+          "color": "accent2"
+        },
+        {
+          "text": "Pick",
+          "phase": "Warehouse",
+          "image": {
+            "src": "https://example.com/shelf.png",
+            "alt": "A shelf"
+          }
+        },
+        {
+          "text": "Ship",
+          "phase": "Delivery",
+          "highlight": true
+        }
+      ]
+    }
+  ]
+}
