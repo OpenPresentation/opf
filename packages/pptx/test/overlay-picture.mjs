@@ -36,7 +36,7 @@ const back = await fromPptx(bytes);
 assert.deepEqual(back.slides[0].shapes, shapes);
 assert.equal(back.slides[0].blocks.length, 1);
 
-// A picture with an outline of its own states the connection sites of its frame, which a connector names by index.
+// A picture with an outline of its own states its connection sites, which a connector names by index.
 {
   const cut = {slides: [{title: 'Plan', shapes: [
     {id: 'cut', image: {src, alt: 'Cut', shape: {path: 'M0.5 0L1 1L0 1Z'}}, x: 0.1, y: 0.4, width: 0.2, height: 0.3},
@@ -46,7 +46,8 @@ assert.equal(back.slides[0].blocks.length, 1);
   const file = await toPptx(cut), page = strFromU8(unzipSync(file)[part]);
   const sites = [.../<a:cxnLst>([\s\S]*?)<\/a:cxnLst>/.exec(page)[1].matchAll(/<a:cxn ang="(\d+)">/g)].map(match => Number(match[1]) / 60000);
   assert.deepEqual(sites, [270, 180, 90, 0]);
-  assert.match(page, /<a:gd name="siteX3" fmla="\*\/ (\d+) w \1"\/>/, 'the end site is on the frame');
+  const [, x, width] = /<a:gd name="siteX3" fmla="\*\/ (\d+) w (\d+)"\/>/.exec(page);
+  assert.ok(Math.abs(x / width - 0.75) < 0.001, "the end site is on the triangle's side, not on the frame");
   assert.ok(Number(/<a:stCxn id="\d+" idx="(\d+)"/.exec(page)[1]) < sites.length);
   assert.deepEqual((await fromPptx(file)).slides[0].shapes, cut.slides[0].shapes);
 }

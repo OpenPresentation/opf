@@ -17336,7 +17336,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const spec = chipAt(icon.path);
     if (!spec) continue;
     const sizeAt = chipFieldPath(icon.path, 'size');
-    if (spec.size !== undefined && sizeAt && !chipNotices.has(sizeAt) && 2 * icon.chip.radius < spec.size * scale - .5)
+    // An icon in a table cell, on a gauge or in the heading has no chip (radius 0); its own rule sizes it.
+    if (spec.size !== undefined && icon.chip.radius > 0 && sizeAt && !chipNotices.has(sizeAt) && 2 * icon.chip.radius < spec.size * scale - .5)
       chipNotices.set(sizeAt, `The chip is drawn ${round(2 * icon.chip.radius / scale)} px, not ${spec.size} px: ${roomFor(icon.path)} has no room for it at that size.`);
     // A fill written nearer than the `shape: none` (or 'none') that wins: no chip is drawn, so neither is the fill.
     if (spec.shape === 'none' && spec.fill !== undefined) {
