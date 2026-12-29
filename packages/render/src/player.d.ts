@@ -15,8 +15,10 @@ export declare class DeckError extends Error {
  * The slide that is showing, in the sequence that plays (hidden slides are not counted). `notes` is plain text. LH-99: `page` (from 1)
  * and `pages` say which page of a slide the export continues is showing; the pages are steps after their slide, and `slide` and
  * `index` keep naming the source slide. Every step fires the event, a page step included.
+ `step` counts the clicks taken on the showing
+ * page and `steps` those it takes to show everything (`reveal`; both 0 on a slide without one).
  */
-export interface PlayerSlideChange { slide: number; total: number; index: number; page: number; pages: number; id?: string; title: string; notes: string; section?: string }
+export interface PlayerSlideChange { slide: number; total: number; index: number; page: number; pages: number; step: number; steps: number; id?: string; title: string; notes: string; section?: string }
 
 export type BlankMode = "none" | "black" | "white";
 
@@ -71,7 +73,7 @@ export interface PresentOptions {
   store?: unknown;
 }
 
-/** A running slideshow. Events: `slidechange` (PlayerSlideChange), `blank` ({ mode }), `viewchange` ({ view }), `presenterview` ({ open }), `diagnostic` ({ code, message, path }: a picture or clip that did not load), `close` ({ slide, index, page }). */
+/** A running slideshow. Events: `slidechange` (PlayerSlideChange), `blank` ({ mode }), `viewchange` ({ view }), `presenterview` ({ open }), `stepchange` ({ step, steps }: a part of the slide came or went), `diagnostic` ({ code, message, path }: a picture or clip that did not load), `close` ({ slide, index, page }). */
 export declare class PlayerSession extends EventTarget {
   /** The 1-based number of the showing slide. */
   readonly slide: number;
@@ -79,10 +81,13 @@ export declare class PlayerSession extends EventTarget {
   /** LH-99: the 1-based page of the showing slide, and how many pages it draws on (2 or more for a slide the export continues). */
   readonly page: number;
   readonly pages: number;
+  /** The clicks taken on the showing page, and how many it takes to show everything (`reveal`); both 0 on a slide without one. */
+  readonly step: number;
+  readonly steps: number;
   readonly blankMode: BlankMode;
   readonly closed: boolean;
   readonly presenterViewOpen: boolean;
-  /** The next step: the next page of a continued slide, else the next slide. */
+  /** The next step: the next part of a slide with a `reveal`, else the next page of a continued slide, else the next slide. */
   next(): boolean;
   /** The labels of the showing slide's `views`, empty on a slide without them, and the one that is shown. */
   readonly views: readonly string[];
@@ -93,10 +98,10 @@ export declare class PlayerSession extends EventTarget {
   togglePlayback(): boolean;
   /** Show or leave the overview of all slides. The show waits while it is open. */
   toggleOverview(): void;
-  /** The previous step: the previous page, else the last page of the slide before. */
+  /** The previous step: one part back on a slide with a `reveal`, else the previous page, else the last page of the slide before. */
   previous(): boolean;
   first(): boolean;
-  /** The last page of the last slide. */
+  /** The last page of the last slide, with everything shown. */
   last(): boolean;
   /** The source slide with this 1-based number, on its first page. */
   goto(number: number): boolean;
@@ -107,6 +112,7 @@ export declare class PlayerSession extends EventTarget {
   closePresenterView(): void;
   /** End the show: leave full screen, close the speaker view, restore focus. Safe to call twice. */
   close(): void;
+  addEventListener(type: "stepchange", listener: (event: CustomEvent<{ step: number; steps: number }>) => void, options?: boolean | AddEventListenerOptions): void;
   addEventListener(type: "slidechange", listener: (event: CustomEvent<PlayerSlideChange>) => void, options?: boolean | AddEventListenerOptions): void;
   addEventListener(type: "blank", listener: (event: CustomEvent<{ mode: BlankMode }>) => void, options?: boolean | AddEventListenerOptions): void;
   addEventListener(type: "viewchange", listener: (event: CustomEvent<{ view: string | undefined }>) => void, options?: boolean | AddEventListenerOptions): void;

@@ -26,7 +26,7 @@ export function planVideo(input, { fonts, renderOptions = {}, date, continuation
       return media.get(file).name;
     };
     return {
-      pages: pages[index].map((output) => mapClipsOfMarkup(toSvg(drawn, output + 1, { ...renderOptions, live: true, fonts, ...(date ? { date } : {}) }),
+      pages: pages[index].map((output) => mapClipsOfMarkup(toSvg(drawn, output + 1, { ...renderOptions, live: true, reveals: true, fonts, ...(date ? { date } : {}) }),
         ({ preview, ...clip }) => ({ ...clip, src: number(clip.src, "video"), ...(typeof clip.captions === "string" ? { captions: number(clip.captions, "captions") } : {}) }))),
       advance: slideAdvance(deck, index, { catalogs }), transition: slideTransition(deck, index, { catalogs }),
     };

@@ -33,6 +33,10 @@
           "command": "pnpm run test:models-browser"
         },
         {
+          "id": "browser:reveals-browser",
+          "command": "pnpm run test:reveals-browser"
+        },
+        {
           "id": "browser:web-page-browser",
           "command": "pnpm run test:web-page-browser"
         },

@@ -128,6 +128,16 @@ export const CONTENT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { slides: [{ title: "Results", text: "Revenue grew.", design: { advance: "time" } }] },
     { slides: [{ title: "Results", text: "Revenue grew.", design: { advance: { on: "time", after: 6 } } }] },
   ),
+  "opf/reveal-empty": ex(
+    "Put the reveal where the parts are: `\"items\"` on a slide or block with a list, bullets or a timeline, `\"blocks\"` on one with blocks, `\"series\"` or `\"categories\"` on one with a chart that can be shown in parts. Or remove it.",
+    { title: "Results", text: "Revenue grew.", reveal: "items" },
+    { title: "Results", bullets: ["Revenue grew", "Costs fell"], reveal: "items" },
+  ),
+  "opf/math-invalid": ex(
+    "Correct the LaTeX at the character the finding names. In JSON each backslash is written twice, as in `\\\\frac`.",
+    { title: "Churn", math: "c = \\fraq{1}{50}" },
+    { title: "Churn", math: "c = \\frac{1}{50}" },
+  ),
   "opf/chart-highlight-adapted": ex(
     "Name a series the chart plots in `highlight`, or remove the entry. A column that is the category or X column, or that the mapping leaves out, highlights nothing.",
     { title: "Revenue", chart: { type: "column", alt: "Revenue", data: { columns: COLUMNS, rows: ROWS }, highlight: { series: ["Quarter"] } } },

@@ -241,7 +241,7 @@ describe("errors that state the fix, and help for every command", () => {
   });
 
   test("every command has --help and -h, and opf help <command>", () => {
-    const commands = ["create", "validate", "convert", "edit", "format", "diff", "merge", "stats", "paginate", "embed", "fix", "fill", "ingest", "doctor", "schemas", "schema", "catalogs", "catalog", "skills"];
+    const commands = ["create", "validate", "convert", "edit", "format", "diff", "merge", "stats", "paginate", "embed", "fix", "fill", "refresh", "ingest", "doctor", "schemas", "schema", "catalogs", "catalog", "skills"];
     const top = run(["--help"]).stdout;
     for (const command of commands) {
       assert.match(top, new RegExp(`^ {2}${command} `, "m"), command);

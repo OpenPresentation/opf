@@ -777,6 +777,13 @@ const slideTiming: RuleText = (finding) => ({
   next: /loops/.test(finding.message) ? "remove `loop` from the clip, or set `design.advance.after` to a number of seconds." : "set `design.advance.after` to a number of seconds, or to `\"video\"` on a slide with a clip.",
 });
 
+const revealEmpty: RuleText = (finding) => ({
+  message: finding.message,
+  next: /kind of chart/.test(finding.message) ? "remove the reveal, or use `\"blocks\"` to show the chart as a whole." : "put the reveal where the parts are, or remove it.",
+});
+
+const mathInvalid: RuleText = (finding) => ({ message: finding.message, next: "correct the LaTeX there; in JSON each backslash is written twice." });
+
 const chartHighlightAdapted: RuleText = (finding) => {
   const name = unquote(match(finding.message, /^highlight names \w+ ("(?:[^"\\]|\\.)*"), which is not plotted as a series/)?.[1]);
   if (!name) return undefined;
@@ -997,6 +1004,8 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/video-data-uri": videoDataUri,
   "opf/model-file-type": modelFileType,
   "opf/slide-timing": slideTiming,
+  "opf/reveal-empty": revealEmpty,
+  "opf/math-invalid": mathInvalid,
   "opf/run-weight-bold": runWeightBold,
   "opf/text-option-ignored": textOptionIgnored,
   "opf/tag-size-raised": tagSizeRaised,

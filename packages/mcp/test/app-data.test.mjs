@@ -2,14 +2,14 @@
 // manifest, written in the viewer packed (app-packed.mjs, opf#1633) instead of JSON text, are the same values, frozen the same
 // way, and nothing else in either module changes but the import of the unpacker.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as shippedGallery from "@openpresentation/gallery";
 import { BUNDLED_FONT_MANIFEST } from "@openpresentation/opf-render/fonts-node";
-import { dropWebFontFormats, packFontManifestModule, packGalleryModule } from "../scripts/app-data.mjs";
+import { dropWebFontFormats, packFontManifestModule, packGalleryModule, packShaperTable } from "../scripts/app-data.mjs";
 import { UNPACK_MODULE } from "../scripts/app-packed.mjs";
 
 const require = createRequire(import.meta.url);
@@ -89,5 +89,22 @@ test("every font file the viewer can ask for is TrueType", async () => {
 	const root = path.dirname(require.resolve("@openpresentation/opf-render/package.json"));
 	for (const pkg of BUNDLED_FONT_MANIFEST.packages.filter((item) => item.vendored)) for (const face of pkg.faces) {
 		assert.equal(readFileSync(path.join(root, pkg.vendored, face.file)).readUInt32BE(0), 0x00010000, `${pkg.vendored}/${face.file}`);
+	}
+});
+
+test("the shapers of fontkit keep their state tables, packed", async () => {
+	// The renderer's own fontkit, the one in the viewer.
+	const fromRenderer = createRequire(require.resolve("@openpresentation/opf-render"));
+	const folder = fromRenderer.resolve("fontkit").replace(/[\\/]dist[\\/].*$/, "/dist/browser/");
+	const universal = readdirSync(`${folder}chunks`).find((file) => /^use-[\w-]+\.js$/.test(file));
+	for (const [file, name, saved] of [["shapers/IndicShaper.js", "indic", 30_000], ["shapers/MyanmarShaper.js", "myanmar", 3_000], [`chunks/${universal}`, "use", 3_000]]) {
+		const source = readFileSync(folder + file, "utf8");
+		const rewritten = packShaperTable(source);
+		assert.ok(frameBytes(rewritten) < frameBytes(source) - saved, `the rewrite of ${file} saves frame bytes`);
+		const statement = (text) => new RegExp(`^var ${name}_default = [\\s\\S]*?;$`, "m").exec(text)[0];
+		const table = async (text, head) => (await importText(`${head}${statement(text)}\nexport { ${name}_default as table };\n`)).table;
+		assert.deepEqual(await table(rewritten, UNPACK_IMPORT), await table(source, ""));
+		assert.equal(rewritten.replace(statement(rewritten), ""), UNPACK_IMPORT + source.replace(statement(source), ""));
+		assert.throws(() => packShaperTable(rewritten), /found 0/);
 	}
 });

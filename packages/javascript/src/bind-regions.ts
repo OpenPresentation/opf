@@ -49,8 +49,8 @@ export interface BindRegionsOptions {
   slideIndex?: number;
 }
 
-const FIELDS = ['text', 'list', 'bullets', 'image', 'video', 'views', 'embed', 'model', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'shape', 'path'] as const;
-const FIELD_KINDS: Readonly<Record<string, RegionKind>> = { text: 'text', bullets: 'text', list: 'list', image: 'image', video: 'video', embed: 'embed', model: 'model', chart: 'chart', table: 'table', code: 'code', metric: 'metric', quote: 'quote', shape: 'shape', path: 'shape', timeline: 'timeline', diagram: 'diagram' };
+const FIELDS = ['text', 'list', 'bullets', 'image', 'video', 'views', 'embed', 'model', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'math', 'shape', 'path'] as const;
+const FIELD_KINDS: Readonly<Record<string, RegionKind>> = { text: 'text', math: 'text', bullets: 'text', list: 'list', image: 'image', video: 'video', embed: 'embed', model: 'model', chart: 'chart', table: 'table', code: 'code', metric: 'metric', quote: 'quote', shape: 'shape', path: 'shape', timeline: 'timeline', diagram: 'diagram' };
 const IMAGE_EDGES = ['start', 'end', 'top', 'bottom'];
 const record = (value: unknown): Record<string, any> => value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, any> : {};
 const empty = (value: unknown) => value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);

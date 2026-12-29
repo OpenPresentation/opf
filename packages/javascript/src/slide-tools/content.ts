@@ -1,7 +1,7 @@
 // The content of one slide of another tool, read from its HTML and Markdown: headings, blocks, columns and named slots in order, and
 // their arrangement as an OPF slide. Internal module.
 import { type Obj, type Run, clone, isRecord, mergeRuns, own, plainOf, runsOf } from "../convert/shared.js";
-import { matchBracket, readDestination, unescapeInline } from "../markdown/inline.js";
+import { matchBracket, mathSpan, readDestination, unescapeInline } from "../markdown/inline.js";
 import { parseInline } from "../markdown/inline.js";
 import { fenceClose, fenceStart, parseForeignBlocks } from "../markdown/parse.js";
 import { type Ctx, type Line, type Range, lineRange } from "../markdown/support.js";
@@ -51,6 +51,19 @@ export const lost = (host: ContentHost, what: string, range: Range): void => hos
 /** Call `edit` on the parts of a text outside code spans. */
 function outsideCode(text: string, edit: (part: string) => string): string {
   let out = "", at = 0;
+  // An equation is LaTeX and not Markdown: a private character stands for it meanwhile.
+  const equations: string[] = [];
+  if (text.includes("$")) {
+    let plain = "";
+    const code = /(`+)(?!`)[\s\S]*?[^`]\1(?!`)/y;
+    for (let i = 0; i < text.length; ) {
+      code.lastIndex = i;
+      const span = text[i] === "`" ? code.exec(text)?.[0] : undefined, found = text[i] === "$" ? mathSpan(text, i) : undefined;
+      if (found && equations.length < 6400) { plain += String.fromCharCode(0xe000 + equations.length); equations.push(text.slice(i, found.end)); i = found.end; }
+      else { const part = span ?? (text[i] === "\\" ? text.slice(i, i + 2) : text[i]!); plain += part; i += part.length; }
+    }
+    if (equations.length) return outsideCode(plain, edit).replace(/[\ue000-\uf8ff]/g, (sign) => equations[sign.charCodeAt(0) - 0xe000] ?? sign);
+  }
   for (const match of text.matchAll(/(`+)(?!`)[\s\S]*?[^`]\1(?!`)/g)) {
     out += edit(text.slice(at, match.index)) + match[0];
     at = match.index + match[0].length;
@@ -297,6 +310,7 @@ export function inlineOf(nodes: readonly HtmlNode[], host: ContentHost): Text {
       return;
     }
     if (node.name === "br") { runs.push("\n"); return; }
+    if (isEquation(node)) { runs.push({ math: node.attrs["data-math"]!, ...(style.color ? { color: style.color } : {}) }); return; }
     if (["script", "style", "svg", "img", "video", "iframe", "ul", "ol", "table", "pre"].includes(node.name)) return;
     const css = declarationsOf(node.attrs.style ?? ""), color = cssColor(css.color ?? (node.name === "font" ? node.attrs.color : undefined));
     const next: Style = {
@@ -324,11 +338,12 @@ function tidy(runs: Run[]): Text {
   const pieces = runs.map((run) => (typeof run === "string" ? { text: run } : { ...run }) as Obj);
   let space = true;
   for (const [index, piece] of pieces.entries()) {
+    if (piece.math !== undefined) { space = false; continue; }
     let text = "";
     for (const c of String(piece.text)) {
       if (c === " " && space) continue;
       if (c === "\n") {
-        if (!text && index) pieces[index - 1]!.text = String(pieces[index - 1]!.text).replace(/ $/, "");
+        if (!text && index && pieces[index - 1]!.math === undefined) pieces[index - 1]!.text = String(pieces[index - 1]!.text).replace(/ $/, "");
         text = text.replace(/ $/, "");
       }
       text += c;
@@ -338,16 +353,18 @@ function tidy(runs: Run[]): Text {
   }
   const kept = pieces.filter((piece) => piece.text !== "");
   while (kept.length) {
-    const last = kept.at(-1)!, text = String(last.text).replace(/[ \n]+$/, "");
+    const last = kept.at(-1)!;
+    if (last.math !== undefined) break;
+    const text = String(last.text).replace(/[ \n]+$/, "");
     if (text) { last.text = text; break; }
     kept.pop();
   }
-  const merged = mergeRuns(kept.map((piece) => (Object.keys(piece).length === 1 ? String(piece.text) : piece)));
+  const merged = mergeRuns(kept.map((piece) => (Object.keys(piece).length === 1 && piece.math === undefined ? String(piece.text) : piece)));
   return merged.every((run) => typeof run === "string") ? merged.join("") : merged;
 }
 
 const empty = (value: Text) => plainOf(value).trim() === "";
-const boldText = (value: Text): Run[] => runsOf(value).map((run) => (typeof run === "string" ? { text: run, bold: true } : { ...run, bold: true }));
+const boldText = (value: Text): Run[] => runsOf(value).map((run) => (typeof run === "string" ? { text: run, bold: true } : run.math !== undefined ? run : { ...run, bold: true }));
 
 function listOf(element: HtmlElement, host: ContentHost): Obj {
   const list: (Text | Obj)[] = [], ordered: boolean[] = [];
@@ -443,7 +460,7 @@ export function itemsOf(element: HtmlElement, host: ContentHost, references: Rea
       items.push(...markdownItems(host, node.lines, references));
       continue;
     }
-    if (INLINE.has(node.name) && !hasBlock(node)) { inline.push(node); continue; }
+    if (isInline(node) && !hasBlock(node)) { inline.push(node); continue; }
     flush();
     items.push(...elementItems(node, host, references));
   }
@@ -451,7 +468,10 @@ export function itemsOf(element: HtmlElement, host: ContentHost, references: Rea
   return items;
 }
 
-const hasBlock = (element: HtmlElement): boolean => element.children.some((child) => (isElement(child) ? !INLINE.has(child.name) || hasBlock(child) : isRun(child)));
+/** opf#509: an equation in a line, which toReveal draws and names in LaTeX. */
+const isEquation = (node: HtmlElement): boolean => node.name === "svg" && !!node.attrs["data-math"];
+const isInline = (node: HtmlElement): boolean => INLINE.has(node.name) || isEquation(node);
+const hasBlock = (element: HtmlElement): boolean => element.children.some((child) => (isElement(child) ? !isInline(child) || hasBlock(child) : isRun(child)));
 
 function elementItems(node: HtmlElement, host: ContentHost, references: ReadonlyMap<string, string>): Item[] {
   const { name, attrs, range } = node, block = (payload: Obj): Item[] => [{ kind: "block", payload, range }];
@@ -560,12 +580,12 @@ function elementItems(node: HtmlElement, host: ContentHost, references: Readonly
   if (component && !node.children.length) { lost(host, `The component <${name}>`, range); return []; }
   const tracks = sideBySide(node, host);
   if (tracks <= 1) return inner;
-  const parts = node.children.flatMap((child): Item[][] => (typeof child === "string" && !child.trim() ? [] : isElement(child) && !INLINE.has(child.name) ? [elementItems(child, host, references)] : isRun(child) ? markdownItems(host, child.lines, references).map((item) => [item]) : [itemsOf({ ...node, children: [child] }, host, references)])).filter((items) => items.length);
+  const parts = node.children.flatMap((child): Item[][] => (typeof child === "string" && !child.trim() ? [] : isElement(child) && !isInline(child) ? [elementItems(child, host, references)] : isRun(child) ? markdownItems(host, child.lines, references).map((item) => [item]) : [itemsOf({ ...node, children: [child] }, host, references)])).filter((items) => items.length);
   return parts.length > 1 ? [{ kind: "columns", columns: parts, tracks: Math.min(parts.length, tracks), range }] : inner;
 }
 
 function* picturesIn(node: HtmlElement, host: ContentHost): Generator<Item> {
-  for (const child of node.children) if (isElement(child)) if (["img", "svg", "video", "iframe"].includes(child.name)) yield* elementItems(child, host, new Map()); else yield* picturesIn(child, host);
+  for (const child of node.children) if (isElement(child) && !isEquation(child)) if (["img", "svg", "video", "iframe"].includes(child.name)) yield* elementItems(child, host, new Map()); else yield* picturesIn(child, host);
 }
 
 /** Speaker notes as plain text: one line for each paragraph or list entry. */
@@ -659,7 +679,7 @@ export function placeContent(slide: Obj, items: readonly Item[], ctx: Ctx, path:
     list.push(payload);
   }
 }
-const ROOTS = new Set(["text", "list", "image", "video", "embed", "model", "chart", "table", "code", "metric", "quote", "timeline", "diagram"]);
+const ROOTS = new Set(["text", "list", "image", "video", "embed", "model", "chart", "table", "code", "metric", "quote", "timeline", "diagram", "math"]);
 
 /** An opening slide that holds only a title and a line or two reads as title, subtitle and text. */
 export function openers(slide: Obj, items: { kind: string; payload?: Obj }[], opener: boolean): void {

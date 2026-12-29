@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { composeSlide } from '../dist/composition.js';
 import { paginate } from '../dist/pagination.js';
-import { presentationTimeline, selectViews, slideAdvance, slideLength, slideTransition, validate } from '../dist/index.js';
+import { presentationTimeline, selectViews, slideAdvance, slideLength, slideTransition, stepTimes, validate } from '../dist/index.js';
 
 const picture = (src) => ({ src, alt: src });
 const deck = (extra = {}) => ({
@@ -64,6 +64,14 @@ test('the timeline: clip length, hold, transition, hidden slides and continued p
   assert.deepEqual(hidden.slides.map(({ index, start, end }) => [index, start, end]), [[1, 0, 10000]]);
   const pages = presentationTimeline(deck(), { clipSeconds, clickSeconds: 10, pages: (index) => (index === 1 ? 3 : 1) }).slides[1].pages;
   assert.deepEqual(pages, [{ start: 5500, end: 8833 }, { start: 8833, end: 12167 }, { start: 12167, end: 15500 }]);
+});
+
+test('opf#250: the clicks of a slide share its time evenly; a clip that a click shows plays whole', () => {
+  const steps = (index) => (index === 1 ? 4 : 0);
+  assert.deepEqual(presentationTimeline(deck(), { clipSeconds, clickSeconds: 10, steps }).slides.map(({ pages }) => pages[0].steps), [undefined, [7500, 9500, 11500, 13500]]);
+  assert.deepEqual(stepTimes(9000, 2), [3000, 6000]);
+  assert.deepEqual(stepTimes(9000, 3, 2), [0, 0, 4500]);
+  assert.deepEqual(stepTimes(9000, 0), []);
 });
 
 test('a length that is not known is an error, never a guess', () => {

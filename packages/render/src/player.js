@@ -3,6 +3,7 @@
 // shows the renderer's own SVG; windows of one deck follow each other over a BroadcastChannel (same origin). Hidden
 // slides are skipped. The audience window plays the slides' clips, timers and transitions (opf#1865); the speaker view only follows.
 // No builds and no rich notes (opf#251): notes are plain text.
+import { clipStep, revealSteps, showSteps, wordsOf } from "./reveal-steps.js";
 import {
   DeckError, counterText, createCursor, createDeckStore, createSync, createTimer, deckChannelName, formatDuration, localIsoDate, newSurfaceId,
   linkAt, parseDeckDocument, plainText, presentableIndexes, prepareSlideSvg, sanitizeSvgTree, slideIndexById, slideLabel, stateWins, svgDimensions,
@@ -13,6 +14,7 @@ import { mountLiveClips, playableUrl } from "./live-clips.js";
 import { createSlideClock } from "./slide-clock.js";
 import { mountSlideTools } from "./slide-tools.js";
 import { clipLength } from "@openpresentation/opf";
+import { deckNames } from "./deck-names.js";
 
 export { DeckError } from "./deck-runtime.js";
 
@@ -226,7 +228,7 @@ class Surface {
   }
 
   // LH-99: the page of a slide the export continues travels with the slide, so every window shows the same step.
-  state() { return { index: this.cursor.index, page: this.cursor.page, blank: this.blank, shown: this.shown, rev: this.rev }; }
+  state() { return { index: this.cursor.index, page: this.cursor.page, step: this.cursor.step, blank: this.blank, shown: this.shown, rev: this.rev }; }
 
   /** Say hello: the other windows of the show answer with where it is, and this window takes the first answer. */
   join() { this.joining = true; this.sync.hello(); }
@@ -249,28 +251,30 @@ class Surface {
     const { cursor, presented, store } = this;
     const wanted = presented.includes(index) ? presented : [...presented, index].sort((a, b) => a - b);
     if (cursor.total === wanted.length && cursor.sequence.every((value, at) => value === wanted[at])) return;
-    const page = cursor.page, at = wanted.indexOf(cursor.index);
-    this.cursor = createCursor(wanted, at < 0 ? Math.max(0, wanted.findIndex((value) => value > cursor.index) - 1) : at, { pagesOf: (value) => store.pages(value) });
-    this.cursor.set(this.cursor.position, page);
+    const { page, step } = cursor, at = wanted.indexOf(cursor.index);
+    this.cursor = createCursor(wanted, at < 0 ? Math.max(0, wanted.findIndex((value) => value > cursor.index) - 1) : at, { pagesOf: (value) => store.pages(value), stepsOf: (value, at) => store.steps(value, at) });
+    this.cursor.set(this.cursor.position, page, step);
   }
   /** Move to a state. `broadcast` is false for a state that came from another window. */
-  apply({ index, page, blank, shown }, { broadcast = true } = {}) {
-    const before = { index: this.cursor.index, page: this.cursor.page };
+  apply({ index, page, step, blank, shown }, { broadcast = true } = {}) {
+    const before = { index: this.cursor.index, page: this.cursor.page, step: this.cursor.step };
     if (index !== undefined && this.store.document.slides[index]) this.include(index);
-    if (index !== undefined) this.cursor.gotoIndex(index, page ?? 0);
+    if (index !== undefined) this.cursor.gotoIndex(index, page ?? 0, step ?? 0);
     const moved = this.cursor.index !== before.index || this.cursor.page !== before.page;
+    // opf#250: a click that shows, or takes back, a part of the slide that stays.
+    const stepped = !moved && this.cursor.step !== before.step;
     const blankChanged = blank !== undefined && blank !== this.blank;
     if (blankChanged) this.blank = blank;
     // A move opens the slide on its first view, unless the window that moved says which one it shows.
     const wanted = index === undefined && !moved ? (shown ?? this.shown) : shown;
     const viewChanged = wanted !== this.shown && !(moved && wanted === undefined);
     this.shown = wanted;
-    if (!moved && !blankChanged && !viewChanged) return false;
+    if (!moved && !stepped && !blankChanged && !viewChanged) return false;
     if (broadcast) { this.rev += 1; this.joining = false; }
-    if (moved) this.setDigits("");
+    if (moved || stepped) this.setDigits("");
     const forward = moved && this.cursor.index > before.index;
-    this.view.render(this, { moved, forward, viewChanged });
-    this.session.notify(this, { moved, blankChanged, viewChanged });
+    this.view.render(this, { moved, forward, viewChanged, stepped, shows: stepped && this.cursor.step > before.step });
+    this.session.notify(this, { moved, stepped, blankChanged, viewChanged });
     if (broadcast) {
       this.sync.post(this.state());
       // Without BroadcastChannel the windows of one show still follow each other directly.
@@ -279,19 +283,19 @@ class Surface {
     return true;
   }
 
-  /** A slide by its sequence position, on its first page (or `page`). */
-  navigate(position, page = 0) {
+  /** A slide by its sequence position, on its first page (or `page`), before its first click (or after `step` of them). */
+  navigate(position, page = 0, step = 0) {
     const sequence = this.cursor.sequence;
     const target = Math.min(Math.max(position, 0), sequence.length - 1);
-    if (target === this.cursor.position && page === this.cursor.page) return false;
-    return this.apply({ index: sequence[target], page });
+    if (target === this.cursor.position && page === this.cursor.page && Math.min(step, this.cursor.steps) === this.cursor.step) return false;
+    return this.apply({ index: sequence[target], page, step });
   }
-  /** One step: the next or previous page of a continued slide (LH-99), else the next or previous slide. */
-  step(delta) { const target = this.cursor.peek(delta); return target ? this.apply({ index: target.index, page: target.page }) : false; }
+  /** One step: a part of the slide that waits for a click (opf#250), the next or previous page of a continued slide (LH-99), else the next or previous slide. */
+  step(delta) { const target = this.cursor.peek(delta); return target ? this.apply({ index: target.index, page: target.page, step: target.step }) : false; }
   next() { return this.step(1); }
   previous() { return this.step(-1); }
   first() { return this.navigate(0); }
-  last() { const position = this.cursor.total - 1; return this.navigate(position, this.store.pages(this.cursor.sequence[position]) - 1); }
+  last() { const position = this.cursor.total - 1; return this.navigate(position, this.store.pages(this.cursor.sequence[position]) - 1, Infinity); }
   goto(number) { return this.navigate(number - 1); }
   /** opf#1865: show the view with this label, or the next one. Returns whether the slide has another view to show. */
   setView(label) {
@@ -442,9 +446,9 @@ function mountAudience({ doc, win, container, session, embeds, models, prepared,
 
   const clock = createSlideClock({ now: () => win.performance.now(), setTimeout: win.setTimeout.bind(win), clearTimeout: win.clearTimeout.bind(win) });
   const reduced = () => win.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
-  let motion, drawnKey, thumbs;
+  let motion, drawnKey, thumbs, arriving;
   const tools = mountSlideTools({ host: parts.frame, document: doc, send: (draw) => view.surface?.sendTool(draw), onchange: (tool) => { parts.laser.setAttribute("aria-pressed", String(tool === "laser")); parts.pen.setAttribute("aria-pressed", String(tool === "pen")); parts.erase.hidden = !tools?.drawn; } });
-  const settle = () => { motion?.finish(); motion = undefined; };
+  const settle = () => { motion?.finish(); motion = undefined; arriving?.finish(); arriving = undefined; };
   const view = {
     clock, tools, clips: undefined, paused: false,
     host, parts, surface: undefined, idleTimer: undefined, start: undefined, previouslyInert: [], drawn: false, returnFocus: undefined,
@@ -455,7 +459,7 @@ function mountAudience({ doc, win, container, session, embeds, models, prepared,
       const info = store.info(cursor.index);
       const key = `${cursor.index}:${cursor.page}:${surface.shown ?? ""}`;
       // A blank screen covers the slide and stops what plays on it; the slide itself stays as it is.
-      if (key === drawnKey && !change.redraw) { view.cover(surface); return; }
+      if (key === drawnKey && !change.redraw) { if (change.stepped) view.reveal(surface, change.shows); view.cover(surface); return; }
       let svg;
       try { svg = store.svg(cursor.index, cursor.page, surface.shown); } catch (error) { settle(); view.live?.destroy(); view.clips?.destroy(); view.clips = undefined; view.stage?.clear(); clock.stop(); parts.slide.replaceChildren(); drawnKey = undefined; view.failed(error.message); return; }
       parts.message.hidden = true;
@@ -475,6 +479,8 @@ function mountAudience({ doc, win, container, session, embeds, models, prepared,
       if (carried || !moves) view.showModels();
       view.afterClip = undefined;
       if (change.moved && view.paused) { view.paused = false; view.holds.delete("paused"); clock.release("paused"); }
+      showSteps(parts.slide, revealSteps(svg), cursor.step);
+      view.steps = revealSteps(svg);
       view.clips = mountLiveClips({
         host: parts.slide, svg: parts.slide.firstElementChild, baseUrl: store.baseUrl, ...(store.address ? { resolve: store.address } : {}), document: doc, autoplay: false,
         onstate: () => view.showPlayback(), onend: (clip) => view.clipEnded(clip), onerror: (clip, message) => session.report("clip-failed", message, clip.path),
@@ -486,8 +492,7 @@ function mountAudience({ doc, win, container, session, embeds, models, prepared,
       const label = text.position?.(cursor.number, cursor.total, cursor.page + 1, cursor.pages) ?? slideLabel(info, cursor.number, cursor.total, cursor.page + 1, cursor.pages);
       parts.slide.setAttribute("aria-label", label);
       parts.counterText.textContent = counterText(cursor.number, cursor.total, cursor.page + 1, cursor.pages);
-      parts.prev.setAttribute("aria-disabled", String(cursor.atStart));
-      parts.next.setAttribute("aria-disabled", String(cursor.atEnd));
+      view.showEnds(cursor);
       const labels = store.views(cursor.index), shown = surface.shown ?? labels[0];
       parts.views.hidden = labels.length < 2;
       // The switch keeps its buttons while the slide stays, so the pressed one keeps focus.
@@ -521,6 +526,30 @@ function mountAudience({ doc, win, container, session, embeds, models, prepared,
         view.showModels();
       }).catch((error) => session.report("model-failed", `The 3D models are shown as pictures: ${error?.message ?? error}`));
     },
+    showEnds(cursor) {
+      parts.prev.setAttribute("aria-disabled", String(cursor.atStart));
+      parts.next.setAttribute("aria-disabled", String(cursor.atEnd));
+    },
+    /** opf#250: a click on the slide that stays: what comes with it, or its going away again. A clip that arrives starts, and the clock counts the next step. */
+    reveal(surface, shows) {
+      const { cursor } = surface, before = new Set(view.clips?.clips.filter((entry) => shownNow(entry.area)));
+      settle();
+      arriving = showSteps(parts.slide, view.steps, cursor.step, { animate: shows && !reduced() && surface.blank === "none", rtl: rtl(surface) });
+      if (shows) parts.live.textContent = wordsOf(arriving.parts);
+      view.clips?.place();
+      view.live?.place?.();
+      for (const entry of view.clips?.clips ?? []) {
+        const now = shownNow(entry.area);
+        if (!now && entry.playing) entry.pause();
+        else if (now && !before.has(entry) && !reduced() && entry.clip.play !== "click") entry.play();
+      }
+      if (view.holds.size) view.clips?.pause();
+      view.showEnds(cursor);
+      view.afterClip = undefined;
+      clock.stop();
+      view.schedule(surface, reduced());
+      view.showPlayback();
+    },
     /** Show or remove the blank screen; under one, clips and the slide's clock wait. */
     cover(surface) {
       const blank = surface.blank !== "none", was = !parts.blank.hidden;
@@ -540,12 +569,12 @@ function mountAudience({ doc, win, container, session, embeds, models, prepared,
     arrive({ type, duration }, leaving, done) {
       const old = el("div", { class: "leaving", "aria-hidden": "true" });
       old.append(...leaving);
-      const rtl = /^(?:ar|he|iw|fa|ur|ps|sd|ug|yi|dv|ckb)(?:-|$)/i.test(String(view.surface?.store.document.language ?? "")) ? -1 : 1, timing = { duration: duration * 1000, easing: "ease-in-out", fill: "both" };
+      const side = rtl(view.surface) ? -1 : 1, timing = { duration: duration * 1000, easing: "ease-in-out", fill: "both" };
       // A cover and a push come in over or beside the old slide; the others draw the new slide on top of it.
       parts.frame.insertBefore(old, parts.slide);
-      const enter = { fade: [{ opacity: 0 }, { opacity: 1 }], wipe: [{ clipPath: rtl > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], push: [{ transform: `translateX(${100 * rtl}%)` }, { transform: "none" }], cover: [{ transform: `translateX(${100 * rtl}%)` }, { transform: "none" }] }[type];
+      const enter = { fade: [{ opacity: 0 }, { opacity: 1 }], wipe: [{ clipPath: side > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], push: [{ transform: `translateX(${100 * side}%)` }, { transform: "none" }], cover: [{ transform: `translateX(${100 * side}%)` }, { transform: "none" }] }[type];
       const animations = [parts.slide.animate(enter, timing)];
-      if (type === "push") animations.push(old.animate([{ transform: "none" }, { transform: `translateX(${-100 * rtl}%)` }], timing));
+      if (type === "push") animations.push(old.animate([{ transform: "none" }, { transform: `translateX(${-100 * side}%)` }], timing));
       parts.frame.style.overflow = "hidden";
       let ended = false;
       const finish = () => { if (ended) return; ended = true; for (const animation of animations) animation.cancel(); old.remove(); parts.frame.style.overflow = ""; };
@@ -556,7 +585,7 @@ function mountAudience({ doc, win, container, session, embeds, models, prepared,
     begin(surface) {
       const still = reduced();
       view.showModels();
-      if (!still) for (const entry of view.clips.clips) if (entry.clip.play !== "click") entry.play();
+      if (!still) for (const entry of view.clips.clips) if (entry.clip.play !== "click" && shownNow(entry.area)) entry.play();
       if (view.holds.size) view.clips.pause();
       view.schedule(surface, still);
       view.showPlayback();
@@ -564,15 +593,27 @@ function mountAudience({ doc, win, container, session, embeds, models, prepared,
     /**
      * `design.advance`: a slide that moves on by time counts its `after` and `hold`, split evenly between the pages it continues on, as
      * the recorded timeline does. One that waits for its clip moves on when the clip ends. A viewer who switched the view is exploring:
-     * the slide then waits for them, as does one whose clip does not load.
+     * the slide then waits for them, as does one whose clip does not load. The steps of a page (opf#250) share its time evenly; those that
+     * come before the clip the slide waits for take none, so the clip plays whole.
      */
     schedule(surface, still) {
       const { on, after, hold } = surface.store.advance(surface.cursor.index);
       if (on === "click" || after === undefined || surface.shown !== undefined || !surface.cursor.peek(1)) return;
       const step = () => { if (!surface.next()) view.showPlayback(); };
-      if (typeof after === "number") { clock.start(((after + hold) * 1000) / surface.cursor.pages, step); return; }
+      const { pages, steps, step: taken } = surface.cursor;
+      if (typeof after === "number") { clock.start(((after + hold) * 1000) / pages / (steps + 1), step); return; }
       const first = view.clips.clips[0];
       if (!first) return;
+      if (taken < steps && !shownNow(first.area)) { clock.start(0, step); return; }
+      if (taken < steps || (still && steps)) {
+        // Each state from the clip on lasts as long as the next.
+        const before = clipStep(view.steps, first.area);
+        const share = () => clock.start(clipLength(first.clip, first.video.duration) / (steps - before + 1) + (taken < steps ? 0 : hold * 1000), step);
+        if (first.video.readyState >= 1) share();
+        else first.video.addEventListener("loadedmetadata", () => { if (view.clips?.clips[0] === first && surface.cursor.step === taken && !clock.active) { share(); view.showPlayback(); } }, { once: true });
+        return;
+      }
+      if (first.ended) { clock.start(hold * 1000, step); return; }
       view.afterClip = { entry: first, hold: hold * 1000, step };
       // Reduced motion keeps the schedule without the movement: the clip's length is counted instead of played.
       if (still) {
@@ -683,6 +724,8 @@ function mountAudience({ doc, win, container, session, embeds, models, prepared,
     },
   };
 
+  const shownNow = (area) => area.getClientRects().length > 0;
+  const rtl = (surface) => /^(?:ar|he|iw|fa|ur|ps|sd|ug|yi|dv|ckb)(?:-|$)/i.test(String(surface?.store.document.language ?? ""));
   // A page in the background shows nobody the slide, so it does not move on by itself.
   const onVisibility = () => view.hold("hidden", doc.visibilityState === "hidden");
   doc.addEventListener("visibilitychange", onVisibility);
@@ -814,23 +857,24 @@ function mountPresenter({ doc, win, name, session, now, duration, parent, target
       if (doc === parent) return;
       try { for (const face of parent.fonts) if (!synced.has(face)) { synced.add(face); doc.fonts.add(face); } } catch { /* the notes still read; slides draw with the next best font */ }
     },
-    render(surface) {
+    render(surface, change = {}) {
       view.syncFonts();
       const { cursor, store } = surface;
       const info = store.info(cursor.index);
       let svg;
       try { svg = store.svg(cursor.index, cursor.page, surface.shown); } catch (error) { parts.currentSlide.textContent = error.message; return; }
       const { width, height } = drawInto(parts.currentSlide, svg, doc);
+      showSteps(parts.currentSlide, revealSteps(svg), cursor.step);
       tools.show(`${cursor.index}:${cursor.page}:${surface.shown ?? ""}`);
       parts.root.style.setProperty("--ratio", `${width} / ${height}`);
       const label = slideLabel(info, cursor.number, cursor.total, cursor.page + 1, cursor.pages);
       parts.currentSlide.setAttribute("aria-label", label);
-      parts.position.textContent = `Slide ${cursor.number} of ${cursor.total}${cursor.pages > 1 ? `, page ${cursor.page + 1} of ${cursor.pages}` : ""}`;
+      parts.position.textContent = `Slide ${cursor.number} of ${cursor.total}${cursor.pages > 1 ? `, page ${cursor.page + 1} of ${cursor.pages}` : ""}${cursor.steps ? `, click ${cursor.step} of ${cursor.steps}` : ""}`;
       parts.section.textContent = info.section ? `Section: ${info.section}` : "";
-      // The next step: the next page of a continued slide (LH-99), else the next slide.
+      // The next step: this slide after the next click (opf#250), the next page of a continued slide (LH-99), else the next slide.
       const next = cursor.peek(1);
       parts.end.hidden = next !== undefined;
-      if (next) { try { drawInto(parts.nextSlide, store.svg(next.index, next.page), doc, { aria: "hidden" }); } catch { parts.nextSlide.replaceChildren(); } }
+      if (next) { try { const coming = store.svg(next.index, next.page, next.index === cursor.index ? surface.shown : undefined); drawInto(parts.nextSlide, coming, doc, { aria: "hidden" }); showSteps(parts.nextSlide, revealSteps(coming), next.step ?? 0); } catch { parts.nextSlide.replaceChildren(); } }
       else parts.nextSlide.replaceChildren();
       // Plain text only: notes are never parsed as markup.
       parts.notes.textContent = info.notes || "No notes for this slide.";
@@ -840,7 +884,7 @@ function mountPresenter({ doc, win, name, session, now, duration, parent, target
       parts.next.setAttribute("aria-disabled", String(cursor.atEnd));
       parts.black.setAttribute("aria-pressed", String(surface.blank === "black"));
       parts.white.setAttribute("aria-pressed", String(surface.blank === "white"));
-      if (view.drawn) parts.live.textContent = label;
+      if (view.drawn && !change.stepped) parts.live.textContent = label;
       view.drawn = true;
       this.renderDigits(surface);
       view.tick();
@@ -912,6 +956,9 @@ export class PlayerSession extends EventTarget {
   /** LH-99: the 1-based page of the showing slide, and how many pages it draws on (2 or more for a slide the export continues). */
   get page() { return this.primary ? this.primary.cursor.page + 1 : 0; }
   get pages() { return this.primary?.cursor.pages ?? 0; }
+  /** opf#250: the clicks taken on the showing slide, and how many it takes to show everything (0 on a slide without `reveal`). */
+  get step() { return this.primary?.cursor.step ?? 0; }
+  get steps() { return this.primary?.cursor.steps ?? 0; }
   /** `"none"`, `"black"` or `"white"`. */
   get blankMode() { return this.primary?.blank ?? "none"; }
   /** Whether the speaker view window is open. */
@@ -939,12 +986,13 @@ export class PlayerSession extends EventTarget {
 
   report(code, message, path) { if (!this.closed) this.dispatchEvent(new CustomEvent("diagnostic", { detail: { code, message, ...(path ? { path } : {}) } })); }
 
-  notify(surface, { moved, blankChanged, viewChanged }) {
+  notify(surface, { moved, stepped, blankChanged, viewChanged }) {
     if (this.closed || surface !== this.primary) return;
     if (moved) {
       const info = surface.store.info(surface.cursor.index);
       this.dispatchEvent(new CustomEvent("slidechange", { detail: { slide: surface.cursor.number, total: surface.cursor.total, index: info.index, page: surface.cursor.page + 1, pages: surface.cursor.pages, id: info.id, title: info.title, notes: info.notes, section: info.section } }));
     }
+    if (stepped) this.dispatchEvent(new CustomEvent("stepchange", { detail: { step: this.step, steps: this.steps } }));
     if (viewChanged) this.dispatchEvent(new CustomEvent("viewchange", { detail: { view: this.view } }));
     if (blankChanged) this.dispatchEvent(new CustomEvent("blank", { detail: { mode: surface.blank } }));
   }
@@ -985,8 +1033,8 @@ export class PlayerSession extends EventTarget {
     doc.open(); doc.write('<!doctype html><html><head><meta charset="utf-8"></head><body></body></html>'); doc.close();
     const view = mountPresenter({ doc, win, name: this.name, session: this, now: this.now, duration: this.duration, parent: this.doc, target: doc.body, styleTarget: doc.head, setTitle: true });
     const store = this.primary.store;
-    const cursor = createCursor(this.primary.cursor.sequence, this.primary.cursor.position, { pagesOf: (index) => store.pages(index) });
-    cursor.set(this.primary.cursor.position, this.primary.cursor.page);
+    const cursor = createCursor(this.primary.cursor.sequence, this.primary.cursor.position, { pagesOf: (index) => store.pages(index), stepsOf: (index, at) => store.steps(index, at) });
+    cursor.set(this.primary.cursor.position, this.primary.cursor.page, this.primary.cursor.step);
     const surface = new Surface({ role: "presenter", doc, win, store, cursor, session: this, view, channelName: this.channelName });
     view.surface = surface;
     surface.presented = this.primary.presented;
@@ -1111,11 +1159,11 @@ export async function present(source, options = {}) {
       store = createDeckStore({ document: deck, renderOptions, date, continuation, baseUrl });
     }
     abort.signal.throwIfAborted?.();
-    session.name = plainText(deck.name) || "Presentation";
+    session.name = plainText(deckNames(deck).name) || "Presentation";
     session.duration = Number(deck.duration);
     session.channelName = options.channel === false ? "" : (options.channel ?? deckChannelName(deck));
     const drawn = store;
-    const cursor = createCursor(sequence, Number.isInteger(options.startSlide) ? options.startSlide - 1 : 0, { pagesOf: (index) => drawn.pages(index) });
+    const cursor = createCursor(sequence, Number.isInteger(options.startSlide) ? options.startSlide - 1 : 0, { pagesOf: (index) => drawn.pages(index), stepsOf: (index, at) => drawn.steps(index, at) });
     if (Number.isInteger(options.startPage)) cursor.set(cursor.position, options.startPage - 1);
     if (!view) {
       // The speaker view in this window (a second tab or window of the host page): its own shadow root over the page.
@@ -1153,17 +1201,17 @@ export function mountShow(shell, { document: deck, index = 0, page = 0, fonts, r
   const session = new PlayerSession({ doc, win, now: () => Date.now(), abort: undefined });
   session.shell = { onfullscreen };
   const store = (source) => createDeckStore({ document: source, fonts, renderOptions, date, continuation, baseUrl });
-  const cursorOf = (drawn, at, pageOf) => {
+  const cursorOf = (drawn, at, pageOf, stepOf) => {
     const sequence = presentableIndexes(drawn.document, { includeHidden });
     if (!sequence.length) throw new DeckError("no-slides", "The deck has no slides to present: every slide is hidden.");
-    const cursor = createCursor(sequence, Math.max(0, sequence.findIndex((value) => value >= at)), { pagesOf: (value) => drawn.pages(value) });
+    const cursor = createCursor(sequence, Math.max(0, sequence.findIndex((value) => value >= at)), { pagesOf: (value) => drawn.pages(value), stepsOf: (value, at) => drawn.steps(value, at) });
     if (!sequence.some((value) => value >= at)) cursor.set(sequence.length - 1);
-    cursor.set(cursor.position, pageOf);
+    cursor.set(cursor.position, pageOf, stepOf);
     return cursor;
   };
   const first = store(deck), cursor = cursorOf(first, index, page);
   const view = mountAudience({ doc, win, container: shell, session, embeds, models, prepared: () => renderOptions.models, shell, names, text });
-  Object.assign(session, { name: plainText(first.document.name) || "Presentation", duration: Number(first.document.duration), audienceHost: shell });
+  Object.assign(session, { name: plainText(deckNames(first.document).name) || "Presentation", duration: Number(first.document.duration), audienceHost: shell });
   session.channelName = channel === false ? "" : (channel ?? deckChannelName(first.document));
   const surface = new Surface({ role: "audience", doc, win, store: first, cursor, session, view, channelName: session.channelName });
   view.surface = surface;
@@ -1178,13 +1226,13 @@ export function mountShow(shell, { document: deck, index = 0, page = 0, fonts, r
     key: (event) => surface.onKey(event),
     /** The deck changed under the show: draw from the new one, on the same slide where there still is one. */
     replace(next) {
-      const drawn = store(next), at = surface.cursor.index, pageOf = surface.cursor.page;
+      const drawn = store(next), at = surface.cursor.index, { page: pageOf, step: stepOf } = surface.cursor;
       // A hidden slide that a link opened stays while it shows.
       const linked = Boolean(surface.presented && !surface.presented.includes(at) && drawn.document.slides[at]);
-      const cursors = [...session.surfaces].map((window) => [window, cursorOf(drawn, at, pageOf)]);
+      const cursors = [...session.surfaces].map((window) => [window, cursorOf(drawn, at, pageOf, stepOf)]);
       for (const [window, moved] of cursors) {
         Object.assign(window, { store: drawn, presented: undefined, cursor: moved });
-        if (linked) { window.include(at); window.cursor.gotoIndex(at, pageOf); }
+        if (linked) { window.include(at); window.cursor.gotoIndex(at, pageOf, stepOf); }
         if (window.shown !== undefined && !drawn.views(window.cursor.index).includes(window.shown)) window.shown = undefined;
         window.view.render(window, { redraw: true });
       }

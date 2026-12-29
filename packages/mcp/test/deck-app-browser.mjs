@@ -1255,6 +1255,16 @@ try {
 		assert.deepEqual(problems, []);
 	});
 
+	// opf#509: the outlines of the equation font are not in the page; the view asks for them when a deck holds an equation.
+	await run("draws an equation, with its letters from read_font_file", async () => {
+		const files = async () => (await hostState()).toolCalls.filter((name) => name === "read_font_file").length;
+		await open({ document: { name: "Months", language: "en-US", slides: [{ title: "How long a customer stays", text: ["It is ", { math: "\\frac{1}{c}" }, " months."] }] } });
+		await view().locator("#deck-canvas svg path[role=img]").first().waitFor({ timeout: 60000 });
+		assert.ok(await files() > 0, "the server was asked");
+		assert.match(await view().locator("#deck-canvas svg path[role=img]").first().getAttribute("d"), /^M.*Z$/);
+		await shoot("equation");
+	});
+
 	// A host that passes no readFontFile offers no read_font_file: the deck's fonts cannot be had, and the view says so in place of the
 	// slides instead of waiting under "Drawing the slides…" for ever (docs/mcp.md, "Fonts for a hosted viewer").
 	await run("a server without font files says the slides cannot be drawn, in place of the slide", async () => {

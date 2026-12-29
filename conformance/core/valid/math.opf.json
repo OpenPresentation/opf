@@ -1,0 +1,46 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Equations",
+  "slides": [
+    {
+      "title": "Alone",
+      "math": "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}"
+    },
+    {
+      "title": [
+        "The rate ",
+        {
+          "math": "c"
+        }
+      ],
+      "text": [
+        "A customer stays ",
+        {
+          "math": "\\frac{1}{c}",
+          "color": "accent1",
+          "fontSize": 24
+        },
+        " months."
+      ]
+    },
+    {
+      "title": "In a block",
+      "blocks": [
+        {
+          "math": "\\sum_{i=1}^{n} i"
+        },
+        {
+          "list": [
+            "Plain",
+            [
+              "With ",
+              {
+                "math": "x^2"
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

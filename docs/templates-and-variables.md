@@ -322,10 +322,11 @@ The PPTX file contains the resolved text. The template form is not stored in the
 
 ```
 opf fill <template|-> <data|-> [output|pattern] [--data-format csv|tsv|json]
-         [--delimiter <c>] [--no-header] [--combine]
+         [--delimiter <c>] [--no-header] [--row-key <column>] [--flatten] [--combine]
          [--partial] [--examples] [--from <format>] [--to <format>] [--force] [--fail-on <level>]
 ```
 
+- **What the deck keeps.** A filled deck keeps its tokens and variables, with the values written in, and `madeFrom` names its template, its data and its row, so [`opf refresh`](filled-decks.md) can bring in new numbers later. `--flatten` writes the values into the slides and drops the variables; `--combine` always does.
 - **Records.** A JSON object is one record. A JSON array of objects, a CSV or TSV file, `{columns, rows}` and a row matrix give one record per row; CSV and TSV columns are matched to variable ids by header name. JSON keeps rich values (text runs, lists, Asset objects); CSV and TSV cells are strings that coerce per kind. A blank cell keeps the declared value.
 - **Outputs.** One record gives one deck (the output, default stdout). Several records need a file name pattern as the output (one file per record; `{n}` is the zero-padded index and `{column}` a slug of that column's value, so `decks/qbr-{client}.opf.md`; a repeated name gets `-2`, `-3`) or `--combine` (one deck whose slides are the filled slides of every record in order, with repeated slide ids suffixed by the record index; deck-level fields come from the first record).
 - **Translations.** A record's value for a variable that has [translations](#translations) removes them (reported in the summary as `translationsRemoved`; a date's formats stay). A record may give the translations itself: an object whose keys are exactly `value` and/or `translations` (with `translations` alone the template's value stays), for example `{ "cta": { "value": "Join us", "translations": { "de": { "value": "Mach mit" } } } }` in a JSON record.

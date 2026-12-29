@@ -10,6 +10,7 @@ const root = new URL("../", import.meta.url);
 /** What the page never calls: its slides are drawn, split and measured. The names are what `player.js` and `deck-runtime.js` import. */
 const ABSENT = {
 	"./svg.js": "export const toSvg = undefined;",
+	"./deck-names.js": "export const deckNames = (deck) => deck ?? {};",
 	"./preview-fonts.js": "export const loadPreviewFonts = undefined;",
 	"@openpresentation/opf/pagination": "export const continueOverfull = undefined, continuationPages = undefined;",
 };

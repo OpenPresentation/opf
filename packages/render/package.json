@@ -60,6 +60,10 @@
       "types": "./dist/font-profile.d.ts",
       "default": "./dist/font-profile.js"
     },
+    "./math": {
+      "types": "./dist/math.d.ts",
+      "default": "./dist/math.js"
+    },
     "./raster.wasm": {
       "types": "./dist/raster.wasm.d.ts",
       "default": "./dist/raster.wasm"
@@ -77,6 +81,7 @@
       "default": "./dist/svg.js"
     },
     "./opf-render.min.js": "./dist/opf-render.min.js",
+    "./opf-render-math.min.js": "./dist/opf-render-math.min.js",
     "./player": {
       "types": "./dist/player.d.ts",
       "default": "./dist/player.js"
@@ -127,7 +132,8 @@
   "jsdelivr": "dist/opf-render.min.js",
   "sideEffects": [
     "./dist/element-define.js",
-    "./dist/opf-render.min.js"
+    "./dist/opf-render.min.js",
+    "./dist/opf-render-math.min.js"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -182,6 +188,7 @@
     "test:player-browser": "node test/player-browser.mjs artifacts/player",
     "test:playback-browser": "node test/playback-browser.mjs",
     "test:models-browser": "node test/models-browser.mjs",
+    "test:reveals-browser": "node test/reveals-browser.mjs",
     "test:video-browser": "node test/video-browser.mjs",
     "test:web-page-browser": "node test/web-page-browser.mjs",
     "test:preview-a11y-browser": "node test/preview-a11y-browser.mjs",
@@ -239,8 +246,8 @@
     "@expo-google-fonts/roboto-mono": "0.4.2",
     "@expo-google-fonts/stix-two-math": "0.4.0",
     "@expo-google-fonts/tinos": "0.4.2",
-    "resvg-napi": "0.15.2",
     "pdf-lib": "^1.17.1",
+    "resvg-napi": "0.15.2",
     "sharp": "^0.35.5"
   },
   "peerDependenciesMeta": {
@@ -387,7 +394,6 @@
     }
   },
   "devDependencies": {
-    "@openpresentation/gallery": "workspace:*",
     "@expo-google-fonts/arimo": "0.4.3",
     "@expo-google-fonts/caladea": "0.4.2",
     "@expo-google-fonts/cousine": "0.4.3",
@@ -434,13 +440,16 @@
     "@expo-google-fonts/tinos": "0.4.2",
     "@hyzyla/pdfium": "3.0.1",
     "@jspawn/qpdf-wasm": "0.0.2",
+    "@mathjax/mathjax-stix2-font": "4.1.3",
+    "@mathjax/src": "4.1.3",
     "@napi-rs/canvas": "1.2.1",
-    "resvg-napi": "0.15.2",
+    "@openpresentation/gallery": "workspace:*",
     "axe-core": "4.14.1",
     "esbuild": "0.28.2",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.5.438",
     "playwright": "1.66.1",
+    "resvg-napi": "0.15.2",
     "sharp": "0.35.6",
     "three": "0.186.1"
   },

@@ -1,24 +1,24 @@
 {
   "description": "FA-21: gzip budget (bytes) of each catalog-free core entry, bundled by scripts/check-catalog-free.mjs (esbuild, browser ESM, minified, gzip level 9). The budget is the measured size plus 3% headroom; the content entries (examples, docs, repo-readme) have none. No entry carries catalog data: the pptx.gallery catalog is @openpresentation/gallery (RR-78). `measured` is the size when it was last updated.",
   "entries": {
-    "browser": 1019023,
-    "composition": 482264,
-    "convert": 793288,
+    "browser": 1055945,
+    "composition": 506129,
+    "convert": 822169,
     "data": 29171,
-    "deck": 831327,
+    "deck": 861305,
     "diagram-engine-eager": 302172,
     "diagram-engine-lazy": 11758,
     "diff": 8052,
     "font-policy": 16292,
-    "format": 120140,
-    "ids": 774883,
-    "markdown": 827591,
-    "marp": 860284,
+    "format": 123995,
+    "ids": 803828,
+    "markdown": 857361,
+    "marp": 890282,
     "model-file": 7812,
-    "pagination": 778281,
-    "patch": 772274,
+    "pagination": 806795,
+    "patch": 801546,
     "precompiled": 337457,
-    "reveal": 859765,
+    "reveal": 889711,
     "schema": 153620,
     "schema-engine-ajv": 194321,
     "schema-engine-precompiled": 337493,
@@ -27,34 +27,34 @@
     "shape-engine-eager": 40312,
     "shape-engine-lazy": 156,
     "shape-geometry": 37781,
-    "slidev": 858140,
+    "slidev": 888048,
     "source": 308047,
     "spec-files": 625,
     "symbol-font-encodings": 26562,
     "types": 21,
-    "validator": 772980,
-    "yaml": 810076
+    "validator": 801952,
+    "yaml": 838715
   },
   "measured": {
     "browser": {
-      "minified": 2991807,
-      "gzip": 989342
+      "minified": 3090196,
+      "gzip": 1025189
     },
     "composition": {
-      "minified": 1320197,
-      "gzip": 468217
+      "minified": 1377558,
+      "gzip": 491387
     },
     "convert": {
-      "minified": 2340000,
-      "gzip": 770182
+      "minified": 2415962,
+      "gzip": 798222
     },
     "data": {
       "minified": 87430,
       "gzip": 28321
     },
     "deck": {
-      "minified": 2459716,
-      "gzip": 807113
+      "minified": 2537965,
+      "gzip": 836218
     },
     "diagram-engine-eager": {
       "minified": 778388,
@@ -81,32 +81,32 @@
       "gzip": 15817
     },
     "format": {
-      "minified": 419527,
-      "gzip": 116640
+      "minified": 432177,
+      "gzip": 120383
     },
     "ids": {
-      "minified": 2290984,
-      "gzip": 752313
+      "minified": 2366712,
+      "gzip": 780415
     },
     "markdown": {
-      "minified": 2448096,
-      "gzip": 803486
+      "minified": 2526351,
+      "gzip": 832389
     },
     "marp": {
-      "minified": 2528237,
-      "gzip": 835227
+      "minified": 2607293,
+      "gzip": 864351
     },
     "model-file": {
       "minified": 16966,
       "gzip": 7584
     },
     "pagination": {
-      "minified": 2299026,
-      "gzip": 755612
+      "minified": 2374765,
+      "gzip": 783296
     },
     "patch": {
-      "minified": 2286246,
-      "gzip": 749780
+      "minified": 2361974,
+      "gzip": 778200
     },
     "precompiled": {
       "minified": 2178255,
@@ -117,8 +117,8 @@
       "gzip": 6526
     },
     "reveal": {
-      "minified": 2526276,
-      "gzip": 834723
+      "minified": 2605334,
+      "gzip": 863797
     },
     "schema": {
       "minified": 547839,
@@ -153,8 +153,8 @@
       "gzip": 36680
     },
     "slidev": {
-      "minified": 2522481,
-      "gzip": 833145
+      "minified": 2601526,
+      "gzip": 862182
     },
     "source": {
       "minified": 1023982,
@@ -173,12 +173,12 @@
       "gzip": 20
     },
     "validator": {
-      "minified": 2285367,
-      "gzip": 750466
+      "minified": 2361089,
+      "gzip": 778594
     },
     "yaml": {
-      "minified": 2398161,
-      "gzip": 786481
+      "minified": 2473906,
+      "gzip": 814286
     }
   }
 }

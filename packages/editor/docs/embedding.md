@@ -43,6 +43,8 @@ Pass any kind from `studioKinds` in `@openpresentation/opf-editor/studio-catalog
 
 Stable slide and block IDs let a panel track objects through reordering. Without IDs paths are positional. When no target matches, the panel asks for a selection. An invalid source draft suspends controls. Setting the editor read-only closes editing tools. Destroying the editor detaches its panels.
 
+A Diagram panel, like the Diagram Studio, has a **Diagram code** box: the diagram's text with real lines, redrawn after each pause in typing. Code that cannot be drawn stays in the box with what to fix, and the deck keeps the last code that can. Pasted Graphviz DOT and PlantUML are recognized and set `syntax`.
+
 **Edit fields** holds a local draft until **Apply fields** commits it. Refreshing images or finishing a font load preserves that draft and the text selection. Apply changes before switching objects or replacing the document. A submit from an outdated form cannot overwrite newer source. With a coarse pointer the toolbar and inspector use 44px minimum touch targets, including when the panel is inside a host dialog.
 
 ## Transfer a Studio draft between hosts

@@ -131,3 +131,13 @@ export function exitOnBrokenPipe(): void {
 		});
 	}
 }
+
+/**
+ * opf#1435: how a deck written to `deck` (`-` or none: the working folder) names another file: relative to itself, with forward slashes. A file
+ * on another drive has no relative name, so only its last part is written: a deck never carries somebody's whole folder path.
+ */
+export function nameFrom(deck: string | undefined, file: string): string {
+	const folder = deck === undefined || deck === "-" ? process.cwd() : path.dirname(path.resolve(deck));
+	const name = path.relative(folder, path.resolve(file));
+	return path.isAbsolute(name) ? path.basename(file) : name.split(path.sep).join("/");
+}

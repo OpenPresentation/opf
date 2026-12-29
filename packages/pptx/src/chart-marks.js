@@ -37,20 +37,21 @@ const inches = box => ({x: box.x / 96, y: box.y / 96, w: Math.max(0.001, box.wid
  * neutral), `grid` (the gridline neutral), `surface` (the backdrop, #RRGGBB), `slice(row)` and `series(j)`; `font` the body face, `size`
  * the chart text size in points, `scale` the slide's pixel scale, `tags` the export's tag map.
  */
-export function addChartMarks(slide, layer, phase, {chart, paint, font, size, scale, rtl = false, tags}) {
+export function addChartMarks(slide, layer, phase, {chart, paint, font, size, scale, rtl = false, tags, ofSeries}) {
   if (!layer) return;
   let count = 0;
   const name = role => `${chart} mark ${phase} ${++count} ${role}`;
-  const tag = (objectName, role) => tags.set(objectName, {v: 1, chart, role});
-  const text = (value, box, role, {color, bold = false, align = 'left', fontSize = size}) => {
+  // `series`: the mark is a part of one series, which can arrive on its own (opf#250).
+  const tag = (objectName, role, series) => { tags.set(objectName, {v: 1, chart, role}); if (series !== undefined) ofSeries?.(objectName, series); };
+  const text = (value, box, role, {color, bold = false, align = 'left', fontSize = size, series}) => {
     const objectName = name(role);
     slide.addText(String(value), {...inches(box), objectName, isTextBox: true, margin: 0, fontFace: font, fontSize, color, bold, align, valign: 'middle', fit: 'none', wrap: false, paraSpaceAfter: 0, lineSpacingMultiple: 1});
-    tag(objectName, role);
+    tag(objectName, role, series);
   };
-  const rect = (box, role, fill) => {
+  const rect = (box, role, fill, series) => {
     const objectName = name(role);
     slide.addShape('rect', {...inches(box), objectName, fill: {color: hex(fill)}, line: {type: 'none'}});
-    tag(objectName, role);
+    tag(objectName, role, series);
   };
   const line = (x1, y1, x2, y2, role, color, dash) => {
     const objectName = name(role);
@@ -90,13 +91,13 @@ export function addChartMarks(slide, layer, phase, {chart, paint, font, size, sc
     if (hole.name) text(hole.name.text, hole.name.box, 'hole-name', {color: paint.chartText, align: 'center'});
   }
   // LH-125: the values at the ends of an edge-to-edge stacked area, inside the band, in the text color that contrasts with its fill.
-  for (const end of layer.stack?.ends ?? []) text(end.text, end.box, 'stack-end', {color: paint.onSeries(end.series), align: end.align});
+  for (const end of layer.stack?.ends ?? []) text(end.text, end.box, 'stack-end', {color: paint.onSeries(end.series), align: end.align, series: end.series});
   const names = layer.stack?.names;
   for (const entry of names?.entries ?? []) {
     const middle = entry.box.y + entry.box.height / 2, swatch = names.swatch, gap = size * 4 / 3 * 0.4;
-    rect({x: rtl ? entry.box.x + entry.box.width - swatch : entry.box.x, y: middle - swatch / 2, width: swatch, height: swatch}, 'stack-swatch', paint.series(entry.series));
+    rect({x: rtl ? entry.box.x + entry.box.width - swatch : entry.box.x, y: middle - swatch / 2, width: swatch, height: swatch}, 'stack-swatch', paint.series(entry.series), entry.series);
     text(entry.name, {x: rtl ? entry.box.x : entry.box.x + swatch + gap, y: entry.box.y, width: Math.max(1, entry.box.width - swatch - gap), height: entry.box.height}, 'stack-name',
-      {color: entry.bold ? paint.text : paint.chartText, bold: entry.bold === true, align: start});
+      {color: entry.bold ? paint.text : paint.chartText, bold: entry.bold === true, align: start, series: entry.series});
   }
 }
 

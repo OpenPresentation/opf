@@ -64,7 +64,7 @@ test("a data file's extension names its format in any case", async () => {
 	assert.deepEqual(table.rows, [["Q1", "12"], ["Q2", "18"]]);
 	await writeFile(path.join(work, "template.opf.json"), JSON.stringify({ name: "T", variables: { who: { type: "text" } }, slides: [{ id: "s1", title: "Hello {{who}}" }] }));
 	await writeFile(path.join(work, "PEOPLE.TSV"), "who\tnote\nAda, Countess\tfirst\n");
-	const filled = opf("fill", "template.opf.json", "PEOPLE.TSV");
+	const filled = opf("fill", "template.opf.json", "PEOPLE.TSV", "--flatten");
 	assert.equal(filled.status, 0, filled.stderr);
 	assert.equal(JSON.parse(filled.stdout).slides[0].title, "Hello Ada, Countess");
 });

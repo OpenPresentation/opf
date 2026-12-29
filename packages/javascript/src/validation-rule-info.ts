@@ -683,6 +683,28 @@ export const slideTimingRule = rule(
 		approximations: 'The length of the clip file itself is not read: a player or a recording reports a clip it cannot measure.',
 	},
 );
+export const revealEmptyRule = rule(
+	'reveal-empty',
+	'content',
+	'warning',
+	'A reveal has no parts to show one at a time.',
+	"`reveal: \"items\"` needs a list, bullets or a timeline, `\"blocks\"` needs blocks, and `\"series\"` or `\"categories\"` need a chart that can be shown in parts. Without them the slide shows everything at once, or the block appears as a whole, which is seldom what was meant.",
+	{
+		standard: 'opf#250: `slideReveal`, the steps every engine plays.',
+		approximations: 'A chart whose data does not resolve is not reported here.',
+	},
+);
+export const mathInvalidRule = rule(
+	'math-invalid',
+	'content',
+	'error',
+	'An equation holds LaTeX that OPF cannot draw.',
+	'`math` reads the part of LaTeX that slides need: fractions, roots, powers, sums, integrals, Greek letters, functions, brackets, accents, matrices, cases and aligned lines. The finding names the first character OPF cannot read. Until it is fixed the slide shows the LaTeX as it is written, so nothing goes missing silently.',
+	{
+		standard: 'opf#509: the reader every engine draws and exports equations from (docs/math.md lists what it knows).',
+		approximations: 'Only the first mistake of an equation is named.',
+	},
+);
 export const designPrecedenceRule = rule(
 	'design-precedence',
 	'layout',
@@ -853,6 +875,8 @@ const implementedRules: ValidationRuleInfo[] = [
 	wordSplitRule,
 	titleSlideStyleIgnoredRule,
 	slideTimingRule,
+	revealEmptyRule,
+	mathInvalidRule,
 	designPrecedenceRule,
 	centeredBodyRule,
 	tightSpacingRule,

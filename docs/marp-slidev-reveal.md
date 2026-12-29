@@ -24,6 +24,7 @@ The saved deck looks like OPF's own drawing of the slides: the same sizes, color
 
 - **Words stay words.** Titles, text, lists, tables, quotes, numbers and code are ordinary Markdown (or HTML in reveal.js) that you edit in the tool. One style sheet holds the look.
 - **Charts, diagrams, timelines and shapes are pictures** (SVG files). None of the three tools can edit an OPF chart.
+- **[Equations](math.md)** are `$…$` in Marp and Slidev, which set them themselves. In reveal.js they are drawn.
 - **Files stand beside the deck.** Pictures, clips and the open typefaces go into a folder named after the tool: `talk.marp-media/`, `talk.reveal-media/`, and for Slidev `public/talk.slidev-media/`. Move them together with the deck. `--embed-fonts none` (`embedFonts: "none"`) leaves the typefaces out.
 - **A live web page needs a connection.** In Slidev and reveal.js an `embed` is the page itself in a frame, so it stays empty offline or when the site does not allow frames. Marp has no frames and shows the picture or the card.
 - **Speaker notes, transitions, hidden slides, links between slides, headers, footers and slide numbers** are written as each tool has them. Marp cannot hide a slide, so a hidden slide is kept in the front matter and not shown.

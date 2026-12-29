@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { createNodeDemand } from "./font-demand.js";
 import { createFontRegistry, OPFFontError } from "./font-registry.js";
 import { BUNDLED_FONT_MANIFEST } from "./font-manifest.js";
+import { loadMathFor, mathPending } from "./math.js";
 import { lazyFontList } from "./lazy-font-list.js";
 import { textOutlines } from "./text-paths.js";
 import { createSubsetter, fontSubsets } from "./font-subset.js";
@@ -287,6 +288,8 @@ export async function loadFonts({pack = "base", embedScriptFonts = false, ...opt
   const demand = options.presentation !== undefined ? await createNodeDemand(pack, options, {loadPackages, callerFaces, renamedAliases}) : undefined;
   const {registry, loaded} = demand ?? await buildRegistry(pack, options);
   if(demand)registry.lazyFonts=lazyOf(registry);
+  // opf#509: the engine that draws equations.
+  if (options.presentation !== undefined) await loadMathFor(options.presentation);
   // Script faces are large (CJK faces are 5-10 MB each). Raster output reads them from fontFiles; embed them in standalone SVG only
   // on request. The default Noto Sans fallback is always offered (embed "used"), so an SVG carries it exactly when its text draws it.
   const selectEmbedded = () => { const selected=registry.selectEmbeddedFonts(face => embedScriptFonts || !face.scripts || face.fallbackOnly); return demand?demand.orderFaces(selected):selected; };
@@ -326,6 +329,7 @@ export async function loadFonts({pack = "base", embedScriptFonts = false, ...opt
         const prepare = demand ? (_registry,_loaded,presentation,opts)=>demand.ensure(presentation,opts) : ensureFonts;
         let rejected = false;
         try {
+          await loadMathFor(presentation);
           return await prepare(registry, loaded, presentation, {onDiagnostic: callOptions.onDiagnostic ?? options.onDiagnostic, renderOptions: renderOptionsFor(callOptions), ...(callOptions.mapFamily ? {mapFamily:callOptions.mapFamily} : {}), ...(callOptions.preserveChosenFamilies ? {preserveChosenFamilies:true} : {}), ...(callOptions.measurementRequests ? {measurementRequests:callOptions.measurementRequests} : {})});
         } catch (error) {
           rejected = true;
@@ -344,6 +348,8 @@ export async function loadFonts({pack = "base", embedScriptFonts = false, ...opt
     },
     /** Synchronous: the script packages the presentation needs that are not loaded yet. Empty means `ensure` loads nothing. */
     pending(presentation, renderOptions) {
+      const math = mathPending(presentation);
+      if (math.length) return math;
       if(demand)return demand.pending(presentation,renderOptionsFor(renderOptions));
       const held = new Set([...loaded.packages, ...(loaded.selection?.notInstalled ?? [])]);
       const analysis = analyzePresentationScripts(presentation, undefined, {...options.renderOptions, ...renderOptions}, scriptMemory);

@@ -154,6 +154,7 @@
     },
     "background": "light1"
   },
+  "madeFrom": { "data": "clients.csv", "row": 2 },
   "slides": [
     {
       "id": "cover",
@@ -173,7 +174,8 @@
         "Volume rose 12 percent",
         "Costs stayed flat",
         "We ask for the same budget"
-      ]
+      ],
+      "locked": true
     }
   ],
   "comments": [
@@ -199,5 +201,6 @@
       "author": "Ana Ribeiro",
       "text": "Send this to the board a week ahead."
     }
-  ]
+  ],
+  "locked": false
 }

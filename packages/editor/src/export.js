@@ -10,7 +10,7 @@
 //   const { files, findings } = await convert(editor.presentation, { format: "pdf", fonts, renderOptions, signal, onProgress });
 //   // files: one PDF; one PNG or SVG per slide; or, with `zip: true`, one archive of them.
 
-import { parseSlideSelection } from "@openpresentation/opf";
+import { deckNames, parseSlideSelection } from "@openpresentation/opf";
 import { pointerFromPath } from "@openpresentation/opf/patch";
 import { toSvg } from "@openpresentation/opf-render/svg";
 import { mergeCatalogs, prepareSave } from "./catalogs.js";
@@ -48,7 +48,8 @@ export function exportFileName(deck, extension, suffix = "") {
   const clean = (value) => String(value ?? "").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-").replace(/\s+/g, "-").replace(/-{2,}/g, "-").replace(/^[-.\s]+|[-.\s]+$/g, "");
   const strip = (value) => String(value ?? "").trim().replace(/\.(pptx|pdf|png|svg)$/i, "");
   const slug = (value) => String(value ?? "").replace(/[^\p{L}\p{N}_-]+/gu, "-").replace(/-{2,}/g, "-").replace(/^-|-$/g, "");
-  const base = clean(strip(deck?.filename)) || slug(deck?.name) || "presentation";
+  const names = deckNames(deck);
+  const base = clean(strip(names.filename)) || slug(names.name) || "presentation";
   return `${base}${suffix}.${extension}`;
 }
 
@@ -313,7 +314,7 @@ export async function convert(input, options = {}) {
     }
     progress("convert", svgs.length, svgs.length, "Images ready");
   } else {
-    const metadata = { ...(deck.name ? { title: String(deck.name) } : {}), ...(deck.description ? { subject: String(deck.description) } : {}), ...(options.metadata ?? {}) };
+    const names = deckNames(deck), metadata = { ...(names.name ? { title: names.name } : {}), ...(names.description ? { subject: names.description } : {}), ...(options.metadata ?? {}) };
     let bytes;
     try {
       bytes = await converters.toPdf(svgs, {

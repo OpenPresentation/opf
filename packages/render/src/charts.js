@@ -485,17 +485,26 @@ const neutrals = bound.design.roles.neutrals;
     width: (value) => measure(String(value), fontPx),
     measure,
     num: n,
+    // opf#250: a mark or label of a series or category that waits for a click. `path` counts the plotted columns, before `tracePath`. The
+    // legend and the axes are there from the start (`still`), as in PowerPoint.
+    shown(path, element) {
+      if (!options._reveal || !element || c.still || typeof path !== "string") return element;
+      const cell = /\.data\.(?:columns\.|rows\.(\d+)\.)(\d+)$/.exec(path), bar = /\.errorBars\.(\d+)$/.exec(path);
+      const series = cell ? Number(cell[2]) - (hasX ? 2 : 1) : bar ? errorBars?.find((entry) => entry.index === Number(bar[1]))?.series : undefined;
+      if (series === undefined || series < 0) return element;
+      return svg.stepped(element, options, item.path, { series, ...(cell?.[1] === undefined ? {} : { category: Number(cell[1]) }) }, item.path);
+    },
     mark(name, attrs, path) {
       const out = {};
       for (const [key, value] of Object.entries(attrs)) out[key] = numericAttrs.has(key) && typeof value === "number" ? n(value) : value;
-      children.push(svg.tag(name, { ...out, ...(path ? svg.traceAttrs(options, tracePath(path)) : {}) }));
+      children.push(c.shown(path, svg.tag(name, { ...out, ...(path ? svg.traceAttrs(options, tracePath(path)) : {}) })));
     },
     textElement(value, rect, path, align = "center", fill = chartTextColor, weight = 400, size = requested, fixed = false) {
       if (!(rect.width > 0 && rect.height > 0)) return "";
-      return svg.renderTextBox(isolateNumerals(String(value)), rect, bound, {
+      return c.shown(path, svg.renderTextBox(isolateNumerals(String(value)), rect, bound, {
         path: tracePath(path), fontSize: size, fontFamily: bound.design.fonts.body, fontWeight: weight,
         fill, options, align, verticalAlign: "middle", ...(fixed ? { minFontSizePx: Math.min(size, minFontPx(composition)) } : {})
-      });
+      }));
     },
     text(value, rect, path, align = "center", fill = chartTextColor, weight = 400) {
       const element = c.textElement(value, rect, path, align, fill, weight);
@@ -594,6 +603,7 @@ function legendMetrics(c, entries) {
 
 // One legend entry: its key at x, its name after it, in a row starting at y.
 function drawLegendEntry(c, entry, x, y, rowHeight, { swatch, gap, keyWidth }, width) {
+  c.still = true;
   const middle = y + rowHeight / 2;
   // Legend keys follow the series format: a line (with marker) for line/radar
   // series, a marker for scatter series, a filled square otherwise.
@@ -605,6 +615,7 @@ function drawLegendEntry(c, entry, x, y, rowHeight, { swatch, gap, keyWidth }, w
   const keyHeight = entry.wide ? c.fontPx * 0.5 : swatch;
   if (!entry.key) c.mark("rect", { x, y: middle - keyHeight / 2, width: entry.wide ? keyWidth : swatch, height: keyHeight, fill: entry.color, ...look.paint }, entry.path);
   c.text(entry.name, { x: x + keyWidth + gap, y, width: Math.max(1, width - keyWidth - gap), height: rowHeight }, entry.path, "left");
+  c.still = false;
 }
 
 function legendEntries(c, entries) {
@@ -1276,7 +1287,7 @@ function drawLines(c, spec, series, stacks, { plot, band, at, categorySlot = (i)
       path: c.tracePath(`${c.path}.data.columns.${s.column}`), fontSize: c.fontPx / c.u, fontFamily: c.bound.design.fonts.body, fontWeight: entry.bold ? 700 : 400,
       fill, options: c.options, align: rtl(c) ? "right" : "left", verticalAlign: "middle"
     });
-    if (element) c.children.push(element);
+    if (element) c.children.push(c.shown(`${c.path}.data.columns.${s.column}`, element));
   }
 }
 
@@ -1776,7 +1787,7 @@ function renderCircularChart(c, spec) {
       start += delta;
     });
   });
-  if (list) drawValueList(c, list);
+  if (list) { c.still = true; drawValueList(c, list); c.still = false; }
 }
 
 // LH-92: a ring's name, centered in its band at the slice's middle and turned along the ring by core's rotation (the PPTX label's

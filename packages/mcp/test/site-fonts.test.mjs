@@ -35,6 +35,7 @@ function fakeSite() {
 			if (kind === "base") base.push({ family: face.family, weight: face.weight, italic: Boolean(face.italic), file: `${target}/${face.file}`, sha256: face.sha256 });
 		}
 	}
+	files.set("/opf-fonts/math/outlines.bin", path.join(renderRoot, "dist/math-outlines.bin"));
 	const manifest = JSON.stringify({ contract: "openpresentation-site-fonts/v1", base });
 	const fetched = [];
 	const fetch = async (sitePath) => {
@@ -55,6 +56,7 @@ async function checkSite(read) {
 	assert.equal(sha256(await read(intos.file)), intos.sha256, intos.file);
 	const face = japanese.faces[0];
 	assert.equal(sha256(await read(`script-fonts/noto-sans-jp/${face.file}`)), face.sha256, face.file);
+	assert.equal(sha256(await read("math/outlines.bin")), sha256(readFileSync(path.join(renderRoot, "dist/math-outlines.bin"))), "the letters of equations");
 }
 
 describe("siteFontFiles", () => {

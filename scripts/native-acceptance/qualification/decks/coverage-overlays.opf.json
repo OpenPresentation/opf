@@ -67,6 +67,7 @@
       "blocks": [
         {
           "id": "plan",
+          "locked": "design",
           "region": "center",
           "text": "Five parts, one owner each."
         }
@@ -402,6 +403,7 @@
     },
     {
       "id": "overlay-misc",
+      "locked": "design",
       "title": "Paths, adjust values, links and hidden overlays",
       "blocks": [
         {
@@ -635,6 +637,7 @@
           "text": "Members book a slot before they collect a tool."
         },
         {
+          "locked": true,
           "shape": { "name": "roundedRectangle", "style": "subtle" },
           "text": "Book a slot",
           "icon": { "name": "lucide:clock", "color": "accent2" }

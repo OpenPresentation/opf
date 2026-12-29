@@ -7,6 +7,7 @@ import { chartTypeControl, createStudioTools } from "./studio-chart-tools.js";
 import { checkExampleSelection, createExampleGallery, indexStudioExamples } from "./studio-examples.js";
 import { METRIC_TRENDS, readMetricTrend, setMetricTrend } from "./content-actions.js";
 import { readTableStyleOfTable, setTableStyle, TABLE_STYLE_PRESETS } from "./table-options.js";
+import { createDiagramCode } from "./studio-diagram-code.js";
 import { createOpfEditor } from "./workspace.js";
 import { focusStudioError, followStudioCursor, pointerOf, resolveStudioPointer, revealStudioObject } from "./studio-navigation.js";
 import { listSwitchOptions, switchDimension } from "./switches.js";
@@ -290,7 +291,7 @@ export const contentStudios = Object.freeze({
     const direction = diagram.source.match(flow)?.[2];
     if (direction) select("Direction", ["LR", "RL", "TB", "TD", "BT"], direction, (next) =>
       editor.session.set(target.path, { ...diagram, source: diagram.source.replace(flow, "$1" + next) }));
-    fieldsFor(target, editor, fields, diagram, [["source", "Diagram source", diagram.source, true], ["alt", "Alternative text", diagram.alt]]);
+    fieldsFor(target, editor, fields, diagram, [["alt", "Alternative text", diagram.alt]]);
   }),
   code: contentAdapter("code", (target, editor, select, fields) => {
     const code = typeof target.value === "string" ? { source: target.value } : target.value;
@@ -456,6 +457,13 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
   });
   const tools = ["chart", "table"].includes(adapter.kind)
     ? createStudioTools(frame ?? inspector, editor, message => { status.textContent = message; }) : undefined;
+  // Above the deck's source, so the slide stays in view while the diagram is typed. A panel has no source pane of its own.
+  const diagramCode = adapter.kind !== "diagram" ? undefined : createDiagramCode(editor, dom, area => {
+    const pane = frame?.querySelector(".opf-ws-source");
+    if (!pane) { (frame ?? inspector).before(area); return; }
+    pane.classList.add("opf-has-diagram-code");
+    pane.prepend(area);
+  });
   let active = "Object";
   let selected = entries[0]?.object ?? "";
   let anchor;
@@ -626,11 +634,13 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
     if (dock) dock.hidden = !valid();
     if (editor.readOnly) {
       closePanel();
+      diagramCode?.pause(true);
       tools?.update();
       status.textContent = "Read only";
       return;
     }
     if (!valid()) {
+      diagramCode?.pause(true);
       tools?.update();
       status.textContent = "Fix the source to resume editing.";
       if (editor.sourcePane) button(controls, "Show first error", () => {
@@ -713,6 +723,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
     if (adapter.kind === "export" && !target) button(controls, "Add export settings", run(({ deck }) => {
       editor.session.applyPatch([{ op: "add", path: "/extensions", value: { ...deck.extensions, [exportKey]: { reader: "powerpoint" } } }]);
     }));
+    diagramCode?.update(target);
     if (!target) {
       tools?.update();
       if (targets.length) {
@@ -884,7 +895,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
     lastView = undefined;
     for (const off of subscriptions) off();
     closePanel();
-    picker?.destroy(); examplesView?.destroy(); tools?.destroy();
+    picker?.destroy(); examplesView?.destroy(); tools?.destroy(); diagramCode?.destroy();
     if (!host && !editor.destroyed) editor.destroy();
     bar.remove(); dock?.remove(); report?.remove(); frame?.remove(); inspector.remove();
     if (host) root.remove();

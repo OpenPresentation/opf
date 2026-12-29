@@ -19,6 +19,7 @@ import * as ingest from "./ingest.js";
 import { exitOnBrokenPipe, json } from "./io.js";
 import * as mcp from "./mcp-command.js";
 import * as paginate from "./paginate.js";
+import * as refreshCommand from "./refresh.js";
 import { type Host, countsOf, envelope, printReport, safeFixHint } from "./runtime.js";
 import { type SkillBundle, SkillsError, manageSkills } from "./skills.js";
 import * as stats from "./stats.js";
@@ -68,6 +69,7 @@ const COMMANDS: [CommandSpec, Runner][] = [
 	[embed.spec, embed.run],
 	[fixCommand.spec, fixCommand.run],
 	[fill.spec, fill.run],
+	[refreshCommand.spec, refreshCommand.run],
 	[ingest.spec, ingest.run],
 	[doctor.spec, doctor.run],
 	[catalog.schemasSpec, catalog.runSchemas],
@@ -93,9 +95,9 @@ opf <command> --help (or -h) prints a command's flags and examples.
 Decks are JSON (canonical), YAML (.opf.yaml) or Markdown (.opf.md); the extension names the form. --from json|yaml|md reads
 stdin and other names (without it, text starting with { or [ is JSON); --to json|yaml|md picks the form written to stdout.
 Every command that writes a deck takes an optional output after its inputs and writes stdout without one; -i (--in-place)
-rewrites the input; format, embed, fix and paginate take --check (write nothing, exit 1 when something would change). An existing
+rewrites the input; format, embed, fix, paginate and refresh take --check (write nothing, exit 1 when something would change). An existing
 output needs --force. --format names a report format only: json (the default), text, github (validate) or patch (diff).
---data-format csv|tsv|json names the data of fill and ingest.
+--data-format csv|tsv|json names the data of fill, refresh and ingest.
 
 Reports are JSON: { command, ok, input, outputs: [{ file, sha256, bytes, mediaType }], findings, counts, ... } on stdout, or
 on stderr when stdout carries a document. Errors are { command, ok: false, code, error, ... } on stderr.

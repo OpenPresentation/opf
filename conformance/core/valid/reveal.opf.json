@@ -1,0 +1,79 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Reveals",
+  "slides": [
+    {
+      "title": "Points",
+      "list": [
+        "One",
+        "Two"
+      ],
+      "reveal": "items"
+    },
+    {
+      "title": "Blocks",
+      "reveal": {
+        "by": "blocks",
+        "effect": "appear"
+      },
+      "blocks": [
+        {
+          "text": "First"
+        },
+        {
+          "text": "There from the start",
+          "reveal": {
+            "step": 0
+          }
+        }
+      ]
+    },
+    {
+      "title": "Chart",
+      "blocks": [
+        {
+          "chart": {
+            "type": "column",
+            "alt": "Sales by quarter",
+            "data": {
+              "columns": [
+                "Quarter",
+                "North",
+                "South"
+              ],
+              "rows": [
+                [
+                  "Q1",
+                  4,
+                  3
+                ],
+                [
+                  "Q2",
+                  6,
+                  4
+                ],
+                [
+                  "Q3",
+                  7,
+                  6
+                ]
+              ]
+            }
+          },
+          "reveal": {
+            "by": "series",
+            "step": 2,
+            "effect": "wipe"
+          }
+        },
+        {
+          "list": [
+            "One",
+            "Two"
+          ],
+          "reveal": "items"
+        }
+      ]
+    }
+  ]
+}

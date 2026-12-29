@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "madeFrom": {
+    "data": "clients.csv",
+    "row": 0
+  },
+  "slides": [
+    {
+      "title": "The row counts from 1"
+    }
+  ]
+}

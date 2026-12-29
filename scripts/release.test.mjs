@@ -581,6 +581,14 @@ test('npmRegistry.manifest: bust adds a unique query string to the version docum
   assert.ok(requests.every((request) => request.headers['cache-control'] === 'no-cache'));
 });
 
+test('npmRegistry.distTags: a name npm does not have yet has no tags; any other refusal stops the release', async () => {
+  const answer = (statuses) => npmRegistry({ fetchImpl: async (url) => { const status = url.includes('/dist-tags') ? statuses.tags : statuses.package; return { status, ok: status === 200, json: async () => ({ latest: '0.39.1' }) }; } });
+  assert.deepEqual(await answer({ tags: 200 }).distTags(CORE), { latest: '0.39.1' });
+  assert.deepEqual(await answer({ tags: 401, package: 404 }).distTags('@openpresentation/new'), {});
+  await assert.rejects(answer({ tags: 401, package: 200 }).distTags(CORE), /HTTP 401/);
+  await assert.rejects(answer({ tags: 503 }).distTags(CORE), /HTTP 503/);
+});
+
 test('npmSaysStaged recognizes npm stage publish output and not a plain publish', () => {
   assert.ok(npmSaysStaged('+ @openpresentation/opf@0.26.0 (staged with id 8f3c)'));
   assert.ok(npmSaysStaged('npm notice stage package @x/y@1.0.0 has been staged with tag next'));

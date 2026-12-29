@@ -39,7 +39,7 @@ const CSS = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain
  * Returns `{ clips, toggle(), pause(), resume(), freeze(), destroy() }`; `clips` are in source order.
  */
 export function mountLiveClips({ host, svg, baseUrl, resolve = (source) => playableUrl(source, baseUrl), autoplay = true, onend, onerror, onstate, document: doc = host?.ownerDocument }) {
-  const none = { clips: [], playing: false, freeze: () => undefined, toggle: () => false, pause() {}, resume() {}, destroy() {} };
+  const none = { clips: [], playing: false, place() {}, freeze: () => undefined, toggle: () => false, pause() {}, resume() {}, destroy() {} };
   if (!host || !svg || !doc) return none;
   const wanted = clipsOf(svg).map((entry) => ({ ...entry, url: resolve(entry.clip.src) })).filter((entry) => entry.url);
   if (!wanted.length) return none;
@@ -163,6 +163,8 @@ export function mountLiveClips({ host, svg, baseUrl, resolve = (source) => playa
   let paused = [];
   return {
     clips,
+    /** Put every player over its clip again: a clip that was not shown has a place now (opf#250). */
+    place,
     get playing() { return clips.some((entry) => entry.playing); },
     /** Pause every playing clip, or play the first one that is not finished. Returns whether there was a clip to act on. */
     toggle() {

@@ -128,7 +128,7 @@ export function parseArgs(spec: CommandSpec, args: readonly string[]): Parsed | 
 		if (!known.includes(key)) {
 			const removed = REMOVED_OPTIONS[key];
 			if (removed) throw usage(removed, "removed-option", { option: `--${key}` });
-			if (key === "format" && !known.includes("format")) throw usage(`--format names a report format only (json, text, github, patch); opf ${spec.name} has none. Use --to json|yaml|md for the form of a deck${spec.name === "fill" || spec.name === "ingest" ? ", and --data-format csv|tsv|json for the data" : ""}.`, "unknown-option", { option: arg });
+			if (key === "format" && !known.includes("format")) throw usage(`--format names a report format only (json, text, github, patch); opf ${spec.name} has none. Use --to json|yaml|md for the form of a deck${["fill", "refresh", "ingest"].includes(spec.name) ? ", and --data-format csv|tsv|json for the data" : ""}.`, "unknown-option", { option: arg });
 			if (key === "from" && spec.name === "create") throw usage("opf create --from was removed in 0.18: use opf convert <input> <output> to copy a deck into another form.", "removed-option", { option: "--from" });
 			const guess = nearest(key, known);
 			throw usage(`Unknown option --${key} for opf ${spec.name}.${guess ? ` Did you mean --${guess}?` : ""} Run opf ${spec.name} --help.`, "unknown-option", { option: `--${key}`, ...(guess ? { suggestion: `--${guess}` } : {}) });

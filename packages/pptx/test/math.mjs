@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict';
+import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
+import {toPptx, fromPptx} from '../dist/index.js';
+import {mathRoundTrip} from '../src/math.js';
+import {loadFonts} from '@openpresentation/opf-render/fonts-node';
+
+// opf#509: `math` as PowerPoint's own equations with a picture for programs without them, and back.
+const FORMULA = 'x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}';
+const deck = {name: 'Math', slides: [
+  {title: 'Alone', math: FORMULA},
+  {title: ['The rate ', {math: 'c'}], text: ['At a loss of ', {math: 'c = 0.02', color: '#B42318'}, ' a customer stays ', {math: '\\frac{1}{c}', fontSize: 30}, ' months.']},
+  {title: 'List', list: ['Plain', ['With ', {math: 'x^2'}], {text: ['Half ', {math: '\\frac{1}{2}'}], description: ['since ', {math: 'a < b'}]}]},
+  {title: 'Table', table: {columns: ['Name', 'Value'], rows: [['Sum', [{math: '\\sum_{i=1}^{n} i'}]], ['Price', '$5'], ['Lines', {paragraphs: [{math: 'a^2'}, {text: 'under it', fontSize: 12}]}]]}},
+  {title: 'Blocks', blocks: [{math: '\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}'}, {text: 'beside'}]},
+  {title: 'None', text: 'Only words'},
+]};
+const write = async (document, options) => new Uint8Array(await toPptx(document, options));
+const read = async bytes => { const diagnostics = []; return {deck: await fromPptx(bytes, {onDiagnostic: item => diagnostics.push(item)}), codes: diagnostics.map(item => item.code)}; };
+const part = (parts, index) => strFromU8(parts[`ppt/slides/slide${index + 1}.xml`]);
+const PRIVATE = /[\ufffc\u{108000}-\u{10fffd}]/u;
+/** Every equation of a value, in order. */
+const found = value => value === null || typeof value !== 'object' ? [] : Array.isArray(value) ? value.flatMap(found) : Object.entries(value).flatMap(([key, entry]) => key === 'math' && typeof entry === 'string' ? [entry] : found(entry));
+
+// LaTeX survives PowerPoint's own form.
+for (const tex of ['\\frac{a}{b}', '\\sqrt[3]{x}', 'x_i^2', '\\sum_{i=1}^{n}i', '\\int_0^1f(x)', '\\hat{x}', '\\overline{ab}', '\\underbrace{a+b}_{n}', '\\left(\\frac{a}{b}\\right)', '\\binom{n}{k}', '\\mathbb{R}', '\\mathbf{v}', '\\text{if }x>0', '\\sin x', '\\lim_{x\\to 0}x', '\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}', '\\begin{cases}1&\\text{if }x\\\\0&y\\end{cases}', '\\alpha\\le\\Omega']) {
+  const once = mathRoundTrip(tex);
+  assert.match(once.omml, /<m:oMath\b/, tex);
+  assert.ok(once.tex, tex);
+  const twice = mathRoundTrip(once.tex);
+  assert.equal(twice.tex, once.tex, `${tex}: the LaTeX that comes back is stable`);
+  assert.equal(twice.omml, once.omml, `${tex}: and is the same equation`);
+}
+
+const bytes = await write(deck), parts = unzipSync(bytes);
+for (const [name, data] of Object.entries(parts)) if (/\.(xml|rels)$/.test(name)) assert.ok(!PRIVATE.test(strFromU8(data)), `${name} holds no private character`);
+// A block stands alone (m:oMathPara), an equation in a line does not; a program without them has a picture.
+assert.match(part(parts, 0), /<mc:Choice\b[^>]*Requires="a14"[\s\S]*<m:oMathPara\b[\s\S]*<m:f>[\s\S]*<mc:Fallback\b/);
+assert.match(part(parts, 1), /<a14:m\b/);
+assert.match(part(parts, 1), /<a14:m\b[^>]*><m:oMath\b/);
+assert.ok(Object.keys(parts).some(name => /^ppt\/media\/opf-math-picture-1-\d+\.png$/.test(name)));
+assert.doesNotMatch(part(parts, 5), /oMath|a14:m/, 'a slide without an equation is written as before');
+// Every picture is related to its slide, and every relationship has its picture.
+for (const index of deck.slides.keys()) {
+  const ids = [...part(parts, index).matchAll(/r:embed="([^"]+)"/g)].map(match => match[1]), relationships = strFromU8(parts[`ppt/slides/_rels/slide${index + 1}.xml.rels`]);
+  for (const id of ids) { const target = new RegExp(`Id="${id}"[^>]*Target="\\.\\./([^"]+)"`).exec(relationships)?.[1]; assert.ok(target && parts[`ppt/${target}`], `slide ${index + 1}: ${id}`); }
+}
+// The deck in memory is not touched.
+assert.equal(deck.slides[0].math, FORMULA);
+
+// Back: the same deck with OPF's own record, and the equations without it.
+// Spaces in LaTeX draw nothing and a text run may come back as an object: compared without either.
+const canonical = tex => mathRoundTrip(mathRoundTrip(tex).tex).tex;
+const same = value => Array.isArray(value) ? value.map(same) : value === null || typeof value !== 'object' ? value : typeof value.text === 'string' && Object.keys(value).length === 1 ? value.text : Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, key === 'math' && typeof entry === 'string' ? canonical(entry) : same(entry)]));
+const kept = await read(bytes);
+for (const [index, slide] of deck.slides.entries()) for (const key of ['title', 'math', 'text', 'list', 'table', 'blocks']) assert.deepEqual(same({[key]: kept.deck.slides[index][key]}), same({[key]: slide[key]}), `slide ${index + 1} ${key}`);
+for (const options of [{provenance: false}, {provenance: false, bodyText: 'native'}]) {
+  const label = JSON.stringify(options), plain = await read(await write(deck, options));
+  for (const index of [0, 1, 2, 3, 4, 5]) assert.deepEqual(found(plain.deck.slides[index]).map(canonical).sort(), found(deck.slides[index]).map(canonical).sort(), `${label} slide ${index + 1}`);
+  assert.ok(!PRIVATE.test(JSON.stringify(plain.deck)), label);
+  assert.ok(!plain.codes.includes('math-equation-flattened'), label);
+}
+
+// With a fonts handle that measures more while it writes: a title that wraps is measured after the equations became characters.
+const mixed = {name: 'Mixed', slides: [{title: 'A metric computed from the last row of the table, against the row before that one', text: 'Words'}, ...deck.slides]};
+assert.ok(/a14:m/.test(part(unzipSync(await write(mixed, {fonts: await loadFonts({pack: 'office', scripts: 'auto', presentation: mixed})})), 2)));
+
+// An equation changed in PowerPoint is what comes back.
+const edited = {...parts, 'ppt/slides/slide5.xml': strToU8(part(parts, 4).replace(/<m:t>a<\/m:t>/g, '<m:t>z</m:t>'))};
+assert.match(found((await read(zipSync(edited))).deck.slides[4]).join(), /z/);
+console.log('Equations: LaTeX to PowerPoint equations and back, with pictures for other programs, with and without the OPF record.');
+
+// A slide of short words takes the accent surface, and the slides after it alternate. An equation is no word there, in the preview and in the file.
+{
+  const {toSvg} = await import('@openpresentation/opf-render');
+  const words = {title: 'Words', text: 'Start small.'};
+  const slides = [[{title: 'Alone', math: 'x = 1'}, words], [{title: 'In a text', text: [{math: 'x = 1'}]}, words], [{title: 'A block', blocks: [{math: 'x = 1'}]}, words],
+    [{title: ['Months ', {math: '\\frac{1}{c}'}], text: ['Stay ', {math: 'c'}]}, words], [{title: 'Both', text: 'Start small.', math: 'x = 1'}, words]];
+  for (const pair of slides) {
+    const document = {name: 'Surfaces', slides: [...pair, {title: 'Plain', list: ['One', 'Two']}]}, files = unzipSync(await write(document));
+    const drawn = toSvg(document), papers = drawn.map(svg => /<rect\b[^>]*\bfill="([^"]+)"/.exec(svg)[1]);
+    const inFile = papers.map((_, index) => /<p:bg>.*?val="accent1"/.test(part(files, index)));
+    assert.deepEqual(inFile, papers.map(paper => paper !== papers.at(-1)), JSON.stringify(pair[0]));
+    assert.ok(inFile[0] || inFile[1], 'one of the two is on the accent');
+    for (const svg of drawn) assert.doesNotMatch(svg, /aria-label="[^"]*(?:&quot;|\{)/, 'the name of a slide says its equation in words');
+  }
+}
+

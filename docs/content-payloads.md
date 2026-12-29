@@ -25,6 +25,7 @@ The optional payload `type` can make intent explicit, but OPF should usually inf
 | `quote` | `quote` | String shorthand or `Quote` object with `text`, `attribution`, `role`, `photo`, and `source`. The four texts are a string or `TextRun[]`. |
 | `timeline` | `timeline` | Array shorthand or `Timeline` object with `name`, `description`, and `events`. `description` and an event's `what` and `description` are a string or `TextRun[]`. |
 | `diagram` | `diagram` | Mermaid source string shorthand or `Diagram` object with `source`, `syntax` and `alt`. See [Diagram](#diagram). |
+| `math` | `math` | An equation in LaTeX that stands alone, such as `"c = \\frac{1}{50}"`. In a line of text it is the run `{ "math": … }`. See [Equations](math.md). |
 
 ## Video references
 

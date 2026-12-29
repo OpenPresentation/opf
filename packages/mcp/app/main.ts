@@ -29,6 +29,7 @@ import { FONT_BASE, bytesOf, extraFaces, fontFetch, startupFaces } from "./fonts
 import { type ExampleImages, exampleImageHistory, exampleImages } from "./example-files.js";
 import { hostAbilities, hostProduct, hostReport } from "./hosts.js";
 import { type IconBatch, serverIconSets } from "./icons.js";
+import { serveMathOutlines } from "./math.js";
 import { mountNavigation } from "./navigation.js";
 import { PictureError, type ServerPicture, serverPictures } from "./pictures.js";
 import { pictureFindings } from "../src/pictures.js";
@@ -290,6 +291,7 @@ const readFontFile = async (file: string): Promise<Uint8Array> => {
 	return whole;
 };
 
+serveMathOutlines(fontFetch(readFontFile));
 const fontsReady: Promise<BrowserFontsHandle> = loadFonts({
 	faces: startupFaces(),
 	substitutionPolicy: "visual",

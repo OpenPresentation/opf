@@ -9,24 +9,27 @@ import { CLI_CATALOGS } from "./catalogs.js";
 import { type CommandSpec, oneOf, parseArgs, printHelp } from "./args.js";
 import { DECK_MEDIA, deckFormatFlag, fenceWarning, outputFormatOf, serialize } from "./deck.js";
 import { CliError, usage } from "./errors.js";
-import { checkOutput, dataFormatOf, padNumber, readText, saveText } from "./io.js";
+import { checkOutput, dataFormatOf, nameFrom, padNumber, readText, saveText } from "./io.js";
 import { type Host, type OutputFact, checked, destinationOf, envelope, failOnOf, inputFact, outputFact, printReport, readDeck, writeDeck } from "./runtime.js";
 
 export const spec: CommandSpec = {
 	name: "fill",
-	usage: ["opf fill <template|-> <data|-> [output|pattern] [--data-format <csv|tsv|json>] [--delimiter <c>] [--no-header]", "         [--combine] [--partial] [--examples] [--from <format>] [--to <format>] [--force] [--fail-on <level>]", "opf fill <template|-> [--examples] [--partial] [--to <format>]"],
+	usage: ["opf fill <template|-> <data|-> [output|pattern] [--data-format <csv|tsv|json>] [--delimiter <c>] [--no-header]", "         [--row-key <column>] [--flatten] [--combine] [--partial] [--examples] [--from <format>] [--to <format>] [--force] [--fail-on <level>]", "opf fill <template|-> [--examples] [--partial] [--to <format>]"],
 	summary: "Fill a template's variables from data: one deck per record, or one combined deck.",
 	operands: ["<template> (a deck with variables, or - for stdin)"],
 	positional: [1, 3],
-	values: ["data-format", "delimiter", "from", "to", "fail-on"],
-	flags: ["no-header", "combine", "partial", "examples", "force"],
+	values: ["data-format", "delimiter", "row-key", "from", "to", "fail-on"],
+	flags: ["no-header", "flatten", "combine", "partial", "examples", "force"],
 	help: `The second argument is always the data (- reads it from stdin), whatever its name; the third is the output. Data is CSV,
 TSV or JSON (by its extension, --data-format, or JSON when it starts with { or [): one record per row or per object of an
 array, or one JSON object. The output is a deck name or a file name pattern: {n} is the record number (padded), {column} a
 slug of that column's value, and a repeated name gets -2, -3. Several records need a pattern with { } or --combine (one deck
 with every record's slides); without an output the deck goes to stdout. A template alone fills from its own values (and
-their examples with --examples), to stdout. Blank cells keep the variable's
-declared value. An unfilled required variable fails (exit 1) unless --partial; --examples fills unfilled variables from
+their examples with --examples), to stdout. A filled
+deck keeps its variables with their values, and madeFrom names its template and its row of the data (--row-key picks the
+column that names the row), so \`opf refresh\` can bring in new numbers later without losing an edit. --flatten writes the values
+into the slides and leaves the list of values out, for a deck that goes to somebody who should not see it; --combine always
+does. Blank cells keep the variable's declared value. An unfilled required variable fails (exit 1) unless --partial; --examples fills unfilled variables from
 their example. Every deck passes the format and references check (--fail-on) before anything is written. A value
 longer than its variable's maxLength, maxItems or maxLines is reported as a warning (opf/variable-overflow, with the record and
 the slide) on stderr and in the report's fill.overflow before anything is written; the decks are still written. A value
@@ -39,6 +42,7 @@ may give a variable's translations itself: { "cta": { "value": "Join us", "trans
 Examples:
   opf fill template.opf.md clients.csv decks/qbr-{client}.opf.md
   opf fill template.opf.json data.json all.opf.json --combine
+  opf fill template.opf.json globex.json for-globex.opf.json --flatten
   opf fill template.opf.json --examples`,
 };
 
@@ -100,11 +104,17 @@ export async function run(args: string[], _host: Host): Promise<void> {
 	const to = deckFormatFlag("--to", options.to);
 	const dataFormat = oneOf("--data-format", options["data-format"], ["csv", "tsv", "json"] as const);
 	if (data === undefined && (dataFormat || options.delimiter !== undefined || options["no-header"])) throw usage("--data-format, --delimiter and --no-header describe the data; give the data file as the second argument.", "option-not-applicable");
+	if (options["row-key"] !== undefined && (data === undefined || options.flatten || options.combine)) throw usage("--row-key names the column of the data that says which row a deck came from; a deck without data, --flatten and --combine record none.", "option-not-applicable");
 	if (template === "-" && data === "-") throw usage("stdin can supply only one input: give the template or the data as a file.");
 	const source = await readDeck(template, { from });
 	const raw = data === undefined ? undefined : await readText(data);
 	const format = raw === undefined ? undefined : (dataFormat ?? (data === undefined ? undefined : dataFormatOf(data)) ?? (/^[\s\uFEFF]*[[{]/.test(raw) ? "json" : "csv"));
-	const result = fill(source.value, raw, { ...(format ? { format } : {}), ...(options.delimiter !== undefined ? { delimiter: String(options.delimiter) } : {}), header: !options["no-header"], partial: options.partial === true, examples: options.examples === true, combine: options.combine === true });
+	// The deck names its template and data relative to itself, so the folder can move as a whole.
+	const madeFrom = {
+		...(template === "-" ? {} : { template: nameFrom(output, template) }),
+		...(data === undefined || data === "-" ? {} : { data: nameFrom(output, data) }),
+	};
+	const result = fill(source.value, raw, { ...(format ? { format } : {}), ...(options.delimiter !== undefined ? { delimiter: String(options.delimiter) } : {}), header: !options["no-header"], partial: options.partial === true, examples: options.examples === true, flatten: options.flatten === true, ...(options["row-key"] !== undefined ? { rowKey: String(options["row-key"]) } : {}), madeFrom, combine: options.combine === true });
 	// A filled deck is a new deck: core drops the template's document id, and this host gives each deck its own (a template without an id gives decks without one).
 	const templateHasId = typeof (source.value as { id?: unknown } | null)?.id === "string";
 	const withId = (deck: Record<string, unknown>): Record<string, unknown> => {

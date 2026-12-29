@@ -98,7 +98,8 @@ export function slideTokenSpans(text: string): [number, number][] {
   return Array.from(text.matchAll(slideTokenSpanPattern), (match) => [match.index, match.index + match[0].length] as [number, number]);
 }
 
-const skippedKeys = new Set(["extensions"]);
+// opf#509: `{{` is LaTeX in an equation, not a token.
+const skippedKeys = new Set(["extensions", "math"]);
 /** A whole-field organization reference that may be a logo (`var:organization.logo.icon`). */
 const logoReferencePattern = /^var:organization(?:\.[A-Za-z0-9_-]+){1,3}$/;
 const OMIT = Symbol("omit");

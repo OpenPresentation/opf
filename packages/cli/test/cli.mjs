@@ -77,6 +77,13 @@ try {
   await patch([{op:'replace',path:'/slides/0/title',value:'Partial'},{op:'test',path:'/slides/1/id',value:'stale'}]);
   run(['edit','deck.opf.json','--patch','patch.json','--in-place'],{status:1});assert.equal(await readFile(path.join(temp,'deck.opf.json'),'utf8'),saved);
   await patch([{op:'replace',path:'/slides',value:'bad'}]);run(['edit','deck.opf.json','--patch','patch.json','--in-place'],{status:1});assert.equal(await readFile(path.join(temp,'deck.opf.json'),'utf8'),saved);
+  // opf#1434: a change to a locked part is refused and writes nothing; --unlock applies it and keeps the lock.
+  const lockedDeck=JSON.stringify({slides:[{title:'Open'},{title:'Terms',locked:true}]});await writeFile(path.join(temp,'locked.opf.json'),lockedDeck);
+  await patch([{op:'replace',path:'/slides/1/title',value:'Other'}]);
+  const refused=JSON.parse(run(['edit','locked.opf.json','--patch','patch.json','--in-place'],{status:1}).stderr);
+  assert.deepEqual([refused.code,refused.path,refused.lockedBy,refused.change],['locked','/slides/1/title','/slides/1','change']);assert.match(refused.error,/^Slide 2 is locked: only its variables can be filled in\. Nothing was written\./);
+  assert.equal(await readFile(path.join(temp,'locked.opf.json'),'utf8'),lockedDeck);
+  assert.deepEqual(run(['edit','locked.opf.json','--patch','patch.json','--unlock']).json.slides[1],{title:'Other',locked:true});
   await patch([{op:'copy',from:'/slides/0',path:'/slides/-'},{op:'replace',path:'/slides/2/id',value:'three'},{op:'move',from:'/slides/0',path:'/slides/2'},{op:'remove',path:'/slides/1'}]);
   const edited=run(['edit','deck.opf.json','--patch','patch.json']).json;assert.deepEqual(edited.slides.map(s=>s.id),['two','slide-1']);
   for (const operations of [

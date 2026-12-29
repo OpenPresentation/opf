@@ -1,6 +1,7 @@
 // Inline text of the OPF Markdown dialect: parsing `**bold**`, `*italic*`, `~~strike~~`, `<u>`, `<sup>`, `<sub>`,
 // `[text](url)`, `[text]{color=... size=... font=... lang=...}`, `` `code` `` spans and backslash escapes into OPF TextRun values, and the
 // reverse. Pure and deterministic; no HTML and no entities. Internal module.
+import { MATH_MAX_LENGTH } from "../math.js";
 import { FORMATTING, type Obj, type Run, isRecord, runText } from "../convert/shared.js";
 
 /** A style applied to a stretch of text. Every key is optional; absent means off. */
@@ -25,6 +26,8 @@ interface Style {
 interface Seg {
   text: string;
   style: Style;
+  /** The LaTeX of an equation (opf#509): `$c=0.02$`. The text is empty. */
+  math?: string;
 }
 
 export type InlineIssue = (rule: string, message: string) => void;
@@ -243,6 +246,22 @@ function codeSpanText(body: string): string {
   return text.length > 2 && text.startsWith(" ") && text.endsWith(" ") && /[^ ]/.test(text) ? text.slice(1, -1) : text;
 }
 
+/**
+ * opf#509: the equation `$…$` (or `$$…$$`) that starts at `at`, with the index after it. As in GitHub and Pandoc a price is not one: the
+ * first $ has no letter or digit before it and no space after it, the last no space before it and no letter or digit after it.
+ */
+export function mathSpan(s: string, at: number): { math: string; end: number } | undefined {
+  const marks = s.startsWith("$$", at) ? 2 : 1, from = at + marks;
+  if (ALNUM.test(s[at - 1] ?? "") || s[at - 1] === "$" || !s[from] || WS.test(s[from]!) || s[from] === "$") return undefined;
+  for (let i = from; i < s.length && i - from <= MATH_MAX_LENGTH && s[i] !== "\n"; i++) {
+    if (s[i] === "\\") { i++; continue; }
+    if (s[i] !== "$" || (marks === 2 && s[i + 1] !== "$")) continue;
+    if (WS.test(s[i - 1]!) || ALNUM.test(s[i + marks] ?? "") || s[i + marks] === "$") return undefined;
+    return { math: s.slice(from, i), end: i + marks };
+  }
+  return undefined;
+}
+
 const TAG_AT = /<(\/?)(u|sup|sub)>/iy;
 const BR_AT = /<br\s*\/?>/iy;
 const AUTOLINK_AT = /<([A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*)>/y;
@@ -283,6 +302,20 @@ function tokenize(s: string, issue: InlineIssue, depth: number, budget: Budget):
       flush();
       tokens.push({ t: "node", children: [{ text: codeSpanText(s.slice(j, close)), style: { code: true } }], apply: {} });
       i = close + n;
+      continue;
+    }
+    if (c === "$") {
+      const found = mathSpan(s, i);
+      if (found) {
+        flush();
+        tokens.push({ t: "node", children: [{ text: "", style: {}, math: found.math }], apply: {} });
+        i = found.end;
+        continue;
+      }
+      // A second $ of a pair that opens nothing does not open one either.
+      const n = s[i + 1] === "$" ? 2 : 1;
+      text += s.slice(i, i + n);
+      i += n;
       continue;
     }
     if (c === "[") {
@@ -428,7 +461,7 @@ function parseSegs(s: string, issue: InlineIssue, depth: number, budget: Budget)
   };
   for (const token of tokens) {
     if (token.t === "text") push(token.v);
-    else if (token.t === "node") for (const child of token.children) segs.push({ text: child.text, style: addStyle(child.style, addStyle(token.apply, current())) });
+    else if (token.t === "node") for (const child of token.children) segs.push({ ...child, style: addStyle(child.style, addStyle(token.apply, current())) });
     else if (token.t === "tag") {
       if (!token.matched) push(`<${token.close ? "/" : ""}${token.name === "underline" ? "u" : token.name === "superscript" ? "sup" : "sub"}>`);
       else counts[token.name] = (counts[token.name] ?? 0) + (token.close ? -1 : 1);
@@ -454,13 +487,15 @@ export function parseInlineSegments(text: string, issue: InlineIssue = () => {})
   const budget = { left: 40 * text.length + 1000 };
   for (const seg of parseSegs(text, issue, 0, budget)) {
     const last = merged.at(-1);
-    if (last && sameStyle(last.style, seg.style)) last.text += seg.text;
-    else merged.push({ text: seg.text, style: seg.style });
+    if (last && last.math === undefined && seg.math === undefined && sameStyle(last.style, seg.style)) last.text += seg.text;
+    else merged.push({ ...seg });
   }
   return merged;
 }
 
 const toRun = (seg: Seg): Run => {
+  // An equation keeps its color and size; the other marks around it say nothing about it.
+  if (seg.math !== undefined) return { math: seg.math, ...(seg.style.color === undefined ? {} : { color: seg.style.color }), ...(seg.style.fontSize === undefined ? {} : { fontSize: seg.style.fontSize }) };
   const keys = Object.keys(seg.style);
   if (!keys.length) return seg.text;
   const run: Obj = { text: seg.text };
@@ -472,7 +507,7 @@ const toRun = (seg: Seg): Run => {
 export function parseInline(text: string, issue: InlineIssue = () => {}): string | Run[] {
   const segs = parseInlineSegments(text, issue);
   if (!segs.length) return "";
-  if (segs.every((seg) => !Object.keys(seg.style).length)) return segs.map((seg) => seg.text).join("");
+  if (segs.every((seg) => seg.math === undefined && !Object.keys(seg.style).length)) return segs.map((seg) => seg.text).join("");
   return segs.map(toRun);
 }
 
@@ -502,8 +537,12 @@ export function escapeLineStart(line: string): string {
   return `\\${line}`;
 }
 
+/** Which $ of a text are escaped: none, those that could end an equation (enough, as the text has no real one), or all. */
+type Dollars = "none" | "closing" | "all";
+const dollarsOf = (text: string): Dollars => (text.indexOf("$") === text.lastIndexOf("$") ? "none" : "closing");
+
 /** Escape one stretch of plain text for the inline dialect. */
-export function escapeInline(text: string): string {
+export function escapeInline(text: string, dollars: Dollars = dollarsOf(text)): string {
   let out = "";
   for (let i = 0; i < text.length; i++) {
     const c = text[i]!;
@@ -513,6 +552,7 @@ export function escapeInline(text: string): string {
     else if (c === "*" || c === "[" || c === "]" || c === "`") out += `\\${c}`;
     else if (c === "<") out += next !== undefined && /[A-Za-z/!]/.test(next) ? "\\<" : c;
     else if (c === "_") out += ALNUM.test(text[i - 1] ?? "") && ALNUM.test(text[i + 1] ?? "") ? c : "\\_";
+    else if (c === "$") out += dollars === "all" || (dollars === "closing" && !WS.test(text[i - 1] ?? "") && !ALNUM.test(next ?? "")) ? "\\$" : c;
     else if (c === "~") out += text[i - 1] === "~" || text[i + 1] === "~" ? "\\~" : c;
     else out += c;
   }
@@ -520,12 +560,13 @@ export function escapeInline(text: string): string {
 }
 
 /** Serialize one run; undefined when the run holds something the dialect cannot write. */
-function serializeRun(run: Run, breakText: string): string | undefined {
-  const text = runText(run);
-  if (typeof run === "string") return text.split("\n").map(escapeInline).join(breakText);
+function serializeRun(run: Run, breakText: string, dollars: Dollars): string | undefined {
+  const escaped = (value: string) => value.split("\n").map((line) => escapeInline(line, dollars)).join(breakText);
+  if (typeof run === "string") return escaped(run);
+  if (isRecord(run) && typeof run.math === "string") return serializeMath(run);
   if (!isRecord(run) || typeof run.text !== "string") return undefined;
+  const text = run.text;
   for (const key of Object.keys(run)) if (key !== "text" && !(FORMATTING as readonly string[]).includes(key)) return undefined;
-  const edge = (s: string) => s.split("\n").map(escapeInline).join(breakText);
   let lead = "";
   let trail = "";
   let out: string;
@@ -538,8 +579,8 @@ function serializeRun(run: Run, breakText: string): string | undefined {
     lead = /^\s*/.exec(text)![0];
     trail = /\s*$/.exec(text.slice(lead.length))![0];
     const core = text.slice(lead.length, text.length - trail.length);
-    if (!core) return edge(text);
-    out = core.split("\n").map(escapeInline).join(breakText);
+    if (!core) return escaped(text);
+    out = escaped(core);
   }
   if (run.color !== undefined || run.fontSize !== undefined || run.fontFamily !== undefined || run.language !== undefined || run.fontWeight !== undefined || run.letterSpacing !== undefined || run.caps !== undefined) {
     const attrs: string[] = [];
@@ -563,7 +604,17 @@ function serializeRun(run: Run, breakText: string): string | undefined {
     if (!url || /[\n\r<>]/.test(url)) return undefined;
     out = `[${out}](${/^[^\s()]+$/.test(url) ? url : `<${url}>`})`;
   }
-  return edge(lead) + out + edge(trail);
+  return escaped(lead) + out + escaped(trail);
+}
+
+/** `$…$`, with its color and size around it; undefined for an equation that does not read back from it (one on several lines). */
+function serializeMath(run: Obj): string | undefined {
+  const math = run.math as string, span = mathSpan(`$${math}$`, 0);
+  if (span?.math !== math || Object.keys(run).some((key) => key !== "math" && key !== "color" && key !== "fontSize")) return undefined;
+  const attrs = [...(run.color === undefined ? [] : [`color=${attrValue(String(run.color))}`]), ...(run.fontSize === undefined ? [] : [`size=${String(run.fontSize)}`])];
+  if (!attrs.length) return `$${math}$`;
+  const out = `[$${math}$]{${attrs.join(" ")}}`;
+  return typeof run.color === "object" || matchBracket(out, 0) !== math.length + 3 ? undefined : out;
 }
 
 /** A code span for `text`: a backtick fence longer than any backtick run inside, padded with a space where the text needs one. */
@@ -584,9 +635,11 @@ export function serializeRuns(value: unknown, mode: "paragraph" | "cell" = "para
   const runs = typeof value === "string" ? [value] : Array.isArray(value) ? (value as Run[]) : undefined;
   if (!runs) return undefined;
   const parts: string[] = [];
+  const dollars = runs.some((run) => isRecord(run) && run.math !== undefined) ? "all" : dollarsOf(runs.map(runText).join(""));
   for (const run of runs) {
-    const part = serializeRun(run, mode === "cell" ? "<br>" : "\\\n");
-    if (part === undefined) return undefined;
+    const part = serializeRun(run, mode === "cell" ? "<br>" : "\\\n", dollars);
+    // An equation with a | would end the cell.
+    if (part === undefined || (mode === "cell" && isRecord(run) && typeof run.math === "string" && run.math.includes("|"))) return undefined;
     parts.push(part);
   }
   const lines = parts.join("").split("\n");

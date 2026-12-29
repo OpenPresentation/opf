@@ -1,4 +1,5 @@
 // Names the engine gives its files and paths, from text alone. What touches a file system is in ../node/files.ts.
+import { deckNames } from "../variables.js";
 import { OPFApiError } from "../api-errors.js";
 
 /**
@@ -7,7 +8,7 @@ import { OPFApiError } from "../api-errors.js";
  * system rejects are replaced, so the name is safe to write.
  */
 export function deckStemOr(deck: unknown, fallback: string) {
-	const root = deck && typeof deck === "object" && !Array.isArray(deck) ? (deck as { filename?: unknown; name?: unknown }) : {};
+	const root = deckNames(deck);
 	const clean = (value: string) =>
 		value
 			.replace(/[\\/:*?"<>|\p{Cc}]+/gu, "-")

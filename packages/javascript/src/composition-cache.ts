@@ -1,3 +1,4 @@
+import { hasMath, mathEngine } from './math-layout.js';
 import { iconReads, iconRegistryState } from './icons.js';
 import { stillLoadingAnswers } from './still-loading.js';
 import type { ComposeSlideOptions, SlideComposition, TextMeasurement, TextStyle } from './composition.js';
@@ -203,6 +204,8 @@ interface Entry {
 	log: Question[];
 	/** The icon registry's state when the composition drew an icon: the same icons draw, or fail, only while it is unchanged. */
 	icons: unknown[] | undefined;
+	/** opf#509: the engine that measured the slide's equations. */
+	math?: object | 'none';
 	result: SlideComposition;
 	weight: number;
 }
@@ -235,6 +238,7 @@ export function cachedComposition(input: unknown, options: ComposeSlideOptions, 
 		if (entry.context !== context || entry.calls !== calls || entry.options.slideIndex !== rest.slideIndex || !same(entry.options, rest) || !same(entry.input, input)) continue;
 		if (entry.count !== undefined && entry.count !== slides?.length || ![...entry.slides].every(([at, slide]) => same(slide, slides?.[at]))) continue;
 		if (entry.icons && !sameList(entry.icons, iconRegistryState())) continue;
+		if (entry.math && entry.math !== (mathEngine() ?? 'none')) continue;
 		if (!replays(entry.log, options)) continue;
 		entries.splice(index, 1);
 		entries.push(entry);
@@ -274,7 +278,7 @@ export function cachedComposition(input: unknown, options: ComposeSlideOptions, 
 			context: kept, calls, input: copier.copy(input), options: copier.copy(rest) as Record<string, unknown>,
 			slides: new Map([...watched?.read ?? []].map(at => [at, copier.copy(slides![at])])),
 			count: watched?.counted() ? slides!.length : undefined,
-			log: recorder.log, icons: icons === iconReads() ? undefined : iconRegistryState(), result: copier.copy(result), weight: 0,
+			log: recorder.log, icons: icons === iconReads() ? undefined : iconRegistryState(), ...(hasMath(input) ? { math: mathEngine() ?? 'none' as const } : {}), result: copier.copy(result), weight: 0,
 		};
 		entry.weight = copier.nodes + entry.log.length;
 		if (entry.weight <= MAX_WEIGHT / 4) {

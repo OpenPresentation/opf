@@ -1,4 +1,5 @@
 import {sourceRunStyles, validateSourceRunStyles, restoreSourceRunStyles} from './source-run-styles.js';
+import {isReveal} from './reveals.js';
 import {BLOCK_SIZE_KEY, gridCells, isGridCell, normalizeBlockRule} from '@openpresentation/opf/composition';
 // Content topology (spec-gap closure P1): the structure of a slide's content
 // survives a PPTX round trip through the OPF_SLIDE_V1 record.
@@ -21,9 +22,11 @@ import {BLOCK_SIZE_KEY, gridCells, isGridCell, normalizeBlockRule} from '@openpr
 //            | {form: 'blocks', blocks: Node[]}
 //            | {form: 'regions', regions: {[key]: Node}}   // 0.34 and earlier: key = a slide key that named a cell (`top:start`);
 //                                                             // import rebuilds it as blocks whose `region` names the cell (OPF 0.35)
-//   Node     = {t: 'group', id?, ext?, comp?, typed?, pin?, in?, surf?, al?, rule?, blocks: Node[]}
-//            | {t: 'leaf', k, id?, ext?, typed?, pin?, in?, surf?, al?, rule?, typo?, bullets?, box?, lines?, wrap?, size?}   // box = [x, y, w, h] reference px, 1 decimal
+//   Node     = {t: 'group', id?, ext?, lock?, show?, comp?, typed?, pin?, in?, surf?, al?, rule?, blocks: Node[]}
+//            | {t: 'leaf', k, id?, ext?, lock?, show?, typed?, pin?, in?, surf?, al?, rule?, typo?, bullets?, box?, lines?, wrap?, size?}   // box = [x, y, w, h] reference px, 1 decimal
 //   pin = the block's authored `region` (a layout region pin, OPF 0.19 and RR-81, or a cell of the slide grid, OPF 0.35), restored onto the block
+//   lock = the block's or group's authored `locked` (opf#1434), restored onto it
+//   show = the block's or group's authored `reveal` (opf#250), restored onto it; src/reveals.js drops it when the slide's animations changed
 //   surf = the block's or group's authored `surface` (FR-14, OPF 0.38: a preset name or a SurfaceStyle), restored onto it; a 0.37 file's
 //          `emph` (its `emphasis`, LH-06) is read as the surface it became (true `emphasis`, false `none`)
 //   typo = the block's own typography (FR-13): {fontWeight?, letterSpacing?, caps?, lineHeight?, paragraphSpacing?}, restored onto it; the
@@ -59,6 +62,7 @@ import {BLOCK_SIZE_KEY, gridCells, isGridCell, normalizeBlockRule} from '@openpr
 // before use, and the rebuilt slide still has to validate with the document.
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const isLock = value => value === true || value === false || value === 'design';
 const clone = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 
 export const CONTENT_KINDS = Object.freeze(['text', 'list', 'image', 'video', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'shape']);
@@ -310,6 +314,8 @@ export function contentTopology(slide, items, slideIndex, report = () => {}) {
       node.id = block.id;
     }
     if (object(block.extensions)) node.ext = clone(block.extensions);
+    if (isLock(block.locked)) node.lock = block.locked;
+    if (isReveal(block.reveal)) node.show = clone(block.reveal);
     if (typeof block.type === 'string') node.typed = true;
     if (pinOf(block.region)) node.pin = block.region;
     if (typeof block.surface === 'string' || object(block.surface)) node.surf = clone(block.surface);
@@ -603,6 +609,8 @@ export function validateTopology(value) {
     if (++nodes > MAX_NODES) throw Error(`Content topology has more than ${MAX_NODES} nodes.`);
     if (!validId(item.id)) throw Error('Invalid content node id.');
     if (item.ext !== undefined && !object(item.ext)) throw Error('Invalid content node extensions.');
+    if (item.lock !== undefined && !isLock(item.lock)) throw Error('Invalid content node lock.');
+    if (item.show !== undefined && !isReveal(item.show)) throw Error('Invalid content node reveal.');
     if (item.typed !== undefined && item.typed !== true) throw Error('Invalid content node type flag.');
     if ((item.pin !== undefined && !pinOf(item.pin)) || (item.in !== undefined && !REGION_NAME.test(item.in ?? ''))) throw Error('Invalid content node region.');
     if (item.emph !== undefined && typeof item.emph !== 'boolean') throw Error('Invalid content node emphasis.');
@@ -755,6 +763,8 @@ export function rebuildContent(topology, blocks, bounds, placed, intactStyles = 
     if (leaf.node.bullets === true) bulletsKey(payload, leaf.node.typed);
     if (leaf.node.id !== undefined) { payload.id = leaf.node.id; ids.push(leaf.node.id); }
     if (leaf.node.ext !== undefined) payload.extensions = clone(leaf.node.ext);
+    if (leaf.node.lock !== undefined) payload.locked = leaf.node.lock;
+    if (leaf.node.show !== undefined) payload.reveal = clone(leaf.node.show);
     if (leaf.node.pin !== undefined) payload.region = leaf.node.pin;
     const leafSurface = surfaceOf(leaf.node);
     if (leafSurface !== undefined) payload.surface = leafSurface;
@@ -776,6 +786,8 @@ export function rebuildContent(topology, blocks, bounds, placed, intactStyles = 
     if (item.id !== undefined) { group.id = item.id; ids.push(item.id); }
     if (item.ext !== undefined) group.extensions = clone(item.ext);
     if (item.comp !== undefined) group.composition = clone(item.comp);
+    if (item.lock !== undefined) group.locked = item.lock;
+    if (item.show !== undefined) group.reveal = clone(item.show);
     if (item.pin !== undefined) group.region = item.pin;
     const groupSurface = surfaceOf(item);
     if (groupSurface !== undefined) group.surface = groupSurface;

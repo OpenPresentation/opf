@@ -18,6 +18,8 @@ await copyFile(new URL('src/embed-provenance.js', root), new URL('embed-provenan
 await copyFile(new URL('src/playback-parts.js', root), new URL('playback-parts.js', dist));
 await copyFile(new URL('src/model-parts.js', root), new URL('model-parts.js', dist));
 await copyFile(new URL('src/comments.js', root), new URL('comments.js', dist));
+await copyFile(new URL('src/locks.js', root), new URL('locks.js', dist));
+await copyFile(new URL('src/reveals.js', root), new URL('reveals.js', dist));
 await copyFile(new URL('src/clip-poster.js', root), new URL('clip-poster.js', dist));
 await copyFile(new URL('src/media-provenance.js', root), new URL('media-provenance.js', dist));
 await copyFile(new URL('src/heading-provenance.js', root), new URL('heading-provenance.js', dist));
@@ -64,6 +66,8 @@ await copyFile(new URL('src/chart-pictogram.js', root), new URL('chart-pictogram
 await copyFile(new URL('src/chart-radial.js', root), new URL('chart-radial.js', dist));
 await copyFile(new URL('src/chart-point-series.js', root), new URL('chart-point-series.js', dist));
 await copyFile(new URL('src/chart-pictures.js', root), new URL('chart-pictures.js', dist));
+// opf#509: equations.
+await copyFile(new URL('src/math.js', root), new URL('math.js', dist));
 await copyFile(new URL('src/chart-layer.js', root), new URL('chart-layer.js', dist));
 await copyFile(new URL('src/chart-direct-labels.js', root), new URL('chart-direct-labels.js', dist));
 await copyFile(new URL('src/chart-overlays.js', root), new URL('chart-overlays.js', dist));

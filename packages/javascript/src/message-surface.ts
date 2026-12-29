@@ -2,6 +2,7 @@ import { colorContrast, deckBackgroundIsChosen, layoutColorVariant, layoutVarian
 import { LONE_DISPLAY_SIZES, SHORT_MESSAGE_WORDS, lonePayload, messageWords, statementMessage, type MessageSurface, type SlideComposition } from './composition.js';
 import { isLayoutTemplate, layoutTemplate } from './layout-template.js';
 import { annotationText } from './annotations.js';
+import { hasMath } from './math-layout.js';
 import { colorChoice } from './rule-design.js';
 
 // biome-ignore lint/suspicious/noExplicitAny: authored JSON is walked untyped; every read is guarded.
@@ -14,12 +15,27 @@ export const MESSAGE_SURFACE_SLOT = 'accent1';
 export const MESSAGE_SURFACE_CONTRAST = 4.5;
 
 /**
+ * opf#509: a slide as its author wrote its equations. The engine that writes files puts a sign in a text for each one (lowerMath); here that
+ * sign is no word and a block that is an equation is no text, so a file gets the surface that the preview draws.
+ */
+function authoredMath(slide: Rec): Rec {
+  if (!hasMath(slide)) return slide;
+  const runs = (value: unknown) => Array.isArray(value) ? value.map(run => rec(run).math === undefined ? run : { math: run.math }) : value;
+  const host = (from: Rec): Rec => {
+    const { text, ...rest } = from, equation = Array.isArray(text) ? text.find(run => rec(run).display === true) : undefined;
+    return { ...rest, ...(equation ? { math: equation.math } : {}), ...(text === undefined || (equation && text.length === 1) ? {} : { text: runs(text) }) };
+  };
+  return { ...host(slide), ...(slide.title === undefined ? {} : { title: runs(slide.title) }), ...(Array.isArray(slide.blocks) ? { blocks: slide.blocks.map(block => host(rec(block))) } : {}) };
+}
+
+/**
  * LH-164: which of LH-09's rules makes a slide's whole body one display message, from its content alone (the same words LH-09 grows):
  * a statement record's message (`statement-message`: a text under a sentence title or a short label title; a metric stays on the plain
  * surface, as Claude Design draws n28), or a lone text of at most SHORT_MESSAGE_WORDS words (`display-message`) that carries no
  * citation or footnote and has no subtitle, in a layout with no picture area. Any number of words, any script, any direction.
  */
 export function messageKind(slide: Rec, layout: unknown): MessageSurface['kind'] | undefined {
+  slide = authoredMath(slide);
   const lone = lonePayload(slide);
   if (lone?.field !== 'text' || annotationText(slide.subtitle).trim()) return undefined;
   let plan: ReturnType<typeof layoutTemplate> | undefined;

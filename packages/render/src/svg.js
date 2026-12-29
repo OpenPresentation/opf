@@ -12,6 +12,7 @@ import {
   codeHighlightLines, codeLineNumbers, codeHighlightBands, codeHighlightColors, fitImage, pictureOverlay, intrinsicImageAspect, intrinsicImageSize, diagramPalette, paintDiagramGroup, iconPathData,
   ENGINE_DEFAULT_THEME, ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME, ENGINE_DEFAULT_CHART_TYPES,
   minFontPx, backgroundSettings,
+  mathBox,
 } from "@openpresentation/opf/composition";
 // The renderer is a library: it never imports a catalog. Hosts register theirs (`options.catalogs`, core `Catalog[]`, for
 // example `defaultCatalog` from `@openpresentation/gallery`) and core resolves every reference against them.
@@ -28,7 +29,9 @@ import {
   resolveVariables,
   validate,
   assetSource, clipValue,
-  MODEL_LABEL, modelValue, placeModelLabels
+  MODEL_LABEL, modelValue, placeModelLabels,
+  revealPlace,
+  slideReveal
 } from "@openpresentation/opf";
 import { adjustedFontSize, baselineShift, createScriptFonts } from "./script-fonts.js";
 import { isSymbolEncodedFamily } from "./symbol-fonts.js";
@@ -821,6 +824,9 @@ function renderResolvedSlide(resolved, slideIndex, options) {
   const bound = resolved.slides[slideIndex];
   // Paint with the same script-aware measurement composition used.
   options = { ...options, ...(bound.textMeasurement ? { textMeasurement: bound.textMeasurement } : {}), _diagnosticPaths: new Set() };
+  // opf#250: with `reveals`, what waits for a click says so (`stepped`). Every other output draws the finished slide.
+  const reveal = options.reveals === true ? slideReveal(resolved.presentation, slideIndex) : undefined;
+  options._reveal = reveal?.steps.length ? reveal : undefined;
   const script = bound.scriptFonts?.profile;
   // Only a language the document names sets lang; the renderer default does not.
   const lang = script?.languageSource === "document" || script?.languageSource === "option" ? script.bcp47 : undefined;
@@ -1149,16 +1155,19 @@ function renderSteps(bound, options, layer = 'back', framed) {
   return steps.flatMap((step, sequence) => {
     if (layer === 'framed' && sequence !== framed) return [];
     const parts = [];
-    if (layer === 'back') for (const chip of step.chips ?? []) parts.push(tag('rect', {...HIDDEN, x: chip.box.x, y: chip.box.y, width: chip.box.width, height: chip.box.height, rx: chip.radius, fill: bound.design.roles.neutrals.card.hex, stroke: bound.design.roles.neutrals.cardBorder.hex, ...(options.trace ? {'data-opf-step-path': chip.path} : {})}));
+    if (layer === 'back') for (const chip of step.chips ?? []) parts.push(stepped(tag('rect', {...HIDDEN, x: chip.box.x, y: chip.box.y, width: chip.box.width, height: chip.box.height, rx: chip.radius, fill: bound.design.roles.neutrals.card.hex, stroke: bound.design.roles.neutrals.cardBorder.hex, ...(options.trace ? {'data-opf-step-path': chip.path} : {})}), options, chip.path));
     const marks = layer === 'framed' || !onFrames.has(sequence);
-    if (marks && step.connector) parts.push(tag('line', {...HIDDEN, ...step.connector, stroke: bound.design.colors.border, 'stroke-width': step.lineWidth, ...(options.trace ? {'data-opf-step-path': step.path} : {})}));
+    if (marks && step.connector) parts.push(stepped(tag('line', {...HIDDEN, ...step.connector, stroke: bound.design.colors.border, 'stroke-width': step.lineWidth, ...(options.trace ? {'data-opf-step-path': step.path} : {})}), options, step.path));
     if (marks) for (const badge of step.badges) {
-      if (!badge.numeral) parts.push(tag('circle', {...HIDDEN, cx: badge.cx, cy: badge.cy, r: badge.radius, fill: primary, ...(options.trace ? {'data-opf-step-path': badge.path} : {})}));
+      const own = [];
+      if (!badge.numeral) own.push(tag('circle', {...HIDDEN, cx: badge.cx, cy: badge.cy, r: badge.radius, fill: primary, ...(options.trace ? {'data-opf-step-path': badge.path} : {})}));
       // LH-137: a check-mark badge (a summary list's tile) draws core's check polygon in the numeral's color in place of a numeral.
-      if (badge.check) parts.push(tag('path', {...HIDDEN, d: `M${badge.check.map(([px, py]) => `${stableNumber(px)} ${stableNumber(py)}`).join(' L')} Z`, fill: numeral}));
-      else parts.push(tag('text', {x: stableNumber(badge.cx), y: stableNumber(badge.baseline), 'text-anchor': 'middle', 'font-family': family, 'font-size': stableNumber(badge.fontSize), 'font-weight': 700, fill: badge.numeral ? tagFill(bound.design) : numeral, 'aria-hidden': 'true', ...(badge.numeral && options.trace ? {'data-opf-step-path': badge.path} : {})}, escapeText(badge.label)));
+      if (badge.check) own.push(tag('path', {...HIDDEN, d: `M${badge.check.map(([px, py]) => `${stableNumber(px)} ${stableNumber(py)}`).join(' L')} Z`, fill: numeral}));
+      else own.push(tag('text', {x: stableNumber(badge.cx), y: stableNumber(badge.baseline), 'text-anchor': 'middle', 'font-family': family, 'font-size': stableNumber(badge.fontSize), 'font-weight': 700, fill: badge.numeral ? tagFill(bound.design) : numeral, 'aria-hidden': 'true', ...(badge.numeral && options.trace ? {'data-opf-step-path': badge.path} : {})}, escapeText(badge.label)));
+      parts.push(...(options._reveal ? [stepped(own.join('\n'), options, badge.path)] : own));
     }
-    if (marks) for (const arrow of step.arrows ?? []) parts.push(tag('path', {...HIDDEN, d: blockArrowPath(arrow.box, arrow.direction), fill: primary}));
+    // An arrow comes with the step it points at.
+    if (marks) for (const [index, arrow] of (step.arrows ?? []).entries()) parts.push(stepped(tag('path', {...HIDDEN, d: blockArrowPath(arrow.box, arrow.direction), fill: primary}), options, (step.badges[index + 1] ?? step.chips?.[index + 1] ?? step).path));
     // DD-26: a sequence drawn over its card has nothing left in the back layer (no chips): no empty group.
     if (!parts.length) return [];
     return [tag('g', options.trace ? {'data-opf-steps': step.form, 'data-opf-region': step.region} : {}, parts.join('\n'))];
@@ -1201,13 +1210,16 @@ function renderArrangements(bound, options) {
     if (arrangement.drawing) return renderListDiagram(arrangement, bound, options);
     // A card grid (a matrix of other than four entries) is drawn in the card neutral with its border, as every OPF card.
     const card = arrangement.paint === 'card', fill = card ? roles.neutrals.card.hex : paint.fill.hex;
-    const parts = [], stroke = {stroke: card ? roles.neutrals.cardBorder.hex : paint.line.hex, 'stroke-width': n(arrangement.lineWidth), 'stroke-linejoin': 'miter', 'stroke-miterlimit': 8};
+    const all = [], stroke = {stroke: card ? roles.neutrals.cardBorder.hex : paint.line.hex, 'stroke-width': n(arrangement.lineWidth), 'stroke-linejoin': 'miter', 'stroke-miterlimit': 8};
     if (arrangement.background) {
       const {x, y, width, height} = arrangement.background;
-      parts.push(tag('path', {...HIDDEN, d: `M${n(x + width / 2)} ${n(y)} L${n(x + width)} ${n(y + height / 2)} L${n(x + width / 2)} ${n(y + height)} L${n(x)} ${n(y + height / 2)} Z`, fill: paint.background.hex}));
+      all.push(tag('path', {...HIDDEN, d: `M${n(x + width / 2)} ${n(y)} L${n(x + width)} ${n(y + height / 2)} L${n(x + width / 2)} ${n(y + height)} L${n(x)} ${n(y + height / 2)} Z`, fill: paint.background.hex}));
     }
-    for(const edge of arrangement.connectors??[])parts.push(tag('path',{...HIDDEN,d:'M'+edge.points.map(([x,y])=>n(x)+' '+n(y)).join(' L'),fill:'none',stroke:paint.connector.hex,'stroke-width':n(arrangement.lineWidth),'stroke-linecap':'butt','stroke-linejoin':'miter'}));
+    // opf#250: a line or an arrow comes with the entry it leads to; the last arrow of a cycle with the last entry.
+    const pathOf = index => arrangement.nodes.find(node => node.index === index)?.path ?? arrangement.path;
+    for(const edge of arrangement.connectors??[])all.push(stepped(tag('path',{...HIDDEN,d:'M'+edge.points.map(([x,y])=>n(x)+' '+n(y)).join(' L'),fill:'none',stroke:paint.connector.hex,'stroke-width':n(arrangement.lineWidth),'stroke-linecap':'butt','stroke-linejoin':'miter'}),options,pathOf(edge.child)));
     for (const node of arrangement.nodes) {
+      const parts = [], arrows = [];
       const trace = options.trace && node.path ? {'data-opf-arrangement-path': node.path} : {};
       if(node.background)parts.push(tag('rect',{...HIDDEN,x:n(node.background.x),y:n(node.background.y),width:n(node.background.width),height:n(node.background.height),rx:n(node.radius??0),fill:paint.fill.hex,...stroke,...trace}));
       // A hierarchy's front card (light1) and a Venn's overlap label (the background) have the primary as their outline.
@@ -1217,33 +1229,37 @@ function renderArrangements(bound, options) {
       else if (node.preset === 'ellipse') parts.push(cycleCircle(node, nodeFill, nodePaint, trace));
       else parts.push(tag('rect', {...HIDDEN, x: n(node.box.x), y: n(node.box.y), width: n(node.box.width), height: n(node.box.height), rx: n(node.radius ?? 0), fill:nodeFill, ...nodePaint, ...trace}));
       // SH-18: a cycle's arrow after its node, as PowerPoint stacks them (an arrow of two entries runs under the next circle).
-      for (const arrow of arrangement.arrows?.filter(entry => entry.index === node.index) ?? []) parts.push(cycleArrowPath(arrow, paint.arrow.hex));
+      for (const arrow of arrangement.arrows?.filter(entry => entry.index === node.index) ?? []) arrows.push(stepped(cycleArrowPath(arrow, paint.arrow.hex), options, pathOf(Math.min(arrow.index + 1, arrangement.nodes.length - 1))));
+      all.push(stepped(parts.join(''), options, node.path ?? arrangement.path), ...arrows);
     }
-    return tag('g', options.trace ? {'data-opf-arrangement': arrangement.kind, 'data-opf-arrangement-design': arrangement.design, 'data-opf-region': arrangement.region} : {}, parts.join(''));
+    return tag('g', options.trace ? {'data-opf-arrangement': arrangement.kind, 'data-opf-arrangement-design': arrangement.design, 'data-opf-region': arrangement.region} : {}, all.join(''));
   }).join('\n');
 }
 // opf#1957: a diagram whose nodes have paints of their own (core arrangement.drawing): its shapes in core's order, then the names of its
 // phases and the numbers of its stops, as the PPTX export writes them.
 function renderListDiagram(arrangement, bound, options) {
-  const parts = [drawnShapes(arrangement.drawing, bound, options)];
+  const at = index => `${arrangement.path}.${index}`, parts = [drawnShapes(arrangement.drawing, bound, options, {path: arrangement.path, at})];
   // The entries' pictures, cropped to core's frame as a quote's photo is.
-  for (const picture of arrangement.pictures ?? []) parts.push(renderQuotePhoto(picture, arrangement, bound, options, 'diagram'));
+  for (const picture of arrangement.pictures ?? []) parts.push(stepped(renderQuotePhoto(picture, arrangement, bound, options, 'diagram'), options, picture.path.replace(/\.image$/, ''), undefined, arrangement.path));
   return tag('g', options.trace ? {'data-opf-arrangement': arrangement.kind, 'data-opf-arrangement-design': arrangement.design, 'data-opf-region': arrangement.region} : {}, parts.join(''));
 }
 // The shapes and labels of a core DiagramDrawing (a list diagram's, opf#1958 a timeline's), in core's order.
-function drawnShapes(drawing, bound, options) {
+// opf#250: `within` is the block, and `at` the path of an entry: a shape comes with its entry, and an arrow with the one it leads to.
+function drawnShapes(drawing, bound, options, within) {
   const n = stableNumber, parts = [], family = fontStack(resolveTextStyle({fontFamily: bound.design.fonts.body, fontWeight: 700, path: bound.path}, options.textMeasurement).fontFamily, schemeType(bound, bound.design.fonts.body));
+  const last = Math.max(0, ...drawing.shapes.filter(shape => shape.role === 'node').map(shape => shape.index));
+  const push = (index, drawn) => parts.push(stepped(drawn, options, within.at(index) ?? within.path, undefined, within.path));
   for (const shape of drawing.shapes) {
     const trace = options.trace && shape.path ? {'data-opf-arrangement-path': shape.path} : {}, {box, line} = shape;
-    if (shape.arrow) { parts.push(cycleArrowPath(shape.arrow, shape.fill.hex)); continue; }
+    if (shape.arrow) { push(Math.min(shape.index + 1, last), cycleArrowPath(shape.arrow, shape.fill.hex)); continue; }
     const closed = shape.points && shape.fill || shape.role === 'node', paint = {fill: shape.fill?.hex ?? 'none', ...(shape.opacity !== undefined ? {'fill-opacity': shape.opacity} : {}),
       ...(line ? {stroke: line.color.hex, 'stroke-width': n(line.width), ...(line.dash ? {'stroke-dasharray': line.dash.map(n).join(' ')} : {}), ...(line.round ? {'stroke-linecap': 'round', 'stroke-linejoin': 'round'} : {'stroke-linejoin': 'miter', 'stroke-miterlimit': 8})} : {}), ...trace};
-    if (shape.commands) parts.push(tag('path', {...HIDDEN, d: iconPathData(shape.commands), ...paint}));
-    else if (shape.points) parts.push(tag('path', {...HIDDEN, d: `M${shape.points.map(([x, y]) => `${n(x)} ${n(y)}`).join(' L')}${closed ? ' Z' : ''}`, ...paint}));
-    else if (shape.preset === 'ellipse') parts.push(tag('ellipse', {...HIDDEN, cx: n(box.x + box.width / 2), cy: n(box.y + box.height / 2), rx: n(box.width / 2), ry: n(box.height / 2), ...paint}));
-    else parts.push(tag('rect', {...HIDDEN, x: n(box.x), y: n(box.y), width: n(box.width), height: n(box.height), rx: n(shape.radius ?? 0), ...paint}));
+    if (shape.commands) push(shape.index, tag('path', {...HIDDEN, d: iconPathData(shape.commands), ...paint}));
+    else if (shape.points) push(shape.index, tag('path', {...HIDDEN, d: `M${shape.points.map(([x, y]) => `${n(x)} ${n(y)}`).join(' L')}${closed ? ' Z' : ''}`, ...paint}));
+    else if (shape.preset === 'ellipse') push(shape.index, tag('ellipse', {...HIDDEN, cx: n(box.x + box.width / 2), cy: n(box.y + box.height / 2), rx: n(box.width / 2), ry: n(box.height / 2), ...paint}));
+    else push(shape.index, tag('rect', {...HIDDEN, x: n(box.x), y: n(box.y), width: n(box.width), height: n(box.height), rx: n(shape.radius ?? 0), ...paint}));
   }
-  for (const label of drawing.labels) parts.push(tag('text', {x: n(label.box.x + label.box.width / 2), y: n(label.baseline), 'text-anchor': 'middle', 'font-family': family, 'font-size': n(label.fontSize), 'font-weight': 700, fill: label.color.hex, ...(label.role === 'number' ? HIDDEN : {})}, escapeText(label.text)));
+  for (const label of drawing.labels) push(label.index, tag('text', {x: n(label.box.x + label.box.width / 2), y: n(label.baseline), 'text-anchor': 'middle', 'font-family': family, 'font-size': n(label.fontSize), 'font-weight': 700, fill: label.color.hex, ...(label.role === 'number' ? HIDDEN : {})}, escapeText(label.text)));
   return parts.join('');
 }
 // LH-14: core's icons (geometry.icons) on their chips, over the cards they sit on, as the PPTX export draws them: the chip a circle in
@@ -1255,7 +1271,7 @@ function drawnShapes(drawing, bound, options) {
 function renderIcons(bound, options) {
   const icons = bound.geometry.icons;
   if (!icons?.length) return "";
-  return icons.map(icon => iconSvg(icon, options)).join("\n");
+  return icons.map(icon => stepped(iconSvg(icon, options), options, icon.owner)).join("\n");
 }
 // FR-12: one icon (core ComposedIcon): its chip (core's circle; another preset's outline, `chip.path`, or its square while the preset
 // geometry loads; no chip for `shape: none` and a shape's icon) and its glyph, as the PPTX export writes them.
@@ -1293,7 +1309,7 @@ function renderOverlayShapes(bound, options, layer) {
   const overlay = bound.geometry.overlayShapes?.filter(entry => (entry.kind === "shape" && entry.layer === "back" ? "back" : "front") === layer);
   if (!overlay?.length) return "";
   // FR-12: an overlay shape's icon (entry.shapeIcon) over the shape and its text, as the export groups them.
-  return overlay.map(entry => renderOverlayEntry(entry, bound, options)).join("\n");
+  return overlay.map(entry => stepped(renderOverlayEntry(entry, bound, options), options, entry.path)).join("\n");
 }
 function renderOverlayEntry(entry, bound, options) {
   return entry.kind === "connector" ? renderConnector(entry, shapeHelpers(entry, bound, options)) : entry.picture ? renderOverlayPicture(entry, bound, options) : renderShapeBlock(entry, shapeHelpers(entry, bound, options)) + (entry.shapeIcon ? iconSvg(entry.shapeIcon, options) : "");
@@ -1334,7 +1350,7 @@ function renderBlockRules(bound, options) {
   const rules = bound.geometry.blockRules;
   if (!rules?.length) return '';
   const border = bound.design.roles.neutrals.border.hex;
-  return rules.map(rule => tag('rect', {...HIDDEN, x: stableNumber(rule.box.x), y: stableNumber(rule.box.y), width: stableNumber(rule.box.width), height: stableNumber(rule.box.height), fill: rule.color === undefined ? border : resolveColorRef(rule.color, bound, border), ...(options.trace ? {'data-opf-block-rule': rule.path} : {})})).join("\n");
+  return rules.map(rule => stepped(tag('rect', {...HIDDEN, x: stableNumber(rule.box.x), y: stableNumber(rule.box.y), width: stableNumber(rule.box.width), height: stableNumber(rule.box.height), fill: rule.color === undefined ? border : resolveColorRef(rule.color, bound, border), ...(options.trace ? {'data-opf-block-rule': rule.path} : {})}), options, rule.path)).join("\n");
 }
 // OPF 0.38 (F5): the chip behind the slide tag (geometry.tagChip): core's outline of its preset, filled as tagChipColors says. With trace it
 // names the tag in data-opf-tag-chip, as a title rule names its title: it is the heading's drawing, not content.
@@ -1378,9 +1394,9 @@ function renderSlideContent(bound, width, height, options) {
   const chartBackdropOf=(item)=>{ const backdrop=chartItemBackdrop(item,item.blockSurface!==undefined?surfaceLayers[item.blockSurface]?.backdrop:undefined,slideChartText); return backdrop===undefined?{}:{chartBackdrop:backdrop,chartTextBackdrop:chartTextBackdrop(item,backdrop,bound.geometry.backgroundScrims??bound.geometry.backgroundImage?.scrims)}; };
   const slideChartText=slideChartBackdrop(slideChartPaint(bound));
   let surfacesDrawn=0;
-  const drawSurfaces=(upTo)=>{ let drawn=''; for (;surfacesDrawn<=upTo&&surfacesDrawn<blockSurfaces.length;surfacesDrawn++) if (used.has(surfacesDrawn)) drawn+=renderBlockSurface(blockSurfaces[surfacesDrawn],surfaceBounds[surfacesDrawn],bound,width,height,options)+overFrame(blockSurfaces[surfacesDrawn].box); return drawn; };
+  const drawSurfaces=(upTo)=>{ let drawn=''; for (;surfacesDrawn<=upTo&&surfacesDrawn<blockSurfaces.length;surfacesDrawn++) if (used.has(surfacesDrawn)) drawn+=stepped(renderBlockSurface(blockSurfaces[surfacesDrawn],surfaceBounds[surfacesDrawn],bound,width,height,options),options,blockSurfaces[surfacesDrawn].path)+overFrame(blockSurfaces[surfacesDrawn].box); return drawn; };
   const used=new Set(bound.geometry.items.map(item=>item.blockSurface).filter(index=>index!==undefined));
-  const unused=blockSurfaces.map((entry,index)=>used.has(index)?'':renderBlockSurface(entry,surfaceBounds[index],bound,width,height,options)).join('');
+  const unused=blockSurfaces.map((entry,index)=>used.has(index)?'':stepped(renderBlockSurface(entry,surfaceBounds[index],bound,width,height,options),options,entry.path)).join('');
   // SH-09: the entries of a pyramid or matrix (geometry.arrangements) are drawn on its nodes, in the color arrangementPaint reads on the primary.
   // Entries drawn on their nodes take the color that reads on the primary and a hierarchy's the one of its light cards; beside a level or on a card grid they keep the slide's.
   const arrangementColors=bound.geometry.arrangements?.length?boundArrangementPaint(bound):undefined;
@@ -1388,8 +1404,8 @@ function renderSlideContent(bound, width, height, options) {
   const drawnItems = bound.geometry.items.map(item => {
     const itemBound=item.blockSurface!==undefined ? surfaceBounds[item.blockSurface]??bound : item.emphasis&&onSurface ? onSurface : arranged.get(item.path) ?? bound;
     // LH-131: a featured before and after pair's arrow (emphasis.arrow), a primary block arrow as LH-07's flows draw theirs, with the surface.
-    const under=item.emphasis&&onSurface&&!surfaceDrawn ? (surfaceDrawn=true, tag('rect',{...HIDDEN,x:emphasis.box.x,y:emphasis.box.y,width:emphasis.box.width,height:emphasis.box.height,rx:emphasis.radius,fill:onSurface.design.colors.background,...traceAttrs(options,emphasis.path)})
-      +(emphasis.arrow?tag('path',{...HIDDEN,d:blockArrowPath(emphasis.arrow.box,emphasis.arrow.direction),fill:bound.design.colors.primary,...(options.trace?{'data-opf-emphasis-arrow':emphasis.path}:{})}):'')+overFrame(emphasis.box)) : '';
+    const under=item.emphasis&&onSurface&&!surfaceDrawn ? (surfaceDrawn=true, stepped(tag('rect',{...HIDDEN,x:emphasis.box.x,y:emphasis.box.y,width:emphasis.box.width,height:emphasis.box.height,rx:emphasis.radius,fill:onSurface.design.colors.background,...traceAttrs(options,emphasis.path)})
+      +(emphasis.arrow?tag('path',{...HIDDEN,d:blockArrowPath(emphasis.arrow.box,emphasis.arrow.direction),fill:bound.design.colors.primary,...(options.trace?{'data-opf-emphasis-arrow':emphasis.path}:{})}):''),options,emphasis.path)+overFrame(emphasis.box)) : '';
     // Cards come from core's geometry: item.frameBox is the card core allocated in the item's cell (OPF 0.19: a template
     // region's flow cell; core never gives an item of a bled region a card). LH-54: its fill and stroke are core's card neutrals (a filled
     // surface on a dark slide whose scheme surface is the background itself), as the PPTX export draws them.
@@ -1397,9 +1413,9 @@ function renderSlideContent(bound, width, height, options) {
     const frame=onCard(item)&&!sameBox(item.frameBox,previousFrame)?item.frameBox:undefined;
     previousFrame=item.frameBox;
     const authored=item.blockSurface!==undefined&&used.has(item.blockSurface)?drawSurfaces(item.blockSurface):'';
-    const surface=authored+under+(frame ? tag('rect',{...HIDDEN,x:frame.x,y:frame.y,width:frame.width,height:frame.height,rx:8*Math.min(width,height)/720,fill:bound.design.roles.neutrals.card.hex,stroke:bound.design.roles.neutrals.cardBorder.hex,...traceAttrs(options,item.path)})+overFrame(frame) : '');
+    const surface=authored+under+(frame ? stepped(tag('rect',{...HIDDEN,x:frame.x,y:frame.y,width:frame.width,height:frame.height,rx:8*Math.min(width,height)/720,fill:bound.design.roles.neutrals.card.hex,stroke:bound.design.roles.neutrals.cardBorder.hex,...traceAttrs(options,item.path)}),options,item.path)+overFrame(frame) : '');
     // RR-34: a captioned item draws its media in item.box and its caption band after it (src/annotations.js).
-    const drawn=surface+renderPayload(item, item.box, { ...itemBound, composition: item.composition, ...chartBackdropOf(item) }, options)+(item.caption?renderCaption(item,{ ...itemBound, composition: item.composition },options,drawHelpers):'');
+    const drawn=surface+stepped(renderPayload(item, item.box, { ...itemBound, composition: item.composition, ...chartBackdropOf(item) }, options)+(item.caption?renderCaption(item,{ ...itemBound, composition: item.composition },options,drawHelpers):''),options,item.path);
     // OPF 0.19 (RR-81): with trace, everything an item of a layout template region draws (card, payload, caption) is
     // grouped under data-opf-region, the region's name (ComposedItem.region). Items outside a template are unchanged.
     return options.trace && item.region !== undefined && drawn ? tag('g',{'data-opf-region':item.region},drawn) : drawn;
@@ -1531,11 +1547,12 @@ function renderList(item, box, bound, options) {
 
 // The markers, item text and descriptions of one list fit: a whole list, or one column of a list in columns.
 function listEntriesSvg(item, fit, bound, options) {
-  const children=[];
+  const all=[];
   // design.list.bullet=image: core attaches the icon logo as item.bulletImage and its box (entry.bulletBox: 0.65 em, as PowerPoint draws a:buBlip). An icon that cannot be drawn keeps the glyph marker.
   const bullet=item.bulletImage?resolveBulletImage(item.bulletImage,bound,options):undefined;
   const arranged=bound.geometry.arrangements?.find(arrangement=>arrangement.path===item.path)?.align==='center';
   for(const entry of fit.listEntries){
+    const children=[];
     // FR-12: a number's chip (entry.numberChip, numbering[].chip) under its number.
     if(entry.numberChip)children.push(chipSvg(entry.numberChip,entry.numberChip.colors.chip.hex));
     if(entry.marker.none||(!entry.marker.number&&!bullet&&blankEntry(entry))){/* design.list.bullet: none draws no marker, and a blank entry has no bullet, as in PowerPoint */}
@@ -1549,6 +1566,7 @@ function listEntriesSvg(item, fit, bound, options) {
     const config={path:entry.textPath,align:(entry.align??(arranged?'center':'left'))==='center'?'center':'left',fill:entry.paint?.hex??(entry.accent?eyebrowFill(bound.design,item):bound.design.colors.text),rich:Array.isArray(entry.value),options};
     children.push(renderRichLines(typeof entry.value==='string'?[entry.value]:entry.value,entry.text,entry.textBox,bound,config));
     if(entry.description)children.push(renderRichLines(typeof entry.descriptionValue==='string'?[entry.descriptionValue]:entry.descriptionValue,entry.description,entry.descriptionBox,bound,{...config,path:entry.descriptionPath,rich:Array.isArray(entry.descriptionValue),fill:entry.paint?.hex??bound.design.colors.mutedText}));
+    all.push(...(options._reveal?[stepped(children.join('\n'),options,entry.textPath,undefined,item.path)]:children));
   }
   // LH-08: a list drawn as ruled rows (design.list.style: rows) draws core's hairlines between its rows, LIST_RULE_WIDTH thick in the
   // scheme's border neutral, as the PPTX export draws them as native lines. DD-28: on a dark ground (its card, else the slide) the neutral is
@@ -1558,9 +1576,9 @@ function listEntriesSvg(item, fit, bound, options) {
     // LH-136: the accent rule over a display heading is core's own thickness; LH-133's accent rules over question cells are
     // LIST_ACCENT_RULE_WIDTH thick. Both are in the tag's color on their backdrop.
     const unit=Math.min(bound.design.dimensions.width,bound.design.dimensions.height)/720,border=hairlineColor('border',item.frameBox?bound.design.roles.neutrals.card.hex:bound.design.backgroundColor??bound.design.colors.background,bound.design.roles);
-    for(const rule of fit.rules)children.push(tag('line',{x1:stableNumber(rule.x),y1:stableNumber(rule.y),x2:stableNumber(rule.x+rule.width),y2:stableNumber(rule.y),stroke:rule.accent?eyebrowFill(bound.design,item):border,'stroke-width':stableNumber(rule.thickness??(rule.accent?LIST_ACCENT_RULE_WIDTH:LIST_RULE_WIDTH)*unit),'aria-hidden':'true',...(options.trace?{'data-opf-generated':'true'}:{})}));
+    for(const rule of fit.rules)all.push(tag('line',{x1:stableNumber(rule.x),y1:stableNumber(rule.y),x2:stableNumber(rule.x+rule.width),y2:stableNumber(rule.y),stroke:rule.accent?eyebrowFill(bound.design,item):border,'stroke-width':stableNumber(rule.thickness??(rule.accent?LIST_ACCENT_RULE_WIDTH:LIST_RULE_WIDTH)*unit),'aria-hidden':'true',...(options.trace?{'data-opf-generated':'true'}:{})}));
   }
-  return children;
+  return all;
 }
 
 const blankEntry = entry => !entry.description && !entry.icon && entry.text.richLines.every(line => line.fragments.every(fragment => !/\S/u.test(fragment.text)));
@@ -2249,31 +2267,33 @@ function renderTimeline(item, box, bound, options) {
   const scale=Math.min(bound.design.dimensions.width,bound.design.dimensions.height)/720;
   const background=bound.design.backgroundColor??bound.design.colors.background;
   const statusColors={background,primary:bound.design.colors.primary,text:bound.design.colors.text,mutedText:bound.design.colors.mutedText};
+  // opf#250: what a click shows of the timeline is an event.
+  const push=(path,part)=>children.push(stepped(part,options,path,undefined,item.path));
   // opf#1958: a timeline with a look is drawn with core's own shapes, under its texts; the icons of its badges follow with the slide's.
   const drawn=layout.drawing!==undefined;
-  const children=drawn?[tag('g',{},drawnShapes(layout.drawing,bound,options))]:layout.connector?[tag('line',{...HIDDEN,...layout.connector,stroke:bound.design.colors.border,'stroke-width':layout.lineWidth??3*scale,...traceAttrs(options,item.path)})]:[];
+  const children=drawn?[tag('g',{},drawnShapes(layout.drawing,bound,options,{path:item.path,at:index=>layout.parts.find(part=>part.eventIndex===index)?.path}))]:layout.connector?[tag('line',{...HIDDEN,...layout.connector,stroke:bound.design.colors.border,'stroke-width':layout.lineWidth??3*scale,...traceAttrs(options,item.path)})]:[];
   // #1304: the periods of a timeline with durations are solid blocks (core's timelineBlockShape), with the event's name on its block.
   const blockText=new Map();
   for(const range of drawn?[]:layout.ranges??[]){
     const shape=timelineBlockShape(range,statusColors),{x,y,width,height}=shape.box;
     blockText.set(range.eventIndex,shape.text);
-    children.push(tag('rect',{...HIDDEN,x:stableNumber(x),y:stableNumber(y),width:stableNumber(width),height:stableNumber(height),fill:shape.fill,...(shape.stroke?{stroke:shape.stroke.color,'stroke-width':stableNumber(shape.stroke.width)}:{}),...traceAttrs(options,range.path),...(options.trace?{'data-opf-timeline-range':range.eventIndex,...(range.status?{'data-opf-timeline-status':range.status}:{})}:{})}));
+    push(range.path,tag('rect',{...HIDDEN,x:stableNumber(x),y:stableNumber(y),width:stableNumber(width),height:stableNumber(height),fill:shape.fill,...(shape.stroke?{stroke:shape.stroke.color,'stroke-width':stableNumber(shape.stroke.width)}:{}),...traceAttrs(options,range.path),...(options.trace?{'data-opf-timeline-range':range.eventIndex,...(range.status?{'data-opf-timeline-status':range.status}:{})}:{})}));
   }
-  for(const link of drawn?[]:layout.rangeLinks??[])children.push(tag('line',{...HIDDEN,x1:stableNumber(link.x1),y1:stableNumber(link.y1),x2:stableNumber(link.x2),y2:stableNumber(link.y2),stroke:bound.design.colors.border,'stroke-width':stableNumber(scale),...traceAttrs(options,link.path),...(options.trace?{'data-opf-timeline-range-link':link.eventIndex}:{})}));
+  for(const link of drawn?[]:layout.rangeLinks??[])push(link.path,tag('line',{...HIDDEN,x1:stableNumber(link.x1),y1:stableNumber(link.y1),x2:stableNumber(link.x2),y2:stableNumber(link.y2),stroke:bound.design.colors.border,'stroke-width':stableNumber(scale),...traceAttrs(options,link.path),...(options.trace?{'data-opf-timeline-range-link':link.eventIndex}:{})}));
   // LH-121: the connector up to the current event in the primary color, over the border-colored rest.
   if(layout.progress&&!drawn)children.push(tag('line',{...HIDDEN,...layout.progress,stroke:bound.design.colors.primary,'stroke-width':layout.lineWidth??3*scale,...traceAttrs(options,item.path),...(options.trace?{'data-opf-timeline-progress':'true'}:{})}));
   // FA-11: status colors come from the deck (core's timelineMarkerShapes / timelineTextColor); a marker with no status draws the plain primary circle.
   for(const marker of drawn?[]:layout.markers){
     if(!marker.status){
-      children.push(tag('circle',{...HIDDEN,cx:marker.x,cy:marker.y,r:marker.radius,fill:bound.design.colors.primary,...traceAttrs(options,marker.path)}));
+      push(marker.path,tag('circle',{...HIDDEN,cx:marker.x,cy:marker.y,r:marker.radius,fill:bound.design.colors.primary,...traceAttrs(options,marker.path)}));
       continue;
     }
-    for(const shape of timelineMarkerShapes(marker,statusColors))children.push(tag('circle',{...HIDDEN,cx:shape.cx,cy:shape.cy,r:shape.radius,fill:shape.fill??'none',...(shape.stroke?{stroke:shape.stroke.color,'stroke-width':shape.stroke.width}:{}),...traceAttrs(options,marker.path),...(options.trace?{'data-opf-timeline-status':marker.status,'data-opf-timeline-shape':shape.role}:{})}));
+    for(const shape of timelineMarkerShapes(marker,statusColors))push(marker.path,tag('circle',{...HIDDEN,cx:shape.cx,cy:shape.cy,r:shape.radius,fill:shape.fill??'none',...(shape.stroke?{stroke:shape.stroke.color,'stroke-width':shape.stroke.width}:{}),...traceAttrs(options,marker.path),...(options.trace?{'data-opf-timeline-status':marker.status,'data-opf-timeline-shape':shape.role}:{})}));
   }
   for(const part of [...layout.parts,...(layout.phases??[]).map(phase=>phase.label)]){
     if(!part.fit)throw new OPFRenderError('layout-overflow','Timeline field has no usable space; change the arrangement or paginate events.',{path:part.path,diagnostics:layout.diagnostics});
     const fill=part.paint?part.paint.hex:part.onBlock?blockText.get(part.eventIndex):part.status?timelineTextColor(part,statusColors):bound.design.colors.text;
-    children.push(tag('g',options.trace?{'data-opf-timeline-role':part.role}:{},part.runs?renderRichLines(part.runs,part.fit,part.box,bound,{
+    push(part.path,tag('g',options.trace?{'data-opf-timeline-role':part.role}:{},part.runs?renderRichLines(part.runs,part.fit,part.box,bound,{
       path:part.path,fill,fontFamily:part.requestedStyle.fontFamily,align:part.alignment,diagnosticsHandled:true,options,
     }):renderTextBox(part.text,part.box,bound,{
       path:part.path,fit:part.fit,textStyle:part.style,fontFamily:part.requestedStyle.fontFamily,align:part.alignment,
@@ -2283,7 +2303,7 @@ function renderTimeline(item, box, bound, options) {
   // LH-121: the generated status word under each label; it traces to its event, not to a source field.
   for(const label of layout.statusLabels??[]){
     if(!label.fit)continue;
-    children.push(tag('g',options.trace?{'data-opf-timeline-role':'status'}:{},renderTextBox(label.text,label.box,bound,{
+    push(label.path,tag('g',options.trace?{'data-opf-timeline-role':'status'}:{},renderTextBox(label.text,label.box,bound,{
       path:label.path.replace(/\.status$/,''),fit:label.fit,textStyle:label.style,fontFamily:label.requestedStyle.fontFamily,align:label.alignment,
       fill:timelineTextColor(label,statusColors),diagnosticsHandled:true,options,
     })));
@@ -2440,7 +2460,7 @@ function renderDiagram(item, box, bound, options) {
 function renderChart(item, box, bound, options) {
   // Catalog chart types preview the native
   // construct opf-pptx exports; other ids keep the legacy single-series preview.
-  const rendered = renderCatalogChart(item, box, bound, options, { tag, traceAttrs, stableNumber, renderTextBox, reportDiagnostic, resolveColorRef: (value, fallback) => resolveMarkColorRef(value, bound, fallback) });
+  const rendered = renderCatalogChart(item, box, bound, options, { tag, traceAttrs, stepped, stableNumber, renderTextBox, reportDiagnostic, resolveColorRef: (value, fallback) => resolveMarkColorRef(value, bound, fallback) });
   if (rendered) return rendered;
   const chart = item.value ?? {};
   const chartType = chart.type ?? engineDefaults.chartType;
@@ -2942,9 +2962,17 @@ function richLineContext(value,fit,bound,config) {
 function richLineGeometry(sourceLine,lineIndex,fit,box,bound,alignment,rtl,measurement) {
   const edgeTrim=rtl&&alignment==='right'?trimRichLineEdges(sourceLine,measurement):null;
   const line=edgeTrim??sourceLine,placed=fit.placement?.lines[lineIndex];
-  const lineShift=bound.scriptFonts?baselineShift(...line.fragments.filter(fragment=>fragment.kind!=='tab'&&fragment.text).map(fragment=>bound.scriptFonts.plan(fragment.text,fragment.style))):0;
+  const lineShift=bound.scriptFonts?baselineShift(...line.fragments.filter(fragment=>fragment.kind!=='tab'&&fragment.kind!=='math'&&fragment.text).map(fragment=>bound.scriptFonts.plan(fragment.text,fragment.style))):0;
   const shiftPx=lineShift*Math.max(fit.fontSize,...line.fragments.map(fragment=>fragment.fontSize));
   return {edgeTrim,line,placed,baseline:(placed?.baseline??box.y+line.baseline)-shiftPx};
+}
+
+// opf#509: an equation is one path, named by its words for a screen reader. Without the engine (`loadMath`) its words stand there instead.
+function drawEquation(fragment,at,bound,config,trace) {
+  const {math,fontSize}=fragment;
+  if(math.d!==undefined)return math.d?tag('path',{...trace,role:'img','aria-label':math.words,d:math.d,fill:at.fill,transform:`translate(${stableNumber(at.x)} ${stableNumber(at.y)}) scale(${stableNumber(fontSize)})`}):'';
+  reportDiagnostic({code:'math-not-loaded',path:config.path,message:'The equation is written as words: the engine that draws equations is not loaded. Await fonts.ensure(presentation), or loadMath() of @openpresentation/opf-render/math, first.'},config.options);
+  return tag('text',{...trace,x:stableNumber(at.x),y:stableNumber(at.y),'xml:space':'preserve',textLength:stableNumber(fragment.width),lengthAdjust:'spacingAndGlyphs','font-family':fontStack(fragment.style.fontFamily,schemeType(bound,fragment.style)),'font-size':stableNumber(fontSize),'font-style':'italic',fill:at.fill},escapeText(math.words));
 }
 
 function renderRichLines(value,fit,box,bound,config) {
@@ -2956,7 +2984,7 @@ function renderRichLines(value,fit,box,bound,config) {
     const sourceFirst=sourceLine.fragments[0],rtl=fit.directions?fit.directions[lineIndex]==='rtl':richRtl(sourceFirst?runOffsets[sourceFirst.runIndex]+sourceFirst.start:0);
     // Shared with text list markers, including the actual post-trim policy plan.
     const {edgeTrim,line,placed,baseline}=richLineGeometry(sourceLine,lineIndex,fit,box,bound,alignment,rtl,config.options.textMeasurement);
-    const lineHasTab=line.fragments.some(fragment=>fragment.kind==='tab');
+    const lineHasTab=line.fragments.some(fragment=>fragment.kind==='tab'||fragment.kind==='math');
     const flow=naturalFlow&&!lineHasTab;
     // Whitespace that hangs at a soft wrap (core's RichTextLine.hang) takes no room: the line is aligned by its glyphs and its text,
     // whitespace included, reaches past them on its end side (the left of a right-to-left line). Core placed a measured line so already.
@@ -2979,6 +3007,7 @@ function renderRichLines(value,fit,box,bound,config) {
     const runFill = run.color == null
       ? (linked ? bound.design.colors.hyperlink : config.fill)
       : resolveTextColorRef(run.color, bound, config.fill, config.ground);
+    if(fragment.kind==='math')return drawEquation(fragment,{x:originX+fragmentX,y:baseline+fragment.baselineShift,fill:runFill},bound,config,config.options.trace?{'data-opf-text-start':runOffsets[fragment.runIndex]+fragment.start,'data-opf-text-end':runOffsets[fragment.runIndex]+fragment.end,'data-opf-segment':'math'}:{});
     let fixedAdvance=(fragment.kind==='tab'||placed)&&fragment.width>0;
     // RR-59 (#175): measured fragments of a line core did not place (a list entry) keep their measured origin; a mixed-script one
     // positions its runs (scriptLine runPlacement) as a placed line does.
@@ -3032,7 +3061,7 @@ function renderRichLines(value,fit,box,bound,config) {
       const chunks=[];let textChunk=[];
       const flush=()=>{if(!textChunk.length)return;const first=textChunk[0];chunks.push(tag('text',{x:stableNumber(originX+first.x),y:stableNumber(baseline),'xml:space':'preserve'},textChunk.map((fragment,index)=>renderFragment(fragment,true,{first:rtl&&!index,last:rtl&&index===textChunk.length-1})).join('')));textChunk=[];};
       for(const fragment of line.fragments) {
-        if(fragment.kind==='tab'){flush();chunks.push(renderFragment(fragment,false));}
+        if(fragment.kind==='tab'||fragment.kind==='math'){flush();chunks.push(renderFragment(fragment,false));}
         else textChunk.push(fragment);
       }
       flush();return chunks.join('\n');
@@ -3199,6 +3228,7 @@ function flattenText(value) {
   if (Array.isArray(value)) return value.map((item) => flattenText(item)).join("");
   if (isPlainObject(value)) {
     if (value.text !== undefined) return flattenText(value.text);
+    if (typeof value.math === "string") return mathBox(value.math, false).words;
     if (value.value !== undefined) return flattenText(value.value);
     if (value.source !== undefined) return flattenText(value.source);
   }
@@ -3235,6 +3265,18 @@ function trianglePath(x, y, width, height) {
 
 function traceAttrs(options, path) {
   return options.trace ? { "data-opf-path": path } : {};
+}
+
+/**
+ * opf#250: a drawn part that waits for a click, in a group that names the step (`data-opf-reveal`, from 1) and how it arrives
+ * (`data-opf-effect`). `mark` names a chart's mark, and `within` the part this one is drawn inside, whose own group already covers it when
+ * both come together. Anything else, and every drawing without the `reveals` option, is returned as it is.
+ */
+function stepped(drawn, options, path, mark, within) {
+  if (!options._reveal || !drawn || path === undefined) return drawn;
+  const place = revealPlace(options._reveal, path, mark), outer = within === undefined ? undefined : revealPlace(options._reveal, within);
+  if (!place || place.step === outer?.step) return drawn;
+  return tag("g", { "data-opf-reveal": place.step, "data-opf-effect": place.effect }, drawn);
 }
 
 // Generated pictures (the deck logo) are drawn from design fields, not authored content: editors skip them.

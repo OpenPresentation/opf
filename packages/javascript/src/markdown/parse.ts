@@ -62,11 +62,25 @@ function interrupts(lines: Line[], i: number, foreign = false): boolean {
   const text = lines[i]!.text;
   if (foreign && NOTES.test(text)) return false;
   if (BLANK.test(text) || fenceStart(text) || (HEADING.test(text) && !/^ {0,3}#{7}/.test(text)) || QUOTE.test(text) || COMMENT.test(text) || NOTES.test(text) || SEPARATOR.test(text)) return true;
-  if (tableStart(lines, i)) return true;
+  if (tableStart(lines, i) || mathStart(lines, i) !== undefined) return true;
   if (IMAGE.test(text) && /^ {0,3}!\[(?:[^\]\\]|\\.)*\]\(.*\)[ \t]*$/.test(text)) return true;
   const item = listMarker(text);
   // Like CommonMark: a bullet with text, or a numbered item that starts at 1, may interrupt a paragraph.
   return !!item && item.indent < 4 && item.content.trim() !== "" && (!item.ordered || /^0*1[.)]$/.test(item.marker));
+}
+
+/** opf#509: where the equation block `$$ … $$` that starts at line `i` ends: on that line, or on a later one before a blank line. */
+function mathStart(lines: Line[], i: number): number | undefined {
+  const first = /^ {0,3}\$\$(?!\$)(.*)$/.exec(lines[i]!.text);
+  if (!first) return undefined;
+  const ends = (text: string) => /^(?:[^$\\]|\\.|\$(?!\$))*\$\$[ \t]*$/.test(text), passes = (text: string) => /^(?:[^$\\]|\\.|\\$|\$(?!\$))*$/.test(text);
+  if (ends(first[1]!)) return first[1]!.replace(/\$\$[ \t]*$/, "").trim() ? i : undefined;
+  if (!passes(first[1]!)) return undefined;
+  for (let at = i + 1; at < lines.length && !BLANK.test(lines[at]!.text); at++) {
+    if (ends(lines[at]!.text)) return at;
+    if (!passes(lines[at]!.text)) return undefined;
+  }
+  return undefined;
 }
 
 // --- segments ----------------------------------------------------------------------------------
@@ -211,7 +225,7 @@ export function joinParagraph(lines: string[]): string {
   return out;
 }
 
-const bold = (value: string | Run[]): Run[] => (typeof value === "string" ? [{ text: value, bold: true }] : value.map((run) => (typeof run === "string" ? { text: run, bold: true } : { ...run, bold: true })));
+const bold = (value: string | Run[]): Run[] => (typeof value === "string" ? [{ text: value, bold: true }] : value.map((run) => (typeof run === "string" ? { text: run, bold: true } : run.math !== undefined ? run : { ...run, bold: true })));
 
 // --- parsing one slide -------------------------------------------------------------------------
 
@@ -321,6 +335,7 @@ class SlideParser {
       else if (HEADING.test(line.text) && !/^ {0,3}#{7}/.test(line.text)) this.heading();
       else if (QUOTE.test(line.text)) this.quote();
       else if (tableStart(lines, start)) this.table();
+      else if (mathStart(lines, start) !== undefined) this.math(mathStart(lines, start)!);
       else if (this.imageLine()) {
         // handled
       } else if (listMarker(line.text) && listMarker(line.text)!.indent < 4) this.list();
@@ -439,6 +454,15 @@ class SlideParser {
     while (this.i < lines.length && !interrupts(lines, this.i, this.foreign));
     const range = lineRange(lines[first]!, lines[this.i - 1]!);
     this.native("text", this.inline(joinParagraph(rows), range), range);
+  }
+
+  // --- equation --------------------------------------------------------------------------------
+
+  private math(end: number): void {
+    const { lines } = this, first = this.i;
+    const source = lines.slice(first, end + 1).map((line) => line.text).join("\n").trim();
+    this.i = end + 1;
+    this.native("math", source.slice(2, -2).trim(), lineRange(lines[first]!, lines[end]!));
   }
 
   // --- quote -----------------------------------------------------------------------------------
@@ -872,7 +896,7 @@ function foreignCode(info: string, source: string): string | Obj {
   return { source, ...(language ? { language } : {}), ...(filename ? { filename } : {}), ...(lines.length ? { highlight: { lines } } : {}) };
 }
 
-const CONTENT = new Set(["text", "list", "bullets", "image", "video", "chart", "table", "code", "metric", "quote", "timeline", "diagram"]);
+const CONTENT = new Set(["text", "list", "bullets", "image", "video", "chart", "table", "code", "metric", "quote", "timeline", "diagram", "math"]);
 const isContentKey = (key: string): boolean => CONTENT.has(key);
 /** A slide's own `image` takes no `placement` or `portrait` (they place the picture beside other blocks), so such a picture stays a block. */
 export const fitsSlideRoot = (key: string, value: unknown): boolean => key !== "image" || !isRecord(value) || (value.placement === undefined && value.portrait === undefined);

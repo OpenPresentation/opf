@@ -64,6 +64,7 @@ export {
   DEFAULT_VARIABLE_DATE_FORMAT,
   OPFVariableError,
   coerceVariableValue,
+  deckNames,
   formatVariableNumber,
   hasContentVariables,
   isTemplate,
@@ -183,6 +184,8 @@ export type { ApplyPatchOptions, PatchResult } from './patch.js';
 // CE-04, CE-05: ids and id-addressed paths, the document hash behind `expectHash`, and what a patch reads and writes.
 export { assignIds, documentHash, idToken, isIdToken, OPFIdError, resolveIdPatch, resolveIdPointer, toIdPatch, toIdPointer, touches } from './ids.js';
 export type { AssignedId, AssignIdsContext, AssignIdsOptions, AssignIdsResult, IdErrorCode, PatchScope, PatchScopeKind, PatchTouch } from './ids.js';
+export { checkLocks, hasLocks, lockAt, OPFLockError } from './locks.js';
+export type { EffectiveLock, LockedChange, LockLevel, LockRefusal } from './locks.js';
 export { locateComments, moveComments } from './comments.js';
 export type { LocatedComment, MoveCommentsOptions } from './comments.js';
 export type { Comment, CommentReply } from './generated/types/presentation.js';
@@ -194,7 +197,13 @@ export type { EmbedValue } from './embed.js';
 export { MODEL_DEFAULT_VIEW, MODEL_LABEL, modelValue, placeModelLabels } from './model.js';
 export type { ModelLabelInput, ModelLabelPlace, ModelValue, ModelViewValue } from './model.js';
 // opf#1865: views, clips and slide timing, read the same way by every engine.
-export { ADVANCE_TRIGGERS, assetSource, clipLength, clipValue, presentationTimeline, selectViews, slideAdvance, slideClips, slideLength, slideTransition, TRANSITION_DURATION, TRANSITION_TYPES, VIEW_KINDS, viewsOf } from './playback.js';
+export { MATH_MAX_LENGTH, mathToMathML, mathToText, parseMath } from './math.js';
+export type { MathIssue, MathNode, ParsedMath } from './math.js';
+export { hasMath, MATH_SIGN, mathBox, mathEngine, registerMathEngine, slideWithMath } from './math-layout.js';
+export type { DrawnMath, MathBox, MathEngine } from './math-layout.js';
+export { ADVANCE_TRIGGERS, assetSource, clipLength, clipValue, presentationTimeline, selectViews, slideAdvance, slideClips, slideLength, slideTransition, stepTimes, TRANSITION_DURATION, TRANSITION_TYPES, VIEW_KINDS, viewsOf } from './playback.js';
+export { REVEAL_DURATION, REVEAL_EFFECTS, REVEAL_PARTS, revealPlace, slideReveal } from './reveals.js';
+export type { RevealBy, RevealEffect, RevealKind, RevealPlace, RevealStep, RevealTarget, SlideReveal } from './reveals.js';
 export type { ClipValue, SelectViewsOptions, SlideAdvance, SlideLengthOptions, SlideTransition, Timeline, TimelineOptions, TimelineSlide, ViewEntry, ViewKind } from './playback.js';
 export { embedArrowPoints, embedCardLayout } from './embed-card.js';
 export type { EmbedCardInput, EmbedCardLayout, EmbedCardText } from './embed-card.js';
@@ -207,7 +216,10 @@ export type { EditOptions, EditResult } from './edit.js';
 export { DEFAULT_FIX_ROUNDS, FIX_REPAIR_CATEGORIES, fix, isSafePatch } from './fix.js';
 export type { AppliedFix, FixOptions, FixResult, ManualStep } from './fix.js';
 export { fill, fillRecords } from './fill.js';
-export type { FillOptions, FillRecord, FillResult, FilledDeck } from './fill.js';
+export type { FillOptions, FillRecord, FillResult, FilledDeck, MadeFrom } from './fill.js';
+// opf#1435: new numbers, or a newer template, in a deck that kept its variables.
+export { OPFRefreshError, refresh } from './refresh.js';
+export type { RefreshErrorCode, RefreshOptions, RefreshResult } from './refresh.js';
 export { assetsLast, format, keepAssetsLast, OPFFormatError } from './format.js';
 export type { FormatOptions } from './format.js';
 // OPF 0.39: embedded files belong in `assets`, and `assets` closes the file (the checks, `opf fix`, the importers and the editor).

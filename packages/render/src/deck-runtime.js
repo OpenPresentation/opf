@@ -5,6 +5,7 @@
 import { resolveSlideVariables, selectViews, slideAdvance, slideTransition, viewsOf } from "@openpresentation/opf";
 import { playableUrl } from "./live-clips.js";
 import { continuationPages, continueOverfull } from "@openpresentation/opf/pagination";
+import { revealSteps } from "./reveal-steps.js";
 import { toSvg } from "./svg.js";
 
 /** Error raised for a deck that cannot be read, rendered or loaded. */
@@ -123,19 +124,24 @@ export function parseSlideNumber(value) {
  * continues draws on two or more). The pages are sub-steps of their slide: `next` and `previous` step through them, while the
  * position, the slide number, `goto` and `gotoIndex` keep addressing source slides, and moving to another slide starts on its
  * first page (`previous` from a slide's first page goes to the last page of the slide before, as reading backwards does).
+ *
+ * opf#250: `stepsOf(index, page)` (default 0) is how many clicks a page takes to show everything. `next` takes them before it moves on, and
+ * `previous` takes them back; a page reached backwards shows everything already.
  */
-export function createCursor(sequence, position = 0, { pagesOf } = {}) {
+export function createCursor(sequence, position = 0, { pagesOf, stepsOf } = {}) {
   let list = sequence.slice();
-  let at = 0, page = 0;
+  let at = 0, page = 0, step = 0;
   const clamp = (value) => (list.length ? Math.min(Math.max(Math.trunc(value), 0), list.length - 1) : 0);
   const count = (position) => { const value = list.length && pagesOf ? Math.trunc(Number(pagesOf(list[position]))) : 1; return value >= 1 ? value : 1; };
+  const clicks = (position, page) => { const value = list.length && stepsOf ? Math.trunc(Number(stepsOf(list[position], page))) : 0; return value > 0 ? value : 0; };
   const clampPage = (value, position) => Math.min(Math.max(Math.trunc(Number(value) || 0), 0), count(position) - 1);
   at = clamp(position);
-  const move = (nextAt, nextPage = 0) => {
-    const before = [at, page];
+  const move = (nextAt, nextPage = 0, nextStep = 0) => {
+    const before = [at, page, step];
     at = clamp(nextAt);
     page = clampPage(nextPage, at);
-    return at !== before[0] || page !== before[1];
+    step = nextStep > 0 ? Math.min(nextStep, clicks(at, page)) : 0;
+    return at !== before[0] || page !== before[1] || step !== before[2];
   };
   return {
     get total() { return list.length; },
@@ -146,38 +152,45 @@ export function createCursor(sequence, position = 0, { pagesOf } = {}) {
     /** The 0-based page of the showing slide, and how many pages it draws on. */
     get page() { return page; },
     get pages() { return count(at); },
+    /** The clicks taken on the showing page, and how many it takes to show everything. */
+    get step() { return step; },
+    get steps() { return clicks(at, page); },
     /** Whether no step comes before or after this one. */
-    get atStart() { return at === 0 && page === 0; },
-    get atEnd() { return !list.length || (at === list.length - 1 && page === count(at) - 1); },
-    /** The slide at a sequence position, on its first page (or the given one). */
-    set(next, nextPage = 0) { return move(next, nextPage); },
-    /** The `{ position, index, page }` one step away (+1 or -1), or undefined past either end. Moves nothing. */
-    peek(step) {
+    get atStart() { return at === 0 && page === 0 && step === 0; },
+    get atEnd() { return !list.length || (at === list.length - 1 && page === count(at) - 1 && step === clicks(at, page)); },
+    /** The slide at a sequence position, on its first page (or the given one), before its first click (or after the given number; Infinity: everything). */
+    set(next, nextPage = 0, nextStep = 0) { return move(next, nextPage, nextStep); },
+    /** The `{ position, index, page, step }` one step away (+1 or -1), or undefined past either end; `step` only where it is not 0. Moves nothing. */
+    peek(direction) {
       if (!list.length) return undefined;
-      if (step > 0) {
+      const to = (position, page, clicksTaken) => ({ position, index: list[position], page, ...(clicksTaken ? { step: clicksTaken } : {}) });
+      if (direction > 0) {
+        if (step < clicks(at, page)) return to(at, page, step + 1);
         if (page + 1 < count(at)) return { position: at, index: list[at], page: page + 1 };
         return at + 1 < list.length ? { position: at + 1, index: list[at + 1], page: 0 } : undefined;
       }
-      if (page > 0) return { position: at, index: list[at], page: page - 1 };
-      return at > 0 ? { position: at - 1, index: list[at - 1], page: count(at - 1) - 1 } : undefined;
+      if (step > 0) return to(at, page, step - 1);
+      if (page > 0) return to(at, page - 1, clicks(at, page - 1));
+      return at > 0 ? to(at - 1, count(at - 1) - 1, clicks(at - 1, count(at - 1) - 1)) : undefined;
     },
     /** Go to the 1-based slide number (clamped to the sequence), on its first page. */
     goto(number) { return this.set(number - 1); },
-    next() { const target = this.peek(1); return target ? move(target.position, target.page) : false; },
-    previous() { const target = this.peek(-1); return target ? move(target.position, target.page) : false; },
+    next() { const target = this.peek(1); return target ? move(target.position, target.page, target.step) : false; },
+    previous() { const target = this.peek(-1); return target ? move(target.position, target.page, target.step) : false; },
     first() { return this.set(0); },
-    /** The last step: the last page of the last slide. */
-    last() { return this.set(list.length - 1, list.length ? count(list.length - 1) - 1 : 0); },
+    /** The last step: the last page of the last slide, with everything shown. */
+    last() { return this.set(list.length - 1, list.length ? count(list.length - 1) - 1 : 0, Infinity); },
     /** Go to the slide at a document index, or the nearest one after it that plays, on the given page (default the first). */
-    gotoIndex(index, nextPage = 0) {
+    gotoIndex(index, nextPage = 0, nextStep = 0) {
       const found = list.findIndex((candidate) => candidate >= index);
-      return move(found === -1 ? list.length - 1 : found, nextPage);
+      return move(found === -1 ? list.length - 1 : found, nextPage, nextStep);
     },
     reset(nextSequence, keepIndex) {
       list = nextSequence.slice();
       const found = keepIndex === undefined ? -1 : list.findIndex((candidate) => candidate >= keepIndex);
       at = clamp(found === -1 ? (keepIndex === undefined ? at : list.length - 1) : found);
       page = clampPage(page, at);
+      step = Math.min(step, clicks(at, page));
     },
   };
 }
@@ -319,6 +332,7 @@ export function createDeckStore({ document, fonts, renderOptions = {}, date, con
   const catalogs = { catalogs: renderOptions.catalogs ?? [] };
   const options = () => ({
     live: true,
+    reveals: true,
     ...renderOptions,
     imageResolver: address,
     // Inline slides use the page's own faces (the registry added them to the document), so only the measurement is passed: nothing is embedded.
@@ -369,6 +383,8 @@ export function createDeckStore({ document, fonts, renderOptions = {}, date, con
       }
       return svg;
     },
+    /** opf#250: how many clicks a page takes to show everything it draws. */
+    steps(index, page = 0) { try { return revealSteps(store.svg(index, page)).length; } catch { return 0; } },
     info(index) { return slideInfo(deck, index); },
     baseUrl,
     /** The labels a viewer can switch between on a slide, in source order; empty when it has no `views`. The first is shown first. */
@@ -417,7 +433,7 @@ export function stateWins(remote, local) {
 
 /**
  * A BroadcastChannel carrying the one thing windows share: which slide is showing and whether the screen is blanked.
- * Messages are `{ v, type: "state" | "hello" | "tool", from, rev, index, page, blank, view?, reply? }` (`view`: the label a viewer switched to). A window ignores its own messages and keeps
+ * Messages are `{ v, type: "state" | "hello" | "tool", from, rev, index, page, step?, blank, view?, reply? }` (`step`: the clicks taken on the page, `view`: the label a viewer switched to). A window ignores its own messages and keeps
  * a state only when it wins (`stateWins`); a new window says hello and the others answer with their state (`reply`), which
  * the newcomer takes. Malformed or foreign messages are ignored. Without BroadcastChannel it does nothing (`active` is false).
  */
@@ -425,11 +441,11 @@ export function createSync({ name, id, onState, onTool = () => {}, onHello = () 
   if (typeof BroadcastChannelImpl !== "function" || !name) return { active: false, post() {}, tool() {}, hello() {}, close() {} };
   const channel = new BroadcastChannelImpl(name);
   // LH-99: `page` (0-based) is the page of a slide the export continues; a message without one (an older window) means the first.
-  const send = (state, reply) => channel.postMessage({ v: SYNC_VERSION, type: "state", from: id, rev: state.rev, index: state.index, page: state.page ?? 0, blank: state.blank, ...(state.shown !== undefined ? { view: state.shown } : {}), ...(reply ? { reply: true } : {}) });
+  const send = (state, reply) => channel.postMessage({ v: SYNC_VERSION, type: "state", from: id, rev: state.rev, index: state.index, page: state.page ?? 0, ...(state.step ? { step: state.step } : {}), blank: state.blank, ...(state.shown !== undefined ? { view: state.shown } : {}), ...(reply ? { reply: true } : {}) });
   channel.onmessage = (event) => {
     const message = event.data;
     if (!isObject(message) || message.v !== SYNC_VERSION || message.from === id) return;
-    if (message.type === "state" && Number.isInteger(message.index) && Number.isInteger(message.rev) && ["none", "black", "white"].includes(message.blank)) onState({ index: message.index, ...(typeof message.view === "string" ? { shown: message.view } : {}), page: Number.isInteger(message.page) && message.page >= 0 ? message.page : 0, blank: message.blank, rev: message.rev, from: String(message.from), reply: message.reply === true });
+    if (message.type === "state" && Number.isInteger(message.index) && Number.isInteger(message.rev) && ["none", "black", "white"].includes(message.blank)) onState({ index: message.index, ...(message.step > 0 && Number.isInteger(message.step) ? { step: message.step } : {}), ...(typeof message.view === "string" ? { shown: message.view } : {}), page: Number.isInteger(message.page) && message.page >= 0 ? message.page : 0, blank: message.blank, rev: message.rev, from: String(message.from), reply: message.reply === true });
     else if (message.type === "hello") { const state = getState?.(); if (state) send(state, true); onHello(); }
     // What a presenter draws over the slide (slide-tools.js checks its shape).
     else if (message.type === "tool" && isObject(message.draw)) onTool(message.draw);

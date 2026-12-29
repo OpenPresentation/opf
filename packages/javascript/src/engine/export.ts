@@ -14,6 +14,7 @@ import type { EngineHost, Presenters } from "./host.js";
 import type { ImageResolver } from "./images.js";
 import { resolveDesignRecords } from "../design-records.js";
 import { resolveFontFamilies } from "../composition.js";
+import { deckNames } from "../variables.js";
 import { type SlideSelection, parseSlideSelection } from "../slide-selection.js";
 import { deckStemOr, padNumber } from "./names.js";
 import { type Diagnostic, type Drawing, type FontsHandle, ODP_PACKAGE, type OdpModule, PPTX_PACKAGE, type Peer, type PptxModule, RENDER_PACKAGE, missingPeerFrom, requirePptxOptions, templateFunction } from "./peers.js";
@@ -691,7 +692,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 
 		if (format === "pdf") {
 			const mode = options.raster ? "raster" : "vector";
-			const title = typeof (deck as { name?: unknown }).name === "string" ? ((deck as { name: string }).name as string) : undefined;
+			const title = deckNames(deck).name;
 			const bytes = await renderer.render.module.toPdf(
 				svgs.map((item) => item.svg),
 				{ fonts: handle, scale, ...(await pictureTextFamily(deck, handle, catalogs)), ...(options.raster ? { raster: true } : {}), ...(mode === "vector" && title ? { metadata: { title } } : {}), onDiagnostic: (diagnostic: Diagnostic) => reporter.add("pdf", diagnostic) },

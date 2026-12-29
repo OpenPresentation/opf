@@ -151,6 +151,11 @@ export interface ToSvgOptions {
    * the SVG holds everything it draws, and an address is the unavailable-image placeholder.
    */
   live?: boolean;
+  /**
+   * opf#250: what waits for a click (`reveal`) stands in a group with `data-opf-reveal`, its step from 1, and `data-opf-effect` (`fade`,
+   * `appear` or `wipe`). Everything is drawn and visible: the viewer hides a group until its step. Default false: the finished slide.
+   */
+  reveals?: boolean;
   onDiagnostic?: (diagnostic: RenderDiagnostic) => void;
   validate?: boolean;
   /**

@@ -61,6 +61,7 @@ export function installedFontFiles(): ReadFontFile {
 			const face = render.office.registry.embeddedFonts.find((item) => deckFontFile(item) === file);
 			return face ? new Uint8Array(Buffer.from(face.dataUrl.slice(face.dataUrl.indexOf(",") + 1), "base64")) : undefined;
 		}
+		if (file === "math/outlines.bin") return new Uint8Array(await readFile(path.join(render.root, "dist/math-outlines.bin")));
 		if (file.startsWith("fonts/")) {
 			const face = render.office.registry.lazyFonts.find((item) => item.file === file);
 			return face ? new Uint8Array(await readFile(path.join(render.root, face.file))) : undefined;

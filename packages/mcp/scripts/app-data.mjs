@@ -54,10 +54,23 @@ export function dropWebFontFormats(source) {
 	return source;
 }
 
+// The state tables of fontkit's shapers, tens of KB of numbers: the Indic scripts, Myanmar, and the scripts of the universal shaper.
+const STATE_TABLE = /^var (indic|myanmar|use)_default = (\{\n[\s\S]*?\n\});$/gm;
+
+/** One of fontkit's shaper modules with its state table packed; throws unless the value is the same. */
+export function packShaperTable(source) {
+	const [statement, name, literal] = only(source, STATE_TABLE, "state table in fontkit's shaper module");
+	const value = new Function(`"use strict"; return (${literal});`)();
+	return UNPACK_IMPORT + source.replace(statement, () => `var ${name}_default = ${packedExpression(value, `the ${name} state table`)};`);
+}
+
 const RULES = [
 	{ name: "gallery", filter: /[\\/]gallery[\\/]dist[\\/]index\.js$/, rewrite: packGalleryModule },
 	{ name: "font manifest", filter: /[\\/]render[\\/]dist[\\/]font-manifest\.js$/, rewrite: packFontManifestModule },
 	{ name: "fontkit", filter: /[\\/]fontkit[\\/]dist[\\/]browser[\\/]index\.js$/, rewrite: dropWebFontFormats },
+	{ name: "Indic shaper", filter: /[\\/]fontkit[\\/]dist[\\/]browser[\\/]shapers[\\/]IndicShaper\.js$/, rewrite: packShaperTable },
+	{ name: "Myanmar shaper", filter: /[\\/]fontkit[\\/]dist[\\/]browser[\\/]shapers[\\/]MyanmarShaper\.js$/, rewrite: packShaperTable },
+	{ name: "universal shaper", filter: /[\\/]fontkit[\\/]dist[\\/]browser[\\/]chunks[\\/]use-[\w-]+\.js$/, rewrite: packShaperTable },
 ];
 
 /** The esbuild plugin; `counts` records how often each rule rewrote a module (the build expects each exactly once). */

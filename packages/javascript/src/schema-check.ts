@@ -132,6 +132,7 @@ type ContentKind =
   | "quote"
   | "timeline"
   | "diagram"
+  | "math"
   | "shape";
 
 interface ContentKindSpec {
@@ -198,6 +199,10 @@ const contentKindSpecs: Record<ContentKind, ContentKindSpec> = {
   diagram: {
     fields: ["diagram"],
     required: ["diagram"],
+  },
+  math: {
+    fields: ["math"],
+    required: ["math"],
   },
   // SH-02: a preset (`shape` without `image`) or a custom `path`, with its `text` inside.
   shape: {
@@ -335,6 +340,7 @@ function inferredKinds(value: Record<string, unknown>): ContentKind[] {
   if (hasOwn(value, "quote")) kinds.push("quote");
   if (hasOwn(value, "timeline")) kinds.push("timeline");
   if (hasOwn(value, "diagram")) kinds.push("diagram");
+  if (hasOwn(value, "math")) kinds.push("math");
 
   return kinds;
 }
@@ -386,7 +392,7 @@ function validateContentPayload(
   }
   // FR-17: `align` aligns the text of a text, quote, metric or shape block, and on a group it is the default for the group's blocks. A list
   // and bullets keep their bullets at the start edge (they ignore an inherited align), and a picture, chart, table or code block has no text of its own to align.
-  const alignIssue = (reason: string, params: Record<string, unknown> = {}) => semanticIssue(pathFor(path, "align"), `align is only valid on a text, quote, metric, shape or group block; ${reason}`, { code: "align-unsupported-payload", ...params });
+  const alignIssue = (reason: string, params: Record<string, unknown> = {}) => semanticIssue(pathFor(path, "align"), `align is only valid on a text, math, quote, metric, shape or group block; ${reason}`, { code: "align-unsupported-payload", ...params });
   // FR-14: a surface the block cannot draw (opf/surface-ignored): inside a block or group on the emphasis surface (nothing on it takes a
   // surface of its own; `none` there asks for nothing and is not reported), on a shape block (it draws its own fill and outline), on a placed
   // block (drawn at a slide edge, on no surface), and an opacity with no fill to apply to (none, or 'none'). A block in a layout region of
@@ -474,7 +480,7 @@ function validateContentPayload(
     return issues;
   }
   const spec = contentKindSpecs[resolvedKind];
-  if (hasOwn(value, "align") && !(resolvedKind === "metric" || resolvedKind === "quote" || resolvedKind === "shape" || (resolvedKind === "text" && hasOwn(value, "text")))) issues.push(alignIssue(resolvedKind === "list" || resolvedKind === "text" ? "a list and bullets keep their bullets at the start edge, so they take no align" : `this payload is '${resolvedKind}', which has no text of its own to align`, { type: resolvedKind }));
+  if (hasOwn(value, "align") && !(resolvedKind === "metric" || resolvedKind === "quote" || resolvedKind === "shape" || resolvedKind === "math" || (resolvedKind === "text" && hasOwn(value, "text")))) issues.push(alignIssue(resolvedKind === "list" || resolvedKind === "text" ? "a list and bullets keep their bullets at the start edge, so they take no align" : `this payload is '${resolvedKind}', which has no text of its own to align`, { type: resolvedKind }));
   if (hasOwn(value, "caption") && !captionableKinds.has(resolvedKind)) issues.push(captionIssue(`this payload is '${resolvedKind}'`, { type: resolvedKind }));
   imageOptionIssues(resolvedKind === "image" ? "to cut the picture to a shape, write the shape inside image" : `this payload is '${resolvedKind}'`, { type: resolvedKind }, resolvedKind === "shape" ? shapeImageFields : resolvedKind === "image" ? imageSizeOnly : undefined);
   if (resolvedKind !== "shape") shapeOptionIssues(`this payload is '${resolvedKind}'`, { type: resolvedKind });

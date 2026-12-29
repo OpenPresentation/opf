@@ -185,7 +185,15 @@ export function npmRegistry({ registry = 'https://registry.npmjs.org', fetchImpl
   }
   return {
     manifest: (name, version, { bust = false } = {}) => get(`${registry}/${encode(name)}/${version}${bust ? `?cachebust=${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}` : ''}`),
-    distTags: async (name) => (await get(`${registry}/-/package/${encode(name)}/dist-tags`)) ?? {},
+    /** `{}` for a name npm does not have. npm answers the dist-tags of such a name with 401, not 404, so the package itself is asked then. */
+    distTags: async (name) => {
+      try {
+        return (await get(`${registry}/-/package/${encode(name)}/dist-tags`)) ?? {};
+      } catch (error) {
+        if (!/HTTP 401$/.test(error.message) || (await get(`${registry}/${encode(name)}`)) !== null) throw error;
+        return {};
+      }
+    },
     attestations: (url) => get(url),
     /** `npm audit signatures` on a scratch project that installs exactly name@version. */
     auditSignatures(name, version, { scratch } = {}) {

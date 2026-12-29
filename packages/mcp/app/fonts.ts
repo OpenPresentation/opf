@@ -3,7 +3,7 @@
 // the app-only tool read_font_file. The renderer still verifies each file against its pinned SHA-256 before it registers it, and it
 // registers fonts as bytes (FontFace from an ArrayBuffer), which needs no font URL and so no font-src in the sandbox's CSP.
 import type { BrowserFontInput } from "@openpresentation/opf-render/fonts-browser";
-import { unpackBytes } from "./unpack.js";
+import { unpackBytes, unpackJson } from "./unpack.js";
 
 /** A face the build put in the HTML (base64 of the file's raw DEFLATE form), or one the view can ask the server for (`file`, verified with `sha256`). */
 export interface DeckFontManifest {
@@ -13,7 +13,8 @@ export interface DeckFontManifest {
 	licenses: string[];
 }
 
-declare const OPF_DECK_FONTS: DeckFontManifest;
+/** What the build puts here: the startup faces, and the list of the others with their licenses, packed (unpackJson). */
+declare const OPF_DECK_FONTS: Pick<DeckFontManifest, "startup"> & { asked: string };
 
 /**
  * Where the renderer believes the font files are. Nothing is ever fetched from it: the fetch the renderer is given turns a URL under
@@ -30,7 +31,8 @@ export function startupFaces(): BrowserFontInput[] {
 
 /** The other eager faces of the Office pack, as the renderer's extra lazy faces: loaded the first time a deck draws one. */
 export function extraFaces(): { family: string; weight: number; italic: boolean; license: string; sha256: string; url: string }[] {
-	return OPF_DECK_FONTS.extra.map((face) => ({ family: face.family, weight: face.weight, italic: face.italic, license: OPF_DECK_FONTS.licenses[face.license] ?? "", sha256: face.sha256, url: FONT_BASE + face.file }));
+	const { extra, licenses } = unpackJson(OPF_DECK_FONTS.asked) as Omit<DeckFontManifest, "startup">;
+	return extra.map((face) => ({ family: face.family, weight: face.weight, italic: face.italic, license: licenses[face.license] ?? "", sha256: face.sha256, url: FONT_BASE + face.file }));
 }
 
 /** Reads one font file (a path under FONT_BASE) from the server, or rejects. */

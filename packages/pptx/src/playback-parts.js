@@ -4,6 +4,8 @@ import {svgBlipRelationship} from './svg-image.js';
 import {strFromU8, strToU8} from 'fflate';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 import {XMLParser} from './xml.js';
+import {buildsXml, entranceXml} from './reveals.js';
+import {REVEAL_DURATION, stepTimes} from '@openpresentation/opf';
 
 const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const P14 = 'http://schemas.microsoft.com/office/powerpoint/2010/main';
@@ -73,30 +75,46 @@ export function transitionXml({advance, transition, rtl = false, morph = false})
 }
 
 /**
- * The slide's `p:timing`: each clip is a media node, and one that plays by itself starts with the slide. A 3D model that comes apart
- * (`{shape, milliseconds, animation, click, labels}`) plays that animation of its file, by itself or on a click, and then its labels appear.
+ * The slide's `p:timing`: each clip is a media node, and one that plays by itself starts with the slide, or with the click that shows it.
+ * `steps` is what each click shows (reveals.js); on a slide that moves by itself they come one after another, sharing its time. A 3D model
+ * that comes apart (`{shape, milliseconds, animation, click, labels}`) plays that animation of its file, by itself or on a click, and then its
+ * labels appear.
  */
-export function timingXml(clips, models = []) {
-  if (!clips.length && !models.length) return '';
+export function timingXml(clips, models = [], {steps = [], advance, rtl = false} = {}) {
+  if (!clips.length && !models.length && !steps.length) return '';
   let id = 2;
-  const next = () => (id += 1), target = clip => `<p:tgtEl><p:spTgt spid="${clip.shape}"/></p:tgtEl>`, now = '<p:stCondLst><p:cond delay="0"/></p:stCondLst>';
-  const effect = (clip, index) => `<p:par><p:cTn id="${next()}" presetID="1" presetClass="mediacall" presetSubtype="0" fill="hold" nodeType="${index ? 'withEffect' : 'afterEffect'}">${now}<p:childTnLst><p:cmd type="call" cmd="playFrom(0.0)"><p:cBhvr><p:cTn id="${next()}" dur="${Math.max(1, Math.round(clip.seconds * 1000))}" fill="hold"/>${target(clip)}</p:cBhvr></p:cmd></p:childTnLst></p:cTn></p:par>`;
-  const apart = (model, node) => `<p:par><p:cTn id="${next()}" presetID="100" presetClass="emph" presetSubtype="${model.animation + 1}" fill="hold" nodeType="${node}">${now}<p:childTnLst><p:anim calcmode="lin" valueType="num"><p:cBhvr><p:cTn id="${next()}" dur="${model.milliseconds}" fill="hold"/>${target(model)}<p:attrNameLst><p:attrName>embedded${model.animation + 1}</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst><p:tav tm="0"><p:val><p:fltVal val="0"/></p:val></p:tav><p:tav tm="100000"><p:val><p:fltVal val="1"/></p:val></p:tav></p:tavLst></p:anim></p:childTnLst></p:cTn></p:par>`;
+  const next = () => (id += 1), target = clip => `<p:tgtEl><p:spTgt spid="${clip.shape}"/></p:tgtEl>`, at = delay => `<p:stCondLst><p:cond delay="${delay}"/></p:stCondLst>`, now = at(0);
+  const stepOf = clip => steps.findIndex(({targets}) => targets.some(({object}) => object.id === clip.shape));
+  const play = (clip, node, delay = 0) => `<p:par><p:cTn id="${next()}" presetID="1" presetClass="mediacall" presetSubtype="0" fill="hold" nodeType="${node}">${at(delay)}<p:childTnLst><p:cmd type="call" cmd="playFrom(0.0)"><p:cBhvr><p:cTn id="${next()}" dur="${Math.max(1, Math.round(clip.seconds * 1000))}" fill="hold"/>${target(clip)}</p:cBhvr></p:cmd></p:childTnLst></p:cTn></p:par>`;
+  const own = clips.filter(clip => clip.play !== 'click'), total = advance?.on === 'click' ? undefined : advance?.milliseconds, timed = steps.length > 0 && Number.isFinite(total);
+  const times = timed ? stepTimes(total - (advance.hold ?? 0), steps.length, advance.hold === undefined ? 0 : stepOf(clips[0]) + 1) : [];
+  // One start or click: what plays together, and what follows it.
+  const group = (condition, ...stages) => `<p:par><p:cTn id="${next()}" fill="hold">${condition}<p:childTnLst>${stages.map(({delay = 0, draw}) => `<p:par><p:cTn id="${next()}" fill="hold">${at(delay)}<p:childTnLst>${draw()}</p:childTnLst></p:cTn></p:par>`).join('')}</p:childTnLst></p:cTn></p:par>`;
+  const apart = (model, node, delay = 0) => `<p:par><p:cTn id="${next()}" presetID="100" presetClass="emph" presetSubtype="${model.animation + 1}" fill="hold" nodeType="${node}">${at(delay)}<p:childTnLst><p:anim calcmode="lin" valueType="num"><p:cBhvr><p:cTn id="${next()}" dur="${model.milliseconds}" fill="hold"/>${target(model)}<p:attrNameLst><p:attrName>embedded${model.animation + 1}</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst><p:tav tm="0"><p:val><p:fltVal val="0"/></p:val></p:tav><p:tav tm="100000"><p:val><p:fltVal val="1"/></p:val></p:tav></p:tavLst></p:anim></p:childTnLst></p:cTn></p:par>`;
   const appear = (shape, index) => `<p:par><p:cTn id="${next()}" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" grpId="0" nodeType="${index ? 'withEffect' : 'afterEffect'}">${now}<p:childTnLst><p:set><p:cBhvr><p:cTn id="${next()}" dur="1" fill="hold">${now}</p:cTn>${target({shape})}<p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set><p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="${next()}" dur="400"/>${target({shape})}</p:cBhvr></p:animEffect></p:childTnLst></p:cTn></p:par>`;
-  // One step of the slide: what plays together, and what follows it.
-  const step = (start, stages) => `<p:par><p:cTn id="${next()}" fill="hold"><p:stCondLst><p:cond delay="indefinite"/>${start}</p:stCondLst><p:childTnLst>${stages.map(({delay, draw}) => `<p:par><p:cTn id="${next()}" fill="hold"><p:stCondLst><p:cond delay="${delay}"/></p:stCondLst><p:childTnLst>${draw()}</p:childTnLst></p:cTn></p:par>`).join('')}</p:childTnLst></p:cTn></p:par>`;
-  const stages = (played, moved, node) => {
-    const length = Math.max(0, ...moved.map(model => model.milliseconds)), labels = moved.flatMap(model => model.labels);
-    return [{delay: 0, draw: () => played.map(effect).join('') + moved.map((model, index) => apart(model, index || played.length ? 'withEffect' : node)).join('')}, ...(labels.length ? [{delay: length, draw: () => labels.map(appear).join('')}] : [])];
-  };
-  const auto = clips.filter(clip => clip.play !== 'click'), selves = models.filter(model => !model.click), steps = [];
-  if (auto.length || selves.length) steps.push(() => step('<p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond>', stages(auto, selves, 'afterEffect')));
-  for (const model of models.filter(entry => entry.click)) steps.push(() => step('', stages([], [model], 'clickEffect')));
-  const main = steps.length
-    ? `<p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>${steps.map(write => write()).join('')}</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq>` : '';
-  const media = clips.map(clip => `<p:video><p:cMediaNode vol="80000"${clip.muted ? ' mute="1"' : ''}><p:cTn id="${next()}"${clip.loop ? ' repeatCount="indefinite"' : ''} fill="hold" display="0"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst></p:cTn>${target(clip)}</p:cMediaNode></p:video>`).join('');
-  const shown = models.flatMap(model => model.labels), builds = shown.length ? `<p:bldLst>${shown.map(shape => `<p:bldP spid="${shape}" grpId="0" animBg="1"/>`).join('')}</p:bldLst>` : '';
-  return `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst>${main}${media}</p:childTnLst></p:cTn></p:par></p:tnLst>${builds}</p:timing>`;
+  // A model comes apart, and its labels appear once the parts stand still. Labels that a click shows with their block are not shown again.
+  const shown = new Set(steps.flatMap(({targets}) => targets.map(({object}) => object.id))), labelsOf = moved => moved.flatMap(model => model.labels).filter(label => !shown.has(label));
+  const following = moved => { const labels = labelsOf(moved); return labels.length ? [{delay: Math.max(...moved.map(model => model.milliseconds)), draw: () => labels.map(appear).join('')}] : []; };
+  const selves = models.filter(model => !model.click), beginning = selves.filter(model => stepOf(model) < 0);
+  const length = REVEAL_DURATION * 1000;
+  const arrive = (index, first, delay = 0) => [
+    ...steps[index].targets.map((entry, place) => entranceXml(entry, {next, rtl, delay, length, node: place || !first ? 'withEffect' : first})),
+    ...own.filter(clip => stepOf(clip) === index).map(clip => play(clip, 'withEffect', delay)),
+    ...selves.filter(model => stepOf(model) === index).map(model => apart(model, 'withEffect', delay)),
+  ];
+  const starting = own.filter(clip => stepOf(clip) < 0), groups = [];
+  // What starts with the slide, and on a slide that moves by itself every step at its time.
+  if (starting.length || beginning.length || timed) groups.push(group('<p:stCondLst><p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst>', {draw: () => [
+    ...starting.map((clip, index) => play(clip, index ? 'withEffect' : 'afterEffect')),
+    ...beginning.map((model, index) => apart(model, index || starting.length ? 'withEffect' : 'afterEffect')),
+    ...times.flatMap((time, index) => arrive(index, index || starting.length || beginning.length ? undefined : 'afterEffect', time)),
+  ].join('')}, ...following(beginning)));
+  if (!timed) steps.forEach((_, index) => groups.push(group(at('indefinite'), {draw: () => arrive(index, 'clickEffect').join('')})));
+  for (const model of models.filter(entry => entry.click)) groups.push(group(at('indefinite'), {draw: () => apart(model, 'clickEffect')}, ...following([model])));
+  const main = groups.length
+    ? `<p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>${groups.join('')}</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq>` : '';
+  const media = clips.map(clip => `<p:video><p:cMediaNode vol="80000"${clip.muted ? ' mute="1"' : ''}><p:cTn id="${next()}"${clip.loop ? ' repeatCount="indefinite"' : ''} fill="hold" display="0">${at('indefinite')}</p:cTn>${target(clip)}</p:cMediaNode></p:video>`).join('');
+  return `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst>${main}${media}</p:childTnLst></p:cTn></p:par></p:tnLst>${buildsXml(steps, labelsOf(models))}</p:timing>`;
 }
 
 // In `full` provenance the picture of a clip carries OPF_CLIP_V1: {v, path, video (the authored value), assets? (the registry entries it names),
@@ -169,9 +187,9 @@ export function readPlayback(source) {
 /**
  * Write the playback of every slide into the package. `clips` maps a picture's shape name to `{bytes, seconds, play, loop, muted, trim}` and
  * `slides` holds each slide's `{advance, transition, morph}` in order. `models` maps a picture's shape name to `{milliseconds, animation, click, labels}`,
- * a 3D model that comes apart and the names of its labels' shapes. Equal files share one media part.
+ * a 3D model that comes apart and the names of its labels' shapes, `reveals` what each click shows (`animatedSteps`). Equal files share one media part.
  */
-export function writePlayback(entries, {clips = new Map(), models = new Map(), slides = [], rtl = false} = {}) {
+export function writePlayback(entries, {clips = new Map(), models = new Map(), slides = [], reveals = [], rtl = false} = {}) {
   const media = new Map();
   const partOf = bytes => {
     const known = media.get(bytes);
@@ -202,7 +220,7 @@ export function writePlayback(entries, {clips = new Map(), models = new Map(), s
     });
     const shapeOf = name => { const head = [...xml.matchAll(/<p:cNvPr\b[^>]*>/g)].map(([tag]) => tag).find(tag => tag.includes(` name="${escape(name)}"`)); return head && /\bid="(\d+)"/.exec(head)?.[1]; };
     const moved = [...models].flatMap(([name, model]) => { const shape = shapeOf(name); return shape ? [{...model, shape, labels: model.labels.map(shapeOf).filter(Boolean)}] : []; });
-    const added = transitionXml({...playback, rtl}) + timingXml(timed, moved);
+    const added = transitionXml({...playback, rtl}) + timingXml(timed, moved, {steps: reveals[index], advance: playback.advance, rtl});
     if (added) {
       // CT_Slide: cSld, clrMapOvr, transition, timing, extLst.
       const at = [/<\/p:clrMapOvr>|<p:clrMapOvr\s*\/>/, /<\/p:cSld>/].map(pattern => pattern.exec(xml)).find(Boolean);

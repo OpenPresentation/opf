@@ -380,7 +380,7 @@ describe("decks read from YAML by every command", () => {
     const template = run(["convert", TEMPLATE, "template.opf.yaml"]);
     assert.equal(template.status, 0, template.stderr);
     write("values.json", JSON.stringify({ client: "Acme", revenue: 12, kickoff: "2026-10-01", wins: ["a", "b"] }));
-    const single = run(["fill", "template.opf.yaml", "values.json"]);
+    const single = run(["fill", "template.opf.yaml", "values.json", "--flatten"]);
     assert.equal(single.status, 0, single.stderr);
     assert.match(single.stdout, /^name: Quarterly review for Acme\n/m, single.stdout.slice(0, 200));
     const dir = path.join(temp, "filled");
@@ -388,7 +388,7 @@ describe("decks read from YAML by every command", () => {
     const many = run(["fill", "template.opf.yaml", "people.csv", path.join(dir, "{client}.opf.yaml")]);
     assert.equal(many.status, 0, many.stderr);
     assert.deepEqual(readdirSync(dir).sort(), ["acme.opf.yaml", "beta.opf.yaml"]);
-    const json = run(["fill", "template.opf.yaml", "values.json", "--data-format", "json"]);
+    const json = run(["fill", "template.opf.yaml", "values.json", "--data-format", "json", "--flatten"]);
     assert.equal(json.status, 0, json.stderr);
     assert.match(json.stdout, /^name: Quarterly review for Acme/m, "--data-format names the data; the output follows the template");
     const asYaml = run(["fill", TEMPLATE, "values.json", "--to", "yaml"]);

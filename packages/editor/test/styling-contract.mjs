@@ -19,6 +19,7 @@ const doc = read('docs/styling.md');
 /** The documented parts: the doc section, the root hook, the modules that build the DOM, the stylesheets that read the tokens and the typings. */
 const PARTS = {
   'Composition and group controls': { root: '.opf-track-weights', js: ['studio-track-weights.js'], css: ['panels.css'], types: 'object-studio.d.ts' },
+  'Diagram code': { root: '.opf-diagram-code', js: ['studio-diagram-code.js'], css: ['panels.css'], types: 'object-studio.d.ts' },
   'Studio finder': { root: '.opf-finder', js: ['studio-finder.js'], css: ['studio-finder.css'], types: 'object-studio.d.ts' },
   'Toolbar': { root: '.opf-tb', js: ['toolbar.js', 'workspace-shell.js'], css: ['toolbar.css', 'workspace.css'], types: 'toolbar.d.ts' },
   'Deck title': { root: '.opf-title', js: ['deck-title.js'], css: ['deck-title.css'], types: 'deck-title.d.ts' },

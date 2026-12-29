@@ -61,19 +61,26 @@ const BOX = /<a:off x="(-?\d+)" y="(-?\d+)"\s*\/>\s*<a:ext cx="(\d+)" cy="(\d+)"
 const escape = value => value.replace(/[&<>"\r\n\t]/g, character => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\r': '&#13;', '\n': '&#10;', '\t': '&#9;'}[character]));
 const roleOf = (chart, name) => name.startsWith(`${chart} `) ? /^(?:quadrant (?:x|y|name [1-4])|comparison \d+ (?:bracket|label)|ring \d+ label)$/.exec(name.slice(chart.length + 1))?.[0] : undefined;
 
+const described = (shape, description) => shape.replace(/<p:cNvPr\b([^>]*?)(\/?)>/, (_match, attributes, close) => `<p:cNvPr${attributes} descr="${escape(description)}"${close}>`);
+
 /** In a finished slide part, put each chart of `groups` (frame name to the alternative text of its brackets, by shape name) and its overlays into one group. */
-export function groupChartOverlays(xml, groups) {
+export function groupChartOverlays(xml, groups, apart = new Set()) {
   if (!groups?.size) return xml;
   let next = Math.max(0, ...[...xml.matchAll(/<p:cNvPr\b[^>]*\bid="(\d+)"/g)].map(match => Number(match[1]))) + 1;
   for (const frame of [...xml.matchAll(/<p:graphicFrame>[\s\S]*?<\/p:graphicFrame>/g)].map(match => match[0])) {
     const name = nameOf(frame), texts = groups.get(name);
     if (!texts) continue;
+    if (apart.has(name)) {
+      // opf#250: the chart arrives in parts, so its overlays stay on the slide beside it.
+      xml = xml.replace(/<p:sp>[\s\S]*?<\/p:sp>/g, shape => texts.has(nameOf(shape)) ? described(shape, texts.get(nameOf(shape))) : shape);
+      continue;
+    }
     const under = [], over = [], at = xml.indexOf(frame);
     const rest = xml.replace(/<p:sp>[\s\S]*?<\/p:sp>/g, (shape, place) => {
       const own = nameOf(shape), role = roleOf(name, own);
       if (!role) return shape;
       const description = texts.get(own);
-      (place < at ? under : over).push(description === undefined ? shape : shape.replace(/<p:cNvPr\b([^>]*?)(\/?)>/, (_match, attributes, close) => `<p:cNvPr${attributes} descr="${escape(description)}"${close}>`));
+      (place < at ? under : over).push(description === undefined ? shape : described(shape, description));
       return '';
     });
     const boxes = [...under, frame, ...over].map(part => BOX.exec(part)?.slice(1).map(Number)).filter(Boolean);
@@ -104,11 +111,12 @@ const boxOf = part => BOX.exec(part)?.slice(1).map(Number);
  * maps a shape's name to the path of its chart, `frames` a chart's path to its frame's name. A shape stays on the slide where the group would
  * change what covers what: another object lies between it and the chart and touches it.
  */
-export function groupChartCallouts(xml, callouts, frames) {
+export function groupChartCallouts(xml, callouts, frames, apart = new Set()) {
   if (!callouts?.size) return xml;
   const charts = new Map();
   for (const [shape, path] of callouts) if (frames.has(path)) charts.set(frames.get(path), [...(charts.get(frames.get(path)) ?? []), shape]);
   for (const [chart, shapes] of charts) {
+    if (apart.has(chart)) continue;
     const objects = objectsOf(xml), names = objects.map(object => nameOf(object.xml)), at = names.findIndex(name => name === chart || name === `${chart} group`);
     if (at < 0) continue;
     const taken = new Set([at]);
@@ -139,12 +147,33 @@ export function groupChartCallouts(xml, callouts, frames) {
   return xml;
 }
 
+// Keynote writes a label as a group of its shape and its text: one shape again.
+const joinLabels = xml => ungroupObjects(xml, /^OPF chart \d+ (?:quadrant name|comparison|ring) \d+(?: label)?$/, (members, name) => {
+  const box = BOX.exec(members);
+  return box ? `<p:sp><p:nvSpPr><p:cNvPr id="0" name="${escape(name)}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm>${box[0]}</a:xfrm></p:spPr><p:txBody><a:bodyPr/>${(members.match(/<a:p>[\s\S]*?<\/a:p>/g) ?? []).join('')}</p:txBody></p:sp>` : members;
+});
+/** The members of each group that holds a chart or a table, on the slide itself, where the import reads those. A group inside stays one. */
+function freeFrames(xml) {
+  const tree = /<p:spTree>\s*<p:nvGrpSpPr>[\s\S]*?<\/p:nvGrpSpPr>\s*<p:grpSpPr\b[^>]*?(?:\/>|>[\s\S]*?<\/p:grpSpPr>)/.exec(xml);
+  if (!tree || !xml.includes('<p:grpSp>') || !xml.includes('<p:graphicFrame')) return xml;
+  const free = (text, start) => objectsOf(text, start).reduceRight((result, object) => {
+    if (!object.xml.startsWith('<p:grpSp') || !/<p:graphicFrame[\s>]/.test(object.xml)) return result;
+    const properties = /^<p:grpSp\b[^>]*>\s*<p:nvGrpSpPr>[\s\S]*?<\/p:nvGrpSpPr>\s*<p:grpSpPr\b[^>]*>[\s\S]*?<\/p:grpSpPr>/.exec(object.xml)?.[0];
+    const own = properties && BOX.exec(properties)?.slice(1).map(Number), child = properties && /<a:chOff x="(-?\d+)" y="(-?\d+)"\s*\/>\s*<a:chExt cx="(\d+)" cy="(\d+)"\s*\/>/.exec(properties)?.slice(1).map(Number);
+    if (!own || !child?.[2] || !child[3]) return result;
+    const scaleX = own[2] / child[2], scaleY = own[3] / child[3];
+    const members = objectsOf(object.xml, properties.length).map(member => member.xml.replace(BOX, (_match, x, y, cx, cy) => `<a:off x="${Math.round(own[0] + (x - child[0]) * scaleX)}" y="${Math.round(own[1] + (y - child[1]) * scaleY)}"/><a:ext cx="${Math.round(cx * scaleX)}" cy="${Math.round(cy * scaleY)}"/>`)).join('');
+    return result.slice(0, object.start) + free(members, 0) + result.slice(object.end);
+  }, text);
+  return free(xml, tree.index + tree[0].length);
+}
+
 /** Import: a slide part with each exported chart group taken apart, `{xml, overlays}`: `overlays` maps a frame's name to its shapes, by role. */
 export function ungroupChartOverlays(xml) {
   const overlays = new Map();
-  if (!/name="OPF chart \d+ group"/.test(xml)) return {xml, overlays};
-  const loose = ungroupObjects(xml, /^OPF chart \d+ group$/, (members, group) => {
-    const chart = group.slice(0, -' group'.length), shapes = new Map();
+  if (!/name="OPF chart \d+ (?:group|quadrant|comparison|ring)\b/.test(xml)) return {xml: freeFrames(xml), overlays};
+  const take = (members, chart) => {
+    const shapes = new Map();
     const rest = members.replace(/<p:sp>[\s\S]*?<\/p:sp>/g, shape => {
       const role = roleOf(chart, nameOf(shape));
       if (!role) return shape;
@@ -155,9 +184,14 @@ export function ungroupChartOverlays(xml) {
       });
       return '';
     });
-    overlays.set(chart, {shapes, frame: BOX.exec(rest.match(/<p:xfrm>[\s\S]*?<\/p:xfrm>/)?.[0] ?? '')?.slice(1).map(Number)});
+    if (!shapes.size) return members;
+    const frame = [...rest.matchAll(/<p:graphicFrame>[\s\S]*?<\/p:graphicFrame>/g)].map(match => match[0]).find(part => nameOf(part) === chart) ?? rest;
+    overlays.set(chart, {shapes, frame: BOX.exec(frame.match(/<p:xfrm>[\s\S]*?<\/p:xfrm>/)?.[0] ?? '')?.slice(1).map(Number)});
     return rest;
-  });
+  };
+  let loose = freeFrames(ungroupObjects(joinLabels(xml), /^OPF chart \d+ group$/, (members, group) => take(members, group.slice(0, -' group'.length))));
+  // opf#250: the overlays of a chart that arrives in parts are on the slide itself, beside its frame.
+  for (const part of loose.match(/<p:graphicFrame>[\s\S]*?<\/p:graphicFrame>/g) ?? []) if (/^OPF chart \d+$/.test(nameOf(part)) && !overlays.has(nameOf(part))) loose = take(loose, nameOf(part));
   return {xml: loose, overlays};
 }
 

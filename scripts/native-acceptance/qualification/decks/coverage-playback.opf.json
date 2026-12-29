@@ -189,6 +189,247 @@
       }
     },
     {
+      "title": "Points, one click each",
+      "list": [
+        "The pilot boards",
+        {
+          "text": "By boat, before the ship turns",
+          "level": 1
+        },
+        "The ship turns",
+        "The lines go ashore"
+      ],
+      "reveal": "items"
+    },
+    {
+      "title": "Blocks, one click each",
+      "reveal": "blocks",
+      "blocks": [
+        {
+          "text": "First the harbor calls the ship."
+        },
+        {
+          "text": "Then the pilot goes out."
+        }
+      ]
+    },
+    {
+      "title": "A chart by series",
+      "chart": {
+        "type": "column",
+        "alt": "Sales by quarter",
+        "data": {
+          "columns": [
+            "Quarter",
+            "North",
+            "South"
+          ],
+          "rows": [
+            [
+              "Q1",
+              4,
+              3
+            ],
+            [
+              "Q2",
+              6,
+              4
+            ],
+            [
+              "Q3",
+              7,
+              6
+            ]
+          ]
+        }
+      },
+      "reveal": "series"
+    },
+    {
+      "title": "A chart by category",
+      "chart": {
+        "type": "pie",
+        "alt": "Requests by channel",
+        "data": {
+          "columns": [
+            "Channel",
+            "Requests"
+          ],
+          "rows": [
+            [
+              "Email",
+              46
+            ],
+            [
+              "Chat",
+              31
+            ],
+            [
+              "Phone",
+              23
+            ]
+          ]
+        }
+      },
+      "reveal": "categories"
+    },
+    {
+      "title": "Points that wipe in, set in full",
+      "list": [
+        "Slow down",
+        "Turn",
+        "Moor"
+      ],
+      "reveal": {
+        "by": "items",
+        "effect": "wipe"
+      }
+    },
+    {
+      "title": "Blocks in an order of their own",
+      "blocks": [
+        {
+          "text": "Second, wiped in",
+          "reveal": {
+            "step": 2,
+            "effect": "wipe"
+          }
+        },
+        {
+          "text": "First, at once",
+          "reveal": {
+            "step": 1,
+            "effect": "appear"
+          }
+        },
+        {
+          "text": "Second, faded in with the first block of this slide.",
+          "reveal": {
+            "step": 2,
+            "effect": "fade"
+          }
+        },
+        {
+          "list": [
+            "Third",
+            "Fourth"
+          ],
+          "reveal": {
+            "by": "items",
+            "step": 3
+          }
+        }
+      ]
+    },
+    {
+      "title": "Each block in its own way",
+      "blocks": [
+        {
+          "chart": {
+            "type": "column",
+            "alt": "Sales by quarter",
+            "data": {
+              "columns": [
+                "Quarter",
+                "North",
+                "South"
+              ],
+              "rows": [
+                [
+                  "Q1",
+                  4,
+                  3
+                ],
+                [
+                  "Q2",
+                  6,
+                  4
+                ],
+                [
+                  "Q3",
+                  7,
+                  6
+                ]
+              ]
+            }
+          },
+          "reveal": "series"
+        },
+        {
+          "list": [
+            "After the chart",
+            "The last point"
+          ],
+          "reveal": "items"
+        }
+      ]
+    },
+    {
+      "title": "A chart by category beside a group",
+      "blocks": [
+        {
+          "chart": {
+            "type": "column",
+            "alt": "Sales by quarter",
+            "data": {
+              "columns": [
+                "Quarter",
+                "North",
+                "South"
+              ],
+              "rows": [
+                [
+                  "Q1",
+                  4,
+                  3
+                ],
+                [
+                  "Q2",
+                  6,
+                  4
+                ],
+                [
+                  "Q3",
+                  7,
+                  6
+                ]
+              ]
+            }
+          },
+          "reveal": "categories"
+        },
+        {
+          "blocks": [
+            {
+              "text": "The first note"
+            },
+            {
+              "text": "The second note"
+            }
+          ],
+          "reveal": "blocks"
+        }
+      ]
+    },
+    {
+      "title": "Three steps in six seconds",
+      "list": [
+        "No click is needed",
+        "The steps share the time",
+        "Then the next slide comes"
+      ],
+      "reveal": {
+        "by": "items",
+        "effect": "fade"
+      },
+      "design": {
+        "advance": {
+          "on": "time",
+          "after": 6
+        }
+      }
+    },
+    {
       "title": "A 3D model",
       "model": "./assets/device.glb"
     },

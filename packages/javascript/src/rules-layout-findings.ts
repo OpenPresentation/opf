@@ -14,6 +14,9 @@ import type { RuleSlide, ValidationRule } from './rule-context.js';
 import { plainText, pointerOfDotted } from './rule-content.js';
 import { type Rec, rec } from './rule-design.js';
 import { slideAdvance, slideClips } from './playback.js';
+import { mathPlaces } from './math-layout.js';
+import { parseMath } from './math.js';
+import { revealIssues } from './reveals.js';
 import { splitWords } from './split-words.js';
 import { type DesignOverride, designPrecedence as precedence, keepOperations, LEGACY_PRECEDENCE_KEYS } from './design-precedence.js';
 import {
@@ -32,6 +35,8 @@ import {
 	tightSpacingRule,
 	designPrecedenceRule,
 	slideTimingRule,
+	mathInvalidRule,
+	revealEmptyRule,
 } from './validation-rule-info.js';
 
 /**
@@ -321,7 +326,7 @@ const tightSpacing: ValidationRule = {
 // ------------------------------------------------------------------ layout-monotony
 
 /** A slide with body content: anything besides the title, subtitle and tag. */
-const hasBody = (slide: RuleSlide): boolean => slide.payloads.some((payload) => ['text', 'list', 'bullets', 'image', 'video', 'views', 'embed', 'model', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'blocks'].some((field) => {
+const hasBody = (slide: RuleSlide): boolean => slide.payloads.some((payload) => ['text', 'list', 'bullets', 'image', 'video', 'views', 'embed', 'model', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'math', 'blocks'].some((field) => {
 	const value = payload.node[field];
 	return value !== undefined && value !== null && !(Array.isArray(value) && value.length === 0) && !(typeof value === 'string' && value.trim() === '');
 }));
@@ -425,4 +430,23 @@ const slideTiming: ValidationRule = {
 		}
 	},
 };
-export const layoutFindingRules: ValidationRule[] = [slideTiming, textShrunk, wordSplit, titleSlideStyleIgnored, designPrecedence, centeredBody, tightSpacing, layoutMonotony];
+/** opf#250: a `reveal` that shows nothing one at a time. */
+const revealEmpty: ValidationRule = {
+	info: revealEmptyRule,
+	run(context) {
+		for (const slide of context.slides) for (const { keys, message, help } of revealIssues(context.document, slide.index)) context.report(revealEmptyRule, { path: `${slide.path}/${keys.join('/')}`, slide, message, help });
+	},
+};
+/** opf#509: an equation OPF cannot read, at the place of the mistake. */
+const mathInvalid: ValidationRule = {
+	info: mathInvalidRule,
+	run(context) {
+		for (const slide of context.slides) for (const { path, tex } of mathPlaces(slide.slide, slide.path)) {
+			const issue = parseMath(tex).issue;
+			if (!issue) continue;
+			const near = tex.slice(issue.at, issue.at + issue.length);
+			context.report(mathInvalidRule, { path, slide, message: `The equation cannot be drawn: ${issue.message.replace(/\.$/, '')} (character ${issue.at + 1}${near.trim() ? `, at "${near}"` : ''}).`, help: 'Correct the LaTeX at that place. docs/math.md lists what an equation can hold.' });
+		}
+	},
+};
+export const layoutFindingRules: ValidationRule[] = [slideTiming, revealEmpty, mathInvalid, textShrunk, wordSplit, titleSlideStyleIgnored, designPrecedence, centeredBody, tightSpacing, layoutMonotony];

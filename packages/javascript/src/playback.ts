@@ -216,9 +216,17 @@ export interface TimelineOptions extends SlideLengthOptions {
   clickSeconds?: number;
   /** How many pages a slide continues on (an overfull slide); its time is split evenly between them. Default 1. */
   pages?: (index: number) => number;
+  /** How many clicks a page of a slide takes to show everything (`reveal`); they share the page's time evenly. Default 0. */
+  steps?: (index: number, page: number) => number;
+  /** The click, from 1, that shows the clip a slide waits for (0: it is there from the start). The clicks up to it take no time, so the clip plays whole. */
+  clipStep?: (index: number) => number;
+}
+/** When each of `count` clicks comes, in milliseconds from the start of a page that lasts `length`: evenly spaced, those up to `first` at the start. */
+export function stepTimes(length: number, count: number, first = 0): number[] {
+  return Array.from({ length: Math.max(0, Math.floor(count)) }, (_, at) => (at < first ? 0 : Math.round((length * (at + 1 - first)) / (count - first + 1))));
 }
 /** One slide on the timeline. Every time is in whole milliseconds from the start; its transition ends at `start`, where its clock begins. */
-export interface TimelineSlide { index: number; transition: { type: SlideTransition["type"]; duration: number }; start: number; end: number; pages: { start: number; end: number }[] }
+export interface TimelineSlide { index: number; transition: { type: SlideTransition["type"]; duration: number }; start: number; end: number; pages: { start: number; end: number; /** When each click comes; absent on a page that shows everything at once. */ steps?: number[] }[] }
 export interface Timeline { slides: TimelineSlide[]; duration: number }
 
 /**
@@ -235,7 +243,12 @@ export function presentationTimeline(presentation: unknown, options: TimelineOpt
     const own = slideTransition(presentation, index, options), duration = out.length === 0 || own.type === "none" ? 0 : ms(own.duration);
     const start = clock + duration, count = Math.max(1, Math.floor(options.pages?.(index) ?? 1)), cut = (page: number) => start + Math.round((length * page) / count);
     clock = start + length;
-    out.push({ index, transition: { type: duration ? own.type : "none", duration }, start, end: clock, pages: Array.from({ length: count }, (_, page) => ({ start: cut(page), end: cut(page + 1) })) });
+    out.push({ index, transition: { type: duration ? own.type : "none", duration }, start, end: clock, pages: Array.from({ length: count }, (_, page) => {
+      const from = cut(page), end = cut(page + 1), clicks = options.steps?.(index, page) ?? 0;
+      if (!(clicks > 0)) return { start: from, end };
+      const { after, hold } = slideAdvance(presentation, index, options), waits = after === "video";
+      return { start: from, end, steps: stepTimes(end - from - (waits ? ms(hold) : 0), clicks, waits ? options.clipStep?.(index) : 0).map((time) => from + time) };
+    }) });
   });
   return { slides: out, duration: clock };
 }

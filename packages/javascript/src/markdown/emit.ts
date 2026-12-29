@@ -17,7 +17,7 @@ export interface LostPart {
   message: string;
 }
 
-const CONTENT = ["text", "list", "bullets", "image", "video", "chart", "table", "code", "metric", "quote", "timeline", "diagram"] as const;
+const CONTENT = ["text", "list", "bullets", "image", "video", "chart", "table", "code", "metric", "quote", "timeline", "diagram", "math"] as const;
 const isContent = (key: string): boolean => (CONTENT as readonly string[]).includes(key);
 const NATIVE_SLIDE = new Set(["id", "type", "layout", "section", "tag", "hidden", "beat", "language", "title", "subtitle", "notes", "blocks", ...CONTENT]);
 
@@ -166,6 +166,7 @@ function metricLines(metric: unknown): string[] | undefined {
 function splitParagraphs(runs: Run[]): Run[][] {
   const out: Run[][] = [[]];
   for (const run of runs) {
+    if (typeof run !== "string" && run.math !== undefined) { out.at(-1)!.push(run); continue; }
     runText(run).split("\n\n").forEach((part, index) => {
       if (index > 0) out.push([]);
       if (part !== "") out.at(-1)!.push(typeof run === "string" ? part : { ...run, text: part });
@@ -230,6 +231,8 @@ function nativeLines(key: string, canon: unknown, marker: string): string[] | un
       return timelineLines(canon);
     case "diagram":
       return diagramLines(canon);
+    case "math":
+      return String(canon).includes("\n") ? ["$$", ...String(canon).split("\n"), "$$"] : [`$$${String(canon)}$$`];
     default:
       return undefined;
   }

@@ -187,6 +187,8 @@ export const CASES = [
 	{ name: 'model-file-type', rule: 'opf/model-file-type', input: deck([{ title: 'T', model: { src: './motor.fbx', alt: 'A motor' } }]) },
 	{ name: 'video-data-uri', rule: 'opf/video-data-uri', input: deck([{ title: 'T', video: { src: 'data:video/mp4;base64,AAAA', title: 'Clip' } }]) },
 	{ name: 'slide-timing', rule: 'opf/slide-timing', input: deck([{ title: 'T', text: 'x', design: { advance: 'time' } }]) },
+	{ name: 'math-invalid', rule: 'opf/math-invalid', input: deck([{ title: 'T', math: 'c = \\fraq{1}{2}' }]) },
+	{ name: 'reveal-empty', rule: 'opf/reveal-empty', input: deck([{ title: 'T', text: 'x', reveal: 'items' }]) },
 	{ name: 'chart-bands-order', rule: 'opf/chart-bands-order', input: deck([{ title: 'T', chart: { type: 'column', data: { columns: ['Quarter', 'Revenue'], rows: [['Q1', 1]] }, bands: [{ to: 20 }, { to: 10 }] } }]) },
 	{ name: 'chart-bands-unsupported', rule: 'opf/chart-bands-unsupported', input: deck([{ title: 'T', chart: { type: 'pie', data: { columns: ['Quarter', 'Revenue'], rows: [['Q1', 1]] }, bands: [{ to: 10 }] } }]) },
 	{ name: 'metric-gauge-range', rule: 'opf/metric-gauge-range', input: deck([{ title: 'T', metric: { label: 'Utilization', value: 1.2, gauge: { max: 1 } } }]) },

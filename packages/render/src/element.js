@@ -9,6 +9,7 @@ import { loadPreviewFonts } from "./preview-fonts.js";
 import { toSvg } from "./svg.js";
 import { drawnFaces } from "./drawn-faces.js";
 import { selectSlides, slideArguments } from "./slide-sources.js";
+import { deckNames } from "@openpresentation/opf";
 import { continuationPages, continueOverfull } from "@openpresentation/opf/pagination";
 
 export { DeckError } from "./deck-runtime.js";
@@ -443,7 +444,7 @@ function createElementClass() {
       parts.status.className = `status${this.#state === "error" ? " error" : ""}`;
       parts.status.setAttribute("role", this.#state === "error" ? "alert" : "status");
       parts.status.textContent = this.#state === "error" ? this.#error?.message ?? "The deck could not be loaded." : loading ? "Loading slides\u2026" : "";
-      parts.deck.setAttribute("aria-label", this.getAttribute("label") || plainText(this.#deck?.name) || "Presentation");
+      parts.deck.setAttribute("aria-label", this.getAttribute("label") || plainText(deckNames(this.#deck).name) || "Presentation");
     }
 
     #sync() { if (this.#built) { this.#renderState(); if (this.#state === "ready") this.#show({ announce: false }); } }

@@ -7,6 +7,15 @@ import {drawingObject, readSlideTheme} from './background-import.js';
 import {readBackgroundColor} from './background.js';
 import {nativeRunLanguage, nativeRunStyle, mergeNativeRunProperties, nativeTypeface} from './native-text-style.js';
 import {nativeAutofit, scaledNativeRun, reportNativeAutofit} from './native-autofit.js';
+import {mathText} from './code-provenance.js';
+
+/** An equation OPF cannot take (readMath left it in its mc:AlternateContent) is read by its words: the fallback's runs, else its own letters. */
+const equationWords = node => {
+  const alternate = node['mc:AlternateContent'], zones = nodes(alternate, 'mc:Choice').flatMap(choice => nodes(choice['mc:Choice'], 'a14:m'));
+  if (!zones.length) return [node];
+  const runs = nodes(alternate, 'mc:Fallback').flatMap(fallback => nodes(fallback['mc:Fallback'], 'a:r'));
+  return runs.some(run => text(child(run['a:r'], 'a:t'))) ? runs : [{'a:r': [{'a:t': [{'#text': mathText(zones.flatMap(zone => zone['a14:m']))}]}]}];
+};
 
 const parser = new XMLParser({ignoreAttributes:false, attributeNamePrefix:'', preserveOrder:true, parseAttributeValue:false, parseTagValue:false, trimValues:false, htmlEntities:true});
 const nodes = (tree, tag) => (tree ?? []).filter(node => Object.hasOwn(node, tag));
@@ -200,7 +209,7 @@ export function nativeBodyReader(slidePath, archive, relationships, report, extr
       let runIndex = 0;
       // LH-118: a right-to-left deck's paragraph without a letter (a number such as "+16%") is exported left to right, its number an en-US run.
       const letterless = extras.rtlDeck === true && !/[\p{L}\p{Nl}]/u.test(nodes(content, 'a:r').map(node => text(child(node['a:r'], 'a:t'))).join(''));
-      for (const node of content) {
+      for (const node of content.flatMap(equationWords)) {
         const tag = ['a:r','a:fld','a:br'].find(name => Object.hasOwn(node, name));
         if (!tag) continue;
         const path = `shapes.${index}.paragraphs.${paragraphIndex}.runs.${runIndex++}`;

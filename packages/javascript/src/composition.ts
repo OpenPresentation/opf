@@ -134,6 +134,7 @@ export type {CodeHighlightBand, CodeHighlightColors, CodeHighlightEntry, CodeHig
 export {layoutWatermark} from './watermark.js';
 export type {WatermarkTextLayout, WatermarkTextOptions} from './watermark.js';
 export {PATTERN_PRESETS, PATTERN_PRESET_ALIASES, PATTERN_TILE_SIZE, patternBitmap, patternRuns, resolvePatternPreset} from './pattern-fills.js';
+import {isMathSign,MATH_DISPLAY_SCALE,MATH_SIGNS,mathBox,slideWithMath,withEquations,type MathBox} from './math-layout.js';
 import {CAPTIONABLE_FIELDS,CITATION_MARKER_RAISE,CITATION_MARKER_SCALE,FOOTNOTE_MAX_RATIO,annotationText,layoutCaption,runInHeading,layoutFootnotes,slideCitations,type ComposedCaption,type ComposedFootnotes,type RichText} from './annotations.js';
 export {CAPTIONABLE_FIELDS,CAPTION_FONT_RATIO,CAPTION_MAX_RATIO,CITATION_MARKER_RAISE,CITATION_MARKER_SCALE,FOOTNOTE_MAX_RATIO,RUN_IN_HEADING_CHARS,annotationText,captionSettings,citationMarkerText,collectCitations,layoutCaption,layoutFootnotes,referencesSlide,runInHeading,slideCitations,walkCitationRuns} from './annotations.js';
 import {highlightDiagram,layoutDiagram,type ComposedDiagram,type DiagramIssue,type DiagramMeasure} from './diagram.js';
@@ -150,7 +151,7 @@ import {ICON_VIEWBOX,chipColors,documentIcons,groundChipColors,iconChipSpec,icon
 import { displayTracks, letterSpacingDropped } from './text-letter-spacing.js';
 export {expandPictures,parsePictureName,resolvePicture} from './pictures.js';
 export {CHIP_TEXT_MIN_CONTRAST,ICON_CHIP_TINT,ICON_MIN_CONTRAST,ICON_VIEWBOX,chipColors,documentIcons,embedIcons,ensureIcons,groundChipColors,iconChipSpec,iconColors,iconLookSpec,iconName,mergeIconChips,numberBadgeColors,iconFromSvg,iconPathCommands,iconPathData,iconsPending,nearIconNames,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconOptions,type IconPaint,type IconPart,type IconReference,type IconResolution,type IconSetIcon,type IconSetLoader,type IconSetRecord,type ResolvedIcon} from './icons.js';
-export {DIAGRAM_BORDER_MIN_CONTRAST,DIAGRAM_LINE_MIN_CONTRAST,DIAGRAM_MAX_EDGES,DIAGRAM_SHAPE_FAMILIES,DIAGRAM_SECONDARY_FLOOR,DIAGRAM_SOURCE_LIMIT,DIAGRAM_SURFACE_ALT_MIX,DIAGRAM_SURFACE_MIX,DIAGRAM_SYNTAXES,checkDiagram,diagramPalette,diagramParts,diagramPayload,diagramsPending,ensureDiagrams,highlightDiagram,layoutDiagram,paintDiagram,paintDiagramGroup} from './diagram.js';
+export {DIAGRAM_BORDER_MIN_CONTRAST,DIAGRAM_LINE_MIN_CONTRAST,DIAGRAM_MAX_EDGES,DIAGRAM_SHAPE_FAMILIES,DIAGRAM_SECONDARY_FLOOR,DIAGRAM_SOURCE_LIMIT,DIAGRAM_SURFACE_ALT_MIX,DIAGRAM_SURFACE_MIX,DIAGRAM_SYNTAXES,checkDiagram,diagramPalette,diagramParts,diagramHighlightNameIssues,diagramPayload,diagramsPending,ensureDiagrams,highlightDiagram,layoutDiagram,paintDiagram,paintDiagramGroup} from './diagram.js';
 export {DIAGRAM_HIGHLIGHT_FAMILIES,DIAGRAM_HIGHLIGHT_TOKENS,diagramHighlightColors,diagramHighlightLink,diagramHighlightOf,markDiagramHighlight,type DiagramHighlight,type DiagramHighlightColors,type DiagramHighlightIssue} from './diagram-highlight.js';
 export type {ComposedDiagram,DiagramIssue,DiagramLinkPart,DiagramPart,DiagramParts,DiagramLayoutOptions,DiagramMeasure,DiagramPalette,DiagramPaletteInput,DiagramPayload,DiagramSyntax} from './diagram.js';
 export {DOT_LAYOUT_ENGINES,DOT_SHAPES,dotToMermaid,type DotIssue,type DotTranslation} from './diagram-dot.js';
@@ -441,7 +442,8 @@ export function textWidthMeasurer(style: TextStyle, measurement?: TextMeasuremen
   // Without a host measurement a monospace family is measured on its 0.6 em cells: the proportional estimate is about
   // 15% short for code, so a code line it accepted ran past its panel once drawn in the bundled Roboto Mono.
   const base: MeasureTextWidth = !measurement ? isMonospaceFamily(style.fontFamily) ? measureMonospaceText : measureText : (text, size) => {
-    const width = measurement.measure(text, size, style);
+    // opf#509: no font is asked for the sign that stands for an equation.
+    const width = measurement.measure(isMathSign(text) ? text.replace(MATH_SIGNS, '0') : text, size, style);
     if (!Number.isFinite(width) || width < 0) throw new RangeError('Text measurement must return a finite, nonnegative width.');
     return width;
   };
@@ -5140,6 +5142,8 @@ export interface RichTextRun {
   cite?: string | string[];
   /** RR-34: an inline footnote for this run (a marker follows the run; the note is listed in the slide's footnote area). */
   footnote?: string | (string | RichTextRun)[];
+  /** opf#509: the run is an equation (LaTeX); its `text` is then the one sign that stands for it (MATH_SIGN). `display`: it is a block of its own. */
+  math?: string; display?: boolean;
 }
 export interface RichTextFragment {
   /**
@@ -5147,7 +5151,9 @@ export interface RichTextFragment {
    * superscript citation/footnote number drawn after a run that cites or carries a footnote (RR-34): it
    * has no source range (`start === end === run.text.length`), so run indexes and offsets never shift.
    */
-  kind?: 'tab' | 'marker';
+  kind?: 'tab' | 'marker' | 'math';
+  /** The equation of a fragment of kind `math`: its size and drawing for 1 em; `fontSize` is the size it is drawn at. */
+  math?: MathBox;
   text: string; runIndex: number; start: number; end: number;
   x: number; width: number; fontSize: number; baselineShift: number;
   /** A marker, superscript or subscript: the size of the text it belongs to, which the exporter writes; PowerPoint itself draws a raised or lowered run at 2/3 of it. `fontSize` is the size drawn here. */
@@ -5213,6 +5219,8 @@ export function runCaps(style: TextStyle, run: Pick<RichTextRun, 'caps'>): TextS
   const { caps: _caps, smallCaps: _small, ...rest } = style;
   return caps === 'all' ? { ...rest, caps: true } : caps === 'small' ? { ...rest, smallCaps: true } : rest;
 }
+/** The space kept free above and below an equation in a line, in em of its size: PowerPoint draws equations a little taller than the preview. */
+const MATH_CLEARANCE = 0.12;
 /** Fit mixed styles without flattening font metrics. Run fontSize is in points. */
 export function fitRichText(input: readonly (string | RichTextRun)[], box: LayoutBox, requestedSize = PROSE_NOMINAL_SIZE, minFontSizePx = 16, options: RichTextOptions = {style:{fontFamily:'sans-serif',fontWeight:400}}): RichTextFit {
   if (![box.width,box.height,requestedSize,minFontSizePx].every(value=>Number.isFinite(value)&&value>0)) throw new RangeError('Rich text dimensions and font sizes must be finite and positive.');
@@ -5341,6 +5349,11 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
         const text=whole.slice(a,b),normalSize=entry.run.fontSize!==undefined?entry.run.fontSize*4/3*ratio:fontSize;
         const script=entry.run.superscript||entry.run.subscript;
         const size=script?paint(normalSize*0.7):paint(normalSize),nominal=script?{nominalSize:paint(normalSize)}:{},baselineShift=entry.run.superscript?-normalSize*.35:entry.run.subscript?normalSize*.2:0;
+        if(entry.run.math!==undefined&&text===entry.run.text){
+          const box=mathBox(entry.run.math,entry.run.display===true),mathSize=entry.run.display===true?paint(normalSize*MATH_DISPLAY_SCALE):size,width=box.width*mathSize;
+          result.push({kind:'math',math:box,text,runIndex:entry.runIndex,start:0,end:text.length,x,width,fontSize:mathSize,baselineShift,style:entry.style,run:entry.run});
+          x+=width;continue;
+        }
         const measure=measurerOf(entry.style);
         let cursor=0;
         for(const [index,segment] of text.split('\t').entries()) {
@@ -5408,7 +5421,7 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
       // FR-13: an authored line spacing's less one em.
       const lead=spacing!==undefined?spacing-1:tight?DISPLAY_LINE_PITCH-1:.22;
       if(paragraphGap&&rangeIndex>0&&/[\r\n]/.test(whole[range.start-1]??''))y+=paragraphGap;
-      const parts=fragments(range.start,range.end),shown=hung.get(rangeIndex)??range.end,base=paragraphSizes[rangeIndex]!,ascent=Math.max(base,...parts.map(part=>part.fontSize-part.baselineShift)),descent=Math.max(base*lead,...parts.map(part=>part.fontSize*lead+part.baselineShift));
+      const parts=fragments(range.start,range.end),shown=hung.get(rangeIndex)??range.end,base=paragraphSizes[rangeIndex]!,ascent=Math.max(base,...parts.map(part=>(part.math?(part.math.ascent+MATH_CLEARANCE)*part.fontSize:part.fontSize)-part.baselineShift)),descent=Math.max(base*lead,...parts.map(part=>part.math?(part.math.descent+MATH_CLEARANCE)*part.fontSize+part.baselineShift:part.fontSize*lead+part.baselineShift));
       // The whitespace that ends a soft-wrapped line hangs at the wrap, fit or not: drawing aligns the line by its glyphs (TextLineSource.hang).
       const advance=parts.reduce((sum,p)=>sum+p.width,0),soft=rangeIndex<ranges.length-1&&!/[\r\n]/.test(whole[range.end]??'\n');
       const hang=soft?hangingAdvance(parts,(kept,index)=>textWidthMeasurer(parts[index]!.style,options.textMeasurement)(kept,parts[index]!.fontSize)):0;
@@ -5484,7 +5497,7 @@ function runLineInk(fit: { richLines: readonly RichTextLine[] }, textMeasurement
     let outline: LayoutBox | null = null;
     for (const fragment of line.fragments) {
       if (fragment.kind === 'tab') continue;
-      const bounds = measureTextOutline(inkText(fragment.text, line), fragment.fontSize, fragment.style, textMeasurement);
+      const bounds = fragment.math ? { x: 0, y: -fragment.math.ascent * fragment.fontSize, width: fragment.width, height: (fragment.math.ascent + fragment.math.descent) * fragment.fontSize } : measureTextOutline(inkText(fragment.text, line), fragment.fontSize, fragment.style, textMeasurement);
       if (!bounds) continue;
       const next: LayoutBox = { ...bounds, x: fragment.x + bounds.x, y: fragment.baselineShift + bounds.y };
       if (!outline) outline = next;
@@ -6314,12 +6327,14 @@ function measureTableLayout(value: unknown, box: LayoutBox, options: TableLayout
   const demand=(cell:typeof cells[number])=>{
     const measure=measureText(cell),size=cellSize(cell)*cellBase(cell)/requested;
     let widest=0,longest=0;
+    // opf#509: an equation is as wide as it is drawn, for the line and for the words.
+    const lineWidth=withEquations(cell.value,measure),wordWidth=withEquations(cell.value,measure);
     for(const line of flatten(cell.value).split(/\r\n|\r|\n/)){
-      longest=Math.max(longest,measure(line.replace(/\t/g,'    '),size));
+      longest=Math.max(longest,lineWidth(line.replace(/\t/g,'    '),size));
       for(const word of proseWords(line).map(entry=>entry.text)){
         if(!word)continue;
         // Text without word spaces (Han, kana, Thai ...) breaks between characters: its smallest piece is one character.
-        widest=Math.max(widest,UNSPACED_SCRIPT.test(word)?Math.max(...[...word].map(character=>measure(character,size))):measure(word,size));
+        widest=Math.max(widest,UNSPACED_SCRIPT.test(word)?Math.max(...[...word].map(character=>wordWidth(character,size))):wordWidth(word,size));
       }
     }
     const padding=horizontalPadding(cell),slack=.5*scale;
@@ -7119,7 +7134,7 @@ function entryBlocks(blocks: readonly unknown[]): boolean {
 // headings where its rows hug their content (CENTER). Siblings keep one size (LH-43). A stacked record (statement, quote, closing)
 // already centers its message.
 /** The slide fields that never hold a body icon: notes, overlays (`shapes`), design and the slide's metadata. */
-const NON_BODY_FIELDS = new Set(['id', 'language', 'type', 'beat', 'layout', 'design', 'shapes', 'notes', 'section', 'hidden', 'composition', 'extensions']);
+const NON_BODY_FIELDS = new Set(['id', 'language', 'type', 'beat', 'layout', 'design', 'shapes', 'notes', 'section', 'hidden', 'locked', 'reveal', 'composition', 'extensions']);
 /** LH-102: whether a body field of the slide (a list entry, a block, a metric) names an `icon`, read from the fields, not from its text. */
 function bodyIcons(input: unknown): boolean {
   const walk = (value: unknown): boolean => Array.isArray(value) ? value.some(walk)
@@ -7427,6 +7442,9 @@ function composeSlideAfresh(input: unknown, options: ComposeSlideOptions): Slide
   // opf#1865: a slide's `views` compose as the view shown, the first unless the host lowered another (selectViews); the paths stay the author's.
   const views = slideWithViews(input, `slides.${options.slideIndex ?? 0}`);
   if (views) input = views.slide;
+  // opf#509: an equation is one sign of a text to layout, and a block that is an equation a text that holds only that.
+  const math = slideWithMath(input, `slides.${options.slideIndex ?? 0}`), authored = math ? input : undefined;
+  if (math) input = math.slide;
   // OPF 0.38.2: a slide taller than it is wide stacks what its layout sets side by side (stackedLayout).
   const beside = options;
   if ((options.height ?? 720) > (options.width ?? 1280) && options.layout !== undefined) options = { ...options, layout: stackedForSlide(input, options) } as ComposeSlideOptions;
@@ -7447,6 +7465,7 @@ function composeSlideAfresh(input: unknown, options: ComposeSlideOptions): Slide
     if (!bodyReadability(whole, options).splitValues.size && overflowCount(whole) <= overflowCount(result)) result = whole;
   }
   if (cells) rewritePaths(result, cells.path, authoredObjects(input));
+  if (math) rewritePaths(result, math.path, authoredObjects(authored, authoredObjects(input)));
   if (views) rewritePaths(result, views.path, authoredObjects(input));
   addBlockRules(input, result, options);
   return result;
@@ -17782,3 +17801,6 @@ export { allocateRows, gridFlowShape, LIST_WHOLE_ENTRIES, listColumnBreaks, list
 export { THEME_DESIGN_KEYS, resolveFurnitureContent } from './design-hints.js';
 export { isTitleRule, normalizeBlockRule, normalizeTitleRule, RULE_BOUNDS, type BlockRulePosition, type BlockRuleSpec, type RulePosition, type TitleRuleSpec } from './title-rule.js';
 export { FEATURED_LABEL_MAX_CHARACTERS, FEATURED_LABEL_MAX_WORDS, FEATURED_MARK_MAX_CHARACTERS, FEATURED_MAX_CELLS, featuredCells, type FeaturedCells, type FeaturedKind } from './featured-cards.js';
+// opf#509: equations, for the engines that draw and write them.
+export { hasMath, isMathSign, lowerMath, MATH_DISPLAY_SCALE, MATH_SIGN, MATH_SIGNS, mathBox, mathEngine, registerMathEngine, slideWithMath, type DrawnMath, type MathBox, type MathEngine } from './math-layout.js';
+export { mathDraws, mathSignToTex, mathToMathML, mathToText, parseMath, type MathNode, type ParsedMath } from './math.js';

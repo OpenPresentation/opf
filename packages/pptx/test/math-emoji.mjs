@@ -1,7 +1,7 @@
 // FF-45: Cambria Math and Segoe UI Emoji in the PPTX. Export writes the chosen family and the authors' characters unchanged
 // (emoji ZWJ sequences, flags, keycaps and variation selectors; math alphanumerics and operators), whatever face the preview
-// substitutes. Import keeps emoji intact, and an OMML equation (an a14:m math zone, which OPF cannot model) is imported as
-// its fallback text with a `math-equation-flattened` diagnostic rather than dropped silently.
+// substitutes. Import keeps emoji intact, and an OMML equation (an a14:m math zone) is imported as `math`, and one OPF
+// cannot write in LaTeX as its fallback text with a `math-equation-flattened` diagnostic rather than dropped silently.
 import assert from 'node:assert/strict';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
@@ -37,33 +37,40 @@ for (const [family, title, text] of [['Segoe UI Emoji', `Launch ${EMOJI.join(' '
 }
 
 // 2. Import of a native OMML equation. PowerPoint writes an equation paragraph as mc:AlternateContent whose mc:Choice holds the
-// a14:m math zone (m:oMathPara) and whose mc:Fallback holds plain runs. OPF has no equation model: the fallback text is imported
-// and the lost layout is diagnosed. Without fallback runs the equation's m:t text is imported in order.
+// a14:m math zone (m:oMathPara) and whose mc:Fallback holds plain runs. opf#509: it is read as `math`. One with a part
+// OPF does not know imports its fallback text, and the lost layout is diagnosed; without fallback runs its m:t text is imported in order.
 const base = unzipSync(await toPptx(deck('Cambria Math', 'Equation', 'Body'), options));
 const xml = strFromU8(base['ppt/slides/slide1.xml']);
 const titleRun = xml.match(/<a:r>(?:(?!<\/a:r>).)*?<a:t>Equation<\/a:t><\/a:r>/s)?.[0];
 assert.ok(titleRun, 'the exported title run is found');
 const omml = '<m:oMathPara xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><m:oMath><m:f><m:num><m:r><m:t>a</m:t></m:r></m:num><m:den><m:r><m:t>b</m:t></m:r></m:den></m:f><m:r><m:t>+</m:t></m:r><m:rad><m:deg/><m:e><m:r><m:t>x</m:t></m:r></m:e></m:rad></m:oMath></m:oMathPara>';
-const zone = fallback => `<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" Requires="a14"><a14:m>${omml}</a14:m></mc:Choice><mc:Fallback>${fallback}</mc:Fallback></mc:AlternateContent>`;
-const withZone = fallback => { const entries = unzipSync(zipSync(base)); entries['ppt/slides/slide1.xml'] = strToU8(xml.replace(titleRun, zone(fallback))); return zipSync(entries); };
+const unknown = omml.replace('<m:r><m:t>+</m:t></m:r>', '<m:r><m:t>+</m:t></m:r><m:r><m:t>漢</m:t></m:r>');
+const zone = (fallback, omml = unknown) => `<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" Requires="a14"><a14:m>${omml}</a14:m></mc:Choice><mc:Fallback>${fallback}</mc:Fallback></mc:AlternateContent>`;
+const withZone = (fallback, omml) => { const entries = unzipSync(zipSync(base)); entries['ppt/slides/slide1.xml'] = strToU8(xml.replace(titleRun, zone(fallback, omml))); return zipSync(entries); };
+{
+  const diagnostics = [];
+  const imported = await fromPptx(withZone(titleRun, omml), {onDiagnostic: item => diagnostics.push(item)});
+  assert.deepEqual(imported.slides[0].title, [{math: '\\frac{a}{b}+\\sqrt{x}'}]);
+  assert.ok(!diagnostics.some(item => item.code === 'math-equation-flattened'));
+}
 {
   const diagnostics = [];
   const imported = await fromPptx(withZone(titleRun.replace('<a:t>Equation</a:t>', '<a:t>a/b+√x</a:t>')), {onDiagnostic: item => diagnostics.push(item)});
   assert.equal(imported.slides[0].title, 'a/b+√x', 'the fallback text is imported');
   const flattened = diagnostics.filter(item => item.code === 'math-equation-flattened');
   assert.equal(flattened.length, 1);
-  assert.deepEqual([flattened[0].path, /1 OMML equation \(a14:m\)/.test(flattened[0].message), /no equation model/.test(flattened[0].message)], ['slides.0', true, true]);
+  assert.deepEqual([flattened[0].path, /1 OMML equation \(a14:m\)/.test(flattened[0].message), /cannot write in LaTeX/.test(flattened[0].message)], ['slides.0', true, true]);
 }
 {
   const diagnostics = [];
   const imported = await fromPptx(withZone(''), {onDiagnostic: item => diagnostics.push(item)});
-  assert.equal(imported.slides[0].title, 'ab+x', 'without fallback runs the m:t text is imported in order');
+  assert.equal(imported.slides[0].title, 'ab+漢x', 'without fallback runs the m:t text is imported in order');
   assert.equal(diagnostics.filter(item => item.code === 'math-equation-flattened').length, 1);
 }
 // The ordered reader (provenance and furniture) agrees with the keyed one.
 const paragraphs = nativeShapeParagraphs(xml.replace(titleRun, zone('')));
 const equation = paragraphs.flat().find(paragraph => paragraph.math);
-assert.deepEqual(equation && {text: equation.text, math: equation.math}, {text: 'ab+x', math: {zones: 1, text: 'ab+x'}});
+assert.deepEqual(equation && {text: equation.text, math: equation.math}, {text: 'ab+漢x', math: {zones: 1, text: 'ab+漢x'}});
 // Before FF-45 the paragraph was dropped silently: no run under a:p, nothing read, no diagnostic. The reader never reports a math zone where there is none.
 assert.ok(nativeShapeParagraphs(xml).flat().every(paragraph => !paragraph.math));
-console.log(`PPTX math and emoji: ${EMOJI.length} emoji sequences and the math corpus exported with their chosen families and characters; OMML equations import as fallback text with a diagnostic.`);
+console.log(`PPTX math and emoji: ${EMOJI.length} emoji sequences and the math corpus exported with their chosen families and characters; OMML equations import as math, or as fallback text with a diagnostic.`);

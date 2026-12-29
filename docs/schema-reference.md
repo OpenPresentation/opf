@@ -30,6 +30,9 @@ This reference documents the author-facing shape of a complete `*.opf.json` pres
 | `design` | no | `ref:Design` | Optional design system covering theme, color scheme, font scheme, dimensions, background, logo, watermark, header, and footer applied to the deck. When omitted, engines use their default design configuration. |
 | `variables` | no | `ref:Variables` | Optional named variables: deck colors referenced as 'var:<id>' (the original use), and typed content variables (text, number, date, image, url, list) referenced inline as '{{<id>}}' or whole as 'var:<id>'. Variables a... |
 | `template` | no | `boolean` | Marks this document as a template: an incomplete OPF file. A template declares variables (top-level 'variables') and references them from content, and may leave required variables unfilled; validation then reports the... |
+| `version` | no | `integer` | A number raised with every change to this deck. On a template it lets a tool say that a deck was filled from version 3 and the template is now at 4: a filled deck records it as 'madeFrom.templateVersion' and does not... |
+| `madeFrom` | no | `ref:MadeFrom` |  |
+| `locked` | no | `ref:Locked` | Locks the whole deck: see Locked. Variables can still be filled in, and a slide opens itself again with 'locked': false. Slides cannot be added, deleted or moved in a locked deck. |
 | `narrative` | no | `ref:CatalogReference` | The deck's narrative plan, by reference: a bare narratives id ('classic-story') or 'name:id' for a record of a named catalogs group ('acme:founder-pitch'). The deck holds only this pointer; the plan (the arc, its beat... |
 | `slides` | yes | `array<ref:Slide>` | Ordered array of slides that make up the presentation. |
 | `references` | no | `array<ref:Reference>` | Sources that text runs cite with 'cite'. Ids are unique. A cited reference is listed in the footnote area of every slide that cites it, with a marker number assigned per deck in order of first use; a reference no run... |
@@ -407,6 +410,65 @@ _No named properties._
 | `darken` | no | `number` | Share of the way to black, 0 to 1. 0.25 is PowerPoint's "Darker 25%". |
 
 
+### Locked
+
+- Type: `enum:true | design | false`
+- Required fields: none
+- Purpose: What a tool lets people change. true: nothing but the values of the deck's variables. 'design': the words and numbers, but not the look, the kind of content or its place. false: everything, inside a part that is locked. The nearest setting counts: block, group, slide, deck. The editor, the command line and agents refuse a change to a locked part and say why; PowerPoint files carry the lock. Anyone can still take the setting out of the file, so a host that needs real protection checks edits on...
+
+_No named properties._
+
+
+### RevealEffect
+
+- Type: `enum:fade | appear | wipe`
+- Required fields: none
+- Purpose: How a part arrives. Absent: 'fade'. A viewer who asks for less motion sees it appear with no effect.
+
+_No named properties._
+
+
+### SlideReveal
+
+- Type: `oneOf:ref:RevealBy / object`
+- Required fields: none
+- Purpose: Shows the slide a part at a time while it is presented, one click for each part. 'items' shows the points of its lists and the events of its timelines, a point together with the points nested under it; 'blocks' shows each block in turn; 'series' and 'categories' build its charts. Everything else, the title included, is there from the start. A string is shorthand for { "by": value }. PDFs, pictures, thumbnails and printed pages show the finished slide. On a slide that moves on by itself (desig...
+
+_No named properties._
+
+
+### RevealBy
+
+- Type: `enum:items | blocks | series | categories`
+- Required fields: none
+- Purpose: What appears with each click: the points of lists and timelines, blocks, or a chart's series or categories. Column, bar, line, area, radar, scatter and combo charts can appear by series; column, bar, pie and doughnut charts by category. Another chart appears as a whole.
+
+_No named properties._
+
+
+### BlockReveal
+
+- Type: `oneOf:ref:RevealBy / object`
+- Required fields: none
+- Purpose: When this block appears while its slide is presented, and whether it appears in parts. Without 'by' the block appears as a whole. Without 'step' it takes the next click in the order the slide is written. A string is shorthand for { "by": value }. See SlideReveal.
+
+_No named properties._
+
+
+### MadeFrom
+
+- Type: `object`
+- Required fields: none
+- Purpose: Where a filled deck came from: its template and its line of the data. 'opf fill' writes it, and 'opf refresh' reads it to bring in new numbers, or a newer version of the template, while every edit of the slides stays. The values themselves are in 'variables'. No tool refreshes a deck by itself.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `template` | no | `string` | The template's file, relative to this deck, or its web address. |
+| `templateVersion` | no | `integer` | The template's 'version' when this deck was filled. |
+| `data` | no | `string` | The data file the values came from, relative to this deck, or its web address. |
+| `row` | no | `oneOf:object / integer` | Which line of the data file belongs to this deck: the value of a column that differs in every line, such as { "client": "Globex" }, or the line's position from 1 when no column tells the lines apart. |
+
+
 ### Variables
 
 - Type: `object`
@@ -436,6 +498,7 @@ _No named properties._
 | `type` | yes | `const:"color"` | Variable kind. One of color, text, number, date, image, url or list. |
 | `value` | no | `ref:HexColor` | Hex color this variable resolves to. |
 | `required` | no | `boolean` | Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot:... |
+| `keep` | no | `boolean` | true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use. |
 | `label` | no | `string` | Optional short human label for forms and fill panels. |
 | `description` | no | `string` | Optional prose describing what the variable is for, surfaced by pickers, fill forms and agents. |
 | `example` | no | `ref:HexColor` | Illustrative color shown in fill forms and used when a template is previewed with examples. Never written to output. |
@@ -452,6 +515,7 @@ _No named properties._
 | `type` | yes | `const:"text"` | Variable kind. One of color, text, number, date, image, url or list. |
 | `value` | no | `oneOf:string / array<ref:TextRun>` | Text this variable resolves to: a plain string, or TextRun[] for rich text. |
 | `required` | no | `boolean` | Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot:... |
+| `keep` | no | `boolean` | true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use. |
 | `label` | no | `string` | Optional short human label for forms and fill panels. |
 | `description` | no | `string` | Optional prose describing what the variable is for, surfaced by pickers, fill forms and agents. |
 | `example` | no | `oneOf:string / array<ref:TextRun>` | Illustrative text shown in fill forms and used when a template is previewed with examples. Never written to output. |
@@ -471,6 +535,7 @@ _No named properties._
 | `type` | yes | `const:"number"` | Variable kind. One of color, text, number, date, image, url or list. |
 | `value` | no | `number` | Number this variable resolves to. |
 | `required` | no | `boolean` | Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot:... |
+| `keep` | no | `boolean` | true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use. |
 | `label` | no | `string` | Optional short human label for forms and fill panels. |
 | `description` | no | `string` | Optional prose describing what the variable is for, surfaced by pickers, fill forms and agents. |
 | `example` | no | `number` | Illustrative number shown in fill forms and used when a template is previewed with examples. Never written to output. |
@@ -497,6 +562,7 @@ _No named properties._
 | `type` | yes | `const:"date"` | Variable kind. One of color, text, number, date, image, url or list. |
 | `value` | no | `string` | ISO calendar date (YYYY-MM-DD) this variable resolves to. |
 | `required` | no | `boolean` | Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot:... |
+| `keep` | no | `boolean` | true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use. |
 | `label` | no | `string` | Optional short human label for forms and fill panels. |
 | `description` | no | `string` | Optional prose describing what the variable is for, surfaced by pickers, fill forms and agents. |
 | `example` | no | `string` | Illustrative ISO date shown in fill forms and used when a template is previewed with examples. Never written to output. |
@@ -515,6 +581,7 @@ _No named properties._
 | `type` | yes | `const:"image"` | Variable kind. One of color, text, number, date, image, url or list. |
 | `value` | no | `ref:Asset` | Image source this variable resolves to. |
 | `required` | no | `boolean` | Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot:... |
+| `keep` | no | `boolean` | true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use. |
 | `label` | no | `string` | Optional short human label for forms and fill panels. |
 | `description` | no | `string` | Optional prose describing what the variable is for, surfaced by pickers, fill forms and agents. |
 | `example` | no | `ref:Asset` | Illustrative image source shown in fill forms and used when a template is previewed with examples. Never written to output. |
@@ -532,6 +599,7 @@ _No named properties._
 | `type` | yes | `const:"url"` | Variable kind. One of color, text, number, date, image, url or list. |
 | `value` | no | `string` | Link target this variable resolves to. |
 | `required` | no | `boolean` | Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot:... |
+| `keep` | no | `boolean` | true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use. |
 | `label` | no | `string` | Optional short human label for forms and fill panels. |
 | `description` | no | `string` | Optional prose describing what the variable is for, surfaced by pickers, fill forms and agents. |
 | `example` | no | `string` | Illustrative link shown in fill forms and used when a template is previewed with examples. Never written to output. |
@@ -549,6 +617,7 @@ _No named properties._
 | `type` | yes | `const:"list"` | Variable kind. One of color, text, number, date, image, url or list. |
 | `value` | no | `array<string>` | Entries this variable resolves to. |
 | `required` | no | `boolean` | Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot:... |
+| `keep` | no | `boolean` | true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use. |
 | `label` | no | `string` | Optional short human label for forms and fill panels. |
 | `description` | no | `string` | Optional prose describing what the variable is for, surfaced by pickers, fill forms and agents. |
 | `example` | no | `array<string>` | Illustrative entries shown in fill forms and used when a template is previewed with examples. Never written to output. |
@@ -1186,7 +1255,7 @@ _No named properties._
 | --- | --- | --- | --- |
 | `id` | no | `string` | Optional stable identifier for the slide within the document. Use when another system needs to reference a slide across edits, comments, generation state, exports, or narrative tooling. Slide order is defined by the s... |
 | `language` | no | `oneOf:ref:LanguageTag / ref:Language` | Language of this slide, overriding the presentation language. Accepts the same BCP-47 tag or inline Language object as the presentation. Omission inherits the deck language. Direction, script fonts, quotation marks, l... |
-| `type` | no | `enum:text \| list \| image \| chart \| table \| video \| views \| embed \| model \| code \| metric \| quote \| timeline \| diagram` | Optional full-slide content kind. When omitted, engines infer the kind from root payload fields. |
+| `type` | no | `enum:text \| list \| image \| chart \| table \| video \| views \| embed \| model \| code \| metric \| quote \| timeline \| diagram \| math` | Optional full-slide content kind. When omitted, engines infer the kind from root payload fields. |
 | `beat` | no | `oneOf:string / array<string>` | Optional reference to one or more beats of the deck's narrative (each value is the id of a beat in the narrative record that the root 'narrative' resolves to). A single string declares the slide's primary beat; an arr... |
 | `layout` | no | `ref:CatalogReference` | Optional layout: a layouts reference, a bare id ('pillars') or 'name:id' ('acme:hero'). When omitted, the slide is composed with no layout record: engines arrange title, subtitle, tag and content automatically, a slid... |
 | `title` | no | `oneOf:string / array<ref:TextRun>` | Slide-level title content. A v2 layout renders this in its title heading area, or an implicit heading row when that area is absent. Use a string for plain text or TextRun[] for inline rich text (a colored word, bold,... |
@@ -1209,6 +1278,7 @@ _No named properties._
 | `quote` | no | `oneOf:string / ref:Quote` | Full-slide quote payload. A string is shorthand for { "text": value }; object form carries optional attribution and source metadata. Presence of this field infers type 'quote'. |
 | `timeline` | no | `ref:Timeline` | Full-slide timeline payload. An array is shorthand for { "events": value }; object form carries optional name and description metadata. Presence of this field infers type 'timeline'. |
 | `diagram` | no | `oneOf:string / ref:Diagram` | Full-slide diagram payload: Mermaid, Graphviz DOT or PlantUML source drawn in the deck's fonts and colors. A string is shorthand for { "source": value }; object form carries the source syntax and a text alternative. P... |
+| `math` | no | `ref:Equation` | Full-slide equation, written in LaTeX. Presence of this field infers type 'math'. |
 | `caption` | no | `ref:Caption` | Caption for the slide's root image, chart, table, video, views, embed, model or diagram payload. Valid only when the slide root holds exactly one of those payloads. |
 | `blocks` | no | `array<ref:ContentPayload>` | Layout-agnostic content blocks rendered together as a composed payload when exact placement is unspecified. At slide root, multiple content payload kinds with no explicit type, blocks, or regions are accepted as short... |
 | `shapes` | no | `array<ref:OverlayShape>` | Shapes and connectors drawn over the composed slide, above its content and furniture, in array order (later entries on top). They never move content. An entry with connector is a connector between two blocks or overla... |
@@ -1216,6 +1286,8 @@ _No named properties._
 | `notes` | no | `string` | Speaker notes shown in presenter view. |
 | `section` | no | `string` | PowerPoint-style slide section label. Consecutive slides with the same value belong to the same section in presenter view, outlines, and PowerPoint section-aware exports. Also the slide-scoped built-in variable '{{sli... |
 | `hidden` | no | `boolean` | Whether the slide is hidden from the presented sequence. The player skips it, the PPTX export writes it as a hidden slide, and per-slide image and PDF output skips it unless the caller asks to include hidden slides (o... |
+| `locked` | no | `ref:Locked` | Locks this slide: see Locked. A locked slide cannot be deleted or moved. false opens the slide inside a locked deck. |
+| `reveal` | no | `ref:SlideReveal` |  |
 | `composition` | no | `ref:Composition` |  |
 | `extensions` | no | `object` | Custom data passthrough for agent workflows at slide scope; ignored by the engine but preserved across read/write round-trips. Use for review state, generation provenance, or authoring conventions such as { "authoring... |
 
@@ -1251,10 +1323,10 @@ _No named properties._
 
 ### TextAlignBlockOption
 
-- Type: `anyOf:schema / schema / schema / schema / ref:ShapeBlockOption`
+- Type: `anyOf:schema / schema / schema / schema / schema / ref:ShapeBlockOption`
 - Required fields: none
-- Purpose: An option of text, quote, metric, shape and group blocks (align): the block must hold 'text', a 'quote', a 'metric' or 'blocks' (a group), or be a shape block. A list and a block of bullets keep their bullets at the start edge, so they take no 'align'; a picture, chart, table, code block, video, embed or diagram has no text of its own to align.
-- Conditional requirement: `text` or `quote` or `metric` or `blocks`
+- Purpose: An option of text, quote, metric, shape and group blocks (align): the block must hold 'text', an equation ('math'), a 'quote', a 'metric' or 'blocks' (a group), or be a shape block. A list and a block of bullets keep their bullets at the start edge, so they take no 'align'; a picture, chart, table, code block, video, embed or diagram has no text of its own to align.
+- Conditional requirement: `text` or `math` or `quote` or `metric` or `blocks`
 
 _No named properties._
 
@@ -1303,7 +1375,7 @@ _No named properties._
 | `id` | no | `string` | Optional stable identifier for this payload, unique among slide and payload ids in the document. Use when another system needs to address the payload across edits patch-style agent edits, comments, review state, or ge... |
 | `extensions` | no | `object` | Custom data passthrough for agent workflows at payload scope; ignored by the engine but preserved across read/write round-trips. |
 | `region` | no | `string` | Where a root block (slides.N.blocks.I) goes. On a slide with a layout: a region of that layout, by name. The block goes to that region when the region exists, accepts the block's kind and has room; otherwise the pin i... |
-| `type` | no | `enum:text \| list \| image \| chart \| table \| video \| views \| embed \| model \| code \| metric \| quote \| timeline \| diagram \| shape \| group` | Optional content kind. When omitted, engines infer the kind from the fields present: a block with 'shape' is a shape block. |
+| `type` | no | `enum:text \| list \| image \| chart \| table \| video \| views \| embed \| model \| code \| metric \| quote \| timeline \| diagram \| math \| shape \| group` | Optional content kind. When omitted, engines infer the kind from the fields present: a block with 'shape' is a shape block. |
 | `text` | no | `oneOf:string / array<ref:TextRun>` | Text payload. Use a string for plain text or TextRun[] for inline rich text. TextRun items may be plain strings or formatted run objects. |
 | `list` | no | `array<ref:ListItem>` | Structured list payload (type 'list'). Each item is either a plain string, a TextRun[] rich text sequence, or a ListItem object with optional `description`. List nesting uses item.level rather than nested content payl... |
 | `bullets` | no | `array<ref:BulletItem>` | Prose bullet payload: short talking points, each standing alone. Presence of this field infers type 'text', so it may sit beside `text` in one payload. Entries have no `description`; use `list` for entries with suppor... |
@@ -1315,6 +1387,8 @@ _No named properties._
 | `align` | no | `enum:start \| center \| end` | Text, quote, metric, shape and group blocks only. Horizontal alignment of this block's text. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and '... |
 | `anchor` | no | `ref:Anchor` | Where this block sits in its space. With top, middle or bottom the block takes the height it needs and sits there (a card hugs it). x moves a picture or a shape that is narrower than its space; text always fills the w... |
 | `hidden` | no | `boolean` | Shape blocks only. Keep the shape in the file but do not draw it (p:cNvPr hidden). Composition still gives it its room. A link on a hidden shape cannot be clicked and is a validation finding (opf/shape-link-hidden). |
+| `locked` | no | `ref:Locked` | Locks this block, or a group with everything in it: see Locked. A locked block cannot be deleted or moved. false opens the block inside a locked slide or group. |
+| `reveal` | no | `ref:BlockReveal` |  |
 | `video` | no | `ref:VideoPayload` | Clip of a video item. Presence of this field infers type 'video'. Where it is not played, engines draw its 'preview', or a placeholder (a play badge with the clip's title or source as its caption) without one. See Vid... |
 | `views` | no | `ref:Views` | Views that share this frame, such as a moving 3D view and a diagram; the viewer switches between them. Presence of this field infers type 'views'. See Views. |
 | `embed` | no | `ref:EmbedPayload` | Embed payload: a live web page. Presence of this field infers type 'embed'. Takes a caption and none of the image options (fit, focus, aspectRatio, recolor, ...): the frame's proportions are EmbedPayload.aspectRatio.... |
@@ -1326,6 +1400,7 @@ _No named properties._
 | `quote` | no | `oneOf:string / ref:Quote` | Quote payload. A string is shorthand for { "text": value }; object form carries optional attribution, role, photo and source metadata. |
 | `timeline` | no | `ref:Timeline` | Timeline payload ordered by narrative or chronology. |
 | `diagram` | no | `oneOf:string / ref:Diagram` | Diagram payload: Mermaid source (flowchart, sequence, state, class, ER, mindmap, timeline, journey, C4, architecture and the other built-in Mermaid families), or Graphviz DOT or PlantUML source with 'syntax', drawn in... |
+| `math` | no | `ref:Equation` |  |
 | `caption` | no | `ref:Caption` | Caption for an image, chart, table, video, views, embed, model or diagram payload, composed inside the block's region (below the media by default). Invalid on other payload kinds and on groups. |
 | `blocks` | no | `array<ref:ContentPayload>` | Ordered children of a group. Each child is a leaf or another group. |
 | `composition` | no | `ref:Composition` | Arrangement within this group. Only minFontSize, maxFontSize and overflow inherit from the parent; strict overflow cannot be weakened. |
@@ -1620,9 +1695,18 @@ _No named properties._
 
 ### TextRun
 
-- Type: `oneOf:string / object`
+- Type: `oneOf:string / object / object`
 - Required fields: none
-- Purpose: A contiguous run of text. Strings cover unformatted spans; object form adds character formatting.
+- Purpose: A contiguous run of text. Strings cover unformatted spans; object form adds character formatting, or holds an equation ('math') in the line.
+
+_No named properties._
+
+
+### Equation
+
+- Type: `string`
+- Required fields: none
+- Purpose: An equation in LaTeX, without the $ signs around it: fractions, roots, powers, sums, integrals, Greek letters, functions, brackets, accents, matrices, cases and aligned lines. Validation names the place of anything else. In JSON each backslash is written twice. A block or slide with it holds the equation alone; { "math": "..." } among the runs of a text sets it in the line. PowerPoint gets an equation it can edit; other formats draw it.
 
 _No named properties._
 

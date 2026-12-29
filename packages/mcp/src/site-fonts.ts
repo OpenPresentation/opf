@@ -6,7 +6,8 @@
 //   <base>base/<package>/<file>         the eager Office faces (the manifest names each file)
 //   <base>lazy/fonts/<family>/<file>    the renderer's vendored faces, at their package-relative path
 //   <base>scripts/<package>/<file>      the script faces, at the renderer's scriptBaseUrl layout
-// The view asks read_font_file for `embedded/<Family>-<weight>-<style>.ttf`, `fonts/...` and `script-fonts/<package>/...`; each
+//   <base>math/outlines.bin             the letters and signs of equations, the renderer's dist/math-outlines.bin
+// The view asks read_font_file for `embedded/<Family>-<weight>-<style>.ttf`, `fonts/...`, `script-fonts/<package>/...` and `math/outlines.bin`; each
 // maps to one of those paths, and the renderer in the view checks every file against its own pinned SHA-256 before it uses it.
 import type { ReadFontFile } from "./server.js";
 
@@ -52,6 +53,7 @@ export function siteFontFiles(options: SiteFontsOptions): ReadFontFile {
 			const path = (await embedded()).get(file);
 			return path ? read(path) : undefined;
 		}
+		if (file === "math/outlines.bin") return read(file);
 		if (file.startsWith("fonts/") && SAFE_PATH.test(file)) return read(`lazy/${file}`);
 		if (file.startsWith("script-fonts/")) {
 			const rest = file.slice("script-fonts/".length);

@@ -184,8 +184,21 @@
     },
     "template": {
       "type": "boolean",
-      "description": "Marks this document as a template: an incomplete OPF file. A template declares variables (top-level 'variables') and references them from content, and may leave required variables unfilled; validation then reports the unfilled variables instead of failing, and previews and exports use each variable's 'example'. Filling a template (resolveVariables, or 'opf fill') returns a normal deck with this marker removed. Absent or false: a normal deck, where an unfilled required variable is an error. See docs/templates-and-variables.md.",
+      "description": "Marks this document as a template: an incomplete OPF file. A template declares variables (top-level 'variables') and references them from content, and may leave required variables unfilled; validation then reports the unfilled variables instead of failing, and previews and exports use each variable's 'example'. 'opf fill' gives a normal deck: this marker is gone, and the values are in 'variables'. Absent or false: a normal deck, where an unfilled required variable is an error. See docs/templates-and-variables.md.",
       "default": false
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "A number raised with every change to this deck. On a template it lets a tool say that a deck was filled from version 3 and the template is now at 4: a filled deck records it as 'madeFrom.templateVersion' and does not carry it itself.",
+      "examples": [1, 7]
+    },
+    "madeFrom": {
+      "$ref": "#/$defs/MadeFrom"
+    },
+    "locked": {
+      "$ref": "#/$defs/Locked",
+      "description": "Locks the whole deck: see Locked. Variables can still be filled in, and a slide opens itself again with 'locked': false. Slides cannot be added, deleted or moved in a locked deck."
     },
     "narrative": {
       "$ref": "#/$defs/CatalogReference",
@@ -1288,6 +1301,111 @@
         }
       ]
     },
+    "Locked": {
+      "enum": [true, "design", false],
+      "description": "What a tool lets people change. true: nothing but the values of the deck's variables. 'design': the words and numbers, but not the look, the kind of content or its place. false: everything, inside a part that is locked. The nearest setting counts: block, group, slide, deck. The editor, the command line and agents refuse a change to a locked part and say why; PowerPoint files carry the lock. Anyone can still take the setting out of the file, so a host that needs real protection checks edits on its own side.",
+      "examples": [true, "design"]
+    },
+    "RevealEffect": {
+      "enum": ["fade", "appear", "wipe"],
+      "description": "How a part arrives. Absent: 'fade'. A viewer who asks for less motion sees it appear with no effect.",
+      "examples": ["fade", "wipe"]
+    },
+    "SlideReveal": {
+      "description": "Shows the slide a part at a time while it is presented, one click for each part. 'items' shows the points of its lists and the events of its timelines, a point together with the points nested under it; 'blocks' shows each block in turn; 'series' and 'categories' build its charts. Everything else, the title included, is there from the start. A string is shorthand for { \"by\": value }.\n\nPDFs, pictures, thumbnails and printed pages show the finished slide. On a slide that moves on by itself (design.advance) the steps share its time evenly. A block can set its own 'reveal'.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/RevealBy"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["by"],
+          "properties": {
+            "by": {
+              "$ref": "#/$defs/RevealBy"
+            },
+            "effect": {
+              "$ref": "#/$defs/RevealEffect"
+            }
+          }
+        }
+      ],
+      "examples": ["items", { "by": "blocks", "effect": "appear" }]
+    },
+    "RevealBy": {
+      "enum": ["items", "blocks", "series", "categories"],
+      "description": "What appears with each click: the points of lists and timelines, blocks, or a chart's series or categories. Column, bar, line, area, radar, scatter and combo charts can appear by series; column, bar, pie and doughnut charts by category. Another chart appears as a whole.",
+      "examples": ["items", "series"]
+    },
+    "BlockReveal": {
+      "description": "When this block appears while its slide is presented, and whether it appears in parts. Without 'by' the block appears as a whole. Without 'step' it takes the next click in the order the slide is written. A string is shorthand for { \"by\": value }. See SlideReveal.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/RevealBy"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "by": {
+              "$ref": "#/$defs/RevealBy",
+              "description": "What of the block appears with each click: its points, the blocks of a group, or its chart's series or categories."
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000,
+              "description": "The click that shows the block, or the first part of it. Blocks with the same step appear together. 0: there from the start. Numbers that no block uses are skipped, so no click shows nothing. A block inside a group never appears before the group."
+            },
+            "effect": {
+              "$ref": "#/$defs/RevealEffect"
+            }
+          }
+        }
+      ],
+      "examples": ["items", { "step": 2, "effect": "wipe" }, { "by": "series", "step": 1 }]
+    },
+    "MadeFrom": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "template": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The template's file, relative to this deck, or its web address.",
+          "examples": ["review.opf.json"]
+        },
+        "templateVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The template's 'version' when this deck was filled.",
+          "examples": [7]
+        },
+        "data": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The data file the values came from, relative to this deck, or its web address.",
+          "examples": ["clients.csv"]
+        },
+        "row": {
+          "oneOf": [
+            {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": { "type": ["string", "number", "boolean"] }
+            },
+            { "type": "integer", "minimum": 1 }
+          ],
+          "description": "Which line of the data file belongs to this deck: the value of a column that differs in every line, such as { \"client\": \"Globex\" }, or the line's position from 1 when no column tells the lines apart.",
+          "examples": [{ "client": "Globex" }]
+        }
+      },
+      "description": "Where a filled deck came from: its template and its line of the data. 'opf fill' writes it, and 'opf refresh' reads it to bring in new numbers, or a newer version of the template, while every edit of the slides stays. The values themselves are in 'variables'. No tool refreshes a deck by itself.",
+      "examples": [{ "template": "review.opf.json", "templateVersion": 7, "data": "clients.csv", "row": { "client": "Globex" } }]
+    },
     "Variables": {
       "type": "object",
       "propertyNames": {
@@ -1393,6 +1511,11 @@
           "default": true,
           "description": "Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot: an unfilled optional variable resolves to empty text (inline tokens) or the field that references it is omitted."
         },
+        "keep": {
+          "type": "boolean",
+          "default": false,
+          "description": "true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use."
+        },
         "label": {
           "type": "string",
           "description": "Optional short human label for forms and fill panels."
@@ -1438,6 +1561,11 @@
           "type": "boolean",
           "default": true,
           "description": "Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot: an unfilled optional variable resolves to empty text (inline tokens) or the field that references it is omitted."
+        },
+        "keep": {
+          "type": "boolean",
+          "default": false,
+          "description": "true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use."
         },
         "label": {
           "type": "string",
@@ -1525,6 +1653,11 @@
           "default": true,
           "description": "Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot: an unfilled optional variable resolves to empty text (inline tokens) or the field that references it is omitted."
         },
+        "keep": {
+          "type": "boolean",
+          "default": false,
+          "description": "true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use."
+        },
         "label": {
           "type": "string",
           "description": "Optional short human label for forms and fill panels."
@@ -1579,6 +1712,11 @@
           "type": "boolean",
           "default": true,
           "description": "Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot: an unfilled optional variable resolves to empty text (inline tokens) or the field that references it is omitted."
+        },
+        "keep": {
+          "type": "boolean",
+          "default": false,
+          "description": "true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use."
         },
         "label": {
           "type": "string",
@@ -1648,6 +1786,11 @@
           "default": true,
           "description": "Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot: an unfilled optional variable resolves to empty text (inline tokens) or the field that references it is omitted."
         },
+        "keep": {
+          "type": "boolean",
+          "default": false,
+          "description": "true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use."
+        },
         "label": {
           "type": "string",
           "description": "Optional short human label for forms and fill panels."
@@ -1704,6 +1847,11 @@
           "type": "boolean",
           "default": true,
           "description": "Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot: an unfilled optional variable resolves to empty text (inline tokens) or the field that references it is omitted."
+        },
+        "keep": {
+          "type": "boolean",
+          "default": false,
+          "description": "true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use."
         },
         "label": {
           "type": "string",
@@ -1765,6 +1913,11 @@
           "type": "boolean",
           "default": true,
           "description": "Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot: an unfilled optional variable resolves to empty text (inline tokens) or the field that references it is omitted."
+        },
+        "keep": {
+          "type": "boolean",
+          "default": false,
+          "description": "true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use."
         },
         "label": {
           "type": "string",
@@ -3836,7 +3989,7 @@
         },
         "type": {
           "type": "string",
-          "enum": ["text", "list", "image", "chart", "table", "video", "views", "embed", "model", "code", "metric", "quote", "timeline", "diagram"],
+          "enum": ["text", "list", "image", "chart", "table", "video", "views", "embed", "model", "code", "metric", "quote", "timeline", "diagram", "math"],
           "description": "Optional full-slide content kind. When omitted, engines infer the kind from root payload fields."
         },
         "beat": {
@@ -4036,6 +4189,10 @@
           ],
           "description": "Full-slide diagram payload: Mermaid, Graphviz DOT or PlantUML source drawn in the deck's fonts and colors. A string is shorthand for { \"source\": value }; object form carries the source syntax and a text alternative. Presence of this field infers type 'diagram'."
         },
+        "math": {
+          "$ref": "#/$defs/Equation",
+          "description": "Full-slide equation, written in LaTeX. Presence of this field infers type 'math'."
+        },
         "caption": {
           "$ref": "#/$defs/Caption",
           "description": "Caption for the slide's root image, chart, table, video, views, embed, model or diagram payload. Valid only when the slide root holds exactly one of those payloads."
@@ -4078,6 +4235,13 @@
           "type": "boolean",
           "description": "Whether the slide is hidden from the presented sequence. The player skips it, the PPTX export writes it as a hidden slide, and per-slide image and PDF output skips it unless the caller asks to include hidden slides (opf CLI: --include-hidden; the deck-level toSvg: the opt-in skipHidden). A slide named explicitly (opf convert --slides, toSvg with a slide number) is still rendered."
         },
+        "locked": {
+          "$ref": "#/$defs/Locked",
+          "description": "Locks this slide: see Locked. A locked slide cannot be deleted or moved. false opens the slide inside a locked deck."
+        },
+        "reveal": {
+          "$ref": "#/$defs/SlideReveal"
+        },
         "composition": {
           "$ref": "#/$defs/Composition"
         },
@@ -4100,10 +4264,13 @@
       "required": ["text"]
     },
     "TextAlignBlockOption": {
-      "description": "An option of text, quote, metric, shape and group blocks (align): the block must hold 'text', a 'quote', a 'metric' or 'blocks' (a group), or be a shape block. A list and a block of bullets keep their bullets at the start edge, so they take no 'align'; a picture, chart, table, code block, video, embed or diagram has no text of its own to align.",
+      "description": "An option of text, quote, metric, shape and group blocks (align): the block must hold 'text', an equation ('math'), a 'quote', a 'metric' or 'blocks' (a group), or be a shape block. A list and a block of bullets keep their bullets at the start edge, so they take no 'align'; a picture, chart, table, code block, video, embed or diagram has no text of its own to align.",
       "anyOf": [
         {
           "required": ["text"]
+        },
+        {
+          "required": ["math"]
         },
         {
           "required": ["quote"]
@@ -4289,6 +4456,9 @@
                 "required": ["diagram"]
               },
               {
+                "required": ["math"]
+              },
+              {
                 "required": ["blocks"]
               }
             ]
@@ -4314,7 +4484,7 @@
         },
         "type": {
           "type": "string",
-          "enum": ["text", "list", "image", "chart", "table", "video", "views", "embed", "model", "code", "metric", "quote", "timeline", "diagram", "shape", "group"],
+          "enum": ["text", "list", "image", "chart", "table", "video", "views", "embed", "model", "code", "metric", "quote", "timeline", "diagram", "math", "shape", "group"],
           "description": "Optional content kind. When omitted, engines infer the kind from the fields present: a block with 'shape' is a shape block."
         },
         "text": {
@@ -4406,6 +4576,13 @@
         "hidden": {
           "type": "boolean",
           "description": "Shape blocks only. Keep the shape in the file but do not draw it (p:cNvPr hidden). Composition still gives it its room. A link on a hidden shape cannot be clicked and is a validation finding (opf/shape-link-hidden)."
+        },
+        "locked": {
+          "$ref": "#/$defs/Locked",
+          "description": "Locks this block, or a group with everything in it: see Locked. A locked block cannot be deleted or moved. false opens the block inside a locked slide or group."
+        },
+        "reveal": {
+          "$ref": "#/$defs/BlockReveal"
         },
         "video": {
           "$ref": "#/$defs/VideoPayload",
@@ -4499,6 +4676,9 @@
             "flowchart LR\n  A[Brief] --> B{Approved?}\n  B -->|yes| C[Build]\n  B -->|no| A",
             { "source": "sequenceDiagram\n  Client->>API: POST /decks\n  API-->>Client: 201 Created", "alt": "The client creates a deck and the API answers 201 Created." }
           ]
+        },
+        "math": {
+          "$ref": "#/$defs/Equation"
         },
         "caption": {
           "$ref": "#/$defs/Caption",
@@ -4765,6 +4945,19 @@
             "required": ["type"],
             "properties": {
               "type": {
+                "const": "math"
+              }
+            }
+          },
+          "then": {
+            "required": ["math"]
+          }
+        },
+        {
+          "if": {
+            "required": ["type"],
+            "properties": {
+              "type": {
                 "const": "shape"
               }
             }
@@ -4850,6 +5043,9 @@
                 },
                 {
                   "required": ["diagram"]
+                },
+                {
+                  "required": ["math"]
                 }
               ]
             }
@@ -5898,7 +6094,7 @@
       ]
     },
     "TextRun": {
-      "description": "A contiguous run of text. Strings cover unformatted spans; object form adds character formatting.",
+      "description": "A contiguous run of text. Strings cover unformatted spans; object form adds character formatting, or holds an equation ('math') in the line.",
       "oneOf": [
         { "type": "string" },
         {
@@ -6017,8 +6213,36 @@
               "examples": ["Excludes the discontinued hardware line."]
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["math"],
+          "properties": {
+            "math": {
+              "$ref": "#/$defs/Equation"
+            },
+            "color": {
+              "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/ColorTransform" }],
+              "description": "Color of the equation, as a text run's 'color'. Absent: the color of the text around it.",
+              "examples": ["accent1"]
+            },
+            "fontSize": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 4000,
+              "description": "Size of the equation in points, as a text run's 'fontSize'. Absent: the size of the text around it."
+            }
+          }
         }
       ]
+    },
+    "Equation": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000,
+      "description": "An equation in LaTeX, without the $ signs around it: fractions, roots, powers, sums, integrals, Greek letters, functions, brackets, accents, matrices, cases and aligned lines. Validation names the place of anything else. In JSON each backslash is written twice. A block or slide with it holds the equation alone; { \"math\": \"...\" } among the runs of a text sets it in the line. PowerPoint gets an equation it can edit; other formats draw it.",
+      "examples": ["c = \\frac{1}{50}", "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}", "\\begin{aligned} a &= b + c \\\\ &= d \\end{aligned}"]
     },
     "FontWeight": {
       "type": "integer",

@@ -38,6 +38,10 @@ test("the exact escaped viewer frame fits the unchanged default SDK transport",(
 // 2026-12-29: with every chart, metric, quote and table option of 0.40.0 the frame was 9,774,562 bytes (711,198 of headroom). Keeping one of
 // each repeated function of the precompiled validators (packages/javascript/scripts/merge-equal.mjs) takes it to 9,107,735 (1,378,025), so
 // the floor is 1,000,000 again.
+// 2026-12-29: with reveals, locks and equations it is 9,481,296 (1,004,464): the letters of equations come from the server when a deck has one
+// (app/math.ts), and the list of font files with their licenses is packed.
+// 2026-12-29: with review comments in the editor, eight list diagrams and overlay shape options it is 9,454,286 (1,031,474): the state tables of
+// fontkit's shapers and the outlines of the maps are packed too.
 const FRAME_HEADROOM_FLOOR=1_000_000;
 test("the viewer frame keeps its headroom floor under the stdio limit",()=>{
   const {bytes,headroom}=assertAppResourceFrame(DECK_APP_HTML);
