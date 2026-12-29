@@ -52,7 +52,7 @@ describe("small charts (LH-03)", () => {
     const explicit = smallChart({ type: "column", data, dataLabels: { position: "inside-end" } }, resolveChartData({ type: "column", data }));
     assert.deepEqual([explicit.labels, explicit.valueAxis], [false, false], "explicit labels draw as written");
     assert.equal(smallChart({ type: "column", data, dataLabels: { content: ["category"] } }, resolveChartData({ type: "column", data })).valueAxis, true, "labels without the value keep the axis");
-    assert.equal(smallChart({ type: "column", data, axisTitles: { value: "Revenue ($M)" } }, resolveChartData({ type: "column", data })).valueAxis, true, "a value axis title keeps the axis");
+    assert.equal(smallChart({ type: "column", data, axes: { value: { title: "Revenue ($M)" } } }, resolveChartData({ type: "column", data })).valueAxis, true, "a value axis title keeps the axis");
     assert.equal(smallChart({ type: "column", data, highlight: { categories: ["Q2"] } }, resolveChartData({ type: "column", data })).emphasis, undefined, "highlight keeps its colors");
     assert.equal(smallChart({ type: "column", data, colors: ["accent2"] }, resolveChartData({ type: "column", data })).emphasis, undefined, "colors keep their colors");
   });
@@ -117,8 +117,8 @@ describe("the header row (LH-81)", () => {
     assert.equal(chartHeaderCaption({ type: "bar" }, ["Stage", "Count"]), "Count by stage", "one series: <series> by <category>");
     assert.equal(chartHeaderCaption({ type: "column" }, ["Quarter", "Current", "Baseline"]), undefined, "two series: the legend names them");
     assert.equal(chartHeaderCaption({ type: "column" }, ["Quarter", "A", "B", "C"]), undefined);
-    assert.equal(chartHeaderCaption({ type: "column", axisTitles: { value: "Revenue ($M)" } }, ["Quarter", "North", "South"]), "Revenue ($M) by quarter", "a value axis title captions several series");
-    assert.equal(chartHeaderCaption({ type: "column", axisTitles: { value: "Task completion", category: "Week" } }, ["W", "Rate"]), "Task completion by week");
+    assert.equal(chartHeaderCaption({ type: "column", axes: { value: { title: "Revenue ($M)" } } }, ["Quarter", "North", "South"]), "Revenue ($M) by quarter", "a value axis title captions several series");
+    assert.equal(chartHeaderCaption({ type: "column", axes: { value: { title: "Task completion" }, category: { title: "Week" } } }, ["W", "Rate"]), "Task completion by week");
     assert.equal(chartHeaderCaption({ type: "column" }, ["Quarter", "Current"], "en-GB"), "Current by quarter");
     assert.equal(chartHeaderCaption({ type: "column" }, ["Quarter", "Current"], "ar"), "Current", "no English connective outside English");
     assert.equal(chartHeaderCaption({ type: "column" }, ["Quarter", "Current"]), "Current by quarter");
@@ -147,7 +147,7 @@ describe("the header row (LH-81)", () => {
   });
 
   test("the legend shares the caption's row when both fit, and takes the next row otherwise", () => {
-    const chart = { type: "column", axisTitles: { value: "Signal" }, data: quarters(["Current", "Baseline"]) };
+    const chart = { type: "column", axes: { value: { title: "Signal" } }, data: quarters(["Current", "Baseline"]) };
     const wide = chartHeader(chart, resolveChartData(chart), geometry);
     assert.equal(wide.legend.box.y, wide.caption.box.y);
     assert.ok(wide.legend.box.x + wide.legend.box.width <= box.x + box.width + 1e-6, "the legend ends the row");
@@ -158,7 +158,7 @@ describe("the header row (LH-81)", () => {
   });
 
   test("right to left, the caption starts at the right edge", () => {
-    const chart = { type: "column", axisTitles: { value: "Signal" }, data: quarters(["Current", "Baseline"]) };
+    const chart = { type: "column", axes: { value: { title: "Signal" } }, data: quarters(["Current", "Baseline"]) };
     const header = chartHeader(chart, resolveChartData(chart), { ...geometry, direction: "rtl" });
     assert.ok(Math.abs(header.caption.box.x + header.caption.box.width - (box.x + box.width)) < 1e-6);
     assert.ok(header.legend.box.x < header.caption.box.x);

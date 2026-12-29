@@ -40,7 +40,7 @@ let checks = 0;
   // LH-105: a line chart names its series at the line ends instead, so the header legend is shown on a column chart.
   const plain = toSvg(deck({ type: 'column', data: two, dataLabels: 'none' }), 1, { trace: true });
   assert.ok(!texts(plain).some((entry) => / by /.test(entry.body)), 'no caption that repeats the legend');
-  const svg = toSvg(deck({ type: 'column', data: two, dataLabels: 'none', axisTitles: { value: 'Signal' } }), 1, { trace: true });
+  const svg = toSvg(deck({ type: 'column', data: two, dataLabels: 'none', axes: { value: { title: 'Signal' } } }), 1, { trace: true });
   const caption = texts(svg).find((entry) => entry.body === 'Signal by quarter');
   assert.ok(caption, 'the caption, its category in sentence case');
   const legend = texts(svg).filter((entry) => /^slides\.0\.chart\.data\.columns\.\d$/.test(entry['data-opf-path'] ?? ''));

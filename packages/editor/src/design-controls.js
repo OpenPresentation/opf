@@ -1193,7 +1193,29 @@ export function createDesignControls(container, options = {}) {
       });
     };
     enumField("title.align", "Title alignment", ["start", "center", "end"], {});
-    enumField("title.position", "Title position", ["top", "start"], { top: "Above the body", start: "Beside the body" }, "Beside: a column of two fifths of the slide on the reading side");
+    enumField("title.position", "Title position", ["top", "start", "bottom"], { top: "Above the body", start: "Beside the body", bottom: "Under the body" }, "Beside: a column on the reading side, two fifths of the slide wide unless Title width says otherwise");
+    const titleWidth = numberField("opt-title-width", "Title width", {
+      min: 0.15,
+      max: 0.6,
+      step: 0.01,
+      help: "The share of the slide's content width a title beside the body takes; unset, 0.4",
+      onCommit: (value) => run(() => setDesignOption(editor, "title.width", value, scoped()), value === null ? "Title width removed." : "Title width changed."),
+    });
+    // Off removes the value, unless a hidden title is inherited: then the slide says false to show its own.
+    const titleHidden = checkField("opt-title-hidden", "Hide the title", {
+      help: "The slide draws no title; it stays in the file, the outline and what a screen reader reads",
+      onChange: (checked) => {
+        const inherited = scopeIndex() !== undefined && getDesignOption(editor.presentation, "title.hidden").value === true;
+        run(() => setDesignOption(editor, "title.hidden", checked ? (inherited ? null : true) : inherited ? false : null, scoped()), checked ? "Title hidden." : "Title shown.");
+      },
+    });
+    body.append(titleWidth.wrap, titleHidden.wrap);
+    syncs.push(() => {
+      const width = getDesignOption(editor.presentation, "title.width", scoped());
+      titleWidth.set(typeof width.value === "number" ? String(width.value) : "", sourceNote(width.scope, width.value !== undefined));
+      const hidden = getDesignOption(editor.presentation, "title.hidden", scoped());
+      titleHidden.set(hidden.value === true, sourceNote(hidden.scope, hidden.value !== undefined));
+    });
     sizeField("title.fontSize", "Title size");
     enumField("titleSlide.title.align", "Title slide title alignment", ["start", "center", "end"], {}, "Slides on a title slide layout (covers, sections, closings); unset, the title alignment");
     sizeField("titleSlide.title.fontSize", "Title slide title size", "Slides on a title slide layout (covers, sections, closings); unset, the title slide's own size");

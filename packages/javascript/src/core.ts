@@ -134,8 +134,10 @@ export {
   catalogRecords,
   catalogReferenceSites,
   parseReference,
+  recordValueOrigins,
   resolveReference,
   unresolvedReference,
+  writtenRecord,
 } from "./catalog-refs.js";
 export type {
   Catalog,
@@ -144,6 +146,8 @@ export type {
   CatalogRecordMap,
   CatalogRecords,
   CatalogReferenceSite,
+  ExtendedRecord,
+  RecordExtends,
   RecordProvenance,
   ResolvedReference,
   UnresolvedReferenceDiagnostic,
@@ -179,6 +183,9 @@ export type { ApplyPatchOptions, PatchResult } from './patch.js';
 // CE-04, CE-05: ids and id-addressed paths, the document hash behind `expectHash`, and what a patch reads and writes.
 export { assignIds, documentHash, idToken, isIdToken, OPFIdError, resolveIdPatch, resolveIdPointer, toIdPatch, toIdPointer, touches } from './ids.js';
 export type { AssignedId, AssignIdsContext, AssignIdsOptions, AssignIdsResult, IdErrorCode, PatchScope, PatchScopeKind, PatchTouch } from './ids.js';
+export { locateComments, moveComments } from './comments.js';
+export type { LocatedComment, MoveCommentsOptions } from './comments.js';
+export type { Comment, CommentReply } from './generated/types/presentation.js';
 export { collectSlideLinks, rewriteSlideLinks, slideLink, slideLinkId } from './slide-links.js';
 // FR-08: the embed content kind's shared readings, and the one test for a credential in a web address.
 export { EMBED_DEFAULT_ASPECT, embedAspect, embedSite, embedTitle, embedValue } from './embed.js';

@@ -114,7 +114,12 @@ export function walkCitationRuns(slide: unknown, basePath: string, visit: (entry
       if (payload[field] === undefined) continue;
       if (field === 'text') runs(payload.text, `${path}.text`); else list(payload[field], `${path}.${field}`);
     }
-    if (isRecord(payload.quote)) runs(payload.quote.text, `${path}.quote.text`);
+    // The order each block is read in: a quote with its credit, a metric's label and description, and a timeline's events.
+    if (isRecord(payload.quote)) for (const field of ['text', 'attribution', 'role', 'source']) runs(payload.quote[field], `${path}.quote.${field}`);
+    if (isRecord(payload.metric)) for (const field of ['label', 'description']) runs(payload.metric[field], `${path}.metric.${field}`);
+    const timeline = payload.timeline, events = Array.isArray(timeline) ? timeline : record(timeline).events, base = Array.isArray(timeline) ? `${path}.timeline` : `${path}.timeline.events`;
+    if (isRecord(timeline)) runs(timeline.description, `${path}.timeline.description`);
+    if (Array.isArray(events)) events.forEach((event: unknown, index: number) => { for (const field of ['what', 'description']) runs(record(event)[field], `${base}.${index}.${field}`); });
   };
   const value = record(slide);
   // The heading group reads first: tag, title, then subtitle (the order composeSlide lays them out), before any body run.

@@ -17,7 +17,7 @@ const deck = {design: {fontScheme: 'roboto'}, slides: [
     {chart: {type: 'stacked-line-with-markers', data: {columns: ['Quarter', 'Enterprise', 'Mid-market', 'Self-serve'], rows: quarters}}}]},
   // Value labels, axis titles, a legend and a native reference line with its label.
   {title: 'Values', chart: {type: 'column', data: {columns: ['Terminal', 'Wait', 'Queue'], rows: [['North', 42, 12], ['South', 28, 9]]}, legend: 'bottom',
-    dataLabels: {content: ['category', 'value'], separator: ': ', position: 'inside-end'}, axisTitles: {category: 'Terminal', value: 'Minutes'},
+    dataLabels: {content: ['category', 'value'], separator: ': ', position: 'inside-end'}, axes: {category: { title: 'Terminal' }, value: { title: 'Minutes' }},
     referenceLines: [{value: 30, label: 'Target 30 min'}]}},
   // Slice names on a pie (no legend).
   {title: 'Share', chart: {type: 'pie', data: {columns: ['Region', 'Share'], rows: [['EMEA', 40], ['APAC', 35], ['AMER', 25]]}}},

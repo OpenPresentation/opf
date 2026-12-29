@@ -113,6 +113,8 @@ export const CASES = [
 	{ name: 'catalog-record-not-in-source', rule: 'opf/catalog-record-not-in-source', input: deck([{ title: 'T', layout: 'my-special' }], { catalogs: { default: { source: gallery.source, layouts: { 'my-special': { name: 'Mine', regions: [{ name: 'title' }] } } } } }), options: withGallery },
 	{ name: 'unused-reference', rule: 'opf/unused-reference', input: deck([{ title: 'T', text: 'x' }], { references: [{ id: 'a', text: 'A' }] }) },
 	{ name: 'unused-dataset', rule: 'opf/unused-dataset', input: deck([{ title: 'T', text: 'x' }], { datasets: { sales: { columns: ['a'], rows: [[1]] } } }) },
+	{ name: 'extends-chain', rule: 'opf/extends-chain', input: deck([{ title: 'T' }], { design: { theme: 'acme' }, catalogs: { custom: { themes: { acme: { name: 'Acme', extends: 'acme-dark' }, 'acme-dark': { name: 'Acme dark', extends: 'acme' } } } } }) },
+	{ name: 'comment-target-unknown', rule: 'opf/comment-target-unknown', input: deck([{ title: 'T', blocks: [{ id: 'pass', text: 'x' }] }], { comments: [{ block: 'pas', author: 'Dana', text: 'Why?' }] }) },
 	{ name: 'unknown-beat', rule: 'opf/unknown-beat', input: deck([{ title: 'T', beat: 'zzz' }], { narrative: 'classic-story' }), options: withGallery },
 	{ name: 'slide-theme-dimensions', rule: 'opf/slide-theme-dimensions', input: deck([{ title: 'T', text: 'x', design: { theme: 'wide-a4' } }], { design: { theme: 'night' }, catalogs: { custom: { themes: { 'wide-a4': { name: 'A4', dimensions: 'a4' } } } } }), options: withGallery },
 	{ name: 'variable-unknown', rule: 'opf/variable-unknown', input: { ...deck([{ title: '{{nmae}}', text: 'x' }]), variables: { name: { type: 'text', value: 'A' } } } },
@@ -142,7 +144,7 @@ export const CASES = [
 	{ name: 'chart-text-alternative', rule: 'opf/chart-text-alternative', input: deck([{ title: 'Revenue', chart: { type: 'column', data: chartData } }]) },
 	{ name: 'chart-text-alternative-decorative', rule: 'opf/chart-text-alternative', input: deck([{ title: 'Revenue', text: 'x', chart: { type: 'column', alt: '', data: chartData } }]) },
 	{ name: 'missing-language', rule: 'opf/missing-language', input: { name: 'x', slides: [{ title: 'T', text: 'x' }] } },
-	{ name: 'chart-option-adapted', rule: 'opf/chart-option-adapted', input: deck([{ title: 'Pie', chart: { type: 'pie', data: chartData, axisTitles: { value: 'Revenue' }, dataLabels: { position: 'above' } } }]), pick: (f) => f.path.endsWith('dataLabels/position') },
+	{ name: 'chart-option-adapted', rule: 'opf/chart-option-adapted', input: deck([{ title: 'Pie', chart: { type: 'pie', data: chartData, axes: { value: { title: 'Revenue' } }, dataLabels: { position: 'above' } } }]), pick: (f) => f.path.endsWith('dataLabels/position') },
 	{ name: 'text-overflow', rule: 'opf/text-overflow', input: deck([{ title: 'T', composition: { minFontSize: 12 }, blocks: [{ text: 'word '.repeat(600) }, { text: 'b', surface: 'none' }] }]) },
 	{ name: 'unresolved-content', rule: 'opf/unresolved-content', input: deck([{ title: 'T', list: ['a', 'b'] }], { design: { list: { bullet: 'image' } } }) },
 	{ name: 'layout-failed', rule: 'opf/layout-failed', input: deck([{ title: 'T', layout: 'broken', text: 'x' }]), options: { catalogs: [{ source: 'pkg:@host/layouts', layouts: { broken: { name: 'Broken', regions: [{ name: 'title', size: 1 }], composition: { padding: 5 } } } }] } },
@@ -218,7 +220,7 @@ export const CASES = [
 	{ name: 'layout-monotony', rule: 'opf/layout-monotony', input: deck(['Hiring', 'Budget', 'Roadmap', 'Risks', 'Asks'].map((title) => ({ title, layout: 'list', list: ['One point', 'Another point'] }))), options: withGallery },
 	{ name: 'background-monotony', rule: 'opf/background-monotony', input: deck(['Hiring', 'Budget', 'Roadmap', 'Risks', 'Pricing', 'Support', 'Partners', 'Asks'].map((title) => ({ title, list: ['One point', 'Another point'] }))), options: withGallery },
 	{ name: 'many-words', rule: 'opf/many-words', input: deck([{ title: 'Why we moved', text: longItems.slice(0, 3).join('. ') }]) },
-	{ name: 'chart-dual-axis', rule: 'opf/chart-dual-axis', input: deck([{ title: 'Revenue and margin', chart: { type: 'combo', alt: 'Revenue and margin', data: { columns: ['Quarter', 'Revenue', 'Margin'], rows: [['Q1', 12, 0.31], ['Q2', 15, 0.34]] }, lineSeries: ['Margin'], secondaryAxis: ['Margin'] } }]) },
+	{ name: 'chart-dual-axis', rule: 'opf/chart-dual-axis', input: deck([{ title: 'Revenue and margin', chart: { type: 'combo', alt: 'Revenue and margin', data: { columns: ['Quarter', 'Revenue', 'Margin'], rows: [['Q1', 12, 0.31], ['Q2', 15, 0.34]] }, series: [{ name: 'Margin', draw: 'line', axis: 'secondary' }] } }]) },
 	{ name: 'chart-pie-many-slices', rule: 'opf/chart-pie-many-slices', input: deck([{ title: 'Traffic sources', chart: { type: 'pie', alt: 'Traffic sources', data: { columns: ['Source', 'Visits'], rows: [['Search', 48], ['Direct', 22], ['Social', 12], ['Email', 8], ['Referral', 5], ['Ads', 3]] } } }]) },
 ];
 

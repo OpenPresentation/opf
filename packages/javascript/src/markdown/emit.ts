@@ -1,6 +1,6 @@
 // OPF to Markdown: every part the dialect has syntax for is written natively and verified by reading it back; any
 // other part is embedded as YAML (`opf-slide`, `opf-block`) or, when embedding is off, dropped and reported. Internal module.
-import { type Obj, type Run, isRecord, runText, same } from "../convert/shared.js";
+import { type Obj, type Run, isRecord, plainOf, runText, same } from "../convert/shared.js";
 import { fenceCode } from "../convert/text-lines.js";
 import { canonContent, canonText } from "./canon.js";
 import { escapeInline, serializeRuns } from "./inline.js";
@@ -186,8 +186,10 @@ function quoteLines(quote: unknown): string[] | undefined {
   }
   for (const key of ["attribution", "source"]) {
     if (value[key] === undefined) continue;
-    if (!oneLine(value[key])) return undefined;
-    lines.push(`> — ${escapeInline(value[key])}`);
+    if (!oneLine(plainOf(value[key]))) return undefined;
+    const rows = serializeRuns(value[key]);
+    if (rows?.length !== 1) return undefined;
+    lines.push(`> — ${rows[0]}`);
   }
   return lines;
 }

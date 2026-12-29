@@ -454,9 +454,13 @@
         {
           "chart": {
             "type": "column",
-            "axisTitles": {
-              "category": "Week",
-              "value": "Task completion"
+            "axes": {
+              "category": {
+                "title": "Week"
+              },
+              "value": {
+                "title": "Task completion"
+              }
             },
             "data": {
               "columns": [
@@ -500,9 +504,13 @@
         {
           "chart": {
             "type": "column",
-            "axisTitles": {
-              "category": "Week",
-              "value": "Task completion"
+            "axes": {
+              "category": {
+                "title": "Week"
+              },
+              "value": {
+                "title": "Task completion"
+              }
             },
             "data": {
               "columns": [
@@ -696,9 +704,13 @@
         {
           "chart": {
             "type": "column",
-            "axisTitles": {
-              "category": "Week",
-              "value": "Task completion"
+            "axes": {
+              "category": {
+                "title": "Week"
+              },
+              "value": {
+                "title": "Task completion"
+              }
             },
             "data": {
               "columns": [
@@ -732,8 +744,10 @@
         {
           "chart": {
             "type": "bar",
-            "axisTitles": {
-              "value": "Median task time (min)"
+            "axes": {
+              "value": {
+                "title": "Median task time (min)"
+              }
             },
             "data": {
               "columns": [
@@ -997,9 +1011,13 @@
         {
           "chart": {
             "type": "column",
-            "axisTitles": {
-              "category": "Week",
-              "value": "Task completion"
+            "axes": {
+              "category": {
+                "title": "Week"
+              },
+              "value": {
+                "title": "Task completion"
+              }
             },
             "data": {
               "columns": [
@@ -1039,9 +1057,13 @@
         {
           "chart": {
             "type": "column",
-            "axisTitles": {
-              "category": "Week",
-              "value": "Task completion"
+            "axes": {
+              "category": {
+                "title": "Week"
+              },
+              "value": {
+                "title": "Task completion"
+              }
             },
             "data": {
               "columns": [
@@ -1088,9 +1110,13 @@
         {
           "chart": {
             "type": "column",
-            "axisTitles": {
-              "category": "Week",
-              "value": "Task completion"
+            "axes": {
+              "category": {
+                "title": "Week"
+              },
+              "value": {
+                "title": "Task completion"
+              }
             },
             "data": {
               "columns": [
@@ -1324,9 +1350,13 @@
           "region": "start+center",
           "chart": {
             "type": "column",
-            "axisTitles": {
-              "category": "Week",
-              "value": "Task completion"
+            "axes": {
+              "category": {
+                "title": "Week"
+              },
+              "value": {
+                "title": "Task completion"
+              }
             },
             "data": {
               "columns": [
@@ -1636,9 +1666,13 @@
           "region": "body",
           "chart": {
             "type": "column",
-            "axisTitles": {
-              "category": "Week",
-              "value": "Task completion"
+            "axes": {
+              "category": {
+                "title": "Week"
+              },
+              "value": {
+                "title": "Task completion"
+              }
             },
             "data": {
               "columns": [

@@ -14,6 +14,7 @@
 // An explicit option always wins: `dataLabels: "none"` keeps the value axis and no labels, a value axis title keeps the value axis,
 // `legend` keeps the chart's own legend and draws no header row, `highlight` and `colors` keep their colors, and a payload `caption` replaces the
 // header caption. PPTX import does not write these defaults back as options (src/chart-options.js in opf-pptx).
+import { chartAxisTitle } from './chart-series.js';
 import {chartOptionTarget, chartLabelText, dataLabelsForm, formatChartLabelNumber} from './chart-options.js';
 import {chartTextSize} from './chart-axis.js';
 import {chartBands} from './chart-bands.js';
@@ -229,12 +230,11 @@ export function sentenceCaseCategory(text: string): string {
  */
 export function chartHeaderCaption(chart: unknown, columns: readonly string[], language?: string): string | undefined {
   if (!record(chart)) return undefined;
-  const titles = record(chart.axisTitles) ? chart.axisTitles : {};
   const names = columns.slice(1).map(label).filter(Boolean);
-  const series = nonBlank(titles.value) ?? (names.length === 1 ? names[0] : undefined);
+  const series = chartAxisTitle(chart, 'value') ?? (names.length === 1 ? names[0] : undefined);
   if (!series) return undefined;
   const english = language === undefined || /^en(?:-|$)/i.test(language);
-  const category = nonBlank(titles.category) ?? (label(columns[0]) || undefined);
+  const category = chartAxisTitle(chart, 'category') ?? (label(columns[0]) || undefined);
   return english && category ? `${series} by ${sentenceCaseCategory(category)}` : series;
 }
 
@@ -286,7 +286,7 @@ export function smallChart(chart: unknown, data: ResolvedChartData, geometry?: C
   const showsValue = !explicit || labelsForm === true || (record(labelsForm) && (typeof labelsForm.content === 'string' ? labelsForm.content === 'value' : !Array.isArray(labelsForm.content) || labelsForm.content.includes('value'))
     // 0.38: labels on some marks only (dataLabels.marks) leave the other marks without a value, so the value axis stays.
     && (labelsForm.marks === undefined || labelsForm.marks === 'all'));
-  const titled = record(chart.axisTitles) && nonBlank(chart.axisTitles.value) !== undefined;
+  const titled = chartAxisTitle(chart, 'value') !== undefined;
   if (geometry && !explicit) {
     const {box, scale} = geometry;
     const fontPx = chartTextSize({width: box.width, height: box.height, scale, minFontSizePx: geometry.minFontSizePx}) * scale;
@@ -308,8 +308,7 @@ export function smallChart(chart: unknown, data: ResolvedChartData, geometry?: C
   // The accent goes to the last point that has a value; a highlight or authored colors keep their own colors. LH-105: only when the
   // categories run forward in time, where the last point is the latest one (chart-time-order.ts); the last of nominal categories (stages,
   // regions, products) is only the last one written, and emphasizing it would invent a message.
-  const titles = record(chart.axisTitles) ? chart.axisTitles : {};
-  const inTime = () => chartCategoriesInTime(data.rows.map(row => row[0]), {title: nonBlank(titles.category) ?? label(data.columns[0]), language: geometry?.language, type: data.types?.[0]});
+  const inTime = () => chartCategoriesInTime(data.rows.map(row => row[0]), {title: chartAxisTitle(chart, 'category') ?? label(data.columns[0]), language: geometry?.language, type: data.types?.[0]});
   if (spec.kind === 'bar' && seriesCount === 1 && chart.highlight === undefined && chart.colors === undefined && inTime()) {
     const last = values.map(row => row[0] !== null).lastIndexOf(true);
     if (last >= 0 && count > 1) out.emphasis = last;

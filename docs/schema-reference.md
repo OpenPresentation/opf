@@ -33,6 +33,7 @@ This reference documents the author-facing shape of a complete `*.opf.json` pres
 | `narrative` | no | `ref:CatalogReference` | The deck's narrative plan, by reference: a bare narratives id ('classic-story') or 'name:id' for a record of a named catalogs group ('acme:founder-pitch'). The deck holds only this pointer; the plan (the arc, its beat... |
 | `slides` | yes | `array<ref:Slide>` | Ordered array of slides that make up the presentation. |
 | `references` | no | `array<ref:Reference>` | Sources that text runs cite with 'cite'. Ids are unique. A cited reference is listed in the footnote area of every slide that cites it, with a marker number assigned per deck in order of first use; a reference no run... |
+| `comments` | no | `array<ref:Comment>` | Review comments on the deck, a slide or a block, with their replies. Comments are never drawn: no picture, PDF, video or web page shows them, and a PPTX carries them only when the export asks for them ('comments: true... |
 | `datasets` | no | `ref:Datasets` | Optional shared data tables, keyed by id. A chart ('chart.data': { "dataset": "<id>" }) or a table ('table': { "dataset": "<id>" }) references one instead of holding its own copy; engines inline the reference before c... |
 | `datasources` | no | `ref:DataSources` | Optional data sources, keyed by id: the places data comes from (a warehouse, a workbook, an API), described once. A dataset or inline chart data names one with 'datasource': "<id>" and records what it took, when and b... |
 | `icons` | no | `ref:Icons` | Optional deck-local icons, keyed by name: an author's or an LLM's own SVG, written once and named by any `icon` of the deck. See docs/icons.md. |
@@ -233,9 +234,9 @@ _No named properties._
 | `decoration` | no | `array<ref:DecorationShape>` | Shapes and pictures drawn behind every slide, on its background and below its content, in array order (later entries on top): a band along an edge, a line under the title, a mark in a corner. They never move content.... |
 | `header` | no | `oneOf:const:"none" / ref:HeaderFooter` | Repeated header furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps; OPF 0.38). Use 'none' to suppress an inheri... |
 | `footer` | no | `oneOf:const:"none" / ref:HeaderFooter` | Repeated footer furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps; OPF 0.38). Use 'none' to suppress an inheri... |
-| `title` | no | `ref:TitleStyle` | The title of every slide (OPF 0.38): its size, weight, color, letter spacing, capitals, alignment, position and rule, in one object. Each field is resolved on its own, nearest first: the slide's design, then the slide... |
+| `title` | no | `ref:TitleStyle` | The title of every slide (OPF 0.38): its size, weight, color, letter spacing, capitals, alignment, position, width, whether it is hidden, and rule, in one object. Each field is resolved on its own, nearest first: the... |
 | `titleSlide` | no | `ref:TitleSlideStyle` | The title and subtitle of a title slide (OPF 0.38): a slide whose title is its message, such as a cover, a section or a closing. A slide is a title slide when its layout record's type is title or section (the gallery'... |
-| `subtitle` | no | `ref:SubtitleStyle` | The subtitle of every slide (OPF 0.38): the keys of design.title without position (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest first: the slide'... |
+| `subtitle` | no | `ref:SubtitleStyle` | The subtitle of every slide (OPF 0.38): the keys of design.title without position, width and hidden (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest... |
 | `align` | no | `enum:start \| center \| end` | Default horizontal alignment of the body text: text blocks, quotes and metrics (not the title, which follows design.title.align). The nearest 'align' wins: a run's (for its paragraph), then the block's, then its group... |
 | `surface` | no | `enum:card \| none` | The surface the body blocks are drawn on: 'card' draws each body block on a card (the card design.card describes, else the scheme's card neutral with its border and a small corner radius), its content inset from the c... |
 | `card` | no | `ref:CardStyle` | What a card looks like (OPF 0.38): its fill, border, corner radius, shadow and the room inside it, set once for every card of the slide or deck. It styles every card: the automatic card of design.surface 'card', a blo... |
@@ -1432,11 +1433,11 @@ _No named properties._
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `text` | yes | `oneOf:string / array<ref:TextRun>` | Quoted text: a string, or TextRun[] for inline rich text (a colored phrase, bold, a link, or a citation or footnote marker). The engine draws the surrounding quotation marks. |
-| `attribution` | no | `string` | Person or organization credited for the quote. Drawn after the quote text, in the secondary text color (textSecondary). |
-| `role` | no | `string` | Title and organization of the attributed person. Drawn on its own line under the attribution; without an attribution it stands alone. It does not replace the attribution, so the person's name belongs in 'attribution'. |
+| `attribution` | no | `oneOf:string / array<ref:TextRun>` | Person or organization credited for the quote: a string, or TextRun[] for inline rich text (a bold name, a link). Drawn after the quote text, in the secondary text color (textSecondary) unless a run sets its own. |
+| `role` | no | `oneOf:string / array<ref:TextRun>` | Title and organization of the attributed person: a string, or TextRun[] for inline rich text. Drawn on its own line under the attribution; without an attribution it stands alone. It does not replace the attribution, s... |
 | `photo` | no | `ref:Asset` | Headshot of the attributed person, drawn as a circle beside the attribution and role lines (on the logical start side: left in a left-to-right deck, right in a right-to-left deck), or as a tall portrait beside the quo... |
 | `portrait` | no | `enum:avatar \| side` | How the `photo` is drawn. 'side' draws it as a tall picture at the start of the quote (about a quarter of its width, rounded, cropped around the upper third), the quote text beside it and centered against it; 'avatar'... |
-| `source` | no | `string` | Optional quote source, citation, or URL. Follows the attribution and role after ' - '. |
+| `source` | no | `oneOf:string / array<ref:TextRun>` | Optional quote source, citation, or URL: a string, or TextRun[] for inline rich text (a link, an italic title). Follows the attribution and role after ' - '. |
 
 
 ### Code
@@ -1462,8 +1463,8 @@ _No named properties._
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `value` | yes | `oneOf:string / number` | Primary metric value. |
-| `label` | no | `string` | Metric label. |
-| `description` | no | `string` | Optional supporting context for the metric. |
+| `label` | no | `oneOf:string / array<ref:TextRun>` | Metric label: a string, or TextRun[] for inline rich text (a bold word, a color, a footnote marker). |
+| `description` | no | `oneOf:string / array<ref:TextRun>` | Optional supporting context for the metric: a string, or TextRun[] for inline rich text (a bold word, a link, a citation). |
 | `unit` | no | `string` | Metric unit, suffix, or currency marker. |
 | `delta` | no | `oneOf:string / number` | Metric change value. |
 | `trend` | no | `enum:up \| down \| flat` | Metric trend direction. The preview and the PowerPoint export draw it as an arrow that always points the way the trend does (up, down or flat), before the delta on its line (or before the label without a delta), and c... |
@@ -1524,8 +1525,8 @@ _No named properties._
 | `id` | no | `string` | Optional stable identifier for this timeline event, unique among every slide, payload, overlay, item, bullet, event and table-row id in the document (one namespace). An opaque string: readers never parse it. Use it wh... |
 | `when` | no | `string` | Event time, date, or sequence label. Use ISO-like values when possible, but human labels are allowed for quarters, eras, and relative milestones. |
 | `duration` | no | `number` | Relative length of this consecutive event period. Use the same unit for every event (for example 1 for Week 1 and 4 for Weeks 2 5). Omitted means one unit. When any event supplies duration, both engines draw the timel... |
-| `what` | yes | `string` | Short event label. |
-| `description` | no | `string` | Optional event detail. |
+| `what` | yes | `oneOf:string / array<ref:TextRun>` | Short event label: a string, or TextRun[] for inline rich text (a bold word, a color, a link). |
+| `description` | no | `oneOf:string / array<ref:TextRun>` | Optional event detail: a string, or TextRun[] for inline rich text (a bold word, a link, a citation). |
 | `status` | no | `enum:done \| current \| planned` | Progress of the event, drawn from the deck's own colors by both the SVG renderer and the PPTX exporter. Absent means no status and the event is drawn as a plain filled marker with normal text, which is also how 'done'... |
 
 
@@ -1638,7 +1639,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: The look and place of a slide title (design.title; OPF 0.38). Every field is optional and resolved on its own (see design.title). Its type keys are a run's keys in a run's units, as design.tag's and design.subtitle's: the objects share one shape, and only design.title adds position.
+- Purpose: The look and place of a slide title (design.title; OPF 0.38). Every field is optional and resolved on its own (see design.title). Its type keys are a run's keys in a run's units, as design.tag's and design.subtitle's: the objects share one shape, and only design.title adds position, width and hidden.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -1648,7 +1649,9 @@ _No named properties._
 | `letterSpacing` | no | `ref:LetterSpacing` | The title's letter spacing in em (engine default: the engine's own, none for most text). PowerPoint: spc on the title's runs. |
 | `caps` | no | `ref:TextCaps` | The title's capitals (engine default 'none'). PowerPoint: cap on the title's runs. |
 | `align` | no | `enum:start \| center \| end` | Horizontal alignment of the title. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' the opposite edge. The tag follows it, and so does th... |
-| `position` | no | `ref:TitlePosition` | Arranges the heading group (tag, title and subtitle) beside the body ('start') or above it ('top', the default) on a slide with body content; for text alignment use align. It moves the whole group and is not an anchor... |
+| `position` | no | `ref:TitlePosition` | Arranges the heading group (tag, title and subtitle) beside the body ('start'), under it ('bottom', OPF 0.40) or above it ('top', the default) on a slide with body content; for text alignment use align. It moves the w... |
+| `width` | no | `number` | OPF 0.40: the share of the content width a title beside the body takes, from 0.15 to 0.6 (engine default 0.4, two fifths). The body takes the rest, a gap apart. It applies only where position is 'start' and changes no... |
+| `hidden` | no | `boolean` | OPF 0.40: true draws no heading group (tag, title and subtitle), so the content takes the whole slide. The title still names the slide in the outline, in navigation, in links and for assistive technology, and PPTX exp... |
 | `rule` | no | `ref:TitleRule` | A short bar drawn with the title: 'above' or 'below' it, 'none' (removes a rule a farther level asks for), or the object form with its measures. A rule above never draws over a tag, which stands in its place. A layout... |
 
 
@@ -1656,7 +1659,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: The look of a title slide's title (design.titleSlide.title; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.titleSlide).
+- Purpose: The look of a title slide's title (design.titleSlide.title; OPF 0.38): design.title's keys without position, width and hidden. Every field is optional and resolved on its own (see design.titleSlide).
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -1671,9 +1674,9 @@ _No named properties._
 
 ### TitlePosition
 
-- Type: `enum:top | start`
+- Type: `enum:top | start | bottom`
 - Required fields: none
-- Purpose: Arranges a slide's heading group beside the body ('start', on the reading side) or above it ('top'); for text alignment use align.
+- Purpose: Arranges a slide's heading group beside the body ('start', on the reading side), under it ('bottom') or above it ('top'); for text alignment use align.
 
 _No named properties._
 
@@ -1694,7 +1697,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: The look of a slide subtitle (design.subtitle, and a title slide's design.titleSlide.subtitle; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.subtitle and design.titleSlide).
+- Purpose: The look of a slide subtitle (design.subtitle, and a title slide's design.titleSlide.subtitle; OPF 0.38): design.title's keys without position, width and hidden. Every field is optional and resolved on its own (see design.subtitle and design.titleSlide).
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -1778,6 +1781,40 @@ _No named properties._
 | `link` | no | `string` | Optional link for the reference: an http(s) URL, a 'mailto:' address or a 'tel:' number. A references slide links its entry to it. |
 
 
+### Comment
+
+- Type: `object`
+- Required fields: `author`, `text`
+- Purpose: A review comment. 'block' or 'slide' says what it is about, never both; with neither it is about the whole deck. When the block is removed, moveComments (core) moves the comment to its slide. A target no slide or block has is the warning opf/comment-target-unknown.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `id` | no | `string` | Optional stable identifier, unique among the comments and replies of the document. It lets an edit name the comment when others add or delete comments at the same moment: '/comments/@c1/resolved'. |
+| `block` | no | `string` | The id of the block, nested group or overlay shape the comment is about. |
+| `slide` | no | `string` | The id of the slide the comment is about. |
+| `author` | yes | `string` | Name of the person who wrote the comment, as it is shown. |
+| `email` | no | `string` | Optional email address of the author. It travels with the deck, so everyone who has the file can read it. No engine fills it in. |
+| `created` | no | `string` | When the comment was written: an ISO 8601 date-time. Never read from a clock by an engine. |
+| `text` | yes | `string` | The comment, as plain text. Line breaks are kept. |
+| `replies` | no | `array<ref:CommentReply>` | The answers, oldest first. |
+| `resolved` | no | `boolean` | Whether the comment is settled. A resolved comment stays in the file until someone deletes it. |
+
+
+### CommentReply
+
+- Type: `object`
+- Required fields: `author`, `text`
+- Purpose: An answer to a comment.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `id` | no | `string` | Optional stable identifier, unique among the comments and replies of the document. It lets an edit name the reply when others add or delete comments at the same moment: '/comments/@c1/replies/@r1/text'. |
+| `author` | yes | `string` | Name of the person who wrote the reply, as it is shown. |
+| `email` | no | `string` | Optional email address of the author. It travels with the deck, so everyone who has the file can read it. No engine fills it in. |
+| `created` | no | `string` | When the reply was written: an ISO 8601 date-time. Never read from a clock by an engine. |
+| `text` | yes | `string` | The reply, as plain text. Line breaks are kept. |
+
+
 ### FiniteNumber
 
 - Type: `number`
@@ -1844,11 +1881,10 @@ _No named properties._
 | `type` | yes | `enum:100pct-stacked-area \| 100pct-stacked-bar \| 100pct-stacked-column \| area \| bar \| box-and-whisker \| bubble \| bullet \| column \| combo \| doughnut \| filled-radar \| funnel \| histogram \| line \| line-with-markers \| pareto \| pie \| radar \| radar-with-markers \| scatter \| scatter-straight-lines \| scatter-straight-lines-with-markers \| stacked-area \| stacked-bar \| stacked-column \| stacked-line \| stacked-line-with-markers \| stock \| sunburst \| treemap \| waterfall \| world` | Chart type, an engine vocabulary validated directly (no catalog lookup); each engine maps a type to its own chart model, and labels and picker groups are catalog display metadata. Category charts (column, bar, line, a... |
 | `data` | yes | `oneOf:ref:ChartData / ref:DatasetRef` | Chart data. Inline data uses a tabular columns/rows shape; renderers convert rows to chart series internally. A DatasetRef ({ "dataset": "<id>" }) plots a top-level dataset instead. Data from a spreadsheet or file is... |
 | `mapping` | no | `ref:ChartMapping` | Optional column mapping by name: which column is the category, which is the X column of an XY chart, which columns are plotted, in order, and the columns some types read besides their series (a bubble's size, a bullet... |
-| `lineSeries` | no | `array<string>` | Combo charts only (type 'combo'): the plotted series, by column name, that are drawn as lines with markers; every other plotted series is drawn as clustered columns. Absent: the last plotted series is the line. A comb... |
-| `secondaryAxis` | no | `array<string>` | Combo charts only: line series, by column name, plotted against a secondary value axis at the end of the plot (the right; the left in a right-to-left deck, where the category axis runs from the right). That axis has i... |
+| `series` | no | `array<ref:ChartSeries>` | How single series are drawn, one entry per series that needs one; a series without an entry keeps the chart type's own look. The order of the entries means nothing: 'mapping.series' orders the plotted columns. An entr... |
 | `referenceLines` | no | `array<ref:ChartReferenceLine>` | Explicit numeric references on the chart's value axis, supported on the chart types with one value axis for every series: column, bar, line, line-with-markers, area and combo. A non-empty list on any other type (the s... |
 | `bands` | no | `array<ref:ChartBand>` | Ranges of the value axis shaded behind the data, in increasing order: each band runs from the previous band's 'to' (the first from the axis minimum) to its own 'to'. Colors come from the scheme's neutrals, darkest fir... |
-| `axisTitles` | no | `ref:ChartAxisTitles` | Optional axis titles. Absent keeps today's untitled axes. Supported on the chart types that have a category/value (or X/Y) axis pair (column, bar, line, area, stock, the XY charts scatter, scatter-straight-lines, scat... |
+| `axes` | no | `ref:ChartAxes` | The axes of the chart, one entry per axis: its title and, on an axis of numbers, where it starts and ends. Absent: no titles, and ends chosen from the data. A setting the chart type has no axis for (a title on a pie,... |
 | `legend` | no | `enum:none \| top \| bottom \| left \| right` | Optional legend position. 'none' hides the legend. Absent leaves it to the engines: a line chart of two to four series names its series at the line ends and a pie or one-series doughnut names its slices, with no legen... |
 | `dataLabels` | no | `oneOf:enum:none \| all \| highlighted \| related / ref:ChartDataLabels` | Optional data labels. "all" shows value labels on every mark at each type's default position (the same as { marks: "all" }), "highlighted" on the highlighted marks only (the same as { marks: "highlighted" }), "related... |
 | `alt` | no | `string` | Text alternative for the chart: what the data shows (the point and the key numbers), not 'a chart' or 'bar chart'. The preview exposes it as the chart's accessible name (role img with aria-label) and the PowerPoint ex... |
@@ -1885,17 +1921,43 @@ _No named properties._
 _No named properties._
 
 
-### ChartAxisTitles
+### ChartAxes
 
 - Type: `object`
 - Required fields: none
-- Purpose: Titles for the axes of a chart. 'category' is the axis that carries the row labels (the horizontal axis of a column or line chart, the vertical axis of a bar chart, the X axis of a scatter chart); 'value' is the other axis; 'secondary' is the secondary value axis of a combo chart.
+- Purpose: The axes of a chart. 'category' is the axis that carries the row labels (the horizontal axis of a column or line chart, the vertical axis of a bar chart, the X axis of an XY chart); 'value' is the other axis; 'secondary' is the second value axis of a combo chart.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `category` | no | `string` | Title of the category (X) axis. |
-| `value` | no | `string` | Title of the value (Y) axis. On a combo chart, the primary value axis (at the start of the plot). |
-| `secondary` | no | `string` | Combo charts only: title of the secondary value axis at the end of the plot (the right; the left in a right-to-left deck), drawn rotated like the primary value axis title. Dropped with a 'chart-option-adapted' diagnos... |
+| `category` | no | `ref:ChartAxis` | The category (X) axis. It takes 'min' and 'max' on the XY types only (scatter, scatter-straight-lines, scatter-straight-lines-with-markers and bubble), where it is an axis of numbers. |
+| `value` | no | `ref:ChartAxis` | The value (Y) axis. On a combo chart, the value axis at the start of the plot. |
+| `secondary` | no | `ref:ChartAxis` | Combo charts only: the second value axis, at the end of the plot (the right; the left in a right-to-left deck). It is drawn when a line series has 'axis' "secondary"; without one, its settings are ignored with a 'char... |
+
+
+### ChartAxis
+
+- Type: `object`
+- Required fields: none
+- Purpose: One axis of a chart.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `title` | no | `string` | The title of the axis. Supported on the chart types that have a category/value (or X/Y) axis pair: column, bar, line, area, stock, the XY types, and the histogram, pareto, waterfall and box-and-whisker constructs; the... |
+| `min` | no | `number` | The number the axis starts at, in the data's own unit (0.2 for 20%). Absent: chosen from the data. For the value axes of column, bar, line, area (and their stacked forms), stock, bullet, combo and XY charts, and the c... |
+| `max` | no | `number` | The number the axis ends at, for the same axes and in the same unit as 'min'. Absent: chosen from the data. A 'max' below the highest plotted value is not used, and neither end is when 'min' is not the smaller; each i... |
+
+
+### ChartSeries
+
+- Type: `object`
+- Required fields: `name`
+- Purpose: How one series of a chart is drawn.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `name` | yes | `string` | The series: the name of its data column, matched exactly. |
+| `draw` | no | `enum:column \| line` | Combo charts only (type 'combo'): whether the series is drawn as clustered columns or as a line with markers. Absent on every series: the last plotted series is the line (the last one that is not 'column') and the oth... |
+| `axis` | no | `enum:value \| secondary` | Combo charts only: the value axis a line series is plotted against. 'secondary' is a second axis at the end of the plot (the right; the left in a right-to-left deck) with its own scale; its tick labels use the number... |
 
 
 ### ChartHighlight

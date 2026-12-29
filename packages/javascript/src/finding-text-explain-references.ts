@@ -115,6 +115,16 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { datasets: { sales: DATA }, slides: [{ title: "Revenue", text: "Up 12%" }] },
     { datasets: { sales: DATA }, slides: [{ title: "Revenue", chart: { type: "column", alt: "Revenue", data: { dataset: "sales" } } }] },
   ),
+  "opf/extends-chain": ex(
+    "Name a record that does not build on this one. To change a default record under its own id, write `default:` before it.",
+    { design: { theme: "acme" }, slides: [{ title: "Results" }], catalogs: { custom: { themes: { acme: { name: "Acme", extends: "acme-dark" }, "acme-dark": { name: "Acme dark", extends: "acme" } } } } },
+    { design: { theme: "acme" }, slides: [{ title: "Results" }], catalogs: { custom: { themes: { acme: { name: "Acme", colorScheme: "studio" }, "acme-dark": { name: "Acme dark", extends: "acme" } } } } },
+  ),
+  "opf/comment-target-unknown": ex(
+    "Change `block` or `slide` to an id the document has, or remove it to make the comment about the whole deck.",
+    { slides: [{ title: "Results", blocks: [{ id: "pass", text: "94% of the tests pass." }] }], comments: [{ block: "pas", author: "Dana", text: "Where does 94% come from?" }] },
+    { slides: [{ title: "Results", blocks: [{ id: "pass", text: "94% of the tests pass." }] }], comments: [{ block: "pass", author: "Dana", text: "Where does 94% come from?" }] },
+  ),
   "opf/unknown-beat": ex(
     "Use one of the narrative's beat ids, add the beat to the narrative record, or remove the `beat` link.",
     { narrative: "arc", catalogs: { custom: { narratives: { arc: NARRATIVE } } }, slides: [{ title: "Intro", beat: "intro" }] },

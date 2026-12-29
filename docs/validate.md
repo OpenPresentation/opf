@@ -299,6 +299,8 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/unused-reference`](#opfunused-reference) | References | warning | structure | A reference is never cited. |
 | [`opf/chip-unused`](#opfchip-unused) | References | warning | structure | A list's or group's icon look has no icon under it. |
 | [`opf/unused-dataset`](#opfunused-dataset) | References | warning | structure | A dataset is never used. |
+| [`opf/extends-chain`](#opfextends-chain) | References | error | structure | A theme, color scheme or font scheme builds on itself, or on a chain of more than eight others. |
+| [`opf/comment-target-unknown`](#opfcomment-target-unknown) | References | warning | structure | A comment is about a block or slide the document does not have. |
 | [`opf/icon-unknown`](#opficon-unknown) | References | warning | structure | An icon names a set or an icon that does not exist. |
 | [`opf/icon-invalid`](#opficon-invalid) | References | warning | structure | The SVG of an icon cannot be drawn as an icon. |
 | [`opf/unknown-beat`](#opfunknown-beat) | References | warning | structure | A slide names a beat its narrative does not define. |
@@ -928,6 +930,22 @@ Default severity: **warning**. Cost: structure. A dataset is never used.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
+### `opf/extends-chain`
+
+Default severity: **error**. Cost: structure. A theme, color scheme or font scheme builds on itself, or on a chain of more than eight others.
+
+**Why.** A record with `extends` takes what it does not write from the record it names. A chain that comes back to a record it already has, or goes on past eight, never reaches a record that is whole. The slides draw with what the chain gives before that point.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/comment-target-unknown`
+
+Default severity: **warning**. Cost: structure. A comment is about a block or slide the document does not have.
+
+**Why.** A comment names its block or slide by `id`. When nothing has that id, a tool cannot show where the comment belongs. The slides draw the same.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
 ### `opf/icon-unknown`
 
 Default severity: **warning**. Cost: structure. An icon names a set or an icon that does not exist.
@@ -1165,7 +1183,7 @@ Default severity: **info**. Cost: structure. The presentation does not declare i
 
 Default severity: **warning**. Cost: structure. A chart option cannot be shown by the chart type.
 
-**Why.** An axis title, legend, data label, highlight or colorBy option the chart type (or the rest of the chart) does not support is adapted by every engine, so the chart is not drawn exactly as authored.
+**Why.** An axis title or end, legend, data label, highlight or colorBy option the chart type (or the rest of the chart) does not support is adapted by every engine, so the chart is not drawn exactly as authored.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -1247,7 +1265,7 @@ Default severity: **info**. Cost: composition. An icon chip is drawn otherwise t
 
 Default severity: **warning**. Cost: composition. A composition.headingGap moves nothing.
 
-**Why.** `composition.headingGap` is the space between a slide's heading group and the body under it. It has no effect in a group's composition, beside a title placed at the start (`design.title.position: "start"`), on a slide with no tag, title or subtitle, on a cover (a slide with no body), and on a layout whose rows beside the title hold other regions or that has no title region. The first two are found from the document alone, the others when the slide is composed.
+**Why.** `composition.headingGap` is the space between a slide's heading group and the body under it. It has no effect in a group's composition, beside a title placed at the start (`design.title.position: "start"`), with a hidden title (`design.title.hidden: true`), on a slide with no tag, title or subtitle, on a cover (a slide with no body), and on a layout whose rows beside the title hold other regions or that has no title region. The first two are found from the document alone, the others when the slide is composed.
 
 ### `opf/arrangement-adapted`
 
@@ -1754,7 +1772,7 @@ Default severity: **info**. Cost: structure. A combo chart plots a series on a s
 
 **Basis.** Stephen Few, Show Me the Numbers (2012), on dual-scaled graphs.
 
-**Approximations.** Reports a `combo` chart whose `secondaryAxis` names at least one plotted line series (the axis core resolves). A combo chart on one axis is not reported.
+**Approximations.** Reports a `combo` chart with at least one plotted line series on `axis` "secondary" (the axis core resolves). A combo chart on one axis is not reported.
 
 ### `opf/chart-pie-many-slices`
 

@@ -36,7 +36,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | catalog-studio | `catalogs` |
 | data-source-studio | `datasources` |
 | dataset-studio | `datasets` |
-| deck-studio | `$schema`, `id`, `name`, `description`, `filename`, `organization`, `speaker`, `author`, `takeaway`, `duration`, `keywords`, `design`, `slides`, `extensions` |
+| deck-studio | `$schema`, `id`, `name`, `description`, `filename`, `organization`, `speaker`, `author`, `takeaway`, `duration`, `keywords`, `design`, `slides`, `comments`, `extensions` |
 | icon-set-studio | `icons` |
 | language-studio | `language` |
 | narrative-studio | `narrative` |
@@ -125,14 +125,14 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | audience-studio | `Audience` |
 | background-studio | `BackgroundShortcut`, `Background`, `ColorBackground`, `GradientBackground`, `ImageBackground`, `BackgroundImage`, `PatternBackground` |
 | catalog-studio | `Catalogs`, `CatalogGroup`, `CatalogSource`, `CatalogRecords`, `CatalogReference` |
-| chart-studio | `ChartLineStroke`, `ChartReferenceLine`, `ChartBand`, `Chart`, `ChartErrorBars`, `ChartErrorAmount`, `ChartAxisTitles`, `ChartHighlight`, `ChartDataLabels`, `ChartData`, `ChartMapping`, `ChartDataCell` |
+| chart-studio | `ChartLineStroke`, `ChartReferenceLine`, `ChartBand`, `Chart`, `ChartErrorBars`, `ChartErrorAmount`, `ChartAxes`, `ChartAxis`, `ChartSeries`, `ChartHighlight`, `ChartDataLabels`, `ChartData`, `ChartMapping`, `ChartDataCell` |
 | code-studio | `Code` |
 | color-scheme-studio | `ColorScheme`, `NamedColorValue`, `SlotOrRoleName`, `NamedColorName`, `HexColor`, `ColorRef`, `ColorTransform`, `SchemeColorName` |
 | composition-studio | `Padding`, `BlockSize`, `BlockRule`, `CompositionPadding`, `Composition`, `Anchor`, `BlockDistribute`, `BlockTracks` |
 | connector-studio | `Connector`, `ConnectorEnd` |
 | data-source-studio | `DataSourceId`, `DataSource`, `DataSources`, `DataSourceChoice`, `DataQuery`, `DataRetrieved`, `DataVersion`, `DataSha256`, `DataGenerator` |
 | dataset-studio | `DataColumn`, `DatasetColumn`, `DatasetId`, `DatasetFields`, `Datasets`, `Dataset`, `DatasetRef`, `DataCondition`, `DataFilter`, `DataLink` |
-| deck-studio | `Organization`, `Speaker`, `DimensionPreset`, `Dimensions`, `FiniteNumber` |
+| deck-studio | `Organization`, `Speaker`, `Comment`, `CommentReply`, `DimensionPreset`, `Dimensions`, `FiniteNumber` |
 | diagram-studio | `Diagram`, `DiagramHighlight` |
 | effect-studio | `Shadow`, `InnerShadow`, `Glow`, `Reflection` |
 | embed-studio | `EmbedUrl`, `EmbedPayload` |

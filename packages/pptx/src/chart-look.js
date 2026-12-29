@@ -1,3 +1,4 @@
+import {CHART_AXIS_NAMES, chartAxisLimits} from '@openpresentation/opf/composition';
 import {XMLParser} from './xml.js';
 import {isValidFormat} from './format-check.js';
 import {readColor} from './shape-import.js';
@@ -9,9 +10,11 @@ import {readColor} from './shape-import.js';
 // src/data-provenance.js) therefore keeps the stated keys as written (`options`) and what each chart part shows of each key (`look`).
 // Every key is compared on its own: a moved legend does not cost the chart its colors. Where the part shows a key as exported, the stated
 // value returns; where it does not, the chart keeps what it now shows, and a diagnostic names the key.
+// OPF 0.40: every exported value axis has fixed ends, so the part cannot say which of them the author chose. The record keeps those
+// (`axes`, the `min` and `max` only; titles are read from the part), and an end changed in PowerPoint returns as the number it now has.
 
 /** The chart keys a data record keeps as stated. */
-export const CHART_LOOK_KEYS = Object.freeze(['colors', 'dataLabels', 'legend']);
+export const CHART_LOOK_KEYS = Object.freeze(['colors', 'dataLabels', 'legend', 'axes']);
 const MAX_COLORS = 24; // the schema's limit for chart.colors
 
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: true});
@@ -27,9 +30,11 @@ const text = node => typeof node === 'string' ? node : object(node) && typeof no
  * labels imports them from the part (or leaves them out where they are the default it draws anyway), so its export needs no record.
  */
 export function statedChartOptions(chart) {
-  if (chart?.colors === undefined && (chart?.dataLabels === undefined || chart.dataLabels === 'none')) return undefined;
-  const stated = CHART_LOOK_KEYS.filter(key => chart?.[key] !== undefined);
-  return Object.fromEntries(stated.map(key => [key, clone(chart[key])]));
+  const axes = Object.fromEntries(CHART_AXIS_NAMES.map(name => [name, chartAxisLimits(chart, name)]).filter(([, limits]) => Object.keys(limits).length));
+  const limited = Object.keys(axes).length > 0;
+  if (!limited && chart?.colors === undefined && (chart?.dataLabels === undefined || chart.dataLabels === 'none')) return undefined;
+  const stated = CHART_LOOK_KEYS.filter(key => key !== 'axes' && chart?.[key] !== undefined);
+  return {...Object.fromEntries(stated.map(key => [key, clone(chart[key])])), ...(limited ? {axes} : {})};
 }
 
 const FILLS = ['a:solidFill', 'a:gradFill', 'a:pattFill', 'a:blipFill', 'a:noFill', 'a:grpFill'];
@@ -47,10 +52,10 @@ function defaultLabelPosition(name, group) {
 }
 
 /**
- * What a chart part shows of its colors, data labels and legend: `{classic, series, points, dataLabels, legend}`. `series` and `points` hold a paint
+ * What a chart part shows of its colors, data labels, legend and axis ends: `{classic, series, points, dataLabels, legend, axes}`. `series` and `points` hold a paint
  * per series (in c:order) and per individually painted data point (`key`: series and point index): the fill, or the line of a line or an unfilled radar
  * series, as a canonical form and its parsed solid fill. `dataLabels` is the content, position and separator of the labels each series
- * shows, its own or its group's. Text formatting, blocks that show nothing (a save drops them) and the cached data are not part of it.
+ * shows, its own or its group's. `axes` holds the `min` and `max` of each value axis, in the order of the part. Text formatting, blocks that show nothing (a save drops them) and the cached data are not part of it.
  */
 export function readChartLook(xml) {
   const doc = parser.parse(String(xml)), space = doc['c:chartSpace'] ?? doc['cx:chartSpace'];
@@ -82,7 +87,8 @@ export function readChartLook(xml) {
       labels.push([whole, single]);
     });
     const legend = chart['c:legend'];
-    return {classic: true, series, points, dataLabels: canonical(labels), legend: legend === undefined ? 'none' : legend?.['c:legendPos']?.val ?? 'r'};
+    return {classic: true, series, points, dataLabels: canonical(labels), legend: legend === undefined ? 'none' : legend?.['c:legendPos']?.val ?? 'r',
+      axes: array(chart['c:plotArea']['c:valAx']).map(axis => ({min: axis?.['c:scaling']?.['c:min']?.val, max: axis?.['c:scaling']?.['c:max']?.val}))};
   }
   array(chart?.['cx:plotArea']?.['cx:plotAreaRegion']?.['cx:series']).forEach((node, index) => {
     const [form, solid] = fillOf(node?.['cx:spPr']);
@@ -92,8 +98,10 @@ export function readChartLook(xml) {
     labels.push(shown === undefined ? null : [shown?.pos ?? null, canonical(shown?.['cx:visibility'] ?? null)]);
   });
   const legend = chart?.['cx:legend'];
-  return {classic: false, series, points, dataLabels: canonical(labels), legend: legend === undefined ? 'none' : legend?.pos ?? 'r'};
+  return {classic: false, series, points, dataLabels: canonical(labels), legend: legend === undefined ? 'none' : legend?.pos ?? 'r', axes: []};
 }
+
+const axisEnds = ({min, max}) => `${min ?? ''}:${max ?? ''}`;
 
 /** The stored form of the look of one part: strings only. */
 export function chartLookRecord(xml, options) {
@@ -102,6 +110,7 @@ export function chartLookRecord(xml, options) {
     ...(options.colors !== undefined ? {series: look.series.map(({form}) => form ?? ''), points: look.points.map(({key, form}) => `${key}=${form ?? ''}`)} : {}),
     ...(options.dataLabels !== undefined ? {dataLabels: look.dataLabels} : {}),
     ...(options.legend !== undefined ? {legend: look.legend} : {}),
+    ...(options.axes !== undefined ? {axes: look.axes.map(axisEnds)} : {}),
   };
 }
 
@@ -111,6 +120,7 @@ export function validChartLook({options, look}) {
   if (options === undefined) return look === undefined;
   if (!object(options) || !Object.keys(options).length || !Object.keys(options).every(key => CHART_LOOK_KEYS.includes(key))) return false;
   return Array.isArray(look) && look.every(part => object(part) && (options.colors === undefined || (Array.isArray(options.colors) && strings(part.series) && strings(part.points)))
+    && (options.axes === undefined || (object(options.axes) && strings(part.axes)))
     && ['dataLabels', 'legend'].every(key => options[key] === undefined || typeof part[key] === 'string'));
 }
 
@@ -140,6 +150,27 @@ function changedColors(chart, stated, recorded, look, mapping) {
   return colors;
 }
 
+// The chart's axes with the ends the author stated: as stated where the part still has the exported end, else the number it now has.
+// Undefined when the part no longer has the axes of the export, or a changed end is now automatic.
+function restoredLimits(chart, stated, before, now) {
+  if (!before) return undefined;
+  const names = /^(?:scatter|bubble)/.test(chart.type) ? ['category', 'value'] : ['value', 'secondary'];
+  const axes = {...chart.axes};
+  for (const [name, limits] of Object.entries(stated)) {
+    const index = names.indexOf(name);
+    if (!object(limits) || index < 0 || !now[index]) return undefined;
+    const [min, max] = before[index].split(':'), ends = {};
+    for (const [end, was] of [['min', min], ['max', max]]) {
+      if (limits[end] === undefined) continue;
+      const shown = now[index][end], value = (shown ?? '') === was ? limits[end] : shown === undefined ? NaN : Number(shown);
+      if (!Number.isFinite(value)) return undefined;
+      ends[end] = value;
+    }
+    axes[name] = {...axes[name], ...ends};
+  }
+  return axes;
+}
+
 /**
  * The imported chart with the keys its record states, each while the part shows it as exported: `{chart, kept}`, `kept` the keys that
  * returned (or, for colors, that the part now shows). `mapping` is the slide's color map, and `authored` the data a highlight names its
@@ -151,6 +182,11 @@ export function restoreChartLook(chart, record, xml, {report, mapping, authored}
   for (const key of ['dataLabels', 'legend']) if (options[key] !== undefined) {
     if (record.look.some(part => part[key] === look[key])) { next[key] = clone(options[key]); kept.push(key); }
     else changed.push(key === 'legend' ? 'legend' : 'data labels');
+  }
+  if (options.axes !== undefined && look.classic) {
+    const axes = restoredLimits(chart, options.axes, record.look.find(part => part.axes.length === look.axes.length)?.axes, look.axes);
+    if (axes) { next.axes = axes; kept.push('axes'); }
+    else changed.push('axis ends');
   }
   let recolored = false;
   if (options.colors !== undefined) {
@@ -165,7 +201,7 @@ export function restoreChartLook(chart, record, xml, {report, mapping, authored}
     if (colors && !same && SERIES_COLORED.test(chart.type) && chart.colorBy !== 'category' && canonical(recorded.points) !== canonical(now[1])) changed.push('colors of single points');
   }
   if (kept.length && !isValidFormat({slides: [{title: 'Data', chart: authored ? {...next, data: authored} : next}]})) {
-    report?.({code: 'invalid-data-provenance', message: 'The colors, data labels or legend recorded at export do not form a valid chart; the chart imports what it shows.'});
+    report?.({code: 'invalid-data-provenance', message: 'The colors, data labels, legend or axis ends recorded at export do not form a valid chart; the chart imports what it shows.'});
     return {chart, kept: []};
   }
   if (changed.length || recolored) report?.({code: 'chart-look-changed', message: [

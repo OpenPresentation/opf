@@ -27,7 +27,7 @@ type Target = { kind: "deck"; format: DeckFormat } | { kind: "export"; format: E
 const MD_INPUT = ["split", "title"] as const;
 const YAML_INPUT = ["aliases"] as const;
 const PPTX_INPUT = ["signals"] as const;
-const EXPORT_ONLY = ["slides", "include-hidden", "paginate", "keep-slides", "scale", "raster", "text", "charts", "diagrams", "provenance", "images", "body-text", "smart-art", "slide-numbers", "typefaces", "reader", "embed-fonts", "as", "date", "asset-dir", "offline", "click-seconds", "fps", "height", "reveal-path", "fonts"] as const;
+const EXPORT_ONLY = ["slides", "include-hidden", "paginate", "keep-slides", "scale", "raster", "text", "charts", "diagrams", "provenance", "images", "body-text", "smart-art", "slide-numbers", "typefaces", "reader", "embed-fonts", "comments", "as", "date", "asset-dir", "offline", "click-seconds", "fps", "height", "reveal-path", "fonts"] as const;
 const MEDIA: Record<string, string> = { svg: "image/svg+xml", png: "image/png", pdf: "application/pdf", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", potx: "application/vnd.openxmlformats-officedocument.presentationml.template", odp: "application/vnd.oasis.opendocument.presentation", zip: "application/zip", html: "text/html", mp4: "video/mp4", marp: "text/markdown", slidev: "text/markdown", reveal: "text/html" };
 
 export const spec: CommandSpec = {
@@ -38,7 +38,7 @@ export const spec: CommandSpec = {
 	positional: [2, 2],
 	values: ["from", "to", "fail-on", "split", "title", "signals", "slides", "scale", "text", "charts", "diagrams", "provenance", "images", "body-text", "smart-art", "slide-numbers", "typefaces", "reader", "embed-fonts", "as", "template-slides", "date", "asset-dir", "click-seconds", "fps", "height", "reveal-path"],
 	repeated: ["fonts"],
-	flags: ["force", "aliases", "schema-comment", "drop-unsupported", "include-hidden", "paginate", "keep-slides", "raster", "offline"],
+	flags: ["force", "aliases", "schema-comment", "drop-unsupported", "include-hidden", "paginate", "keep-slides", "raster", "offline", "comments"],
 	help: `Formats. Input: .json, .opf.yaml/.yaml/.yml, .opf.md and a plain .md (OPF Markdown, an outline included), .pptx, .potx (a PowerPoint
 template: a deck that starts from its design and layouts), .ppsx, their macro forms .pptm, .potm and .ppsm (the macros stay behind), .odp and .otp (LibreOffice Impress), a Marp, Slidev or
 reveal.js deck (.marp.md, .slidev.md, .reveal.html; a plain .md or .html with --from marp|slidev|reveal, and a .md whose front matter says marp: true), or - (stdin: --from json|yaml|md|pptx|potx|odp|marp|slidev|reveal, else text starting with { or [ is JSON). Output: .json, .opf.yaml/.yml, .opf.md, .pdf, .pptx, .potx
@@ -94,6 +94,8 @@ Flags, each only where its format is involved (otherwise exit 2):
                                                   whole, so PowerPoint shows them where they are not installed; a licensed
                                                   font (Aptos, Calibri) is never embedded (font-not-embedded names an open one
                                                   that could not be). none: embed no font, as earlier releases did
+                   --comments                     write the deck's comments as PowerPoint comments, with their replies. Without it
+                                                  they are left out and the report says how many (comments-omitted)
                    --reader <powerpoint|keynote>  the application the file is for. powerpoint (the default) sets nothing.
                                                   keynote sets --typefaces safe --slide-numbers static --smart-art shapes
                                                   (a flag given beside it wins), for a file read in Keynote; a PowerPoint
@@ -390,6 +392,7 @@ async function exportDeck(
 			// DD-30: a PPTX carries the open faces it names unless --embed-fonts none; a pictures-only PPTX has no text to draw.
 			embedFonts: text("embed-fonts") ?? ((target.format === "pptx" || target.format === "potx") && text("as") !== "images" ? "open" : undefined),
 			as: text("as"),
+			comments: options.comments === true ? true : undefined,
 			templateSlides: text("template-slides"),
 			fonts: repeated.fonts,
 			paginate: options.paginate === true ? true : options["keep-slides"] === true ? false : undefined,

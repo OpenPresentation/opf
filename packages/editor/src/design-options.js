@@ -63,7 +63,7 @@ function checkZoneField(key, value) {
 
 const ENUMS = Object.freeze({
   "title.align": ["start", "center", "end"],
-  "title.position": ["top", "start"],
+  "title.position": ["top", "start", "bottom"],
   "titleSlide.title.align": ["start", "center", "end"],
   "subtitle.align": ["start", "center", "end"],
   align: ["start", "center", "end"],
@@ -75,9 +75,12 @@ const ENUMS = Object.freeze({
 /** FR-19, OPF 0.38: a style object's fontSize is "auto" or a number of points up to PowerPoint's largest run size. */
 const TITLE_SIZE_KEYWORDS = Object.freeze(["auto"]);
 const TITLE_SIZE_MAX = 4000;
+// OPF 0.40: the share of the content width a title beside the body takes.
+const TITLE_WIDTH_MIN = 0.15;
+const TITLE_WIDTH_MAX = 0.6;
 
 /**
- * Descriptors for every design option, in the order a panel shows them. `type` is "enum", "boolean", "size" (a style object's
+ * Descriptors for every design option, in the order a panel shows them. `type` is "enum", "boolean", "number" (from `min` to `max`), "size" (a style object's
  * `fontSize`: a keyword of `values` or a number of points up to `max`),
  * OPF 0.38: an option whose id has a dot (`title.align`, `titleSlide.title.fontSize`) is one field of a style object (design.title,
  * design.subtitle, design.titleSlide.title for the title of a slide whose layout record is a title slide); setting it writes only that field,
@@ -88,6 +91,8 @@ const TITLE_SIZE_MAX = 4000;
 export const DESIGN_OPTIONS = Object.freeze([
   { id: "title.align", label: "Title alignment", type: "enum", values: ENUMS["title.align"], scopes: ["deck", "slide"], path: "design.title.align" },
   { id: "title.position", label: "Title position", type: "enum", values: ENUMS["title.position"], scopes: ["deck", "slide"], path: "design.title.position" },
+  { id: "title.width", label: "Title width", type: "number", min: TITLE_WIDTH_MIN, max: TITLE_WIDTH_MAX, scopes: ["deck", "slide"], path: "design.title.width" },
+  { id: "title.hidden", label: "Hide the title", type: "boolean", scopes: ["deck", "slide"], path: "design.title.hidden" },
   { id: "title.fontSize", label: "Title size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.title.fontSize" },
   { id: "titleSlide.title.align", label: "Title slide title alignment", type: "enum", values: ENUMS["titleSlide.title.align"], scopes: ["deck", "slide"], path: "design.titleSlide.title.align" },
   { id: "titleSlide.title.fontSize", label: "Title slide title size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.titleSlide.title.fontSize" },
@@ -371,7 +376,11 @@ export function prepareDesignOption(presentation, option, value, options = {}) {
     entries = styleEntries(presentation, base, option, value);
   } else if (descriptor.type === "boolean") {
     if (value !== null && typeof value !== "boolean") throw fail("invalid-design-value", `${descriptor.label} is true or false.`, { option, value });
-    entries = { [option]: value };
+    entries = option.includes(".") ? styleEntries(presentation, base, option, value) : { [option]: value };
+  } else if (descriptor.type === "number") {
+    if (value !== null && !(typeof value === "number" && value >= descriptor.min && value <= descriptor.max))
+      throw fail("invalid-design-value", `${descriptor.label} is a number from ${descriptor.min} to ${descriptor.max}.`, { option, value });
+    entries = styleEntries(presentation, base, option, value);
   } else if (descriptor.type === "font") {
     entries = { fontScheme: fontSchemeWithAccent(presentation, base, value) };
   } else if (descriptor.type === "logo") {

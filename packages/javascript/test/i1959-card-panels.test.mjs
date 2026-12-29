@@ -56,3 +56,12 @@ test('a review keeps the slides of a theme with a card look', () => {
   checker.validate(deck, { catalogs: [gallery] });
   assert.equal(checker.cache.entries, 1);
 });
+
+test('board: a column of one card stands under its heading, not beside it', () => {
+  const column = (heading, card) => ({ blocks: [{ text: heading }, { text: card, surface: 'card' }] });
+  const result = compose({ layout: 'board', title: 'Plan', blocks: [column('Now', 'Fix the gates'), column('Next', 'New posts')] });
+  for (const index of [0, 1]) {
+    const [heading, card] = [0, 1].map((block) => result.items.find((item) => item.path === `slides.0.blocks.${index}.blocks.${block}.text`).box);
+    assert.ok(card.y >= heading.y + heading.height, `column ${index + 1}`);
+  }
+});

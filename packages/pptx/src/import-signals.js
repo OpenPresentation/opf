@@ -615,7 +615,7 @@ function framePropsOf(chain) {
 
 /**
  * Where PowerPoint draws each native shape of a slide, in reference px, keyed as the importer's recorded sources (`sp:N`, `pic:N`,
- * `frame:N`, `alt:N`): group transforms applied, and a placeholder with no box of its own in its layout's or its master's. A text
+ * `frame:N`, `alt:N`) with the shape's native `id`: group transforms applied, and a placeholder with no box of its own in its layout's or its master's. A text
  * shape also has its vertical anchor and its insets, inherited the same way. A shape without a readable box is left out.
  */
 export function slideShapeBoxes(slidePath, archive) {
@@ -631,7 +631,7 @@ export function slideShapeBoxes(slidePath, archive) {
     const own = readXfrm(tag === 'p:graphicFrame' ? props['p:xfrm'] : props['p:spPr']?.['a:xfrm']);
     const xfrm = own ?? readXfrm(layoutPh?.['p:spPr']?.['a:xfrm']) ?? readXfrm(masterPh?.['p:spPr']?.['a:xfrm']);
     if (!xfrm) return;
-    const box = {...boxOf(xfrm, own ? transform : IDENTITY, 'own').px, rotation: xfrm.rot / 60000, z: at, approximate: own !== null && transform.approximate};
+    const box = {...boxOf(xfrm, own ? transform : IDENTITY, 'own').px, rotation: xfrm.rot / 60000, z: at, id: nvOf(node).cNvPr?.id, approximate: own !== null && transform.approximate};
     if (tag === 'p:sp') {
       const bodies = [props, layoutPh, masterPh].map(shape => shape?.['p:txBody']?.['a:bodyPr']);
       const value = key => bodies.map(body => body?.[key]).find(item => item !== undefined);

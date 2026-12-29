@@ -9,7 +9,7 @@
 // tables; their labels come from the host's display metadata (`options.vocabularies`, the shape of `catalogDisplay` from
 // `@openpresentation/gallery`), never from data the editor ships.
 import { CHART_TYPES, LANGUAGES, SOCIAL_PLATFORMS, isXYChartType, parseReference, resolveChartData, resolveReference } from "@openpresentation/opf";
-import { CHART_REFERENCE_TYPES, chartOptionTarget } from "@openpresentation/opf/composition";
+import { CHART_REFERENCE_TYPES, chartOptionTarget, chartSeriesEntries, withComboSeries } from "@openpresentation/opf/composition";
 import { createValuePatch, applyJsonPatch, getValueAtPath, opfPathToJsonPointer, splitOpfPath } from "./index.js";
 import { createContentBlock, prepareBlockReplace } from "./blocks.js";
 import { checkedDocument, designPatches, fail, same } from "./edit-helpers.js";
@@ -496,8 +496,8 @@ export function bulletTargetColumn(chart, presentation) {
   return resolved.columns.slice(1).find((name) => /^(targets?|goals?|plan|budget|quota)$/i.test(String(name).trim()));
 }
 
-// FA-15: `lineSeries`, `secondaryAxis` and the secondary axis title belong to combo charts; any other type ignores them (core warns
-// chart-option-adapted). Switching away from combo removes them, and an `axisTitles` left empty.
+// FA-15: the lines and the secondary axis in `series`, and the settings of the secondary axis, belong to combo charts; any other type ignores them (core warns
+// chart-option-adapted). Switching away from combo removes them, and a `series` or `axes` left empty.
 // Explicit reference lines are never dropped silently. A type that cannot draw a chart's references (no single value axis, or no
 // secondary axis for a `secondary` reference) refuses the switch with `chart-reference-lines-unsupported`, so a host can offer the
 // choice; with `removeReferenceLines: true` the switch removes exactly those references and reports them as `loss`.
@@ -523,12 +523,14 @@ function staleReferencePatches(presentation, owner, chart, type, options) {
 function staleComboPatches(presentation, owner, chart, type) {
   if (chartOptionTarget(type)?.kind === "combo") return [];
   const parts = [...owner, "chart"];
-  const patches = ["lineSeries", "secondaryAxis"].filter((key) => chart[key] !== undefined).map((key) => ({ op: "remove", path: opfPathToJsonPointer([...parts, key]) }));
-  const titles = chart.axisTitles;
-  if (titles && typeof titles === "object" && !Array.isArray(titles) && titles.secondary !== undefined) {
-    const { secondary: _secondary, ...rest } = titles;
-    patches.push(Object.keys(rest).length ? { op: "remove", path: opfPathToJsonPointer([...parts, "axisTitles", "secondary"]) } : { op: "remove", path: opfPathToJsonPointer([...parts, "axisTitles"]) });
+  const patches = [];
+  if (chartSeriesEntries(chart).some((entry) => entry.draw !== undefined || entry.axis !== undefined)) {
+    const value = withComboSeries(chart.series, {}), path = opfPathToJsonPointer([...parts, "series"]);
+    patches.push(value ? { op: "replace", path, value } : { op: "remove", path });
   }
+  const axes = chart.axes;
+  if (axes && typeof axes === "object" && !Array.isArray(axes) && axes.secondary !== undefined)
+    patches.push({ op: "remove", path: opfPathToJsonPointer(Object.keys(axes).length > 1 ? [...parts, "axes", "secondary"] : [...parts, "axes"]) });
   return patches;
 }
 

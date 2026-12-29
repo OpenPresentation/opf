@@ -269,7 +269,7 @@ export function layoutPlaceholders(template) {
   const sample = composeSlide({title: 'Title', subtitle: 'Subtitle', blocks: [{text: 'Body'}]}, {...template.areaOptions, layout: record, textMeasurement: undefined, fill: false});
   for (const placeholder of result) {
     const field = placeholder.type === 'title' || placeholder.type === 'ctrTitle' ? 'title' : placeholder.type === 'subTitle' ? 'subtitle' : 'text';
-    const item = sample.items.find(item => item.field === field);
+    const item = [...(sample.hiddenHeadings ?? []), ...sample.items].find(item => item.field === field);
     if (item?.textStyle && item.text?.fontSize) placeholder.style = {...item.textStyle, fontSize: item.text.fontSize, alignment: item.alignment};
   }
   // LH-91: a slide recomposed at the readability floor draws the automatic grid, not the template's regions: its variant keeps the
@@ -442,7 +442,7 @@ export function writeTemplateLayouts(output, slides, templates, bindings = new M
     if (!first) continue;
     const path = `ppt/slideLayouts/slideLayout${nextLayout++}.xml`, tagPath = `ppt/tags/opfLayout${nextTag++}.xml`;
     // Reuse accepted title geometry; an empty slide needs only the engine's default prompt, never a re-fit through the caller's measurement provider.
-    const title = first.title ?? composeSlide({title: 'Title'}, {...first.areaOptions, layout: undefined, textMeasurement: undefined}).items.find(item => item.field === 'title');
+    const title = first.title ?? composeSlide({title: 'Title', design: {title: {hidden: false}}}, {...first.areaOptions, layout: undefined, textMeasurement: undefined}).items.find(item => item.field === 'title');
     const placeholder = {name: 'Title', type: 'title', x: Math.round(title.box.x * EMU), y: Math.round(title.box.y * EMU), cx: Math.round(title.box.width * EMU), cy: Math.round(title.box.height * EMU), style: {...title.textStyle, fontSize: title.text.fontSize, alignment: title.alignment}};
     const body = native ? {name: 'Body', type: 'body', idx: REGION_IDX_BASE.body,
       ...Object.fromEntries(['x', 'y'].map(key => [key, Math.round(first.nativeBody.box[key] * EMU)])),

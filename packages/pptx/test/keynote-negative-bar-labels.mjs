@@ -14,7 +14,7 @@ const deck = {language: 'en-US', slides: [
   {title: 'Margins by product, two below zero', chart: chart('bar', rows, {dataLabels: 'all'})},
   {title: 'Quarterly result, two quarters below zero', chart: chart('column', rows)},
   {title: 'Margins by product, all above zero', chart: chart('bar', rows.map(([name, value]) => [name, Math.abs(value)]), {dataLabels: 'all'})},
-  {title: 'Margins by product, with axis titles', chart: chart('bar', rows, {axisTitles: {category: 'Product', value: 'Margin'}})},
+  {title: 'Margins by product, with axis titles', chart: chart('bar', rows, {axes: {category: { title: 'Product' }, value: { title: 'Margin' }}})},
 ]};
 const parts = unzipSync(await toPptx(deck));
 const EMU_PX = 9525;

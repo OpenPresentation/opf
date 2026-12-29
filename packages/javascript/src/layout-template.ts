@@ -518,11 +518,16 @@ export function layoutTemplateIssues(layout: unknown): LayoutTemplateIssue[] {
 /** OPF 0.35 design.title.position `start`: the title column and the body beside it share the content width 2 : 3. */
 export const TITLE_BESIDE_SHARE = [2, 3] as const;
 
+/** Whether no heading region shares a row with a body region, so the heading group can stand beside the body or under it (design.title.position). */
+export function headingRowsAlone(plan: LayoutTemplate): boolean {
+  return plan.grid.every(row => row.every(name => headingNames.has(name)) || !row.some(name => headingNames.has(name)));
+}
+
 /**
  * OPF 0.35 design.title.position `start`: the template with its heading group beside the body instead of above it. The rows that hold
  * only headings (the title row, and a subtitle row, of a record that stacks its headings over the body) are removed, and a title
- * column of TITLE_BESIDE_SHARE (two fifths of the content width) spans every remaining row at the logical start; the body keeps its
- * own grid in the other three fifths. A `subtitle` region joins the title: the subtitle is part of the one heading group in the
+ * column of `share` (design.title.width, OPF 0.40; by default TITLE_BESIDE_SHARE, two fifths of the content width) spans every remaining row at the logical start; the body keeps its
+ * own grid in the rest. A `subtitle` region joins the title: the subtitle is part of the one heading group in the
  * column (`subtitle` is false). A template without a title region gets the column too, for the implicit title. The record's
  * `stack`, heading anchors and title rule are kept, so a stacked record (a quote) centers its row beside its title. A column is
  * logical: composition draws it at the right in a right-to-left deck, and `design.mirror` swaps it, as for every column.
@@ -530,15 +535,14 @@ export const TITLE_BESIDE_SHARE = [2, 3] as const;
  * Undefined when the record cannot put its title beside the body: a heading shares a row with a body region (the record already
  * places its title beside or over a part of the body), or no row holds a body region.
  */
-export function titleBesideTemplate(plan: LayoutTemplate): LayoutTemplate | undefined {
+export function titleBesideTemplate(plan: LayoutTemplate, share: number = TITLE_BESIDE_SHARE[0] / (TITLE_BESIDE_SHARE[0] + TITLE_BESIDE_SHARE[1])): LayoutTemplate | undefined {
   const heading = (name: string) => headingNames.has(name);
   const headingRow = plan.grid.map(row => row.every(heading));
-  if (plan.grid.some((row, index) => !headingRow[index] && row.some(heading))) return undefined;
+  if (!headingRowsAlone(plan)) return undefined;
   const body = plan.grid.filter((_, index) => !headingRow[index]);
   if (!body.length) return undefined;
   const total = plan.columns.reduce((sum, size) => sum + size, 0);
-  const [title, rest] = TITLE_BESIDE_SHARE;
-  const columns = wholeWeights([total * title / rest, ...plan.columns]) as number[];
+  const columns = wholeWeights([total * share / (1 - share), ...plan.columns]) as number[];
   const grid = body.map(row => ['title', ...row]);
   const bounds = new Map<string, { top: number; left: number; bottom: number; right: number }>();
   for (const [r, row] of grid.entries()) for (const [c, name] of row.entries()) {

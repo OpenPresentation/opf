@@ -9,10 +9,12 @@ import { chartOptionTarget, resolveChartOptions } from "./chart-options.js";
 import { credentialInSrc, dataSourceDiagnostics, provenanceDiagnostics } from "./data-source-checks.js";
 import { datasetDiagnostics, isDatasetRef, resolveChartData, resolveTableData, type DataDiagnostic } from "./chart-data.js";
 import { chartDrawDiagnostics } from "./chart-fallback.js";
+import { chartLimitDiagnostics } from "./chart-limit-checks.js";
 import { resolveMetric, type MetricDataDiagnostic } from "./metric-data.js";
 import { MAX_COMPOSITION_DEPTH, resolveCanvasDimensions, resolveSlideDirection } from "./composition.js";
 import { layoutTemplateIssues } from "./layout-template.js";
 import { annotationIssues } from "./annotation-validation.js";
+import { doubleCommentTargets, repeatedCommentIds } from "./comments.js";
 import { slideLinkIssues } from "./slide-links.js";
 import { isPlacedPicture, shapeNameOf } from "./block-settings.js";
 import { isShapeBlock, shapeIssues } from "./shape-block.js";
@@ -48,6 +50,8 @@ function runAlignContainer(path: string): string | undefined {
   if (names.includes("list") || names.includes("bullets")) return "list";
   if (last === "subtitle" || last === "tag" || last === "title") return last;
   if (last === "notes") return "speaker note";
+  if (names.includes("timeline")) return "timeline event";
+  if (last === "description" && parent === "metric") return "metric description";
   if (last === "label") return parent === "metric" ? "metric label" : "label";
   return undefined;
 }
@@ -741,6 +745,9 @@ function presentationSemanticIssues(value: unknown, catalogs?: readonly Catalog[
   issues.push(...annotationIssues(value));
   // FR-03: a `slide:<id>` link names a slide of the document.
   if (slideLinks !== false) issues.push(...slideLinkIssues(value, slideLinks));
+  // opf#1297: a comment is about a block or a slide.
+  for (const path of doubleCommentTargets(value)) issues.push(semanticIssue(path, "a comment names a 'block' or a 'slide', not both"));
+  for (const { pointer, id } of repeatedCommentIds(value)) issues.push(semanticIssue(pointer, "the ids of comments and replies must be unique among them", { id }));
 
   return issues;
 }
@@ -891,6 +898,7 @@ function dataIssues(value: unknown, asOf?: string): { errors: ValidationIssue[];
       const resolved = resolveChartData(node.chart, value, { path: pathFor(path, "chart") });
       if (isRecord(node.chart.data) && !isDatasetRef(node.chart.data)) add(provenanceDiagnostics(node.chart.data, pathFor(pathFor(path, "chart"), "data"), value, { asOf }));
       add(resolved.diagnostics);
+      add(chartLimitDiagnostics(node.chart, resolved, pathFor(path, "chart")));
       // LH-60: a series the drawn chart type cannot plot is named (chart-series-dropped).
       add(chartDrawDiagnostics(node.chart, resolved, pathFor(path, "chart"), { language: typeof value.language === "string" ? value.language : undefined }));
     }
