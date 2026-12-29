@@ -387,6 +387,12 @@ export function readMath(entries, decodeText, encodeText) {
       const read = zone(choice);
       return complete ? /name="OPF /.test(read) && /<m:oMathPara\b/.test(choice) ? read.replace('anchor="ctr"', 'anchor="t"') : read : all;
     });
+    // Keynote writes an equation into its paragraph as it is. One that OPF cannot take gets the usual frame, which the importer reports.
+    next = next.split(/(<mc:AlternateContent\b[\s\S]*?<\/mc:AlternateContent>)/).map((text, index) => (index % 2 ? text : text.replace(/<a14:m\b[^>]*>[\s\S]*?<\/a14:m>/g, all => {
+      complete = true;
+      const read = zone(all);
+      return complete ? read : `<mc:AlternateContent><mc:Choice Requires="a14">${all}</mc:Choice><mc:Fallback><a:r><a:t>${[...all.matchAll(/<m:t(?:\s[^>]*)?>([^<]*)<\/m:t>/g)].map(match => match[1]).join('')}</a:t></a:r></mc:Fallback></mc:AlternateContent>`;
+    }))).join('');
     if (next === source) continue;
     const relationships = path.replace(/([^/]+)$/, '_rels/$1.rels');
     if (entries[relationships]) {

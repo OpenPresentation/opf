@@ -71,4 +71,19 @@ assert.deepEqual(clicksOf(groupedParts, 0), [['text blocks.0.text line 0'], ['ch
 assert.deepEqual(clicksOf(groupedParts, 1), [['chart 2#0,-3'], ['chart 2#1,-3']]);
 assert.equal(strFromU8(groupedParts[part(1)]).includes('<p:grpSp>'), false);
 assert.deepEqual((await fromPptx(groupedBytes)).slides.map(({blocks, reveal}) => ({blocks, reveal})), grouped.slides.map(({blocks, reveal}) => ({blocks, reveal})));
+// A diagram drawn from a list: every shape comes with its entry, in the preview and in the file.
+{
+  const {gallery} = await import('@openpresentation/gallery'), {toSvg} = await import('@openpresentation/opf-render');
+  const words = ['Plan', 'Build', 'Test', 'Ship'], options = {catalogs: [gallery]};
+  for (const layout of ['stairs', 'hub', 'nested-circles', 'linked-rings', 'converging', 'honeycomb', 'path', 'funnel', 'cycle', 'chevrons']) {
+    const document = {name: layout, slides: [{layout, title: 'Steps', list: words.map((text, index) => (layout === 'chevrons' ? {text, phase: index < 2 ? 'First' : 'Then'} : text)), reveal: 'items'}]};
+    const shown = [...toSvg(document, {...options, reveals: true})[0].matchAll(/data-opf-reveal="(\d+)"/g)].map(match => match[1]);
+    const bytes = new Uint8Array(await toPptx(document, options)), xml = strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']);
+    const count = pattern => (xml.match(pattern) ?? []).length;
+    assert.deepEqual([...new Set(shown)].sort(), ['1', '2', '3', '4'], layout);
+    assert.equal(count(/nodeType="clickEffect"/g), 4, `${layout}: a click for each entry`);
+    assert.equal(count(/presetClass="entr"/g), shown.length, `${layout}: the file shows what the preview shows`);
+    assert.equal((await fromPptx(bytes)).slides[0].reveal, 'items', layout);
+  }
+}
 console.log('reveals: PowerPoint animations and the way back');
