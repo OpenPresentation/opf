@@ -1,5 +1,6 @@
 import { resolveReference } from "./catalog-refs.js";
 import { isRecord, pathFor } from "./content-walk.js";
+import { type Formula, FormulaError, FormulaNoAnswer, evaluateFormula, formulaColumn, formulaNumber, formulaVariables, parseFormula } from "./formulas.js";
 import { connectorEndId } from "./connector-end.js";
 import { formatFurnitureDate, parseIsoDate } from "./furniture-fields.js";
 import { longDatePattern } from "./date-names.js";
@@ -29,11 +30,13 @@ export interface VariableDeclaration {
   kind: VariableKind;
   /** JSON pointer of the declaration. */
   path: string;
-  /** False only when the declaration sets `required: false`. */
+  /** False when the declaration sets `required: false`, and in `listVariables` for a variable with a formula. */
   required: boolean;
   /** Declared (default or current) value, normalized to the kind. Undefined when unfilled. */
   value?: unknown;
   example?: unknown;
+  /** Number and text: how the value is worked out from other variables (docs/templates-and-variables.md, "Formulas"). */
+  formula?: string;
   format?: string;
   label?: string;
   description?: string;
@@ -75,6 +78,8 @@ export type VariableDiagnosticCode =
   | "variable-unused"
   | "variable-rich-flattened"
   | "variable-format"
+  | "variable-formula"
+  | "variable-formula-result"
   | "variable-group-omitted"
   | "variable-overflow"
   | "variable-translation-duplicate"
@@ -319,6 +324,10 @@ export function variableDeclarations(presentation: unknown): VariableDeclaration
     const example = entry.example !== undefined ? coerceVariableValue(kind, entry.example) : undefined;
     if (example?.ok) declaration.example = example.value;
     if (typeof entry.format === "string") declaration.format = entry.format;
+    if ((kind === "number" || kind === "text") && typeof entry.formula === "string") {
+      declaration.formula = entry.formula;
+      delete declaration.value;
+    }
     if (typeof entry.label === "string") declaration.label = entry.label;
     if (typeof entry.description === "string") declaration.description = entry.description;
     const limit = (key: "maxLength" | "maxLines" | "maxItems", allowed: VariableKind) => {
@@ -606,6 +615,8 @@ interface Effective {
   provided: boolean;
   /** The translations in force: the declaration's, unless a fill gave a value of its own (they are dropped) or gave translations (those replace them). */
   translations?: VariableTranslation[];
+  /** A formula whose values have no answer, such as a division by zero: a dash is drawn. */
+  noAnswer?: boolean;
   /** A date's display format a translation chose at this place. */
   format?: string;
 }
@@ -627,6 +638,8 @@ interface Context {
   keepMissingBuiltins: boolean;
   builtins: Map<string, Effective | null>;
   resolvingBuiltins: Set<string>;
+  /** Variables that a formula reads. */
+  formulaUses: Set<string>;
 }
 
 function diag(context: Context, entry: VariableDiagnostic, dedupeKey?: string): void {
@@ -676,6 +689,7 @@ function atPlace(effective: Effective, path: string, context: Context): Effectiv
 /** The inline text of a variable value, or undefined when it cannot be formatted. */
 function inlineText(effective: Effective, format: string | undefined, path: string, context: Context): string | undefined {
   const { declaration } = effective;
+  if (effective.noAnswer) return NO_ANSWER_TEXT;
   const value = effective.status === "unfilled" ? sampleValue(declaration) : effective.value;
   switch (declaration.kind) {
     case "color":
@@ -874,6 +888,8 @@ function interpolate(text: string, path: string, context: Context): { value: str
   return { value, changed };
 }
 
+/** What a formula without an answer shows. */
+const NO_ANSWER_TEXT = "–";
 const OMIT = Symbol("omit");
 /** Entries of a list variable spliced into the array that referenced it. */
 class Splice {
@@ -900,6 +916,8 @@ function reduceString(text: string, path: string, parentIsArray: boolean, contex
       if (effective.status === "unfilled" && !context.shape) {
         return effective.declaration.required ? { kind: "keep" } : { kind: "omit" };
       }
+      // A chart draws a gap where there is no answer; anything else shows a dash.
+      if (effective.noAnswer) return { kind: "replace", value: /\/(?:chart|datasets)\//.test(path) ? null : NO_ANSWER_TEXT };
       const value = effective.status === "unfilled" ? sampleValue(effective.declaration) : effective.value;
       if (effective.declaration.kind === "list" && parentIsArray) {
         return context.shape ? { kind: "replace", value: (value as unknown[])[0] ?? "" } : { kind: "splice", values: clone(value as unknown[]) };
@@ -1078,6 +1096,8 @@ interface Plan {
   unfilled: string[];
   examplesUsed: string[];
   providedColors: Map<string, string>;
+  /** Variables a partly filled deck still needs because a formula that has no value yet reads them. */
+  pending: Set<string>;
 }
 
 function plan(presentation: Record<string, unknown>, values: VariableValues, options: ResolveVariablesOptions & { shape?: boolean }): Plan {
@@ -1096,6 +1116,7 @@ function plan(presentation: Record<string, unknown>, values: VariableValues, opt
     keepMissingBuiltins: options.examples === true,
     builtins: new Map(),
     resolvingBuiltins: new Set(),
+    formulaUses: new Set(),
   };
   const unfilled: string[] = [];
   const examplesUsed: string[] = [];
@@ -1107,6 +1128,10 @@ function plan(presentation: Record<string, unknown>, values: VariableValues, opt
     }
   }
   for (const declaration of declarations) {
+    if (declaration.formula !== undefined) {
+      if (hasOwn(values, declaration.id) && isProvided(declaration.kind, values[declaration.id])) context.diagnostics.push({ code: "variable-unknown-value", severity: "warning", path: declaration.path, id: declaration.id, message: `A value was supplied for '${declaration.id}', which is worked out by its formula, so the value is not used.` });
+      continue;
+    }
     const given = hasOwn(values, declaration.id) ? values[declaration.id] : undefined;
     // FR-10: a fill record gives a variable its value, its translations, or both: { value, translations }.
     const wrapped = isRecord(given) && hasOwn(given, "translations") && Object.keys(given).every((key) => key === "value" || key === "translations") && TRANSLATED_KINDS.includes(declaration.kind) ? given : undefined;
@@ -1162,9 +1187,101 @@ function plan(presentation: Record<string, unknown>, values: VariableValues, opt
     }
     context.effective.set(declaration.id, effective);
   }
+  const pending = workOutFormulas(presentation, declarations, context);
   for (const declaration of declarations) context.diagnostics.push(...translationDuplicates(declaration));
   translatedOnlyUnfilled(presentation, context, lenient, unfilled);
-  return { context, declarations, unfilled, examplesUsed, providedColors };
+  return { context, declarations, unfilled, examplesUsed, providedColors, pending };
+}
+
+/**
+ * Gives every variable with a `formula` its value, whatever order they are declared in. A formula that is wrong is an error, one without an
+ * answer a warning. Returns the variables that have to stay in a partly filled deck: a formula that waits for a value, and all it reads.
+ */
+function workOutFormulas(presentation: Record<string, unknown>, declarations: readonly VariableDeclaration[], context: Context): Set<string> {
+  const pending = new Set<string>();
+  const waiting = new Map(declarations.filter((declaration) => declaration.formula !== undefined).map((declaration) => [declaration.id, declaration]));
+  if (!waiting.size) return pending;
+  const formulas = new Map<string, Formula>();
+  const working: string[] = [];
+  const report = (declaration: VariableDeclaration, severity: "error" | "warning", message: string) =>
+    context.diagnostics.push({ code: severity === "error" ? "variable-formula" : "variable-formula-result", severity, path: pathFor(declaration.path, "formula"), id: declaration.id, message });
+  /** A variable whose own formula is wrong was reported there. */
+  const broken = new Set<string>();
+  class Waits extends Error {}
+
+  function numberOf(id: string): Effective {
+    const declaration = waiting.get(id);
+    if (declaration && !context.effective.has(id)) workOut(declaration);
+    const effective = context.effective.get(id);
+    if (!effective) throw new FormulaError(`it names '{{${id}}}', which no variable declares`);
+    if (broken.has(id)) throw new Waits();
+    if (effective.noAnswer) throw new FormulaNoAnswer(`'${id}' has no answer`);
+    if (effective.status === "unfilled" || effective.status === "translated") {
+      if (effective.declaration.required || effective.declaration.formula !== undefined) throw new Waits();
+      throw new FormulaNoAnswer(`'${id}' is empty`);
+    }
+    return effective;
+  }
+  function valueOf(id: string): number | string {
+    const { declaration, value } = numberOf(id);
+    if (declaration.kind === "number") return value as number;
+    if (declaration.kind === "text") return plainText(value);
+    throw new FormulaError(`it uses '{{${id}}}', which is a ${declaration.kind}; a formula reads numbers and text`);
+  }
+  function columnOf(owner: VariableDeclaration, id: string, column: string): number[] {
+    const numbers: number[] = [];
+    let left = 0;
+    for (const cell of formulaColumn(presentation, id, column)) {
+      if (cell === null || cell === undefined || cell === "") continue;
+      const named = typeof cell === "string" ? /^(?:var:([a-z][a-z0-9-]*)|\{\{\s*([a-z][a-z0-9-]*)\s*(?:\|[^{}]*)?\}\})$/.exec(cell.trim()) : null;
+      const variable = named?.[1] ?? named?.[2];
+      // The cell that shows this very total is not part of it.
+      if (variable === owner.id) continue;
+      const number = variable === undefined ? formulaNumber(cell) : formulaNumber(valueOf(variable));
+      if (number === undefined) left += 1;
+      else numbers.push(number);
+    }
+    if (left) report(owner, "warning", `The formula of '${owner.id}' leaves out ${left} ${left === 1 ? "cell" : "cells"} of '${column}' in '${id}' that ${left === 1 ? "is" : "are"} not a plain number.`);
+    return numbers;
+  }
+  function workOut(declaration: VariableDeclaration): void {
+    const { id, kind } = declaration;
+    if (working.includes(id)) throw new FormulaError(`it depends on itself: ${[...working.slice(working.indexOf(id)), id].map((entry) => `'${entry}'`).join(" needs ")}`);
+    working.push(id);
+    const set = (effective: Omit<Effective, "declaration" | "provided">) => context.effective.set(id, { declaration, provided: false, ...effective });
+    try {
+      const written = presentation.variables as Record<string, Record<string, unknown>>;
+      if (written[id]?.value !== undefined) throw new FormulaError("it stands beside a 'value'; a variable has one or the other");
+      const formula = parseFormula(declaration.formula as string);
+      formulas.set(id, formula);
+      for (const name of formulaVariables(formula)) context.formulaUses.add(name);
+      const value = evaluateFormula(formula, { variable: valueOf, column: (table, column) => columnOf(declaration, table, column) });
+      if (typeof value !== (kind === "number" ? "number" : "string")) throw new FormulaError(kind === "number" ? `it gives the words '${value}', and '${id}' is a number` : `it gives a number, and '${id}' is a text`);
+      set({ status: "filled", value });
+      context.diagnostics.push(...variableLimitDiagnostics(declaration, value));
+    } catch (problem) {
+      if (problem instanceof FormulaNoAnswer) {
+        report(declaration, "warning", `The formula of '${id}' has no answer: ${problem.message}. A dash is shown.`);
+        set({ status: "filled", noAnswer: true });
+      } else if (problem instanceof Waits) set({ status: "unfilled" });
+      else if (problem instanceof FormulaError) {
+        report(declaration, "error", `The formula of '${id}' is wrong: ${problem.message}.`);
+        broken.add(id);
+        set({ status: "unfilled" });
+      } else throw problem;
+    } finally {
+      working.pop();
+    }
+  }
+  for (const declaration of waiting.values()) if (!context.effective.has(declaration.id)) workOut(declaration);
+  const keep = (id: string): void => {
+    if (pending.has(id)) return;
+    pending.add(id);
+    const formula = formulas.get(id);
+    if (formula) formulaVariables(formula).forEach(keep);
+  };
+  for (const id of waiting.keys()) if (context.effective.get(id)?.status === "unfilled") keep(id);
+  return pending;
 }
 
 /** `variable-translation-duplicate`: two keys of a variable's translations that differ only in case; the first in document order is used. */
@@ -1218,7 +1335,11 @@ function rebuildVariables(presentation: Record<string, unknown>, built: Plan, ke
     const { declaration } = effective;
     if (declaration.kind !== "color") {
       // Content variables are consumed; an unfilled one stays so a later pass can fill it.
-      if (keepAll || ((effective.status === "unfilled" || effective.status === "translated") && declaration.required && built.unfilled.includes(id))) out.push([id, entry]);
+      if (built.pending.has(id) && effective.provided && isRecord(entry)) {
+        out.push([id, { ...entry, value: effective.value }]);
+        continue;
+      }
+      if (keepAll || built.pending.has(id) || ((effective.status === "unfilled" || effective.status === "translated") && declaration.required && built.unfilled.includes(id))) out.push([id, entry]);
       continue;
     }
     const color = built.providedColors.get(id);
@@ -1329,7 +1450,7 @@ function finish(presentation: Record<string, unknown>, built: Plan, options: Res
   else delete result.variables;
   if (!context.shape && complete && hasOwn(result, "template")) delete result.template;
   if (context.content) {
-    const used = new Set(context.uses.map((use) => use.id));
+    const used = new Set([...context.uses.map((use) => use.id), ...context.formulaUses]);
     for (const declaration of built.declarations) {
       if (declaration.kind !== "color" && !used.has(declaration.id)) {
         context.diagnostics.push({ code: "variable-unused", severity: "warning", path: declaration.path, id: declaration.id, message: `Variable '${declaration.id}' is declared but never used; reference it as '{{${declaration.id}}}' or 'var:${declaration.id}'.` });
@@ -1403,7 +1524,9 @@ export function deckNames(presentation: unknown): { name?: string; description?:
   if (!isRecord(presentation)) return {};
   const names = Object.fromEntries((["name", "description", "filename"] as const).flatMap((key) => (typeof presentation[key] === "string" ? [[key, presentation[key]]] : []))) as { name?: string; description?: string; filename?: string };
   if (!Object.values(names).some((value) => value.includes("{{"))) return names;
-  const { template: _template, slides: _slides, assets: _assets, ...rest } = presentation;
+  const { template: _template, slides, assets: _assets, ...rest } = presentation;
+  // Only a formula reads the slides (the total of a table).
+  if (isRecord(rest.variables) && Object.values(rest.variables).some((entry) => isRecord(entry) && entry.formula !== undefined)) rest.slides = slides;
   const shown = resolveVariables(rest, {}, { examples: true, partial: true }).presentation;
   return Object.fromEntries(Object.keys(names).flatMap((key) => (typeof shown[key] === "string" ? [[key, shown[key]]] : [])));
 }
@@ -1473,7 +1596,9 @@ export function listVariables(presentation: unknown, values: VariableValues = {}
     const effective = built.context.effective.get(declaration.id);
     return {
       ...declaration,
-      ...(effective?.status === "filled" && effective.provided ? { value: effective.value } : {}),
+      // Nobody has to give a value that is worked out.
+      required: declaration.required && declaration.formula === undefined,
+      ...(effective?.status === "filled" && (effective.provided || declaration.formula !== undefined) && !effective.noAnswer ? { value: effective.value } : {}),
       filled: effective?.status === "filled" || effective?.status === "translated",
       uses: built.context.uses.filter((use) => use.id === declaration.id),
     };

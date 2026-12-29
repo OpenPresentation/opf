@@ -516,6 +516,7 @@ _No named properties._
 | --- | --- | --- | --- |
 | `type` | yes | `const:"text"` | Variable kind. One of color, text, number, date, image, url or list. |
 | `value` | no | `oneOf:string / array<ref:TextRun>` | Text this variable resolves to: a plain string, or TextRun[] for rich text. |
+| `formula` | no | `string` | The words this variable shows, chosen by a comparison, in place of 'value', so that they follow the numbers. It may use numbers, 'words' in single quotes, '{{<id>}}' for another variable, + - * / and brackets, the com... |
 | `required` | no | `boolean` | Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot:... |
 | `keep` | no | `boolean` | true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use. |
 | `label` | no | `string` | Optional short human label for forms and fill panels. |
@@ -536,6 +537,7 @@ _No named properties._
 | --- | --- | --- | --- |
 | `type` | yes | `const:"number"` | Variable kind. One of color, text, number, date, image, url or list. |
 | `value` | no | `number` | Number this variable resolves to. |
+| `formula` | no | `string` | How this number is worked out, in place of 'value': it follows whenever a value it reads changes. It may use numbers, 'words' in single quotes, '{{<id>}}' for another variable, + - * / and brackets, the comparisons <... |
 | `required` | no | `boolean` | Whether the variable must be filled. Defaults to true: a variable with no 'value' is unfilled, and an unfilled required variable is an error in a normal deck and expected in a template. Set false for an optional slot:... |
 | `keep` | no | `boolean` | true protects a value somebody typed by hand: a refresh of a filled deck leaves it as it is and reports the new value it did not use. |
 | `label` | no | `string` | Optional short human label for forms and fill panels. |
