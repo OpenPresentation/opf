@@ -37,7 +37,7 @@ let checks = 0;
   const deck = (a, names, language = 'en') => ({ language, design: { fontScheme: 'roboto' }, slides: [{ title: 'Two', blocks: [
     { chart: { type: 'column', data: { columns: ['Quarter', 'Current', 'Baseline'], rows: a.rows ?? rows }, dataLabels: 'none', ...a.extra } },
     { chart: { type: 'column', data: { columns: ['Quarter', ...names], rows: rows.map((row) => [row[0], row[1] - 10, row[2] - 9]) }, dataLabels: 'none' } }] }] });
-  for (const [label, a] of [['category title', { extra: { axisTitles: { category: 'Fiscal quarter' } } }], ['value title', { extra: { axisTitles: { value: 'Revenue ($M)' } } }], ['long categories', { rows: long }], ['plain', { extra: {} }]]) {
+  for (const [label, a] of [['category title', { extra: { axes: { category: { title: 'Fiscal quarter' } } } }], ['value title', { extra: { axes: { value: { title: 'Revenue ($M)' } } } }], ['long categories', { rows: long }], ['plain', { extra: {} }]]) {
     for (const language of ['en', 'ar']) {
       const design = resolvePresentation(deck(a, ['Current', 'Baseline'], language)).slides[0].design;
       const axisColor = design.roles.neutrals.axisLine.hex;

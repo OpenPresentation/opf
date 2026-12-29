@@ -1174,7 +1174,7 @@ Default severity: **info**. Cost: structure. The presentation does not declare i
 
 Default severity: **warning**. Cost: structure. A chart option cannot be shown by the chart type.
 
-**Why.** An axis title, legend, data label, highlight or colorBy option the chart type (or the rest of the chart) does not support is adapted by every engine, so the chart is not drawn exactly as authored.
+**Why.** An axis title or end, legend, data label, highlight or colorBy option the chart type (or the rest of the chart) does not support is adapted by every engine, so the chart is not drawn exactly as authored.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -1763,7 +1763,7 @@ Default severity: **info**. Cost: structure. A combo chart plots a series on a s
 
 **Basis.** Stephen Few, Show Me the Numbers (2012), on dual-scaled graphs.
 
-**Approximations.** Reports a `combo` chart whose `secondaryAxis` names at least one plotted line series (the axis core resolves). A combo chart on one axis is not reported.
+**Approximations.** Reports a `combo` chart with at least one plotted line series on `axis` "secondary" (the axis core resolves). A combo chart on one axis is not reported.
 
 ### `opf/chart-pie-many-slices`
 

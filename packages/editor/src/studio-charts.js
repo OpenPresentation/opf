@@ -25,27 +25,27 @@ examples(["combo"], "More orders arrived on time each month", {
   columns: ["Month", "Orders", { name: "On time", format: "0%" }],
   rows: [["Jan", 420, 0.83], ["Feb", 455, 0.87], ["Mar", 510, 0.92], ["Apr", 540, 0.96]],
 }, "Orders rose from 420 to 540 and on-time delivery improved from 83% to 96%.",
-{ lineSeries: ["On time"], secondaryAxis: ["On time"], axisTitles: { value: "Orders", secondary: "On time" } });
+{ axes: { value: { title: "Orders" }, secondary: { title: "On time" } }, series: [{ name: "On time", draw: "line", axis: "secondary" }] });
 const waits = {
   columns: ["Store", "Orders", "Wait", "Staff"],
   rows: [["North", 90, 4, 5], ["South", 58, 6, 2], ["West", 120, 7, 4], ["Central", 145, 3, 9], ["East", 80, 5, 3]],
 };
-const axes = { category: "Orders per hour", value: "Wait in minutes" };
+const axes = { category: { title: "Orders per hour" }, value: { title: "Wait in minutes" } };
 examples(["scatter"], "Which stores have the longest waits?", {
   columns: waits.columns.slice(0, 3), rows: waits.rows.map(row => row.slice(0, 3)),
 }, "West has a seven-minute wait. Central handles more orders with a three-minute wait.",
-{ mapping: { x: "Orders", series: ["Wait"] }, axisTitles: axes });
+{ mapping: { x: "Orders", series: ["Wait"] }, axes });
 examples(["bubble"], "Central handles the most orders with the largest team", waits,
   "Bubble size shows staff count. Central has nine staff and a three-minute wait. West has four staff and a seven-minute wait.",
-  { mapping: { x: "Orders", series: ["Wait"], size: "Staff" }, axisTitles: axes });
+  { mapping: { x: "Orders", series: ["Wait"], size: "Staff" }, axes });
 examples(["scatter-straight-lines", "scatter-straight-lines-with-markers"], "Sales and profit moved together until April", {
   columns: ["Month", { name: "Sales", format: "$#,##0" }, { name: "Profit", format: "$#,##0" }],
   rows: [["Jan", 4500, 620], ["Feb", 5100, 720], ["Mar", 5800, 860], ["Apr", 6400, 740]],
-}, "April sales rose to $6,400 while profit fell to $740.", { axisTitles: { category: "Sales", value: "Profit" } });
+}, "April sales rose to $6,400 while profit fell to $740.", { axes: { category: { title: "Sales" }, value: { title: "Profit" } } });
 examples(["stock"], "Closing prices gained $4 over four trading days", {
   columns: ["Day", "Open", "High", "Low", "Close"],
   rows: [["Mon", 41, 44, 40, 43], ["Tue", 43, 45, 41, 42], ["Wed", 42, 46, 41, 45], ["Thu", 45, 48, 44, 47]],
-}, "The price closed at $43 on Monday and $47 on Thursday.", { axisTitles: { value: "Price in dollars" } });
+}, "The price closed at $43 on Monday and $47 on Thursday.", { axes: { value: { title: "Price in dollars" } } });
 examples(["sunburst"], "Orders by region and city", {
   columns: ["Region", "City", "Orders"],
   rows: [["West", "Portland", 260], ["West", "Seattle", 180], ["East", "Boston", 120], ["East", "New York", 220]],

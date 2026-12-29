@@ -26,12 +26,7 @@
             ]
           ]
         },
-        "lineSeries": [
-          "Margin"
-        ],
-        "secondaryAxis": [
-          "Margin"
-        ],
+        "series": [{ "name": "Margin", "draw": "line", "axis": "secondary" }],
         "legend": "none",
         "dataLabels": "none",
         "referenceLines": [
@@ -76,12 +71,7 @@
             ]
           ]
         },
-        "lineSeries": [
-          "Margin"
-        ],
-        "secondaryAxis": [
-          "Margin"
-        ],
+        "series": [{ "name": "Margin", "draw": "line", "axis": "secondary" }],
         "legend": "none",
         "dataLabels": "none",
         "referenceLines": [
@@ -119,12 +109,7 @@
             ]
           ]
         },
-        "lineSeries": [
-          "Margin"
-        ],
-        "secondaryAxis": [
-          "Margin"
-        ],
+        "series": [{ "name": "Margin", "draw": "line", "axis": "secondary" }],
         "legend": "none",
         "dataLabels": "none"
       },

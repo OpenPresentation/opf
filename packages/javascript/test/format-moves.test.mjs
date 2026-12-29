@@ -170,3 +170,15 @@ test('a map of catalog records keeps its ids: the layouts "image" and "path" are
   assert.deepEqual(renameRecordKeys(deck), deck);
   assert.deepEqual(fix(deck).document.catalogs.house.layouts, layouts);
 });
+
+test('0.40: axis titles, line series and the secondary axis move into axes and series', () => {
+  const chart = { type: 'combo', data: { columns: ['Q', 'Sales', 'Margin'], rows: [['Q1', 1, 0.2]] } };
+  const move = (keys) => { const { document } = fix(deck({ chart: { ...chart, ...keys } })); const { type: _type, data: _data, ...rest } = document.slides[0].chart; return rest; };
+  assert.deepEqual(move({ axisTitles: { value: 'Sales', secondary: 'Margin' }, lineSeries: ['Margin'], secondaryAxis: ['Margin'], legend: 'top' }),
+    { axes: { value: { title: 'Sales' }, secondary: { title: 'Margin' } }, series: [{ name: 'Margin', draw: 'line', axis: 'secondary' }], legend: 'top' });
+  assert.deepEqual(move({ line: ['Margin'] }), { series: [{ name: 'Margin', draw: 'line' }] }, 'the 0.36 key');
+  assert.deepEqual(move({ secondaryAxis: ['Margin'] }), { series: [{ name: 'Margin', axis: 'secondary' }] });
+  assert.deepEqual(move({ axisTitles: { value: 'Old', category: 'Quarter' }, axes: { value: { title: 'New', min: 0 } } }), { axes: { value: { title: 'New', min: 0 }, category: { title: 'Quarter' } } }, 'what the new keys say wins');
+  assert.deepEqual(move({ lineSeries: ['Margin'], series: [{ name: 'Margin', axis: 'secondary' }] }), { series: [{ name: 'Margin', draw: 'line', axis: 'secondary' }] });
+  assert.deepEqual(move({ axisTitles: {} }), {}, 'an empty record goes');
+});

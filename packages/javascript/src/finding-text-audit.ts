@@ -641,7 +641,7 @@ const chartDualAxis: RuleText = (finding) => {
   const names = match(finding.message, /^The combo chart plots (.+) on a second value axis/)?.[1];
   return {
     message: `${names ? `${names} ${/, /.test(names) ? "are" : "is"}` : "A series is"} on a second value axis, so two scales share one plot and its crossings mean nothing.`,
-    next: `show the secondary series in a chart of its own beside this one, or drop ${code("secondaryAxis")} when the series share a unit.`,
+    next: `show the secondary series in a chart of its own beside this one, or drop ${code('"axis": "secondary"')} when the series share a unit.`,
   };
 };
 
