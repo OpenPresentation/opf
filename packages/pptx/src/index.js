@@ -21,7 +21,7 @@ import {restoreChartLook} from './chart-look.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
 import {drawingSource, minFontPx, paragraphDirection, paragraphDirectionAt, paretoPlan, categoryLabelPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
 import {attachChartexFallbacks,attachChartexParts,chartexFallbackName,chartFromChartex,CHARTEX_GRAPHIC_DATA_URI,funnelLabel} from './chartex.js';
-import {mathRegionSvg, chartRegionSvg} from './preview-region.js';
+import {backgroundRegionSvg, chartRegionSvg, mathRegionSvg} from './preview-region.js';
 import {mapChartSlideSvg} from './map-chart.js';
 import {applyDoughnutRings,applyRingLabels,chartDrawPlan,chartFallbackAdaptation} from './chart-fallback.js';
 import {applyFrameAlt,readFrameAlt,writeFrameAlt} from './frame-alt.js';
@@ -98,7 +98,7 @@ import {applyBubbleOpacity, applyFilledRadarOpacity, applyPointNameLabels, delet
 import {applyStockConstruct} from './chart-stock.js';
 import {applyChartErrorBars, applyChartOffset, designerErrorColor, readNativeErrorBars, readNativeOffset, withErrorBarGray} from './chart-error-bars.js';
 import {joinPointSeries, splitPointSeries, writePointSeriesWorkbook} from './chart-point-series.js';
-import {attachChartPictures, drawnWrongInKeynote, hasChangeBracket, readChartPictures, writeTableFallbacks} from './chart-pictures.js';
+import {attachChartPictures, drawnWrongInKeynote, hasChangeBracket, radarLinesOnly, readChartPictures, writeTableFallbacks} from './chart-pictures.js';
 import {attachMath, raiseMath, readMath, signMath, withEquations} from './math.js';
 import {orderChartSeries} from './chart-order.js';
 import {markLoneLinePoints} from './chart-lone-points.js';
@@ -5222,12 +5222,37 @@ const toneScrimName = (slidePath, tone) => `OPF background tone ${tone} ${slideP
 const scrimName = slidePath => `OPF background scrim ${slidePath}`;
 const isScrimName = (name, base) => name === base || name === `${base} 2` || name === `${base} 3`;
 
+// `backgroundOpacity: "mixed"` (opf#1416): Keynote 16.0 draws a tiled picture as one stretched tile, and drops the opacity and the recolor of
+// the slide's own background fill. Such a picture background is written as one picture of what the preview draws, as a data URI; undefined
+// when the background needs none, or when it cannot be drawn (background-picture-unavailable): it is then written as in every other file.
+async function flatBackground(presentation, background, slideIndex, slideContext, options) {
+  const picture = typeof background.alt === 'string' && background.alt;
+  if (background.drawing || !(background.fit === 'tile' || !picture && ((background.opacity ?? 1) < 1 || background.recolor))) return undefined;
+  const quiet = {...options, strictAssets: false, onDiagnostic: () => {}}, path = background.path;
+  const size = {width: slideContext.dimensions.widthInches, height: slideContext.dimensions.heightInches};
+  const source = await resolveImage(background.src, presentation, quiet, path, {box: {w: size.width, h: size.height}});
+  // The export reports a picture that cannot be read, and writes the background without it.
+  if (!source) return undefined;
+  const {recolor} = background, hex = color => `#${normalizeHex(color.hex)}`;
+  const image = {src: /^data:/.test(source.data) ? source.data : `data:${source.data}`, fit: background.fit, ...(background.focus ? {focus: background.focus} : {}), ...(background.opacity === undefined ? {} : {opacity: background.opacity}),
+    ...(recolor ? {recolor: recolor.type === 'grayscale' ? 'grayscale' : {dark: hex(recolor.dark), light: hex(recolor.light)}} : {})};
+  const slides = presentation.slides.map((entry, index) => index === slideIndex ? {...entry, design: {...entry.design, background: {image}}} : entry);
+  const unavailable = reason => { options.onDiagnostic?.({code: 'background-picture-unavailable', path, reason, message: `The background has no finished picture for Keynote, which draws it otherwise: ${reason}.`}); };
+  try {
+    const svg = backgroundRegionSvg(await smartArtSlideSvg({...presentation, slides}, slideIndex + 1, options), {x: 0, y: 0, width: size.width * 96, height: size.height * 96});
+    const resolved = await resolveSvgImage(encodeText(svg), {...quiet, onDiagnostic: entry => { if (entry.code === 'unresolved-asset') unavailable(entry.message); }}, path, {box: {w: size.width, h: size.height}});
+    return resolved?.data === undefined ? undefined : /^data:/.test(resolved.data) ? resolved.data : `data:${resolved.data}`;
+  } catch (error) { unavailable(errorMessage(error)); return undefined; }
+}
+
 // An image background (core SlideComposition.backgroundImage). With alt text it is a full-slide picture at the back of
 // the slide over the canvas color, carrying the alt text as its descr; without alt it is the native slide background
 // fill (written at packaging). A drawing in the deck's colors is native shapes over the plain background instead
 // (background-drawing.js), or that full-slide picture when a setting applies to it as a whole: PowerPoint shows white behind a clear
 // background fill, not the slide's color. Its overlay is one shape directly above the picture.
 async function addBackgroundImage(slide, presentation, background, slideIndex, slideContext, context, options) {
+  const flat = context.mixBackgrounds ? await flatBackground(presentation, background, slideIndex, slideContext, options) : undefined;
+  if (flat) background = { path: background.path, alt: background.alt, overlay: background.overlay, scrims: background.scrims, src: flat, fit: 'stretch' };
   const slidePath = `slides.${slideIndex}`, part = `ppt/slides/slide${slideIndex + 1}.xml`;
   const box = { x: 0, y: 0, w: slideContext.dimensions.widthInches, h: slideContext.dimensions.heightInches };
   const written = authoredAt(presentation, background.path, slideContext), authored = written?.image;
@@ -5237,7 +5262,7 @@ async function addBackgroundImage(slide, presentation, background, slideIndex, s
   const alt = background.alt, drawing = nativeDrawing(background), source = background.src;
   if (drawing) context.backgroundDrawings[slideIndex] = addBackgroundDrawing(slide, drawing, background, slideIndex, slideContext);
   else if (background.drawing || (typeof alt === 'string' && alt)) {
-    const treatment = isPlainObject(authored) ? Object.fromEntries(BACKGROUND_IMAGE_KEYS.filter(key => key !== 'overlay' && authored[key] !== undefined).map(key => [key, structuredClone(authored[key])])) : {};
+    const treatment = isPlainObject(authored) && !flat ? Object.fromEntries(BACKGROUND_IMAGE_KEYS.filter(key => key !== 'overlay' && authored[key] !== undefined).map(key => [key, structuredClone(authored[key])])) : {};
     const name = await addImagePicture(slide, presentation, source, box, background.path, { ...slideContext, slidePath }, options, {
       fit: background.fit, focus: background.focus, effects: background.opacity === undefined && !background.recolor ? null : effects, shrink: false,
       treatment, alt: alt ?? '', role: 'background', objectName: backgroundImageName(slidePath), drawing: background.drawing
@@ -9288,6 +9313,7 @@ async function normalizePptxZip(entries, context) {
   const pictures = new Map();
   for (const [name, chart] of context.classicCharts) {
     const part = chartPartOf(output, chart.part, name);
+    if (part) output[part] = [encodeText(radarLinesOnly(decodeText(output[part][0]))), output[part][1]];
     if (!chart.mixed && !splitCharts.has(part) && !(part && drawnWrongInKeynote(decodeText(output[part][0]))) && !hasChangeBracket(decodeText(output[chart.part][0]), name)) continue;
     const png = await chart.draw();
     if (png) pictures.set(name, {part: chart.part, png});

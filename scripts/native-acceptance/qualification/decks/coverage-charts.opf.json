@@ -3890,6 +3890,49 @@
           ]
         }
       }
+    },
+    {
+      "id": "line-legend-below",
+      "title": "Two trails with the legend below",
+      "chart": {
+        "type": "line-with-markers",
+        "data": {
+          "columns": [
+            "Month",
+            "Ridge trail",
+            "Lake trail"
+          ],
+          "rows": [
+            [
+              "Mar",
+              34,
+              8
+            ],
+            [
+              "Apr",
+              48,
+              14
+            ],
+            [
+              "May",
+              63,
+              27
+            ],
+            [
+              "Jun",
+              80,
+              45
+            ],
+            [
+              "Jul",
+              96,
+              71
+            ]
+          ]
+        },
+        "legend": "bottom",
+        "alt": "Hikers per month on two trails, March to July: the ridge trail climbs from 34 to 96, the lake trail from 8 to 71."
+      }
     }
   ]
 }
