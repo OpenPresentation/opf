@@ -2,6 +2,7 @@
 // load instead of switching a feature (script fonts, right-to-left, patterns, code colors, trend arrows) off.
 import { isFrozenWhole } from "./frozen-whole.js";
 import {
+  drawingSource,
   layoutTable, fitList, fitRichText, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers, slideChartBackdrop, chartItemBackdrop, chartTextBackdrop, resolveTextStyle, textWidthMeasurer, fitText, styledText, smallCapsParts, SMALL_CAPS_SCALE, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
   resolveColorRef as resolveCoreColorRef, NAMED_COLOR_MARK_CONTRAST, NAMED_COLOR_TEXT_CONTRAST, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
   metricTrendMark as coreMetricTrendMark, metricSentimentColors, metricPillFill, metricValueColor, metricGaugeDrawing, tokenizeCode, codeLineRuns, codeSyntaxPaletteForRoles, readableSchemeColor, resolveChartData,
@@ -948,7 +949,9 @@ function renderBackground(bound, width, height, options) {
 // reference px) from the canvas top-left. alt is the picture's accessible name; without alt the picture is decorative.
 function renderBackgroundImage(background, bound, width, height, options) {
   const canvas = tag("rect", { ...HIDDEN, x: 0, y: 0, width, height, fill: bound.design.backgroundColor ?? bound.design.colors.background, ...traceAttrs(options, `${bound.path}.design.background`) });
-  const item = { value: background.alt === undefined ? background.src : { src: background.src, alt: background.alt }, path: background.path };
+  // A drawing is its own marks in the slide's colors, whatever the asset's file shows.
+  const source = background.drawing ? drawingSource(background.drawing) : background.src;
+  const item = { value: background.alt === undefined ? source : { src: source, alt: background.alt }, path: background.path };
   const drawOptions = { ...options, imageDecorative: background.alt === undefined || background.alt === "" };
   const picture = background.fit === "tile"
     ? renderTiledImage(item, background.box, bound, drawOptions)
@@ -992,7 +995,7 @@ function renderTiledImage(item, box, bound, options) {
 function renderImageBlock(item, bound, options) {
   const image = item.image;
   if (!image) throw new OPFRenderError("missing-image-geometry", "Image rendering requires a coordinated core build with image block geometry (ComposedItem.image).", { path: item.path });
-  const picture = renderImage(item, image.box, bound, { ...options, imageFit: image.fit, imageFocus: image.focus, imagePicture: image.picture });
+  const picture = renderImage(item, image.box, bound, { ...options, imageFit: image.fit, imageFocus: image.focus, imagePicture: image.picture, imageDrawing: image.drawing });
   const trace = options.trace && image.placement ? { "data-opf-image-placement": image.placement.edge } : {};
   const labels = (image.callouts ?? []).map(callout => tag('g', options.trace ? {'data-opf-image-callout': callout.path} : {},
     tag('rect', {x: stableNumber(callout.box.x), y: stableNumber(callout.box.y), width: stableNumber(callout.box.width), height: stableNumber(callout.box.height), fill: bound.design.colors.background}) +
@@ -1734,8 +1737,9 @@ function resolveBulletImage(bulletImage, bound, options) {
 // of the resolved source, for pictures a host imageResolver supplies) and
 // clipped to the box by a nested viewport. A logo keeps its anchor (`options.imageAnchor`).
 function renderImage(item, box, bound, options) {
-  const { asset, source, drawable, missingReference } = resolveImageSource(item, bound, options);
-  if (drawable) {
+  const { asset, source: file, drawable, missingReference } = resolveImageSource(item, bound, options), { imageDrawing } = options;
+  if (drawable || imageDrawing) {
+    const source = imageDrawing ? drawingSource(imageDrawing) : file;
     const fit = options.imageFit ?? "contain", focus = options.imageFocus;
     const attrs = { href: source, ...imageAccessibility(asset, options), ...traceAttrs(options, item.path), ...generatedAttrs(options) };
     if (fit === "cover" && focus && !options.imageAnchor && (focus.x !== 0.5 || focus.y !== 0.5)) {

@@ -21,6 +21,7 @@ import {
 	type CatalogOptions,
 	type ResolvedReference,
 } from './catalog-refs.js';
+import { drawingProblem } from './drawing.js';
 import { schemaEntries, schemas, type SchemaName } from './schemas.js';
 import { recordIssues } from './record-validity.js';
 import { catalogSchemaNames } from './catalog-schemas.js';
@@ -1057,6 +1058,20 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 		}
 	}
 	findings.push(...assetPlacementFindings(document));
+	for (const [id, value] of Object.entries(assetValues))
+		for (const [version, svg] of Object.entries(object(value) && object(value.drawing) ? value.drawing : {})) {
+			const problem = drawingProblem(svg);
+			if (problem)
+				findings.push(
+					finding('opf/asset-drawing', {
+						path: pointer(['assets', id, 'drawing', version]),
+						message: `The ${version} drawing of asset ${JSON.stringify(id)} is not drawn. ${problem}`,
+						help: "Write it as plain SVG: an svg element with viewBox \"0 0 width height\" that holds paths and rectangles, filled and stroked in scheme colors such as var(--accent1), with linear gradients in defs. Until then the asset's src is drawn.",
+						definition: schemas.presentation.$id + '#/$defs/Asset',
+						lookup: ['opf', 'schema', 'presentation', '/$defs/Asset'],
+					}),
+				);
+		}
 	const reportedCycles = new Set<string>();
 	for (const id of Object.keys(assetValues)) {
 		const chain: string[] = [],

@@ -25,8 +25,10 @@
 // Decoration (FR-26). The shapes and pictures of `design.decoration` stand behind every slide, so they always move: to the master when every
 // slide that shows anything of the master has the same ones, else to a layout. The list moves whole (its order is its paint order), below
 // the furniture, and its shapes keep their own tags, so import reads them as it reads any other master's drawings. It stays on a slide
-// whose background is a picture shape, which would cover the master, or whose decoration is not made of plain shapes and pictures.
+// whose background is a picture shape, which would cover the master, or whose decoration is not made of plain shapes and pictures. The
+// shapes of a background drawn in the deck's colors move the same way, before the decoration.
 
+import {drawingShapeName, isDrawingShape} from './background-drawing.js';
 import {decodeTextTag, encodeTextTag} from './code-provenance.js';
 
 const dec = new TextDecoder('utf-8', {fatal: true}), enc = new TextEncoder();
@@ -37,6 +39,7 @@ const NS = 'http://schemas.openxmlformats.org/presentationml/2006/main';
 const TAG = 'OPF_FURNITURE_V1', DECORATION = 'decoration.all.shapes';
 
 const relsOf = path => path.replace(/([^/]+)$/, '_rels/$1.rels');
+const COLOR_MAP = /<p:clrMapOvr>[\s\S]*?<\/p:clrMapOvr>/;
 const attribute = (xml, name) => new RegExp(`\\s${name}="([^"]*)"`).exec(xml)?.[1];
 const escapeAttribute = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const unescapeAttribute = value => value.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -106,8 +109,10 @@ export function liftMasterFurniture(output, slides, report = () => {}) {
     const xml = read(slide.path), layout = related(slide.path, 'slideLayout'), master = layout && related(layout, 'slideMaster');
     if (!layout || !master) continue;
     const elements = new Map(shapeElements(xml).map(element => [element.name, element]));
-    const decoration = slide.decoration ?? [], first = xml.search(/<p:(?:sp|pic|grpSp|graphicFrame|cxnSp|contentPart)>|<mc:AlternateContent\b/);
+    const first = xml.search(/<p:(?:sp|pic|grpSp|graphicFrame|cxnSp|contentPart)>|<mc:AlternateContent\b/);
     const plain = new Map(shapeElements(xml.replace(/<p:grpSp>[\s\S]*<\/p:grpSp>/g, '')).map(element => [element.name, element]));
+    // A background drawing (background-drawing.js) heads the list; it moves without a decoration that cannot.
+    const listed = slide.decoration ?? [], decoration = listed.every(name => plain.has(name)) ? listed : listed.filter(isDrawingShape);
     const decorationLifts = decoration.length > 0 && decoration.every(name => plain.has(name)) && xml.indexOf(plain.get(decoration[0]).xml) === first;
     const furnitureNames = new Set([...slide.parts.flatMap(part => part.names), ...(decorationLifts ? decoration : [])]);
     // Every other shape's frame: furniture under any of them keeps its paint order on the slide.
@@ -171,7 +176,10 @@ export function liftMasterFurniture(output, slides, report = () => {}) {
       const showsMaster = plan.candidates.size ? common.every(slot => free(plan, slot)) : !common.length;
       const repeats = slot => slot === DECORATION || counts.get(id(slot, value(plan, slot))) >= 2;
       const extras = [...plan.candidates.keys()].filter(slot => free(plan, slot) && (showsMaster ? !common.includes(slot) && repeats(slot) : common.includes(slot) || repeats(slot))).sort();
-      const key = `${plan.layout}\u0002${showsMaster ? 1 : 0}\u0001${extras.map(slot => id(slot, value(plan, slot))).join('\u0001')}`;
+      // A layout with a background drawing takes the color map of its slides, so its thumbnail, a slide added from it and a program that
+      // draws a layout in the layout's own colors show the drawing as these slides do.
+      plan.colorMap = extras.includes(DECORATION) && isDrawingShape(plan.candidates.get(DECORATION).shapes[0].name) ? COLOR_MAP.exec(plan.xml)?.[0] ?? '' : '';
+      const key = `${plan.colorMap}\u0003${plan.layout}\u0002${showsMaster ? 1 : 0}\u0001${extras.map(slot => id(slot, value(plan, slot))).join('\u0001')}`;
       plan.extras = extras;
       plan.lifted = new Map([...(showsMaster ? common.map(slot => [slot, 'master']) : []), ...extras.map(slot => [slot, 'layout'])]);
       plan.layoutKey = showsMaster && !extras.length ? undefined : key;
@@ -233,7 +241,7 @@ export function liftMasterFurniture(output, slides, report = () => {}) {
         relsXml = result.relsXml;
         copy = copy.replace(/<p:nvPr\s*\/>/, '<p:nvPr></p:nvPr>').replace('</p:nvPr>', `<p:custDataLst><p:tags r:id="${result.rid}"/></p:custDataLst></p:nvPr>`);
       }
-      const name = slot === DECORATION ? `OPF decoration ${line}` : `OPF furniture ${slot.replace(/\./g, ' ')}${candidate.part.type === 'text' ? ` line ${line}` : ''}`;
+      const name = slot === DECORATION ? isDrawingShape(shape.name) ? drawingShapeName(line) : `OPF decoration ${line}` : `OPF furniture ${slot.replace(/\./g, ' ')}${candidate.part.type === 'text' ? ` line ${line}` : ''}`;
       return copy.replace(/(<p:cNvPr\b[^>]*?\bid=")\d+(")/, `$1${nextId++}$2`).replace(/(<p:cNvPr\b[^>]*?\bname=")[^"]*(")/, `$1${escapeAttribute(name)}$2`);
     });
     const end = xml.lastIndexOf('</p:spTree>');
@@ -262,6 +270,7 @@ export function liftMasterFurniture(output, slides, report = () => {}) {
         name = layout.source.extras.length ? `${baseName} (furniture ${count})` : `${baseName} (no furniture)`;
       } else name = layout.source.extras.length ? `OPF furniture ${++number}` : 'OPF no furniture';
       let xml = read(base).replace(/(<p:cSld\b[^>]*?\bname=")[^"]*(")/, `$1${escapeAttribute(name)}$2`);
+      if (layout.source.colorMap.includes('overrideClrMapping')) xml = xml.replace(COLOR_MAP, layout.source.colorMap);
       if (!layout.showsMaster) xml = xml.replace(/<p:sldLayout\b[^>]*>/, open => `${open.slice(0, -1).replace(/\s+showMasterSp="[^"]*"/, '')} showMasterSp="0">`);
       // A copied layout keeps only its master relationship and its own tags (a copy of each tag part); the furniture brings its own.
       const masterRel = relationships(baseRels).find(rel => rel.type === `${REL}/slideMaster`);

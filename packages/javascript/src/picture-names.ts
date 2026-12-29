@@ -2,7 +2,7 @@
 // synchronous code (composition, colors, icons) reads it for a deck that is drawn as written, its names answered by the host's `imageResolver`.
 export interface PictureName { library: string; picture: string }
 /** What a library says of a picture that the drawing of its slide depends on, beside the picture itself. */
-export interface RememberedPicture { src: string; appearance?: 'dark' | 'light'; focus?: { x: number; y: number } }
+export interface RememberedPicture { src: string; appearance?: 'dark' | 'light'; focus?: { x: number; y: number }; drawing?: { light: string; dark?: string } }
 
 /** Two characters at least, so a Windows drive (`C:pictures`) is a path. */
 const NAME = /^([a-z][a-z0-9-]+):([a-z0-9][a-z0-9-]*)$/;
@@ -19,7 +19,7 @@ export function parsePictureName(value: unknown): PictureName | undefined {
 const PICTURES = Symbol.for('@openpresentation/opf/remembered-pictures/v1');
 type Remembered = ReadonlyMap<string, RememberedPicture>;
 const shared = globalThis as Record<symbol, Remembered | undefined>;
-const same = (a: RememberedPicture | undefined, b: RememberedPicture | undefined) => a === b || (a !== undefined && b !== undefined && a.src === b.src && a.appearance === b.appearance && a.focus?.x === b.focus?.x && a.focus?.y === b.focus?.y);
+const same = (a: RememberedPicture | undefined, b: RememberedPicture | undefined) => a === b || (a !== undefined && b !== undefined && a.src === b.src && a.appearance === b.appearance && a.focus?.x === b.focus?.x && a.focus?.y === b.focus?.y && a.drawing?.light === b.drawing?.light && a.drawing?.dark === b.drawing?.dark);
 
 /** Keep what the libraries answered, by name; `undefined` forgets a name that no longer resolves. A change makes a new map (rememberedPictures). */
 export function rememberPictures(answers: Iterable<readonly [string, RememberedPicture | undefined]>): void {
