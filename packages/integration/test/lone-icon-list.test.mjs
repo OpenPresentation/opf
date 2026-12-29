@@ -23,6 +23,9 @@ import { loadFonts } from '@openpresentation/opf-render/fonts-node';
 import { fromPptx } from '@openpresentation/opf-pptx';
 
 const original = JSON.parse(fs.readFileSync(new URL('./fixtures/lone-icon-list.opf.json', import.meta.url), 'utf8'));
+// Since 0.40 the default theme draws larger rounded chips of its own (`design.icon`); this file tests the engine's, so the deck takes a bare theme.
+original.design = { ...original.design, theme: 'custom:bare' };
+original.catalogs = { ...original.catalogs, custom: { ...original.catalogs?.custom, themes: { bare: { name: 'Bare' } } } };
 const catalogs = [gallery, galleryIconSets()];
 const fonts = await loadFonts({ pack: 'office', substitutionPolicy: 'visual', scripts: 'auto', presentation: original, renderOptions: { catalogs } });
 const withoutIcons = (document) => ({ ...document, slides: document.slides.map((slide) => ({ ...slide, list: slide.list.map(({ icon: _icon, ...entry }) => entry) })) });

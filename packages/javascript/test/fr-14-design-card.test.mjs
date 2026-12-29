@@ -20,7 +20,8 @@ const errorPaths = (document) => errors(document).map((finding) => finding.path)
 /** The slide as the engines compose it, with its resolved design (the deck's, the theme's, the layout record's) passed as they pass it. */
 const compose = (document, index = 0, options = {}) => {
   const context = resolveSlideContext(document, index, options);
-  return composeSlide(document.slides[index], { ...context.options });
+  // A deck that names no theme is drawn here without the default theme's own card.
+  return composeSlide(document.slides[index], { ...context.options, ...(document.design?.theme === undefined ? { themeDesign: undefined } : {}) });
 };
 const frameOf = (result, path) => result.blockSurfaces.find((entry) => entry.path === path)?.items.find((item) => item.field === 'shape');
 

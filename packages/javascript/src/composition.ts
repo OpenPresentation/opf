@@ -134,7 +134,7 @@ import {chartPointGeometry} from './chart-point-anchors.js';
 import {composeOverlayShapes,resolveDecoration,hasOverlayShapes,isOverlayPicture,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
 import {backgroundSettings, blockSettings, isPlacedPicture, presetOfShape, surfaceSettings} from './block-settings.js';
 import {rememberedPicture} from './picture-names.js';
-import {ICON_VIEWBOX,chipColors,documentIcons,groundChipColors,iconChipSpec,iconColors,iconLookSpec,iconName,markColor,mergeIconChips,numberBadgeColors,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
+import {ICON_MIN_CONTRAST,ICON_VIEWBOX,chipColors,documentIcons,groundChipColors,iconChipSpec,iconColors,iconLookSpec,iconName,markColor,mergeIconChips,numberBadgeColors,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
 import { displayTracks, letterSpacingDropped } from './text-letter-spacing.js';
 export {expandPictures,parsePictureName,resolvePicture} from './pictures.js';
 export {CHIP_TEXT_MIN_CONTRAST,ICON_CHIP_TINT,ICON_MIN_CONTRAST,ICON_VIEWBOX,chipColors,documentIcons,embedIcons,ensureIcons,groundChipColors,iconChipSpec,iconColors,iconLookSpec,iconName,mergeIconChips,numberBadgeColors,iconFromSvg,iconPathCommands,iconPathData,iconsPending,nearIconNames,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconOptions,type IconPaint,type IconPart,type IconReference,type IconResolution,type IconSetIcon,type IconSetLoader,type IconSetRecord,type ResolvedIcon} from './icons.js';
@@ -801,7 +801,7 @@ export interface ComposedEmphasis {
  * `items` is the drawing for a SurfaceStyle, in paint order: its frame as a shape block item (`field` shape, core composeShape: the
  * preset, adjust, fill, opacity, shadow and, without a picture, the stroke) and its picture as an image block item (`field` image: the
  * picture clipped to the surface's shape, with its overlay and the stroke). A preset is drawn as engines draw that preset: `card` as a
- * content card (the card neutral with its border, CARD_RADIUS), `emphasis` in the emphasis surface's fill with CARD_RADIUS. Items on it
+ * content card (the card neutral with its border, CARD_RADIUS), `emphasis` in the emphasis surface's fill with `radius`. Items on it
  * carry `blockSurface`; a block's or group's items keep their `frameBox` (the surface's box), which engines do not draw as a card.
  * `parent` is the index of the surface this one lies on (a block's surface in a group's or a region's), which comes before it; a
  * translucent surface is blended over that surface's fill (core blockSurfaceLayers), not over the slide.
@@ -812,6 +812,8 @@ export interface ComposedBlockSurface {
   parent?: number;
   box: LayoutBox;
   surface: Record<string, unknown> | 'card' | 'emphasis';
+  /** Only on `emphasis`: the corner radius in canvas pixels, that of the deck's cards (design.card). */
+  radius?: number;
   items: ComposedItem[];
 }
 /**
@@ -823,7 +825,7 @@ export interface ComposedBlockSurface {
  * Paint order: chips, connector, badges, arrows, then the text. A badge is an accent (`primary`) circle of `radius` around
  * (`cx`, `cy`) with its `label` centered on it in the bold body face at `fontSize`, its baseline at `baseline`, in the scheme
  * color readable on the accent (`readableSchemeColor`); the connector is a `border` colored line `lineWidth` wide; a chip is a card
- * (`neutrals.card` fill, `cardBorder` line) with corner `radius`; an arrow is an accent block arrow filling its `box` and pointing
+ * (`neutrals.card` fill, `cardBorder` line) with corner `radius` (`design.card`'s); an arrow is an accent block arrow filling its `box` and pointing
  * to `direction`, as DrawingML's `rightArrow` (`leftArrow`) preset draws it with its default adjustments: a shaft half the box's
  * height, a head as long as half the box's smaller side. In a right-to-left deck a row's badges sit at the start (right) of their
  * blocks and a flow runs right to left; a list's badges sit on the side each entry's paragraph starts, as its markers would.
@@ -8686,10 +8688,16 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const bulletStyle = listBulletStyle(hints.listBullet);
   const listBullet = bulletStyle ? { value: bulletStyle.type, path: hints.paths.listBullet! } : undefined;
   const noListBullet = listBullet?.value === 'none';
+  // A theme's bullet color is for every slide of a deck: where it reads under 3:1 on this slide's background (an accent background, say), the
+  // bullet takes the entry's text color, as an icon does. A bullet color of the deck, layout or slide is kept as written.
+  const bulletColorHere = (): unknown => {
+    const color = bulletStyle?.color, hex = color === undefined || hints.sources.listBullet !== 'theme' ? undefined : normalizeHexColor(colorOf(color));
+    return hex !== undefined && (colorContrast(hex, iconRoles.background) ?? 0) < ICON_MIN_CONTRAST ? undefined : color;
+  };
   // FR-12: what fitList needs to style markers: the bullet's character, size and color, a resolver for an author's ColorRef, and a number
   // chip's colors (#1698: numberBadgeColors on the slide's background, a surface's at the end (#1698), under the chip's own fill and color, the level's color as the chip's).
   const markerOptions = (): Pick<ListFitOptions, 'bulletStyle' | 'paint' | 'numberChipColors'> => ({
-    ...(bulletStyle && (bulletStyle.character !== undefined || bulletStyle.size !== undefined || bulletStyle.color !== undefined) ? { bulletStyle: { ...(bulletStyle.character !== undefined ? { character: bulletStyle.character } : {}), ...(bulletStyle.size !== undefined ? { size: bulletStyle.size } : {}), ...(bulletStyle.color !== undefined ? { color: bulletStyle.color } : {}) } } : {}),
+    ...(bulletStyle && (bulletStyle.character !== undefined || bulletStyle.size !== undefined || bulletStyle.color !== undefined) ? { bulletStyle: { ...(bulletStyle.character !== undefined ? { character: bulletStyle.character } : {}), ...(bulletStyle.size !== undefined ? { size: bulletStyle.size } : {}), ...(bulletColorHere() !== undefined ? { color: bulletColorHere() } : {}) } } : {}),
     paint: (reference: unknown) => { const hex = normalizeHexColor(colorOf(reference)); return hex ? { hex, role: 'ref' as const, ref: reference } : undefined; },
     numberChipColors: (chip: NumberChip) => numberBadgeColors(iconRoles, iconRoles.background, { ...(chip.fill !== undefined ? { fill: chip.fill } : {}), ...(chip.color !== undefined ? { color: chip.color } : {}) }, colorOf),
   });
@@ -9172,7 +9180,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const drawnLoneLists = new Set<string>();
   // DD-45 with LH-137: whether check tiles may draw this list: the one predicate checkTiles and the lone list's growth (tileGrowth) share. It
   // holds when the slide is set apart on a dark surface of its own (its `design` sets a variant or background, and the
-  // slide is dark; a deck that is dark throughout draws its lists as lists), the list has no marker of the design's own (`list.bullet`), no
+  // slide is dark; a deck that is dark throughout draws its lists as lists), the list has no marker of the deck's or slide's own (`list.bullet`; a theme's marker is its everyday bullet), no
   // layout master and no surface, is a `bullets` or `list` list without numbering, a badge list, a step process or icons, and holds CHECK_TILE_MIN
   // to CHECK_TILE_MAX entries of one level without descriptions, each at most CHECK_TILE_MAX_CHARACTERS. It returns the entries, or undefined.
   // Whether the rule `check-tiles` is on is checkTiles' own question: the lone list's growth asks it whether or not the rule is on, as it does
@@ -9180,7 +9188,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // Whether the tiles then fit is tileGrid's (see tileGrowth).
   const checkTileList = (field: string, path: string, numbering: unknown, value: unknown): ListValue[] | undefined => {
     const own = record(slide.design);
-    if (options.darkBackground !== true || (own.variant === undefined && own.background === undefined) || listBullet !== undefined || (options as Record<symbol, unknown>)[LAYOUT_MASTER] === true || surface) return undefined;
+    if (options.darkBackground !== true || (own.variant === undefined && own.background === undefined) || (listBullet !== undefined && hints.sources.listBullet !== 'theme') || (options as Record<symbol, unknown>)[LAYOUT_MASTER] === true || surface) return undefined;
     if ((field !== 'bullets' && field !== 'list') || numbering !== undefined || isStepProcess(path) || badgeLists.has(path) || (field === 'list' && iconList(value, undefined))) return undefined;
     const values = Array.isArray(value) ? value as ListValue[] : [];
     const texts = values.map(entry => { const object = record(entry); return object.description !== undefined || (object.level ?? 0) !== 0 ? undefined : flatten(typeof entry === 'object' && !Array.isArray(entry) ? object.text : entry).trim(); });
@@ -9220,7 +9228,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         lines = Math.max(lines, ...own.listEntries.map(entry => entry.text.richLines.length));
         total += own.listEntries.reduce((sum, entry) => sum + entry.text.richLines.length, 0);
         const text: ListFit = { ...own, listEntries: own.listEntries.map(entry => ({ ...entry, index, textPath, descriptionPath: `${path}.${index}.description` })) };
-        chips.push({ path: textPath, box: { x, y, width: tileWidth, height: tileHeight }, radius: CARD_RADIUS * scale });
+        chips.push({ path: textPath, box: { x, y, width: tileWidth, height: tileHeight }, radius: cardRadiusPx ?? CARD_RADIUS * scale });
         fits.push({ box, start: index, end: index + 1, text });
         const cx = rtl ? x + tileWidth - pad - diameter / 2 : x + pad + diameter / 2, cy = y + tileHeight / 2;
         badges.push({ path: textPath, cx, cy, radius: diameter / 2, label: '', fontSize: size, baseline: cy + size * .35, check: checkMarkPoints(cx, cy, diameter) });
@@ -12708,7 +12716,18 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   // `atFloor` (WI-1): the height at the minimum font size instead, which says how far the block can shrink; text and lists
   // are measured there, other payloads scale their need by the minimum over the starting size.
+  // A text card of a stack is drawn with the inset of the equal share it was given (cardSide), or with a wider one when it stands taller than
+  // that share. So it is measured with the share's inset, and again with the widest inset when it needs more than the share: a line that
+  // fits the drawn card is not measured as two, and a tall card's lines are not measured wider than they are drawn.
+  const wideInset = new Set<Pending>();
   const naturalHeight = (node: Pending, cellWidth: number, cards: boolean, metricReferenceHeight?: number, naturalSettings: Composition = composition, atFloor = false, sizeOverride?: number): number => {
+    const need = () => measuredHeight(node, cellWidth, cards, metricReferenceHeight, naturalSettings, atFloor, sizeOverride);
+    const share = stackShare.get(node), height = need();
+    if (!share || node.field !== 'text' || height <= share.height || wideInset.has(node)) return height;
+    wideInset.add(node);
+    try { return need(); } finally { wideInset.delete(node); }
+  };
+  const measuredHeight = (node: Pending, cellWidth: number, cards: boolean, metricReferenceHeight?: number, naturalSettings: Composition = composition, atFloor = false, sizeOverride?: number): number => {
     if (!node.bare && !measuredInShape.has(node) && shapePad(node, cellWidth, cellWidth, cards)) return heightInShape(node, cellWidth, cards, width => naturalHeight(node, width, cards, metricReferenceHeight, naturalSettings, atFloor, sizeOverride));
     // LH-131: the emphasis surface's block or group and a featured set's cell are drawn on a card whatever the design's cards.
     // FR-14: so is a block or group with a surface of its own.
@@ -12719,7 +12738,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const side = cellInset !== undefined ? cellInset : cards ? Math.min(cardInsetPx, cellWidth / 4) : 0;
     // FR-14: design.card's padding sides are every card's inset on those sides (payloadBox).
     const cardSides = cards && cellInset === undefined ? cardPad : undefined;
-    const pad = (ownPad?.left ?? cardSides?.left ?? side) + (ownPad?.right ?? cardSides?.right ?? side), inner = Math.max(scale, cellWidth - pad);
+    const shareOf = cards && cellInset === undefined && node.field === 'text' && !atFloor && sizeOverride === undefined && !wideInset.has(node) ? stackShare.get(node) : undefined;
+    const across = shareOf ? Math.min(side, cardSide({ ...shareOf, width: cellWidth })) : side;
+    const pad = (ownPad?.left ?? cardSides?.left ?? across) + (ownPad?.right ?? cardSides?.right ?? across), inner = Math.max(scale, cellWidth - pad);
     // payloadBox's vertical inset, min(inset, height / 10), for a card of `content` plus that inset: content / 8 on each side. #1793: a block
     // of a stack (stackedBoxes) keeps the inset of the equal share it was given (stackShare), so a short text is not held to content / 8.
     const given = stackShare.get(node), vertical = (content: number) => cellInset !== undefined ? cellInset : cards ? (given ? Math.min(side, Math.max(12 * scale, Math.min(cellWidth, given.height) / 16), Math.max(content / 8, given.height / 10)) : Math.min(side, content / 8)) : 0;
@@ -14322,7 +14343,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         // LH-86: a stack of long-text cards shares the region's height (longTextRowBoxes).
         const longRows = stacked && cards && units.length > 1 && units.every(longTextUnit);
         // C02: a lone quote drawn on its own card (LH-78) at a middle or bottom anchor is given the card's insets too, so it keeps its card and mark.
-        if (stacked) boxes = longRows ? longTextRowBoxes(units, cell, settings, gap) : stackedBoxes(units, cell, tallGroups ? 2 * gap : gap, settings, cards || (units.length === 1 && besideQuote(units[0]!)), fills ? 'fill' : tallGroups && !anchorWritten(region) ? 'middle' : region.anchor);
+        if (stacked) boxes = longRows ? longTextRowBoxes(units, cell, settings, gap) : stackedBoxes(units, cell, tallGroups ? 2 * gap : gap, settings, cards || (units.length === 1 && !insideBare && besideQuote(units[0]!)), fills ? 'fill' : tallGroups && !anchorWritten(region) ? 'middle' : region.anchor);
         if (!bands && !lead && (arrangement === 'grid' || arrangement === 'row') && region.anchor !== 'top') {
           const naturals = boxes.map((box,index) => {
             const unit = units[index]!;
@@ -14481,6 +14502,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (surfacePadding) cell = insetBox(cell, surfacePadding);
       const outerSurface = currentSurface, outerBare = insideBare, outerEmphasisRegion = insideEmphasisRegion;
       if (region.surface !== undefined && region.surface !== 'none') { insideBare = true; currentSurface = surfaceIndex; insideEmphasisRegion = region.surface === 'emphasis'; }
+      // DD-33: a number alone on a region's emphasis surface (a board's lead tile) is the slide's one large number: it grows to its tile, as
+      // a lone block grows to its body, and the smaller tiles' numbers keep their role size.
+      if (insideEmphasisRegion && units.length === 1 && units[0]!.field === 'metric') units[0]!.fills = true;
       let arrangement: ReturnType<typeof placeRegion> | undefined;
       const firstItem = items.length;
       try { arrangement = units.length && rect ? placeRegion(whole ? { ...region, anchor: 'middle' } : region, units, cell, loneCards.get(region.name)) : undefined; }
@@ -15854,7 +15878,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // list's size; when one of them does not fit its tile at it, the list stays as it was. Drawn as LH-07 draws a flow (`steps`, form
   // `tiles`: chips and badges whose `check` is the mark), so both engines draw it with native shapes.
   const checkTiles = (): ComposedSteps | undefined => {
-    // checkTileList: the slide is set apart on a dark surface of its own, the list is one check tiles may draw. A design's own list marker
+    // checkTileList: the slide is set apart on a dark surface of its own, the list is one check tiles may draw. The deck's or slide's own list marker
     // (`list.bullet`) is the author's choice of what marks an entry: such a list keeps it.
     if (!ruleOn('check-tiles')) return undefined;
     const body = items.filter(item => !headings.has(item.field));
@@ -16160,7 +16184,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const { column, badge } = card.place(card.inner.y + offset);
       fits.push(column);
       if (badge) badges.push(badge);
-      chips.push({ path: `${item.path}.${index}.text`, box: cells[index]!, radius: CARD_RADIUS * scale });
+      chips.push({ path: `${item.path}.${index}.text`, box: cells[index]!, radius: cardRadiusPx ?? CARD_RADIUS * scale });
     });
     cardGrid = true;
     cardLists.add(item.path);
@@ -16221,7 +16245,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (!best) return undefined;
     const chosen = best, cells = cardGridCells(count, chosen.columns, area), badges = cells.map((cell, index) => lay(index, cell, chosen.size)!.place());
     cardGrid = true;
-    return { form: 'tiles', region: '', path: body[0]!.path, badges, chips: cells.map((box, index) => ({ path: body[index]!.path, box, radius: CARD_RADIUS * scale })), lineWidth: 2 * scale };
+    return { form: 'tiles', region: '', path: body[0]!.path, badges, chips: cells.map((box, index) => ({ path: body[index]!.path, box, radius: cardRadiusPx ?? CARD_RADIUS * scale })), lineWidth: 2 * scale };
   };
   // LH-165: a set of groups as icon cards. ICON_CARD_MIN to ICON_CARD_MAX groups that are the whole body (blocks at the slide's root), each
   // with an icon that resolves and one short label paragraph, optionally followed by one description paragraph (a feature set written as
@@ -16313,7 +16337,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       pendingIcons.push({ path: `${group.at}.icon`, owner: group.at, icon: group.icon, members: [label], diameter: chipSize(group.at), card: { cx: placed.cx, cy: placed.cy } });
     });
     cardGrid = true;
-    return { form: 'tiles', region: '', path: groups[0]!.at, badges: [], chips: cells.map((box, index) => ({ path: groups[index]!.at, box, radius: CARD_RADIUS * scale })), lineWidth: 2 * scale };
+    return { form: 'tiles', region: '', path: groups[0]!.at, badges: [], chips: cells.map((box, index) => ({ path: groups[index]!.at, box, radius: cardRadiusPx ?? CARD_RADIUS * scale })), lineWidth: 2 * scale };
   };
   // LH-69: tiles for placed short texts. A promoted region (a slide key such as `top:left`) whose one block is a short plain text (LH-69's
   // tile heading: at most SHORT_TEXT_WORDS words, in the heading face, bold) that is no sentence (PLACED_SENTENCE) draws as a tile, as
@@ -16348,7 +16372,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       PLACED_TILE_ITEMS.add(item);
     });
     placedTiled = true;
-    return { form: 'tiles', region: '', path: tiled[0]!.path, badges: [], chips: tiled.map((item, index) => ({ path: item.path, box: cells[index]!, radius: CARD_RADIUS * scale })), lineWidth: 2 * scale };
+    return { form: 'tiles', region: '', path: tiled[0]!.path, badges: [], chips: tiled.map((item, index) => ({ path: item.path, box: cells[index]!, radius: cardRadiusPx ?? CARD_RADIUS * scale })), lineWidth: 2 * scale };
   };
   const cardGrids = tiles ? undefined : iconCards() ?? groupCards() ?? textTiles() ?? placedTiles();
   if (cardGrids) steps.push(cardGrids);
@@ -16388,7 +16412,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // #1626: `card`, the chip sits on an icon card (the card neutral, roles.neutrals.card, is its ground) rather than on the slide.
   const cardGround = (iconRoles as Partial<Pick<ResolvedColorRoles, 'neutrals'>>).neutrals?.card.hex;
   const addIcon = (path: string, owner: string, icon: ResolvedIcon, cx: number, cy: number, diameter: number, onSurface: boolean, ground?: string, own?: IconChipSpec, card = false) => {
-    const spec = own ?? chipAt(path), shape = spec?.shape, none = shape === 'none';
+    const written = own ?? chipAt(path), shape = written?.shape, none = shape === 'none';
     // FR-12: a chipless glyph fills the chip's square; a picture icon always does.
     const side = icon.picture || none ? diameter : diameter * ICON_GLYPH, box = roundBox({ x: cx - side / 2, y: cy - side / 2, width: side, height: side }), unit = side / ICON_VIEWBOX;
     // FR-12: a preset other than the default circle carries its outline (the filled paths of the preset in the chip's square).
@@ -16402,8 +16426,16 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // #1626: a solid chip (the primary by default) on an icon card or straight on the slide is measured against that ground (groundChipColors):
     // the primary where it reads 3:1 there, else the ground's text color. A chip on the emphasis surface and a light slide's tint keep LH-14's pair.
     const seat = card ? cardGround ?? iconRoles.background : onSurface ? undefined : iconRoles.background;
-    const colors = solid && !none && seat !== undefined ? groundChipColors(iconRoles, seat, spec, colorOf)
+    // A theme's chip fill is for every slide of a deck: where it reads under 3:1 on what the chip sits on, the chip takes its default colors
+    // there, as if the theme set no fill. A fill of the deck, layout, slide or block is kept as written, and so is a theme's fill with its own glyph
+    // color: that pair reads on any ground.
+    const under = card ? cardGround ?? iconRoles.background : onSurface && !slideDark ? iconRoles.primary : iconRoles.background;
+    const fillHex = own === undefined && written?.fill !== undefined && written.color === undefined && chipFieldPath(path, 'fill')?.endsWith('.theme') ? normalizeHexColor(colorOf(written.fill)) : undefined;
+    const spec = fillHex !== undefined && (colorContrast(fillHex, under) ?? 0) < ICON_MIN_CONTRAST ? { ...written, fill: undefined } : written;
+    const paints = solid && !none && seat !== undefined ? groundChipColors(iconRoles, seat, spec, colorOf)
       : chipColors(base, spec, iconRoles, colorOf, ground ?? (onSurface && !slideDark ? iconRoles.primary : iconRoles.background));
+    // The primary that a theme names is still a color OPF chose for the slide, not one its author wrote (chipOnPicture reads the role).
+    const colors = fillHex !== undefined && spec?.fill === 'primary' ? { ...paints, chip: { hex: paints.chip.hex, role: 'primary' as const } } : paints;
     icons.push({ path, owner, reference: icon.reference, chip: { cx: round(cx), cy: round(cy), radius: round(diameter / 2), ...(shape !== undefined && (none || isPresetShape(shape)) && shape !== 'ellipse' ? { shape } : {}), ...(outline ? { path: outline } : {}) }, box,
       ...(icon.parts ? { parts: icon.parts.map(part => ({ ...part, commands: placeIconCommands(part.commands, box), ...(part.stroke !== undefined ? { stroke: round(part.stroke * unit) } : {}) })) } : {}),
       ...(icon.picture ? { picture: icon.picture } : {}), colors });
@@ -16494,7 +16526,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const spec = chipAt(icon.path);
     if (!spec) continue;
     const sizeAt = chipFieldPath(icon.path, 'size');
-    if (spec.size !== undefined && sizeAt && !chipNotices.has(sizeAt) && 2 * icon.chip.radius < spec.size * scale - .5)
+    // A theme's size is its everyday one, for every slide: a smaller chip there is no one's to correct.
+    if (spec.size !== undefined && sizeAt && !sizeAt.endsWith('.theme') && !chipNotices.has(sizeAt) && 2 * icon.chip.radius < spec.size * scale - .5)
       chipNotices.set(sizeAt, `The chip is drawn ${round(2 * icon.chip.radius / scale)} px, not ${spec.size} px: ${roomFor(icon.path)} has no room for it at that size.`);
     // A fill written nearer than the `shape: none` (or 'none') that wins: no chip is drawn, so neither is the fill.
     if (spec.shape === 'none' && spec.fill !== undefined) {
@@ -16508,7 +16541,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (value !== undefined && at && !chipNotices.has(at) && normalizeHexColor(colorOf(value)) === undefined)
         chipNotices.set(at, `The chip's ${field === 'fill' ? 'fill' : 'glyph color'} ${JSON.stringify(value)} is not a color of this deck, so the default is drawn.`);
     }
-    if (icon.picture && ((spec.shape !== undefined && spec.shape !== 'none') || spec.fill !== undefined || spec.color !== undefined))
+    // The same for a theme's chip: a multicolor picture under it is no one's to correct either.
+    const written = (field: keyof IconChipSpec) => spec[field] !== undefined && chipFieldPath(icon.path, field)?.endsWith('.theme') !== true;
+    if (icon.picture && ((written('shape') && spec.shape !== 'none') || written('fill') || written('color')))
       chipNotices.set(icon.path, 'The icon is a multicolor picture: it is drawn in its own colors without a chip, so its chip\'s shape, fill and color are not drawn.');
   }
   for (const [at, message] of chipNotices) iconDiagnostics.push({ code: 'icon-chip-adapted', path: at, message });
@@ -16726,7 +16761,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const one = frames.length > 0 && frames.every(frame => frame.x === frames[0]!.x && frame.y === frames[0]!.y && frame.width === frames[0]!.width && frame.height === frames[0]!.height);
     const box = one ? { ...frames[0]! } : frames.length ? { x, y, width: Math.max(...frames.map(frame => frame.x + frame.width)) - x, height: Math.max(...frames.map(frame => frame.y + frame.height)) - y } : entry.box;
     const nested = entry.parent !== undefined ? { parent: entry.parent } : {};
-    if (typeof entry.surface === 'string') return { path: entry.path, ...(entry.region !== undefined ? { region: entry.region } : {}), ...nested, box, surface: entry.surface, items: [] };
+    if (typeof entry.surface === 'string') return { path: entry.path, ...(entry.region !== undefined ? { region: entry.region } : {}), ...nested, box, surface: entry.surface, ...(entry.surface === 'emphasis' ? { radius: emphasisRadius(box) } : {}), items: [] };
     const style = entry.surface, drawn: ComposedItem[] = [];
     const preset = typeof style.shape === 'string' && isPresetShape(style.shape) ? style.shape : 'roundRect';
     // FR-14: the rounded box's corner: `radius` (else CARD_RADIUS) in pixels, the same on a surface of every size, so DrawingML's adj is

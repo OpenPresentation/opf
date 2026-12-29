@@ -99,6 +99,7 @@ automatically. A deck's own layouts are records of the same schema under `catalo
 | **Groups of items** | |
 | `pillars` | Two to six ideas of equal weight, as cards. |
 | `comparison` | Two options side by side (before and after, pros and cons, us and them), with an optional verdict. |
+| `board` | Two to five columns of cards, each under its heading. |
 | `process` | Steps in order, in one row. |
 | `timeline` | Dated events or a roadmap along one axis, with optional notes. |
 | `faq` | Questions with their answers. |
@@ -123,6 +124,7 @@ automatically. A deck's own layouts are records of the same schema under `catalo
 | **Mixed** | |
 | `hero` | A lead message with a picture and supporting points. |
 | `dashboard` | Headline numbers over charts. |
+| `tiles` | One large tile and up to four smaller ones. |
 | `team` | People: photo, name and role cards. |
 | `logos` | Customer, partner or sponsor logos in a grid of up to 12. |
 

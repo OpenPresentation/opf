@@ -7,7 +7,8 @@ import { test } from 'node:test';
 import { composeSlide } from '../dist/composition.js';
 import { resolveSlideContext } from '../dist/index.js';
 
-const THEMES = ['studio', 'night', 'gazette'];
+// gazette writes its lists as rows (design.list.style), which take the body whatever the ground.
+const THEMES = ['studio', 'night'];
 const compose = (theme, slide) => {
   const document = { $schema: 'https://openpresentation.org/schema/opf/v1', language: 'en-US', design: { theme }, slides: [slide] };
   const context = resolveSlideContext(document, 0, { catalogs: [gallery] });

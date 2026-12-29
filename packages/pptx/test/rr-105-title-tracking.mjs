@@ -2,6 +2,7 @@
 // Title placeholder it is bound to writes that letterSpacing as spc (hundredths of a point), so PowerPoint draws the same line. A wrapped title
 // takes the display letter spacing only at the 1.0 em display pitch; every line of it keeps the letter spacing in whatever form it is written
 // (soft wrap, fixed lines or measured line boxes).
+import {bare} from './helpers/bare-theme.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {strFromU8, unzipSync} from 'fflate';
@@ -40,7 +41,7 @@ const sampler = read('../../../examples/technical/layout-sampler.opf.json');
 {
   // DD-44: the sampler's own cover title ("A smaller pilot. A clearer decision.") now breaks between its sentences and reaches its size at
   // the body pitch, so it no longer takes the display pitch and tracking (LH-189: only where they buy a step). This title still does.
-  const {titles} = await exported({...sampler, slides: [{...sampler.slides[0], title: 'The pilot pays back in one quarter'}]}, 0);
+  const {titles} = await exported(bare({...sampler, slides: [{...sampler.slides[0], title: 'The pilot pays back in one quarter'}]}), 0);
   const written = titles.flatMap(title => runs(title).filter(item => item.sz));
   assert.ok(written.length >= 2, 'both lines written');
   for (const run of written) assert.equal(Number(run.spc), Math.round(-0.015 * run.sz), 'every line keeps the display letterSpacing');

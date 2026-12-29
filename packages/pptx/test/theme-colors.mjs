@@ -187,7 +187,7 @@ assert.equal(resolve(runFill(minimal.xml, 'Pair'), minimal.colors, minimalMap), 
 assert.equal(runFill(minimal.xml, 'Body'), '<a:schemeClr val="tx1"/>');
 assert.equal(runFill(minimal.xml, 'Muted'), '<a:schemeClr val="tx2"/>', 'muted text is the tx2 role, light2 on a dark background');
 assert.equal(resolve(runFill(minimal.xml, 'Muted'), minimal.colors, minimalMap), hex(nightScheme.light2));
-assert.match(minimal.xml, /<a:buClr><a:schemeClr val="tx1"\/><\/a:buClr>/, 'list markers follow the default text');
+assert.match(minimal.xml, /<a:buClr><a:schemeClr val="accent1"\/><\/a:buClr>/, 'night colors its list markers in the main color');
 const dark = await pairing({theme: 'studio', variant: 'dark1'});
 assert.doesNotMatch(dark.xml, /<p:bg>/);
 assert.equal(clrMapOf(dark.entries).bg1, 'dk1', 'a dark1 variant is dark1 through the clrMap');
@@ -207,7 +207,7 @@ assert.equal(resolve(runFill(translucent.xml, 'Pair'), translucent.colors, clrMa
 // theme background has a semantic text pair.
 // Card text sits on a literal card fill and stays literal.
 const card = await pairing({theme: 'night', surface: 'card'}, {title: 'Cards', composition: {mode: 'row'}, blocks: [{text: 'Inside card'}, {text: 'Second'}]});
-assert.ok(card.xml.includes('name="OPF card'), 'cards exported');
+assert.ok(card.xml.includes('name="OPF shape slides.0.blocks.0.surface"'), 'cards exported');
 assert.equal(runFill(card.xml, 'Cards'), '<a:schemeClr val="tx1"/>', 'the heading outside the card still pairs');
 // RR-96: card text is the text role too, so it follows the deck's variant like the rest.
 assert.equal(runFill(card.xml, 'Inside card'), '<a:schemeClr val="tx1"/>', 'card text is the text role');

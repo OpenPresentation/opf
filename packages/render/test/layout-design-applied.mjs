@@ -3,6 +3,7 @@
 // result: text alignment, content cards, image fill and picture bullets follow the layout over the deck, the deck where the layout
 // sets nothing, and the slide over both. OPF 0.15: the layout record is embedded in the document's
 // `custom` catalog group; the deck names the gallery's `roboto` font scheme, so the host catalog is registered.
+import { bare } from './bare-theme.mjs';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import * as composition from '@openpresentation/opf/composition';
@@ -45,11 +46,11 @@ for (const [name, deck, expected] of cases) {
 }
 
 // The geometry the preview draws from is the same one every engine reads.
-const bound = resolvePresentation(deckOf(layout({ title: { align: 'center' }, align: 'center', surface: 'card', image: { fit: 'cover' }, list: { bullet: 'character' } }))).slides[0];
+const bound = resolvePresentation(bare(deckOf(layout({ title: { align: 'center' }, align: 'center', surface: 'card', image: { fit: 'cover' }, list: { bullet: 'character' } })))).slides[0];
 assert.deepEqual({ ...bound.geometry.design.sources }, { 'title.align': 'layout', align: 'layout', surface: 'layout', imageFit: 'layout', listBullet: 'layout' });
 
 // surface: the layout asks for cards; since OPF 0.38 the deck's none does not remove them (the layout beats the deck); the slide's does.
-const cards = (deck) => [...toSvg(deck, 1, { trace: true }).matchAll(/<rect\b[^>]*data-opf-path="slides\.0\.text"/g)].length;
+const cards = (deck) => [...toSvg(bare(deck), 1, { trace: true }).matchAll(/<rect\b[^>]*data-opf-path="slides\.0\.text"/g)].length;
 assert.equal(cards(deckOf(layout({ surface: 'card' }))), 1, 'layout surface card draws a card');
 assert.equal(cards(deckOf(layout({ surface: 'card' }), {}, { surface: 'none' })), 1, 'layout surface card beats the deck none');
 assert.equal(cards(deckOf(layout({ surface: 'card' }), { design: { surface: 'none' } }, { surface: 'none' })), 0, 'slide surface none removes it');

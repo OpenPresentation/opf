@@ -1,14 +1,14 @@
 // FA-10: rich headline text. A TextRun[] title, subtitle, tag and quote body export as native runs (colour, weight, links, citation
 // markers) at core's rich-line geometry, keep their heading/quote tags, and import back as TextRun[] when their runs are formatted
 // differently from one another and as a plain string when they are uniform.
+import {bare} from './helpers/bare-theme.mjs';
 import assert from 'node:assert/strict';
 import {unzipSync, zipSync} from 'fflate';
 import {composeSlide} from '@openpresentation/opf/composition';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {toPptx, fromPptx} from './helpers/default-catalog.mjs';
 
-const fonts = await loadFonts({pack: 'office'}), decoder = new TextDecoder(), encoder = new TextEncoder();
-const options = {fonts};
+const decoder = new TextDecoder(), encoder = new TextEncoder();
 const deck = () => ({
   design: {fontScheme: 'roboto'},
   references: [{id: 'r1', text: 'Annual report'}],
@@ -24,9 +24,11 @@ const deck = () => ({
     {title: ['Line one\n', {text: 'Line two', color: '#C00000'}]},
   ],
 });
-const document = deck();
+const document = bare(deck());
 delete document.slides[2].quote;
 const diagnostics = [];
+// The default theme's tag is semibold, which has no italic face of its own in the base pack: the deck takes a bare theme, whose tag is bold.
+const fonts = await loadFonts({pack: 'office'}), options = {fonts};
 const bytes = await toPptx(document, options);
 const entries = unzipSync(bytes);
 const slideXml = index => decoder.decode(entries[`ppt/slides/slide${index + 1}.xml`]);

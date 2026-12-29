@@ -5,6 +5,7 @@
 // PowerPoint measured the same ink edges (2026-11-25). The tag of the line keeps the whitespace as its soft boundary's separator, so import
 // joins the lines as they were authored. Every line of a right-to-left deck is exported exactly as before (pinned below by hashes of the
 // 0.36.0 export of the same deck); a line with Hebrew or Arabic phrases in a left-to-right deck is written like any other since opf#1672.
+import {bare} from './helpers/bare-theme.mjs';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -31,7 +32,7 @@ const deck = {language: 'en-US', slides: [
   {title: 'Emphasis across a wrap', blocks: [{text: [{text: 'The northern hubs cut the average wait '}, {text: 'at the gates from 31 to 24 minutes in the pilot, and the same scheduling rules', bold: true}, {text: ' can be rolled out to the four remaining terminals before the January peak without new hardware.'}]}], design: {align: 'end'}},
 ]};
 const diagnostics = [];
-const bytes = await toPptx(deck, {onDiagnostic: diagnostic => diagnostics.push(diagnostic)});
+const bytes = await toPptx(bare(deck), {onDiagnostic: diagnostic => diagnostics.push(diagnostic)});
 const parts = unzipSync(bytes);
 assert.deepEqual(diagnostics.filter(diagnostic => /native-latin-slot-unavailable|provenance/.test(diagnostic.code)), [], 'no line loses its font slots or its provenance');
 
@@ -98,7 +99,7 @@ assert.ok(lines(7).every(line => !/\s$/.test(line.text)));
 // and studio's scheme in every part, and the message slide's surface). With the former Aptos scheme named inline, six of the seven slide
 // parts equal their 0.36.0 digests; the seventh is the message slide, whose surface follows the default theme.
 const rtlDeck = JSON.parse(fs.readFileSync(new URL('./fixtures/flush-lines-rtl.opf.json', import.meta.url), 'utf8'));
-const rtlParts = unzipSync(await toPptx(rtlDeck));
+const rtlParts = unzipSync(await toPptx(bare(rtlDeck)));
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 16);
 // Title keys re-pinned slides 6 and 7 and the tags (opf#1690, 2026-12-16, the standing 0.38.0 reseal yes, lead, vetoable by the owner). FR-19
 // (f544e9535, carried by opf#1690) sizes a title written with fixed line breaks to its lines: each of these two-line 40.5 pt titles keeps its
@@ -122,15 +123,18 @@ const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex').sl
 // same colors, but for that value (92 example decks compared color by color and in PowerPoint with the previous export).
 // The left-to-right slides 6 and 7 of this deck, which opens right-to-left, state rtl="0" on every paragraph (test/ltr-slide-after-rtl.mjs).
 // Without that step the export gives the previous hashes: '1656082cd06ee17e', '69d273460428a27b'.
-const SLIDES = ['a7a178c303cafe4e', 'c84d10baeae77990', 'af19425312bf0533', 'ea03c065cfd8ed5a', '64cc287e924a10c5', '708da9b9e9819b72', '012d53534b293e15'];
+// opf#1960: the default theme draws cards and bullets of its own now, so the deck is exported in a bare theme. The export before that change
+// gives the same hashes for it; only slide 6 (its surface is the default theme's) and the tags (the theme's name) differ from the deck
+// without one. Previous '708da9b9e9819b72' and tags 'c02eb76a23dcd3d4'.
+const SLIDES = ['a7a178c303cafe4e', 'c84d10baeae77990', 'af19425312bf0533', 'ea03c065cfd8ed5a', '64cc287e924a10c5', '69e01b2b016665d7', '012d53534b293e15'];
 SLIDES.forEach((expected, index) => assert.equal(hash(rtlParts[`ppt/slides/slide${index + 1}.xml`]), expected, `slide ${index + 1} of the right-to-left deck is unchanged from 0.36.0 (as re-pinned in DD-07b)`));
 const tagNames = Object.keys(rtlParts).filter(name => name.startsWith('ppt/tags/')).sort();
 const all = crypto.createHash('sha256');
 for (const name of tagNames) { all.update(name); all.update(rtlParts[name]); }
 assert.equal(tagNames.length, 40);
 // FR-17 re-pinned the tags (2026-12-16): the document and slide tags store the record's current key form, so opfSlide4 to opfSlide7 write design.align where they wrote design.contentAlignment (compared tag by tag with the export of origin/main bf894c8a7: 40 tags, only those four differ, each only in that key, 22 bytes shorter); previous '77327cc093adfb30'.
-assert.equal(all.digest('hex').slice(0, 16), 'c02eb76a23dcd3d4', 'the tags of the right-to-left deck are unchanged from 0.36.0 (as re-pinned in DD-07b), except the key rename of FR-17 (contentAlignment to align) the title boxes of FR-19 and the mixed lines of opf#1672 (slides 6 and 7)');
+assert.equal(all.digest('hex').slice(0, 16), 'f86323426364fa42', 'the tags of the right-to-left deck are unchanged from 0.36.0 (as re-pinned in DD-07b), except the key rename of FR-17 (contentAlignment to align) the title boxes of FR-19 and the mixed lines of opf#1672 (slides 6 and 7)');
 // Their import is unchanged as well: the lines rejoin with their whitespace in the runs.
-const rtlBack = await fromPptx(await toPptx(rtlDeck));
+const rtlBack = await fromPptx(await toPptx(bare(rtlDeck)));
 rtlDeck.slides.forEach((authored, index) => { if (authored.blocks?.[0]?.text) assert.equal(textOf(rtlBack.slides[index].blocks[0].text), authored.blocks[0].text, `right-to-left slide ${index + 1} imports as authored`); });
 console.log(`Keynote flush lines: ${checked} left-to-right lines written without their trailing whitespace in unshifted boxes; ${soft.length} soft boundaries keep it in their tags; every paragraph imports as authored; the right-to-left deck's ${SLIDES.length} slides and tags are unchanged from 0.36.0.`);

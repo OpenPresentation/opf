@@ -3,6 +3,7 @@
 // tagged OPF_LAYOUT_V1; slides relate to it; the lone picture, chart or table of a `none` region binds to its placeholder.
 // Import maps the layout back (a slide added in PowerPoint, Change Layout) and pins a block typed into a region placeholder
 // where plain binding would move it. All authoritative built-in templates round-trip deep-equal, embedded and from a registered catalog.
+import {bare} from './helpers/bare-theme.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {isDeepStrictEqual} from 'node:util';
@@ -166,7 +167,7 @@ function checkOrder(xml, label) {
 let checked = 0;
 
 // ---- 1. Every authoritative template, each on a filled slide and on an empty one, embedded under catalogs.custom.layouts.
-const embedded = {name: 'Templates', catalogs: {custom: {layouts: templates}}, slides: [...contentSlides(), ...emptySlides()]};
+const embedded = bare({name: 'Templates', catalogs: {custom: {layouts: templates}}, slides: [...contentSlides(), ...emptySlides()]});
 const {bytes, entries, diagnostics} = await exportDeck(embedded);
 assert.deepEqual(diagnostics.filter(item => /layout|region|packaging/.test(item.code)), [], 'No layout or region diagnostics.');
 {
@@ -332,8 +333,8 @@ assert.deepEqual(diagnostics.filter(item => /layout|region|packaging/.test(item.
   const band = {edge: 'start', size: 0.2};
   for (const contentBox of [undefined, true]) {
   const twoLines = layout => block => block.text !== undefined ? {text: 'First line.\nSecond line.', surface: contentBox || templates[layout].design?.surface === 'card' ? 'card' : 'none'} : block;
-  const deck = {name: 'Bands', catalogs: {custom: {layouts: templates}}, design: {...(contentBox !== undefined ? {surface: 'card'} : {}), footer: {start: {text: 'Board review'}, end: {text: '{{slide.number}}'}}},
-    slides: contentSlides().map(slide => ({...slide, title: templates[slide.layout].name, subtitle: 'Subtitle', blocks: [{image: { src: square, placement: band }}, ...(slide.blocks ?? []).map(twoLines(slide.layout))]}))};
+  const deck = bare({name: 'Bands', catalogs: {custom: {layouts: templates}}, design: {...(contentBox !== undefined ? {surface: 'card'} : {}), footer: {start: {text: 'Board review'}, end: {text: '{{slide.number}}'}}},
+    slides: contentSlides().map(slide => ({...slide, title: templates[slide.layout].name, subtitle: 'Subtitle', blocks: [{image: { src: square, placement: band }}, ...(slide.blocks ?? []).map(twoLines(slide.layout))]}))});
   const {entries: parts} = await exportDeck(deck);
   const emu = value => Math.round(value * 9525), boxOf = box => [box.x, box.y, box.width, box.height].map(emu);
   let compared = 0;

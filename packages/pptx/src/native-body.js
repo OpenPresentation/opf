@@ -151,10 +151,12 @@ function planOne(item, geometry, automatic, reject, textMeasurement, collectMeas
     const entries = item.text?.listEntries;
     // LH-07: entries drawn beside step badges sit at core's measured lines, which native paragraphs (PowerPoint's own wrap) cannot promise.
     if (entries?.some(entry => entry.badge)) { reject('step-badges'); return undefined; }
-    // FR-12: a styled marker (listBullet's character, color or size, a level's color, a number's chip) is written by the measured list,
-    // which writes its color, size and chip; the native body writes the plain bullet or number in the text color.
-    if (entries?.some(entry => entry.numberChip || entry.marker?.paint || entry.marker?.fontSize !== entry.text?.fontSize ||
-      (item.payload?.numbering === undefined && entry.marker?.text !== '•'))) { reject('unsupported-list'); return undefined; }
+    // FR-12: a level's color or a number's chip is written by the measured list; a bullet of another character, size or color (a theme's
+    // `list.bullet`, say) is written into the native body when every entry has the same one (bulletStyle).
+    const numbered = item.payload?.numbering !== undefined, style = entry => JSON.stringify([entry.marker?.text, entry.marker?.fontSize, entry.marker?.paint]);
+    if (entries?.some(entry => entry.numberChip || (numbered ? entry.marker?.paint || entry.marker?.fontSize !== entry.text?.fontSize : !entry.marker?.text || style(entry) !== style(entries[0])))) {
+      reject('unsupported-list'); return undefined;
+    }
     if (item.bulletImage || !entries?.length || entries.some(entry => entry.level !== 0 || entry.description || entry.marker?.none) ||
       item.value.some(entry => entry && !Array.isArray(entry) && typeof entry === 'object' && Object.keys(entry).some(key => key !== 'text' && key !== 'level'))) {
       reject('unsupported-list'); return undefined;
@@ -480,8 +482,10 @@ export function addNativeBody(slide, plan, context, options, helpers) {
     }
   }
   const indent = list ? item.text.listEntries[0].marker.indent * .75 : undefined;
+  // FR-12: the one bullet every entry has (planOne). A bullet in the text's own size and color needs no more than its character.
+  const bullet = list && !plan.numbering ? item.text.listEntries[0].marker : undefined;
   const paragraphOptions = !list ? {bullet: false} : plan.numbering ? {bullet: {type: 'number', style: plan.numbering.style, startAt: plan.numbering.startAt, indent}, indentLevel: 0}
-    : {bullet: {characterCode: '2022', indent}, indentLevel: 0};
+    : {bullet: {characterCode: bullet.text.codePointAt(0).toString(16).padStart(4, '0'), indent}, indentLevel: 0};
   // LH-98: core's measured line pitch as exact spacing, as native titles write it, and core's gap between list entries as space before
   // each later entry, so the native body ends where core's body box ends. A multiple (122%) applies to the face's own line height
   // (its ascent plus descent), which draws lines about 20% taller than core measured. A list entry is one paragraph (an entry with a
@@ -504,6 +508,7 @@ export function addNativeBody(slide, plan, context, options, helpers) {
       breakLine: position === paragraph.length - 1 && index < paragraphs.length - 1}}));
   });
   const objectName = `OPF native body ${item.path}`;
+  if (bullet && (bullet.paint || bullet.text !== '•' || bullet.fontSize !== item.text.listEntries[0].text.fontSize)) context.listMarkers.set(objectName, helpers.listMarker(bullet, context, options));
   context.nativeLatinSlots.remember(context.slideIndex,objectName,latinFragments,item.path);
   // RR-105: the box wraps where core wrapped (nativeWrapBox), at the item's columns (a region can be wider than core's measure).
   const {x, width} = plan.wrap;

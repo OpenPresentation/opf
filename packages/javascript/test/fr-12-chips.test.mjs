@@ -10,7 +10,8 @@ import { gallery } from './support/catalog.mjs';
 
 const SET = { name: 'Brand', license: 'MIT', copyright: 'Copyright (c) 2026 Example', viewBox: [0, 0, 24, 24], style: 'stroke', strokeWidth: 2, icons: { star: 'M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z', dot: 'M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0' } };
 const deckOf = (...slides) => ({ name: 'Chips', language: 'en', catalogs: { custom: { iconSets: { brand: SET } } }, slides });
-const compose = (deck, index = 0, extra = {}) => { const context = resolveSlideContext(deck, index); return composeSlide(context.slide, { ...context.options, ...extra }); };
+// Without the default theme's own icons and bullets (themeDesign): these tests write theirs.
+const compose = (deck, index = 0, extra = {}) => { const context = resolveSlideContext(deck, index); return composeSlide(context.slide, { ...context.options, themeDesign: undefined, ...extra }); };
 const listOf = composition => composition.items.find(item => item.field === 'list');
 const iconless = value => Array.isArray(value) ? value.map(iconless) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).filter(([key]) => key !== 'icon').map(([key, entry]) => [key, iconless(entry)])) : value;
 const sizes = composition => composition.items.filter(item => item.text).map(item => [item.path, item.text.fontSize]);

@@ -1,6 +1,7 @@
 // FR-13: the renderer draws the typography keys as core lays them out: small capitals at 0.8 of the size in a tspan, letterSpacing as letter
 // spacing, the lines of a spaced text at their own positions, design.tag's color on the slide tag, and a weight the loaded faces do not
 // hold drawn with the nearest face and reported once per deck, family and weight.
+import {bare} from './bare-theme.mjs';
 import assert from 'node:assert/strict';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import sharp from 'sharp';
@@ -8,7 +9,8 @@ import {defaultCatalog, toPng, toSvg} from './catalog-harness.mjs';
 
 const fonts = await loadFonts({pack: 'office'});
 const white = '#FFFFFF';
-const render = (deck, diagnostics = []) => toSvg(deck, 1, {fonts, trace: true, onDiagnostic: diagnostic => diagnostics.push(diagnostic)});
+// These tests are about the engine's own text settings: a deck that names no theme is drawn in a bare one, not in the default theme's look.
+const render = (deck, diagnostics = []) => toSvg(bare(deck), 1, {fonts, trace: true, onDiagnostic: diagnostic => diagnostics.push(diagnostic)});
 const textAt = (svg, path) => [...svg.matchAll(/<(text)\b([^>]*)>/g)].filter(([, , attrs]) => attrs.includes(`data-opf-path="${path}"`));
 
 // The default tag is unchanged: the primary color, bold, capitals.

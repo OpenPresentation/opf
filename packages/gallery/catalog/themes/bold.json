@@ -8,6 +8,42 @@
   "fontScheme": "impact",
   "background": "light1",
   "dimensions": "widescreen",
+  "design": {
+    "card": {
+      "radius": 0,
+      "fill": "primary",
+      "stroke": "none"
+    },
+    "icon": {
+      "size": 72,
+      "chip": {
+        "shape": "rectangle",
+        "fill": "light1",
+        "color": "dark1"
+      }
+    },
+    "title": {
+      "caps": "all"
+    },
+    "tag": {
+      "caps": "all",
+      "letterSpacing": 0,
+      "chip": {
+        "shape": "rectangle"
+      }
+    },
+    "list": {
+      "bullet": {
+        "size": 1.4
+      }
+    },
+    "titleSlide": {
+      "title": {
+        "fontSize": 80,
+        "caps": "all"
+      }
+    }
+  },
   "variants": [
     {
       "id": "light",

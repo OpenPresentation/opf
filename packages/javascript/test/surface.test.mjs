@@ -174,7 +174,7 @@ describe('composition', () => {
     const context = resolveSlideContext(deck, 0);
     const roles = resolveColorRoles(dark, { variant: 'dark1' });
     assert.deepEqual(context.options.roles.neutrals, roles.neutrals, 'the slide context passes the neutrals to composition');
-    const result = composeSlide(context.slide, context.options);
+    const result = composeSlide(context.slide, { ...context.options, themeDesign: undefined });
     const card = roles.neutrals.card.hex, border = roles.neutrals.cardBorder.hex;
     assert.notEqual(card, resolveColorRoles({}, { appearance: 'dark' }).neutrals.card.hex, 'the deck\'s card is its own');
     assert.equal(result.blockSurfaces[0].surface.fill, card);

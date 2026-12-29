@@ -1,3 +1,4 @@
+import {bare} from './helpers/bare-theme.mjs';
 import assert from 'node:assert/strict';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {toPptx, fromPptx} from './helpers/default-catalog.mjs';
@@ -11,7 +12,7 @@ const deck = {name: 'Bars', slides: [
   {title: 'Cards', design: {surface: 'card', card: {bar: {edge: 'top'}, radius: 20}}, blocks: [{text: 'One card of two.'}, {text: 'The other card.', surface: {preset: 'card', bar: 'none'}}]},
   {title: 'Target', blocks: [{chart: {type: 'column', data: {columns: ['Quarter', 'Sales'], rows: [['Q1', 49], ['Q2', 47], ['Q3', 80], ['Q4', 48]]}, dataLabels: 'all', referenceLines: [{value: 50, label: 'Target'}]}}]},
 ]};
-const bytes = new Uint8Array(await toPptx(deck)), entries = unzipSync(bytes), slide = number => strFromU8(entries[`ppt/slides/slide${number}.xml`]);
+const bytes = new Uint8Array(await toPptx(bare(deck))), entries = unzipSync(bytes), slide = number => strFromU8(entries[`ppt/slides/slide${number}.xml`]);
 const named = (xml, name) => [...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([shape]) => shape).filter(shape => shape.includes(`name="${name}"`));
 const [callout] = named(slide(1), 'OPF shape slides.0.blocks.0.surface.bar');
 assert.ok(callout, 'the bar is a shape of its own');

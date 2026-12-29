@@ -2,8 +2,8 @@
   "$schema": "https://openpresentation.org/schema/opf-catalog-index/v1",
   "kind": "layouts",
   "version": "1",
-  "description": "The built-in slide layouts of OPF 0.19: 48 region-list templates (opf-layout/v1) named by intent, in six groups (Openers and closers, Text, Groups of items, Numbers, Visuals, Mixed), in picker order. Each entry names the record's id, name, one-line summary and group; the full record (its direction and ordered list of regions) lives in the per-id JSON file alongside this index.",
-  "contentSha256": "6c697ed6d79b3c83f505693d65a9c9b7b8c29be1ae0add7f62c12b4c140f9470",
+  "description": "The built-in slide layouts of OPF 0.19: 50 region-list templates (opf-layout/v1) named by intent, in six groups (Openers and closers, Text, Groups of items, Numbers, Visuals, Mixed), in picker order. Each entry names the record's id, name, one-line summary and group; the full record (its direction and ordered list of regions) lives in the per-id JSON file alongside this index.",
+  "contentSha256": "10076a13509ba4c7721bac98352e8d5172c78b4aad9500acdbd568edb34e350e",
   "records": [
     {
       "id": "cover",
@@ -137,6 +137,13 @@
       "summary": "Two options side by side (before and after, pros and cons, us and them), with an optional verdict.",
       "group": "Groups of items",
       "file": "comparison.json"
+    },
+    {
+      "id": "board",
+      "name": "Board",
+      "summary": "Columns of cards, each under its heading.",
+      "group": "Groups of items",
+      "file": "board.json"
     },
     {
       "id": "process",
@@ -326,6 +333,13 @@
       "summary": "Headline numbers over charts.",
       "group": "Mixed",
       "file": "dashboard.json"
+    },
+    {
+      "id": "tiles",
+      "name": "Tiles",
+      "summary": "One large tile and up to four smaller ones.",
+      "group": "Mixed",
+      "file": "tiles.json"
     },
     {
       "id": "team",

@@ -1,5 +1,6 @@
 // FA-10: rich headline text in the preview. `title`, `subtitle`, `tag` and `quote.text` accept TextRun[]; the SVG draws core's
 // rich lines (run colors, bold, links, citation markers) and a string heading draws exactly as before.
+import { bare } from './bare-theme.mjs';
 import assert from 'node:assert/strict';
 import { toPdf, toSvg } from '../dist/index.js';
 
@@ -19,7 +20,7 @@ const deck = {
 delete deck.slides[2].quote;
 
 const opts = { trace: true };
-const first = toSvg(deck, 1, { ...opts });
+const first = toSvg(bare(deck), 1, { ...opts });
 const second = toSvg(deck, 2, { ...opts });
 const third = toSvg(deck, 3, { ...opts });
 

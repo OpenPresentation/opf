@@ -81,6 +81,9 @@
     "comparison": {
       "photos": []
     },
+    "board": {
+      "photos": []
+    },
     "process": {
       "photos": []
     },
@@ -170,6 +173,9 @@
       ]
     },
     "dashboard": {
+      "photos": []
+    },
+    "tiles": {
       "photos": []
     },
     "team": {

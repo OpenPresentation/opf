@@ -32,7 +32,11 @@
             "quote"
           ],
           "role": "supporting",
-          "flow": "column"
+          "flow": "column",
+          "surface": "card",
+          "anchor": {
+            "y": "middle"
+          }
         }
       ]
     }

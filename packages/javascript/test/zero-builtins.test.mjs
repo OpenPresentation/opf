@@ -52,7 +52,7 @@ describe('engine defaults', () => {
   // deck that names no theme draws as one that names studio (packages/integration/test/default-theme-studio.test.mjs draws both).
   test('they are the drawing fields of studio, the studio color scheme and the figtree font scheme', () => {
     const studio = gallery.themes.studio;
-    assert.deepEqual(ENGINE_DEFAULT_THEME, drawn(studio, ['background', 'dimensions', 'variants']));
+    assert.deepEqual(ENGINE_DEFAULT_THEME, drawn(studio, ['background', 'dimensions', 'design', 'variants']));
     assert.deepEqual(ENGINE_DEFAULT_THEME.background, 'light1');
     const slots = ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'dark1', 'dark2', 'light1', 'light2', 'hyperlink', 'followedHyperlink'];
     assert.deepEqual(Object.keys(ENGINE_DEFAULT_COLOR_SCHEME).sort(), [...slots].sort());

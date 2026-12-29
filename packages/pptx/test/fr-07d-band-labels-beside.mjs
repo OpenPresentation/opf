@@ -51,11 +51,13 @@ const bandLabels = xml => [...xml.matchAll(/<c:ser>[\s\S]*?<\/c:ser>/g)].flatMap
 // The colors that follow PowerPoint's background styles (color-map-follow.mjs, 2026-12-28) re-pinned the chart parts: grays, rules and tints are theme colors with
 // transforms, a slide leaves a background that repeats the deck's to the master, and a metric's value is in the text color. As opened they draw the
 // same colors, but for that value (92 example decks compared color by color and in PowerPoint with the previous export).
+// opf#1960 re-pinned all four: `classic` rules its titles, so the charts under them are a little lower and shorter. In a theme without a look
+// the four chart parts are the same bytes as in the export before that change.
 const INSIDE = {
-  'bands-column': '269eeb76ddadc533bc5b68c9ff0b1405c6c2c502250a78c495487da46886c00c',
-  'bands-line-reference': '9601e06dadac32a02f55e93dfed3cc17685454ff1fd08222783e9383c51e09d7',
-  'bullet-kpis': '71bc62e2d347eaa91a21078ce7cd0dcbfa1b415d5db2d0bcd3889da5a7af1d3c',
-  'bullet-rtl': 'af6fd728dc1d439cbf665f22439296a7f9623773f8d06be7cd7da840ae700956',
+  'bands-column': '5db49dd3bec1eca8b6f046a9344b65d7205002daba09e2a28aa1c316f4df3e91',
+  'bands-line-reference': '47ef00ef0ed7948ad071fee9d193182d8ea81982d35f513324d05557cba66b5b',
+  'bullet-kpis': '7ead37c5a92bc7353843606e155361c2d03e8c953de33107f4ad9d6b716fe3b6',
+  'bullet-rtl': '505bb81281878378ee2b0ded537ca8688bc241354dac6842cb177be1e007ed35',
 };
 
 test('labels that fit inside their bands export as before FR-07d', async () => {

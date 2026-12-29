@@ -50,7 +50,9 @@ const ADDED = new Set(["three-column", "pyramid", "inverted-pyramid", "matrix", 
   // DD-09: six second treatments (test/second-treatments.test.mjs).
   "cover-split", "section-picture", "agenda-beside", "list-beside", "metrics-beside", "numbers",
   // LH-200: four heading and cover records (test/lh-200-records.test.mjs).
-  "section-centered", "cover-top", "cover-middle", "chart-under-title"]);
+  "section-centered", "cover-top", "cover-middle", "chart-under-title",
+  // opf#1959: columns of cards, and one large tile beside smaller ones (test/board-tiles.test.mjs).
+  "board", "tiles"]);
 /** The generic column layouts take any content: their regions list every kind, which no other record does (WI-3). */
 const EVERY_KIND = new Set(["two-column", "three-column"]);
 /** Every content kind the regions accept, written out so editors can name the keys of a region (WI-3). */
@@ -69,6 +71,8 @@ const CHANGED = {
   process: { body: { flow: "row" } },
   // C02: the aside beside a chart sets its takeaway in the middle of its column, level with the chart.
   "chart-beside": { aside: { anchor: "middle" } },
+  // opf#1959: the commentary beside a table stands on a card, in its middle.
+  "table-beside": { aside: { anchor: "middle" } },
   // C07: the aside beside a snippet sets its explanation in the middle of its column.
   code: { aside: { anchor: "middle" } },
   // C09: an agenda's columns stand in the middle of the body, as a short agenda does.
@@ -121,7 +125,7 @@ for (const record of records) {
     // hero reads its picture last (lead, body, media): text still binds lead then body, and a picture binds to media by role.
     if (!ADDED.has(record.id) && record.id !== "hero") assert.deepEqual(bodyRegions(record).map(([name]) => name).filter((name) => !(LEADS_ADDED[record.id] ?? []).includes(name)), Object.keys(old[record.id].regions), "fixture decks keep their block order");
     const walk = (list, depth) => {
-      assert.ok(depth <= 3 && list.length >= 1 && list.length <= 12);
+      assert.ok(depth <= 4 && list.length >= 1 && list.length <= 12);
       for (const entry of list) if (entry.regions) walk(entry.regions, depth + 1);
     };
     walk(record.regions, 1);

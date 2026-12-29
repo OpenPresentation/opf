@@ -30,7 +30,7 @@ for (const [kind, aside] of Object.entries(asides)) test(`a table beside a ${kin
   assert.ok(cellSize(grown) > cellSize(role) + 1, `${kind}: ${cellSize(grown)} vs ${cellSize(role)}`);
   const other = result.items.find((item) => !['title', 'table'].includes(item.field)), before = kept.items.find((item) => item.path === other.path);
   if (other.text && before.text) assert.ok(other.text.fontSize >= before.text.fontSize - 1e-6, `${kind}: the aside is not set smaller`);
-  // The table and its aside (a quote: its card) start on one line.
-  const top = (other.frameBox ?? other.box).y;
+  // The table and its aside (its card) start on one line.
+  const top = result.blockSurfaces.find((entry) => entry.region === 'aside').box.y;
   assert.ok(Math.abs(grown.box.y - top) < 1, `${kind}: ${grown.box.y} vs ${top}`);
 });

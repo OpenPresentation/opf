@@ -1,0 +1,29 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
+  "id": "board",
+  "name": "Board",
+  "summary": "Columns of cards, each under its heading.",
+  "keywords": [
+    "Groups of items"
+  ],
+  "direction": "column",
+  "regions": [
+    {
+      "name": "title"
+    },
+    {
+      "name": "body",
+      "accepts": [
+        "group",
+        "list",
+        "text"
+      ],
+      "flow": "row",
+      "max": 5
+    }
+  ],
+  "description": "Sort work or ideas into two to five columns. Write each column as a group: a short heading first, then its cards, each a text with `surface: \"card\"`.",
+  "preview": {
+    "vectorSrc": "https://www.pptx.gallery/layout-previews/board.svg"
+  }
+}

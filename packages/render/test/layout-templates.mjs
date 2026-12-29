@@ -1,3 +1,4 @@
+import { bare } from './bare-theme.mjs';
 import assert from 'node:assert/strict';
 import { gallery } from '@openpresentation/gallery';
 import { resolvePresentation, toSvg } from '../dist/index.js';
@@ -13,7 +14,7 @@ const near = (a, b, message) => assert.ok(Math.abs(Number(a) - b) <= 0.006, `${m
 const openTags = (svg) => [...svg.matchAll(/<([a-z]+)\b([^>]*?)\/?>/g)].map((match) => ({ name: match[1], attrs: match[2], index: match.index }));
 
 let regionItems = 0, cards = 0, bled = 0, columnLists = 0;
-const decks = [...Object.keys(layouts).map(templateDeck), ...featureDecks()];
+const decks = [...Object.keys(layouts).map(templateDeck), ...featureDecks()].map((entry) => ({ ...entry, deck: bare(entry.deck) }));
 for (const { keys, deck } of decks) {
   const resolved = resolvePresentation(deck);
   const traced = toSvg(deck, { trace: true }), plain = toSvg(deck);
@@ -52,7 +53,11 @@ for (const { keys, deck } of decks) {
       if (item.frameBox === undefined && item.field === 'image') {
         const opened = svg.lastIndexOf(opener, first.index);
         assert.ok(opened >= 0 && !svg.slice(opened + opener.length, first.index).includes('</g>'), `${key}: ${item.path} is grouped under its region`);
-      } else assert.equal(svg.slice(first.index - opener.length, first.index), opener, `${key}: ${item.path} is grouped under its region`);
+      } else {
+        // A region with a surface of its own (chart-beside's takeaway panel) opens with that surface, drawn before its first item.
+        const before = svg.slice(0, first.index).replace(new RegExp(`<rect [^>]*data-opf-surface="slides\\.${bound.index}\\.regions\\.${item.region}"[^>]*/>$`), '');
+        assert.ok(before.endsWith(opener), `${key}: ${item.path} is grouped under its region`);
+      }
       // Cards are core's frameBox, drawn as the item's first element; a bled region never has one.
       const card = own.find((tag) => tag.name === 'rect' && attr(tag.attrs, 'stroke') !== undefined && attr(tag.attrs, 'rx') !== undefined && attr(tag.attrs, 'stroke-dasharray') === undefined);
       if (item.frameBox) {

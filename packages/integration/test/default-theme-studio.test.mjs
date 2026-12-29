@@ -63,7 +63,7 @@ function unzip(bytes) {
 
 test("the engine defaults are the drawing fields of studio, its color scheme and figtree", () => {
 	const studio = gallery.themes.studio;
-	assert.deepEqual(ENGINE_DEFAULT_THEME, pick(studio, ["background", "dimensions", "variants"]));
+	assert.deepEqual(ENGINE_DEFAULT_THEME, pick(studio, ["background", "dimensions", "design", "variants"]));
 	assert.deepEqual(ENGINE_DEFAULT_COLOR_SCHEME, pick(gallery.colorSchemes[studio.colorScheme], slots));
 	assert.deepEqual(ENGINE_DEFAULT_FONT_SCHEME, pick(gallery.fontSchemes[studio.fontScheme], ["heading", "body", "scriptGroup"]));
 });
