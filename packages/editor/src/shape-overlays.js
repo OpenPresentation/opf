@@ -8,7 +8,7 @@ import { SHAPE_PRESETS, presetAspect, resolveChartData, chartDrawPlan, resolveSl
 import { getValueAtPath, opfPathToJsonPointer, splitOpfPath } from "./index.js";
 import { checkedDocument, fail, same } from "./edit-helpers.js";
 import { checkFormat } from "./checks.js";
-import { collectReservedPresentationIds } from "./presentation-ids.js";
+import { collectReservedPresentationIds, nameOrNewId } from "./presentation-ids.js";
 
 const OVERLAY = /^slides\.(0|[1-9][0-9]*)\.shapes\.(0|[1-9][0-9]*)(?:\.|$)/;
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -368,8 +368,7 @@ function freeId(presentation, base, taken) {
   const used = new Set([...collectReservedPresentationIds(presentation), ...taken]);
   for (const slide of presentation.slides ?? []) for (const entry of slide?.shapes ?? []) if (typeof entry?.id === "string") used.add(entry.id);
   const stem = String(base).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "shape";
-  if (!used.has(stem)) return stem;
-  for (let n = 2; ; n += 1) if (!used.has(`${stem}-${n}`)) return `${stem}-${n}`;
+  return nameOrNewId(stem, used);
 }
 
 /** The id of the end at `path`, and the patch that gives it one when it has none (`taken`: ids this patch list already adds). */

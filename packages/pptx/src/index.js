@@ -16,7 +16,7 @@ import {giveNotesMastersOwnThemes, giveSlidesScriptMasters} from './master-theme
 import {PACKAGE_WRITER,PackageWriter} from './package-writer.js';
 import {pointSeriesWorkbookReader,readChartCategoryHeading,writeChartCategoryHeading,writeChartWorkbookFormats,repairChartWorkbookRanges} from './chart-workbook.js';
 import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedColumns,inlineChartData,inlineTableData,isDatasetRef,numericRanges,resolveChartData} from './chart-data.js';
-import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,tableDataRecord,tableCellEvidence,tableEnvironmentEvidence} from './data-provenance.js';
+import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,seriesInOrder,tableDataRecord,tableCellEvidence,tableEnvironments} from './data-provenance.js';
 import {restoreChartLook} from './chart-look.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
 import {minFontPx, paragraphDirection, paragraphDirectionAt, paretoPlan, categoryLabelPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
@@ -260,8 +260,6 @@ function checkCatalogs(entry, catalogs) {
 import {withReader} from './reader-options.js';
 export {READERS, readerOptions} from './reader-options.js';
 
-// OpenDocument presentations (.odp) to OPF, adapted from officeParser's ODP reader (MIT; DEPENDENCY-NOTES.md).
-export {fromOdp} from './odp-import.js';
 
 export async function toPptx(input, options = {}) {
   return keepParsedXml(() => writeDeck(input, options));
@@ -463,6 +461,7 @@ async function writeDeck(input, options) {
   // DD-30: embedFonts "open" writes the open faces the package names (src/embed-fonts.js), from the caller's fonts handle.
   context.embedFonts = options.embedFonts === 'open' ? {fonts: options.fonts, presentation, renderOptions: {catalogs: options.catalogs, ...(options.date ? {date: options.date} : {})}, safeTypeface} : undefined;
   context.imageFormat = options.imageFormat ?? "compatible";
+  context.svgRasterizer = options.svgRasterizer;
   // Chartex export mode (FF-22b): 'auto' (default) writes native chartex parts for the constructs the native PowerPoint
   // check confirmed (treemap, histogram, pareto, box-and-whisker, waterfall, funnel) and the clustered column fallback
   // for the unconfirmed map; 'native' writes every supported chartex part; 'fallback' writes clustered columns only.
@@ -2028,7 +2027,7 @@ function importShape(shape, dimensions, paragraphs = readParagraphs(shape["p:txB
       placeholder,
       name,
       // OPF 0.38: a title placeholder's paragraph alignments (a:pPr algn), read from its own XML, for design.title.align on import.
-      ...(placeholder === 'title' || placeholder === 'ctrTitle' ? {alignments: readParagraphs(shape["p:txBody"]).filter(paragraph => paragraph.text).map(paragraph => paragraph.align)} : {}),
+      ...(placeholder === 'title' || placeholder === 'ctrTitle' ? {alignments: readParagraphs(shape["p:txBody"]).filter(paragraph => paragraph.text).map(({align, rtl}) => ({align, rtl}))} : {}),
       maxFontSize: Math.max(0, ...paragraphs.map((paragraph) => paragraph.maxFontSize))
     };
   }
@@ -2068,7 +2067,7 @@ function importGraphicFrame(entries, frame, slidePath, relationships, importedTa
   };
   if (table) {
     const stored = importedTable && record('table');
-    const restoredTable = stored ? restore('table', importedTable, () => restoreTableData(importedTable, stored, {evidence: tableCellEvidence(table, relationships), olderEvidence: [tableCellEvidence(table, relationships, {form: 'shared'}), tableCellEvidence(table, relationships, {form: 'raw'}), tableCellEvidence(table, relationships, {form: 'saved'})], environment: [tableEnvironmentEvidence(entries), tableEnvironmentEvidence(exportedThemeView(entries))], datasets: data.datasets, datasources: data.datasources, report: diagnostic => data.report?.('table', diagnostic)})) : importedTable;
+    const restoredTable = stored ? restore('table', importedTable, () => restoreTableData(importedTable, stored, {evidence: tableCellEvidence(table, relationships), olderEvidence: [tableCellEvidence(table, relationships, {form: 'shared'}), tableCellEvidence(table, relationships, {form: 'links'}), tableCellEvidence(table, relationships, {form: 'raw'}), tableCellEvidence(table, relationships, {form: 'saved'})], environment: tableEnvironments(entries, exportedThemeView(entries), parseRelationships), datasets: data.datasets, datasources: data.datasources, report: diagnostic => data.report?.('table', diagnostic)})) : importedTable;
     // FA-27: the frame's descr (or PowerPoint's decorative marker) is the table's text alternative.
     // RR-105 (#1290): the description OPF generates when no alt was authored is not an alt (src/default-alt.js).
     const alt = restoredTable && typeof restoredTable === 'object' ? authoredTableAlt(readFrameAlt(frame["p:nvGraphicFramePr"]?.["p:cNvPr"]), tableAlt(restoredTable, {datasets: data.datasets})) : undefined;
@@ -2112,7 +2111,7 @@ function importGraphicFrame(entries, frame, slidePath, relationships, importedTa
     // opf#1847: the stated colors, data labels and legend return while the part shows them as exported (src/chart-look.js).
     let keptLook = [];
     const looked = stored?.options && restored && part && entries[part] ? restore('chart', restored, () => {
-      const {chart: next, kept} = restoreChartLook({...restored, data: imported.data}, stored, decodeText(entries[part]), {report: diagnostic => data.report?.('chart', diagnostic), mapping: data.referenceContext?.colors?.mapping});
+      const {chart: next, kept} = restoreChartLook({...restored, data: imported.data}, stored, decodeText(entries[part]), {report: diagnostic => data.report?.('chart', diagnostic), mapping: data.referenceContext?.colors?.mapping, authored: isDatasetRef(restored.data) ? undefined : restored.data});
       keptLook = kept;
       return {...next, data: restored.data, ...(kept.includes('dataLabels') ? {[statedLabels]: true} : {})};
     }) : restored;
@@ -2252,9 +2251,10 @@ const PARAGRAPH_ALIGNMENTS = {l: 'start', ctr: 'center', r: 'end'};
  */
 function titleStyleOf(item, rtl) {
   if (!item || !['title', 'ctrTitle'].includes(item.placeholder)) return undefined;
-  const aligns = new Set(item.alignments ?? item.paragraphs.map(paragraph => paragraph.align));
-  let align = aligns.size === 1 ? [...aligns][0] : undefined;
-  if (rtl && align !== 'center') align = align === 'start' ? 'end' : align === 'end' ? 'start' : align;
+  // `l` is the start of a left-to-right paragraph and the end of a right-to-left one: its own direction, else the deck's.
+  const logical = paragraph => (paragraph.rtl ?? rtl) ? {start: 'end', end: 'start'}[paragraph.align] ?? paragraph.align : paragraph.align;
+  const aligns = new Set((item.alignments ?? item.paragraphs).map(logical));
+  const align = aligns.size === 1 ? [...aligns][0] : undefined;
   const style = align && align !== 'start' ? {align} : {};
   return Object.keys(style).length ? style : undefined;
 }
@@ -2286,6 +2286,7 @@ function readParagraphs(txBody) {
         text: unbindNoBreak(texts.join("")),
         bullet: asArray(paragraph?.["a:pPr"]).some(props => props?.["a:buChar"] !== undefined || props?.["a:buBlip"] !== undefined || props?.["a:buAutoNum"] !== undefined),
         level: paragraphLevel(asArray(paragraph?.["a:pPr"])[0]?.lvl),
+        ...(asArray(paragraph?.["a:pPr"])[0]?.rtl !== undefined ? {rtl: ["1", "true"].includes(String(asArray(paragraph["a:pPr"])[0].rtl))} : {}),
         ...(PARAGRAPH_ALIGNMENTS[asArray(paragraph?.["a:pPr"])[0]?.algn] ? {align: PARAGRAPH_ALIGNMENTS[asArray(paragraph?.["a:pPr"])[0].algn]} : {}),
         maxFontSize: sizes.length > 0 ? Math.max(...sizes) : 0,
         ...(zones.length ? {math: {zones: zones.length, text: linear}} : {}),
@@ -2385,7 +2386,7 @@ function mergeOpfListShapes(items, breaks = null, report = () => {}, runs = null
   const lists = new Map();
   for (const item of items) {
     const match = /^OPF list (.+) line (\d+)$/.exec(item.name ?? '');
-    if (match && item.kind === 'text' && item.paragraphs?.length === 1) {
+    if (match && item.kind === 'text' && (item.paragraphs?.length === 1 || item.paragraphs?.length > 1 && !item.v2Scalar && !item.paragraphs.some(paragraph => paragraph[V2_CURRENT_RICH]))) {
       if (!lists.has(match[1])) lists.set(match[1], []);
       lists.get(match[1]).push({item, line: Number(match[2])});
     }
@@ -2439,14 +2440,29 @@ function mergeOpfListShapes(items, breaks = null, report = () => {}, runs = null
     };
     const paragraphs = [];
     const recorded = breaks?.get(path), applied = new Set();
-    let bounds, size = 0;
-    for (const {item, line} of entries) {
-      const [paragraph] = item.paragraphs, current = paragraphs.at(-1);
+    let bounds, size = 0, added = [];
+    // Paragraphs typed into the box of one line are entries of their own. They follow the whole entry that line belongs to; where the line
+    // was cut short, the rest of its text moved into them, so the entry's next line continues the last of them.
+    const longest = Math.max(...entries.map(({item}) => item.paragraphs[0].text.length));
+    const flush = () => { paragraphs.push(...added); added = []; };
+    const typed = ({item}, position) => {
+      const lines = item.paragraphs.slice(1).filter(paragraph => paragraph.text.trim() !== '');
+      if (!lines.length) return;
+      added.push(...lines.map(paragraph => ({...paragraph, bullet: true, richText: own(paragraph, textLook)})));
+      const next = entries[position + 1]?.item.paragraphs[0];
+      if (next && !next.bullet && item.paragraphs[0].text.trimEnd().length + 1 + next.text.trimStart().split(/\s/)[0].length <= longest * 0.8) flush();
+    };
+    for (const [position, entry] of entries.entries()) {
+      const {item, line} = entry;
+      const [paragraph] = item.paragraphs;
+      const starts = item.v2Scalar || (unbulleted || (lineRoles && !paragraph.bullet) ? lineRoles?.[line][2] : paragraph.bullet);
+      if (starts) flush();
+      const current = paragraphs.at(-1);
       if(item.v2Scalar){const copy={...paragraph,...unmarked(line)};paragraphs.push(copy);protectedParagraphs.add(copy);size=paragraph.maxFontSize;consumed.add(item);const b=item.visualBounds??item.bounds;if(b){const x=Math.min(bounds?.x??b.x,b.x),y=Math.min(bounds?.y??b.y,b.y);bounds={x,y,w:Math.max((bounds?bounds.x+bounds.w:-Infinity),b.x+b.w)-x,h:Math.max((bounds?bounds.y+bounds.h:-Infinity),b.y+b.h)-y};}continue;}
       if(paragraph[V2_CURRENT_RICH]&&current&&!paragraph.bullet)current[V2_CURRENT_RICH]=true;
       const gap = recorded?.get(line);
       const join = (a, b) => gap === undefined ? joinRich(a, b) : joinWrappedText([a, b], [gap]);
-      if (unbulleted || (lineRoles && !paragraph.bullet) ? lineRoles?.[line][2] : paragraph.bullet) { paragraphs.push({...paragraph, bullet: true, ...unmarked(line), richText: own(paragraph, textLook)}); size = paragraph.maxFontSize; }
+      if (starts) { paragraphs.push({...paragraph, bullet: true, ...unmarked(line), richText: own(paragraph, textLook)}); size = paragraph.maxFontSize; }
       else if (paragraph.text === '') { /* a blank line of the entry: no text, no description */ }
       else if (lineRoles ? lineRoles[line][1] === 'description' : paragraph.maxFontSize < size - 0.01) {
         const text = own(paragraph, descriptionLook) ?? paragraph.text;
@@ -2464,7 +2480,9 @@ function mergeOpfListShapes(items, breaks = null, report = () => {}, runs = null
         bounds = {x, y, w: Math.max((bounds ? bounds.x + bounds.w : -Infinity), b.x + b.w) - x, h: Math.max((bounds ? bounds.y + bounds.h : -Infinity), b.y + b.h) - y};
       }
       consumed.add(item);
+      typed(entry, position);
     }
+    flush();
     if (recorded && [...recorded.keys()].some(line => !applied.has(line)&&!coveredLines.has(line))) report({code: 'list-line-break-changed', message: `A hard line break recorded at export inside the list ${path} no longer has the continuation line it belonged to (a line was edited away, or became an entry), so that break was not restored; the list keeps the lines it has.`});
     if (textLook) for (const paragraph of paragraphs) if(!protectedParagraphs.has(paragraph)&&!paragraph[V2_CURRENT_RICH])paragraph.richText = plain(paragraph.richText);
     if (descriptionLook) for (const paragraph of paragraphs) if (paragraph.description !== undefined&&!paragraph[V2_CURRENT_RICH]) paragraph.description = plain(paragraph.description);
@@ -2542,7 +2560,7 @@ function payloadFromSlideItem(item, report) {
 function chartDataEvidence(xml, referenceXml, referenceContext, codes) {
   const exported = !xml.includes(REFERENCE_URI) ? xml : readNativeReferences(xml, {scale: referenceContext?.scale ?? 1}).xml;
   const forms = [referenceXml ?? xml, exported];
-  return [...new Set([...forms, ...forms.map(form => seriesCodesFromRecord(form, codes))].map(chartEvidence))];
+  return [...new Set([...forms, ...forms.map(form => seriesCodesFromRecord(form, codes))].flatMap(form => [form, seriesInOrder(form)]).map(chartEvidence))];
 }
 
 // opf#1431: the classic chart types (chart-types.js chartTypeFromNative, and combo). Their export can label the marks by default (core's
@@ -7344,7 +7362,9 @@ function chosenFamilyMeasurement(measurement,metadata) {
   // A nominal resolver may return the unchanged request when it has no match.
   // That is not a prepared-name result: preserve the existing drawn-weight retry.
   const nominal=style=>{const found=metadata?.resolveFont?.(style);return Number.isFinite(found?.resolvedWeight)?found:undefined;};
-  const resolveStyle=style=>{try{return measurement.resolveStyle(style);}catch(error){if(unresolved(error)&&nominal(style))return metadata.resolveStyle(style);throw error;}};
+  // A handle that has not loaded a face the chosen family serves (nothing draws it) answers with the nearest one it holds; the name written is the chosen face's.
+  const unloaded=(style,resolved)=>{if(!metadata||typeof style?.fontFamily!=='string'||style.fontFamily.startsWith('+'))return false;const found=nominal(style);return !!found&&found.substitute===false&&Number.isFinite(resolved?.fontWeight)&&(found.resolvedWeight!==resolved.fontWeight||!!found.italic!==!!resolved.italic);};
+  const resolveStyle=style=>{try{const resolved=measurement.resolveStyle(style);return unloaded(style,resolved)?metadata.resolveStyle(style):resolved;}catch(error){if(unresolved(error)&&nominal(style))return metadata.resolveStyle(style);throw error;}};
   const resolveFont = typeof measurement.resolveFont === 'function' ? style => {try{return measurement.resolveFont(style);}catch(error){if(unresolved(error)){const found=nominal(style);if(found)return found;}throw error;}} : undefined;
   const wrapped = {
     measure: (text, size, style) => measurement.measure(text, size, style),
@@ -8348,7 +8368,7 @@ async function normalizePptxZip(entries, context) {
         context.reportDiagnostic?.({code: 'export-lossy', feature: 'image-animation', path: imageSources.get(part) ?? part, message: 'An animated WebP image exports as a still PNG of its first frame (images: compatible); export with images: preserve (--images preserve) to keep the animation for viewers that play WebP.'});
       try {
         if (metadata.width * metadata.height > 40_000_000) throw new Error('Image dimensions exceed the 40 megapixel conversion limit.');
-        const png = await webpToPng(bytes);
+        const png = await webpToPng(bytes, context.svgRasterizer?.webpToPng);
         metadata = rasterMetadata(png);
         if (metadata?.mediaType !== 'image/png') throw new Error('The local decoder did not return a PNG.');
         entries[part] = png;

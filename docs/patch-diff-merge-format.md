@@ -179,7 +179,10 @@ Changes in different places merge automatically; the same change on both sides i
 
 - insertions from both sides are kept (ours first where both inserted at the same position); an identical insertion, or the same `id` inserted twice, appears once (same `id` with different content merges field by field);
 - a deletion of an untouched element wins; a deletion against an edit is a conflict;
-- a move on one side is applied on top of the other side's edits; the same move on both sides agrees; different moves of the same element conflict.
+- a move on one side is applied on top of the other side's edits; the same move on both sides agrees; different moves of the same element conflict;
+- text merges word by word (titles, text, list items, notes, captions, table cells, plain or formatted): edits of different words are both kept, and edits of the same or touching words are one conflict over the whole text. Ids, addresses, code and data are whole values. `mergeText(base, ours, theirs)` does the same for one text and returns `undefined` where the edits meet;
+- different kinds of content put in the same slide or block (a list on one side, a chart on the other) are one conflict at that slide or block, since a block holds one kind;
+- a file one side removed from `assets` stays when the merged document uses it.
 
 **Conflicts are never silent.** Each is an object with `kind` (`modify-modify`, `modify-delete`, `delete-modify`, `add-add`, `move-move`), `path` (JSON Pointer in the merged document), `base`, `ours` and `theirs` values (absent when that side deleted the value; `deletedBy` names the deleting side), `resolution` (which side the merged document took), the `slide` it is inside, and a `message`. The merged document always holds one side's value at a conflict (`prefer`, default `ours`), and the conflict keeps the other side's value, so neither side is dropped without a record. `clean` is `true` only when there are no conflicts. `applied` counts the places taken from only one side or identical on both.
 
@@ -204,6 +207,6 @@ CLI: `opf format <file|-> [output|-]` or `opf format <file>... (-i | --check)`, 
 ## What this does not do
 
 - It is structural, not visual: a diff of two decks says nothing about whether either composes, overflows or exports well.
-- Merge treats text as a value: two edits to different words of the same string are a conflict, not a text merge.
+- Merge knows words, not meaning: when one side changes a number and the other the word beside it, both are kept, and only a reader can tell whether the sentence still makes sense.
 - Similarity matching is a heuristic with a documented threshold. When it matters, give slides stable ids (`assignIds`); ids are always trusted over content.
 - `touches` and the hash do not transform or rebase a patch over another: that is a later item of the cloud-editor program. They give a host what it needs to detect that a rebase is required.

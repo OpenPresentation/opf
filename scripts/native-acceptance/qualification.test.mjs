@@ -254,7 +254,9 @@ test('qualification: the smoke tier shows every object kind, a hidden slide, a r
   const records = knownFor('keynote').filter((record) => record.status === 'open' && (record.where ?? []).some((place) => corpus.has(place.deck)));
   const shown = (record) => record.where.some((place) => features.some((feature) => feature.deck === place.deck && covers(feature, place.slide)));
   const charts = records.filter((record) => record.feature === 'charts');
-  const serious = records.filter((record) => record.grade === 'wrong' && ['opf-file', 'opf-importer'].includes(record.whose));
-  assert.ok(charts.length >= 10 && serious.length >= 1, 'the known data has chart and serious records on corpus decks');
+  // None may be open: 0.39.1 retired the last one. The retired records show that the filter still finds them.
+  const isSerious = (record) => record.grade === 'wrong' && ['opf-file', 'opf-importer'].includes(record.whose);
+  const serious = records.filter(isSerious);
+  assert.ok(charts.length >= 10 && knownFor('keynote').some(isSerious), 'the known data has chart records on corpus decks, and serious records, open or retired');
   for (const record of [...charts, ...serious]) assert.ok(shown(record), `smoke: no feature shows ${record.id}`);
 });

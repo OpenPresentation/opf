@@ -35,6 +35,16 @@ function editable(s) {
   if (s.fontsLoading) return FONTS;
   return true;
 }
+// CE-10: the host's rule on what may be edited (the session's `canEdit`). Commands that change the selection ask about it, commands that
+// add, remove or reorder slides about the list of slides.
+const SELECTION_COMMANDS = /^studio\.(?:cut|paste|delete|duplicate|move\.\w+|group|ungroup|regions\.\w+|text\.edit|data\.edit|image\.crop|convert\.\w+|insert\.\w+|layout\.edit)$/u;
+const SLIDE_COMMANDS = /^studio\.slide\.(?:new|duplicate|delete|hide)$/u;
+const ruled = (command) => {
+  const scope = SELECTION_COMMANDS.test(command.id) ? "selection" : SLIDE_COMMANDS.test(command.id) ? "slides" : null;
+  if (!scope) return command;
+  const when = command.when;
+  return { ...command, when: (s) => { const verdict = when ? when(s) : true; return verdict === true ? s.lockReason(command.id, scope) || true : verdict; } };
+};
 const and = (...checks) => (s) => {
   for (const check of checks) {
     const verdict = check(s);
@@ -102,6 +112,8 @@ export function studioCommandDefinitions() {
     // Content
     { id: "studio.text.edit", label: "Edit text", group: "Content", keys: ["F2"], scope: "canvas", when: and(editable, (s) => (s.textTarget() ? true : "Select text to edit it.")), run: (s) => s.editText() },
     { id: "studio.data.edit", label: "Edit data", group: "Content", when: and(editable, primaryKind(["chart", "table"], "Select a chart or a table.")), run: (s) => s.editData() },
+    { id: "studio.diagram.edit", label: "Edit diagram", group: "Content", when: and(editable, primaryKind(["diagram"], "Select a diagram.")), run: (s) => s.editDiagram() },
+    { id: "studio.image.replace", label: "Replace picture", group: "Content", when: and(editable, primaryKind(["image"], "Select a picture.")), run: (s) => s.replacePicture() },
     { id: "studio.image.crop", label: "Crop picture", group: "Content", when: and(editable, primaryKind(["image"], "Select a picture.")), run: (s) => s.cropImage() },
     // Slides
     { id: "studio.slide.new", label: "New slide", group: "Slides", when: editable, run: (s) => s.newSlide() },
@@ -130,7 +142,7 @@ export function studioCommandDefinitions() {
   for (const kind of STUDIO_INSERT_KINDS.filter((entry) => entry !== "group" && entry !== "video")) {
     list.push({ id: `studio.convert.${kind}`, label: `Convert to ${STUDIO_INSERT_LABELS[kind].toLowerCase()}`, group: "Structure", when: and(editable, blocks("convert"), (s) => s.canConvert(kind)), run: (s) => s.convert(kind) });
   }
-  return list;
+  return list.map(ruled);
 }
 
 /** The ids every Studio has (STUDIO-SPEC section 14), for the coverage test and a host palette. */
@@ -149,7 +161,7 @@ export function contextMenuGroups({ slide = false } = {}) {
   const groups = [
     ["studio.cut", "studio.copy", "studio.paste", "studio.duplicate", "studio.delete"],
     ["studio.group", "studio.ungroup", "studio.move.earlier", "studio.move.later"],
-    ["studio.text.edit", "studio.data.edit", "studio.image.crop"],
+    ["studio.text.edit", "studio.data.edit", "studio.diagram.edit", "studio.image.replace", "studio.image.crop"],
   ];
   if (slide) groups.push(["studio.regions.place", "studio.regions.release"], ["studio.slide.new", "studio.slide.duplicate", "studio.slide.hide", "studio.layout.edit"]);
   return groups;

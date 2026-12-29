@@ -252,8 +252,15 @@ try {
   await card(0).click();
   await card(1).click({ modifiers: ['Shift'] });
   await oneStep('dragging a selection moves all of it', async () => {
-    const target = await card(5).boundingBox();
-    await card(0).dragTo(card(5), { targetPosition: { x: target.width / 2, y: target.height - 4 } });
+    // The drag starts before the last card is scrolled into view: a list that scrolls between the press and the first move starts none.
+    const from = await card(0).boundingBox();
+    await card(0).hover();
+    await page.mouse.down();
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2 + 12, { steps: 3 });
+    const { width, height } = await card(5).boundingBox();
+    await card(5).hover({ position: { x: width / 2, y: height - 4 } });
+    await card(5).hover({ position: { x: width / 2, y: height - 5 } });
+    await page.mouse.up();
   }, current => current.slides.map(slide => slide.id).join() === 'c,d,e,f,a,b');
 
   // --- sections ----------------------------------------------------------------------------------------------

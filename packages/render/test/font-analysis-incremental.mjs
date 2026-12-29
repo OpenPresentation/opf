@@ -249,4 +249,19 @@ const count = big.slides.length;
   assert.ok(skipped > 5 && asked > 0, `both ways are taken (${skipped} edits answered by the real pass alone, ${asked} needed a face)`);
 }
 
+// One slide of a long deck (#1966): only it is analyzed, and a question about a deck of one slide leaves the others' answers in place.
+{
+  const deck = { name: 'Long', slides: Array.from({ length: 40 }, (_, index) => ({ title: `Section ${index}`, text: 'Steady in every region.' })) };
+  const analysis = createFontAnalysis();
+  analysis.faces(deck, {}, undefined, 3);
+  analysis.families(deck, {}, 3);
+  assert.equal(analysis.stats.slides, 1);
+  assert.equal(analysis.stats.designs, 1);
+  assert.deepEqual(analysis.families(deck, {}), presentationFamilies(deck, {}));
+  assert.equal(analysis.stats.designs, 40);
+  analysis.families({ ...deck, slides: [{ title: 'Changed' }] }, {});
+  analysis.families(deck, {});
+  assert.equal(analysis.stats.designs, 41, 'the forty slides are still known');
+}
+
 console.log('font analysis: 0.28.0 results over every example deck; each slide analyzed once, an edit analyzes its slide once and finds what a new analysis finds, each string scanned once');

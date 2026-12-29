@@ -53,3 +53,19 @@ test("a renderer error naming font packages is read back with its faces and inst
 	assert.equal(missingFontPackages(renderer), undefined);
 	assert.equal(missingFontPackages(undefined), undefined);
 });
+
+test("a handle that loads faces on demand reports what the deck drew, not the roles and faces nothing drew", () => {
+	const findings = [];
+	const names = { "Roboto Mono": { resolvedWeight: 400, substitute: false }, Aptos: { resolvedWeight: 400, substitute: true }, Unknown: {} };
+	const item = (requestedFamily, resolvedFamily, compatibility, path) => ({ requestedFamily, resolvedFamily, compatibility, substitute: true, ...(path ? { path } : {}) });
+	reportSubstitutions({ add: (source, finding) => findings.push(finding.requested) }, {
+		registry: { fontNames: { resolveFont: ({ fontFamily }) => names[fontFamily] } },
+		substitutions: [
+			item("Roboto Mono", "Roboto", "generic", "/slides/0/code"), // served, only not loaded: nothing drew it
+			item("Aptos", "Intos", "visual"),
+			item("Unknown", "Roboto", "generic"), // a role's lookup
+			item("Unknown", "Roboto", "generic", "/slides/0/title"),
+		],
+	});
+	assert.deepEqual(findings, ["Aptos", "Unknown"]);
+});

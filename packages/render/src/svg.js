@@ -1,5 +1,6 @@
 // The layout engine lives in core's `/composition` entry. Every name is a static import, so a core without one fails to
 // load instead of switching a feature (script fonts, right-to-left, patterns, code colors, trend arrows) off.
+import { isFrozenWhole } from "./frozen-whole.js";
 import {
   layoutTable, fitList, fitRichText, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers, slideChartBackdrop, chartItemBackdrop, chartTextBackdrop, resolveTextStyle, textWidthMeasurer, fitText, styledText, smallCapsParts, SMALL_CAPS_SCALE, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
   resolveColorRef as resolveCoreColorRef, NAMED_COLOR_MARK_CONTRAST, NAMED_COLOR_TEXT_CONTRAST, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
@@ -172,7 +173,14 @@ function resolveTemplateInput(presentation, options) {
 // four deep (it throws OPFLayoutTemplateError), so such a record is refused here as the invalid document it is. Layout,
 // accessibility and content findings are otherwise `validate`'s job, and drawing a slide reports what it cannot fit.
 const TEMPLATE_RULES = new Set(["opf/layout-template", "opf/layout-region"]);
+// Documents frozen whole that passed the check below, with the catalogs they passed it with: an editor draws, measures and prepares
+// fonts from one snapshot, and each asks for the same check of the whole deck.
+const passedBoundary = new WeakMap();
+const sameCatalogs = (a, b) => a === b || Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((catalog, index) => catalog === b[index]);
+
 function assertValidBoundary(presentation, options) {
+  const known = presentation !== null && typeof presentation === "object" ? passedBoundary.get(presentation) : undefined;
+  if (known && sameCatalogs(known.catalogs, options.catalogs)) return;
   const full = validate(presentation, { only: ["format", "opf/layout-template", "opf/layout-region"], ...(options.catalogs !== undefined ? { catalogs: options.catalogs } : {}) });
   const refused = (finding) => finding.category === "format" || TEMPLATE_RULES.has(finding.ruleId);
   const findings = full.findings.filter(refused);
@@ -185,6 +193,7 @@ function assertValidBoundary(presentation, options) {
       report
     });
   }
+  if (presentation !== null && typeof presentation === "object" && isFrozenWhole(presentation)) passedBoundary.set(presentation, { catalogs: Array.isArray(options.catalogs) ? [...options.catalogs] : options.catalogs });
 }
 
 function stableJson(value) {

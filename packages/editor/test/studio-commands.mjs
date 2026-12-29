@@ -31,7 +31,7 @@ const key = (spec) => {
 };
 const registry = createStudioCommands();
 const ready = {
-  layout: 'studio', readOnly: false, inSync: true, fontsLoading: false, slideIndex: 1, hasSource: true, hasFind: true, hasExport: true,
+  layout: 'studio', readOnly: false, lockReason: () => '', inSync: true, fontsLoading: false, slideIndex: 1, hasSource: true, hasFind: true, hasExport: true,
   selectedKeys: () => ['/slides/@a/blocks/@b'], primaryKey: () => '/slides/@a/blocks/@b',
   selectedNodes: () => [{ kind: 'block', type: 'text', key: '/slides/@a/blocks/@b', children: [] }], primaryNode: () => ({ kind: 'block', type: 'text', key: '/slides/@a/blocks/@b', children: [] }),
   slideScope: () => false, hasClipboard: () => true, canUndo: () => true, canRedo: () => true, slideCount: () => 3, groupBeside: () => true,

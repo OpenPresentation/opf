@@ -44,7 +44,7 @@ Fonts are named in the PPTX, not embedded: a viewer without a named font substit
 
 ## Files: `convert`, from code or the shell
 
-One call turns a file into another, the formats named by the file names. In a Node application or script use core's `@openpresentation/opf` (in a browser or worker the file functions reject with `node-only`)<!-- plugin:omit -->; from a shell, `opf convert` runs the same code<!-- /plugin:omit -->:
+One call turns a file into another, the formats named by the file names. In a Node application or script use core's `@openpresentation/opf` (in a browser or worker `convert` and `open` take bytes and decks in memory, with the engines you pass; file names reject with `node-only`)<!-- plugin:omit -->; from a shell, `opf convert` runs the same code<!-- /plugin:omit -->:
 
 ```js
 import * as opf from '@openpresentation/opf';

@@ -4,19 +4,19 @@
 // The package exports it under the `node` condition only (Node, Bun and Deno), so a browser or worker bundle cannot resolve it.
 export { readDeckReport } from "./deck-report.js";
 export type { DeckReport, DeckReportOptions } from "./deck-report.js";
-export { type ConversionPlan, deckFileFormat, exportFormatOf, planConversion, readInput, writePlanned } from "./node/conversion.js";
+export { type ConversionPlan, deckFileFormat, exportFormatOf, importFormatOf } from "./engine/conversion.js";
+export { importPresentation, loadImporter, planConversion, prepareExport, readInput, runExport, runImport, writePlanned } from "./node/engine.js";
 export { OPFApiError, OPFExportError, OPFImportError, asApiError } from "./api-errors.js";
-export { EXPORT_FORMATS, type ExportContext, type ExportContinuedSlide, type ExportFile, type ExportFontSummary, type ExportFormat, type ExportOptions, type ExportRun, type ExportText, type ResolvedExportOptions, EXPORT_TEXT, VERSIONS, checkDate, checkRenamedOptions, checkScale, resolveExportOptions, runExport } from "./node/export.js";
+export { EXPORT_FORMATS, type ExportContext, type ExportContinuedSlide, type ExportFile, type ExportFontSummary, type ExportFormat, type ExportOptions, type ExportRun, type ExportText, type ResolvedExportOptions, EXPORT_TEXT, VERSIONS, checkDate, checkRenamedOptions, checkScale, resolveExportOptions } from "./engine/export.js";
 export { type PlannedFile, checkDestinations, checkOutputPattern, deckStem, padNumber, pointerOf, publishNew, stemOf, writeFiles } from "./node/files.js";
 export { type SlideSelection, parseSlideSelection } from "./slide-selection.js";
 export { embeddedFor, leaseSharedFonts, listFontDirectories, prepareFonts, reportSubstitutions } from "./node/fonts.js";
-export { type ExportResult, type ImportOptions, type ImportResult, type PreparedExport, checkOptions, importPresentation, prepareExport, runPreparedExport } from "./node/pipeline.js";
-export { PEER_RANGES, PPTX_PACKAGE, RENDER_PACKAGE, type Diagnostic, type FontsHandle, type Peer, type PptxModule, type Renderer, loadPptx, loadRenderer, missingPeerFrom } from "./node/peers.js";
-export { type ImportRun, runImport } from "./node/pptx-import.js";
-export { type ReportFinding, Reporter, type Source, finishReport, reaches, reportThrown } from "./node/reporter.js";
-export { type AssetProblem, iconSourceReader, localAssetProblems } from "./node/assets.js";
-export { assetRoot } from "./node/export.js";
-export { createZip } from "./node/zip.js";
+export { type ExportResult, type ImportOptions, type ImportResult, type Importer, type PreparedExport, checkOptions, runPreparedExport } from "./engine/pipeline.js";
+export { ODP_PACKAGE, PEER_RANGES, PPTX_PACKAGE, RENDER_PACKAGE, type Diagnostic, type FontReportRow, type FontsHandle, type OdpModule, type Peer, type PptxModule, type Renderer, loadOdp, loadPptx, loadRenderer, missingPeerFrom } from "./node/peers.js";
+export { type ImportRun, isOdp, runOdpImport } from "./engine/pptx-import.js";
+export { type ReportFinding, Reporter, type Source, finishReport, reaches, reportThrown } from "./engine/reporter.js";
+export { type AssetProblem, assetRoot, iconSourceReader, localAssetProblems } from "./node/assets.js";
+export { createZip } from "./engine/zip.js";
 export { type MeasuringFonts, type MeasuringFontsOptions, type PaginateDeckOptions, type PaginatedDeck, measuringFonts, missingFontPackages, paginateDeck } from "./node/paginate.js";
 export { RENDER_EXTRAS, locatePackage } from "./node/peers.js";
 export { defaultCatalogs } from "./node/catalogs.js";

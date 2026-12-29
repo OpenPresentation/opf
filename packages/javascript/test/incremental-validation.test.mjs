@@ -152,7 +152,7 @@ test('retention is bounded for 300 slides, repeated edits, oversized data and cl
 	for (let i = 0; i < 4; i++) {
 		document.slides[299].title = `Last edit ${i}`;
 		assert.deepEqual(checker.validate(document, options), validate(document, options));
-		assert.ok(checker.cache.entries <= 64);
+		assert.ok(checker.cache.maxEntries >= 300 && checker.cache.entries <= checker.cache.maxEntries, "a review of the whole deck fits");
 		assert.ok(checker.cache.bytes <= checker.cache.maxBytes);
 	}
 	assert.ok(checker.cache.entries > 0);
@@ -187,4 +187,23 @@ test('reentrant host validation cannot substitute another document composition',
 	assert.deepEqual(checker.validate(document, options), validate(document, options));
 	assert.equal(nested, true, 'the real nested validator path ran');
 	parity(checker, document);
+});
+test('a check prepared in steps gives the same report as one made at once', () => {
+	const checker = createValidator();
+	const document = { ...deck(), slides: Array.from({ length: 20 }, (_, i) => textSlide(`slide-${i}`)) };
+	const options = { catalogs: [], only: ['format', 'layout', 'accessibility'] };
+	const preparation = checker.prepare(document, options);
+	let steps = 0;
+	// One slide at a time: `stop` says true at once.
+	while (!preparation.step(() => true)) steps++;
+	assert.ok(steps >= 10, `${steps} steps`);
+	const prepared = checker.cache.entries;
+	assert.equal(prepared, 20);
+	assert.deepEqual(checker.validate(document, options), validate(document, options));
+	// Work begun for a document that has been replaced since is not kept.
+	const stale = checker.prepare(document, options);
+	const other = { ...document, name: 'Other', slides: document.slides.slice(0, 3) };
+	assert.deepEqual(checker.validate(other, options), validate(other, options));
+	while (!stale.step());
+	assert.deepEqual(checker.validate(other, options), validate(other, options));
 });

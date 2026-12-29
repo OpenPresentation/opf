@@ -34,7 +34,7 @@ export async function instrumentedValidator() {
           if (file !== composition && file !== slides && file !== variables && file !== cache) return;
           const source = await readFile(file, 'utf8');
           if (file === cache) {
-            const marker = 'function boundedDependencyInput(value: unknown): boolean {';
+            const marker = 'function boundedDependencyInput(value: unknown, maxBytes = MIN_KEY_BYTES): boolean {';
             assert.equal(source.split(marker).length, 2, 'one actual private eligibility guard');
             seen.add(file);
             return { contents: source.replace(marker, 'export ' + marker), loader: 'ts', resolveDir: path.dirname(file) };

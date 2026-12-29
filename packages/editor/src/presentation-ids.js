@@ -53,11 +53,29 @@ export function collectReservedPresentationIds(presentation) {
   return ids.filter(Boolean);
 }
 
+let random = false;
+/**
+ * New ids end in random letters from now on, on this page (the session option `randomIds`). With counted ids two people who each add a slide at the
+ * same moment both make `slide-5`, and neither can know.
+ */
+export function useRandomIds() { random = true; }
+const letters = () => [...globalThis.crypto.getRandomValues(new Uint8Array(8))].map((byte) => (byte % 32).toString(32)).join("");
+
+/** An id for something new that is not in `taken`: `slide-5` (counting from `number`), or with random ids `slide-k3f09x2a`. */
+export function newId(base, taken, number = 1) {
+  let id;
+  do id = `${base}-${random ? letters() : number++}`; while (taken.has(id));
+  return id;
+}
+/** `name` itself when it is free, else with a number. With random ids always with letters: another person may be taking the same name. */
+export const nameOrNewId = (name, taken) => (random || taken.has(name) ? newId(name, taken, 2) : name);
+
+/** With random ids, how core names the files it moves to `assets`; undefined for core's own counting. */
+export const assetIdMaker = () => (random ? nameOrNewId : undefined);
+
 function remapNodeId(node, ids) {
   if (typeof node.id !== "string") return;
-  const base = node.id;
-  let suffix = 2;
-  while (ids.has(node.id)) node.id = `${base}-${suffix++}`;
+  if (ids.has(node.id)) node.id = newId(node.id, ids, 2);
   ids.add(node.id);
 }
 

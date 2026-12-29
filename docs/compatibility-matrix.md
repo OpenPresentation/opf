@@ -480,9 +480,10 @@ site40) remain unmerged. In particular, site40 is not independently shipped.
 CLI 0.9.2 and earlier do not render or export PPTX; CLI 0.10.0 adds `opf render`, `opf export` and `opf import`
 through the optional peers opf-render and opf-pptx ([CLI reference](cli.md)). The Node `toPng` / `toPdf`
 (`svgToPng` / `svgToPdf` before 0.18) APIs stay Node-only; renderer 0.12.0 adds the separate `@openpresentation/opf-render/export-browser` entry for browsers.
-Core's file API (`open`, `save`, `convert`) is Node-only too: it reads files, font files and the engines' native packages. From
-core 0.18 the root resolves to a browser-safe build in a browser or a worker, with the same names, where those three reject
-with `node-only`; every other core entry is browser-safe. In a browser, use the engines' browser entries.
+Core's root resolves to a browser-safe build in a browser or a worker, with the same names: `open` and `convert` work on bytes
+and decks in memory there, with the engines the caller passes, while a file name, `save`, HTML and MP4 are Node-only
+([exports without a file system](node.md#exports-without-a-file-system)). The separate `@openpresentation/opf-render/export-edge`
+entry draws PNG and PDF on an edge server.
 
 ## Predecessor notes
 

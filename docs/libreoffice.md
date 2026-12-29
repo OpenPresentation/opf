@@ -1,8 +1,9 @@
 # LibreOffice interoperability (experimental)
 
 OPF's PPTX export targets PowerPoint first. LibreOffice Impress opening an OPF PPTX is **experimental**: OPF tests it in one pinned
-Linux environment and publishes what it finds, but it makes no support promise until the owner promotes the baseline below. This is
-PPTX interoperability only. OPF has no ODP exporter, and LibreOffice is never a runtime dependency of any package; it runs only in
+Linux environment and publishes what it finds, but it makes no support promise until the owner promotes the baseline below. This
+page is about PPTX files. LibreOffice's own format, `.odp`, is saved and opened by
+[`@openpresentation/opf-odp`](../packages/odp/README.md). LibreOffice is never a runtime dependency of any package; it runs only in
 the qualification described here ([opf#926](https://github.com/OpenPresentation/opf/issues/926)).
 
 ## The pinned environment

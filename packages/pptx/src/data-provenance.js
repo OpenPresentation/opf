@@ -132,6 +132,16 @@ export function chartEvidence(xml) {
 }
 
 /**
+ * A chart part with its series in the order of their c:order, the order this exporter writes them in. A PowerPoint save puts the chart
+ * groups on the first axes before those on the second, so a line on second axes moves behind the reference lines.
+ */
+export function seriesInOrder(xml) {
+  const pattern = /<c:ser>[\s\S]*?<\/c:ser>/g, order = series => Number(/<c:order\b[^>]*\bval="(\d+)"/.exec(series)?.[1] ?? 0);
+  const sorted = (String(xml).match(pattern) ?? []).sort((left, right) => order(left) - order(right));
+  return String(xml).replace(pattern, () => sorted.shift());
+}
+
+/**
  * I6 (decks study): the Excel code of each series column of a chart data record, by column name, for seriesCodesFromRecord. `type` is the
  * imported chart type (an XY chart's X column is not a series). A name two columns share with different codes has no code.
  */
@@ -196,12 +206,36 @@ export function tableCellEvidence(table, relationships = new Map(), {form = 'cur
   // 'raw' hashes the XML as written (records before opf-pptx#241); 'saved' rebuilds the form this exporter wrote from a
   // PowerPoint-saved copy of it, so such a record still matches a cell the save left alone. 'shared' (I6) is 'current' with each
   // shared edge a save left as one line filled in from the neighbor (sharedEdges); the importer compares it, the exporter never stores it.
-  const read = form === 'raw' ? value => value : form === 'saved' ? exporterForm : nativeDefaults;
+  // 'links' is 'current' with a link as it is written (records before linkForm).
+  const read = form === 'raw' ? value => value : form === 'saved' ? exporterForm : nativeDefaults, links = form === 'current' || form === 'shared';
   const properties = {properties: table?.['a:tblPr'], grid: read(table?.['a:tblGrid'])};
   const rows = array(table?.['a:tr']);
   const cells = rows.map(row => array(row?.['a:tc']).map(cell => read(cell)));
   const shown = form === 'shared' ? sharedEdges(cells) : cells;
-  return rows.map((row, r) => array(row?.['a:tc']).map((cell, c) => hash(canonical({properties, row: read(Object.fromEntries(Object.entries(row).filter(([key]) => key !== 'a:tc'))), cell: shown[r][c], ...related({properties, cell})}))));
+  const written = (row, cell, native) => ({properties, row: read(Object.fromEntries(Object.entries(row).filter(([key]) => key !== 'a:tc'))), cell, ...related({properties, cell: native})});
+  return rows.map((row, r) => array(row?.['a:tc']).map((cell, c) => hash(canonical(links ? linkForm(written(row, shown[r][c], cell)) : written(row, shown[r][c], cell)))));
+}
+
+// A PowerPoint save renumbers the relationships of a slide and drops the empty and default attributes of a link. The evidence of a cell
+// with a link names its relationships by their order in the cell and leaves those attributes out.
+const LINK_DEFAULTS = {invalidUrl: '', action: '', tgtFrame: '', tooltip: '', history: '1', highlightClick: '0', endSnd: '0'};
+function linkForm({relationships, ...evidence}) {
+  if (!relationships) return evidence;
+  const order = new Map();
+  const read = value => {
+    if (Array.isArray(value)) return value.map(read);
+    if (!object(value)) return value;
+    return Object.fromEntries(Object.entries(value).flatMap(([key, item]) => {
+      if (/^r:(?:id|embed|link)$/.test(key) && Object.hasOwn(relationships, item)) {
+        if (!order.has(item)) order.set(item, `link ${order.size + 1}`);
+        return [[key, order.get(item)]];
+      }
+      if (!/^a:hlink(?:Click|MouseOver)$/.test(key) || !object(item)) return [[key, read(item)]];
+      return [[key, read(Object.fromEntries(Object.entries(item).filter(([name, text]) => LINK_DEFAULTS[name] !== text && !(name === '#text' && !String(text).trim()))))]];
+    }));
+  };
+  const cell = read(evidence);
+  return {...cell, relationships: Object.fromEntries([...order].map(([id, name]) => [name, relationships[id]]))};
 }
 
 // I6 (decks study): this exporter writes both lines of a shared cell edge (the left cell's a:lnR and the right cell's a:lnL, the upper
@@ -288,6 +322,26 @@ function nativeDefaults(value, normalize = true) {
 export function tableEnvironmentEvidence(entries) {
   return hash(canonical(Object.fromEntries(Object.keys(entries).filter(path => /^ppt\/theme\/[^/]+\.xml$/.test(path) || path === 'ppt/tableStyles.xml').sort().map(path => [path, parser.parse(dec.decode(entries[path]))]))));
 }
+
+// The package with its themes under the names this exporter gives them: the first master's, the notes master's, then the other masters'. A
+// PowerPoint save numbers the themes of all slide masters first.
+function exportedThemeNames(entries, parseRelationships) {
+  const themeOf = part => [...parseRelationships(entries, part).values()].find(({type}) => String(type).endsWith('/theme'))?.path;
+  const targets = parseRelationships(entries, 'ppt/presentation.xml'), presentation = dec.decode(entries['ppt/presentation.xml'] ?? new Uint8Array());
+  const partsOf = tag => [...presentation.matchAll(new RegExp(`<p:${tag}\\b[^>]*\\br:id="([^"]+)"`, 'g'))].map(([, id]) => targets.get(id)?.path).filter(part => part && entries[part]);
+  const [first, ...others] = partsOf('sldMasterId').map(themeOf), themes = [first, ...partsOf('notesMasterId').map(themeOf), ...others];
+  if (themes.length < 3 || themes.some(path => !entries[path]) || new Set(themes).size !== themes.length) return entries;
+  const renamed = {...entries};
+  for (const path of themes) delete renamed[path];
+  for (const [position, path] of themes.entries()) {
+    const name = `ppt/theme/theme${position + 1}.xml`;
+    if (renamed[name]) return entries;
+    renamed[name] = entries[path];
+  }
+  return renamed;
+}
+/** The environment hashes a table's record may hold: of the package or `view` (its exported theme faces), as named now and at export. */
+export const tableEnvironments = (entries, view, parseRelationships) => [...new Set([entries, view].flatMap(form => [form, exportedThemeNames(form, parseRelationships)]))].map(tableEnvironmentEvidence);
 
 // ---------------------------------------------------------------------------
 // Export
@@ -567,6 +621,61 @@ export function readDataTag(entries, frame, relationships) {
 const validWith = (payload, datasets, datasources) => isValidFormat({slides: [{title: 'Data', ...payload}], ...(datasets ? {datasets} : {}), ...(datasources ? {datasources} : {})});
 const validImportedTable = (table, nativeSource) => checkImportedFormat({slides: [{title: 'Data', table}]}, nativeSource).valid;
 
+const sameList = (left, right) => left.length === right.length && left.every((value, position) => value === right[position]);
+
+/**
+ * The imported chart with its authored columns, mapping and highlight, after an edit that changed only numbers: the same series, formats
+ * and rows. The numbers are the ones the chart now shows; a dataset is not edited, so a chart on one imports its values inline and gets
+ * its highlight back. Undefined after any other edit, whose names may mean something else than at export.
+ */
+function withEditedNumbers(chart, record, datasets) {
+  const reference = isDatasetRef(record.data), xy = XY_TYPES.has(chart.type);
+  const resolved = (data, mapping) => resolveChartData({type: chart.type, data, ...(mapping !== undefined ? {mapping} : {})}, {datasets});
+  const before = resolved(record.data, record.mapping), after = resolved(chart.data, chart.mapping);
+  if (!before?.ok || !after?.ok || before.rows.length !== after.rows.length) return undefined;
+  // An XY part holds no point names and no heading for them, so only its number columns can be compared.
+  const from = xy ? 1 : 0, columns = table => table.columns.slice(from), formats = table => table.formats.slice(from).map(format => format ?? null);
+  const changed = after.rows.filter((row, position) => !sameList(row.slice(from), before.rows[position].slice(from))).length;
+  // A number that is gone may be a deleted series or point, not an edit of its value.
+  if (after.rows.some((row, position) => row.slice(1).some((value, column) => value === null && before.rows[position][column + 1] !== null))) return undefined;
+  if (!sameList(columns(before), columns(after)) || !sameList(formats(before), formats(after))) return undefined;
+  if (xy ? changed > Math.max(1, after.rows.length / 2) : !after.rows.every((row, position) => String(row[0] ?? '') === String(before.rows[position][0] ?? ''))) return undefined;
+  const {mapping: nativeMapping, highlight: _highlight, ...rest} = chart;
+  let data = chart.data, mapping = nativeMapping;
+  if (!reference) {
+    const names = record.data.columns.map(column => object(column) ? column.name : column);
+    data = clone(record.data);
+    mapping = clone(record.mapping);
+    for (const [position, row] of after.rows.entries()) for (let column = 1; column < row.length; column += 1) {
+      if (row[column] === before.rows[position][column]) continue;
+      const source = names.indexOf(after.columns[column]);
+      if (source < 0 || names.lastIndexOf(after.columns[column]) !== source || !Array.isArray(data.rows[position]) || source >= data.rows[position].length) return undefined;
+      data.rows[position][source] = row[column];
+    }
+    const check = resolved(data, mapping);
+    if (!check?.ok || !sameList(columns(check), columns(after)) || !check.rows.every((row, position) => sameList(row.slice(1), after.rows[position].slice(1)))) return undefined;
+  } else if (xy) return undefined;
+  const candidate = {...rest, data, ...(mapping !== undefined ? {mapping} : {}), ...(record.highlight !== undefined ? {highlight: clone(record.highlight)} : {})};
+  return validWith({chart: candidate}) ? candidate : undefined;
+}
+
+/**
+ * The imported chart with its authored highlight after any other edit, while the marks it names are where they were: the same columns, and
+ * each named category on the same row, with its numbers. PowerPoint paints a point by its position. Undefined otherwise.
+ */
+function withHighlight(chart, record, datasets) {
+  if (!object(record.highlight) || XY_TYPES.has(chart.type)) return undefined;
+  const resolved = (data, mapping) => resolveChartData({type: chart.type, data, ...(mapping !== undefined ? {mapping} : {})}, {datasets});
+  const before = resolved(record.data, record.mapping), after = resolved(chart.data, chart.mapping);
+  if (!before?.ok || !after?.ok || !sameList(before.columns, after.columns)) return undefined;
+  const places = (table, name) => table.rows.flatMap((row, position) => String(row[0] ?? '') === name ? [position] : []);
+  const names = Object.values(record.highlight).filter(Array.isArray).flat();
+  if (!names.length || !names.every(name => before.columns.slice(1).includes(name) || (places(before, name).length > 0 && sameList(places(before, name), places(after, name))
+    && places(after, name).every(position => after.rows[position].every((value, column) => value !== null || before.rows[position][column] === null))))) return undefined;
+  const candidate = {...chart, highlight: clone(record.highlight)};
+  return validWith({chart: candidate}) ? candidate : undefined;
+}
+
 /**
  * The authored chart data while the native caches are unchanged: the imported chart (type and options) with the recorded
  * `data` and `mapping`. Otherwise the imported chart, and a diagnostic.
@@ -574,8 +683,15 @@ const validImportedTable = (table, nativeSource) => checkImportedFormat({slides:
 export function restoreChartData(chart, record, evidence, {datasets, datasources, report}) {
   // `evidence` is the current hash, or the hashes of the forms the export may have read the same part in (opf#1431).
   if (![evidence].flat().some(value => record.evidence.includes(value))) {
-    report({code: 'chart-data-provenance-changed', message: 'The chart\'s cached data or number formats changed after export (for example in Edit Data), so the authored data form, dataset reference, column mapping, column formats and data source recorded at export were not restored; the chart imports the values and formats it now shows.' + (record.highlight ? ' The chart highlight (series and categories named at export) was not restored either: its names refer to the data as exported.' : '')});
-    return chart;
+    const edited = withEditedNumbers(chart, record, datasets);
+    if (edited) {
+      const kept = [!isDatasetRef(record.data) && 'columns', !isDatasetRef(record.data) && record.mapping !== undefined && 'mapping', record.highlight !== undefined && 'highlight'].filter(Boolean);
+      report({code: 'chart-data-provenance-changed', message: `Numbers of the chart changed after export (for example in Edit Data). The chart imports the numbers it now shows${kept.length ? `; its ${kept.join(', ').replace(/, ([^,]*)$/, ' and $1')} recorded at export ${kept.length > 1 || kept[0] === 'columns' ? 'are' : 'is'} kept, because its series and categories are the same` : ''}.${isDatasetRef(record.data) ? ` The dataset '${record.data.dataset}' is not changed, so the values import inline.` : ''}`});
+      return edited;
+    }
+    const marked = withHighlight(chart, record, datasets);
+    report({code: 'chart-data-provenance-changed', message: 'The chart\'s cached data or number formats changed after export (for example in Edit Data), so the authored data form, dataset reference, column mapping, column formats and data source recorded at export were not restored; the chart imports the values and formats it now shows.' + (record.highlight && !marked ? ' The chart highlight (series and categories named at export) was not restored either: its names refer to the data as exported.' : marked ? ' The chart highlight is kept: the marks it names are where they were.' : '')});
+    return marked ?? chart;
   }
   if (isDatasetRef(record.data) && !own(datasets, record.data.dataset)) {
     report({code: 'chart-dataset-unavailable', message: `The chart referenced dataset '${record.data.dataset}', which this package's datasets record does not hold (a slide pasted from another deck, or a missing record); the chart imports its values inline.`});
