@@ -207,6 +207,10 @@
       "types": "./dist/comments-panel.d.ts",
       "default": "./dist/comments-panel.js"
     },
+    "./brand-panel": {
+      "types": "./dist/brand-panel.d.ts",
+      "default": "./dist/brand-panel.js"
+    },
     "./object-form": {
       "types": "./dist/object-form.d.ts",
       "default": "./dist/object-form.js"

@@ -1,0 +1,4 @@
+/* The Brand panel (src/brand-panel.js) uses the rows and buttons of the Changes panel (changes.css). */
+.opf-brand .opf-brand-colors { flex: none; display: flex; flex-wrap: wrap; gap: 4px; padding: 0 14px 10px; }
+.opf-brand-swatch { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--opf-ui-border-strong); border-radius: 3px; vertical-align: -2px; }
+.opf-brand :is(del, ins) .opf-brand-swatch { margin-inline-end: 6px; }

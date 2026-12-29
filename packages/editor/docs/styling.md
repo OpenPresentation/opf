@@ -452,6 +452,26 @@ Fill the markers so that they stand out.
 }
 ```
 
+## Brand
+
+`brandPanel` and `createBrandPanel` from `@openpresentation/opf-editor/brand-panel` list what strays from the brand. The panel shares its rows and buttons with the Changes panel.
+
+| Hook | Kind | What it is |
+| --- | --- | --- |
+| `.opf-brand` | root | The panel. |
+| `.opf-brand-colors` | class | The row of brand colors at the top. |
+| `.opf-brand-swatch` | class | One color, there and beside a finding. |
+| `data-kind` | attribute | On a finding: its `kind`, such as a color or a font. |
+| `--opf-ui-border-strong` | token | The line around a color. |
+
+Show the colors as dots.
+
+```css
+.opf-brand-swatch {
+  border-radius: 50%;
+}
+```
+
 ## Collaborators
 
 `editor.setCollaborators(list)` draws the other people and AI agents in the deck over the slide, on the slide cards and beside the source.
