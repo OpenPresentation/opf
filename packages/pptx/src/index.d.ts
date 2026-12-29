@@ -404,6 +404,32 @@ export declare class OPFPptxError extends Error {
 
 export declare function toPptx(input: unknown, options?: ToPptxOptions): Promise<Uint8Array>;
 
+export interface ToPotxOptions extends Omit<ToPptxOptions, "as" | "scale" | "slideRasterizer"> {
+  /**
+   * What becomes of the deck's slides. `none` (the default): the template has every layout of the deck's catalogs in the deck's design, with
+   * one empty title slide; no text, picture, note or number of the slides is in the file. `keep`: the presentation as `toPptx` writes it, as a template.
+   */
+  slides?: "none" | "keep";
+}
+
+/**
+ * A deck's design as a PowerPoint template (`.potx`): theme, slide master and one native slide layout for each layout of the document's and
+ * the registered catalogs (omitted `catalogs`: the default catalog), with their backgrounds, logos, title rules, footers and decoration.
+ */
+export declare function toPotx(input: unknown, options?: ToPotxOptions): Promise<Uint8Array>;
+
+export interface FromPotxOptions extends Pick<FromPptxOptions, "onDiagnostic" | "fallbackName" | "schema" | "catalogs"> {
+  /** The template's own sample slides: left out by default (`template-slides-left-out` counts them; the deck starts with one title slide), or kept. */
+  slides?: "none" | "keep";
+}
+
+/**
+ * A PowerPoint template (`.potx`, `.potm`) as a deck that starts from it: its design, its slide layouts as embedded layouts
+ * (`custom:<name>`) and a title slide. A layout `toPotx` wrote comes back as its catalog record while nobody changed it. Reports
+ * `template-layout-simplified`, `template-background-lost` and `template-slides-left-out` beside the diagnostics of `fromPptx`.
+ */
+export declare function fromPotx(input: Uint8Array | ArrayBuffer, options?: FromPotxOptions): Promise<Record<string, unknown>>;
+
 export declare function fromPptx(input: Uint8Array | ArrayBuffer, options?: Omit<FromPptxOptions, "signals"> & { signals?: false | null }): Promise<Record<string, unknown>>;
 export declare function fromPptx(input: Uint8Array | ArrayBuffer, options: Omit<FromPptxOptions, "signals"> & { signals: true | PptxSignalOptions }): Promise<PptxImportWithSignals>;
 export declare function fromPptx(input: Uint8Array | ArrayBuffer, options?: FromPptxOptions): Promise<Record<string, unknown> | PptxImportWithSignals>;

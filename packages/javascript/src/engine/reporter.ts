@@ -14,7 +14,7 @@ const rank: Record<FindingSeverity, number> = { error: 3, warning: 2, info: 1 };
 /** True when any finding is at or above the level (the `--fail-on` rule). */
 export const reaches = (findings: readonly { severity: FindingSeverity }[], level: FindingSeverity): boolean => findings.some((finding) => rank[finding.severity] >= rank[level]);
 
-export type Source = "render" | "pptx" | "odp" | "pdf" | "html" | "mp4" | "fonts" | "import" | "cli";
+export type Source = "render" | "pptx" | "odp" | "pdf" | "html" | "mp4" | "marp" | "slidev" | "reveal" | "fonts" | "import" | "cli";
 
 /** Codes that only note a harmless substitution or a note about what was embedded; everything else a library reports is a warning. */
 const INFO = new Set([
@@ -38,6 +38,7 @@ const INFO = new Set([
 	"smartart-unavailable",
 	"arrangement-adapted",
 	"prepared-late",
+	"theme-file",
 ]);
 
 // The help shared by families of opf-pptx export and import findings, so every finding of that package says what the user can do (or that nothing is needed).
@@ -82,9 +83,15 @@ const HELP: Record<string, string> = {
 	"shape-not-imported": "A filled shape across the whole slide is a background, and an overlay shape is drawn over the content; set the slide's background in OPF instead.",
 	// opf-pptx: export findings.
 	"views-first-only": "Nothing needs to change: the web viewer shows every view. To show another one in PowerPoint, put it first in `views`, or give each view a slide of its own.",
+	"not-kept": "Keep the OPF file as the master copy, or change the parts the message names if the deck must come back from this file unchanged.",
+	"theme-file": "Put --theme-set last on the marp command line, after the deck, because it takes every word behind it as a theme. In VS Code, add the file to markdown.marp.themes.",
 	"clip-not-embedded": "Save the clip as an MP4 file beside the deck or give its https address, and export without `offline`, so that the output can play it from inside the file.",
 	"chart-drawn-as-shapes": "Nothing needs to change: the chart looks right and its parts can be edited one by one. For a chart with a data table in LibreOffice, use a column, bar, line, area, pie or scatter chart.",
 	"odp-clip-adapted": "Nothing needs to change if that is fine; otherwise cut or speed up the clip file itself before the export.",
+	"macros-left-out": "Nothing needs to change: slides work without the macros. Keep the original file if someone still runs them in PowerPoint.",
+	"template-layout-simplified": "Compare a slide on this layout with the template. If the arrangement matters, edit the layout's regions under `catalogs.custom.layouts`, or use another layout of the template.",
+	"template-background-lost": "Set `design.background` on the layout to a color, a gradient or a picture if the plain background is not wanted.",
+	"template-slides-left-out": "Nothing needs to change if you only want the design. To keep the template's sample slides, import with `slides: \"keep\"`, or `--template-slides keep` on the command line.",
 	"clip-speed-dropped": "Nothing needs to change if normal speed is fine; otherwise change the speed of the clip file itself before the export.",
 	"clip-captions-dropped": "In PowerPoint, select the video and choose Playback, Insert Captions, then the deck's captions file.",
 	"slide-timing-dropped": "Embed the clip the slide waits for, or set `design.advance.after` to a number of seconds.",

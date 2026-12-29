@@ -71,6 +71,8 @@ import {liftMasterFurniture} from './master-furniture.js';
 import {decorationName, decorationReader, settleDecoration} from './master-decoration.js';
 import {nameLayouts} from './layout-names.js';
 import {gallery} from '@openpresentation/gallery';
+import {readTemplate} from './template-import.js';
+import {sampleDeck, templatePackage, templateTypes} from './template-export.js';
 import {applyTemplateLayouts, deckTemplates, foreignLayoutReference, layoutHasSubtitle, placeholderRegion, readLayoutTag, slideTemplate, writeTemplateLayouts} from './template-layouts.js';
 import {importImageOrientation, pictureSource} from './image-import.js';
 import {extractSignals, inheritedTextFormatting, normalizeSignalOptions, themeFactsFor, slideShapeBoxes} from './import-signals.js';
@@ -264,6 +266,26 @@ export {READERS, readerOptions} from './reader-options.js';
 
 export async function toPptx(input, options = {}) {
   return keepParsedXml(() => writeDeck(input, options));
+}
+
+/** The deck's design as a PowerPoint template (.potx): its colors, fonts, slide master and every layout it can use, with one empty title slide or, with `slides: 'keep'`, the deck's own slides (src/template-export.js). */
+export async function toPotx(input, options = {}) {
+  const {slides = 'none', catalogs = [gallery], ...rest} = options, settings = {...rest, catalogs};
+  if (!['none', 'keep'].includes(slides)) throw new OPFPptxError('invalid-slides-option', "toPotx: `slides` is 'none' or 'keep'.", {path: 'options.slides'});
+  if (settings.as === 'images') throw new OPFPptxError('invalid-as-option', "as: 'images' makes pictures of slides, and a template has none to keep.", {path: 'options.as'});
+  checkCatalogs('toPotx', settings.catalogs);
+  return keepParsedXml(async () => {
+    const zipped = entries => zipSync(Object.fromEntries(Object.entries(entries).map(([path, bytes]) => [path, [bytes, {level: 6, mtime: settings.zipDate ?? FIXED_ZIP_DATE}]])));
+    if (slides === 'keep') {
+      const entries = unzipSync(await writeDeck(input, settings)), types = '[Content_Types].xml';
+      return zipped({...entries, [types]: encodeText(templateTypes(decodeText(entries[types])))});
+    }
+    const document = parseInput(input);
+    const {deck, layouts} = sampleDeck(document, settings.catalogs);
+    // A finding on a sample slide says nothing the author can act on.
+    const written = await writeDeck(deck, {...settings, provenance: 'full', onDiagnostic: diagnostic => { if (!/^slides\b/.test(diagnostic.path ?? '')) settings.onDiagnostic?.(diagnostic); }});
+    return zipped(templatePackage(unzipSync(written), layouts, deck.design));
+  });
 }
 
 async function writeDeck(input, options) {
@@ -595,7 +617,31 @@ export async function fromPptx(input, options = {}) {
   return keepParsedXml(() => readDeck(input, options));
 }
 
-async function readDeck(input, options) {
+/** A PowerPoint template (.potx) as a deck that starts from it: its design, its slide layouts as embedded layouts, and a title slide (src/template-import.js). */
+export async function fromPotx(input, options = {}) {
+  if (options.slides !== undefined && !['none', 'keep'].includes(options.slides)) throw new OPFPptxError('invalid-slides-option', "fromPotx: `slides` is 'none' or 'keep'.", {path: 'options.slides'});
+  checkCatalogs('fromPotx', options.catalogs);
+  return keepParsedXml(() => readTemplate(readPptxZip(input), options, {
+    readDeck: (entries, settings) => readPackage({...entries}, settings),
+    finish: deck => checkedImport(readableDocument(deck)),
+    fail: message => new OPFPptxError('invalid-pptx', message)
+  }));
+}
+
+const readDeck = (input, options) => readPackage(readPptxZip(input), options);
+
+function checkedImport(presentation) {
+  const validation = checkFormat(presentation);
+  if (!validation.valid) {
+    throw new OPFPptxError("invalid-import-opf", "Imported PPTX did not produce valid OPF.", {
+      findings: validation.findings.filter(finding => finding.severity === "error"),
+      report: validation
+    });
+  }
+  return presentation;
+}
+
+async function readPackage(entries, options) {
   // Opt-in raw shape signals (import-signals.js). Validated first so a bad option fails before any work.
   const signalLimits = normalizeSignalOptions(options.signals, (code, message, details) => new OPFPptxError(code, message, details));
   const arrangement = options.arrangement ?? 'keep';
@@ -603,7 +649,6 @@ async function readDeck(input, options) {
   // OPF 0.15 (FA-23): catalogs the host registered (core `Catalog[]`, never fetched). Theme and color-scheme recovery and
   // stored layout ids resolve against them; with none, a color scheme imports inline and no theme id is recovered.
   checkCatalogs('fromPptx', options.catalogs);
-  const entries = readPptxZip(input);
   // opf#1541: the pictures an export for Keynote put beside its live charts are taken off first, so the slides read as they were sealed.
   readChartPictures(entries, decodeText, encodeText);
   // opf#1415: series an OPF export split off for the legend are joined back first, so every later step reads the authored chart.
@@ -621,8 +666,9 @@ async function readDeck(input, options) {
 
   const presentationRels = parseRelationships(entries, "ppt/presentation.xml");
   const slidePaths = resolveSlidePaths(entries, presentationRoot, presentationRels);
+  if (entries['ppt/vbaProject.bin']) options.onDiagnostic?.({code: 'macros-left-out', path: 'ppt/vbaProject.bin', message: 'The macros of the file were left out: a presentation has no form for them, and they were not run.'});
   if (slidePaths.length === 0) {
-    throw new OPFPptxError("invalid-pptx", "PPTX does not contain any slides.");
+    throw new OPFPptxError("invalid-pptx", /\.(?:template\.main|template\.macroEnabled\.main)\+xml/.test(decodeText(entries['[Content_Types].xml'] ?? new Uint8Array())) ? "PPTX does not contain any slides: it is a template. Read it with fromPotx." : "PPTX does not contain any slides.");
   }
 
   const core = readCoreProperties(entries);
@@ -865,14 +911,7 @@ async function readDeck(input, options) {
   languageDiagnostics(imported, observedLanguage, options.onDiagnostic && report);
 
   // OPF 0.39: the pictures go to `assets`, once each, and `assets` closes the document.
-  const presentation = readableDocument(imported);
-  const validation = checkFormat(presentation);
-  if (!validation.valid) {
-    throw new OPFPptxError("invalid-import-opf", "Imported PPTX did not produce valid OPF.", {
-      findings: validation.findings.filter(finding => finding.severity === "error"),
-      report: validation
-    });
-  }
+  const presentation = checkedImport(readableDocument(imported));
 
   if (!signalLimits) return presentation;
   // Where document provenance rebuilt the authored structure, flat block indexes map to their rebuilt paths.

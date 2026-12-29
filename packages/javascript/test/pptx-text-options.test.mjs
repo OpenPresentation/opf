@@ -41,8 +41,8 @@ describe("pptx text options", () => {
     assert.throws(() => resolveExportOptions({ format: "pptx", bodyText: "wrapped" }), { code: "invalid-option", message: /bodyText must be one of: measured, native/ });
     assert.throws(() => resolveExportOptions({ format: "pptx", slideNumbers: "field" }), { code: "invalid-option", message: /slideNumbers must be one of: static, live/ });
     for (const format of ["svg", "png", "pdf"]) {
-      assert.throws(() => resolveExportOptions({ format, bodyText: "native" }), { code: "invalid-option", message: /apply to format pptx/ });
-      assert.throws(() => resolveExportOptions({ format, slideNumbers: "static" }), { code: "invalid-option", message: /apply to format pptx/ });
+      assert.throws(() => resolveExportOptions({ format, bodyText: "native" }), { code: "invalid-option", message: /apply to formats pptx and potx/ });
+      assert.throws(() => resolveExportOptions({ format, slideNumbers: "static" }), { code: "invalid-option", message: /apply to formats pptx and potx/ });
     }
   });
 
