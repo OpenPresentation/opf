@@ -70,8 +70,8 @@ export interface DeckForThisVersion<T = unknown> {
 }
 
 const PAYLOAD_KINDS: ReadonlySet<string> = new Set(CONTENT_KEYS);
-const escape = (key: string | number) => String(key).replaceAll('~', '~0').replaceAll('/', '~1');
-const join = (segments: readonly string[]) => segments.map((segment) => `/${escape(segment)}`).join('');
+const pointerKey = (key: string | number) => String(key).replaceAll('~', '~0').replaceAll('/', '~1');
+const join = (segments: readonly string[]) => segments.map((segment) => `/${pointerKey(segment)}`).join('');
 const isIndex = (segment: string | undefined) => segment !== undefined && /^\d+$/.test(segment);
 const readAt = (root: unknown, segments: readonly string[]): unknown => segments.reduce<unknown>((value, key) => (typeof value === 'object' && value !== null ? (value as Obj)[key] : undefined), root);
 
