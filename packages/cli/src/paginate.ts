@@ -11,7 +11,7 @@ import { type Host, checked, destinationOf, envelope, failOnOf, inputFact, print
 
 export const spec: CommandSpec = {
 	name: "paginate",
-	usage: ["opf paginate <input|-> [output|-] [-i | --check] [--fonts <dir>]... [--from <format>] [--to <format>] [--force] [--fail-on <level>]"],
+	usage: ["opf paginate <input|-> [output|-] [-i | --check] [--fonts <dir|profile.json>]... [--from <format>] [--to <format>] [--force] [--fail-on <level>]"],
 	summary: "Split overflowing slides into continuation slides.",
 	operands: ["<input> (a deck, or - for stdin)"],
 	positional: [1, 2],
@@ -19,7 +19,7 @@ export const spec: CommandSpec = {
 	repeated: ["fonts"],
 	flags: ["in-place", "check", "force"],
 	help: `The page breaks are measured with the fonts opf convert draws with when @openpresentation/opf-render is installed
-(layout: "measured"; --fonts adds folders of .ttf and .otf files). Without it they are estimated (layout: "estimated") and the
+(layout: "measured"; --fonts adds folders of .ttf and .otf files, or a font profile). Without it they are estimated (layout: "estimated") and the
 report's hint names the command that installs it. The deck goes to stdout, the output, or back to the input with -i. --check
 writes nothing and exits 1 when any slide would split (overflow lists them). The report { command, ok, input, outputs,
 findings, counts, layout, pages } goes to stdout, or stderr when stdout carries the deck.

@@ -1,12 +1,14 @@
 import {svgHslStopsToSrgb} from '@openpresentation/opf/composition';
 import {OPFRenderError} from './svg.js';
-import {isConverterMissing,loadConverter} from './converters.js';
+import {sniffImage} from './picture-format.js';
+import {base64} from './base64.js';
 
-// Resvg applies no EXIF orientation and draws nothing, silently, for a WebP it cannot decode, so sharp decodes WebP and rotated JPEG
-// pictures. The text of an SVG used as an image needs the same preparation as the slide's own. Replace only affected embedded image
+// Resvg applies no EXIF orientation and draws nothing, silently, for a WebP it cannot decode, so the host's
+// decoder (sharp in Node) reads WebP and rotated JPEG pictures. The text of an SVG used as an image needs the same preparation as the
+// slide's own. Replace only affected embedded image
 // hrefs in the private rasterization copy; preserve SVG text, attributes, comments and source bytes.
-// `nestedSvg(text)` prepares the source of an SVG picture that draws text.
-export async function prepareRasterImages(svg, {nestedSvg} = {}) {
+// `nestedSvg(text)` prepares the source of an SVG picture that draws text; `picturePng(bytes, {webp})` is the host's (raster-output.js).
+export async function prepareRasterImages(svg, {nestedSvg, picturePng}) {
   if (!/webp|jpeg|svg\+xml|&#/i.test(svg)) return svg;
   const cache = new Map();
   let output = '', end = 0, imageIndex = 0;
@@ -23,13 +25,13 @@ export async function prepareRasterImages(svg, {nestedSvg} = {}) {
     const trace = /\sdata-opf-path\s*=\s*(["'])([\s\S]*?)\1/.exec(tag);
     const path = trace ? xmlText(trace[2]) : `svg.images.${index}`;
     try {
-      if (!cache.has(uri)) cache.set(uri, /^data:image\/svg\+xml/i.test(uri) ? prepareSvgImage(uri, nestedSvg) : prepareRasterImage(uri));
+      if (!cache.has(uri)) cache.set(uri, /^data:image\/svg\+xml/i.test(uri) ? prepareSvgImage(uri, nestedSvg) : prepareRasterImage(uri, picturePng));
       const png = await cache.get(uri);
       if (png === null) continue;
       const replacement = href[0].slice(0, href[0].indexOf(href[1]) + 1) + png + href[1];
       tag = tag.slice(0, href.index) + replacement + tag.slice(href.index + href[0].length);
     } catch (error) {
-      if (isConverterMissing(error)) throw error;
+      if (error?.code === 'converter-missing') throw error;
       throw new OPFRenderError('image-conversion-failed', 'Embedded raster image could not be prepared for PNG/PDF output.', {path, cause:error instanceof Error ? error.message : String(error)});
     }
     output += svg.slice(end, match.index) + tag;
@@ -52,24 +54,24 @@ async function prepareSvgImage(uri, nestedSvg) {
   const header = uri.slice(0, comma), data = uri.slice(comma + 1);
   let source;
   try {
-    source = /;base64$/i.test(header) ? Buffer.from(decodeURIComponent(data).replace(/\s/g, ''), 'base64').toString('utf8') : decodeURIComponent(data);
+    source = /;base64$/i.test(header) ? new TextDecoder('utf-8', {ignoreBOM: true}).decode(bytesOf(decodeURIComponent(data).replace(/\s/g, ''))) : decodeURIComponent(data);
   } catch { return null; }
   let text = svgHslStopsToSrgb(source, {keep: value => RESVG_HSL.test(value)});
   if (nestedSvg && /<(?:[A-Za-z_][\w.-]*:)?text[\s>/]/.test(text)) {
     // A document that cannot be prepared stays as it is.
     try { text = await nestedSvg(text); } catch { return null; }
   }
-  return text === source ? null : 'data:image/svg+xml;base64,' + Buffer.from(text, 'utf8').toString('base64');
+  return text === source ? null : 'data:image/svg+xml;base64,' + base64(new TextEncoder().encode(text));
 }
 
-async function prepareRasterImage(uri) {
+async function prepareRasterImage(uri, picturePng) {
   const comma = uri.indexOf(',');
   const header = uri.slice(0, comma), data = uri.slice(comma + 1);
   let bytes;
   if (/;base64$/i.test(header)) {
     const encoded = decodeURIComponent(data).replace(/\s/g, '');
     if (!/^[A-Za-z0-9+/]*={0,2}$/.test(encoded) || encoded.length % 4 === 1) throw new Error('Invalid base64 image data.');
-    bytes = Buffer.from(encoded, 'base64');
+    bytes = bytesOf(encoded);
   } else {
     const result = [];
     for (let index=0; index<data.length;) {
@@ -85,22 +87,15 @@ async function prepareRasterImage(uri) {
   }
   const webp=/^data:image\/webp(?:;|,)/i.test(uri);
   if (webp) {
-    if (bytes.length < 12 || Buffer.from(bytes.subarray(0,4)).toString('ascii') !== 'RIFF' || Buffer.from(bytes.subarray(8,12)).toString('ascii') !== 'WEBP') throw new Error('Embedded data is not a WebP image.');
+    if (sniffImage(bytes).format !== 'webp') throw new Error('Embedded data is not a WebP image.');
   } else if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
     throw new Error('Embedded data is not a JPEG image.');
   }
-  const {default:sharp}=await loadConverter('sharp');
-  const decoder=sharp(bytes,{limitInputPixels:40_000_000,animated:false,failOn:'warning'});
-  if (!webp) {
-    const {orientation}=await decoder.metadata();
-    // Keep unoriented JPEGs on the existing resvg path, including their
-    // original compressed bytes and established color/raster behavior.
-    if (!(orientation >= 2 && orientation <= 8)) return null;
-  }
-  const png=await decoder.autoOrient().toColourspace('srgb').ensureAlpha()
-    .png({compressionLevel:9,adaptiveFiltering:false}).toBuffer();
-  return 'data:image/png;base64,'+png.toString('base64');
+  const png=await picturePng(bytes,{webp});
+  return png && 'data:image/png;base64,'+base64(png);
 }
+
+const bytesOf = encoded => typeof Buffer === 'undefined' ? Uint8Array.from(atob(encoded), char => char.charCodeAt(0)) : Buffer.from(encoded, 'base64');
 
 function xmlText(value) {
   return value.replace(/&(#x[0-9a-f]+|#\d+|amp|quot|apos|lt|gt);/gi, (entity, code) => {

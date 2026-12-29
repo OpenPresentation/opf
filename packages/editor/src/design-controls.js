@@ -63,7 +63,7 @@ export const DESIGN_CONTROL_SECTIONS = Object.freeze(["look", "variant", "backgr
 
 const SECTION_TITLES = {
   look: "Look and language",
-  variant: "Color variant",
+  variant: "Background style",
   background: "Background",
   image: "Selected image",
   catalog: "Catalog records",
@@ -541,8 +541,8 @@ export function createDesignControls(container, options = {}) {
     const SLOT_LABELS = { light1: "Light 1", light2: "Light 2", dark1: "Dark 1", dark2: "Dark 2", ...Object.fromEntries(ACCENT_SLOTS.map((slot, index) => [slot, `Accent ${index + 1}`])) };
     // LH-97: what a layout's variant is called when it decides the selected swatch ("surface" and "brand" are relative to the deck's tone).
     const LAYOUT_ROLE_LABELS = { surface: "the layout's surface variant", brand: "the layout's brand variant" };
-    const gallery = h("div", { class: "opf-dc-variants", role: "radiogroup", "aria-label": "Color variant" });
-    const sameAsDeck = button("Same as presentation", () => run(() => setDesignVariant(editor, null, view()), "This slide follows the presentation's color variant."), { quiet: true });
+    const gallery = h("div", { class: "opf-dc-variants", role: "radiogroup", "aria-label": "Background style" });
+    const sameAsDeck = button("Same as presentation", () => run(() => setDesignVariant(editor, null, view()), "This slide follows the presentation's background style."), { quiet: true });
     const accentRows = ACCENT_SLOTS.map((_, index) => {
       const field = selectField(`variant-accent-${index + 1}`, `Accent ${index + 1}`, {
         onChange: (value) => {
@@ -569,7 +569,7 @@ export function createDesignControls(container, options = {}) {
       const accents = current.own?.accents;
       return run(() => setDesignVariant(editor, accents ? { background: slot, accents } : slot, view()), (change) => {
         const hidden = change.shadowed?.length ? ` ${change.shadowed.length === 1 ? "One slide keeps its own" : `${change.shadowed.length} slides keep their own`} background or variant.` : "";
-        return `Color variant set to ${SLOT_LABELS[slot]}.${hidden}`;
+        return `Background style set to ${SLOT_LABELS[slot]}.${hidden}`;
       });
     };
     syncs.push(() => {

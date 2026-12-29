@@ -213,13 +213,22 @@ function readNativePattern(pattern, report, context) {
 }
 
 // The OPF slot an `a:schemeClr` with no color transform stands for through the color map (`bg1` stays the role), or undefined.
-// (OPF's theme-slot background is one of the four light and dark slots; an accent keeps its resolved color.)
+// (OPF's theme-slot background is one of the four light and dark slots; an accent is a solid background in that accent, see plainAccentSlot.)
 const SLOT_NAMES_BY_OOXML = {lt1: 'light1', dk1: 'dark1', lt2: 'light2', dk2: 'dark2'};
 function plainSchemeSlot(fill, context) {
   const node = fill?.['a:schemeClr'];
   if (!node || Array.isArray(node) || Object.keys(node).some(key => key.startsWith('a:'))) return undefined;
   if (node.val === 'bg1') return !context.mapping?.bg1 || SLOT_NAMES_BY_OOXML[context.mapping.bg1] ? 'bg1' : undefined;
   return SLOT_NAMES_BY_OOXML[context.mapping?.[node.val] ?? node.val];
+}
+
+// An accent with no color transform but its opacity stays the accent, so the background follows a change of color scheme. Only
+// where the deck's own scheme (`context.deckColors`) has the color it paints: under another master or a theme override the name means another color.
+function plainAccentSlot(fill, hex, context) {
+  const node = fill?.['a:schemeClr'];
+  if (!node || Array.isArray(node) || Object.keys(node).some(key => key.startsWith('a:') && !key.startsWith('a:alpha'))) return undefined;
+  const slot = context.mapping?.[node.val] ?? node.val;
+  return /^accent[1-6]$/.test(slot) && context.deckColors?.[slot]?.toUpperCase() === hex.slice(1).toUpperCase() ? slot : undefined;
 }
 
 export function readNativeBackground(properties, {width, height}, report = () => {}, context = {}) {
@@ -232,7 +241,7 @@ export function readNativeBackground(properties, {width, height}, report = () =>
     const slot = plainSchemeSlot(properties['a:solidFill'], context);
     if (slot === 'bg1' && solid.alpha === 1) return undefined;
     if (slot && slot !== 'bg1') return {type: 'theme', slot, ...(solid.alpha === 1 ? {} : {opacity: solid.alpha})};
-    return {type: 'solid', color: solid.hex, ...(solid.alpha === 1 ? {} : {opacity: solid.alpha})};
+    return {type: 'solid', color: plainAccentSlot(properties['a:solidFill'], solid.hex, context) ?? solid.hex, ...(solid.alpha === 1 ? {} : {opacity: solid.alpha})};
   }
   if (properties['a:pattFill']) return readNativePattern(properties['a:pattFill'], report, context);
   if (properties['a:blipFill'] && context.image) return context.image(properties['a:blipFill']);

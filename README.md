@@ -248,7 +248,7 @@ await opf.save(deck, "review.opf.yaml");
 await opf.convert(deck, "review.pptx");
 ```
 
-Validation and layout run in a browser too. `open`, `save` and `convert` need Node, Bun or Deno. More: [OPF in Node](docs/node.md), the [package guide](packages/javascript/README.md) and the [live editor](docs/live-editor.md).
+Validation and layout run in a browser too, and so do `open` and `convert` on decks in memory, also on [edge servers](docs/node.md#exports-without-a-file-system). File names and `save` need Node, Bun or Deno. More: [OPF in Node](docs/node.md), the [package guide](packages/javascript/README.md) and the [live editor](docs/live-editor.md).
 
 Name your files `deck.opf.json`, `deck.opf.yaml` or `deck.opf.md`. Avoid a bare `.opf`, because other programs already use that extension.
 
@@ -270,7 +270,7 @@ Seven packages, released together at one version:
 
 - **Start:** [your first deck](docs/first-deck/README.md), [developer quickstart](docs/quickstart.md), [how OPF works](docs/how-opf-works.md), [examples](docs/examples.md)
 - **Look things up:** [schema reference](docs/schema-reference.md), [the schema itself](spec/schemas/opf.schema.json), [content on a slide](docs/content-payloads.md), [catalog records](docs/catalog-schema-reference.md), [command line](docs/cli.md)
-- **Design:** [slide design principles](docs/slide-design-principles.md), [how design settings combine](docs/design-resolution.md), [layout rules](docs/dynamic-composition.md), [slide sizes](docs/slide-sizes.md)
+- **Design:** [slide design principles](docs/slide-design-principles.md), [how design settings combine](docs/design-resolution.md), [layout rules](docs/dynamic-composition.md), [slide sizes](docs/slide-sizes.md), [your own fonts](docs/custom-fonts.md)
 - **More on content:** [SmartArt](docs/smartart.md), [shape effects](docs/shape-effects.md), [footnotes and citations](docs/footnotes-citations-captions.md), [converting content](docs/conversions.md), [YAML](docs/yaml.md)
 - **Build a tool on OPF:** [conformance tests](docs/conformance.md), [governance](docs/governance.md), [optional HTTP API contract](spec/openapi.yaml)
 

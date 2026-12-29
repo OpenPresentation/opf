@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import {PDFDocument,PDFName,PDFRawStream,decodePDFRawStream} from 'pdf-lib';
 import {toSvg} from '../dist/index.js';
 import {prepareRasterImages} from '../dist/raster-images.js';
+import {picturePng} from '../dist/raster.js';
 const {toPng,toPdf}=await import(process.env.OPF_TEST_RASTER_MODULE ?? '../dist/index.js');
 const references=JSON.parse(await readFile(new URL('fixtures/webp/webp-references.json',import.meta.url),'utf8'));
 const options={fonts:{useBundledFonts:false},background:'rgba(0,0,0,0)',raster: true};
@@ -58,8 +59,8 @@ for(const href of [`href='data:image/webp;base64,${encodeURIComponent(bytes.toSt
  assert.equal(hash(await toPng(root(image(href)),options)),hash(expected),href.slice(0,40));cases++;
 }
 const untouched=root(`<!-- ${image(`href='data:image/webp;base64,broken'`)} --><desc><![CDATA[${image(`href='data:image/webp;base64,broken'`)}]]></desc>`);
-assert.equal(await prepareRasterImages(untouched),untouched);
-const remote=root(image("href='https://example.invalid/image.webp'"));assert.equal(await prepareRasterImages(remote),remote,'No external resource resolution added');
+assert.equal(await prepareRasterImages(untouched,{picturePng}),untouched);
+const remote=root(image("href='https://example.invalid/image.webp'"));assert.equal(await prepareRasterImages(remote,{picturePng}),remote,'No external resource resolution added');
 await assert.rejects(toPng(root(image("data-opf-path='slides.2.image' href='data:image/webp;base64,broken'")),options),error=>error.code==='image-conversion-failed'&&error.path==='slides.2.image');
 await assert.rejects(toPdf(root(image("href='data:image/webp,%GG'")),options),error=>error.code==='image-conversion-failed'&&error.path==='svg.images.0');
 const huge=Buffer.from(await readFile(new URL('fixtures/webp/wide-alpha.webp',import.meta.url)));huge.fill(255,24,30);
@@ -67,5 +68,5 @@ await assert.rejects(toPng(root(image(`href='data:image/webp;base64,${huge.toStr
 const fake=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>').toString('base64');
 await assert.rejects(toPng(root(image(`href='data:image/webp;base64,${fake}'`)),options),error=>error.code==='image-conversion-failed'&&/not a WebP/.test(error.details.cause));
 const deck={slides:[{image:uri}]},original=JSON.stringify(deck);const opfSvg=toSvg(deck, 1,{trace:true});
-const prepared=await prepareRasterImages(opfSvg);assert.match(prepared,/data:image\/png;base64,/);assert.equal(JSON.stringify(deck),original);assert.match(opfSvg,/data:image\/webp;base64,/);
+const prepared=await prepareRasterImages(opfSvg,{picturePng});assert.match(prepared,/data:image\/png;base64,/);assert.equal(JSON.stringify(deck),original);assert.match(opfSvg,/data:image\/webp;base64,/);
 console.log(`WebP raster passed: ${cases} PNG/PDF and fit/crop cases; independent pixels, PDF image streams, alpha/EXIF/first frame, SVG input forms, errors and unchanged source SVG.`);

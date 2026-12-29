@@ -67,23 +67,27 @@ const freePort = () =>
 		});
 	});
 
-/** Starts workerd with the bundle as the only Worker, listening on a free local port. */
-export async function startWorker({ conditions } = {}) {
+/**
+ * Starts workerd with the bundle as the only Worker, listening on a free local port. `script` is another Worker's module source, and
+ * `wasm` the compiled modules it imports, by name, as Wrangler uploads them; `assets` a folder the binding `ASSETS` serves.
+ */
+export async function startWorker({ conditions, script, wasm = {}, assets } = {}) {
 	const runtime = workerd();
 	if (!runtime) throw new Error('The workerd package has no binary for this platform.');
 	const directory = mkdtempSync(path.join(tmpdir(), 'opf-workerd-'));
 	const port = await freePort();
-	writeFileSync(path.join(directory, 'worker.mjs'), await bundleWorker({ conditions }));
+	writeFileSync(path.join(directory, 'worker.mjs'), script ?? (await bundleWorker({ conditions })));
+	for (const [name, bytes] of Object.entries(wasm)) writeFileSync(path.join(directory, name), bytes);
 	writeFileSync(
 		path.join(directory, 'config.capnp'),
 		`using Workerd = import "/workerd/workerd.capnp";
 const config :Workerd.Config = (
-  services = [(name = "main", worker = .worker)],
+  services = [(name = "main", worker = .worker)${assets ? `, (name = "assets", disk = (path = ${JSON.stringify(assets)}))` : ''}],
   sockets = [(name = "http", address = "127.0.0.1:${port}", http = (), service = "main")]
 );
 const worker :Workerd.Worker = (
-  modules = [(name = "worker", esModule = embed "worker.mjs")],
-  compatibilityDate = "${runtime.compatibilityDate}",
+  modules = [(name = "worker", esModule = embed "worker.mjs")${Object.keys(wasm).map((name) => `, (name = "${name}", wasm = embed "${name}")`).join('')}],
+${assets ? '  bindings = [(name = "ASSETS", service = "assets")],\n' : ''}  compatibilityDate = "${runtime.compatibilityDate}",
 );
 `,
 	);

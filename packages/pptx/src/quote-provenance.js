@@ -3,7 +3,7 @@ import {isValidFormat} from './format-check.js';
 import {authoredAlt,photoAlt} from './default-alt.js';
 import {attachTextTags,decodeTextTag,groupUnchanged} from './code-provenance.js';
 import {sourceLineParagraphs} from './text-provenance.js';
-import {cleanBase,headingValue,joinRichLines,unwrapQuoteRuns} from './rich-heading.js';
+import {cleanBase,headingValue,joinRichLines,mappedLook,unwrapQuoteRuns} from './rich-heading.js';
 import {currentThemeLook} from './document-provenance.js';
 import {unwrapQuoteMarks,QUOTE_MARKS,ASCII_QUOTE_MARKS,QUOTE_PULL_PREFIX,QUOTE_PULL_ROLE_SEPARATOR} from '@openpresentation/opf/composition';
 
@@ -97,7 +97,7 @@ export const unwrapQuote=(text,hiddenOpen)=>unwrap(hiddenOpen&&OPENING_OF.has(te
 
 // `pictures` and `readPicture` (the ordinary picture importer) restore the headshot of a quote with a photo.
 // `readBody` (optional) is the native body reader: with it the quote text keeps its native run formatting as TextRun[] (FA-10).
-export function importQuoteGroups(shapes,paragraphs,relationships,entries,report,pictures=[],readPicture=()=>undefined,readBody) {
+export function importQuoteGroups(shapes,paragraphs,relationships,entries,report,pictures=[],readPicture=()=>undefined,readBody,theme) {
   const groups=new Map(),consumed=new Set(),consumedPictures=new Set(),items=[];
   const candidates=[...shapes.map((shape,index)=>({index,shape,container:shape['p:nvSpPr']?.['p:nvPr']?.['p:custDataLst']})),
     ...pictures.map((picture,index)=>({index,picture,container:picture['p:nvPicPr']?.['p:nvPr']?.['p:custDataLst']}))];
@@ -136,7 +136,7 @@ export function importQuoteGroups(shapes,paragraphs,relationships,entries,report
     let quote={text:unwrap(restoreOpen(body))};
     // The body lines are one logical text: rich runs when any word is formatted differently from the rest.
     // Only a rich export records the body's own look (tag.base); a plain string quote stays a string.
-    const base=currentThemeLook(entries,cleanBase(ordered[0][0]?.data.base));
+    const base=mappedLook(currentThemeLook(entries,cleanBase(ordered[0][0]?.data.base)),theme);
     const richParts=base?joinRichLines(ordered[0],readBody,(line,last)=>last?'':line.data.boundary==='hard'?(line.data.separator||'\n'):''):undefined;
     if(richParts&&manifest.hiddenOpen){const last=richParts.at(-1),close=typeof last==='string'?last.at(-1):last?.text?.at(-1);if(OPENING_OF.has(close))richParts.unshift(OPENING_OF.get(close));}
     const rich=richParts?unwrapQuoteRuns(headingValue(richParts,base)):undefined;

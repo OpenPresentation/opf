@@ -188,7 +188,7 @@ test('historical World classic fallback retains the exact numeric edit but refus
  const before=context.imports.original,after=context.imports['saved-reopened'];assert.equal(before.document.slides[6].chart.type,'column');assert.deepEqual(before.document.slides[6].chart.data,source.slides[6].chart.data);
  const expected=structuredClone(before.document);expected.slides[6].chart.data.rows[0][1]=43;assert.deepEqual(after.document,expected,'The complete historical World public document changes by ONE numeric cell only');
  assert.deepEqual(before.diagnostics,[]);
- assert.deepEqual(after.diagnostics,[{code:'chart-data-provenance-changed',path:'slides.6.charts.0',message:"The chart's cached data or number formats changed after export (for example in Edit Data), so the authored data form, dataset reference, column mapping, column formats and data source recorded at export were not restored; the chart imports the values and formats it now shows."}]);
+ assert.deepEqual(after.diagnostics,[{code:'chart-data-provenance-changed',path:'slides.6.charts.0',message:"Numbers of the chart changed after export (for example in Edit Data). The chart imports the numbers it now shows; its columns recorded at export are kept, because its series and categories are the same."}]);
  assert.throws(()=>comparePersistedSevenValueEdit(context),/Changed import diagnostics require review; no blanket waiver/u,'An expected provenance warning still refuses the unchanged strict qualification comparator');
 });
 test('Windows actual PowerShell5.1 action definitions: one setter, managed faults, primitive/ownership refusals and no later operation',{

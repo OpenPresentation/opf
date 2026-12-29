@@ -110,7 +110,8 @@ export function attachTextTags(entries, records, tagName, prefix, kind, {picture
       if (descr !== undefined) shape = shape.replace(/<p:cNvPr\b([^>]*?)(\/?)>/, (_match, attributes, close) => `<p:cNvPr${attributes} descr="${descr.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}"${close}>`);
       shape = shape.replace(/<p:nvPr\s*\/>/,'<p:nvPr></p:nvPr>');
       if (!shape.includes('</p:nvPr>')) throw new Error(`Generated ${kind} shape has no native application properties.`);
-      return shape.replace('</p:nvPr>',`<p:custDataLst><p:tags r:id="${id}"/></p:custDataLst></p:nvPr>`);
+      // CT_ApplicationNonVisualDrawingProps: customer data comes before extLst. PowerPoint drops it from a video when it comes after.
+      return shape.replace(/(?=(?:<p:extLst>(?:(?!<\/p:nvPr>)[\s\S])*)?<\/p:nvPr>)/,`<p:custDataLst><p:tags r:id="${id}"/></p:custDataLst>`);
     });
     entries[path] = enc.encode(xml);
     entries[relPath] = enc.encode(rels);

@@ -15,7 +15,19 @@ export const isColorFamily = name => rasterFamilyOf.has(String(name).toLowerCase
 
 /** `files` without the color faces, for the raster steps that read outlines: a color face has none. */
 export function outlineFontFiles(files) {
-  return files.filter(file => { const normalized = String(file).replace(/\\/g, "/"); return !colorFiles.some(suffix => normalized.endsWith(`/${suffix}`)); });
+  return files.filter(file => { if (typeof file !== "string") return !isColorFamily(file.family); const normalized = file.replace(/\\/g, "/"); return !colorFiles.some(suffix => normalized.endsWith(`/${suffix}`)); });
+}
+
+/**
+ * The family that stands in for one the rasterizer's faces do not hold (`faces`: the family names of each): the default when a face has
+ * it, else the first text family of the files given (`system` faces come before them), else of any face. The rasterizer drops a text
+ * whose families and fallback are all missing, so a picture with live text (an SVG logo in Arial) lost its words in a deck whose own
+ * fonts leave the default out.
+ */
+export function standInFamily(faces, defaultFontFamily, system = 0) {
+  if (faces.some(names => names.some(name => name.toLowerCase() === defaultFontFamily.toLowerCase()))) return defaultFontFamily;
+  const texts = faces.map(names => names.find(name => !isColorFamily(name)));
+  return texts.slice(system).find(Boolean) ?? texts.find(Boolean) ?? defaultFontFamily;
 }
 
 const fontFamilyAttribute = /(\sfont-family\s*=\s*)(?:"([^"]*)"|'([^']*)')/g;
