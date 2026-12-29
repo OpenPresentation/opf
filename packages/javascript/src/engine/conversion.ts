@@ -377,6 +377,7 @@ export async function planConversion(host: EngineHost, input: ConvertInput, outp
 	}
 
 	// Without an output path the files are named as the commands name them: by `name`, else the deck, else the input file.
+	if (output !== undefined && prepared && isSlideTool(target.format)) prepared.options = { ...prepared.options, name: fileStem(output, path) };
 	if (output === undefined && prepared) prepared.options = { ...prepared.options, name: options.name ?? deckStemOr(presentation, inputFile === undefined ? "deck" : fileStem(inputFile, path)) };
 	const exported = await inStep(OPFExportError, "export-failed", () => runPreparedExport(prepared as PreparedExport, presentation, findings));
 	const drawn = exported.files;

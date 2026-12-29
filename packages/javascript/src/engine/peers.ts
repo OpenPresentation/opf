@@ -85,6 +85,9 @@ export interface RenderModule {
 	OPFRenderError?: new (code: string, message: string, details?: Record<string, unknown>) => Error & { code: string; details: Record<string, unknown> };
 	/** One slide of the deck as SVG; slides count from 1. */
 	toSvg(presentation: unknown, slide: number, options?: Record<string, unknown>): string;
+	/** One slide with the places of its parts, and the deck as it is drawn: what a Marp, Slidev or reveal.js deck is written from. */
+	drawSlide?(presentation: unknown, slide: number, options?: Record<string, unknown>): unknown;
+	resolvePresentation?(presentation: unknown, options?: Record<string, unknown>): unknown;
 	/** One SVG slide as PNG. */
 	toPng(svg: string, options?: Record<string, unknown>): Promise<Uint8Array>;
 	toPng(svgs: string[], options?: Record<string, unknown>): Promise<Uint8Array[]>;

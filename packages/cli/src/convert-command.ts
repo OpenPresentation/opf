@@ -304,7 +304,7 @@ export async function run(args: string[], host: Host): Promise<void> {
 		const toStdout = output === "-";
 		if (!toStdout) await checkOutput(output, options.force === true);
 		if (signalsFile !== undefined) await checkOutput(signalsFile, options.force === true);
-		const fences = target.format === "markdown" ? fenceWarning(text, sourceFormat === "pptx" || sourceFormat === "odp" ? undefined : { format: sourceFormat, raw }, toStdout ? "the output" : output) : undefined;
+		const fences = target.format === "markdown" ? fenceWarning(text, isImport(sourceFormat) ? undefined : { format: sourceFormat, raw }, toStdout ? "the output" : output) : undefined;
 		if (fences) process.stderr.write(fences);
 		const outputs: OutputFact[] = [...planned];
 		if (toStdout) process.stdout.write(text);
