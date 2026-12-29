@@ -1,5 +1,4 @@
 import type { EditorSession } from "./index.js";
-import type { OpfStudioHostPanel } from "./workspace.js";
 import type { TemplateFill, TemplateFillApplyResult } from "./templates.js";
 
 export interface TemplatePanelOptions {
@@ -30,5 +29,3 @@ export interface TemplatePanel {
 }
 /** Mount the Fill template panel: typed inputs for every variable, filled and unfilled state, a live preview, one undoable fill, and token insertion. */
 export declare function createTemplatePanel(container: HTMLElement, options: TemplatePanelOptions): TemplatePanel;
-/** The panel as a Studio tab: `studio: { hostPanels: [templatePanel()] }`. The slide itself is the preview, so there is no second one. */
-export declare function templatePanel(options?: Partial<Omit<TemplatePanelOptions, "editor">> & { id?: string; label?: string }): OpfStudioHostPanel;

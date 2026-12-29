@@ -1,0 +1,30 @@
+/* The Automation panel (src/automation-panel.js) uses the buttons of the Changes panel (changes.css). */
+/* In the Studio the tab says the name already. */
+.opf-studio .opf-automation > .opf-changes-title { position: absolute; width: 1px; height: 1px; padding: 0 !important; overflow: hidden; clip-path: inset(50%); }
+.opf-studio .opf-automation > .opf-changes-summary { padding-top: 12px !important; }
+.opf-automation-top { flex: none; padding: 2px 14px 10px; }
+.opf-automation-said { flex: none; padding: 0 14px 10px !important; }
+.opf-automation-said:empty { display: none; }
+.opf-automation-list { padding: 4px 0 8px !important; }
+.opf-automation button.opf-automation-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 4px 14px; border: 0; background: none; text-align: start; }
+.opf-automation button.opf-automation-row:hover { background: var(--opf-ui-muted); }
+.opf-automation-row > svg { flex: none; transform: rotate(-90deg); color: var(--opf-ui-muted-fg); }
+.opf-automation-row[aria-expanded="true"] > svg { transform: none; }
+.opf-automation-label { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.opf-automation-value { flex: 1 1 40%; min-width: 0; overflow: hidden; text-align: end; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+.opf-automation-value[data-missing] { font-weight: 400; color: var(--opf-ui-muted-fg); }
+.opf-automation-body { display: flex; flex-direction: column; gap: 8px; padding: 2px 14px 14px 36px; }
+.opf-automation-body[hidden] { display: none; }
+.opf-automation-input { width: 100%; min-height: 32px; padding: 5px 8px; border: 1px solid var(--opf-ui-border); border-radius: var(--opf-ui-radius); background: var(--opf-ui-bg); color: inherit; font: inherit; }
+.opf-automation-input:focus-visible { outline: 2px solid var(--opf-ui-ring); outline-offset: 1px; }
+.opf-automation-input[aria-invalid="true"] { border-color: var(--opf-ui-danger); }
+.opf-automation-note { color: var(--opf-ui-muted-fg); font-size: 12px; }
+.opf-automation-note code { font: 400 11.5px/1.4 var(--opf-ui-mono); color: var(--opf-ui-fg); }
+.opf-automation-keep { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.opf-automation-place { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 3px 0; border: 0; background: none; text-align: start; font-size: 12px !important; }
+.opf-automation button.opf-automation-place:hover .opf-automation-text { text-decoration: underline; }
+.opf-automation-where { flex: none; color: var(--opf-ui-muted-fg); }
+.opf-automation-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opf-automation-more { border-top: 1px solid var(--opf-ui-border); }
+.opf-automation-more > summary { padding: 10px 14px; color: var(--opf-ui-muted-fg); cursor: pointer; }
+@media (pointer: coarse) { .opf-automation button:is(.opf-automation-row, .opf-automation-place), .opf-automation-input { min-height: 44px; } }

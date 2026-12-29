@@ -483,17 +483,3 @@ export function createTemplatePanel(container, options) {
     },
   };
 }
-
-/** The panel as a Studio tab: `studio: { hostPanels: [templatePanel()] }`. The slide itself is the preview, so there is no second one. */
-export function templatePanel({ id = "fill", label = "Fill in", ...options } = {}) {
-  return {
-    id, label,
-    mount(element, editor) {
-      const panel = createTemplatePanel(element, { editor: editor.session, getSlideIndex: () => editor.slideIndex, ...options });
-      const guard = () => panel.element.toggleAttribute("inert", editor.readOnly);
-      guard();
-      const off = editor.on("readOnly", guard);
-      return () => { off?.(); panel.destroy(); };
-    },
-  };
-}

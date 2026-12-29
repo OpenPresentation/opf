@@ -1682,49 +1682,6 @@
   color: var(--opf-ui-muted-fg);
 }
 
-/* As a Studio tab: one narrow column of plain fields, in the order they are used. */
-.opf-studio .opf-template-panel {
-  display: flex;
-  flex-direction: column;
-  padding: 12px 14px 16px;
-}
-
-.opf-studio .opf-template-fields {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-}
-
-.opf-studio .opf-template-field {
-  padding: 0;
-  background: none;
-  border: 0;
-}
-
-.opf-studio .opf-template-field :is(.opf-template-kind, .opf-required),
-.opf-studio .opf-template-field[data-status="default"] .opf-template-status {
-  display: none;
-}
-
-.opf-studio .opf-template-panel :is(.opf-template-help, .opf-template-limit, .opf-template-status, summary) {
-  font: 400 11.5px/1.5 var(--opf-ui-font);
-  letter-spacing: normal;
-  text-transform: none;
-}
-
-.opf-studio .opf-template-panel p {
-  margin-block: 0;
-}
-
-.opf-studio .opf-template-panel .opf-template-summary {
-  margin-bottom: 12px;
-}
-
-.opf-studio .opf-template-mode {
-  order: 1;
-  margin: 14px 0 0;
-  font-size: 12px;
-}
-
 /* ---------------------------------------------------------------- numbering panel (opf-numbering-*) */
 
 .opf-numbering-panel {

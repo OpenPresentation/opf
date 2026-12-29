@@ -207,6 +207,10 @@
       "types": "./dist/comments-panel.d.ts",
       "default": "./dist/comments-panel.js"
     },
+    "./automation-panel": {
+      "types": "./dist/automation-panel.d.ts",
+      "default": "./dist/automation-panel.js"
+    },
     "./brand-panel": {
       "types": "./dist/brand-panel.d.ts",
       "default": "./dist/brand-panel.js"
