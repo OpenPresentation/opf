@@ -1,6 +1,6 @@
 {
   "name": "@openpresentation/opf-editor",
-  "version": "0.39.1",
+  "version": "0.40.0",
   "description": "Embeddable local OPF editor primitives built on the deterministic renderer.",
   "license": "MIT",
   "type": "module",
@@ -206,6 +206,10 @@
     "./comments-panel": {
       "types": "./dist/comments-panel.d.ts",
       "default": "./dist/comments-panel.js"
+    },
+    "./automation-panel": {
+      "types": "./dist/automation-panel.d.ts",
+      "default": "./dist/automation-panel.js"
     },
     "./brand-panel": {
       "types": "./dist/brand-panel.d.ts",

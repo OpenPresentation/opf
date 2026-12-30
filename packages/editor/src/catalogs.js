@@ -4,7 +4,7 @@
 // one list the editor hands to core (resolution, validation, embedding, copying, updates), to the renderer and to the exporter.
 // Pickers list core's `catalogRecords` and write the reference it gives (`id` or `name:id`); saving and exporting embed every
 // referenced record with core's `embed`, so a saved document renders the same with no catalog registered.
-import { catalogKinds, catalogRecords, embed, moveToCustom as coreMoveToCustom, updateFromCatalog } from "@openpresentation/opf";
+import { catalogKinds, catalogRecords, embed, moveToCustom as coreMoveToCustom, updateFromCatalog, withFormatVersion } from "@openpresentation/opf";
 import { OPFEditorError } from "./index.js";
 
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -75,11 +75,12 @@ export function listCatalogRecords(presentation, kind, options = {}) {
 /**
  * The document to save or hand on: core's `embed` adds every record the document references, once, under its catalog group
  * (with the records those reference, `x-*` display metadata stripped), so it renders the same with no catalog registered.
+ * A document that names an earlier version of the format (`opf`) names this one; the key is optional and never added (core's `withFormatVersion`).
  * Returns `{ document, added, unresolved }`; the input is not changed.
  */
 export function prepareSave(presentation, options = {}) {
   const result = embed(presentation, { catalogs: mergeCatalogs(options.catalogs) });
-  return { document: result.document, added: result.added ?? [], unresolved: result.unresolved ?? [] };
+  return { document: withFormatVersion(result.document), added: result.added ?? [], unresolved: result.unresolved ?? [] };
 }
 
 /** `prepareSave` for the session's document, with the session's catalogs and `options.catalogs`. The session is not changed. */

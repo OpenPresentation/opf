@@ -2,6 +2,7 @@ import { OPFUnresolvedReferenceError, checkCatalogsOption, provenanceOf, resolve
 import { composeSlide, resolveCanvasDimensions, resolveFontFamilies, type ComposeSlideOptions, type Fonts, type MessageSurface } from './composition.js';
 import { NAMED_COLOR_TEXT_CONTRAST, invalidNamedColors, layoutVariantApplies, themeDesignFor, withThemeBackground, resolveColorRef, resolveColorRoles, type ColorVariant, type NamedColor, type ResolvedColorRoles } from './color.js';
 import { resolveDesignRecords } from './design-records.js';
+import { deckForThisVersion } from './file-version.js';
 import { drawsAccentByDesign, messageDisplayed, resolveMessageSurface } from './message-surface.js';
 import { colorChoice, colorLevels } from './rule-design.js';
 import { slideScriptMeasurement } from './script-measurement.js';
@@ -120,6 +121,8 @@ function unpathed(measurement: NonNullable<ComposeSlideOptions['textMeasurement'
  * non-positive canvas dimensions, which a schema-valid deck cannot have.
  */
 export function resolveSlideContext(presentation: unknown, index: number, options: SlideContextOptions = {}): SlideContext {
+  // A slide of a file for a later version of OPF is resolved as this version can draw it.
+  presentation = deckForThisVersion(presentation).presentation;
   const deck = rec(presentation);
   const slides = Array.isArray(deck.slides) ? deck.slides : [];
   if (!Number.isInteger(index) || index < 0 || index >= slides.length) throw new RangeError(`Slide index ${String(index)} is outside the presentation's ${slides.length} slides.`);

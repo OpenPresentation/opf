@@ -138,8 +138,8 @@ export const BRAND_ASSETS = Object.freeze(['logo']);
 export const TYPOGRAPHY_HINTS = Object.freeze(['tag']);
 // OPF 0.38 (cleanup B): design.list and design.image (0.37: listBullet, listStyle, imageFit) are keys older importers do not know, so
 // they are stored under supplement; a 0.37 file's stored flat key is moved on read through core's renameRecordKeys.
-// OPF 0.40: design.table (the look of every table) is stored the same way.
-export const GROUPED_HINTS = Object.freeze(['list', 'image', 'table']);
+// OPF 0.40: design.table and design.timeline (the look of every table and timeline) are stored the same way.
+export const GROUPED_HINTS = Object.freeze(['list', 'image', 'table', 'timeline']);
 const SUPPLEMENT_DESIGN = Object.freeze([...BRAND_ASSETS, ...TYPOGRAPHY_HINTS, ...GROUPED_HINTS]);
 // A logo reference names an organization's logo, which 'references-only' mode does not store: the reference stays out with it.
 const storesOnlyWithOrganization = (key, value) => key === 'logo' && typeof value === 'string';

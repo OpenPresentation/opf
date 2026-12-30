@@ -86,7 +86,7 @@ OPF documents usually reference these records with string ids such as `design.th
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `mode` | yes | `enum:mirror` | Always 'mirror': the snapshot holds every record the publisher serves for the kind (OPF 0.15). |
+| `mode` | yes | `enum:mirror` | Always 'mirror': the snapshot holds every record the publisher serves for the kind. |
 | `records` | yes | `integer` | Number of records bundled for this kind. |
 | `contentSha256` | yes | `string` | contentSha256 of the bundled records, as defined by the catalog index schema. |
 | `gallery` | yes | `object` | The published catalog for this kind at the pinned commit. |
@@ -163,18 +163,18 @@ OPF documents usually reference these records with string ids such as `design.th
 | `description` | no | `string` | Longer prose describing the palette and its intended use. |
 | `extends` | no | `string` | The color scheme this one builds on: a reference (a bare id or 'name:id'), resolved in this record's own catalogs group first. This record then writes only what differs, and takes every other color from there. A value... |
 | `version` | no | `integer` | A number the publisher raises with every change to this color scheme. A tool compares it with the catalog's, so that it can say that a deck has version 3 of a color scheme that is now at 4 and offer the update. No too... |
-| `accent1` | no | `ref:HexColor` | Accent 1 color (hex). Mirrors the OOXML accent1 slot. |
-| `accent2` | no | `ref:HexColor` | Accent 2 color (hex). Mirrors the OOXML accent2 slot. |
-| `accent3` | no | `ref:HexColor` | Accent 3 color (hex). Mirrors the OOXML accent3 slot. |
-| `accent4` | no | `ref:HexColor` | Accent 4 color (hex). Mirrors the OOXML accent4 slot. |
-| `accent5` | no | `ref:HexColor` | Accent 5 color (hex). Mirrors the OOXML accent5 slot. |
-| `accent6` | no | `ref:HexColor` | Accent 6 color (hex). Mirrors the OOXML accent6 slot. |
+| `accent1` | no | `ref:HexColor` | Accent 1 color (hex). |
+| `accent2` | no | `ref:HexColor` | Accent 2 color (hex). |
+| `accent3` | no | `ref:HexColor` | Accent 3 color (hex). |
+| `accent4` | no | `ref:HexColor` | Accent 4 color (hex). |
+| `accent5` | no | `ref:HexColor` | Accent 5 color (hex). |
+| `accent6` | no | `ref:HexColor` | Accent 6 color (hex). |
 | `dark1` | no | `ref:HexColor` | Dark 1 color (hex). Typically the deepest neutral; OOXML dark1. |
 | `dark2` | no | `ref:HexColor` | Dark 2 color (hex). Secondary dark; OOXML dark2. |
 | `light1` | no | `ref:HexColor` | Light 1 color (hex). Typically the slide canvas; OOXML lt1. |
 | `light2` | no | `ref:HexColor` | Light 2 color (hex). Secondary light surface; OOXML lt2. |
-| `hyperlink` | no | `ref:HexColor` | Hyperlink color (hex). OOXML hlink. |
-| `followedHyperlink` | no | `ref:HexColor` | Followed-hyperlink color (hex). OOXML folHlink. |
+| `hyperlink` | no | `ref:HexColor` | Hyperlink color (hex). |
+| `followedHyperlink` | no | `ref:HexColor` | Followed-hyperlink color (hex). |
 | `positive` | no | `ref:NamedColorValue` | Named color for good news (a gain, a target met), whatever the sign of the number: a hex color, or the slot or role it takes. A positive metric sentiment draws in it. Default: the engine's green, the color a positive... |
 | `negative` | no | `ref:NamedColorValue` | Named color for bad news (a loss, a missed target, a risk), whatever the sign of the number: a hex color, or the slot or role it takes. A negative metric sentiment draws in it. Default: the engine's red, the color a n... |
 | `neutral` | no | `ref:NamedColorValue` | Named color for a value that is neither good nor bad, such as an unchanged metric or a baseline series: a hex color, or the slot or role it takes. Default: textSecondary, the secondary text color, which is legible as... |
@@ -221,8 +221,8 @@ _No named properties._
 | `body` | no | `string` | Font family of body text: the body font of a PowerPoint theme (minorFont). |
 | `accent` | no | `string` | Optional font family of accent text: the slide tag (eyebrow) and the quote body use it instead of the body and heading families. A PowerPoint theme has no accent font, so exporters write it on those runs. |
 | `code` | no | `string` | Optional monospaced font family name for code blocks and for inline code runs (TextRun.code). It has the same shape as the OPF FontScheme 'code' role, so a record and an inline design.fontScheme override are interchan... |
-| `eastAsian` | no | `object` | East Asian script fonts. PowerPoint's a:ea fonts, in the theme and on runs. When set, they fill the eastAsian slot for every language; when omitted, the slot comes from this scheme's own heading and body families when... |
-| `complexScript` | no | `object` | Complex-script fonts (for example Arabic, Hebrew, Indic and Thai). PowerPoint's a:cs fonts, in the theme and on runs. When set, they fill the complexScript slot for every language; when omitted, the slot comes from th... |
+| `eastAsian` | no | `object` | East Asian script fonts. When set, they fill the eastAsian slot for every language; when omitted, the slot comes from this scheme's own heading and body families when scriptGroup is 'eastAsian' and the scheme's langua... |
+| `complexScript` | no | `object` | Complex-script fonts (for example Arabic, Hebrew, Indic and Thai). When set, they fill the complexScript slot for every language; when omitted, the slot comes from this scheme's own heading and body families when scri... |
 | `type` | no | `enum:sans-serif \| serif \| monospace` | High-level typographic class of the scheme. |
 | `app` | no | `enum:powerpoint \| google-slides` | Target application this font pairing is intended for. Metadata for pickers and catalog filters: no engine changes its output by it. |
 | `scriptGroup` | no | `enum:latin \| eastAsian \| complexScript` | The script group this scheme is intended for: 'latin' for Latin-script content and every script outside the other two groups (Cyrillic and Greek too), 'eastAsian' for East Asian scripts, 'complexScript' for Complex Sc... |
@@ -331,7 +331,7 @@ _No named properties._
 | `name` | yes | `string` | Human-readable layout name, shown in layout pickers and as the PowerPoint layout name. |
 | `summary` | no | `string` | One-sentence positioning of the layout when to reach for it. |
 | `description` | no | `string` | Longer prose describing the layout structure and ideal use cases. |
-| `type` | no | `enum:title \| section \| titleOnly \| content` | OPF 0.38: the kind of slide the layout makes, in PowerPoint's words. 'title' (a cover, a closing) and 'section' (a divider) are title slides: on them each level's design.titleSlide comes before its design.title and de... |
+| `type` | no | `enum:title \| section \| titleOnly \| content` | The kind of slide the layout makes, in PowerPoint's words. 'title' (a cover, a closing) and 'section' (a divider) are title slides: on them each level's design.titleSlide comes before its design.title and design.subti... |
 | `design` | no | `ref:DesignHints` | The layout's design defaults, with the same keys and values as the deck's design and a slide's design (a slide overrides exactly what its layout sets, by the same name). An absent key means the layout has no opinion.... |
 | `direction` | no | `enum:row \| column` | How the record's 'regions' are laid out: 'row' places them side by side from the start edge in reading order (left to right; right to left in a right-to-left deck); 'column' stacks them top to bottom. Default 'column'. |
 | `anchor` | no | `ref:Anchor` | Where the content of every body region sits when it is smaller than the region: y up and down (top, middle, bottom; stretch fills the region: a lone body takes its whole height, a stack of blocks shares it), x side to... |
@@ -363,7 +363,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: `name`
-- Purpose: A reserved heading region: 'title' holds the slide's heading group (tag, title and subtitle, stacked) and 'subtitle' takes the subtitle out of it. A heading region takes a size and an anchor; the content rules belong on body regions, and the title's rule is the record's design.title.rule (or design.titleSlide.title.rule) (OPF 0.38; the region's boolean rule is gone). At most one of each; a 'subtitle' needs a 'title'.
+- Purpose: A reserved heading region: 'title' holds the slide's heading group (tag, title and subtitle, stacked) and 'subtitle' takes the subtitle out of it. A heading region takes a size and an anchor; the content rules belong on body regions, and the title's rule is the record's design.title.rule (or design.titleSlide.title.rule). At most one of each; a 'subtitle' needs a 'title'.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -397,7 +397,7 @@ _No named properties._
 | `accepts` | no | `array<enum:text \| list \| image \| video \| embed \| chart \| table \| code \| metric \| quote \| timeline \| diagram \| shape \| group>` | Content kinds the region takes: the body content kinds, and 'group' for a content group of any content. A region that takes 'image' also takes a shape block, and one that takes 'video' also takes an embed. A group is... |
 | `role` | no | `enum:primary \| media \| supporting` | Which content the region wants first. Binding gives a picture (image, video) to a media region first, then primary, supporting; every other kind to a primary region first, then supporting, media; of two equal regions... |
 | `flow` | no | `enum:auto \| grid \| row \| column` | How several blocks share the region, in the words of composition.mode: 'auto' a grid when every block is short and a column when any block is long (more than 6 estimated lines in its grid cell at the starting size); '... |
-| `max` | no | `integer` | Blocks the region holds on one slide. Default 6. 1 makes a single-block region: its block fills it, and blocks no region had room for still join it, up to 6, arranged by its flow (as 'none' did before OPF 0.35); a sin... |
+| `max` | no | `integer` | Blocks the region holds on one slide. Default 6. 1 makes a single-block region: its block fills it, and blocks no region had room for still join it, up to 6, arranged by its flow; a single-block region is never the de... |
 | `bleed` | no | `boolean` | The region's outer edges that lie on the content box's edge extend to the slide edge, as a placed image does. A bled region is never drawn as a card and takes no surface. Default false. |
 | `metrics` | no | `enum:stack \| tile` | How a metric block in the region is laid out. 'stack' (default): value, unit, label and the rest as one block at the region's anchor and content alignment. 'tile': the metric fills its cell (its card when the layout d... |
 | `arrangement` | no | `enum:steps \| numbered \| pyramid \| inverted-pyramid \| matrix \| cycle \| chevrons \| process \| vertical-process \| org-chart \| hierarchy \| venn \| stairs \| hub \| nested-circles \| linked-rings \| converging \| honeycomb \| path \| funnel` | What the region draws its content as. 'steps' and 'numbered' draw a sequence; the other values draw a lone list of one level as a diagram (docs/smartart.md). Absent: the region's content draws as any other. 'steps': t... |
@@ -424,6 +424,7 @@ _No named properties._
 | `advance` | no | `ref:Advance` | As design.advance of a deck. |
 | `transition` | no | `ref:Transition` | As design.transition of a deck. |
 | `list` | no | `ref:DesignList` | As design.list of a deck: the lists of the slides using this layout. style is 'stack' or 'rows' (ruled rows); bullet is the marker, a type or the object form of opf.schema.json's ListBullet (character, color, size): '... |
+| `timeline` | no | `ref:DesignTimeline` | As design.timeline of a deck. |
 | `icon` | no | `ref:DesignIcon` | As design.icon of a deck: the default color, size and chip of the icons of the slides using this layout, field by field below the slide's design.icon and above the deck's and the theme's. |
 | `mirror` | no | `boolean` | Draw the layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and reading order do no... |
 | `tag` | no | `ref:TagStyle` | As design.tag of a deck: the look of the slide tag on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps, chip), each field on its own. |
@@ -568,9 +569,9 @@ _No named properties._
 | `fontScheme` | no | `string` | The theme's default font scheme: a reference (a bare id or 'name:id') resolved like design.fontScheme, but in the theme's own catalogs group first. |
 | `background` | no | `ref:ThemeBackground` |  |
 | `backgrounds` | no | `ref:ThemeBackgrounds` |  |
-| `variants` | no | `array<ref:ThemeVariant>` | The color variants the theme offers (OPF 0.23), for example light, light-alt, dark and dark-alt: named values of design.variant over the theme's one color scheme, so a dark deck is a variant of a theme and not a theme... |
+| `variants` | no | `array<ref:ThemeVariant>` | The color variants the theme offers, for example light, light-alt, dark and dark-alt: named values of design.variant over the theme's one color scheme, so a dark deck is a variant of a theme and not a theme of its own... |
 | `dimensions` | no | `enum:16:9 \| 4:3 \| 16:10 \| 1:1 \| 4:5 \| 9:16 \| letter \| a4 \| widescreen \| standard` | Default slide size for this theme. Accepts the same preset values as design.dimensions.preset. |
-| `design` | no | `object` | The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, titleSlide, align, surface, image and l... |
+| `design` | no | `object` | The theme's design defaults, so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, titleSlide, align, surface, image and list, and th... |
 | `keywords` | no | `array<string>` | Search words, for filtering and search. |
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional; engines fall back gracefully when previews aren't available. |
 
@@ -580,7 +581,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: The background of a kind of slide (OPF 0.40), so a theme sets covers, sections, quotes and closings apart from its content slides. The layout decides the kind. Each value is what design.variant takes: a scheme slot, or a color variant. It replaces the variant that the slide's layout record sets and ranks where that does: a background or variant of the slide wins, and so does a background of the deck or the theme t...
+- Purpose: The background of a kind of slide, so a theme sets covers, sections, quotes and closings apart from its content slides. The layout decides the kind. Each value is what design.variant takes: a scheme slot, or a color variant. It replaces the variant that the slide's layout record sets and ranks where that does: a background or variant of the slide wins, and so does a background of the deck or the theme that names a...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |

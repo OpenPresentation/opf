@@ -394,6 +394,10 @@
           "command": "node test/comments-panel-browser.mjs"
         },
         {
+          "id": "browser:automation-panel",
+          "command": "node test/automation-panel-browser.mjs"
+        },
+        {
           "id": "browser:brand-panel",
           "command": "node test/brand-panel-browser.mjs"
         },
@@ -424,6 +428,10 @@
         {
           "id": "browser:locks",
           "command": "node test/locks-browser.mjs"
+        },
+        {
+          "id": "browser:filled-deck",
+          "command": "node test/filled-deck-browser.mjs"
         },
         {
           "id": "browser:diagram-canvas",

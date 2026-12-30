@@ -61,6 +61,7 @@ const LANGUAGE = "a language tag like `en-US` or `de`";
  * its phrase in the same change. The catalog reference pattern is written per catalog kind by `describeFinding` and is listed for completeness.
  */
 export const PATTERN_PHRASES: Readonly<Record<string, PatternPhrase>> = Object.freeze({
+  "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$": { what: "a version like `1.0`, in quotes", next: "write the major and minor number as text, like `\"1.0\"`." },
   "\\S": {what: "a label with at least one non-whitespace character", next: "write a nonblank label, or omit it."},
   "^\\S$|^[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]$": { what: "a single character that is not a space, like `•`, `■` or `→`", next: "write a single bullet character." },
   "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$": { what: "a hex color like `#1F4E79` (3, 6 or 8 hex digits)", next: "write the color as #RRGGBB." },

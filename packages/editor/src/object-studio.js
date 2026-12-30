@@ -10,6 +10,7 @@ import { readTableStyleOfTable, setTableStyle, TABLE_STYLE_PRESETS } from "./tab
 import { createDiagramCode } from "./studio-diagram-code.js";
 import { createOpfEditor } from "./workspace.js";
 import { focusStudioError, followStudioCursor, pointerOf, resolveStudioPointer, revealStudioObject } from "./studio-navigation.js";
+import { TIMELINE_LOOK_CHOICES } from "./canvas-fields.js";
 import { listSwitchOptions, switchDimension } from "./switches.js";
 import { setDesignVariant } from "./design-variants.js";
 import { studioDesignKeys, studioKinds, studioTitle } from "./studio-catalog.js";
@@ -307,12 +308,22 @@ export const contentStudios = Object.freeze({
     ]);
   }),
   timeline: contentAdapter("timeline", ({ path, value }, editor, select, fields) => {
-    const events = Array.isArray(value) ? value : value.events;
-    fields?.(events.flatMap((event, i) => [
-      ["when" + i, "Date " + (i + 1), event.when],
-      ...plainField("what" + i, "Event " + (i + 1), event.what),
-      ["status" + i, "Status " + (i + 1), event.status, ["", "done", "current", "planned"]],
-    ]), (values) => {
+    const own = Array.isArray(value) ? {} : value, events = Array.isArray(value) ? value : value.events;
+    // A start column only means something in a gantt; an icon with its own color is an object, which a text field cannot hold.
+    const bars = own.style === "gantt" || own.columns !== undefined || events.some((event) => event.start !== undefined);
+    fields?.([
+      ["style", "Timeline style", own.style, ["", ...TIMELINE_LOOK_CHOICES.style]],
+      ["marker", "Markers", own.marker, ["", ...TIMELINE_LOOK_CHOICES.marker]],
+      ...events.flatMap((event, i) => [
+        ["when" + i, "Date " + (i + 1), event.when],
+        ...plainField("what" + i, "Event " + (i + 1), event.what),
+        ["status" + i, "Status " + (i + 1), event.status, ["", "done", "current", "planned"]],
+        ["phase" + i, "Phase " + (i + 1), event.phase],
+        ["color" + i, "Color " + (i + 1), event.color],
+        ...(event.icon === undefined || typeof event.icon === "string" ? [["icon" + i, "Icon " + (i + 1), event.icon]] : []),
+        ...(bars ? [["start" + i, "Start column " + (i + 1), event.start === undefined ? undefined : String(event.start)]] : []),
+      ]),
+    ], (values) => {
       const updated = events.map((event, i) => {
         const next = { ...event, what: values["what" + i] ?? event.what };
         if (values["when" + i]) next.when = values["when" + i];
@@ -320,9 +331,21 @@ export const contentStudios = Object.freeze({
         const progress = values["status" + i];
         if (progress === "") delete next.status;
         else if (progress !== undefined) next.status = progress;
+        for (const key of ["phase", "color", "icon", "start"]) {
+          const entered = values[key + i]?.trim();
+          if (entered === undefined) continue;
+          if (entered === "") delete next[key];
+          else next[key] = key === "start" ? Number(entered) : entered;
+        }
         return next;
       });
-      editor.session.set(path, Array.isArray(value) ? updated : { ...value, events: updated });
+      const look = { ...own };
+      for (const key of ["style", "marker"]) {
+        if (values[key] === "") delete look[key];
+        else if (values[key] !== undefined) look[key] = values[key];
+      }
+      // The short form (a list of events) stays short until the timeline has a look of its own.
+      editor.session.set(path, Array.isArray(value) && Object.keys(look).length === 0 ? updated : { ...look, events: updated });
     });
   }),
 });

@@ -360,8 +360,9 @@ for (const kind of studioKinds) {
       edits.push(() => update(choices.find((choice) => choice !== initial)));
     }, (entries, update) => {
       const values = Object.fromEntries(entries.map(([key, , initial]) => [key, initial ?? ""]));
-      const key = kind === "diagram" ? "alt" : entries[0][0];
-      edits.push(() => update({ ...values, [key]: kind === "color-scheme" || kind === "background" ? "#332266" : "Changed" }));
+      // The first field takes a text, or one of its choices when it has them (a timeline's style).
+      const [first, , initial, choices] = entries[0], key = kind === "diagram" ? "alt" : first;
+      edits.push(() => update({ ...values, [key]: Array.isArray(choices) ? choices.find((choice) => choice !== (initial ?? "")) : kind === "color-scheme" || kind === "background" ? "#332266" : "Changed" }));
     });
     if (kind === "chart") edits.push(() => {
       // Some types have neither a legend nor a compatible type switch.
@@ -383,6 +384,22 @@ for (const kind of studioKinds) {
       assert.deepEqual(session.presentation, document, label);
     }
   }
+}
+
+// OPF 0.40: a timeline's look and an event's phase, color and icon; the short form becomes an object once the timeline has a look.
+{
+  const original = { slides: [{ blocks: [{ timeline: [{ when: "Q1", what: "Pilot", phase: "Prove" }, { what: "Rollout" }] }] }] };
+  const session = createEditorSession(original, { catalogs, rejectInvalid: true });
+  const edit = (changes) => contentStudios.timeline.controls(contentStudios.timeline.objects(session.presentation, 0)[0], { session }, assert.fail, (entries, apply) =>
+    apply({ ...Object.fromEntries(entries.map(([key, , value]) => [key, value ?? ""])), ...changes }));
+  const timeline = () => session.presentation.slides[0].blocks[0].timeline;
+  edit({ phase0: "", phase1: "Grow", color1: "accent2", icon1: "lucide:rocket" });
+  assert.deepEqual(timeline(), [{ when: "Q1", what: "Pilot" }, { what: "Rollout", phase: "Grow", color: "accent2", icon: "lucide:rocket" }]);
+  edit({ style: "gantt", marker: "ring" });
+  assert.deepEqual(Object.keys(timeline()), ["style", "marker", "events"]);
+  edit({ start1: "2.5", marker: "" });
+  assert.deepEqual([timeline().style, timeline().marker, timeline().events[1].start], ["gantt", undefined, 2.5]);
+  assert.ok(validate(session.presentation, { catalogs }).valid);
 }
 
 for (const wrapped of [true, false]) {

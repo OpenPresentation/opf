@@ -56,14 +56,14 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 {
   assert.deepEqual(
     DESIGN_OPTIONS.map((option) => option.id),
-    ["title.align", "title.position", "title.width", "title.hidden", "title.fontSize", "titleSlide.title.align", "titleSlide.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "list.bullet", "list.nodeStyle", "surface", "image.fit", "image.radius", "accentFont", "logo", "watermark", "decoration"],
+    ["title.align", "title.position", "title.width", "title.hidden", "title.fontSize", "titleSlide.title.align", "titleSlide.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "list.bullet", "list.nodeStyle", "timeline.style", "timeline.marker", "timeline.bleed", "surface", "image.fit", "image.radius", "accentFont", "logo", "watermark", "decoration"],
   );
   const design = schemas.presentation.$defs.Design.properties;
   // OPF 0.38: a style object's field (`title.align`) follows its definition (TitleStyle, SubtitleStyle).
   const fieldSchema = (id) => {
     if (!id.includes(".")) return design[id];
     const owner = id.slice(0, id.lastIndexOf(".")), field = id.slice(id.lastIndexOf(".") + 1);
-    const definition = { title: "TitleStyle", subtitle: "SubtitleStyle", "titleSlide.title": "TitleSlideTitleStyle", "titleSlide.subtitle": "SubtitleStyle", list: "DesignList", image: "DesignImage" }[owner];
+    const definition = { title: "TitleStyle", subtitle: "SubtitleStyle", "titleSlide.title": "TitleSlideTitleStyle", "titleSlide.subtitle": "SubtitleStyle", list: "DesignList", timeline: "DesignTimeline", image: "DesignImage" }[owner];
     const property = schemas.presentation.$defs[definition].properties[field];
     // A field that names a definition (position: TitlePosition) follows it.
     return property.$ref ? schemas.presentation.$defs[property.$ref.split("/").at(-1)] : property;
@@ -107,6 +107,9 @@ const cases = [
   // list.bullet "none" draws no marker and no indent (label-and-description lists) and needs no logo.
   { option: "list.bullet", value: "none", slide: 1, patch: { op: "add", path: "/design/list", value: { bullet: "none" } }, preview: true },
   // OPF 0.40: the look of the shapes a list is drawn as in a diagram layout.
+  { option: "timeline.style", value: "stems", slide: 1, patch: { op: "add", path: "/design/timeline", value: { style: "stems" } } },
+  { option: "timeline.marker", value: "badge", slide: 1, patch: { op: "add", path: "/design/timeline", value: { marker: "badge" } } },
+  { option: "timeline.bleed", value: true, slide: 1, patch: { op: "add", path: "/design/timeline", value: { bleed: true } } },
   { option: "list.nodeStyle", value: "pale", slide: 1, patch: { op: "add", path: "/design/list", value: { nodeStyle: "pale" } } },
 ];
 for (const entry of cases) {

@@ -119,4 +119,22 @@ assert.deepEqual((await fromPptx(groupedBytes)).slides.map(({blocks, reveal}) =>
     assert.equal((await fromPptx(bytes)).slides[0].reveal, 'items', layout);
   }
 }
+// opf#1958: a timeline in each of its looks does the same: the marker, stem, bar, icon and texts of an event come with it, and the line and
+// the grid are there from the start.
+{
+  const {gallery} = await import('@openpresentation/gallery'), {galleryIconSets} = await import('@openpresentation/gallery/icon-sets'), {toSvg} = await import('@openpresentation/opf-render');
+  const options = {catalogs: [gallery, galleryIconSets()]}, events = (each = () => ({})) => ['Plan', 'Build', 'Test', 'Ship'].map((what, index) => ({when: `Q${index + 1}`, what, ...each(index)}));
+  const looks = {stems: {style: 'stems', events: events()}, badges: {marker: 'badge', events: events()}, icons: {events: events(() => ({icon: 'lucide:rocket'}))}, rings: {marker: 'ring', events: events(index => ({status: ['done', 'current', 'planned', 'planned'][index]}))},
+    phases: {events: events(index => ({phase: index < 2 ? 'First' : 'Then'}))}, gantt: {columns: ['Jan', 'Feb', 'Mar', 'Apr'], events: events(index => ({start: index + 1}))}, words: {style: 'stems', events: events(() => ({description: [{text: 'Bold', bold: true}, ' words']}))}};
+  for (const [look, timeline] of Object.entries(looks)) {
+    const document = {name: look, slides: [{title: 'Plan', timeline, reveal: 'items'}]};
+    const shown = [...toSvg(document, {...options, reveals: true})[0].matchAll(/data-opf-reveal="(\d+)"/g)].map(match => match[1]);
+    const bytes = new Uint8Array(await toPptx(document, options)), xml = strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']), count = pattern => (xml.match(pattern) ?? []).length;
+    assert.deepEqual([...new Set(shown)].sort(), ['1', '2', '3', '4'], look);
+    assert.equal(count(/nodeType="clickEffect"/g), 4, `${look}: a click for each event`);
+    assert.equal(count(/presetClass="entr"/g), shown.length, `${look}: the file shows what the preview shows`);
+    const back = (await fromPptx(bytes)).slides[0];
+    assert.deepEqual([back.reveal, back.timeline], ['items', timeline], look);
+  }
+}
 console.log('reveals: PowerPoint animations and the way back');

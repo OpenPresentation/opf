@@ -525,6 +525,14 @@
       "basis": "opf.schema.json#/$defs/Chart/properties/series"
     },
     {
+      "id": "core.valid.version-later-minor",
+      "file": "core/valid/version-later-minor.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": true },
+      "description": "A file for a later version of the same line opens: a setting and a kind of content the reader does not know are no error.",
+      "basis": "opf.schema.json#/properties/opf; docs/schema-versioning.md, The version a file names"
+    },
+    {
       "id": "core.valid.key-styled-small-text",
       "file": "core/valid/key-styled-small-text.opf.json",
       "levels": ["reader", "writer"],
@@ -1475,6 +1483,22 @@
       "expect": { "valid": false, "errorAt": "/slides/0/chart/line" },
       "description": "0.36 spelling: a combo chart names the columns it draws as lines with `line`. OPF 0.40 writes `series: [{ name, draw: \"line\" }]`; `opf fix` moves it.",
       "basis": "opf.schema.json#/$defs/Chart/properties/series"
+    },
+    {
+      "id": "core.invalid.version-later-major",
+      "file": "core/invalid/version-later-major.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/opf" },
+      "description": "A file for a later line is refused.",
+      "basis": "opf.schema.json#/properties/opf; docs/validate.md, rule opf/unsupported-version"
+    },
+    {
+      "id": "core.invalid.version-number",
+      "file": "core/invalid/version-number.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/opf" },
+      "description": "The version is text, so that 1.10 is not 1.1.",
+      "basis": "opf.schema.json#/properties/opf"
     },
     {
       "id": "core.invalid.key-timeline-when-runs",

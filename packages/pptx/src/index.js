@@ -37,7 +37,7 @@ import {addChartOverlays,groupChartCallouts,groupChartOverlays,readChartOverlays
 import {addChartMarks,applyStackValueDeletes,attachChartMarkTags,importChartMarks} from './chart-marks.js';
 import {assertReferenceExportBudget,referenceChartTypes,applyReferenceSeries,readNativeReferences,addReferenceOverlays,attachReferenceTags,importReferenceOverlays,ordinaryMixedGroups,sealReferenceBindings,coalesceOrdinaryLines,REFERENCE_URI} from './chart-references.js';
 import {addSteps,addStepMarks,attachStepTags,importStepShapes,restoreStepNumbers,stepFrames} from './step-badges.js';
-import {addArrangements,attachArrangementTags,attachSmartArt,attachSmartArtFallbacks,exportPaint,importArrangementShapes,importSmartArt,importSmartArtFallbacks,restoreArrangementEntries,restoreArrangementPaint,smartArtBleed,smartArtRegionSvg,smartArtSlideSvg,writeArrangementAdjustments} from './smart-art.js';
+import {addArrangements,addDrawnShape,attachArrangementTags,attachSmartArt,attachSmartArtFallbacks,exportPaint,importArrangementShapes,importSmartArt,importSmartArtFallbacks,restoreArrangementEntries,restoreArrangementPaint,smartArtBleed,smartArtRegionSvg,smartArtSlideSvg,writeArrangementAdjustments} from './smart-art.js';
 import {importSmartArtShapes} from './smart-art-import.js';
 import {tableSections,tableStyle} from './table-styles.js';
 import {addIcons,attachIconTags,groupShapeIcons,groupTableIcons,iconChipLevels,iconColor,importIconShapes,isShapeIconGroup,restoreIcons,ungroupTableIcons,writtenIcon} from './icons.js';
@@ -48,7 +48,7 @@ import {attachCardTags,importCardFrames} from './card-provenance.js';
 import {attachSurfaceTags,importSurfaceShapes,surfaceName} from './surface-provenance.js';
 import {attachMediaTags,importMediaGroups,mediaCaption,mediaFrameRecord,mediaTextFingerprint} from './media-provenance.js';
 import {embedName, groupEmbedCards, importEmbeds, isEmbedCardGroup, tagEmbeds} from './embed-provenance.js';
-import {embedCardLayout, embedSite, embedTitle, embedValue, hasLocks, readableDocument} from '@openpresentation/opf';
+import {embedCardLayout, embedSite, embedTitle, embedValue, deckForThisVersion, hasLocks, readableDocument} from '@openpresentation/opf';
 // RR-34: captions and footnote areas as tagged text boxes; citation markers round-trip through the tags and the marker runs.
 import {addCaption, addFootnotes, droppedHang, glyphAnchor, paragraphAnchor, withoutTrailingCharacters} from './annotation-export.js';
 import {attachAnnotationTags, captionValue, importAnnotations, restoreCitations} from './annotation-provenance.js';
@@ -57,7 +57,7 @@ import {writeThemeFontReferences} from './theme-font-references.js';
 import {cleanBase,headingValue,joinRichLines,mappedLook,settleHeadingLook} from './rich-heading.js';
 import {attachPlainTextTags,importPlainTextGroups} from './text-provenance.js';
 import {attachNativeLanguageTags,nativeLanguageReadView,onlyNativeLanguageTags} from './native-language-provenance.js';
-import {attachTimelineTags,timelineManifest,importTimelineGroups} from './timeline-provenance.js';
+import {attachTimelineTags,timelineManifest,timelineTexts,importTimelineGroups} from './timeline-provenance.js';
 import {attachImageCalloutTags,importImageCallouts} from './image-callout-provenance.js';
 import {importNamedGroups, tagsAreGone, themeInks} from './names-import.js';
 import {unwrapQuote, attachQuoteTags, quoteManifest, importQuoteGroups, quotePhotoName, quoteLogoName} from './quote-provenance.js';
@@ -354,7 +354,8 @@ async function writeDeck(input, options) {
   // The document as given, before the deck-wide variable pass: the furniture manifest records the authored header and footer text.
   // The pictures it names from registered libraries are entries of its assets from here on.
   const {document: authored, missing: missingPictures} = await expandPictures(parseInput(input), {catalogs: options.catalogs});
-  let presentation = firstViews(resolveTemplateInput(authored, options), options);
+  // A file for a later version of OPF is written as this version can draw it (validation names what that leaves out).
+  let presentation = firstViews(resolveTemplateInput(deckForThisVersion(authored).presentation, options), options);
   assertValidBoundary(presentation);
   options[COMMENTED_DECK] = authored;
   for (const {path, code, message, suggestions} of missingPictures) options.onDiagnostic?.({code, path: path.slice(1).replaceAll('/', '.'), message: `${message}${suggestions ? ` Did you mean ${suggestions.slice(0, 3).join(', ')}?` : ''}`});
@@ -7552,6 +7553,46 @@ async function addFramedPhoto(slide, presentation, photo, objectName, context, o
   return true;
 }
 
+// opf#1958: a timeline with a look (stems, badges, rings, phases, colors, a gantt) is core's own drawing: every line, marker and bar a native
+// shape in its theme color, then the texts, each line tagged with its field. The icons of its badges are written with the slide's icons.
+function addDrawnTimeline(slide, value, layout, context, options) {
+  const group=String(context.timelineTags.size),texts=timelineTexts(layout),anchor=timelineManifest(value,layout);
+  const box=area=>({x:area.x/96,y:area.y/96,w:area.width/96,h:area.height/96});
+  // opf#250: a shape comes with its event, and the line and the grid, which have none, are there from the start.
+  const ofEvent=(name,at)=>{if(at!==undefined)context.revealParts?.set(name,{path:at});return true;},eventPath=index=>layout.parts.find(part=>part.eventIndex===index)?.path;
+  for(const [order,shape] of layout.drawing.shapes.entries()){
+    const objectName=`OPF timeline ${group} shape ${order}`,bar=layout.look.style==='gantt'&&shape.role==='node';
+    addDrawnShape(slide,shape,objectName,context,box);
+    ofEvent(objectName,eventPath(shape.index));
+    // A line that runs to the slide's edges says nothing about where the timeline's block is.
+    const bleeds=layout.look.bleed&&shape.points?.length===2&&shape.box.height===0;
+    context.timelineTags.set(objectName,{v:1,group,role:bar?'bar':'drawn',...(bleeds?{bleed:true}:{}),...(bar?{eventIndex:shape.index,box:[shape.box.x,shape.box.width].map(edge=>Math.round(edge*9525))}:{})});
+  }
+  for(const [order,label] of layout.drawing.labels.entries()){
+    const objectName=`OPF timeline ${group} number ${order}`;
+    slide.addText(label.text,{...textBoxOptions(box(label.box),context,label.fontSize*.75),lineSpacingMultiple:1,bold:true,color:iconColor(label.color,context),align:'center',wrap:false,objectName});
+    ofEvent(objectName,eventPath(label.index));
+    context.timelineTags.set(objectName,{v:1,group,role:'drawn'});
+  }
+  for(const [index,part] of texts.entries()){
+    const color=part.paint?iconColor(part.paint,context):undefined;
+    if(part.runs){
+      const base=richBase(part.fit,part.style,part.paint?normalizeHex(part.paint.hex):context.colors.text);
+      addRichFitLines(slide,part.fit,part.box,context,{value:part.text,path:part.path,alignment:part.alignment,fallback:color??context.textColor,objectName:line=>`OPF timeline ${group} part ${index} line ${line}`,
+        tag:(name,line,count,boundary)=>ofEvent(name,part.path)&&context.timelineTags.set(name,{v:1,role:'text',group,part:index,line,count,...boundary,base,...(index===0&&line===0?{anchor}:{})})});
+      continue;
+    }
+    addMeasuredPayloadText(slide,part.text,part.box,context,options,{path:part.path,fit:part.fit,textStyle:part.style,align:part.alignment,diagnosticsHandled:true,timeline:{group,part:index,anchor,event:part.path},...(color?{color}:{})});
+  }
+  const statusColors={background:`#${normalizeHex(context.colors.background)}`,primary:`#${context.colors.accent}`,text:`#${normalizeHex(context.colors.text)}`,mutedText:`#${context.colors.mutedText}`};
+  for(const label of layout.statusLabels??[]){
+    if(!label.fit)continue;
+    const objectName=`OPF timeline ${group} status ${label.eventIndex}`;
+    addMeasuredPayloadText(slide,label.text,label.box,context,options,{path:label.path,fit:label.fit,textStyle:label.style,align:label.alignment,diagnosticsHandled:true,objectName,color:normalizeHex(timelineTextColor(label,statusColors))});
+    for(let line=0;line<label.fit.lines.length;line++){ofEvent(`${objectName} line ${line}`,label.path);context.timelineTags.set(`${objectName} line ${line}`,{v:1,group,role:'drawn'});}
+  }
+}
+
 // OPF 0.40: the organization's logo is a native picture in core's box, whole (an SVG as a picture over its PNG), tagged into the quote's group.
 async function addQuoteLogo(slide, presentation, logo, group, context, options) {
   const box = { x: logo.box.x / 96, y: logo.box.y / 96, w: logo.box.width / 96, h: logo.box.height / 96 }, outcome = { box };
@@ -7574,6 +7615,7 @@ function addTimelinePayload(slide, value, layout, context, options, path) {
   // Validate optional field fits before the provenance manifest dereferences
   // source lines or any drawing/tag mutation is performed.
   for(const part of layout.parts)if(!part.fit)throw new OPFPptxError('layout-overflow','Timeline field has no usable space; change the arrangement or paginate events.',{path:part.path,diagnostics:layout.diagnostics});
+  if(layout.drawing)return addDrawnTimeline(slide,value,layout,context,options);
   const scale=Math.min(context.dimensions.widthInches,context.dimensions.heightInches)*96/720;
   const group=String(context.timelineTags.size),anchor=timelineManifest(value,layout),connectorName=`OPF timeline ${group} connector`;
   if(layout.connector){

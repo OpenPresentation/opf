@@ -286,6 +286,8 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/distribute-ignored`](#opfdistribute-ignored) | Format | warning | structure | A composition sets `distribute` where it has no effect. |
 | [`opf/tracks-ignored`](#opftracks-ignored) | Format | warning | structure | A composition sets `tracks: shared` without child groups. |
 | [`opf/slide-size-out-of-range`](#opfslide-size-out-of-range) | Format | warning | structure | The slide size is outside PowerPoint's 1 to 56 inch range. |
+| [`opf/newer-version`](#opfnewer-version) | Format | warning | structure | The file is written for a later version of OPF and holds a part this version does not know. |
+| [`opf/unsupported-version`](#opfunsupported-version) | Format | error | structure | The file is written for a later line of OPF. |
 | [`opf/undeclared-catalog`](#opfundeclared-catalog) | Format | error | structure | A reference names a catalog group the document does not declare. |
 | [`opf/asset-reference`](#opfasset-reference) | References | error | structure | An `asset:` reference names an asset that is not in the registry. |
 | [`opf/asset-cycle`](#opfasset-cycle) | References | error | structure | Asset references form a cycle. |
@@ -815,6 +817,24 @@ Default severity: **warning**. Cost: structure. The slide size is outside PowerP
 **Basis.** ECMA-376 / ISO/IEC 29500-1 section 19.2.1.39 (p:sldSz) and section 19.7.17 (ST_SlideSizeCoordinate): 914400 to 51206400 EMU
 
 **Approximations.** Checks the deck's resolved size: `design.dimensions`, else the resolved theme's `dimensions`. Inches are converted to EMU as the PPTX exporter does (`Math.round(inches * 914400)`), so a side of exactly 1 in or 56 in passes. A slide-level theme with another size is `opf/slide-theme-dimensions`. Presets are always in range. PowerPoint's own behavior at the limits was not measured.
+
+### `opf/newer-version`
+
+Default severity: **warning**. Cost: structure. The file is written for a later version of OPF and holds a part this version does not know.
+
+**Why.** The file names its version in `opf`. A tool of an earlier version of the same line draws what it knows: a setting it does not know is left out, a value it does not know takes the default, and content it does not know becomes a labeled box. The file itself keeps every part. Without a later version in the file an unknown key is an error, so a typo is still caught.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+**Approximations.** A mistake in a file for a later version cannot be told from something new, so it is this warning too.
+
+### `opf/unsupported-version`
+
+Default severity: **error**. Cost: structure. The file is written for a later line of OPF.
+
+**Why.** A new major version may change what a key means, so a tool of an earlier line refuses the file and names the version it needs instead of drawing something else.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
 ### `opf/undeclared-catalog`
 

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.40.0 (2026-12-30)
+
+- **Breaking:** the 28 shape names that PowerPoint's file format abbreviates are spelled out: `rect` is `rectangle`, `roundRect` is `roundedRectangle`, `can` is `cylinder` (opf.schema.json:$defs.ShapePreset, opf.schema.json:$defs.SurfaceBarRule.properties.shape). PowerPoint files keep PowerPoint's names, the shape search finds either, and `opf fix` renames them.
+- The schema validators that ship precompiled (browsers, edge hosts, the MCP server's viewer) are 39% smaller: a function they held several times is now in the file once. They report exactly the same errors.
+
 ## 0.39.1 (2026-12-29)
 
 No package changes; released with the set.

@@ -326,29 +326,35 @@ export async function addArrangements(slide, arrangements, {context, mode = 'liv
   return drawn;
 }
 
+/** One shape of a core DiagramDrawing as a native shape: a line, a custom geometry or a preset, in its theme color (a list diagram's, opf#1958 a timeline's). */
+export function addDrawnShape(slide, shape, objectName, context, box) {
+  const EMU = 914400, solid = paint => ({color: iconColor(paint, context)}), node = shape.role === 'node', fill = shape.fill ? {...solid(shape.fill), ...(shape.opacity !== undefined ? {transparency: (1 - shape.opacity) * 100} : {})} : {type: 'none'};
+  const line = shape.line ? {...solid(shape.line.color), width: shape.line.width * .75, ...(shape.line.dash ? {dashType: 'dash'} : {}), ...(shape.line.round ? {cap: 'rnd', join: 'round'} : {})} : {type: 'none'};
+  const paint = {fill, line, objectName}, points = shape.points;
+  if (points?.length === 2) {
+    const [from, to] = points;
+    slide.addShape('line', {...box(shape.box), flipV: (to[0] - from[0]) * (to[1] - from[1]) < 0, line, objectName});
+  } else if (shape.commands || points && (!shape.preset || shape.preset === 'rect')) {
+    const outline = shape.commands ?? [...points.map(([x, y], at) => [at ? 'L' : 'M', x, y]), ...(node || shape.fill ? [['Z']] : [])], at = box(shape.box);
+    if (at.w > 1e-6 && at.h > 1e-6) slide.addShape('custGeom', {...at, pathW: Math.round(at.w * EMU), pathH: Math.round(at.h * EMU), paths: [geometryPoints(outline, shape.box)], ...paint});
+    else slide.addShape('line', {...at, line, objectName});
+  } else slide.addShape(shape.preset ?? 'rect', {...box(shape.box), ...paint, ...(shape.preset === 'roundRect' ? {rectRadius: (shape.radius ?? 0) / 96} : {}), ...(shape.flip ? {flipH: true} : {}), ...(shape.flipV ? {flipV: true} : {})});
+}
+
 /**
  * opf#1957: a diagram with shapes of its own (core ComposedArrangement.drawing), in core's paint order: each node the DrawingML preset core
  * names, or a custom geometry (a hexagon, a ribbon); each mark (a link, a road, a phase bar, a leader line) a line or a path; every one
  * editable in PowerPoint and in its theme color. A node's tag keeps what its entry says about it (`look`), which import puts back.
  */
 function drawDiagram(slide, arrangement, values, entries, context, {box, name, tag, addLabel}) {
-  const EMU = 914400, solid = paint => ({color: iconColor(paint, context)}), entryOf = index => { const value = values[index]; return value !== null && typeof value === 'object' && !Array.isArray(value) ? value : {}; };
+  const entryOf = index => { const value = values[index]; return value !== null && typeof value === 'object' && !Array.isArray(value) ? value : {}; };
   const inks = new Map(entries.flatMap(entry => entry.paint ? [[entry.index, entry.paint.hex]] : []));
   // The entries core sets bold where the author did not: import takes that off again.
   const strong = new Set(entries.flatMap(entry => entry.text.richLines[0]?.fragments[0]?.style.fontWeight >= 600 && !JSON.stringify(values[entry.index] ?? '').includes('"bold"') ? [entry.index] : []));
   for (const [order, shape] of arrangement.drawing.shapes.entries()) {
     if (shape.arrow) { addCycleArrow(slide, shape.arrow, {box, name, tag, color: iconColor(shape.fill, context)}); continue; }
-    const node = shape.role === 'node', objectName = name(node ? `node ${shape.index}` : `mark ${order}`), fill = shape.fill ? {...solid(shape.fill), ...(shape.opacity !== undefined ? {transparency: (1 - shape.opacity) * 100} : {})} : {type: 'none'};
-    const line = shape.line ? {...solid(shape.line.color), width: shape.line.width * .75, ...(shape.line.dash ? {dashType: 'dash'} : {}), ...(shape.line.round ? {cap: 'rnd', join: 'round'} : {})} : {type: 'none'};
-    const paint = {fill, line, objectName}, points = shape.points;
-    if (points?.length === 2) {
-      const [from, to] = points;
-      slide.addShape('line', {...box(shape.box), flipV: (to[0] - from[0]) * (to[1] - from[1]) < 0, line, objectName});
-    } else if (shape.commands || points && (!shape.preset || shape.preset === 'rect')) {
-      const outline = shape.commands ?? [...points.map(([x, y], at) => [at ? 'L' : 'M', x, y]), ...(node || shape.fill ? [['Z']] : [])], at = box(shape.box);
-      if (at.w > 1e-6 && at.h > 1e-6) slide.addShape('custGeom', {...at, pathW: Math.round(at.w * EMU), pathH: Math.round(at.h * EMU), paths: [geometryPoints(outline, shape.box)], ...paint});
-      else slide.addShape('line', {...at, line, objectName});
-    } else slide.addShape(shape.preset ?? 'rect', {...box(shape.box), ...paint, ...(shape.preset === 'roundRect' ? {rectRadius: (shape.radius ?? 0) / 96} : {}), ...(shape.flip ? {flipH: true} : {}), ...(shape.flipV ? {flipV: true} : {})});
+    const node = shape.role === 'node', objectName = name(node ? `node ${shape.index}` : `mark ${order}`);
+    addDrawnShape(slide, shape, objectName, context, box);
     if (!node) { tag(objectName, 'mark', {index: shape.index}); continue; }
     const entry = entryOf(shape.index), look = Object.fromEntries(['assistant', 'overlap', 'color', 'highlight', 'phase'].filter(key => entry[key] !== undefined).map(key => [key, structuredClone(entry[key])]));
     const ink = inks.get(shape.index), own = [entry.text ?? values[shape.index], entry.description].flatMap(value => Array.isArray(value) ? value : []).some(run => run && typeof run === 'object' && (run.color !== undefined || run.fontSize !== undefined || run.fontFamily !== undefined));

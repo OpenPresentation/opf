@@ -61,7 +61,8 @@
         "content"
       ],
       "default": "content",
-      "description": "OPF 0.38: the kind of slide the layout makes, in PowerPoint's words. 'title' (a cover, a closing) and 'section' (a divider) are title slides: on them each level's design.titleSlide comes before its design.title and design.subtitle, and the deck's and the theme's design.title and design.subtitle fontSize and color do not reach them (a slide's own and this record's do). 'titleOnly' is a heading that stands alone but is no title slide (a statement, a question to the room): it takes design.title, except the deck's and the theme's design.title.fontSize, so its title keeps the engine's grown size unless the slide or this record sets one; design.titleSlide never reaches it. 'content' (the default; leave it out) is every other layout. A slide without a layout and without body content is treated as 'titleOnly'. The PPTX export writes the matching slide layout type: title, secHead, titleOnly (for a record without a body region). A copy of a gallery record keeps its type, and a deck's own record says its own.",
+      "description": "The kind of slide the layout makes, in PowerPoint's words. 'title' (a cover, a closing) and 'section' (a divider) are title slides: on them each level's design.titleSlide comes before its design.title and design.subtitle, and the deck's and the theme's design.title and design.subtitle fontSize and color do not reach them (a slide's own and this record's do). 'titleOnly' is a heading that stands alone but is no title slide (a statement, a question to the room): it takes design.title, except the deck's and the theme's design.title.fontSize, so its title keeps the engine's grown size unless the slide or this record sets one; design.titleSlide never reaches it. 'content' (the default; leave it out) is every other layout. A slide without a layout and without body content is treated as 'titleOnly'. A copy of a gallery record keeps its type, and a deck's own record says its own.",
+      "$comment": "The PPTX export writes the matching slide layout type: title, secHead, titleOnly (for a record without a body region).",
       "examples": [
         "title",
         "section",
@@ -70,7 +71,8 @@
     },
     "design": {
       "$ref": "#/$defs/DesignHints",
-      "description": "The layout's design defaults, with the same keys and values as the deck's design and a slide's design (a slide overrides exactly what its layout sets, by the same name). An absent key means the layout has no opinion. Per key, and per field of a style object, the slide's design wins, then this record's design, then the deck's design, then the resolved theme's design, then the engine default (OPF 0.38: one order for every key, as PowerPoint's slide layout beats its master). One exception: this record's title and subtitle rule (design.title.rule, design.subtitle.rule and design.titleSlide's) ranks last, after the theme's: a rule the slide, the deck or the theme writes replaces it, and 'none' removes it. Composition, the renderer and the PPTX exporter all read the one result."
+      "description": "The layout's design defaults, with the same keys and values as the deck's design and a slide's design (a slide overrides exactly what its layout sets, by the same name). An absent key means the layout has no opinion. Per key, and per field of a style object, the slide's design wins, then this record's design, then the deck's design, then the resolved theme's design, then the engine default (one order for every key, as PowerPoint's slide layout beats its master). One exception: this record's title and subtitle rule (design.title.rule, design.subtitle.rule and design.titleSlide's) ranks last, after the theme's: a rule the slide, the deck or the theme writes replaces it, and 'none' removes it.",
+      "$comment": "Composition, the renderer and the PPTX exporter all read the one result."
     },
     "direction": {
       "type": "string",
@@ -242,7 +244,7 @@
       "required": [
         "name"
       ],
-      "description": "A reserved heading region: 'title' holds the slide's heading group (tag, title and subtitle, stacked) and 'subtitle' takes the subtitle out of it. A heading region takes a size and an anchor; the content rules belong on body regions, and the title's rule is the record's design.title.rule (or design.titleSlide.title.rule) (OPF 0.38; the region's boolean rule is gone). At most one of each; a 'subtitle' needs a 'title'.",
+      "description": "A reserved heading region: 'title' holds the slide's heading group (tag, title and subtitle, stacked) and 'subtitle' takes the subtitle out of it. A heading region takes a size and an anchor; the content rules belong on body regions, and the title's rule is the record's design.title.rule (or design.titleSlide.title.rule). At most one of each; a 'subtitle' needs a 'title'.",
       "properties": {
         "name": {
           "type": "string",
@@ -374,7 +376,7 @@
             "media",
             "supporting"
           ],
-          "description": "Which content the region wants first. Binding gives a picture (image, video) to a media region first, then primary, supporting; every other kind to a primary region first, then supporting, media; of two equal regions the first in reading order fills first. A supporting region receives content only when no primary region that accepts it has room, or by a pin. Default 'primary'. OPF 0.35 removed 'secondary': write 'supporting' (or 'primary' for content that must be bound first); the old value fails the schema as opf/catalog-record."
+          "description": "Which content the region wants first. Binding gives a picture (image, video) to a media region first, then primary, supporting; every other kind to a primary region first, then supporting, media; of two equal regions the first in reading order fills first. A supporting region receives content only when no primary region that accepts it has room, or by a pin. Default 'primary'."
         },
         "flow": {
           "type": "string",
@@ -384,13 +386,13 @@
             "row",
             "column"
           ],
-          "description": "How several blocks share the region, in the words of composition.mode: 'auto' a grid when every block is short and a column when any block is long (more than 6 estimated lines in its grid cell at the starting size); 'grid' by count (1 fills, 2 side by side, 3 in a row, 4 as 2 x 2, 5 as 3 + 2, 6 as 3 x 2, 7 to 12 in balanced rows of at most four, 9 as 3 x 3; rows and columns swap in a portrait region; the cells of a short row stretch to the full width, or keep one size and are centered in a grid of pictures); 'row' side by side in one row, one cell each at equal widths in reading order, the counterpart of 'column' (the row is kept as written: no paragraph columns, lead block, list grid or regrouping replaces it); 'column' stacked at the heights the blocks need, one gap apart, and placed by the region's anchor (charts, pictures, tables, timelines and videos take what the measured blocks leave; blocks that do not fit share the region, each giving up the same fraction of what it can give up above its height at the minimum font size). A region of one block is 'max': 1, not a flow. OPF 0.35 removed 'none' (write 'max': 1) and design.contentDirection (write 'row' or 'column' here, or composition.mode on an automatic slide). Default 'auto'."
+          "description": "How several blocks share the region, in the words of composition.mode: 'auto' a grid when every block is short and a column when any block is long (more than 6 estimated lines in its grid cell at the starting size); 'grid' by count (1 fills, 2 side by side, 3 in a row, 4 as 2 x 2, 5 as 3 + 2, 6 as 3 x 2, 7 to 12 in balanced rows of at most four, 9 as 3 x 3; rows and columns swap in a portrait region; the cells of a short row stretch to the full width, or keep one size and are centered in a grid of pictures); 'row' side by side in one row, one cell each at equal widths in reading order, the counterpart of 'column' (the row is kept as written: no paragraph columns, lead block, list grid or regrouping replaces it); 'column' stacked at the heights the blocks need, one gap apart, and placed by the region's anchor (charts, pictures, tables, timelines and videos take what the measured blocks leave; blocks that do not fit share the region, each giving up the same fraction of what it can give up above its height at the minimum font size). A region of one block is 'max': 1, not a flow. Default 'auto'."
         },
         "max": {
           "type": "integer",
           "minimum": 1,
           "maximum": 12,
-          "description": "Blocks the region holds on one slide. Default 6. 1 makes a single-block region: its block fills it, and blocks no region had room for still join it, up to 6, arranged by its flow (as 'none' did before OPF 0.35); a single-block region is never the default overflowRegion, nor the region a slide's own composition.mode arranges. Content beyond every region's room is drawn in the overflow region with the warning opf/layout-unplaced, and paginate moves it to a continuation slide."
+          "description": "Blocks the region holds on one slide. Default 6. 1 makes a single-block region: its block fills it, and blocks no region had room for still join it, up to 6, arranged by its flow; a single-block region is never the default overflowRegion, nor the region a slide's own composition.mode arranges. Content beyond every region's room is drawn in the overflow region with the warning opf/layout-unplaced, and paginate moves it to a continuation slide."
         },
         "bleed": {
           "type": "boolean",
@@ -508,6 +510,10 @@
         "list": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignList",
           "description": "As design.list of a deck: the lists of the slides using this layout. style is 'stack' or 'rows' (ruled rows); bullet is the marker, a type or the object form of opf.schema.json's ListBullet (character, color, size): 'character' draws the glyph, 'image' draws the deck's icon logo as a picture bullet, 'none' draws no marker and no hanging indent (label-and-description lists)."
+        },
+        "timeline": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignTimeline",
+          "description": "As design.timeline of a deck."
         },
         "icon": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignIcon",

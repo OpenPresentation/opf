@@ -1,5 +1,6 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
+  "opf": "0.39",
   "name": "Coverage: text, runs, quotes, code and metrics",
   "description": "RR-105 format coverage: every text run property, rich subtitles and tags, quotes with portraits, code with highlighted lines, and metrics in every shorthand.",
   "language": "en-US",

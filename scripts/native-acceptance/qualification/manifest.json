@@ -416,6 +416,10 @@
       "source": "examples/technical/title-placement.opf.json"
     },
     {
+      "id": "timeline-options",
+      "source": "examples/technical/timeline-options.opf.json"
+    },
+    {
       "id": "overlay-shape-options",
       "source": "examples/technical/overlay-shape-options.opf.json"
     },

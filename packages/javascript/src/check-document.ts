@@ -46,6 +46,7 @@ import { assetsAreLast } from './format.js';
 import { documentIcons, iconIssue, unusedChips } from './icons.js';
 import type { Finding, FindingSeverity, FindingSuggestion } from './generated/types/finding.js';
 import { OPF_CORE_VERSION } from './generated/version.js';
+import { FORMAT_VERSION, namedVersion, type NewerPart } from './file-version.js';
 import { renamedKeyAt } from './renamed-keys.js';
 import { letterSpacingDropped } from './text-letter-spacing.js';
 import type { Contract, ValidateOptions } from './validation-types.js';
@@ -779,6 +780,35 @@ export function variableFindings(document: unknown, engine: SchemaCheckResult, s
 	};
 	walk(document, [], 0);
 	return findings;
+}
+
+/**
+ * What this version of OPF does with a file written for a later one: with no `parts`, the file is of a later line and is refused; else
+ * one warning for each part the drawn deck leaves out or replaces (file-version.ts).
+ */
+export function fileVersionFindings(document: unknown, parts: readonly NewerPart[]): Finding[] {
+	const version = String(namedVersion(document)),
+		definition = `${schemas.presentation.$id}#/properties/opf`, lookup = ['opf', 'schema', 'presentation', '/properties/opf'];
+	if (!parts.length)
+		return [
+			finding('opf/unsupported-version', {
+				path: object(document) && document.opf === undefined ? '/$schema' : '/opf',
+				message: `This file is written for OPF ${version}, and this tool reads OPF ${FORMAT_VERSION}.`,
+				help: `Open the file with a tool for OPF ${version}: update @openpresentation/opf and the tools that use it. Do not lower "opf" to open the file; its content may mean something else here.`,
+				definition,
+				lookup,
+			}),
+		];
+	const done = { setting: 'It is left out', value: 'It is left out, so the default applies', content: 'A labeled box is drawn in its place' };
+	return parts.map(({ path, kind, name, value }) =>
+		finding('opf/newer-version', {
+			path,
+			message: `${value === undefined ? '' : `The value ${JSON.stringify(value)} of `}${JSON.stringify(name)} is not part of OPF ${FORMAT_VERSION}, and this file is written for OPF ${version}. ${done[kind]}.`,
+			help: `Use a tool for OPF ${version} to draw it. The file still holds this part, and saving the file keeps it.`,
+			definition,
+			lookup,
+		}),
+	);
 }
 
 /**

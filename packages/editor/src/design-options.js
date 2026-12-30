@@ -69,6 +69,8 @@ const ENUMS = Object.freeze({
   align: ["start", "center", "end"],
   "list.bullet": ["character", "image", "none"],
   "list.nodeStyle": ["filled", "pale", "outline", "tints"],
+  "timeline.style": ["line", "stems", "gantt"],
+  "timeline.marker": ["dot", "ring", "badge"],
   "image.fit": ["cover", "contain", "stretch", "auto"],
   surface: ["card", "none"],
 });
@@ -104,6 +106,9 @@ export const DESIGN_OPTIONS = Object.freeze([
   { id: "align", label: "Text alignment", type: "enum", values: ENUMS.align, scopes: ["deck", "slide"], path: "design.align" },
   { id: "list.bullet", label: "List bullets", type: "enum", values: ENUMS["list.bullet"], scopes: ["deck", "slide"], path: "design.list.bullet" },
   { id: "list.nodeStyle", label: "Diagram shapes", type: "enum", values: ENUMS["list.nodeStyle"], scopes: ["deck", "slide"], path: "design.list.nodeStyle" },
+  { id: "timeline.style", label: "Timeline style", type: "enum", values: ENUMS["timeline.style"], scopes: ["deck", "slide"], path: "design.timeline.style" },
+  { id: "timeline.marker", label: "Timeline markers", type: "enum", values: ENUMS["timeline.marker"], scopes: ["deck", "slide"], path: "design.timeline.marker" },
+  { id: "timeline.bleed", label: "Timeline line to the slide edges", type: "boolean", scopes: ["deck", "slide"], path: "design.timeline.bleed" },
   { id: "surface", label: "Content surface", type: "enum", values: ENUMS.surface, scopes: ["deck", "slide"], path: "design.surface" },
   { id: "image.fit", label: "Image fit", type: "enum", values: ENUMS["image.fit"], scopes: ["deck", "slide"], path: "design.image.fit" },
   { id: "image.radius", label: "Picture corners", type: "number", min: 0, max: IMAGE_RADIUS_MAX, scopes: ["deck", "slide"], path: "design.image.radius" },

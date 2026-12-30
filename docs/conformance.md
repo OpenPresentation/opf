@@ -6,7 +6,7 @@ suite lives in [`conformance/`](../conformance/): `manifest.json` (the levels an
 `core/invalid/` (the fixtures), `run.mjs` (the runner) and `adapters/opf-core.mjs` (the reference adapter).
 
 Status: first version (manifest format 1). The Core Reader and Core Writer levels can be run and claimed; Renderer and
-Converter are planned. How claims are listed is part of the [governance](governance.md) proposal.
+Converter are planned. How claims are listed is part of the [governance rules](governance.md).
 
 ## Levels
 

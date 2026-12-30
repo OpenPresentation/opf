@@ -1,9 +1,10 @@
 // Templates (RR-32): the headless model behind the Fill template panel. A template is an OPF file
-// with variables; filling it resolves the variables to a concrete deck (core resolveVariables).
+// with variables; filling it resolves the variables to a concrete deck (core `fill`).
 // Everything here reads and writes the document through the session, so a fill, a declaration
 // and a token insertion are validated, undoable JSON Patch edits like any other. Importing this
 // module needs no DOM.
-import { coerceVariableValue, hasContentVariables, listBuiltinVariables, listVariables, resolveVariables, variableDeclarations, visibleLength } from "@openpresentation/opf";
+import { coerceVariableValue, fill, hasContentVariables, listBuiltinVariables, listVariables, refresh, resolveVariables, variableDeclarations, visibleLength } from "@openpresentation/opf";
+import { diff } from "@openpresentation/opf/diff";
 import { OPFEditorError, getValueAtPath, opfPathToJsonPointer } from "./index.js";
 
 const VARIABLE_ID = /^[a-z][a-z0-9-]*$/;
@@ -324,13 +325,15 @@ export function createTemplateFill(editor, options = {}) {
       return () => listeners.delete(listener);
     },
     /**
-     * Fill the document: the variables are resolved with the values, and the concrete deck replaces the
-     * document as one undoable, validated edit. Unfilled required variables refuse the fill unless
+     * Fill the document as one undoable, validated edit. The variables get the values and stay in the deck, so it can be filled again and
+     * refreshed; `flatten` writes the values into the slides and drops the variables. Unfilled required variables refuse the fill unless
      * `partial` is set (the unfilled ones stay declared for a later pass).
      */
-    apply({ partial = false, meta = {} } = {}) {
+    apply({ partial = false, flatten = false, meta = {} } = {}) {
       const presentation = editor.presentation;
-      const result = resolveVariables(presentation, values, { partial, template: false });
+      const [result] = fill(presentation, values, { partial, flatten }).decks;
+      // It is the open document that is filled, not a new one, so it keeps its id.
+      if (presentation.id !== undefined) result.presentation = { id: presentation.id, ...result.presentation };
       const errors = result.diagnostics.filter((entry) => entry.severity === "error");
       if (errors.length) {
         const unfilled = errors.some((entry) => entry.code === "variable-unfilled");
@@ -339,12 +342,25 @@ export function createTemplateFill(editor, options = {}) {
       const change = editor.applyPatch([{ op: "replace", path: "", value: result.presentation }], {
         source: "template-fill",
         rejectInvalid: true,
+        locks: false, // The variables of a locked part can always be filled in (docs/locks.md).
         ...meta,
         ...options.meta,
       });
       values = {};
       emit();
       return { ...change, unfilled: result.unfilled, complete: result.complete, diagnostics: result.diagnostics };
+    },
+    /**
+     * New values for a deck that was filled before, from a data file (CSV, TSV or JSON text, or records; core's `refresh`), as one undoable
+     * edit. Everything else in the deck stays. Returns what core reports (`changed`, `kept`, `notGiven`) and `change`, null when nothing changed.
+     */
+    refresh(data, { meta = {}, ...refreshOptions } = {}) {
+      const { presentation, ...report } = refresh(editor.presentation, data, refreshOptions);
+      const error = report.diagnostics.find((entry) => entry.severity === "error");
+      if (error) throw fail("invalid-variables", error.message, { issues: report.diagnostics, unfilled: report.unfilled });
+      const patch = diff(editor.presentation, presentation).patch;
+      const change = patch.length ? editor.applyPatch(patch, { source: "template-refresh", rejectInvalid: true, locks: false, ...meta, ...options.meta }) : null;
+      return { ...report, change };
     },
   };
   return api;

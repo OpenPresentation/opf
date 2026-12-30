@@ -103,14 +103,20 @@ export function tableToList(table: Obj, loss: Loss): Json {
 
 // --- timeline <-> table ------------------------------------------------------------------------
 
-export function timelineToTable(timeline: Json, options: TableOptions, loss: Loss): Json {
-  const events: Obj[] = Array.isArray(timeline) ? timeline : timeline.events;
+/** What a timeline says beyond its events' texts, reported as lost; `kept` names the event fields the target takes over. */
+export function noteTimeline(timeline: Json, events: Obj[], loss: Loss, kept: readonly string[] = []): void {
   if (!Array.isArray(timeline)) {
     if (timeline.name) loss.note("timeline name");
     if (timeline.description) loss.note("timeline description");
+    if (["style", "marker", "bleed"].some((key) => timeline[key] !== undefined)) loss.note("timeline look");
+    if (timeline.columns !== undefined) loss.note("timeline columns");
   }
-  if (events.some((event) => event.status)) loss.note("timeline event status");
-  if (events.some((event) => event.duration !== undefined)) loss.note("timeline event duration");
+  for (const key of ["status", "duration", "start", "phase", "icon", "color"]) if (!kept.includes(key) && events.some((event) => event[key] !== undefined)) loss.note(`timeline event ${key}`);
+}
+
+export function timelineToTable(timeline: Json, options: TableOptions, loss: Loss): Json {
+  const events: Obj[] = Array.isArray(timeline) ? timeline : timeline.events;
+  noteTimeline(timeline, events, loss);
   const hasWhen = events.some((event) => event.when);
   const hasDescription = events.some((event) => event.description);
   const columns = [...(hasWhen ? ["When"] : []), "What", ...(hasDescription ? ["Description"] : [])];
