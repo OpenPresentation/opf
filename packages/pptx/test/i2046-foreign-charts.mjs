@@ -111,4 +111,12 @@ for (const plot of [() => bars(), () => line('standard'), () => line('stacked')]
   assert.equal(result.chart.type, 'column');
   said(result, /1 series is not imported/);
 }
+// 6. A series whose numbers have a format keeps its look: the line without markers, the dash.
+for (const format of [undefined, '0%']) {
+  const series = [{name: 'Share', draw: 'line', axis: 'secondary', marker: 'none', stroke: {dash: 'dash'}}];
+  const file = await toPptx({slides: [{title: 'Combo', chart: {type: 'combo', data: {columns: ['Day', 'Orders', format ? {name: 'Share', format} : 'Share'], rows: [['Mon', 4, 0.2], ['Tue', 6, 0.5]]}, series}}]}, {provenance: false});
+  const {slides: [slide]} = await fromPptx(file), chart = slide.chart ?? slide.blocks.find(block => block.chart).chart;
+  assert.equal(chart.series[0].marker, 'none', `no markers with format ${format}`);
+  assert.ok(chart.series[0].stroke?.dash, `a dashed line with format ${format}`);
+}
 console.log('pptx foreign charts: every number kept, every change reported');

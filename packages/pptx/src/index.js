@@ -2885,7 +2885,7 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
       names: (chart?.data?.rows ?? []).map(row => row[0] === null || row[0] === undefined ? '' : String(row[0]))}));
     // OPF 0.40: the form of the axes and of single series (src/chart-style.js).
     if (!mixed && !coalesced && chartTakesStyle(chartNode.type) && (chart?.data?.columns?.length ?? 0) > series.length) {
-      const lined = new Set((combo ? combo.lines : /line/.test(chartNode.type) || xyChart ? [chartNode] : []).flatMap(({node}) => asArray(node['c:ser']))), width = chartNode.type === 'bubble' ? 2 : 1, columns = chart.data.columns.slice(-series.length * width).filter((_, index) => index % width === 0);
+      const lined = new Set((combo ? combo.lines : /line/.test(chartNode.type) || xyChart ? [chartNode] : []).flatMap(({node}) => asArray(node['c:ser']))), width = chartNode.type === 'bubble' ? 2 : 1, columns = chart.data.columns.slice(-series.length * width).filter((_, index) => index % width === 0).map(column => column?.name ?? column); // a column with a number format is {name, format}
       const looks = chartStyleFromClassic(plotArea, {series: series.map((ser, index) => ({ser, name: columns[index], line: chartNode.type !== 'bubble' && lined.has(ser)})), axisIds: asArray(chartNode.node['c:axId']).map(axis => axis?.val),
         categories: chart.data.rows.map(row => row[0] === null || row[0] === undefined ? '' : String(row[0])), xy: xyChart, markers: Boolean(combo) || /markers$/.test(chartNode.type)});
       // Beside the titles the axes show and the lines a combo chart names.

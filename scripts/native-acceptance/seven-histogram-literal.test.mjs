@@ -45,7 +45,7 @@ test('separate literal result preserves all7 public documents, exact workbook by
  const f=await fixture(),copies=[f.before,f.edited,f.reopened].map(bytes=>Buffer.from(bytes)),result=compareHistogramLiteralSnapshots(f);
  assert.equal(result.expectedResultBinding,'numeric-literal');assert.equal(result.nativeTypeQualified,false);assert.equal(result.numericWorksheetEditabilityQualified,false);
  assert.deepEqual(result.archiveReadbacks.edited.values,[43,31,-8,19]);assert.deepEqual(result.archiveReadbacks.edited.workbookValues,[42,31,-8,19]);assert.equal(result.raw.valueBranches[0].kind,'worksheet-range');assert.equal(result.raw.valueBranches[1].kind,'numeric-literal');
- const wanted=structuredClone(f.imports.before.document);wanted.slides[1].chart.data.rows[0][1]=43;assert.deepEqual(f.imports.edited.document,wanted);assert.deepEqual(f.imports.edited.diagnostics,f.imports.before.diagnostics);assert.equal(f.imports.edited.diagnostics.length,2);
+ const wanted=structuredClone(f.imports.before.document);wanted.slides[1].chart.data.rows[0][1]=43;assert.deepEqual(f.imports.edited.document,wanted);assert.deepEqual(f.imports.edited.diagnostics,f.imports.before.diagnostics);assert.equal(f.imports.edited.diagnostics.length,1);assert.equal(f.imports.edited.document.slides[2].chart.series[0].marker,'none');
  assert.throws(()=>inspectSevenArchive(f.edited,deps,f.bound.archiveContext));assert.throws(()=>compareHistogramNativeSnapshots(f),'Old linked qualification MUST remain refused');
  for(const [index,bytes]of [f.before,f.edited,f.reopened].entries())assert.deepEqual(bytes,copies[index]);
 });
