@@ -99,6 +99,8 @@ export const CASES = [
 	{ name: 'distribute-ignored-grid', rule: 'opf/distribute-ignored', input: deck([{ title: 'T', composition: { mode: 'grid', columns: 2, distribute: 'between' }, blocks: [{ text: 'a' }, { text: 'b' }, { text: 'c' }] }]) },
 	{ name: 'tracks-ignored', rule: 'opf/tracks-ignored', input: deck([{ title: 'T', composition: { mode: 'row', tracks: 'shared' }, blocks: [{ text: 'a' }, { text: 'b' }] }]) },
 	{ name: 'slide-size-out-of-range', rule: 'opf/slide-size-out-of-range', input: deck([{ title: 'T', text: 'x' }], { design: { dimensions: { widthInches: 0.5, heightInches: 60 } } }) },
+	{ name: 'newer-version', rule: 'opf/newer-version', input: { opf: '1.99', ...deck([{ title: 'T', somethingNew: true }]) } },
+	{ name: 'unsupported-version', rule: 'opf/unsupported-version', input: { opf: '2.0', ...deck([{ title: 'T' }]) } },
 	{ name: 'undeclared-catalog', rule: 'opf/undeclared-catalog', input: deck([{ title: 'T', layout: 'acme:hero' }]) },
 	{ name: 'asset-reference', rule: 'opf/asset-reference', input: deck([{ title: 'T', image: 'asset:lgog' }], { assets: { logo: 'https://e.com/a.png' } }) },
 	{ name: 'asset-cycle', rule: 'opf/asset-cycle', input: deck([{ title: 'T', image: 'asset:a' }], { assets: { a: 'asset:b', b: 'asset:a' } }) },

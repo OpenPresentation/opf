@@ -1,9 +1,8 @@
 # Governance
 
-Status: **Proposed for Michael's approval** (2026-11-04). One statement is approved and in force: who holds the name
-([Name and logo](#name-and-logo), approved 2026-11-20). Nothing else here is in force until it is approved. Until then
-the process is the one in [CONTRIBUTING.md](../CONTRIBUTING.md) and the schema change issue template, which this
-document writes down and extends.
+Status: **Approved by Michael Grimm** (2026-12-28) and in force. Who holds the name ([Name and logo](#name-and-logo)) was
+approved earlier, on 2026-11-20. The process below extends [CONTRIBUTING.md](../CONTRIBUTING.md) and the schema change
+issue template.
 
 This document covers the Open Presentation Format: the specification and schemas in `spec/`, the conformance suite in
 `conformance/`, and the reference packages released from this repository. It changes by the same process as the spec.
@@ -62,7 +61,12 @@ as it is go straight to a pull request ([CONTRIBUTING.md](../CONTRIBUTING.md)).
   to validate against a fixed contract.
 - **Deprecation before 1.0.** None: a field is renamed or removed in a minor release, with a changelog entry and a
   migration note.
-- **After 1.0.** `v1` changes only in ways that keep every valid `v1` document valid. A field to be retired is marked
+- **After 1.0: a file keeps opening.** A file can name the version it is written for (`"opf": "1.2"`). A tool for an earlier 1.x opens it,
+  draws what it knows, warns about the rest and keeps every part when it saves. A new 1.x release adds; it never gives a key another meaning.
+- **After 1.0: a file keeps its look.** A file that names a theme keeps that theme's colors, fonts and layouts for the whole `v1` line, and a
+  file that names none keeps the default theme of 1.0. A fix may still move something slightly, such as text that overlapped. A new look is a new
+  theme.
+- **After 1.0: a file stays valid.** `v1` changes only in ways that keep every valid `v1` document valid. A field to be retired is marked
   deprecated (documented, and a validator warning) for at least two minor releases and six months, stays valid for the
   whole `v1` line, and is removed only in a new line (`v2`) with a new `$id`. The previous line receives security fixes
   for at least 12 months after the next one is released.

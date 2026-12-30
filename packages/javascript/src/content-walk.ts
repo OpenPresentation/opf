@@ -22,6 +22,9 @@ export const bareIdPattern = /^[a-z0-9][a-z0-9-]*$/;
 
 export { cellBlocks, cellsInReadingOrder, gridCellSpan, gridCells, isGridCell, nearestGridCell, type CellBlock, type GridCell } from "./grid-cells.js";
 
+/** The kinds of content a slide or a block holds, each under the key of its name (a `shape` is a block's own kind beside them). */
+export const CONTENT_KEYS = ["text", "list", "bullets", "image", "video", "views", "embed", "chart", "table", "code", "metric", "quote", "timeline", "diagram", "math"] as const;
+
 export type ContentPayloadVisitor = (payload: Record<string, unknown>, path: string) => void;
 
 /**

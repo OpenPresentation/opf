@@ -11,6 +11,7 @@ import { resolveSlideContext, type SlideContextDiagnostic } from './slide-contex
 import { resolveDrawnFontFamilies } from './drawn-font-families.js';
 import { resolveSlideScriptMeasurement } from './script-measurement.js';
 import { visitContentPayloads } from './content-walk.js';
+import { deckForThisVersion } from './file-version.js';
 import { assertValid } from './validator.js';
 import { sliceNumberedItems } from './numbering.js';
 import { regionAccepts } from './bind-regions.js';
@@ -689,7 +690,7 @@ export function continuationPages(result: Pick<ContinuationResult, 'continued'>,
 function paginateSlides(input: unknown, options: PresentationPaginationOptions, name: 'paginate' | 'continueOverfull', maxSlides: number, split: (slide: Record<string, any>, slideOptions: PaginationOptions, index: number) => PaginationResult | undefined) {
   checkCatalogsOption(options.catalogs, name);
   assertValid(input, { only: ['format'] });
-  const presentation = clone(input) as Record<string, any>;
+  const presentation = clone(deckForThisVersion(input).presentation) as Record<string, any>;
   const slides: unknown[] = presentation.slides;
   if (!Number.isInteger(maxSlides) || maxSlides < 1 || maxSlides > 10000) throw new RangeError('maxSlides must be an integer between 1 and 10000.');
   // Reserve every id already in the document — slide and payload alike — so a

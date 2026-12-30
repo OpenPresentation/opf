@@ -14,7 +14,7 @@ import type { VideoModule, WebPageModule } from "./web-page.js";
 export * from "../engine/peers.js";
 
 /** Peer ranges. The CLI checks the features it calls rather than the version, so a newer release in range keeps working. */
-export const PEER_RANGES = { [RENDER_PACKAGE]: "^0.39.1", [PPTX_PACKAGE]: "^0.39.1", [ODP_PACKAGE]: "^0.39.1" } as const;
+export const PEER_RANGES = { [RENDER_PACKAGE]: "^0.40.0", [PPTX_PACKAGE]: "^0.40.0", [ODP_PACKAGE]: "^0.40.0" } as const;
 
 /**
  * What the renderer needs besides itself (RR-63): its converters and every font package are optional peers of opf-render, so a host

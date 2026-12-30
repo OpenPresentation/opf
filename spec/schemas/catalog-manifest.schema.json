@@ -55,7 +55,7 @@
       "properties": {
         "mode": {
           "type": "string",
-          "description": "Always 'mirror': the snapshot holds every record the publisher serves for the kind (OPF 0.15).",
+          "description": "Always 'mirror': the snapshot holds every record the publisher serves for the kind.",
           "enum": ["mirror"]
         },
         "records": {

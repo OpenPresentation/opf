@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// MR-35: the gallery's stability rule on the shared 0.x line (docs/programs/monorepo/README.md, "Gallery versioning and the
+// MR-35: the gallery's stability rule on the shared version line (docs/programs/monorepo/README.md, "Gallery versioning and the
 // stability rule", D16). It replaces OpenPresentation/gallery's scripts/stability.mjs, which allowed a drawing change only
 // across a major version and so cannot work on a shared 0.x version (it would take 0.0.1 as the previous release and forbid
 // every change). The purpose is kept: a change to how an existing record draws, or a removed id, is deliberate and
@@ -31,6 +31,12 @@
 //      a fix to the look of a record is a fix like any other), an undeclared one in none. A CATALOG_SCHEMA change is a new baseline
 //      (as the old rule's major was): the records are compared for the record only, nothing is failed for it, and the minor
 //      bump is what the release owes.
+//
+//   5. From 1.0 to the end of a major version (`frozenLine`), named records keep their look: a file that names a theme, and one that
+//      names none, looks the same in every 1.x (docs/governance.md, "Versioning and stability"). No id is removed, and the colors,
+//      fonts and settings of an existing theme, color scheme or font scheme do not change; no declaration allows it. A new look is a
+//      new record. Another drawing change of an existing record (a layout that made text overlap) needs a fragment of `type: fixed`
+//      that declares it. A CATALOG_SCHEMA change is no new baseline there.
 //
 // Where it runs: from the repository root, with the engines (opf-render, and the resvg it bundles) resolved from the root's
 // devDependencies, or today from packages/javascript's. With no tracked packages/gallery (the gallery is still published from
@@ -67,6 +73,20 @@ const canonical = (value) => {
   if (value && typeof value === "object") return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(",")}}`;
   return JSON.stringify(value);
 };
+
+/** Whether both releases are of one major version from 1 on, where named records keep their look (rule 5). */
+export function frozenLine(previous, candidate) {
+  const a = parseVersion(previous), b = parseVersion(candidate);
+  return a.major >= 1 && a.major === b.major;
+}
+
+/** The fields of a record that describe it and draw nothing. */
+const DESCRIPTIVE = new Set(["$schema", "id", "name", "summary", "description", "keywords", "preview", "type", "app", "languages", "scriptGroup", "textSample"]);
+/** The kinds whose record is the look itself: from 1.0 on, what they say never changes within a major version. */
+const LOOK_KINDS = ["themes", "colorSchemes", "fontSchemes"];
+const lookOf = (value) => Array.isArray(value) ? value.map(lookOf)
+  : value && typeof value === "object" ? Object.fromEntries(Object.entries(value).filter(([key]) => !DESCRIPTIVE.has(key) && !key.startsWith("x-")).map(([key, entry]) => [key, lookOf(entry)]))
+  : value;
 
 function run(command, args, options = {}) {
   // npm is npm.cmd on Windows, which only a shell starts; the arguments here are fixed words and a checked version.
@@ -226,7 +246,7 @@ export async function compareReleases(previous, candidate, engines) {
   const before = engines.renameRecordKeys ? { ...baseline, ...Object.fromEntries(VISUAL_KINDS.map(({ kind }) => [kind, engines.renameRecordKeys(baseline[kind] ?? {}, [kind])])) } : baseline;
   const after = candidate.module.gallery;
   const schema = { previous: catalogSchemaOf(previous.module), candidate: catalogSchemaOf(candidate.module) };
-  const result = { previous: previous.version, candidate: candidate.version, schema, schemaChanged: schema.previous !== schema.candidate, engines: engines.versions, kinds: {}, content: {}, renders: 0 };
+  const result = { previous: previous.version, candidate: candidate.version, schema, schemaChanged: schema.previous !== schema.candidate, engines: engines.versions, kinds: {}, content: {}, look: {}, renders: 0 };
   for (const { kind, deck } of VISUAL_KINDS) {
     const old = before[kind] ?? {};
     const next = after[kind] ?? {};
@@ -256,6 +276,7 @@ export async function compareReleases(previous, candidate, engines) {
     }
     result.kinds[kind] = entry;
   }
+  for (const kind of LOOK_KINDS) result.look[kind] = Object.keys(before[kind] ?? {}).filter((id) => id in (after[kind] ?? {}) && canonical(lookOf(before[kind][id])) !== canonical(lookOf(after[kind][id])));
   for (const kind of OTHER_KINDS) {
     const old = before[kind] ?? {};
     const next = after[kind] ?? {};
@@ -288,9 +309,13 @@ export function declaredDrawing(fragments) {
 // every record, and an id the release did not declare still fails.
 export const RELEASE_DRAWING_FILE = "packages/gallery/release-drawing.json";
 
-/** The record prepare writes: `{ version, drawing }`, the sorted `<kind>:<id>` entries the release's gallery fragments declared. */
+/**
+ * The record prepare writes: `{ version, drawing }`, the sorted `<kind>:<id>` entries the release's gallery fragments declared. From 1.0 on
+ * only the `type: fixed` ones count within a major version (rule 5), so a 1.x record holds those alone.
+ */
 export function releaseDrawingRecord(version, fragments) {
-  return { version, drawing: [...declaredDrawing(fragments).keys()].sort() };
+  const { major, minor, patch } = parseVersion(version), first = major < 1 || (minor === 0 && patch === 0);
+  return { version, drawing: [...declaredDrawing(first ? fragments : fragments.filter((fragment) => fragment.type === "fixed")).keys()].sort() };
 }
 
 /** The release's declarations as a fragment, when the record names `version` (the candidate's); otherwise none. */
@@ -299,7 +324,7 @@ export function releaseDeclarations(root, version) {
   if (!existsSync(file)) return [];
   const record = JSON.parse(readFileSync(file, "utf8"));
   if (record.version !== version || !Array.isArray(record.drawing)) return [];
-  return [{ slug: `release-${version}`, source: `${RELEASE_DRAWING_FILE} (${version})`, packages: ["gallery"], drawing: record.drawing }];
+  return [{ slug: `release-${version}`, type: "fixed", source: `${RELEASE_DRAWING_FILE} (${version})`, packages: ["gallery"], drawing: record.drawing }];
 }
 
 /** What `result` says changed and must be declared: `[{ key, removed, how }]`, one per id that draws differently or is gone. */
@@ -321,16 +346,24 @@ export function changesOf(result) {
  * The verdict: every changed or removed id must be declared. `fragments` are the parsed changes/ fragments (any package; only
  * the gallery's `drawing` counts). A CATALOG_SCHEMA change is a new baseline: nothing is failed for it (the records are
  * compared for the record only), and `minimumBump` still makes the release a minor one.
+ * Within a major version from 1 on (`frozenLine`) a removed id and a changed theme, color scheme or font scheme always fail, and any
+ * other change counts as declared only in a `type: fixed` fragment.
  * Returns { ok, problems, warnings, changes, undeclared, stale, declared, baseline }.
  */
 export function judge(result, fragments = []) {
-  const declared = declaredDrawing(fragments);
+  const frozen = frozenLine(result.previous, result.candidate);
+  const declared = declaredDrawing(frozen ? fragments.filter((fragment) => fragment.type === "fixed") : fragments);
   const changes = changesOf(result);
-  const baseline = result.schemaChanged;
-  const undeclared = baseline ? [] : changes.filter((change) => !declared.has(change.key));
+  const baseline = result.schemaChanged && !frozen;
+  const kept = new Set(frozen ? [...changes.filter((change) => change.removed).map((change) => change.key), ...LOOK_KINDS.flatMap((kind) => result.look[kind].map((id) => `${kind}:${id}`))] : []);
+  const undeclared = baseline ? [] : changes.filter((change) => !declared.has(change.key) && !kept.has(change.key));
   const touched = new Set([...changes.map((change) => change.key), ...Object.entries(result.content).flatMap(([kind, ids]) => ids.map((id) => `${kind}:${id}`))]);
   const stale = baseline ? [] : [...declared.keys()].filter((key) => !touched.has(key));
-  const problems = undeclared.map((change) => `${change.key}: ${change.how}; declare it in a changes/ fragment for the gallery (drawing: ["${change.key}"]) or restore it`);
+  const line = `${parseVersion(result.candidate).major}.x`;
+  const problems = [
+    ...[...kept].map((key) => `${key}: ${changes.find((change) => change.key === key && change.removed) ? "removed" : "its colors, fonts or settings changed"}; a file that names it keeps its look in every ${line} release, so restore it and add a new record instead`),
+    ...undeclared.map((change) => `${change.key}: ${change.how}; declare it in a ${frozen ? "`type: fixed` " : ""}changes/ fragment for the gallery (drawing: ["${change.key}"]) or restore it`),
+  ];
   const warnings = stale.map((key) => `${key}: declared in ${declared.get(key).join(", ")} but it did not change against ${result.previous}`);
   return { ok: problems.length === 0, problems, warnings, changes, undeclared, stale, declared: [...declared.keys()], baseline };
 }
@@ -353,15 +386,15 @@ export function minimumBump({ fragments = [], stability } = {}) {
 }
 
 /**
- * Whether `next` raises `previous` by at least `bump`, on the 0.x line the rule is written for (D14: a breaking change is a
- * minor bump, everything else a patch). `previous` is the previous TRAIN's version on the shared line (what the other five
+ * Whether `next` raises `previous` by at least `bump` (D14: on the 0.x line a breaking change is a minor bump, everything else a
+ * patch; from 1.0 on what a minor bump covers here is all that may change, see `judge`, and a new major version satisfies any bump). `previous` is the previous TRAIN's version on the shared line (what the other five
  * packages' `latest` carry), not the gallery's own dist-tag: the first shared train goes from 0.25.0 to 0.26.0 while the gallery's
- * `latest` is 5.0.0. Throws for a 1.x+ line, where the rule has to be decided again.
+ * `latest` is 5.0.0.
  */
 export function satisfiesBump(previous, next, bump) {
   const a = parseVersion(previous);
   const b = parseVersion(next);
-  if (a.major > 0 || b.major > 0) throw new Error(`the gallery stability rule is the 0.x rule (${previous} -> ${next}): decide the 1.x rule before leaving 0.x`);
+  if (a.major !== b.major) return b.major > a.major;
   const raised = b.minor > a.minor || (b.minor === a.minor && b.patch > a.patch);
   return raised && (bump === "patch" || b.minor > a.minor);
 }
@@ -391,7 +424,7 @@ export function formatResult(result, verdict, bump) {
   for (const warning of verdict.warnings) lines.push(`  warning: ${warning}`);
   lines.push(`  minimum bump: ${bump.bump}${bump.reasons.length ? ` (${bump.reasons.join("; ")})` : ""}`);
   if (verdict.problems.length) {
-    lines.push("", `FAIL: ${verdict.problems.length} existing record(s) draw differently or were removed without a declaration:`);
+    lines.push("", `FAIL: ${verdict.problems.length} existing record(s) draw differently or were removed${frozenLine(result.previous, result.candidate) ? " (named looks stay as they are until the next major version)" : ""} without a declaration:`);
     lines.push(...verdict.problems.slice(0, 60).map((problem) => `  ${problem}`));
     if (verdict.problems.length > 60) lines.push(`  ... and ${verdict.problems.length - 60} more`);
   } else lines.push(`OK: ${verdict.changes.length ? `${verdict.changes.length} change(s), all declared or a new baseline` : "every existing record draws the same"}.`);

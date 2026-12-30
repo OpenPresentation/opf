@@ -2,7 +2,7 @@
 // findings, and the JSON Pointer to source range index that maps OPF validation findings back to the YAML. Internal module.
 import { type Alias, type Document, type ParsedNode, type Scalar, type YAMLError, type YAMLMap, type YAMLSeq, Parser, isAlias, isMap, isScalar, isSeq, parseDocument, visit } from "yaml";
 import type { Finding, FindingLocation } from "../generated/types/finding.js";
-import { Ctx, type Range } from "../markdown/support.js";
+import { Ctx, type Range, versionAsText } from "../markdown/support.js";
 import { describeYamlErrors } from "./syntax.js";
 
 /** A finding located in the YAML source: `yaml/<rule>` syntax and dialect errors (category `format`) and the OPF findings of the parsed deck. */
@@ -127,6 +127,7 @@ export function readYamlDocument(source: string, aliases: boolean, rootKind: "ma
   checkTree({ doc, text, aliases, add }, root, [], []);
   if (findings.length) return finish({});
 
+  if (rootKind === "mapping") versionAsText(root);
   let value: unknown;
   try {
     value = doc.toJS({ maxAliasCount: aliases ? MAX_ALIAS_COUNT : 0 });
