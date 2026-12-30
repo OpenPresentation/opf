@@ -13,6 +13,7 @@ import {outlineRasterMarkers} from '../dist/raster-markers.js';
 import {outlineLibrary} from '../dist/text-paths.js';
 import {fsTypeOf} from '../dist/font-fstype.js';
 import {parseXml,textContent} from '../dist/pdf-xml.js';
+import {nativeRise} from './fixtures/native-rise.mjs';
 import {APTOS_FONT_SCHEME,FORMER_DESIGN} from './helpers/former-default.mjs';
 const hash=b=>createHash('sha256').update(b).digest('hex'),elements=node=>[node,...(node.children??[]).filter(n=>n.name).flatMap(elements)],near=(a,b,label)=>assert(Math.abs(a-b)<.001,`${label}: ${a} / ${b}`);
 // DD-07b: the source names no design, so it is drawn here on the former default (navy ground, Aptos): the ink checks read light text.
@@ -51,7 +52,7 @@ try{
  // The same shared baseline is used by numeric and text-bullet markers, in
  // measured and natural flow. LTR/no-policy coordinates retain core's value.
  for(const measured of [true,false])for(const language of ['ar-SA','en-US'])for(const numbered of [true,false]){
-  const document={language,design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'Marker baseline',list:[language==='ar-SA'?'البند: Bonjour 1':'Plain item'],...(numbered?{numbering:'numbers'}:{})}]},options={...(measured?{fonts}:{}),trace:true},s=toSvg(document,1,options),bound=resolvePresentation(document,measured?{fonts}:{}),e=bound.slides[0].geometry.items.find(item=>item.field==='list').text.listEntries[0],nodes=elements(parseXml(s)),m=nodes.find(n=>n.name==='text'&&n.attrs['aria-hidden']==='true'),g=nodes.find(n=>n.name==='g'&&n.attrs['data-opf-path']===e.textPath),b=g&&elements(g).find(n=>n.name==='text'&&n.attrs.y!==undefined);assert(m&&b);near(Number(m.attrs.y),Number(b.attrs.y),'numeric/bullet actual body baseline');if(language==='en-US')near(Number(m.attrs.y),e.marker.y,'LTR no-policy baseline unchanged');
+  const document={language,design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'Marker baseline',list:[language==='ar-SA'?'البند: Bonjour 1':'Plain item'],...(numbered?{numbering:'numbers'}:{})}]},options={...(measured?{fonts}:{}),trace:true},s=toSvg(document,1,options),bound=resolvePresentation(document,measured?{fonts}:{}),e=bound.slides[0].geometry.items.find(item=>item.field==='list').text.listEntries[0],nodes=elements(parseXml(s)),m=nodes.find(n=>n.name==='text'&&n.attrs['aria-hidden']==='true'),g=nodes.find(n=>n.name==='g'&&n.attrs['data-opf-path']===e.textPath),b=g&&elements(g).find(n=>n.name==='text'&&n.attrs.y!==undefined);assert(m&&b);near(Number(m.attrs.y),Number(b.attrs.y),'numeric/bullet actual body baseline');if(language==='en-US')near(Number(m.attrs.y),e.marker.y-nativeRise(e.marker.style,e.text.fontSize),'LTR no-policy baseline: core\'s, at PowerPoint\'s height');
  }
  groups++;
  // One narrow rewrite only: returned SVG stays logical/readable; body and

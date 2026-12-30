@@ -365,6 +365,12 @@
         "embeddableByOpf": {
           "type": "boolean"
         },
+        "firstBaseline": {
+          "description": "Em from the top of a text to its first baseline in PowerPoint, at 100 percent line spacing and zero insets, in this family (opf#1556). PowerPoint makes such a line 1.2 em high and shares it out by the font's ascent and descent (the typographic ones where the font asks for them, else the Windows ones); measured in PowerPoint 16.0 build 20625 where the font could be had, else taken from the font file or from the family it is a metric copy of. Preview only: a renderer draws the family's text at it. Absent: not known.",
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 1.2
+        },
         "replacement": {
           "oneOf": [
             {
