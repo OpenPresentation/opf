@@ -450,6 +450,10 @@
           "command": "node test/studio-panel-browser.mjs"
         },
         {
+          "id": "browser:long-deck-fonts",
+          "command": "node test/long-deck-fonts-browser.mjs"
+        },
+        {
           "id": "browser:diagram-code",
           "command": "node test/diagram-code-browser.mjs"
         },
