@@ -2031,6 +2031,8 @@ export const FURNITURE_GAP = 12;
 export const FURNITURE_ZONE_GUTTER = .02;
 /** In a zone with other parts, an image is at most this share of the zone's width, so a wide logo cannot starve the text. */
 export const FURNITURE_IMAGE_SHARE = .4;
+/** What separates two words a line may break between: whitespace, or the place after an Ethiopic wordspace (opf#1975). */
+const WORD_GAP = /\s+|(?<=\u1361)(?!\u1361)/u;
 /** Letters and digits of scripts written with spaces between words: a soft line break between two of them splits a word. */
 const SPACED_WORD_CHARACTER = /^[\p{L}\p{N}\p{M}]$/u;
 const UNSPACED_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\p{Script=Tibetan}]/u;
@@ -2050,7 +2052,7 @@ function breaksInsideWord(text: string, fit: SourceTextFit): boolean {
 function linesSplitWord(source: string, lines: readonly string[]): boolean {
   if (lines.length < 2 || UNSPACED_SCRIPT.test(source)) return false;
   let joined = '';
-  for (const line of lines.map(entry => entry.replace(/\s+/gu, ' ').trim()).filter(Boolean)) joined = !joined ? line : /[-‐–—/]$/u.test(joined) ? joined + line : `${joined} ${line}`;
+  for (const line of lines.map(entry => entry.replace(/\s+/gu, ' ').trim()).filter(Boolean)) joined = !joined ? line : /[-‐–—/፡]$/u.test(joined) ? joined + line : `${joined} ${line}`;
   return joined !== source.replace(/\s+/gu, ' ').trim();
 }
 /** LH-173: how many list labels and descriptions of a composition's body break a word (linesSplitWord). */
@@ -4632,7 +4634,7 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
     const padX=(compact?10:18)*scale*grown,padY=(compact?6:14)*scale*grown,fieldGap=(compact?2:4)*scale,labelGap=12*scale;
     const raise=timeline.events.some(event=>event.status==='current')?(compact?3:6)*scale:0;
     const whatOf=(fields:TimelineTextPart[])=>fields.find(part=>part.role==='what')!;
-    const wordsOf=(part:TimelineTextPart)=>{const size=sizeAt(part,reduction),width=textWidthMeasurer(part.style,options.textMeasurement);return Math.max(0,...part.text.split(/\s+/).filter(Boolean).map(word=>UNSPACED_SCRIPT.test(word)?Math.min(4*size,width(word,size)):width(word,size)))+(outlines?2*padding:0)+scale;};
+    const wordsOf=(part:TimelineTextPart)=>{const size=sizeAt(part,reduction),width=textWidthMeasurer(part.style,options.textMeasurement);return Math.max(0,...part.text.split(WORD_GAP).filter(Boolean).map(word=>UNSPACED_SCRIPT.test(word)?Math.min(4*size,width(word,size)):width(word,size)))+(outlines?2*padding:0)+scale;};
     // The width a text asks for: its line, up to a readable measure, and never less than its longest word.
     const wanted=(part:TimelineTextPart)=>Math.max(wordsOf(part),Math.min(lineWidth(part,reduction)+scale,(part.role==='event-description'?12:14)*sizeAt(part,reduction)));
     const readable=(part:TimelineTextPart,width:number)=>part.role==='event-description'?Math.min(width,32*sizeAt(part,reduction)):width;
@@ -5883,7 +5885,7 @@ export const LIST_HEADING_SCALE=1.25;
  */
 function headingLabelSize(text:string,width:number,fontSize:number,measure:(text:string,size:number)=>number,cap=Infinity):number {
   const target=Math.min(fontSize*LIST_HEADING_SCALE,Math.max(fontSize,cap));
-  const words=text.split(/\s+/u).filter(word=>word&&!UNSPACED_SCRIPT.test(word));
+  const words=text.split(WORD_GAP).filter(word=>word&&!UNSPACED_SCRIPT.test(word));
   if(!words.length)return target;
   const widest=Math.max(...words.map(word=>measure(word,target)));
   if(widest<=width+.5)return target;
@@ -9237,6 +9239,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // card's own (payloadBox, naturalHeight, a region's surface); `cardInsetPx`, its widest side across, stands in for CARD_INSET in the
   // estimates that read one inset. Its other fields are the drawing of every card (cardDrawing, below); none set, today's card.
   const cardStyle = hints.card, cardPad = surfaceInsets(cardStyle?.padding, scale, rtl);
+  // A theme without card frames gives its cards no padding, since their text stands on the slide itself. That says nothing about a surface that is
+  // drawn: the emphasis surface, or one with a fill or line of its own, keeps the standard inset, so its text never starts at its edge.
+  const frameless = cardStyle?.fill === 'none' && cardStyle.stroke === 'none' && (cardStyle.bar === undefined || (cardStyle.bar as unknown) === 'none') && (cardStyle.shadow === undefined || (cardStyle.shadow as unknown) === 'none');
+  const hasFrame = (style: Record<string, unknown>): boolean => (['fill', 'stroke', 'shadow', 'bar'] as const).some(key => style[key] !== undefined && style[key] !== 'none');
+  const isDrawn = (surface: unknown): boolean => surface === 'emphasis' || (surface !== null && typeof surface === 'object' && hasFrame(surface as Record<string, unknown>));
   const cardInsetPx = cardPad && (cardPad.left !== undefined || cardPad.right !== undefined) ? Math.max(cardPad.left ?? CARD_INSET * scale, cardPad.right ?? CARD_INSET * scale) : CARD_INSET * scale;
   // #1920: the shape design.card gives every card, when it is not a box: the card's inset is then measured from the shape's text rectangle,
   // as on a surface that writes the shape itself (#1638). Undefined for a rounded or square card, whose inset clears its corners.
@@ -9265,7 +9272,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const regionSurfacePad = (region: Pick<LayoutRegion, 'bleed' | 'surface'>, width: number, height: number): SurfaceInsets | undefined => {
     if (region.bleed || region.surface === undefined) return undefined;
     if (region.surface === 'none') return { top: 0, right: 0, bottom: 0, left: 0 };
-    const side = Math.min(CARD_INSET * scale, width / 4), fallback = withSides(cardPad ?? {}, { top: side, right: side, bottom: side, left: side });
+    const side = Math.min(CARD_INSET * scale, width / 4), fallback = withSides((frameless && isDrawn(region.surface) ? undefined : cardPad) ?? {}, { top: side, right: side, bottom: side, left: side });
     const own = typeof region.surface === 'object' ? surfaceInsets(record(region.surface).padding, scale, rtl) : undefined;
     const pad = own ? withSides(own, fallback) : fallback, style = surfaceSettings(region.surface);
     // Its own shape and corner, else (a card region) the shape of the design's cards.
@@ -10022,7 +10029,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       });
     }).filter(piece => /\S/u.test(piece.text));
     const reversed = text.directions?.[0] === 'rtl';
-    shape.curve = placeOnCurve(kind, inner, size, first.height, first.width, reversed ? pieces.map(piece => ({ ...piece, x: first.width - piece.x - piece.width })) : pieces, alignment);
+    // The ink of the line, for the wave (text-curve.ts), from the outlines of the host's fonts where it has them.
+    const outlines = kind === 'wave' && options.textMeasurement?.outlineBounds, bounds = outlines ? first.fragments.filter(fragment => /\S/u.test(fragment.text)).map(fragment => ({ at: fragment.x, box: outlines(fragment.text, fragment.fontSize, fragment.style) })) : [];
+    const ink = bounds.length && !reversed && bounds.every(entry => entry.box && entry.box.height > 0) ? {
+      top: Math.max(...bounds.map(({ box }) => -box!.y)), bottom: Math.max(...bounds.map(({ box }) => box!.y + box!.height)),
+      left: Math.min(...bounds.map(({ at, box }) => at + box!.x)), right: Math.max(...bounds.map(({ at, box }) => at + box!.x + box!.width)),
+    } : undefined;
+    shape.curve = placeOnCurve(kind, inner, size, first.height, first.width, reversed ? pieces.map(piece => ({ ...piece, x: first.width - piece.x - piece.width })) : pieces, alignment, ink);
     shape.textArea = { ...inner };
     if (overflow) sink.push({ code: 'text-overflow', path: textPath, message: 'The text does not fit along its curve at the readable minimum size; make the shape larger, shorten the text or lower its padding.' });
     else if (written && size < start - FONT_GRID_EPSILON) sink.push({ code: 'text-overflow', path: textPath, message: `The text does not fit along its curve at its written size of ${pointSize(start)} pt, so it is drawn at ${pointSize(size)} pt; make the shape larger, shorten the text or lower its padding.` });
@@ -10508,7 +10521,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // proportions) and its caption, inset as a card (or by its padding), in the middle of the half's content box (FR-14 Q7).
       const content = { x: region.x + pad.left, y: region.y + pad.top, width: Math.max(scale, region.width - (pad.left + pad.right)), height: Math.max(scale, region.height - (pad.top + pad.bottom)) };
       const side = Math.min(CARD_INSET * scale, Math.max(12 * scale, Math.min(content.width, content.height) / 16), content.width / 4, content.height / 4);
-      const sides = withSides(typeof host.surface === 'object' ? surfaceInsets(record(host.surface).padding, scale, rtl) ?? {} : {}, withSides(cardPad ?? {}, { top: Math.min(side, content.height / 10), bottom: Math.min(side, content.height / 10), left: side, right: side }));
+      const sides = withSides(typeof host.surface === 'object' ? surfaceInsets(record(host.surface).padding, scale, rtl) ?? {} : {}, withSides((frameless && isDrawn(host.surface) ? undefined : cardPad) ?? {}, { top: Math.min(side, content.height / 10), bottom: Math.min(side, content.height / 10), left: side, right: side }));
       const ins = withBar(sides, host.surface === 'card' || typeof host.surface === 'object' ? surfaceBar(surfacePresetStyle(host.surface === 'card' ? { preset: 'card' } : surfaceSettings(host.surface), resolveColorRoles({}), cardStyle as Record<string, unknown> | undefined), content.width, content.height, scale, rtl) : undefined)!;
       const captionOf = (box: LayoutBox) => host.caption === undefined ? undefined : layoutCaption(host.caption, roundBox(box), `${hostPath}.caption`, { ...annotationOptions, nameDetail: true });
       const inner = insetBox(content, ins), probe = captionOf(inner), media = probe?.mediaBox ?? inner, band = inner.height - media.height;
@@ -10981,7 +10994,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // insideEmphasisRegion: a region of surface emphasis is being placed; as on an emphasis block or group, nothing on it takes a surface or
   // a card of its own (composition diagnostic surface-ignored, opf/surface-ignored).
   let currentSurface: number | undefined, insideBare = false, insideEmphasisRegion = false;
-  const surfacePad = (node: Pending): Partial<SurfaceInsets> | undefined => surfaceInsets(node.surface?.style.padding, scale, rtl);
+  const surfacePad = (node: Pending): Partial<SurfaceInsets> | undefined => {
+    const drawn = frameless && cardPad && ((node.emphasis !== undefined && node.emphasis === chosenEmphasis) || (node.surface?.own && hasFrame(node.surface.own)));
+    if (!drawn) return surfaceInsets(node.surface?.style.padding, scale, rtl);
+    const side = CARD_INSET * scale;
+    return withSides(surfaceInsets(node.surface?.own?.padding, scale, rtl) ?? {}, { top: side, right: side, bottom: side, left: side });
+  };
   // #1920: whether a block or group is drawn on a card of the deck's shape (cardShape): on the design's cards (`cards`) or a card of its own,
   // not on the emphasis surface (a rounded box) or a surface that writes its own shape. A group is, only where the group itself is the card.
   const onCardShape = (node: Pending, cards: boolean): boolean => {
@@ -13041,7 +13059,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // tiers stay equal cards (one top edge, one height, one inset) and only the featured one is drawn on the surface.
       if (tierGroups.has(node.path) && !insideEmphasis && cards) {
         const drop = frame ? gap * CARD_FILL_SPACE : 0, card = acceptedBox(frame ? { ...frame, y: frame.y + drop, height: Math.max(scale, frame.height - drop) } : box);
-        const own = inheritedSettings(settings, { ...node.composition, mode: 'column' }), inner = inset(payloadBox(card, true), own), first = items.length;
+        const own = inheritedSettings(settings, { ...node.composition, mode: 'column' }), inner = inset(surfacePad(node) ? cellCardPayload(card, node) : payloadBox(card, true), own), first = items.length;
         if (!node.synthetic) groups.push({ path: node.path, box, contentBox: inner, composition: own });
         if (emphasized) surface = { path: node.emphasis!, box: card, radius: emphasisRadius(card), shape: 'card', source: node.emphasis === featuredPath ? 'featured' : 'authored' };
         insideTier = true; insideEmphasis ||= emphasized;
@@ -13112,7 +13130,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     let frameBox = cards ? acceptedBox(frame ?? box) : insideCard;
     // #1793: a content-sized card keeps the inset of the room it was given (stackShare), not of the box it hugs.
-    const ownPad = authored ? surfacePad(node) : undefined, roomOf = (area: LayoutBox) => contentSized.has(node) ? stackShare.get(node) && { ...area, height: stackShare.get(node)!.height } : undefined, padded = (area: LayoutBox, carded: boolean): LayoutBox => { const payload = ownPad ? acceptedBox(sidesBox(acceptedBox(area), ownPad, payloadBox(area, carded, roomOf(area), false))) : payloadBox(area, carded, roomOf(area), false); return authored || carded ? insideShape(node, acceptedBox(area), payload, carded) : payload; };
+    const ownPad = authored || emphasized ? surfacePad(node) : undefined, roomOf = (area: LayoutBox) => contentSized.has(node) ? stackShare.get(node) && { ...area, height: stackShare.get(node)!.height } : undefined, padded = (area: LayoutBox, carded: boolean): LayoutBox => { const payload = ownPad ? acceptedBox(sidesBox(acceptedBox(area), ownPad, payloadBox(area, carded, roomOf(area), false))) : payloadBox(area, carded, roomOf(area), false); return authored || carded ? insideShape(node, acceptedBox(area), payload, carded) : payload; };
     let metricHeight = metricReferenceHeight === undefined ? undefined : padded({...box,height:metricReferenceHeight},cards).height;
     const cell = box;
     box = padded(box, cards);
@@ -14595,7 +14613,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // too narrow for them. Pictures and videos, which scale to any cell, still go by the cell.
     const wideCell = (units: Pending[], cell: LayoutBox) => cell.width >= cell.height && (height <= width || units.every(unit => !unit.children && (unit.field === 'image' || unit.field === 'video' || unit.field === 'embed')));
     const rowSplitsWord = (units: Pending[], width: number): boolean => units.some(unit => !unit.children && ['text', 'list', 'bullets'].includes(unit.field)
-      && (contentText(unit.field, unit.value) ?? '').split(/\s+/u).some(word => word !== '' && !UNSPACED_SCRIPT.test(word) && textWidthMeasurer(resolveTextStyle({ ...styleFor(unit.field, unit.path), fontWeight: 700 }, options.textMeasurement), options.textMeasurement)(word, Math.max(PROSE_NOMINAL_SIZE * scale, proseMeasure(unit, width).size)) > width));
+      && (contentText(unit.field, unit.value) ?? '').split(WORD_GAP).some(word => word !== '' && !UNSPACED_SCRIPT.test(word) && textWidthMeasurer(resolveTextStyle({ ...styleFor(unit.field, unit.path), fontWeight: 700 }, options.textMeasurement), options.textMeasurement)(word, Math.max(PROSE_NOMINAL_SIZE * scale, proseMeasure(unit, width).size)) > width));
     const arrangementOf = (region: LayoutRegion, units: Pending[], cell: LayoutBox): 'grid' | 'row' | 'column' => {
       if (region.name === longTextRegion) return 'column';
       // LH-135: pricing tiers are compared side by side, in one row of equal cards.
@@ -17017,7 +17035,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // Whether a fit breaks a word across two lines (its lines joined again differ from the text): a split word reads as an overflow.
   const splitsWord = (source: string, lines: readonly string[]): boolean => {
     let joined = '';
-    for (const line of lines.map(entry => entry.replace(/\s+/gu, ' ').trim()).filter(Boolean)) joined = !joined ? line : /[-‐–—/]$/u.test(joined) ? joined + line : `${joined} ${line}`;
+    for (const line of lines.map(entry => entry.replace(/\s+/gu, ' ').trim()).filter(Boolean)) joined = !joined ? line : /[-‐–—/፡]$/u.test(joined) ? joined + line : `${joined} ${line}`;
     return joined !== source.replace(/\s+/gu, ' ').trim();
   };
   // LH-165: icon cards. A slide's lone list (the body's only block, in a layout region or not) of ICON_CARD_MIN to ICON_CARD_MAX entries of

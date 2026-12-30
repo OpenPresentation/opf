@@ -17,6 +17,7 @@ import { studioDesignKeys, studioKinds, studioTitle } from "./studio-catalog.js"
 import { LAYOUT_SCHEMA } from "./layout-model.js";
 import { sampleDeck } from "./layout-samples.js";
 import { drawingPicker, drawingStudios } from "./studio-drawing-controls.js";
+import { studioDrawingKeys } from "./studio-drawings.js";
 import { backgroundControls, proseStudios } from "./studio-prose-controls.js";
 import { structureStudios } from "./studio-structure-controls.js";
 import { mountTrackWeights } from "./studio-track-weights.js";
@@ -751,7 +752,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
       tools?.update();
       if (targets.length) {
         select("Object", ["Choose…", ...targets.map(item => item.path)], "Choose…", selectObject);
-        status.textContent = "Select a " + adapter.kind + " to edit.";
+        status.textContent = (/^[aeiou]/.test(adapter.kind) ? "Select an " : "Select a ") + adapter.kind + " to edit.";
         return;
       }
       status.textContent = "No " + adapter.kind + " on this slide.";
@@ -891,8 +892,12 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
   function follow({ path, items }) {
     if (stopped) return;
     const { targets, target } = current();
+    // A block's fill, line and effects are settings inside its shape, picture or connector. The one that is open stays open.
+    const settings = host && path && Object.values(studioDrawingKeys).includes(adapter.kind) ? targets.filter(item =>
+      item.path.startsWith(path + ".") && /^(?:(?:shape|image|connector)\.)?\w+$/.test(item.path.slice(path.length + 1))) : [];
     const match = items?.length > 1 ? undefined : targets.findLast(item =>
-      path === item.path || path?.startsWith(item.path + ".") || (host && item.path === path + "." + adapter.kind));
+      path === item.path || path?.startsWith(item.path + ".") || (host && item.path === path + "." + adapter.kind))
+      ?? settings.find(item => item.path === target?.path) ?? settings[0];
     if (host || (match && match.path !== target?.path)) { remember(match); refresh(); }
   }
   listen("selection", follow);

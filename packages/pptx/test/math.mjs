@@ -93,6 +93,20 @@ assert.ok(/a14:m/.test(part(unzipSync(await write(mixed, {fonts: await loadFonts
 // An equation changed in PowerPoint is what comes back.
 const edited = {...parts, 'ppt/slides/slide5.xml': strToU8(part(parts, 4).replace(/<m:t>a<\/m:t>/g, '<m:t>z</m:t>'))};
 assert.match(found((await read(zipSync(edited))).deck.slides[4]).join(), /z/);
+// opf#2042: Keynote draws a fraction inside a line at full size, over the next line. A file for Keynote asks for more than Keynote knows there, so it
+// shows the preview's picture; PowerPoint and the import read the live equation. Other equations stay as they are.
+{
+  const {loadFonts} = await import('@openpresentation/opf-render/fonts-node');
+  const fonts = await loadFonts({pack: 'office', substitutionPolicy: 'visual'});
+  const document = {name: 'Fractions', slides: [{title: 'List', list: [['Half ', {math: '\\frac{1}{2}'}], ['Square ', {math: 'x^2'}], 'Words']}, {title: 'Alone', math: '\\frac{1}{2}'}]};
+  const needs = files => [0, 1].map(index => [...part(files, index).matchAll(/<mc:Choice\b([^>]*)>([\s\S]*?)<\/mc:Choice>/g)].map(([, attributes, live]) => [live.includes('<m:f>'), /Requires="([^"]*)"/.exec(attributes)[1]]));
+  const plain = await write(document, {fonts}), keynote = await write(document, {fonts, reader: 'keynote'});
+  assert.deepEqual(needs(unzipSync(plain)), [[[true, 'a14'], [false, 'a14']], [[true, 'a14']]]);
+  assert.deepEqual(needs(unzipSync(keynote)), [[[true, 'a14 cx1'], [false, 'a14']], [[true, 'a14']]]);
+  assert.match(part(unzipSync(keynote), 0), /Requires="a14 cx1">(?:(?!<\/mc:AlternateContent>)[\s\S])*<mc:Fallback><p:pic>/, 'with a picture to show');
+  assert.deepEqual(found((await read(keynote)).deck.slides), ['\\frac{1}{2}', 'x^2', '\\frac{1}{2}']);
+}
+
 console.log('Equations: LaTeX to PowerPoint equations and back, with pictures for other programs, with and without the OPF record.');
 
 // A slide of short words takes the accent surface, and the slides after it alternate. An equation is no word there, in the preview and in the file.

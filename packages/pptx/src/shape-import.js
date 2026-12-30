@@ -503,7 +503,17 @@ export function shapePadding(insets, rtl) {
 }
 
 const PADDING = {left: 91440, top: 45720, right: 91440, bottom: 45720};
-const TEXT_DIRECTIONS = {horz: 'horizontal', vert: 'vertical', vert270: 'vertical270', wordArtVert: 'stacked', eaVert: 'vertical', mongolianVert: 'vertical'};
+const TEXT_DIRECTIONS = {horz: 'horizontal', vert: 'vertical', vert270: 'vertical270', wordArtVert: 'stacked', wordArtVertRtl: 'stacked', eaVert: 'vertical', mongolianVert: 'vertical'};
+/** opf#2059: whether a text box holds what only a shape's text has in OPF: a direction other than horizontal, or a curve. */
+const turnedText = props => {
+  const vert = props?.['p:txBody']?.['a:bodyPr']?.vert;
+  return (TEXT_DIRECTIONS[vert] ?? 'horizontal') !== 'horizontal' || TEXT_CURVES[warpOf(props)] !== undefined;
+};
+/** opf#2059: what a text loses when it becomes a block: a text effect OPF has no form for, or, in a placeholder, its direction or curve. */
+export function lostTextShape(drawn) {
+  const props = drawn?.props, warp = warpOf(props), direction = TEXT_DIRECTIONS[props?.['p:txBody']?.['a:bodyPr']?.vert] ?? 'horizontal';
+  return [...(warp !== undefined && warp !== 'textNoShape' ? [`text effect ${warp}`] : []), ...(direction !== 'horizontal' ? ['text direction'] : [])];
+}
 
 /**
  * The OPF shape of a drawn `p:sp`: `{ fields, dropped, connection }`. `fields` holds the shape vocabulary (shape or path, adjust, fill,
@@ -674,7 +684,7 @@ export function drawsLook(props) {
 
 /**
  * What an unclaimed `p:sp` is: `block` (an exported shape block, by its name), `overlay` (an exported overlay shape by its name, or any
- * shape PowerPoint wrote that draws something), or `text` (a text box, a placeholder, an OPF object another reader owns, or a shape that
+ * shape PowerPoint wrote that draws something or whose text is turned or curved), or `text` (a text box, a placeholder, an OPF object another reader owns, or a shape that
  * draws nothing: today's text import).
  */
 export function shapeRole(drawn, {hasText} = {}) {
@@ -694,11 +704,7 @@ export function shapeRole(drawn, {hasText} = {}) {
   if (gaugePart) return drawsLook(props).visible ? 'overlay' : 'text';
   if ((name.startsWith('OPF ') && !diagramMember) || object(nv['p:nvPr']?.['p:custDataLst']?.['p:tags'])) return 'text';
   const look = drawsLook(props);
-  const spPr = props['p:spPr'] ?? {};
-  const rectangle = !object(spPr['a:custGeom']) && (spPr['a:prstGeom']?.prst ?? 'rect') === 'rect';
-  if (hasText && rectangle && !look.visible) return 'text';
-  if (!look.visible) return 'text';
-  if (hasText && truthy(nv['p:cNvSpPr']?.txBox) && !look.filled && !look.lined && !look.effects) return 'text';
+  if (!look.visible) return hasText && turnedText(props) ? 'overlay' : 'text';
   return 'overlay';
 }
 
@@ -755,7 +761,7 @@ export function shapeText(paragraphs, report = () => {}, keep = []) {
 
 const EMU_PER_INCH = 914400;
 
-const reportDropped = (dropped, name, slideIndex, report) => {
+export const reportDropped = (dropped, name, slideIndex, report) => {
   for (const property of dropped) report({code: 'shape-property-dropped', path: `slides.${slideIndex}`, property, shape: name, message: `The native shape ${JSON.stringify(name)} has ${property}, which OPF does not represent; it was dropped.`});
 };
 
@@ -784,6 +790,11 @@ export function importNativeShape(entry, role, context) {
   const fields = read.fields;
   if (context.text !== undefined) fields.text = context.text;
   if (context.align !== undefined) fields.align = context.align;
+  // opf#2059: a text box (nothing drawn, its text turned or curved) starts at the top left unless it says otherwise; an OPF shape centers its text.
+  if (role === 'overlay' && !name.startsWith('OPF ') && turnedText(entry.props) && !drawsLook(entry.props).visible) {
+    if (entry.props['p:txBody']?.['a:bodyPr']?.anchor === undefined) fields.verticalAlign = 'top';
+    if (fields.align === undefined && !context.alignStated) fields.align = 'start';
+  }
   const nativeId = number(cNvPr.id);
   if (role === 'block') {
     const aspect = frame.cx / frame.cy, expected = presetAspect(fields.shape);

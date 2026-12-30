@@ -22,6 +22,7 @@
 // the chart itself imports without an option for them (chart-direct-labels.js `directLabelDefaults`, chart-options.js).
 import {XMLParser} from './xml.js';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
+import {wasRetyped} from './generated-text.js';
 
 export const CHART_MARK_TAG = 'OPF_CHART_MARK_V1';
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/tags';
@@ -42,11 +43,11 @@ export function addChartMarks(slide, layer, phase, {chart, paint, font, size, sc
   let count = 0;
   const name = role => `${chart} mark ${phase} ${++count} ${role}`;
   // `part`: the series or category the mark belongs to, which can arrive on its own (opf#250).
-  const tag = (objectName, role, part) => { tags.set(objectName, {v: 1, chart, role}); if (part) ofPart?.(objectName, part); };
+  const tag = (objectName, role, part, label) => { tags.set(objectName, {v: 1, chart, role, ...(label === undefined ? {} : {label})}); if (part) ofPart?.(objectName, part); };
   const text = (value, box, role, {color, bold = false, align = 'left', fontSize = size, part}) => {
     const objectName = name(role);
     slide.addText(String(value), {...inches(box), objectName, isTextBox: true, margin: 0, fontFace: font, fontSize, color, bold, align, valign: 'middle', fit: 'none', wrap: false, paraSpaceAfter: 0, lineSpacingMultiple: 1});
-    tag(objectName, role, part);
+    tag(objectName, role, part, String(value));
   };
   const rect = (box, role, fill, part) => {
     const objectName = name(role);
@@ -125,10 +126,13 @@ export function applyStackValueDeletes(xml, values) {
   });
 }
 
-/** Import: the shapes of a slide that carry a valid chart mark tag (consumed: not content) and the names of the charts they belong to. */
-export function importChartMarks(shapes, relationships, entries, report) {
+/**
+ * Import: the shapes of a slide that carry a valid chart mark tag (consumed: not content) and the names of the charts they belong to.
+ * A mark is drawn from the chart's data, so words typed over it (`textOf(index)` against the label on the tag) are reported, not kept.
+ */
+export function importChartMarks(shapes, relationships, entries, report, textOf = () => '') {
   const consumed = new Set(), charts = new Set(), preserved=new Set();
-  for (const shape of shapes) {
+  for (const [index, shape] of shapes.entries()) {
     for (const link of array(shape['p:nvSpPr']?.['p:nvPr']?.['p:custDataLst']?.['p:tags'])) {
       const rel = relationships.get(link['r:id']);
       if (rel?.type !== REL || rel.targetMode === 'External' || !entries[rel.path]) continue;
@@ -139,6 +143,8 @@ export function importChartMarks(shapes, relationships, entries, report) {
           if (record?.v === 1 && typeof record.chart === 'string' && typeof record.role === 'string') {
             if(['reference','reference-label','band'].includes(record.role)){preserved.add(shape);report?.({code:'legacy-chart-reference-overlay',message:'A legacy inferred chart reference/band remains visible ordinary content; no explicit reference value is inferred from its title or old tag.'});continue;}
             consumed.add(shape);
+            // The label is on the tag since 0.40.1.
+            if (typeof record.label === 'string' && wasRetyped(textOf(index), record.label)) report?.({code: 'chart-label-retyped', message: `The label "${record.label}" beside a chart was changed to "${textOf(index).trim()}" in the file. OPF draws that label from the chart's data, so the change is not kept: change the name or value in the data instead.`});
             // A surface-only hole does not imply default direct labels or a missing legend: explicit options must still import.
             if (record.role !== 'hole') charts.add(record.chart);
           }

@@ -8,7 +8,7 @@ import {spawnSync,execFileSync} from 'node:child_process';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import path from 'node:path';
 import {tar} from './archive-tar.mjs';
-import {packageManagerInvocation} from './package-manager.mjs';
+import {npmPacked,npmViewed,packageManagerInvocation} from './package-manager.mjs';
 import {assertReproducible,isRebuilt} from './rebuilt-release-files.mjs';
 import {SET,registryPlan,resolveRef,treePath} from './registry-plan.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -57,9 +57,9 @@ for(const item of manifest.artifacts) {
   if(registry){
     assert.ok(entry.resolved?.startsWith('https://registry.npmjs.org/')&&!entry.link,'Use a registry package');
     const repo=item.name.split('/').at(-1),spec=`${item.name}@${item.version}`;
-    const metadata=JSON.parse(npm(['view',spec,'--json','--offline=false','--prefer-online']));
+    const metadata=npmViewed(npm(['view',spec,'--json','--offline=false','--prefer-online']));
     assert.equal(resolveRef(repo,metadata.gitHead),plan.verificationRefs[repo]);assert.equal(entry.integrity,metadata.dist.integrity,'Registry integrity must match the installed lock');
-    const packed=JSON.parse(npm(['pack',spec,'--json','--ignore-scripts','--offline=false','--prefer-online']))[0];
+    const packed=npmPacked(npm(['pack',spec,'--json','--ignore-scripts','--offline=false','--prefer-online']));
     assert.equal(path.basename(packed.filename),packed.filename);
     const archive=path.join(consumer,packed.filename),tarball=await readFile(archive);
     assert.equal('sha512-'+createHash('sha512').update(tarball).digest('base64'),entry.integrity);

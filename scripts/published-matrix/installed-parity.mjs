@@ -24,6 +24,7 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {linkModules} from './link-modules.mjs';
 import {assertParityWorkDirectory} from './parity-work-directory.mjs';
+import {npmViewed} from '../package-manager.mjs';
 import {registryPlan} from '../registry-plan.mjs';
 import {parseLock, restore} from '../fetch-assets.mjs';
 
@@ -78,7 +79,7 @@ async function prepare() {
   await mkdir(consumer, {recursive: true});
   const inside = spawnSync('git', ['-C', work, 'rev-parse', '--show-toplevel'], {encoding: 'utf8'});
   assert.notEqual(inside.status, 0, `the work directory ${work} is inside the git checkout ${inside.stdout.trim()}: parity.mjs would record that HEAD as the head of every package; use --work or OPF_PARITY_WORK outside any checkout`);
-  const peers = JSON.parse(capture(npm, ['view', `@openpresentation/opf-render@${versions['@openpresentation/opf-render']}`, 'peerDependencies', '--json'], root) || '{}');
+  const peers = npmViewed(capture(npm, ['view', `@openpresentation/opf-render@${versions['@openpresentation/opf-render']}`, 'peerDependencies', '--json'], root)) ?? {};
   const dependencies = {...versions, ...peers, esbuild: ESBUILD};
   await writeFile(path.join(consumer, 'package.json'), JSON.stringify({name: 'opf-installed-parity', private: true, type: 'module', dependencies}, null, 2));
   // Registry tarballs only: no lifecycle scripts.

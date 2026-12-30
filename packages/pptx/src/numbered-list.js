@@ -11,6 +11,7 @@
 import {XMLParser} from './xml.js';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 import {currentListPath} from './legacy-tags.js';
+import {isListNumber} from './generated-text.js';
 
 const STYLES = ['numbers', 'roman-upper', 'roman-lower', 'alpha-upper', 'alpha-lower'];
 const STYLE_STEMS = {numbers: 'arabic', 'roman-upper': 'romanUc', 'roman-lower': 'romanLc', 'alpha-upper': 'alphaUc', 'alpha-lower': 'alphaLc'};
@@ -143,11 +144,11 @@ export function attachNumberChipTags(entries, tags) {
 
 /**
  * Import: the number chip shapes of a slide (consumed: a valid OPF_NUMBER_CHIP_V1 tag with a chip) and every tag's record
- * ({path, level, chip} or {path, level, color}).
+ * ({path, level, chip} or {path, level, color}). A chip someone typed words into is `retyped`: it stays on the slide as a shape too.
  */
-export function importNumberChips(shapes, relationships, entries) {
-  const consumed = new Set(), records = [];
-  for (const shape of shapes) {
+export function importNumberChips(shapes, relationships, entries, textOf = () => '') {
+  const consumed = new Set(), retyped = new Set(), records = [];
+  for (const [index, shape] of shapes.entries()) {
     for (const link of array(shape['p:nvSpPr']?.['p:nvPr']?.['p:custDataLst']?.['p:tags'])) {
       const rel = relationships.get(link['r:id']);
       if (rel?.type !== REL || rel.targetMode === 'External' || !entries[rel.path]) continue;
@@ -157,7 +158,7 @@ export function importNumberChips(shapes, relationships, entries) {
           const record = decodeTextTag(tag.val);
           if (record?.v !== 1 || typeof record.path !== 'string' || !Number.isInteger(record.level) || record.level < 0) continue;
           if (record.chip && typeof record.chip === 'object' && !Array.isArray(record.chip)) {
-            consumed.add(shape);
+            (isListNumber(textOf(index)) ? consumed : retyped).add(shape);
             records.push({path: currentListPath(record.path), level: record.level, chip: record.chip});
           } else if (record.chip === undefined && (typeof record.color === 'string' || (record.color && typeof record.color === 'object' && !Array.isArray(record.color)))) {
             records.push({path: currentListPath(record.path), level: record.level, color: record.color});
@@ -166,7 +167,7 @@ export function importNumberChips(shapes, relationships, entries) {
       } catch { /* an unreadable tag leaves the shape as ordinary content */ }
     }
   }
-  return {consumed, records};
+  return {consumed, retyped, records};
 }
 
 /**

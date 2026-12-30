@@ -18,8 +18,21 @@ const RISE = .78, FALL = .22;
 const DROP = .167;
 /** The share of the curve text may take: a circle's ends stay apart, and a face PowerPoint measures a little wider still fits. */
 const FILL: Record<TextCurve, number> = { circle: .96, 'arch-up': .98, 'arch-down': .98, wave: 1 };
-/** textWave1's adjust value, the wave's height as a share of the box's, and the share of the box one line of text takes between the curves. */
-const WAVE = .2, WAVE_LINE = 1 - 2 * WAVE;
+/**
+ * textWave1's adjust value: the wave's height as a share of the box's, 20% at most. PowerPoint stretches the letters' own ink (measured in
+ * 16.0: every face, size and word, with and without descenders), not their line height, to what the wave leaves of the box, across as well as
+ * down. So the box is the ink's height over WAVE_BAND, which keeps the letters at their size, and the wave is a third of the ink's height.
+ */
+const WAVE = .2, WAVE_BAND = 1 - 2 * WAVE;
+/** Where the ink of a line lies: over and under its baseline, and from the line's start, in the units of its type size. */
+export interface LineInk { top: number; bottom: number; left: number; right: number }
+const TALL = /[\p{Lu}\p{N}bdfhijklt!?&%$#@()[\]{}|/\\"'\u2018-\u201D]/u, MARKED = /[\p{Lu}]\p{M}/u, DEEP = /[gjpqy,;()[\]{}|Qµ]/u, LATIN = /[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Common}\p{Script=Inherited}]/u;
+/** The ink of a line without its font: by the kinds of its letters, for a host that measures no outlines. */
+export function estimatedInk(text: string, size: number, width: number): LineInk {
+  const letters = [...text.normalize('NFD')], other = letters.some(letter => !LATIN.test(letter));
+  const top = MARKED.test(letters.join('')) ? .92 : other || letters.some(letter => TALL.test(letter)) ? .72 : .53, bottom = other || letters.some(letter => DEEP.test(letter)) ? .21 : .01;
+  return { top: top * size, bottom: bottom * size, left: 0, right: width };
+}
 
 /** One letter (a grapheme, or a whole word of a joined script) on the curve: its baseline's middle, and how it stands there. */
 export interface CurvedGlyph {
@@ -61,7 +74,7 @@ function walk(kind: TextCurve, a: number, b: number): { angles: number[]; length
 
 /** The width a line of text may take on the curve at a type size, inside `inner`; 0 when letters of that size do not fit the box at all. */
 export function curveRoom(kind: TextCurve, inner: Box, size: number, lineHeight: number): number {
-  if (kind === 'wave') return lineHeight / WAVE_LINE <= inner.height + .5 ? inner.width : 0;
+  if (kind === 'wave') return lineHeight / WAVE_BAND <= inner.height + .5 ? inner.width : 0;
   const { a, b } = ellipse(kind, inner, size);
   // Letters taller than the ring is deep would meet in its middle.
   if (Math.min(a, b) < size * (kind === 'arch-down' ? 1.2 : .6)) return 0;
@@ -69,18 +82,20 @@ export function curveRoom(kind: TextCurve, inner: Box, size: number, lineHeight:
 }
 
 /** The letters of a line on the curve. `pieces` are its letters in reading order with their places along the line. */
-export function placeOnCurve(kind: TextCurve, inner: Box, size: number, lineHeight: number, width: number, pieces: readonly { text: string; fragment: number; x: number; width: number }[], alignment: 'left' | 'center' | 'right'): ComposedTextCurve {
+export function placeOnCurve(kind: TextCurve, inner: Box, size: number, lineHeight: number, width: number, pieces: readonly { text: string; fragment: number; x: number; width: number }[], alignment: 'left' | 'center' | 'right', ink?: LineInk): ComposedTextCurve {
   const share = alignment === 'left' ? 0 : alignment === 'right' ? 1 : .5;
   if (kind === 'wave') {
-    const height = lineHeight / WAVE_LINE, x = inner.x + (inner.width - width) * share, y = inner.y + (inner.height - height) / 2, rise = height * WAVE;
+    const own = ink ?? estimatedInk(pieces.map(piece => piece.text).join(''), size, width), tall = Math.max(own.top + own.bottom, size * .1), across = Math.max(own.right - own.left, .01);
+    const height = tall / WAVE_BAND, rise = height * WAVE, start = inner.x + (inner.width - width) * share, baseline = inner.y + inner.height / 2 + size * .3;
+    const x = start + own.left, y = baseline - own.top - rise;
     // textWave1's curve: one cubic whose handles lie at a third and two thirds of the width, 10/3 of the wave's height up and then down.
-    const reach = rise * 10 / 3, top = y + rise, baseline = top + (lineHeight - size) / 2 + size * .8;
+    const reach = rise * 10 / 3;
     const glyphs = pieces.map((piece): CurvedGlyph => {
-      const t = Math.min(1, Math.max(0, (piece.x + piece.width / 2) / Math.max(width, .01)));
-      const slope = 3 * reach * (-6 * t * t + 6 * t - 1) / Math.max(width, .01);
-      return { text: piece.text, fragment: piece.fragment, x: round(x + piece.x + piece.width / 2), y: round(baseline + 3 * t * (1 - t) * (2 * t - 1) * reach), width: round(piece.width), slant: round(slope) };
+      const t = Math.min(1, Math.max(0, (piece.x + piece.width / 2 - own.left) / across));
+      const slope = 3 * reach * (-6 * t * t + 6 * t - 1) / across;
+      return { text: piece.text, fragment: piece.fragment, x: round(start + piece.x + piece.width / 2), y: round(baseline + 3 * t * (1 - t) * (2 * t - 1) * reach), width: round(piece.width), slant: round(slope) };
     });
-    return { kind, glyphs, warp: { preset: 'textWave1', avLst: { adj1: WAVE * 100000, adj2: 0 }, box: { x: round(x), y: round(y), width: round(width), height: round(height) } } };
+    return { kind, glyphs, warp: { preset: 'textWave1', avLst: { adj1: WAVE * 100000, adj2: 0 }, box: { x: round(x), y: round(y), width: round(across), height: round(height) } } };
   }
   const { cx, cy, a, b } = ellipse(kind, inner, size), { angles, lengths } = walk(kind, a, b), total = lengths[STEPS]!, start = (total - width) * share;
   const glyphs = pieces.map((piece): CurvedGlyph => {

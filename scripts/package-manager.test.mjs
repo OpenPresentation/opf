@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { npmEnvironment, packageManagerInvocation, quoteForCmd, spawnSpec } from './package-manager.mjs';
+import { npmEnvironment, npmPacked, npmViewed, packageManagerInvocation, quoteForCmd, spawnSpec } from './package-manager.mjs';
 
 // #525: Windows launchers must not hand the executable or an argument to cmd.exe unquoted ("C:\Program Files\...").
 const WINDOWS_NODE = String.raw`C:\Program Files\nodejs\node.exe`;
@@ -84,4 +84,13 @@ test('quoteForCmd quotes spaces and cmd metacharacters only', () => {
   assert.equal(quoteForCmd('a b'), '"a b"');
   assert.equal(quoteForCmd('a&b'), '"a&b"');
   assert.equal(quoteForCmd(''), '""');
+});
+
+test('npmPacked and npmViewed read what npm 11 and npm 12 print (#2037)', () => {
+  const packed = { name: '@scope/a', version: '1.0.0', filename: 'scope-a-1.0.0.tgz', files: [{ path: 'package.json' }] };
+  for (const printed of [[packed], { '@scope/a': packed }]) assert.deepEqual(npmPacked(JSON.stringify(printed)), packed);
+  for (const printed of [[], {}, [packed, packed], { error: { code: 'E404' } }]) assert.throws(() => npmPacked(JSON.stringify(printed)), /no single package/);
+  for (const answer of ['1.0.0', { latest: '1.0.0' }]) for (const printed of [answer, [answer]]) assert.deepEqual(npmViewed(JSON.stringify(printed)), answer);
+  for (const nothing of ['', '\n', '[]', undefined]) assert.equal(npmViewed(nothing), undefined);
+  assert.throws(() => npmViewed('["1.0.0","1.1.0"]'), /one exact version/);
 });

@@ -209,7 +209,8 @@ let checks = 0;
     // The visual review's wider bars re-pinned charts and breaks: only a chart's gap width moved (80, was 150).
     // opf#1847: a chart that states colors or shown data labels gets a data record; the slides and charts keep their content.
     // The gap under the category names (c:lblOffset 0) re-pinned charts and breaks: one element more in a chart's category axis.
-    charts: '58aa0304fb961118d3b384d25d7c97438cb60db24fbf716cf8bfa31970f0435a',
+    // opf#1536: a chart without a legend and labels states its plot area too: one manual layout in chart1.xml.
+    charts: 'a629daacc7c7f3dbfd7b7735df22dee7726efc9e3780155d14248a2f0ac18bf4',
     // FR-20 (E5): the categories' written line breaks start new lines, so the plot's manual layout leaves them two lines (c:h 0.8446 to
     // 0.7973); nothing else in the deck moves.
     breaks: '344c81eeb57449440923b43954a32fe666b36e8478bb8b3bd0eb6966706efe3d',

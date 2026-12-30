@@ -423,9 +423,12 @@ function resolveDesign(presentation, slide, slideContext) {
   // LH-01: a layout's variant ranks between the slide's design and the deck's (core's resolved.layoutVariant, when it decides).
   const backgroundDefinition = drawnBackground([slideDesign, resolved.layoutVariant ? { variant: resolved.layoutVariant } : {}, deckDesign, theme]);
   const variables = presentation.variables ?? {};
+  // opf#2065: a see-through color is judged as the slide shows it, on white or on the color of a dark variant the design names.
+  const seeThrough = isPlainObject(backgroundDefinition) && backgroundDefinition.type !== "image" && (backgroundDefinition.opacity ?? 1) < 1;
   // A background reference sees only the scheme and the three accent roles; a picture or no background is the variant's bg1.
-  const backgroundColor = resolveBackground(backgroundDefinition, colorScheme, { colorScheme, colors: { primary: roles.primary, secondary: roles.secondary, accent: roles.accent }, variables }, roles.background);
+  const backgroundColor = resolveBackground(backgroundDefinition, colorScheme, { colorScheme, colors: { primary: roles.primary, secondary: roles.secondary, accent: roles.accent }, variables }, seeThrough ? "#FFFFFF" : roles.background);
   const darkBackground = composeOptions.darkBackground === true;
+  const shown = seeThrough && backgroundColor ? roles.background : backgroundColor;
 
   return {
     ...deckDesign,
@@ -437,10 +440,12 @@ function resolveDesign(presentation, slide, slideContext) {
     dimensions,
     variables,
     background: backgroundDefinition,
-    backgroundColor,
+    backgroundColor: shown,
+    // The color as authored, which is drawn with its opacity.
+    backgroundFill: backgroundColor,
     colors: {
       // The slide's drawn single-color background, else the variant's bg1 (a picture, gradient or none).
-      background: backgroundColor ?? roles.background,
+      background: shown ?? roles.background,
       surface: roles.surface,
       text: roles.text,
       mutedText: roles.textSecondary,
@@ -898,7 +903,15 @@ function renderResolvedSlide(resolved, slideIndex, options) {
   );
 }
 
+// opf#2065: a see-through background lies on the page, or on the color of a dark variant the design names, so its light text reads.
 function renderBackground(bound, width, height, options) {
+  const background = bound.design.background, ground = bound.design.roles.ground;
+  const drawn = renderBackgroundFill(bound, width, height, options);
+  if (bound.geometry.backgroundImage || !isPlainObject(background) || (background.opacity ?? 1) >= 1 || !ground || ground.toUpperCase() === "#FFFFFF") return drawn;
+  return `${tag("rect", { ...HIDDEN, x: 0, y: 0, width, height, fill: ground })}\n${drawn}`;
+}
+
+function renderBackgroundFill(bound, width, height, options) {
   const background = bound.design.background;
   // An image background (core SlideComposition.backgroundImage) fills the canvas and moves nothing.
   if (bound.geometry.backgroundImage) return renderBackgroundImage(bound.geometry.backgroundImage, bound, width, height, options);
@@ -943,7 +956,7 @@ function renderBackground(bound, width, height, options) {
     const runs=patternRuns(preset);
     const mark=runs?tag('path',{d:runs.map(run=>`M${run.x} ${run.y}h${run.width}v1h-${run.width}z`).join(''),fill:color,'shape-rendering':'crispEdges'}):'';
     if(!mark)reportDiagnostic({code:'unsupported-pattern',path:`${bound.path}.design.background.pattern.preset`,message:`Pattern ${preset} is not implemented by the SVG preview.`},options);
-    return tag('g',{...HIDDEN,opacity:background.opacity??1},tag('rect',{width,height,fill:bound.design.backgroundColor??bound.design.colors.background})+tag('defs',{},tag('pattern',{id,width:8,height:8,patternUnits:'userSpaceOnUse'},mark))+tag('rect',{width,height,fill:`url(#${id})`}));
+    return tag('g',{...HIDDEN,opacity:background.opacity??1},tag('rect',{width,height,fill:bound.design.backgroundFill??bound.design.colors.background})+tag('defs',{},tag('pattern',{id,width:8,height:8,patternUnits:'userSpaceOnUse'},mark))+tag('rect',{width,height,fill:`url(#${id})`}));
   }
   return tag("rect", {
     ...HIDDEN,
@@ -952,7 +965,7 @@ function renderBackground(bound, width, height, options) {
     width,
     height,
     opacity: isPlainObject(background) && background.type !== 'image' ? background.opacity ?? 1 : 1,
-    fill: bound.design.backgroundColor ?? bound.design.colors.background,
+    fill: bound.design.backgroundFill ?? bound.design.colors.background,
     ...traceAttrs(options, `${bound.path}.design.background`)
   });
 }
@@ -1110,14 +1123,14 @@ function slideChartPaint(bound) {
     const paint = imagePaint(overlay.color, bound, bound.design.colors.text);
     return { kind: "picture", overlay: { color: paint.color, opacity: paint.alpha * overlay.opacity } };
   }
-  const under = bound.design.backgroundColor ?? bound.design.colors.background, opacity = isPlainObject(background) ? background.opacity ?? 1 : 1;
+  const under = bound.design.backgroundFill ?? bound.design.colors.background, ground = bound.design.roles.ground, opacity = isPlainObject(background) ? background.opacity ?? 1 : 1;
   if (isPlainObject(background) && background.type === "gradient") {
     const stops = Array.isArray(background.gradient?.stops) ? background.gradient.stops : [];
-    return { kind: "gradient", stops: stops.map((stop, index) => ({ color: resolveBackgroundColor(stop.color, bound.design, bound.design.colors.background), position: stop.position ?? index / Math.max(1, stops.length - 1) })), opacity, under };
+    return { kind: "gradient", stops: stops.map((stop, index) => ({ color: resolveBackgroundColor(stop.color, bound.design, bound.design.colors.background), position: stop.position ?? index / Math.max(1, stops.length - 1) })), opacity, under: ground ?? under };
   }
   if (isPlainObject(background) && background.type === "pattern") {
     const marks = patternRuns(background.pattern?.preset) ? [resolveBackgroundColor(background.pattern?.foregroundColor, bound.design, bound.design.colors.text)] : [];
-    return { kind: "pattern", colors: [under, ...marks], opacity, under };
+    return { kind: "pattern", colors: [under, ...marks], opacity, under: ground ?? under };
   }
   return undefined;
 }

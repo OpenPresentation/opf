@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import { mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { npmEnvironment, packageManagerInvocation } from './package-manager.mjs';
+import { npmEnvironment, npmViewed, packageManagerInvocation } from './package-manager.mjs';
 import { registryBindings } from './registry-toolchain.mjs';
 
 /** The packages the consumer installs (the site's manifest lists these five), in manifest order. */
@@ -114,7 +114,7 @@ export function registryManifest(name, version, { run = spawnSync } = {}) {
   const result = run(invocation.command, invocation.args, { encoding: 'utf8', env: npmEnvironment(), maxBuffer: 64 * 1024 * 1024 });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`${name}@${version} is not on the registry: ${String(result.stderr ?? '').trim().split('\n')[0]}`);
-  const manifest = JSON.parse(result.stdout);
+  const manifest = npmViewed(result.stdout);
   if (manifest?.name !== name || manifest.version !== version) throw new Error(`npm view ${name}@${version} answered ${manifest?.name}@${manifest?.version}`);
   return manifest;
 }

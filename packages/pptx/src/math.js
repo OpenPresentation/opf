@@ -187,17 +187,29 @@ function pictured(xmlText) {
   });
 }
 
-/** A slide with PowerPoint's equations. `pictures`: relationship ids by object name. */
-export function writeMath(xmlText, equations, pictures = new Map()) {
+/**
+ * A fraction inside a line of text. Keynote draws it as large as one that stands alone, whatever size its letters have in the file, so it
+ * touches the lines above and below (Keynote 16.0, opf#2042).
+ */
+const inlineFraction = (object, equations) => [...object.matchAll(SIGNS)].some(([char]) => {
+  const equation = equations.get(char);
+  return equation && !equation.display && JSON.stringify(parseMath(equation.tex).node).includes('"k":"frac"');
+});
+/** What a reader must know for the equations; Keynote knows a14 and not cx1 (the namespace of PowerPoint's newer charts), so with both it shows the picture. */
+const NEEDS = `xmlns:a14="${A14}" Requires="a14"`, NEEDS_POWERPOINT = `xmlns:a14="${A14}" xmlns:cx1="http://schemas.microsoft.com/office/drawing/2015/9/8/chartex" Requires="a14 cx1"`;
+
+/** A slide with PowerPoint's equations. `pictures`: relationship ids by object name. `keynote`: a text with a fraction inside a line is its picture there. */
+export function writeMath(xmlText, equations, pictures = new Map(), keynote = false) {
   let id = Math.max(0, ...[...xmlText.matchAll(/<p:cNvPr\b[^>]*?\sid="(\d+)"/g)].map(match => Number(match[1])));
   return xmlText.replace(OBJECT, (object, kind) => {
     if (!SIGN.test(object)) return object;
     const picture = pictures.get(nameOf(object)), transform = /<a:xfrm\b[^>]*>[\s\S]*?<\/a:xfrm>/.exec(object)?.[0];
     const words = [...object.matchAll(/<a:t(?:\s[^>]*)?>([^<]*)<\/a:t>/g)].map(match => match[1]).join('').replace(SIGNS, char => { const equation = equations.get(char); return equation ? xml(mathToText(parseMath(equation.tex).node)) : char; });
-    const fallback = kind === 'sp' && picture !== undefined && transform
+    const pictured = kind === 'sp' && picture !== undefined && transform !== undefined;
+    const fallback = pictured
       ? `<p:pic><p:nvPicPr><p:cNvPr id="${++id}" name="${nameOf(object)}" descr="${words}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip xmlns:r="${R}" r:embed="${picture}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>${transform}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`
       : writeRuns(object, equations, true);
-    return `<mc:AlternateContent xmlns:mc="${MC}"><mc:Choice xmlns:a14="${A14}" Requires="a14">${alignMath(writeRuns(object, equations))}</mc:Choice><mc:Fallback>${fallback}</mc:Fallback></mc:AlternateContent>`;
+    return `<mc:AlternateContent xmlns:mc="${MC}"><mc:Choice ${keynote && pictured && inlineFraction(object, equations) ? NEEDS_POWERPOINT : NEEDS}>${alignMath(writeRuns(object, equations))}</mc:Choice><mc:Fallback>${fallback}</mc:Fallback></mc:AlternateContent>`;
   });
 }
 /** An equation that stands alone takes its side from its paragraph. */
@@ -394,7 +406,7 @@ export function readMath(entries, decodeText, encodeText) {
       }).join('');
     });
     // The whole object in an mc:AlternateContent (as OPF and PowerPoint write it), or the equation alone in its paragraph.
-    let next = source.replace(/<mc:AlternateContent\b[^>]*>\s*<mc:Choice\b[^>]*\bRequires="a14"[^>]*>((?:(?!<\/mc:Choice>)[\s\S])*)<\/mc:Choice>\s*(?:<mc:Fallback\b[^>]*?(?:\/>|>(?:(?!<\/mc:Fallback>)[\s\S])*<\/mc:Fallback>))?\s*<\/mc:AlternateContent>/g, (all, choice) => {
+    let next = source.replace(/<mc:AlternateContent\b[^>]*>\s*<mc:Choice\b[^>]*\bRequires="a14(?: cx1)?"[^>]*>((?:(?!<\/mc:Choice>)[\s\S])*)<\/mc:Choice>\s*(?:<mc:Fallback\b[^>]*?(?:\/>|>(?:(?!<\/mc:Fallback>)[\s\S])*<\/mc:Fallback>))?\s*<\/mc:AlternateContent>/g, (all, choice) => {
       if (!choice.includes('m:oMath')) return all;
       complete = true;
       const read = zone(choice);
@@ -475,7 +487,7 @@ export function raiseMath(deck, equations) {
 }
 
 /** Write the equations into the finished package. `picture(slide, box)` gives the PNG of an equation as the preview draws it, or undefined. */
-export async function attachMath(equations, slides, {read, write, add, picture}) {
+export async function attachMath(equations, slides, {read, write, add, picture, keynote}) {
   let pictures = false;
   for (const part of slides) {
     const source = read(part);
@@ -489,7 +501,7 @@ export async function attachMath(equations, slides, {read, write, add, picture})
       added.push(`<Relationship Id="${ids.get(name)}" Type="${R}/image" Target="../media/${media}"/>`);
       add(`ppt/media/${media}`, png);
     }
-    write(part, writeMath(source, equations, ids));
+    write(part, writeMath(source, equations, ids, keynote));
     if (!added.length) continue;
     pictures = true;
     const relationships = `ppt/slides/_rels/slide${number}.xml.rels`;

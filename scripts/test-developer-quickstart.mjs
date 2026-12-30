@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
-import {packageManagerInvocation} from './package-manager.mjs';
+import {npmViewed, packageManagerInvocation} from './package-manager.mjs';
 import {registryPlan} from './registry-plan.mjs';
 import {developerQuickstartInput} from './developer-quickstart-input.mjs';
 
@@ -63,7 +63,7 @@ try {
   // RR-63: from opf-render 0.16.0 its converters and font packages are optional peers, so the quickstart project installs the
   // ones this workflow uses (the base font pack, PNG and PDF), at the renderer's declared ranges, as docs/quickstart.md says.
   const render = installed.find((item) => item.name === '@openpresentation/opf-render');
-  const renderPeers = render ? JSON.parse((await run('npm', ['view', `${render.name}@${render.version}`, 'peerDependencies', 'peerDependenciesMeta', '--json'], {cwd: projectDir})).stdout || '{}') : {};
+  const renderPeers = render ? npmViewed((await run('npm', ['view', `${render.name}@${render.version}`, 'peerDependencies', 'peerDependenciesMeta', '--json'], {cwd: projectDir})).stdout) ?? {} : {};
   const QUICKSTART_PEERS = ['@expo-google-fonts/roboto', '@expo-google-fonts/roboto-mono', '@resvg/resvg-js', 'resvg-napi', 'pdf-lib', 'sharp'];
   const peerSpecs = QUICKSTART_PEERS.filter((name) => renderPeers.peerDependenciesMeta?.[name]?.optional && renderPeers.peerDependencies?.[name]).map((name) => `${name}@${renderPeers.peerDependencies[name]}`);
   const specs = [...installed.map((item) => `${item.name}@${item.version}`), ...peerSpecs];

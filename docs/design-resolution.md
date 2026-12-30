@@ -244,7 +244,9 @@ Which variant a slide has, from the most specific to the least (slide design, th
 1. a `variant`;
 2. a theme-slot background (`"dark1"`), which is the variant of that slot, so `design.background` stays a shorthand;
 3. a picture or gradient background with an `appearance` (`"dark"` or `"light"`), which is the `dark1` or `light1` variant. Without one a picture takes the appearance its recolor, opacity and overlay imply ([images](image-treatments.md)), and a gradient the one its stops imply (dark when light text reads better over all of them); when they imply none, only a variant of a less specific level can apply, and with none the slide counts as light, as before;
-4. any other background (a solid or pattern color) decides by luminance (dark below 0.179), as before.
+4. any other background (a solid or pattern color) decides by luminance (dark below 0.179), as before. A see-through one decides by the color it shows on white.
+
+A see-through background (`opacity` under 1 on a color, gradient or pattern) lies on white. Where the design names a dark variant, or the background says `appearance: "dark"`, it lies on that variant's `bg1` instead, so the light text reads. PowerPoint puts white behind every see-through background, so the export then writes the finished color.
 
 A layout record's `design.variant` (LH-01) is a default a gallery layout gives, and a background the author fixed beats it (LH-103; [decisions of the layout harvest](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/programs/layout-harvest/README.md)). From the most specific:
 

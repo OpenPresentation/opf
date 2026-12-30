@@ -584,9 +584,8 @@ function dataGroup(c, format, values, options) {
 
 // RR-54: a formatted horizontal axis (horizontal bars, the scatter X axis) can have end tick labels far wider than the margin the layout
 // leaves beside the plot (a General label is a few characters, a long format code is not). Pull the plot in until the first and
-// last labels, centered on their ticks, stay inside the chart, and lay the ticks out again for the new width. Only formatted axes call it,
-// or one in powers of ten,
-// so another General axis keeps its placement.
+// last labels, centered on their ticks, stay inside the chart, and lay the ticks out again for the new width. Only formatted axes and
+// axes with grouped thousands (opf#2083, `group`) or in powers of ten call it, so any other General axis keeps its placement.
 function insetForEndLabels(c, x, width, format, scaleFor, group) {
   const left = c.box.x + c.pad, right = c.box.x + c.box.width - c.pad;
   let scale = scaleFor(width);
@@ -1055,9 +1054,8 @@ function renderCategoryChart(c, spec) {
     const tickWidth = Math.max(values.width(formatTick(dataMax, percent, valueFormat, tickGroup, c.language)), values.width(formatTick(dataMin, percent, valueFormat, tickGroup, c.language)), values.width("100%")) + fontPx;
     const scaleFor = (w) => categoryScale(c, dataMin, dataMax, w, tickWidth, percent);
     scale = scaleFor(width);
-    // RR-54: a formatted value axis keeps its end labels inside the chart. OPF 0.41: so does one in powers of ten, whose last label is the
-    // widest; PowerPoint moves a plot that leaves no room for it, and a reference line would miss its value.
-    if ((valueFormat !== undefined || scale.log && !hidden) && !percent) ({ x, width, scale } = insetForEndLabels(values, x, width, valueFormat, scaleFor, tickGroup));
+    // RR-54: a formatted value axis keeps its end labels inside the chart, and one with grouped thousands (opf#2083) or in powers of ten.
+    if ((valueFormat !== undefined || ((tickGroup || scale.log) && !hidden)) && !percent) ({ x, width, scale } = insetForEndLabels(values, x, width, valueFormat, scaleFor, tickGroup));
     const aligned = c.alignedRows?.centers.length === count ? c.alignedRows : undefined;
     plot = aligned ? { x, y: aligned.top, width, height: Math.max(1, aligned.bottom - aligned.top) } : { x, y: top, width, height: Math.max(1, bottom - top) };
     // LH-125: a horizontal stacked bar chart draws its plot where core pinned it (its names stand in a row above); the PPTX export pins the same.
