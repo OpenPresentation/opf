@@ -166,14 +166,27 @@ const IMPORT_DASHES = Object.fromEntries(Object.entries(PRESET_DASH_VALUES).map(
 const dashOf = line => { const name = IMPORT_DASHES[line?.['a:prstDash']?.val]; return name === undefined || name === 'solid' ? undefined : name; };
 const hollowShape = shape => shape?.['a:noFill'] !== undefined && shape['a:ln'] !== undefined && shape['a:ln']['a:noFill'] === undefined;
 
-// The first trendline of a series; `type` is the chart's, which may take none.
-function readTrendline(line, type, xy) {
+const SLOT_NAMES = {tx1: 'text', bg1: 'background', dk1: 'dark1', lt1: 'light1', dk2: 'dark2', lt2: 'light2', tx2: 'dark2', bg2: 'light2'};
+/** The color of an `a:solidFill` without transforms: a slot or role of the theme, or a hex color. */
+function plainColor(fill) {
+  const [name, color] = Object.entries(fill ?? {}).find(([key]) => /^a:(?:schemeClr|srgbClr)$/.test(key)) ?? [];
+  if (!color || Object.keys(color).some(key => key.startsWith('a:'))) return undefined;
+  if (name === 'a:srgbClr') return /^[\da-f]{6}$/i.test(color.val ?? '') ? `#${color.val.toUpperCase()}` : undefined;
+  return SLOT_NAMES[color.val] ?? (/^accent[1-6]$/.test(color.val ?? '') ? color.val : undefined);
+}
+
+// The first trendline of a series; `type` is the chart's, which may take none. A color or width is stated where it is not the one OPF draws:
+// the series' own color (over bars and areas the text color) and 1.5 points.
+function readTrendline(line, type, xy, shape, scale, filled) {
   const kind = Object.keys(TRENDLINES).find(name => TRENDLINES[name] === (line?.['c:trendlineType']?.val ?? 'linear'));
   if (!line || !kind || !chartSeriesStyles({type, series: [{name: 'A', trendline: kind}]}, ['A'], [])?.[0]?.trendline) return undefined;
   const number = name => { const value = Number(line[`c:${name}`]?.val); return Number.isFinite(value) && value > 0 ? value : undefined; };
   const order = kind === 'polynomial' ? number('order') : undefined, period = kind === 'moving-average' ? number('period') : undefined, forward = xy ? number('forward') : undefined, backward = xy ? number('backward') : undefined;
   const stroke = line['c:spPr']?.['a:ln'], dash = stroke?.['a:noFill'] !== undefined ? 'none' : dashOf(stroke) ?? (stroke?.['a:prstDash']?.val === 'solid' ? 'solid' : undefined);
-  const stated = {...(order === undefined || order === 2 ? {} : {order}), ...(period === undefined || period === 2 ? {} : {period}), ...(forward ? {forward} : {}), ...(backward ? {backward} : {}), ...(dash === undefined || dash === 'dash' ? {} : {stroke: dash === 'none' ? 'none' : {dash}})};
+  const color = plainColor(stroke?.['a:solidFill']), width = Math.round(Number(stroke?.w ?? NaN) / (EMU * scale) * 100) / 100;
+  const series = [shape?.['a:ln']?.['a:solidFill'], shape?.['a:solidFill']].map(plainColor);
+  const look = dash === 'none' ? 'none' : {...(color === undefined || filled && color === 'text' || series.includes(color) ? {} : {color}), ...(width > 0 && Math.abs(width - CHART_TRENDLINE_WIDTH) > 0.05 ? {width} : {}), ...(dash === undefined || dash === 'dash' ? {} : {dash})};
+  const stated = {...(order === undefined || order === 2 ? {} : {order}), ...(period === undefined || period === 2 ? {} : {period}), ...(forward ? {forward} : {}), ...(backward ? {backward} : {}), ...(look === 'none' || Object.keys(look).length ? {stroke: look} : {})};
   return Object.keys(stated).length ? {type: kind, ...stated} : kind;
 }
 
@@ -184,7 +197,7 @@ function readTrendline(line, type, xy) {
  * the plotted c:ser as `{ser, name, line}`, `axisIds` the ids of the first chart group's axes, `categories` the row labels, `xy` a scatter or
  * bubble chart, `markers` a type that draws them on its lines.
  */
-export function chartStyleFromClassic(plotArea, {series: plotted, axisIds, categories, xy = false, markers = false, smooth = () => false, type = ''}) {
+export function chartStyleFromClassic(plotArea, {series: plotted, axisIds, categories, xy = false, markers = false, smooth = () => false, type = '', scale = 1}) {
   const all = ['c:catAx', 'c:dateAx', 'c:valAx'].flatMap(name => asArray(plotArea?.[name])), [category, value] = axisIds.map(id => all.find(axis => axis?.['c:axId']?.val === id));
   const shown = axis => axis !== undefined && (axis['c:delete'] === undefined || ['0', 'false'].includes(axis['c:delete']?.val));
   const logged = (axis, name) => axis?.['c:scaling']?.['c:logBase'] !== undefined && chartAxisLogged({type, axes: {[name]: {scale: 'log'}}}, name), axes = {};
@@ -221,7 +234,7 @@ export function chartStyleFromClassic(plotArea, {series: plotted, axisIds, categ
       if (symbol === 'square' || symbol === 'diamond') entry.marker = symbol;
     } else if (hollowShape(shape)) Object.assign(entry, {fill: 'none', ...(dashOf(shape['a:ln']) ? {stroke: {dash: dashOf(shape['a:ln'])}} : {})});
     if (label && categories.indexOf(label) === forecast && !(line ? entry.stroke : entry.fill)) entry.forecastFrom = label;
-    const trendline = readTrendline(asArray(ser['c:trendline'])[0], type, xy);
+    const trendline = readTrendline(asArray(ser['c:trendline'])[0], type, xy, shape, scale, !line && !xy);
     if (trendline) entry.trendline = trendline;
     if (Object.keys(entry).length) series.push({name, ...entry});
   }

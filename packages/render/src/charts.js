@@ -1279,7 +1279,8 @@ function drawBars(c, spec, series, stacks, { plot, band, at, horizontal, scale, 
     drawErrorBars(c, j, { value: (i) => stacks[j][i]?.to ?? null, place: (i, v) => horizontal ? [at(v), middle(i)] : [middle(i), at(v)] });
   });
   series.forEach((s, j) => {
-    const middle = geometry.offset + chartBarSeriesOffset(geometry, j, series.length, !horizontal && rtl(c)) + geometry.width / 2, limits = (value) => at(Math.min(scale.max, Math.max(scale.min, value)));
+    // PowerPoint runs it through the middle of each category, also where several series share one (measured in 16.0).
+    const middle = band / 2, limits = (value) => at(Math.min(scale.max, Math.max(scale.min, value)));
     drawTrendline(c, s.index ?? j, s.values.flatMap((value, i) => value === null ? [] : [[i + 1, value]]), (x, y) => horizontal ? [limits(y), between(rowTop, x - 1) + middle] : [limits(y), plot.x + between(categorySlot, x - 1) * band + middle].reverse(), Boolean(scale.log));
   });
   // RR-35: data labels sit on top of every bar.

@@ -21,6 +21,13 @@ const log = texts(draw({type: 'line', axes: {value: {scale: 'log', labels: {font
 for (const label of ['1', '10', '100']) assert.ok(log.includes(label), `${label}: ${log}`);
 
 const trend = trendline => draw({type: 'column', series: [{name: 'A', ...(trendline ? {trendline} : {})}], data: {columns: ['M', 'A'], rows: [['Jan', 20], ['Feb', 28], ['Mar', 25], ['Apr', 34]]}});
+// Over grouped bars the trendline of every series runs through the middle of the categories, as in PowerPoint.
+{
+  const svg = draw({type: 'column', series: [{name: 'A', trendline: 'linear'}, {name: 'B', trendline: 'linear'}], data: {columns: ['M', 'A', 'B'], rows: [['Jan', 20, 30], ['Feb', 28, 22], ['Mar', 25, 41]]}});
+  const starts = [...svg.matchAll(/<path d="M ([\d.]+) [\d.]+ L ([\d.]+) [\d.]+"[^>]*stroke-dasharray/g)].map(([, from, to]) => [from, to]);
+  assert.equal(starts.length, 2);
+  assert.deepEqual(starts[0], starts[1]);
+}
 for (const type of ['linear', 'exponential', 'logarithmic', 'polynomial', 'power', 'moving-average']) assert.ok(count(trend(type), /stroke-dasharray/g) > count(trend(), /stroke-dasharray/g), type);
 
 const morph = {name: 'M', design: {transition: 'morph'}, slides: [{title: 'Plan', text: 'Stores'}, {title: 'More', text: 'Stores'}]};

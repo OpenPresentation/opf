@@ -71,6 +71,12 @@ for (const type of ['100pct-stacked-line', '100pct-stacked-line-with-markers']) 
   const {xml, back} = await trip({type: 'scatter', data: {columns: ['P', 'X', 'Y'], rows: [['a', 2, 2], ['b', 3, 4], ['c', 5, 7]]}, series: [{name: 'Y', trendline: {type: 'linear', forward: 3, backward: 1}}]});
   assert.match(xml, /<c:forward val="3"\/><c:backward val="1"\/>/);
   assert.deepEqual(back.series[0].trendline, {type: 'linear', forward: 3, backward: 1});
+  // A trendline keeps a color and a width of its own; those OPF draws anyway are not stated.
+  const own = {type: 'linear', stroke: {color: 'accent2', width: 4, dash: 'solid'}};
+  for (const type of ['line', 'column']) {
+    const {back: styled} = await trip({type, data, series: [{name: 'A', trendline: own}]});
+    assert.deepEqual(styled.series[0].trendline, own, type);
+  }
 }
 
 // 6. A table that names a built-in style and brings no definition. Medium Style 2 - Accent 1 has a filled first row and tinted rows.
