@@ -1,5 +1,6 @@
 // What a slide looks like, read from OPF's own drawing of it: where each line of text stands and in what type, the panels behind blocks,
 // and the parts that only a picture can keep. Internal module of the Marp, Slidev and reveal.js writers.
+import type { RevealEffect, RevealPlace } from "../reveals.js";
 import { cssColor } from "./css.js";
 import { type HtmlElement, type HtmlNode, HtmlTree, elementsOf, isElement, outerHtml, textOf } from "./html.js";
 
@@ -34,6 +35,7 @@ export interface DrawnLine {
 }
 export interface Panel { box: Box; fill?: string; opacity?: number; stroke?: string; strokeWidth: number; dashed?: boolean; radius: number }
 
+const own = (value: object, key: string): boolean => Object.hasOwn(value, key);
 const number = (value: string | undefined, or = 0): number => { const found = Number.parseFloat(value ?? ""); return Number.isFinite(found) ? found : or; };
 const paint = (value: string | undefined): string | undefined => (value && value !== "none" ? cssColor(value) : undefined);
 
@@ -43,6 +45,31 @@ export function readDrawing(svg: string): HtmlElement {
   tree.html(svg, 0, true);
   return tree.root.children.find((node): node is HtmlElement => isElement(node) && node.name === "svg") ?? tree.root;
 }
+/** The same tree without the groups that hold what waits for a click: what stood in one says so itself. */
+export function unwrapped(node: HtmlElement, place?: { step: string; effect: string }): HtmlElement {
+  const children = node.children.flatMap((child): HtmlNode[] => {
+    if (!isElement(child)) return [child];
+    const step = child.attrs["data-opf-reveal"];
+    if (step === undefined) return [unwrapped(child, place)];
+    return unwrapped({ ...child, attrs: {} }, { step, effect: child.attrs["data-opf-effect"] ?? "fade" }).children;
+  });
+  return { ...node, attrs: place && !own(node.attrs, "data-opf-wait") ? { ...node.attrs, "data-opf-wait": place.step, "data-opf-wait-effect": place.effect } : node.attrs, children };
+}
+/** The clicks that parts of these nodes wait for. */
+export function waitsIn(nodes: readonly HtmlElement[]): RevealPlace[] {
+  const found = new Map<number, RevealPlace>();
+  for (const node of nodes) for (const { attrs } of [node, ...elementsOf(node)]) if (attrs["data-opf-wait"]) found.set(Number(attrs["data-opf-wait"]), { step: Number(attrs["data-opf-wait"]), effect: attrs["data-opf-wait-effect"] as RevealEffect });
+  return [...found.values()].sort((a, b) => a.step - b.step);
+}
+/** What of a drawn part comes with the clicks `keeps` names (0: there from the start), in the groups that place it. */
+export function layerOf(node: HtmlElement, keeps: (step: number) => boolean): HtmlElement | undefined {
+  const inner = node.children.filter(isElement);
+  if (node.name === "defs" || node.name === "style") return node;
+  if (node.name !== "g" || !inner.length || !inner.some((child) => [child, ...elementsOf(child)].some(({ attrs }) => attrs["data-opf-wait"] !== node.attrs["data-opf-wait"]))) return keeps(Number(node.attrs["data-opf-wait"] ?? 0)) ? node : undefined;
+  const children = inner.flatMap((child) => layerOf(child, keeps) ?? []);
+  return children.some((child) => child.name !== "defs" && child.name !== "style") ? { ...node, children } : undefined;
+}
+
 export const pathOf = (node: HtmlElement): string | undefined => node.attrs["data-opf-path"] ?? node.attrs["data-opf-step-path"] ?? node.attrs["data-opf-arrangement-path"] ?? node.attrs["data-opf-image-callout"] ?? node.attrs["data-opf-surface"];
 export const within = (path: string | undefined, root: string): boolean => path !== undefined && (path === root || path.startsWith(`${root}.`));
 

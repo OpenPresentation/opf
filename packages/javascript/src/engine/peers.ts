@@ -87,7 +87,7 @@ export interface RenderModule {
 	toSvg(presentation: unknown, slide: number, options?: Record<string, unknown>): string;
 	/** One slide with the places of its parts, and the deck as it is drawn: what a Marp, Slidev or reveal.js deck is written from. */
 	drawSlide?(presentation: unknown, slide: number, options?: Record<string, unknown>): unknown;
-	resolvePresentation?(presentation: unknown, options?: Record<string, unknown>): unknown;
+	resolvePresentation?(presentation: unknown, options?: Record<string, unknown>, select?: { slides?: number[] }): unknown;
 	/** One SVG slide as PNG. */
 	toPng(svg: string, options?: Record<string, unknown>): Promise<Uint8Array>;
 	toPng(svgs: string[], options?: Record<string, unknown>): Promise<Uint8Array[]>;

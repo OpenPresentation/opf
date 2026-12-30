@@ -53,14 +53,16 @@ Two functions of `@openpresentation/opf` keep comments in place:
 ## PowerPoint files and other exports
 
 **An export leaves comments out**, so that review notes and email addresses do not reach an audience by accident. A web page, its
-offline package, a PDF, pictures, a video, a LibreOffice file and a Marp, Slidev or reveal.js deck never have them, and neither does a PowerPoint template ([what each format keeps](export-formats.md)). A PowerPoint export reports how many it left out
-(`comments-omitted`), and writes them when asked:
+offline package, pictures, a video and a Marp, Slidev or reveal.js deck never have them ([what each format keeps](export-formats.md)).
+PowerPoint, LibreOffice and PDF files can, and so can a PowerPoint template that keeps its slides. The export reports how many it left out (`comments-omitted`), and writes them when asked:
 
 ```bash
 opf convert deck.opf.json review.pptx --comments
+opf convert deck.opf.json review.odp --comments
+opf convert deck.opf.json review.pdf --comments
 ```
 
-In code that is `comments: true` for `convert` and opf-pptx's `toPptx`. They are PowerPoint's own comments, with
+In code that is `comments: true` for `convert`, opf-pptx's `toPptx` and opf-odp's `toOdp`. In PowerPoint they are PowerPoint's own comments, with
 replies and the resolved mark, on the object they are about:
 
 - PowerPoint has no comment about a whole deck, so that one goes on the first slide.
@@ -69,6 +71,9 @@ replies and the resolved mark, on the object they are about:
 - PowerPoint numbers its comments itself, so an `id` does not come back from a PowerPoint file.
 - PowerPoint wants a date, so a comment without `created` shows 1 January 1980 there.
 - In a pictures-only file (`--as images`) every comment is on its slide.
+
+In LibreOffice they are LibreOffice's own comments, each reply after the comment it answers. Email addresses are not written. In a PDF each comment is a small marker in the
+free space beside the block it is about. The note that opens from it holds the comment and its replies.
 
 Importing a PowerPoint file reads its comments, whoever made the file, in the current form and in the older one. The comment on
 an object goes to the block that object became. The comment on a title, or on an object that is no block, goes to the slide.

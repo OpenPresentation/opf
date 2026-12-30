@@ -1,5 +1,6 @@
 // toReveal: an OPF deck as a reveal.js page. Internal module of `@openpresentation/opf/reveal`.
 import type { Obj } from "../convert/shared.js";
+import type { RevealPlace } from "../reveals.js";
 import type { Presentation } from "../types.js";
 import { escapeHtml } from "./page.js";
 import { fromReveal } from "./reveal-read.js";
@@ -25,17 +26,20 @@ export function toReveal(presentation: Presentation | Record<string, unknown>, o
   const folder = `${options?.name ?? "slides"}-media/`, path = options?.revealPath?.replace(/\/+$/, "");
   return compose(presentation, options, {
     name: "reveal", markdown: false, frames: true, mermaid: false, folder, address: folder, hides: true,
+    steps: { wrap: (content, place) => `<div${fragment(place)}>\n${content}\n</div>`, point: fragment },
     slideLink: (_number, id) => `#/${id}`,
     read: (text) => fromReveal(text, { validate: false }),
     write: (deck, kept) => ({ text: write(deck, kept, path) }),
   } satisfies Tool, "toReveal");
 }
 
+/** The attributes of what comes with a click. */
+const fragment = ({ step, effect }: RevealPlace): string => ` class="fragment${effect === "wipe" ? " custom wipe" : effect === "appear" ? " at-once" : ""}" data-fragment-index="${step - 1}"`;
 const TRANSITIONS: Record<string, string> = { fade: "fade", push: "slide", wipe: "slide", cover: "slide" };
 const attribute = (text: string): string => escapeHtml(text).replaceAll('"', "&quot;");
 
 function write(deck: Composed, kept: { deck: Obj; slides: (Obj | undefined)[] }, path: string | undefined): string {
-  const { slides, width, height, rtl } = deck, about = facts(deck.presentation), code = slides.some(({ page }) => page.body.includes("<pre>"));
+  const { slides, width, height, rtl } = deck, about = facts(deck.presentation), code = slides.some(({ page }) => page.body.includes("<pre>")), uses = (name: string) => slides.some(({ page }) => page.body.includes(`class="fragment${name}"`));
   const file = (name: string) => (path === undefined ? `"${NETWORK}/${name}" integrity="sha384-${HASHES[name]}" crossorigin="anonymous"` : `"${attribute(path)}/${name}"`);
   const css = [
     deck.fontFaces,
@@ -49,6 +53,8 @@ function write(deck: Composed, kept: { deck: Obj; slides: (Obj | undefined)[] },
     ".reveal section sup { vertical-align: super; }",
     ".reveal section sub { vertical-align: sub; }",
     ".reveal section > header.opf, .reveal section > footer.opf { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: visible; white-space: nowrap; }",
+    ...(uses(" at-once") ? [".reveal .fragment.at-once { transition: none; }"] : []),
+    ...(uses(" custom wipe") ? [`.reveal .fragment.wipe { clip-path: inset(0 ${rtl ? "0 0 100%" : "100% 0 0"}); transition: clip-path 0.5s; }`, ".reveal .fragment.wipe.visible { clip-path: inset(-8px); }"] : []),
     sheet(deck.shared, ".reveal .slides section"),
     ...deck.own.map((rules, index) => sheet(rules, `.reveal .slides section.slide${index + 1}`)),
   ].filter(Boolean).join("\n");

@@ -58,13 +58,13 @@ opf/math-invalid  /slides/0/math  The equation cannot be drawn: OPF does not kno
 | Slides, `.pdf`, `.png`, `.html`, video | The equation, drawn in STIX Two Math. A screen reader hears it in words |
 | PowerPoint | A PowerPoint equation you can edit there, in Cambria Math. It looks a little different and is up to a third taller |
 | Programs that show no PowerPoint equations, such as LibreOffice | In a `.pptx`: a picture of the text with its equations, in a list one picture for each line that has one. In a table: the equation in words, such as "1/c". A file that such a program saves again keeps only the picture |
-| LibreOffice's own `.odp` | The equation as a drawn shape |
+| LibreOffice's own `.odp` | A LibreOffice Math equation that you can edit, in the text or alone |
 | Marp, Slidev | `$…$` in the text, which they set themselves; an equation that stands alone is a picture |
 | reveal.js | The drawn equation |
 
 [What each file format keeps](export-formats.md) has the same for reveals, comments and locks.
 
-Opening a PowerPoint file reads its equations as `math`, also from files that OPF did not write. Spaces that draw nothing can go: `c = 0.02` comes back as `c=0.02`. What OPF cannot write in LaTeX comes in as words, and the import says so (`math-equation-flattened`).
+Opening a PowerPoint or LibreOffice file reads its equations as `math`, also from files that OPF did not write. Spaces that draw nothing can go: `c = 0.02` comes back as `c=0.02`. What OPF cannot write in LaTeX comes in as words, and the import says so (`math-equation-flattened`).
 
 ## In code
 

@@ -18,6 +18,7 @@ import { deckNames } from "../variables.js";
 import { type SlideSelection, parseSlideSelection } from "../slide-selection.js";
 import { deckStemOr, padNumber } from "./names.js";
 import { type Diagnostic, type Drawing, type FontsHandle, ODP_PACKAGE, type OdpModule, PPTX_PACKAGE, type Peer, type PptxModule, RENDER_PACKAGE, missingPeerFrom, requirePptxOptions, templateFunction } from "./peers.js";
+import { omittedComments, pageComments } from "./page-comments.js";
 import { type Reporter, reportThrown } from "./reporter.js";
 import { type SlideToolFormat, isSlideTool } from "./slide-tool-names.js";
 import { createZip } from "./zip.js";
@@ -28,6 +29,10 @@ export const EXPORT_FORMATS: readonly ExportFormat[] = ["svg", "png", "pdf", "pp
 export const isPowerPoint = (format: string): format is "pptx" | "potx" => format === "pptx" || format === "potx";
 /** The presentation files: the whole deck in the form its own program edits, hidden slides included. A Marp, Slidev or reveal.js deck has files beside it. */
 export const isPresentationFile = (format: string): format is "pptx" | "potx" | "odp" | SlideToolFormat => isPowerPoint(format) || format === "odp" || isSlideTool(format);
+/** The outputs that take the deck's review comments, for messages and for the check of the `comments` option. */
+export const COMMENT_FORMATS = "pptx, odp, pdf (not raster) and potx with its slides kept";
+export const takesComments = (format: string, options: { raster?: unknown; templateSlides?: unknown }): boolean =>
+	format === "pptx" || format === "odp" || (format === "pdf" && !options.raster) || (format === "potx" && options.templateSlides === "keep");
 /** How an SVG carries its text (RR-74): the faces the slide uses embedded (`fonts`, the default), none (`system`) or glyph outlines (`paths`). */
 export type ExportText = "fonts" | "system" | "paths";
 export const EXPORT_TEXT: readonly ExportText[] = ["fonts", "system", "paths"];
@@ -127,9 +132,9 @@ export interface ExportOptions {
 	/** `potx`: what becomes of the deck's slides. `none` (the default) leaves them out and opens on an empty title slide; `keep` keeps them in the template. */
 	templateSlides?: "none" | "keep";
 	/**
-	 * `pptx`: write the deck's `comments` as PowerPoint comments, with their replies and resolved marks. Off by default, because a file
-	 * that leaves the team should carry no review notes: the export then says how many it left out (`comments-omitted`). No other format
-	 * has them.
+	 * `pptx`, `potx` with `templateSlides: "keep"`, `odp` and `pdf` (not `raster`): write the deck's `comments` as the comments of
+	 * PowerPoint or LibreOffice, or as notes in the PDF, with their replies and resolved marks. Off by default, because a file that leaves
+	 * the team should carry no review notes: the export then says how many it left out (`comments-omitted`). No other format has them.
 	 */
 	comments?: boolean;
 	/**
@@ -323,7 +328,7 @@ export function resolveExportOptions(options: ExportOptions): ResolvedExportOpti
 	if (embedFonts !== undefined && !isPowerPoint(format) && !isSlideTool(format)) throw invalid("embedFonts applies to formats pptx, potx, marp, slidev and reveal.");
 	if (options.revealPath !== undefined && (format !== "reveal" || typeof options.revealPath !== "string" || !options.revealPath)) throw invalid("revealPath applies to format reveal: the folder or address where reveal.js is.");
 	if (options.comments !== undefined && typeof options.comments !== "boolean") throw invalid("comments must be true or false.");
-	if (options.comments && format !== "pptx") throw invalid("comments applies to format pptx: no other format has the deck's comments.");
+	if (options.comments && !takesComments(format, options)) throw invalid(`comments applies to ${COMMENT_FORMATS}: no other output has the deck's comments.`);
 	if (as !== undefined && format !== "pptx") throw invalid("as applies to format pptx.");
 	if (templateSlides !== undefined && format !== "potx") throw invalid("templateSlides applies to format potx.");
 	// A pictures-only PPTX has no text, fonts, charts or source records: the options that shape them do not apply.
@@ -635,6 +640,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 				// The parts of a slide that OpenDocument has no object for are drawn by the renderer the preview uses.
 				rasterize: async (svg: string) => new Uint8Array(await renderer.render.module.toPng(svg, { scale: 2, background: "rgba(0, 0, 0, 0)", fonts: handle })),
 				onDiagnostic: (diagnostic: Diagnostic) => reporter.add("odp", diagnostic),
+				...(options.comments ? { comments: true } : {}),
 				catalogs,
 				...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size,
 				...(date ? { date } : {}),
@@ -654,6 +660,8 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 		}
 
 		if (format === "html" || format === "mp4") {
+			const unwritten = omittedComments(presentation, format);
+			if (unwritten) reporter.add(format, unwritten);
 			const shared = {
 				// The page splits an overfull slide itself, into steps of that slide; a deck that was paginated is drawn as it is.
 				presentation: options.paginate === true ? deck : presentation, continuation: options.paginate !== true && options.paginate !== false,
@@ -692,14 +700,19 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 		if (format === "pdf") {
 			const mode = options.raster ? "raster" : "vector";
 			const title = deckNames(deck).name;
+			const notes = options.comments ? pageComments(deck, selected, renderer, svgOptions) : undefined;
+			const left = omittedComments(deck, format, notes?.left);
+			if (left) reporter.add("pdf", left);
 			const bytes = await renderer.render.module.toPdf(
 				svgs.map((item) => item.svg),
-				{ fonts: handle, scale, ...(await pictureTextFamily(deck, handle, catalogs)), ...(options.raster ? { raster: true } : {}), ...(mode === "vector" && title ? { metadata: { title } } : {}), onDiagnostic: (diagnostic: Diagnostic) => reporter.add("pdf", diagnostic) },
+				{ fonts: handle, scale, ...(await pictureTextFamily(deck, handle, catalogs)), ...(notes?.comments.some((page) => page.length) ? { comments: notes.comments } : {}), ...(options.raster ? { raster: true } : {}), ...(mode === "vector" && title ? { metadata: { title } } : {}), onDiagnostic: (diagnostic: Diagnostic) => reporter.add("pdf", diagnostic) },
 			);
 			return run({ files: [{ name: `${stem}.pdf`, type: MEDIA.pdf, bytes, pages: svgs.length, slides: selected }], pdf: { mode } });
 		}
 
 		// svg or png: one file per slide, or one zip.
+		const unwritten = omittedComments(deck, format);
+		if (unwritten) reporter.add("render", unwritten);
 		const items: ExportFile[] = [];
 		// All slides in one call, so the renderer draws several at a time.
 		const pngs = format === "png" ? await renderer.render.module.toPng(svgs.map((item) => item.svg), { fonts: handle, scale, ...(await pictureTextFamily(deck, handle, catalogs)) }) : [];

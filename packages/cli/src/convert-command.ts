@@ -94,7 +94,8 @@ Flags, each only where its format is involved (otherwise exit 2):
                                                   whole, so PowerPoint shows them where they are not installed; a licensed
                                                   font (Aptos, Calibri) is never embedded (font-not-embedded names an open one
                                                   that could not be). none: embed no font, as earlier releases did
-                   --comments                     write the deck's comments as PowerPoint comments, with their replies. Without it
+                   --comments                     write the deck's comments, with their replies: as comments of PowerPoint or LibreOffice (.pptx,
+                                                  .odp, .potx with its slides kept) or as notes in a .pdf that is not --raster. Without it
                                                   they are left out and the report says how many (comments-omitted)
                    --reader <powerpoint|keynote>  the application the file is for. powerpoint (the default) sets nothing.
                                                   keynote sets --typefaces safe --slide-numbers static --smart-art shapes
