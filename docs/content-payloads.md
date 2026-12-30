@@ -140,7 +140,7 @@ A `model` is a 3D model from a file. It is a string (the file) or an object:
 | Output | Shows |
 | --- | --- |
 | Web page (`opf convert deck.opf.json deck.html`), the web player and the editor's presenter with `models` | The live model: drag, pinch or arrow keys turn it, Ctrl and the wheel zoom, and buttons take it apart and reset the view. |
-| PowerPoint | A real 3D model that turns by hand, with Morph between two slides that share it (not after a slide that took it apart: PowerPoint would put it together with a jump) and the labels as shapes. `apart` plays when each part has a bone of its own in the file; otherwise the slide has a picture of the parts. `spin` is not written. Older programs show the still picture. |
+| PowerPoint | A real 3D model that turns by hand, with Morph between two slides that share it (not after a slide that took it apart: there the whole model fades in when the deck asks for `morph`) and the labels as shapes. `apart` plays when each part has a bone of its own in the file; otherwise the slide has a picture of the parts. `spin` is not written. Older programs show the still picture. |
 | PDF, PNG, SVG, `.odp`, the editor's canvas and thumbnails | A still picture drawn from the file, from the same side and with the same light. It shows the model taken apart when `apart` is set. A label whose part is out of sight is left out and reported (`model-label-hidden`). |
 
 Without the file, the `preview` or a sign with the model's name stands there (`model-not-drawn`). PowerPoint files come back with the model as it was written, and with what was changed in PowerPoint: the side it is seen from, the words of a label and the description.
