@@ -65,7 +65,7 @@ import {unwrapQuote, attachQuoteTags, quoteManifest, importQuoteGroups, quotePho
 import {attachFurnitureTags, furnitureManifest, importFurniture, logoShape, staticDateFallback, stampFurnitureImageKeys} from './furniture-provenance.js';
 import {restoreRunColors} from './run-colors.js';
 import {followOwnText, followSignal, followStyles, inheritPlainBackgrounds, pinChartLabels, pinTableStyle, pinToGrounds, withDerivedColors} from './color-map-follow.js';
-import {curvedTexts, exportedShape, lostTextShape, reportDropped, overlayGroups, pictureShadow, importNativeShape, importNativeConnectors, importOverlayPicture, loadShapeGeometry, nativeColorResolver, nativeShapeNames, readDrawnShapes, settleLayers, shapeAlign, shapeRole, shapeText, readColor} from './shape-import.js';
+import {curvedTexts, drawsLook, exportedShape, lostTextShape, reportDropped, overlayGroups, pictureShadow, importNativeShape, importNativeConnectors, importOverlayPicture, loadShapeGeometry, nativeColorResolver, nativeShapeNames, readDrawnShapes, settleLayers, shapeAlign, shapeRole, shapeText, readColor} from './shape-import.js';
 import {assembleOverlayShapes, restoreShapes} from './shape-restore.js';
 import {joinWrappedText, rejoinDetachedSpace} from './content-topology.js';
 import {restoreEntryIds, usedIdsOf} from './entry-ids.js';
@@ -1866,14 +1866,15 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   const plainText=importPlainTextGroups(shapes,paragraphs,relationships,entries,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`}),readBody);
   const timelines=importTimelineGroups(shapes,paragraphs,relationships,entries,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`}),readBody, slideTheme);
   // LH-108 to LH-110: a chart's value list, stacked names and reference marks are its defaults, not content.
-  const chartMarks=importChartMarks(shapes,relationships,entries,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`}));
+  const generatedTextOf=index=>(paragraphs[index]??[]).map(paragraph=>paragraph.text??'').join('\n');
+  const chartMarks=importChartMarks(shapes,relationships,entries,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`}),generatedTextOf);
   const referenceContext={scale:Math.min(dimensions.widthInches,dimensions.heightInches)*96/720,colors:slideTheme};
   // RR-105: a chart part is untrusted input; one the overlay reader cannot parse leaves every overlay an ordinary drawing.
   let referenceOverlays;
   try{referenceOverlays=importReferenceOverlays(shapes,asArray(tree?.['p:graphicFrame']),relationships,entries,{...referenceContext,slideXml:decodeText(entries[slidePath]),report:diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`})});}
   catch(error){if(error instanceof OPFPptxError)throw error;referenceOverlays={consumed:new Set(),byPart:new Map(),preserved:new Set()};options.onDiagnostic?.({code:'chart-reference-overlay-uncertain',path:`slides.${slideIndex}`,message:`A chart part could not be read for reference overlays (${error instanceof Error?error.name:'error'}); every overlay is kept as an ordinary drawing.`});}
   // LH-07: a sequence region's badges, connectors, chips and arrows are its layout's drawing, not content.
-  const stepShapes=importStepShapes(shapes,relationships,entries);
+  const stepShapes=importStepShapes(shapes,relationships,entries,generatedTextOf);
   nativeContext.stepNumbers=stepShapes.numbers;
   // SH-09: a pyramid's or matrix's native nodes (OPF_ARRANGEMENT_V1) are its layout's drawing, not content.
   const {shapes:arrangementShapes,entries:arrangementEntries,painted:arrangementPaint}=importArrangementShapes(shapes,relationships,entries,nativeContext.pictures,
@@ -1886,7 +1887,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   const iconShapes=importIconShapes([...shapes,...(nativeContext.pictures??[])],relationships,entries);
   nativeContext.iconReferences=iconShapes.references;
   // FR-12: a number's chip (OPF_NUMBER_CHIP_V1) is the drawing of its level's numbering[].chip, not content.
-  const numberChips=importNumberChips(shapes,relationships,entries);
+  const numberChips=importNumberChips(shapes,relationships,entries,generatedTextOf);
   nativeContext.numberChipRecords=numberChips.records;
   // LH-130: a cover's or section's title rule is its layout's drawing, not content.
   const titleRules=importTitleRules(shapes,relationships,entries);
@@ -1901,7 +1902,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   const named=tagsAreGone(entries)?importNamedGroups({shapes,paragraphs,pictures:nativeContext.pictures,readBody,readPicture:picture=>importPicture(entries,picture,slidePath,relationships,()=>{}),unwrapQuote,
     statusOf:word=>['en',options.deckLang].flatMap(language=>Object.entries(timelineStatusWordsFor(language)??{})).find(([,text])=>text===word)?.[0],
     inks:themeInks(entries['ppt/theme/theme1.xml']&&decodeText(entries['ppt/theme/theme1.xml'])),
-    valid:payload=>isValidFormat({slides:[{blocks:[payload]}]}),report:diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`})}):{consumed:new Set(),consumedPictures:new Set(),items:[]};
+    valid:payload=>isValidFormat({slides:[{blocks:[payload]}]}),report:diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`})}):{consumed:new Set(),consumedPictures:new Set(),items:[],retyped:new Set()};
   // RR-34: tagged caption and footnote lines are not content; captions re-attach to their media block and notes rebuild cite/footnote.
   const annotations=importAnnotations({shapes,paragraphs,relationships,entries,slideIndex,readBody,report:diagnostic=>options.onDiagnostic?.(diagnostic)});
   nativeContext.annotations=annotations;
@@ -2003,7 +2004,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     const drawnShape = drawnShapes.get(index);
     const referenceDrawing=/^OPF chart \d+(?::\d+ (?:line|label)| mark (?:under|over) \d+ (?:reference|reference-label|band))$/.test(String(shape['p:nvSpPr']?.['p:cNvPr']?.name??''));
     // Names may preserve an ordinary drawing after all provenance is stripped; they NEVER identify a semantic reference.
-    const shapeKind = drawnShape&&(referenceDrawing||referenceOverlays.preserved.has(shape)||chartMarks.preserved.has(shape))?'overlay':drawnShape ? shapeRole(drawnShape, {hasText: (paragraphs[index] ?? []).some(paragraph => paragraph.text)}) : 'text';
+    const shapeKind = drawnShape&&(referenceDrawing||referenceOverlays.preserved.has(shape)||chartMarks.preserved.has(shape)||(stepShapes.retyped.has(shape)||numberChips.retyped.has(shape)||named.retyped.has(shape))&&drawsLook(drawnShape.props).visible)?'overlay':drawnShape ? shapeRole(drawnShape, {hasText: (paragraphs[index] ?? []).some(paragraph => paragraph.text)}) : 'text';
     if (shapeKind === 'decoration') { roles.set(shapeKeys.get(shape), 'decoration'); continue; }
     if (shapeKind !== 'text') {
       // Text along a curve is read from the shape that holds it.
@@ -2715,7 +2716,7 @@ function payloadFromSlideItem(item, report) {
         .map(paragraph => (paragraph.bullet && paragraph.text.trim() ? paragraph : {...paragraph, plain: true}));
       const {numbering, starts, diagnostics} = deriveListNumbering(entries);
       for (const diagnostic of diagnostics) report?.(diagnostic);
-      return {
+      const payload = {
         type: "list",
         list: entries.map((paragraph, index) => {
           const text = paragraph.richText ?? paragraph.text, start = starts.get(index);
@@ -2729,6 +2730,8 @@ function payloadFromSlideItem(item, report) {
         }),
         ...(numbering !== undefined ? {numbering} : {})
       };
+      // The circles a layout drew its numbers in, read from a file without tags (names-import.js).
+      return entries[0]?.numberChip ? restoreNumberChips(payload, [{path: 'list.0', level: 0, chip: entries[0].numberChip}]) : payload;
     }
     return { type: "text", text: joinNativeParagraphs(item.paragraphs) };
   }

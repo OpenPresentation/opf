@@ -174,6 +174,7 @@ const HELP: Record<string, string> = {
 	"invalid-timeline-provenance": INVALID_TAG,
 	"invalid-watermark-provenance": INVALID_TAG,
 	"invalid-media-provenance": "The video was not restored as a video (the message says why): its caption stays text, and a web URL stays a link. Add the video again in OPF, or import the file as exported.",
+	"chart-label-retyped": "Change the name or number in the chart's data (in OPF, or with Edit Data in PowerPoint) and export again: the labels beside a chart are drawn from the data, so words typed into the label itself are not kept.",
 	"structure-from-names": "Nothing to fix before use: another app saved the file and dropped OPF's tags, so the blocks were rebuilt from the shape names it kept. Check the slide, and set again in OPF any style, option or setting that is missing; the original OPF file still has them all.",
 	"code-import-reflow": REFLOW,
 	"furniture-import-reflow": REFLOW,
