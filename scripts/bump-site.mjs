@@ -30,6 +30,7 @@ import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFil
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { npmViewed } from './package-manager.mjs';
 import { PUBLISHED, parseWorkspaceYaml } from './workspace-packages.mjs';
 
 export const NAMES = PUBLISHED.map(({ name }) => name);
@@ -224,7 +225,7 @@ export function missingFromRegistry(version, exec) {
     const result = exec('npm', ['view', `${name}@${version}`, 'version', '--json']);
     let found = null;
     try {
-      found = result.status === 0 ? JSON.parse(result.stdout || 'null') : null;
+      found = result.status === 0 ? npmViewed(result.stdout) : null;
     } catch {
       found = null;
     }

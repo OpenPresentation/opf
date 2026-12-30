@@ -34,3 +34,15 @@ test("a stacked horizontal bar chart with chart options has a plot laid out as a
     assert.ok(inset.left + inset.right < item.box.width && inset.top + inset.bottom < item.box.height, `${type}: the plot is inside the box`);
   }
 });
+
+test("opf#2083: bars leave room for half of a wide last axis label", () => {
+  const measured = (factor) => {
+    const chart = { type: "bar", dataLabels: "none", data: { columns: ["Region", "Sales"], rows: [92, 71, 54, 38, 35, 33, 21, 18, 12].map((value, i) => [`R${i}`, value * factor]) } };
+    const item = chartOf(chart), fontPx = chartTextSize({ width: item.box.width, height: item.box.height, scale: 1 });
+    return { right: insetOf(item).right, fontPx, max: item.chart.valueAxis.max };
+  };
+  const wide = measured(1000), short = measured(1);
+  assert.equal(wide.max, 100000);
+  assert.ok(wide.right >= measure("100,000", wide.fontPx) / 2 + 9, `room for the last label: ${wide.right}`);
+  assert.ok(short.right < wide.right, "a short label keeps its plot");
+});

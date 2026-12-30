@@ -19,6 +19,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { npmViewed } from './package-manager.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -80,7 +81,7 @@ export function npmView(spec) {
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
   const result = spawnSync(npm, ['view', spec, 'version', 'gitHead', '--json', '--prefer-online'], { encoding: 'utf8', shell: process.platform === 'win32' });
   if (result.error || result.status !== 0) throw new Error(`cannot read ${spec} from npm: ${result.error?.message ?? (result.stderr.trim() || `npm exited ${result.status}`)}`);
-  const data = JSON.parse(result.stdout);
+  const data = npmViewed(result.stdout) ?? {};
   return { version: data.version, gitHead: data.gitHead };
 }
 

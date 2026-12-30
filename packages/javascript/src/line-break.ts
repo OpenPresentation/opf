@@ -5,6 +5,7 @@
  *   decimal separator and the sign or currency symbol of a figure ("4.8", "$4");
  * - a line never starts with a closing mark (`. , ; : ! ? ) ] } %`, a closing quotation mark, their CJK and Arabic forms) and never
  *   ends with an opening one;
+ * - opf#1975: the Ethiopic wordspace "\u1361" ends its word as a space does: a line may break after it and never before it;
  * - LH-150: a ratio, a figure, a slash and a figure ("4.6 / 5", "3/4", "$2 / $3"), is one piece: it never breaks at or beside its slash.
  * The rules read characters only (no language tag), so they hold for right-to-left and CJK text. A unit outside the lexicon is bound
  * by the author with a no-break space, which the breaker already keeps whole. `bindNoBreak` writes the same rule as U+00A0 for a
@@ -28,9 +29,9 @@ const UNITS = new Set([
   // Arabic and Hebrew: million, billion, kilometer, kilogram.
   '\u0645\u0644\u064a\u0648\u0646', '\u0645\u0644\u064a\u0627\u0631', '\u0643\u0645', '\u0643\u062c\u0645', '\u05de\u05d9\u05dc\u05d9\u05d5\u05df', '\u05de\u05d9\u05dc\u05d9\u05e8\u05d3', '\u05e7\u05f4\u05de',
 ]);
-const CLOSING_MARKS = '.,;:!?)]}\u00bb\u203a\u201d\u2019\u2026%\u2030\u066a\u060c\u061b\u061f\u3002\u3001\uff0c\uff0e\uff1a\uff1b\uff01\uff1f\uff09\uff3d\uff5d\u300d\u300f\u3011\u3009\u300b\u3015\u30fb\u30fc';
+const CLOSING_MARKS = '.,;:!?)]}\u00bb\u203a\u201d\u2019\u2026%\u2030\u066a\u060c\u061b\u061f\u3002\u3001\uff0c\uff0e\uff1a\uff1b\uff01\uff1f\uff09\uff3d\uff5d\u300d\u300f\u3011\u3009\u300b\u3015\u30fb\u30fc\u1361\u1362\u1363\u1364\u1365\u1366\u1367\u1368';
 const OPENING_MARKS = '([{\u00ab\u2039\u201c\u2018\u00bf\u00a1\u300c\u300e\uff08\uff3b\uff5b\u3010\u3008\u300a\u3014';
-const TRAILING = /[)\]}.,;:!?\u00bb\u201d\u2019\u2026\u060c\u061b\u061f]+$/u;
+const TRAILING = /[)\]}.,;:!?\u00bb\u201d\u2019\u2026\u060c\u061b\u061f\u1362-\u1368]+$/u;
 /** Characters a CJK number is followed by without a space: 2024年, 3万, 500円, 12個, 3개. */
 const CJK_UNITS = '\u4e07\u4ebf\u5104\u5146\u5186\u5143\u5e74\u6708\u65e5\u6642\u65f6\u5206\u79d2\u500b\u4e2a\u4eba\u540d\u4ef6\u53f0\u56de\u500d\u5272\uc6d0\ub9cc\uc5b5\uac1c\uba85\ub144\uc6d4\uc77c\uc2dc';
 
@@ -61,7 +62,8 @@ const ratio = (first: string | undefined, slash: string | undefined, last: strin
 
 /** A token of the prose line breaker: its source offset and text, the shape of a `matchAll` result (`index`, `[0]`). */
 export interface ProseToken { readonly index: number; readonly 0: string }
-const PROSE_TOKENS = /\r\n|\r|\n|[^\S\r\n\u00a0\u202f\ufeff]+|(?:[^\s]|\u00a0|\u202f|\ufeff)+/gu;
+/** The third form is a word that ends in the Ethiopic wordspace, with the closing marks that follow it. */
+const PROSE_TOKENS = /\r\n|\r|\n|[^\S\r\n\u00a0\u202f\ufeff]+|(?:[^\s\u1361]|\u00a0|\u202f|\ufeff)*\u1361+[)\]}\u00bb\u203a\u201d\u2019\u1362-\u1368]*|(?:[^\s]|\u00a0|\u202f|\ufeff)+/gu;
 
 /**
  * The tokens of prose in source order: line breaks, whitespace runs and words, where a word bound to the next one by the rules above

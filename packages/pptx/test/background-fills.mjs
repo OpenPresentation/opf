@@ -61,6 +61,14 @@ function png(width, height, dpi) {
 }
 let cases = 0;
 
+{
+  // opf#2065: PowerPoint lays a see-through background on white, so on a dark variant the finished color is written.
+  const {bytes, background} = await roundTrip({design: {variant: 'dark1', background: {color: '#FFFFFF', opacity: .5}}, slides: [{title: 'T'}]});
+  assert.doesNotMatch(bg(bytes), /<a:alpha /);
+  assert.equal(background?.opacity, undefined);
+  cases++;
+}
+
 // Patterns: DrawingML presets are written as native preset pattern fills.
 for (const preset of ['pct5', 'ltHorz', 'openDmnd', 'wave', 'smGrid', 'zigZag']) {
   const pattern = {preset, foregroundColor: '#E2E8F0', backgroundColor: '#FAF8F5'};
@@ -79,11 +87,11 @@ for (const preset of ['pct5', 'ltHorz', 'openDmnd', 'wave', 'smGrid', 'zigZag'])
   // Opacity applies to both colors; foreground defaults to the slide text color like the SVG preview.
   const {bytes, background} = await roundTrip({design: {background: { pattern: {preset: 'pct5', backgroundColor: '#0F172A'}, opacity: .4 }}, slides: [{}]});
   const xml = bg(bytes);
-  // RR-96: the slide text color is the role tx1; the deck is dark, so its map (bg1=dk1, tx1=lt1) makes tx1 the light text color.
-  assert.match(xml, /<a:fgClr><a:schemeClr val="tx1"><a:alpha val="40000"\/>/, 'Light text color on a dark pattern');
-  assert.match(utf8.decode(unzipSync(bytes)['ppt/slideMasters/slideMaster1.xml']), /<p:clrMap bg1="dk1" tx1="lt1" bg2="dk2" tx2="lt2"/);
+  // RR-96: the slide text color is the role tx1; the dark pattern at 40% is a pale slide (opf#2065), so its map is the light one and tx1 the dark text color.
+  assert.match(xml, /<a:fgClr><a:schemeClr val="tx1"><a:alpha val="40000"\/>/, 'Dark text color on a pattern that shows pale');
+  assert.match(utf8.decode(unzipSync(bytes)['ppt/slideMasters/slideMaster1.xml']), /<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2"/);
   assert.match(xml, /<a:bgClr><a:srgbClr val="0F172A"><a:alpha val="40000"\/>/);
-  assert.deepEqual(background, {pattern: {preset: 'pct5', foregroundColor: '#F8F5EF', backgroundColor: '#0F172A'}, opacity: .4}, 'the light text color: light1 of the engine default scheme (studio)');
+  assert.deepEqual(background, {pattern: {preset: 'pct5', foregroundColor: '#29343C', backgroundColor: '#0F172A'}, opacity: .4}, 'the dark text color: dark1 of the engine default scheme (studio)');
   // Differing color alpha survives as eight-digit colors.
   const mixed = await roundTrip({slides: [{design: {background: { pattern: {preset: 'ltHorz', foregroundColor: '#11223380', backgroundColor: '#FFFFFF'} }}}]});
   assert.equal(mixed.background.pattern.foregroundColor, '#11223380');

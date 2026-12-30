@@ -231,7 +231,7 @@ export function createStudioDesign(container, { dom, ui, studio, catalogs, desig
     // FR-16: the space between a slide's headings and its body; groups have no heading group.
     if (node.kind === "slide") body.append(numberField("Heading gap", current.headingGap, { min: 0, max: 0.2, step: 0.01, name: "headingGap", help: "Space between the headings and the body, a share of the slide's shorter side (0 to 0.2; empty uses the gap)", onCommit: (value) => write({ ...current, headingGap: value }, `Heading gap set to ${value ?? "auto"}`) }));
     for (const [label, key, direction, values] of PLACEMENT_FIELDS) {
-      const chosen = (direction ? current[key]?.[direction] : current[key]) ?? "auto", group = el("div", `${p}-segmented`, { role: "group", "aria-label": label });
+      const chosen = (direction ? current[key]?.[direction] : current[key]) ?? "auto", group = el("div", `${p}-segmented ${p}-words`, { role: "group", "aria-label": label });
       const field = direction ? `${key}-${direction}` : key;
       for (const [value, text] of values) {
         const button = dom.button(`${p}-segment`, { text, pressed: value === chosen, attributes: { "data-field": `${field}-${value}` } });

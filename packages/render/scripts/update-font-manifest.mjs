@@ -25,7 +25,7 @@ import assert from 'node:assert/strict';
 import {BUNDLED_FONT_MANIFEST} from '../src/font-manifest.js';
 import {create} from 'fontkit';
 import {selectionFamilyGroup} from '../src/font-selection.js';
-import {spawnSpec} from '../../../scripts/package-manager.mjs';
+import {npmPacked,spawnSpec} from '../../../scripts/package-manager.mjs';
 import {ALLOWED_FONT_LICENSES,copyrightLine,detectLicenses,pinnedRawUpstream,provenUnmodified,reservedFontNames,upstreamUrl} from './font-license.mjs';
 const require=createRequire(import.meta.url),hash=data=>createHash('sha256').update(data).digest('hex');
 const vendorMode=process.argv.includes('--vendor');
@@ -76,7 +76,7 @@ async function fetchNpm(pkg,target){
       assert.equal(result.status,0,`${command} ${args.join(' ')} failed: ${result.stderr}`);
       return result.stdout;
     };
-    const packed=JSON.parse(run(npm,['pack',`${pkg.name}@${pkg.version}`,'--json','--pack-destination','.','--ignore-scripts']))[0];
+    const packed=npmPacked(run(npm,['pack',`${pkg.name}@${pkg.version}`,'--json','--pack-destination','.','--ignore-scripts']));
     assert.equal(packed.version,pkg.version,`${pkg.name}: fetched ${packed.version}, expected ${pkg.version}`);
     run('tar',['-xzf',packed.filename]);
     const upstream=path.join(work,'package');

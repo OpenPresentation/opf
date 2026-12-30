@@ -115,6 +115,15 @@ try {
     assert.equal(groupTools.Ungroup, false, 'a selected group can be ungrouped from the toolbar');
     assert.equal(groupTools['Group with the next block'], true, 'the last block has nothing to group with');
     await axe(`${scheme}, a group`);
+    // Every choice written as a word has room for its word.
+    const words = await panel.locator('.opf-studio-field .opf-studio-segment:not([aria-label])').evaluateAll((nodes) => nodes.map((node) => {
+      const text = document.createRange();
+      text.selectNodeContents(node);
+      const box = node.getBoundingClientRect(), word = text.getBoundingClientRect();
+      return { name: node.textContent, room: Math.min(word.left - box.left, box.right - word.right) };
+    }));
+    assert.ok(words.length > 5, 'the placement choices are shown');
+    assert.deepEqual(words.filter(({ room }) => room < 4), []);
     mark(`${scheme}: a group shows its arrangement as icon segments and its units as tooltips; axe is clean`);
   }
 

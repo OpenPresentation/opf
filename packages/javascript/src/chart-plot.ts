@@ -291,10 +291,11 @@ export function chartPlotInset(chart: unknown, resolved: ResolvedChartData, comp
       }
     }
     let x = inner.x + pad + gutter + pad / 2, plotWidth = Math.max(1, right - x - fontPx - labelRoom);
-    // The composed scale is fixed, so one pass leaves both formatted end tick labels inside the chart.
-    if (!hidden && format !== undefined && !percent) {
-      const first = tickText(tickLabel(ticks[0]!, false, format, undefined, geometry.language)) / 2;
-      const last = tickText(tickLabel(ticks.at(-1)!, false, format, undefined, geometry.language)) / 2;
+    // The composed scale is fixed, so one pass leaves both end tick labels inside the chart (formatted ones, and grouped thousands, opf#2083).
+    const grouped = format === undefined && groupsAxisTicks(axis) ? {language: geometry.language} : undefined;
+    if (!hidden && (format !== undefined || grouped) && !percent) {
+      const first = tickText(tickLabel(ticks[0]!, false, format, grouped, geometry.language)) / 2;
+      const last = tickText(tickLabel(ticks.at(-1)!, false, format, grouped, geometry.language)) / 2;
       const nextX = Math.max(x, inner.x + pad + first);
       plotWidth = Math.max(1, Math.min(x + plotWidth, inner.x + inner.width - pad - last) - nextX); x = nextX;
     }

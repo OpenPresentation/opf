@@ -164,27 +164,27 @@ export const colorFrom = (scheme: Rec, slot: unknown, fallback: string): string 
 /**
  * The background the preview draws. Like the preview, a solid, gradient-stop or pattern color is a ColorRef: a hex color, a
  * color-scheme slot or role name, or a var:<id> reference (anything unresolvable falls back: the scheme's default slide
- * background, the text color for a pattern's foreground); opacity composites over white.
+ * background, the text color for a pattern's foreground); opacity composites over `ground` (white, or a named dark variant's color).
  */
-function backdropOf(definition: unknown, scheme: Rec, text: string, variables: Rec, canvasColor?: string): Backdrop {
+function backdropOf(definition: unknown, scheme: Rec, text: string, variables: Rec, ground: string, canvasColor?: string): Backdrop {
 	const resolve = (value: unknown, fallback: string) => backgroundColorRef(value, scheme, variables, fallback);
 	const canvas = canvasColor ?? defaultSlideBackground(scheme);
 	if (!definition) return { kind: 'solid', color: canvas };
-	if (imageBackground(definition)) return { kind: 'image', opacity: imageBackground(definition)?.opacity ?? 1, base: PAGE };
+	if (imageBackground(definition)) return { kind: 'image', opacity: imageBackground(definition)?.opacity ?? 1, base: canvas };
 	const bg = rec(backgroundSettings(definition)),
 		opacity = typeof bg.opacity === 'number' ? Math.max(0, Math.min(1, bg.opacity)) : 1;
 	switch (bg.type) {
 		case 'theme':
-			return { kind: 'solid', color: blend(colorFrom(scheme, bg.slot, canvas), PAGE, opacity) };
+			return { kind: 'solid', color: blend(colorFrom(scheme, bg.slot, canvas), ground, opacity) };
 		case 'solid':
-			return { kind: 'solid', color: blend(resolve(bg.color, PAGE), PAGE, opacity) };
+			return { kind: 'solid', color: blend(resolve(bg.color, PAGE), ground, opacity) };
 		case 'gradient': {
 			const stops = (Array.isArray(rec(bg.gradient).stops) ? rec(bg.gradient).stops : []) as Rec[];
 			return {
 				kind: 'gradient',
 				angle: Number(rec(bg.gradient).angle ?? 90),
 				stops: stops.map((stop, index) => ({
-					color: blend(resolve(stop.color, canvas), PAGE, opacity),
+					color: blend(resolve(stop.color, canvas), ground, opacity),
 					position: typeof stop.position === 'number' ? stop.position : index / Math.max(1, stops.length - 1),
 				})),
 			};
@@ -194,13 +194,13 @@ function backdropOf(definition: unknown, scheme: Rec, text: string, variables: R
 			return {
 				kind: 'pattern',
 				colors: [
-					blend(resolve(pattern.backgroundColor, PAGE), PAGE, opacity),
-					blend(resolve(pattern.foregroundColor, text), PAGE, opacity),
+					blend(resolve(pattern.backgroundColor, PAGE), ground, opacity),
+					blend(resolve(pattern.foregroundColor, text), ground, opacity),
 				],
 			};
 		}
 		case 'image':
-			return { kind: 'image', opacity, base: PAGE };
+			return { kind: 'image', opacity, base: canvas };
 		default:
 			return { kind: 'solid', color: canvas };
 	}
@@ -248,6 +248,12 @@ export function decisionColor(definition: unknown, scheme: Rec, variables: Rec =
 		default:
 			return undefined;
 	}
+}
+
+/** opf#2065: {@link decisionColor} as the slide shows it: a see-through color laid on what is under it (`ground` of the roles). */
+function shownColor(definition: unknown, scheme: Rec, variables: Rec, variant?: ColorVariant): string | undefined {
+	const color = decisionColor(definition, scheme, variables), opacity = rec(backgroundSettings(definition)).opacity;
+	return color && typeof opacity === 'number' && opacity < 1 ? blend(color, resolveColorRoles(scheme, { variant }).ground, Math.max(0, opacity)) : color;
 }
 
 /** The nine grays a picture's pixels are bounded by when nothing is known of them (the ramp `opf/text-on-image` reads). */
@@ -310,6 +316,8 @@ export interface ColorChoice {
 	variant?: ColorVariant;
 	/** The color of a solid or pattern background fill, when it chooses light or dark by its luminance. */
 	background?: string;
+	/** The variant is the tone the background's colors imply (pictureTone), not one the design names. */
+	implied?: boolean;
 	/** The background definition that is actually drawn: a variant at a more specific level than the theme's background hides that background (the slide is the variant's bg1), a picture or gradient with no tone stays. Present, possibly undefined, only when the choice decided it. */
 	drawn?: { definition: unknown };
 }
@@ -336,7 +344,7 @@ export function colorChoice(levels: readonly Rec[], scheme: Rec, variables: Rec 
 		const isPicture = background?.type === 'image' || background?.type === 'gradient';
 		const variant = normalizeColorVariant(level.variant);
 		if (variant) {
-			const fill = definition !== undefined && !variantOnly && !themeSlot && !isPicture ? decisionColor(definition, scheme, variables) : undefined;
+			const fill = definition !== undefined && !variantOnly && !themeSlot && !isPicture ? shownColor(definition, scheme, variables, variant) : undefined;
 			const own = definition !== undefined && !variantOnly && !themeSlot;
 			return { variant, ...(fill ? { background: fill } : {}), drawn: variantOnly ? picture! : { definition: own ? definition : undefined } };
 		}
@@ -344,13 +352,13 @@ export function colorChoice(levels: readonly Rec[], scheme: Rec, variables: Rec 
 		if (themeSlot) return { variant: { background: themeSlot } };
 		if (isPicture) {
 			// RR-105, #1305: a picture or gradient that names no appearance takes the one its colors imply (pictureTone), when they imply one.
-			const tone = rec(background).appearance ?? rememberedPicture(rec(background).src)?.appearance ?? pictureTone(definition, scheme, variables);
-			if (tone === 'dark' || tone === 'light') return { variant: { background: tone === 'dark' ? 'dark1' : 'light1' } };
+			const named = rec(background).appearance, tone = named ?? rememberedPicture(rec(background).src)?.appearance ?? pictureTone(definition, scheme, variables);
+			if (tone === 'dark' || tone === 'light') return { variant: { background: tone === 'dark' ? 'dark1' : 'light1' }, ...(named === undefined ? { implied: true } : {}) };
 			variantOnly = true;
 			picture = { definition };
 			continue;
 		}
-		return { background: decisionColor(definition, scheme, variables) };
+		return { background: shownColor(definition, scheme, variables) };
 	}
 	return {};
 }
@@ -394,12 +402,12 @@ export function resolveDesign(document: Rec, index: number, context: SlideContex
 	const fontDiagnostic = diagnostics.find((diagnostic: SlideContextDiagnostic): diagnostic is UnresolvedReferenceDiagnostic => diagnostic.code === 'unresolved-reference' && diagnostic.kind === 'fontSchemes');
 	const dimensions = { width: options.width as number, height: options.height as number };
 	const variables = rec(document.variables);
-	// The preview derives the dark/light decision from one color, before any opacity: see decisionColor.
+	// The preview derives the dark/light decision from one color, as the slide shows it: see shownColor.
 	const choice = colorChoice(colorLevels(own, resolved.layout, deck, theme, colorScheme, variables, resolved.messageSurface?.variant), colorScheme, variables);
-	const roles = resolveColorRoles(colorScheme, { background: choice.background, variant: choice.variant });
+	const roles = resolveColorRoles(colorScheme, { background: choice.background, variant: choice.variant, implied: choice.implied });
 	const dark = roles.dark;
 	const text = roles.text;
-	const backdrop = backdropOf(choice.drawn ? choice.drawn.definition : own.background ?? deck.background ?? theme.background, colorScheme, text, variables, roles.map.bg1 === 'light1' ? undefined : roles.background);
+	const backdrop = backdropOf(choice.drawn ? choice.drawn.definition : own.background ?? deck.background ?? theme.background, colorScheme, text, variables, roles.ground, roles.map.bg1 === 'light1' ? undefined : roles.background);
 	const picture = imageBackground(choice.drawn ? choice.drawn.definition : own.background ?? deck.background ?? theme.background);
 	const backgroundImage: ResolvedDesign['backgroundImage'] =
 		picture && own.background !== undefined

@@ -297,7 +297,7 @@ try {
       inspector.open = true;
       inspector.dispatchEvent(new Event("toggle"));
       const source = inspector.querySelector("pre").textContent;
-      if (!source || source.includes("Select a ")) throw Error("Missing inspector for " + kind);
+      if (!source || /Select an? /.test(source)) throw Error("Missing inspector for " + kind);
       if (root.querySelector(".opf-object-editor, [data-studio-field=Example]")) throw Error("Nested editor for " + kind);
       panel.destroy();
       if (ed.destroyed || root.childElementCount || ed.readSource().text !== before) throw Error("Mutated host for " + kind);
@@ -369,6 +369,29 @@ try {
   assert.equal(await slider.inputValue(), "25");
   assert.deepEqual(await ev(() => window.weights.getDocument().slides[0].composition.weights), [1, 3]);
   await ev(() => { window.ratio.destroy(); window.weights.destroy(); });
+  // OPF 0.40 keeps a block's fill, line and effects inside its shape or picture. Selecting the block finds them in a host's panel.
+  const settings = { fill: ["accent2", "slides.0.blocks.0.shape.fill"], stroke: [{ color: "accent1", width: 3 }, "slides.0.blocks.0.shape.stroke"], effect: [{ blur: 12, distance: 6 }, "slides.0.blocks.0.shape.shadow"] };
+  const found = await ev(async document => {
+    const drawn = window.opfWs.createOpfEditor(window.makeHost("drawn"), { ...window.base(), layout: "canvas", document });
+    await drawn.ready;
+    drawn.select("slides.0.blocks.1.text");
+    const panels = Object.fromEntries(["fill", "stroke", "effect"].map(kind => [kind, window.panel(window.makeHost("drawn-" + kind), drawn, kind)]));
+    const read = () => Object.fromEntries(Object.entries(panels).map(([kind, panel]) => [kind, panel.selectedObject]));
+    await new Promise(resolve => setTimeout(resolve));
+    const plain = read(), status = window.document.querySelector("#drawn-effect").textContent;
+    drawn.select("slides.0.blocks.0.shape");
+    const shape = read();
+    // Choosing another effect of the same shape in the panel keeps that choice, though the canvas reports the shape.
+    panels.effect.selectObject("slides.0.blocks.0.shape.glow");
+    const chosen = [panels.effect.selectedObject, drawn.selection.path];
+    for (const panel of Object.values(panels)) panel.destroy();
+    drawn.destroy();
+    return { plain, shape, status, chosen };
+  }, { name: "Drawn", design: studioDeck().design, slides: [{ title: "T", blocks: [{ shape: { name: "hexagon", fill: settings.fill[0], stroke: settings.stroke[0], shadow: settings.effect[0], glow: { radius: 8, color: "accent3" } } }, { text: "Beside it" }] }] });
+  assert.deepEqual(found.shape, Object.fromEntries(Object.entries(settings).map(([kind, [, path]]) => [kind, path])));
+  assert.deepEqual(found.chosen, ["slides.0.blocks.0.shape.glow", "slides.0.blocks.0.shape"]);
+  assert.match(found.status, /Select an effect to edit\./);
+  assert.deepEqual(found.plain, { fill: undefined, stroke: undefined, effect: undefined });
   assert.deepEqual(errors, []);
   console.log("Studio panels share selection, drafts, inspection and undo without owning the host.");
 } finally { await app.close(); }

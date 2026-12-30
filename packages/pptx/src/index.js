@@ -65,7 +65,7 @@ import {unwrapQuote, attachQuoteTags, quoteManifest, importQuoteGroups, quotePho
 import {attachFurnitureTags, furnitureManifest, importFurniture, logoShape, staticDateFallback, stampFurnitureImageKeys} from './furniture-provenance.js';
 import {restoreRunColors} from './run-colors.js';
 import {followOwnText, followSignal, followStyles, inheritPlainBackgrounds, pinChartLabels, pinTableStyle, pinToGrounds, withDerivedColors} from './color-map-follow.js';
-import {curvedTexts, drawsLook, exportedShape, overlayGroups, pictureShadow, importNativeShape, importNativeConnectors, importOverlayPicture, loadShapeGeometry, nativeColorResolver, nativeShapeNames, readDrawnShapes, settleLayers, shapeAlign, shapeRole, shapeText, readColor} from './shape-import.js';
+import {curvedTexts, drawsLook, exportedShape, lostTextShape, reportDropped, overlayGroups, pictureShadow, importNativeShape, importNativeConnectors, importOverlayPicture, loadShapeGeometry, nativeColorResolver, nativeShapeNames, readDrawnShapes, settleLayers, shapeAlign, shapeRole, shapeText, readColor} from './shape-import.js';
 import {assembleOverlayShapes, restoreShapes} from './shape-restore.js';
 import {joinWrappedText, rejoinDetachedSpace} from './content-topology.js';
 import {restoreEntryIds, usedIdsOf} from './entry-ids.js';
@@ -1698,7 +1698,8 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
     diagnostic => options.onDiagnostic?.({...diagnostic, path: watermarkPath}));
   if (watermark.design) slide.design = {...slide.design, ...watermark.design};
   // opf#1865: when the slide moves on and how it arrives.
-  const playback = readPlayback(decodeText(entries[slidePath]));
+  const {changed, ...playback} = readPlayback(decodeText(entries[slidePath]));
+  if (changed) options.onDiagnostic?.({code: 'slide-transition-changed', path: `slides.${slideIndex}.design.transition`, transition: changed, message: `OPF has no ${changed} transition; ${playback.transition ? `the slide arrives with ${playback.transition.type}, the file's own second choice` : 'the slide arrives without one'}.`});
   if (Object.keys(playback).length) slide.design = {...slide.design, ...playback};
   nativeContext.watermarkPictures = watermark.consumed;
   // The generated cover logo picture is not content; the logo returns from the stored organization (or, without one, from the picture).
@@ -2010,11 +2011,13 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
       const text = curved.get(index), textIndex = text?.index ?? index, shapeBody = readBody(textIndex, {shapeLink: false});
       // Text with sizes and faces as the file has them, for a slide that keeps its arrangement and for an exported shape whose text states them.
       shapeContext.sizedText = shapeKind === 'overlay' ? () => sizedShapeText(nativeContext.keepFormatting ? readBody(textIndex, {shapeLink: false, formatting: true}) : shapeBody) : undefined;
-      const imported = importNativeShape(drawnShape, shapeKind, {...shapeContext, ...(text ? {curve: text.curve} : {}), text: shapeText(shapeBody, diagnostic => options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.shapes.${index}.text`})), align: shapeAlign(shapeBody)});
+      const imported = importNativeShape(drawnShape, shapeKind, {...shapeContext, ...(text ? {curve: text.curve} : {}), text: shapeText(shapeBody, diagnostic => options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.shapes.${index}.text`})), align: shapeAlign(shapeBody), alignStated: shapeBody?.some(paragraph => paragraph.algn !== undefined)});
       roles.set(shapeKeys.get(shape), shapeKind === 'block' ? 'shape' : 'overlay');
       if (imported) items.push({...imported, sources: [`sp:${index}`]});
       continue;
     }
+    // opf#2059: a text block runs straight across, so a text effect or a direction of its own is lost here.
+    if (drawnShape && (paragraphs[index] ?? []).some(paragraph => paragraph.text)) reportDropped(lostTextShape(drawnShape), String(shape['p:nvSpPr']?.['p:cNvPr']?.name ?? ''), slideIndex, diagnostic => options.onDiagnostic?.(diagnostic));
     const scalarFallback=scalarScan?.tagged.has(Number(shape['p:nvSpPr']?.['p:cNvPr']?.id)+'|'+shape['p:nvSpPr']?.['p:cNvPr']?.name);
     if(scalarFallback)nativeContext.v2ProtectedSources.add('sp:'+index);
     const ordinaryBody = scalarFallback || fragments.tagged.has(shape) || Object.hasOwn(shape, 'p:txBody') && (!shape['p:nvSpPr']?.['p:nvPr']?.['p:custDataLst']?.['p:tags'] || onlyNativeLanguageTags(shape, relationships, entries));
@@ -3692,19 +3695,28 @@ function paintXml(paint, context) {
 // fill of the media a slide of the deck embeds (`image`, completed at packaging by masterPictureBackground). The layouts then inherit the
 // master's background; a layout variant (LH-01) writes its own bg1 background after this pass and stays per layout.
 // opf#1418: with backgroundOpacity "mixed" a see-through background is written as the color it shows on white.
-function slideBackgroundFill(definition, slideContext, mix) {
+function slideBackgroundFill(definition, slideContext, mix, fixed) {
   if (definition === undefined) return null;
   const write = named => nativeBackgroundFill(definition, {width: slideContext.dimensions.widthInches, height: slideContext.dimensions.heightInches},
     slideContext.colors.background, slideContext.colors.text, (reference, hex) => named ? schemeColorValue(reference, hex, slideContext) : undefined,
     reference => resolveBackgroundColorRef(reference, slideContext.colorScheme, slideContext.variables));
-  const fill = schemeBackgroundFill(definition, slideContext) ?? write(true);
-  return mix && fill?.includes('<a:alpha ') ? opaqueBackgroundFill(write(false)) : fill;
+  // The slide's background color is a see-through one already laid on its ground, so the color itself is looked up.
+  const fill = ((definition?.opacity ?? 1) < 1 ? undefined : schemeBackgroundFill(definition, slideContext)) ?? write(true);
+  // opf#2065: PowerPoint lays a see-through background on white. On a slide that names a dark variant it lies on the variant's color, so the
+  // finished color is written.
+  const ground = slideContext.roles?.ground ?? '#FFFFFF';
+  if (!(mix || ground.toUpperCase() !== '#FFFFFF') || !fill?.includes('<a:alpha ')) return fill;
+  const finished = opaqueBackgroundFill(write(false), ground);
+  // A mix is no theme color: it stays the color it is, whatever scheme color it comes near.
+  for (const [, hex] of finished.matchAll(/<a:srgbClr val="([\dA-F]{6})"/gi)) fixed?.add(hex.toUpperCase());
+  return finished;
 }
 
 function masterBackground(context) {
   const deck = {...context, schemeOverride: false}, definition = deck.backgroundDefinition;
   const text = defaultTextSchemeValues(deck).text ?? normalizeHex(context.colors.text);
   if (definition?.type === 'image') return {fill: undefined, image: true, text};
+  if (definition?.type === 'solid' && (definition.opacity ?? 1) < 1 && !String(definition.color).startsWith('#')) return null;
   const value = schemeBackgroundValue(definition, deck);
   if (value === 'bg1' || definition === undefined) return null;
   if (value) {
@@ -3907,7 +3919,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   // effective design or theme background definition.
   const backgroundDefinition = geometry.backgroundImage ? undefined : slideContext.backgroundDefinition;
   const backgroundPath = `${opfSlide.design?.background !== undefined ? `slides.${slideIndex}.` : ''}design.background`;
-  const backgroundFill = slideBackgroundFill(backgroundDefinition, slideContext, context.mixBackgrounds);
+  const backgroundFill = slideBackgroundFill(backgroundDefinition, slideContext, context.mixBackgrounds, context.slideSchemeColors[slideIndex]?.fixed);
   if (backgroundFill) context.backgroundFills.set(`ppt/slides/slide${slideIndex + 1}.xml`, backgroundFill);
   if (backgroundDefinition?.type === 'pattern' && !nativePatternPreset(backgroundDefinition.pattern?.preset)) {
     options.onDiagnostic?.({code: 'unsupported-pattern', path: `${backgroundPath}.pattern.preset`, message: `Pattern ${backgroundDefinition.pattern?.preset} has no DrawingML preset; only its background color was exported.`});
@@ -4373,6 +4385,8 @@ function exportSlideContext(presentation, slideIndex, baseContext, options) {
   slideContext.mutedColor = text.muted ?? resolved.colors.mutedText;
   // SH-02: the slide's lighter and darker ColorRefs are written as their base with a:lumMod and a:lumOff.
   const slideTable = addTransformedColors(schemeColorTable(slideContext), reference => exportColor(reference, slideContext, slideContext.colors?.text), slide, effective.design?.background);
+  // opf#2065: the color a see-through background shows is a mix, no theme color.
+  if (['solid', 'pattern'].includes(resolved.backgroundDefinition?.type) && (resolved.backgroundDefinition.opacity ?? 1) < 1) slideTable.delete(normalizeHex(resolved.roles.background).toUpperCase());
   // DD-31: with the slide's color map, which a chartex part applies itself (writeChartexSchemeColors).
   // The context is resolved more than once per slide; what drawing the slide added (its trend and code colors) stays.
   const earlier = baseContext.slideSchemeColors[slideIndex];
@@ -5242,6 +5256,10 @@ async function flatBackground(presentation, background, slideIndex, slideContext
   } catch (error) { unavailable(errorMessage(error)); return undefined; }
 }
 
+// PowerPoint shows white behind a see-through background fill, not the slide's color. On a near-white slide that is the same picture; on a dark
+// one a faded picture would turn pale under light text, so it is written as the full-slide picture over the slide's color.
+const fadesToWhite = (background, slideContext) => (background.opacity ?? 1) < 1 && contrastRatio(slideContext.colors.background, 'FFFFFF') > 1.25;
+
 // An image background (core SlideComposition.backgroundImage). With alt text it is a full-slide picture at the back of
 // the slide over the canvas color, carrying the alt text as its descr; without alt it is the native slide background
 // fill (written at packaging). A drawing in the deck's colors is native shapes over the plain background instead
@@ -5258,7 +5276,7 @@ async function addBackgroundImage(slide, presentation, background, slideIndex, s
   // Only the background's own alt text makes it meaningful (FA-22): a referenced asset's alt does not count.
   const alt = background.alt, drawing = nativeDrawing(background), source = background.src;
   if (drawing) context.backgroundDrawings[slideIndex] = addBackgroundDrawing(slide, drawing, background, slideIndex, slideContext);
-  else if (background.drawing || (typeof alt === 'string' && alt)) {
+  else if (background.drawing || (typeof alt === 'string' && alt) || fadesToWhite(background, slideContext)) {
     const treatment = isPlainObject(authored) && !flat ? Object.fromEntries(BACKGROUND_IMAGE_KEYS.filter(key => key !== 'overlay' && authored[key] !== undefined).map(key => [key, structuredClone(authored[key])])) : {};
     const name = await addImagePicture(slide, presentation, source, box, background.path, { ...slideContext, slidePath }, options, {
       fit: background.fit, focus: background.focus, effects: background.opacity === undefined && !background.recolor ? null : effects, shrink: false,
@@ -5345,7 +5363,7 @@ function useFallbackBackground(slide, presentation, background, slideIndex, slid
   const fallback = {...slideContext, backgroundDefinition: resolved.backgroundDefinition, colors: resolved.colors, roles: resolved.roles, colorScheme: resolved.colorScheme, variables: resolved.variables};
   slide.background = {color: resolved.colors.background};
   const definition = resolved.backgroundDefinition;
-  const fill = slideBackgroundFill(definition, fallback, context.mixBackgrounds);
+  const fill = slideBackgroundFill(definition, fallback, context.mixBackgrounds, context.slideSchemeColors[slideIndex]?.fixed);
   if (fill) context.backgroundFills.set(`ppt/slides/slide${slideIndex + 1}.xml`, fill);
 }
 
@@ -5990,10 +6008,8 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   // the tallest column (or longest bar) keeps the room the preview gives it. opf#1554: so does a chart with negative values, whose category
   // names stand at the low edge, outside the inner plot (Keynote reads them so too).
   if (!layerXml.layout.plot?.target && ['bar', 'line', 'area'].includes(chartData.type) && !chartData.combo
-    // opf#1277: with or without a header row or a legend, whatever its options. One chart is left out: a column or bar chart with
-    // `legend: "none"` and no data labels keeps PowerPoint's own plot, which the reference Name measurement of scripts/native-acceptance was
-    // taken with (its export is pinned there; opf#1536).
-    && !(chartData.type === 'bar' && !layerXml.layout.plot && chart?.legend === 'none' && !chartOptions.dataLabels)) {
+    // opf#1277: with or without a header row, a legend or data labels, whatever its options (opf#1536).
+  ) {
     const plotBox = previewPlot(chart, chartData, layer, chartLayout?.valueAxis, region, {scale, context, options, presentation});
     if (plotBox) {
       layerXml.layout.plot = plotBox;
@@ -6090,7 +6106,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   }
   // opf#1910: without a side legend too, names the preview turns are written turned. Left to itself under the fixed plot, Keynote drew three of
   // twelve such names, flat, the first cut off at the slide's edge (Keynote 16.0, 2026-12-26). Names the preview keeps flat stay PowerPoint's own.
-  else if (['bar', 'line', 'area'].includes(chartData.type) && !chartData.combo && chartData.barDir !== 'bar' && layerXml.layout.plot?.target === 'inner' && !(chart?.legend === 'none' && !chartOptions.dataLabels)) {
+  else if (['bar', 'line', 'area'].includes(chartData.type) && !chartData.combo && chartData.barDir !== 'bar' && layerXml.layout.plot?.target === 'inner') {
     const plan = categoryNamePlan(chartData, layerXml.layout.plot, layer, region, {fontPx: namePx, pad: 10 * scale, context, options});
     if (plan?.turned) {
       categoryNames = plan;
@@ -6115,8 +6131,8 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     layerXml.layout.legend = {x: Number((left / frameW).toFixed(4)), y: Number(((frameH - height) / 2 / frameH).toFixed(4)), w: Number((width / frameW).toFixed(4)), h: Number((height / frameH).toFixed(4))};
   }
   // PowerPoint's own gap (c:lblOffset 100) puts the names 7 to 9 px lower than the preview under a plot written as the preview draws it (measured).
-  // Names that stand upright keep it. So does a chart with `legend: "none"` and no data labels, as in the charts whose export the reference Name measurement pins (above).
-  const flatNames = !(chart?.legend === 'none' && !chartOptions.dataLabels) && ['bar', 'line', 'area'].includes(chartData.type) && chartData.barDir !== 'bar' && !chartData.combo && !circular && layerXml.layout.plot?.target === 'inner'
+  // Names that stand upright keep it.
+  const flatNames = ['bar', 'line', 'area'].includes(chartData.type) && chartData.barDir !== 'bar' && !chartData.combo && !circular && layerXml.layout.plot?.target === 'inner'
     && !categoryNames && !categoryNamePlan(chartData, layerXml.layout.plot, layer, region, {fontPx: namePx, pad: 10 * scale, context, options});
   if (flatNames) layerXml.layout.nameGap = 0;
   // Without a full data record the import could not give the whole names back: then they are written whole.
@@ -8720,7 +8736,7 @@ function slideChartPaint(geometry, slideContext) {
   const background = slideContext.backgroundDefinition;
   if (!isPlainObject(background)) return undefined;
   const resolve = (entry, fallback) => `#${normalizeHex(resolveBackgroundColorRef(entry, slideContext.colorScheme, slideContext.variables) ?? fallback, normalizeHex(fallback)).slice(0, 6)}`;
-  const under = slideContext.roles?.background ?? `#${normalizeHex(slideContext.colors.background)}`, opacity = background.opacity ?? 1;
+  const under = slideContext.roles?.ground ?? `#${normalizeHex(slideContext.colors.background)}`, opacity = background.opacity ?? 1;
   if (background.type === 'gradient') {
     const stops = Array.isArray(background.gradient?.stops) ? background.gradient.stops : [];
     return {kind: 'gradient', stops: stops.map((stop, index) => ({color: resolve(stop.color, `#${normalizeHex(slideContext.colors.background)}`), position: stop.position ?? index / Math.max(1, stops.length - 1)})), opacity, under};
@@ -9303,7 +9319,7 @@ async function normalizePptxZip(entries, context) {
   }
 
   // opf#509: PowerPoint's equations, over a picture for the apps that have none.
-  if (context.math) await attachMath(context.math.equations, Object.keys(output).filter(path => /^ppt\/slides\/slide\d+\.xml$/.test(path)), {picture: context.math.picture, read: path => decodeText(output[path][0]),
+  if (context.math) await attachMath(context.math.equations, Object.keys(output).filter(path => /^ppt\/slides\/slide\d+\.xml$/.test(path)), {picture: context.math.picture, keynote: context.mixedCharts === 'picture', read: path => decodeText(output[path][0]),
     write: (path, xml) => { output[path] = [encodeText(xml), output[path][1]]; }, add: (path, bytes) => { output[path] = [bytes, {level: context.compressionLevel, mtime: context.zipDate}]; }});
 
   // DD-30: last, once every part names its final fonts and every record is sealed: the open faces those fonts are, as font parts.
