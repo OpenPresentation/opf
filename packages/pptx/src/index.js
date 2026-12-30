@@ -18,6 +18,7 @@ import {pointSeriesWorkbookReader,readChartCategoryHeading,writeChartCategoryHea
 import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedColumns,inlineChartData,inlineTableData,isDatasetRef,numericRanges,resolveChartData} from './chart-data.js';
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,seriesInOrder,tableDataRecord,tableCellEvidence,tableEnvironments} from './data-provenance.js';
 import {restoreChartLook} from './chart-look.js';
+import {foreignChartNotes,nearestPlot} from './chart-foreign.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
 import {drawingSource, minFontPx, paragraphDirection, paragraphDirectionAt, paretoPlan, categoryLabelPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
 import {attachChartexFallbacks,attachChartexParts,chartexFallbackName,chartFromChartex,CHARTEX_GRAPHIC_DATA_URI,funnelLabel} from './chartex.js';
@@ -2273,6 +2274,7 @@ function importGraphicFrame(entries, frame, slidePath, relationships, importedTa
       imported = chartExRelId
         ? chartexFromRelationship(entries, relationships, chartExRelId, report)
         : chartFromRelationship(entries, slidePath, relationships, chartRelId, note => notes.push(note), {marked: data.markedCharts?.has(name) === true, referenceContext:data.referenceContext, referenceState});
+      imported = imported && validChart(imported, note => notes.push(note));
     } catch (error) {
       flushNotes(() => true);
       data.report?.('chart', {code: 'chart-unreadable', reason: error instanceof OPFPptxError ? error.code : 'error', ...(error instanceof OPFPptxError && error.path ? {location: error.path} : {}), detail: errorMessage(error), message: `The chart ${JSON.stringify(name || chartRelId)} could not be read (${errorMessage(error)}${error instanceof OPFPptxError && error.path ? ` at ${error.path}` : ''}); it imports as a text placeholder and the rest of the deck is unchanged.`});
@@ -2813,6 +2815,16 @@ function settleDefaultLabels(imported, options, stated = []) {
   }
 }
 
+// opf#2046: a chart whose imported form is not valid OPF costs its options, then its type, never the deck. Its values stay.
+function validChart(chart, report) {
+  const fits = candidate => checkFormat({slides: [{title: 'Chart', chart: candidate}]}).valid;
+  if (fits(chart)) return chart;
+  const plain = [chart.type, 'column'].map(type => ({type, data: chart.data})).find(fits);
+  if (!plain) throw new OPFPptxError('invalid-import-opf', 'The chart is not valid OPF');
+  report({option: 'type', message: `The chart's own settings are not valid in OPF, so it imports as a plain ${plain.type} chart of the same values.`});
+  return plain;
+}
+
 function chartFromRelationship(entries, slidePath, relationships, relId, report, {marked = false,referenceContext,referenceState={}} = {}) {
   const relationship = relationships.get(relId);
   if (!relationship?.path || !entries[relationship.path]) return null;
@@ -2825,7 +2837,8 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
   const parsed=icons.xml===decodeText(entries[relationship.path])?parseRequiredXml(entries, relationship.path):undefined;
   const refs=readNativeReferences(icons.xml,{...referenceContext,report,...(parsed?{parsed}:{})});
   Object.assign(referenceState,{xml:refs.xml,references:refs.references,barRadius:entries[BAR_RADII]?.get(relationship.path)});
-  const doc=refs.doc;
+  // opf#2046: a chart OPF has no type for is read as the nearest one, and what it loses is reported.
+  const nearest=nearestPlot(refs.doc),doc=nearest.doc;
   const plotArea = doc["c:chartSpace"]?.["c:chart"]?.["c:plotArea"];
   if (!plotArea) return null;
 
@@ -2839,6 +2852,7 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
   if (!chartNode) return null;
   const series = comboSeries ? comboSeries.map(entry => entry.ser) : asArray(chartNode.node["c:ser"]);
   if (series.length === 0) return null;
+  for(const note of [...nearest.notes,...foreignChartNotes(plotArea,new Set(series))])report?.(note);
   if(coalesced&&new Set(series.map(s=>s['c:marker']?.['c:symbol']?.val??'circle')).size>1)report?.({option:'type',message:'Same-axis native line groups keep every data series in one line chart. OPF has one marker mode for that chart, so mixed native marker choices import with markers on every line.'});
   if (series.length > MAX_CHART_CACHE_POINTS) {
     throw new OPFPptxError('invalid-chart-cache', 'Chart cache exceeds the 100,000-series import limit; reduce its series before importing.', {path: relationship.path});
@@ -2874,7 +2888,7 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
       names: (chart?.data?.rows ?? []).map(row => row[0] === null || row[0] === undefined ? '' : String(row[0]))}));
     // OPF 0.40: the form of the axes and of single series (src/chart-style.js).
     if (!mixed && !coalesced && chartTakesStyle(chartNode.type) && (chart?.data?.columns?.length ?? 0) > series.length) {
-      const lined = new Set((combo ? combo.lines : /line/.test(chartNode.type) || xyChart ? [chartNode] : []).flatMap(({node}) => asArray(node['c:ser']))), width = chartNode.type === 'bubble' ? 2 : 1, columns = chart.data.columns.slice(-series.length * width).filter((_, index) => index % width === 0);
+      const lined = new Set((combo ? combo.lines : /line/.test(chartNode.type) || xyChart ? [chartNode] : []).flatMap(({node}) => asArray(node['c:ser']))), width = chartNode.type === 'bubble' ? 2 : 1, columns = chart.data.columns.slice(-series.length * width).filter((_, index) => index % width === 0).map(column => column?.name ?? column); // a column with a number format is {name, format}
       const looks = chartStyleFromClassic(plotArea, {series: series.map((ser, index) => ({ser, name: columns[index], line: chartNode.type !== 'bubble' && lined.has(ser)})), axisIds: asArray(chartNode.node['c:axId']).map(axis => axis?.val),
         categories: chart.data.rows.map(row => row[0] === null || row[0] === undefined ? '' : String(row[0])), xy: xyChart, markers: Boolean(combo) || /markers$/.test(chartNode.type)});
       // Beside the titles the axes show and the lines a combo chart names.
@@ -2935,7 +2949,7 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
       columns: formattedColumns([readChartCategoryHeading(entries,relationship.path,undefined,rings.categories) ?? "Category", ...names], [undefined, ...valueCodes], report),
       rows
     },
-    ...(comboSeries ? comboFields(comboSeries, names, report) : {})
+    ...(comboSeries ? comboFields(comboSeries, names, report, Boolean(mixed)) : {})
   });
   const extended = read && !comboSeries ? withNativeErrorBarsAndOffset(read, series, {xy: false, group: chartNode.node, legend: nativeLegend, scale: referenceContext?.scale ?? 1, report}) : read;
   return !extended ? extended : rings.radial ? withRadialRings(extended) : icons.pictogram ? withNativePictogram(extended, icons.pictogram) : withNativeBands(extended, banded, report);
@@ -3039,13 +3053,13 @@ function secondaryValueAxisOf(plotArea, combo) {
 
 const namesOf = (chart, key, value) => chartSeriesEntries(chart).filter(entry => entry[key] === value).map(entry => entry.name);
 // `series` of an imported combo chart: its lines and its secondary axis by series name (elideComboDefault drops an entry that only states the default).
-// Combo lines always draw markers in OPF; a native line without markers is reported, never silently changed.
-function comboFields(comboSeries, names, report) {
+// A combo of ordinary native lines keeps `marker: "none"` (src/chart-style.js); groups that only become a combo (`mixed`) do not, and say so.
+function comboFields(comboSeries, names, report, mixed) {
   const allLines=comboSeries.every(e=>e.role==='line');
   const line = names.filter((_, index) => comboSeries[index].role === 'line'&&(!allLines||index>0));
   const secondaryAxis = names.filter((_, index) => comboSeries[index].secondary&&(!allLines||index>0));
   const unmarked = names.filter((_, index) => comboSeries[index].role === 'line' && comboSeries[index].ser?.["c:marker"]?.["c:symbol"]?.val === 'none');
-  if (unmarked.length) report?.({option: 'line', message: `The combo chart's line ${unmarked.length === 1 ? 'series' : 'series'} ${unmarked.map(name => `'${name}'`).join(', ')} ${unmarked.length === 1 ? 'has' : 'have'} no markers; OPF combo lines always draw markers, so ${unmarked.length === 1 ? 'it imports' : 'they import'} with markers.`});
+  if (mixed && unmarked.length) report?.({option: 'line', message: `The combo chart's line ${unmarked.length === 1 ? 'series' : 'series'} ${unmarked.map(name => `'${name}'`).join(', ')} ${unmarked.length === 1 ? 'has' : 'have'} no markers; this combo's lines draw markers, so ${unmarked.length === 1 ? 'it imports' : 'they import'} with markers.`});
   if(comboSeries.every(e=>e.role==='line'))report?.({option:'type',message:`Native line groups with incompatible axes/grouping require an OPF combo: the first current series '${names[0]}' becomes primary-axis columns to satisfy its required column role; remaining line/axis roles are retained where expressible. All current data columns and source order are preserved.`});
   if (new Set(line).size !== line.length || new Set(names).size !== names.length) {
     report?.({option: 'series', message: 'Two series of the combo chart share a name, so which of them is a line cannot be said by name; the chart imports with its default line (the last series).'});
@@ -5792,7 +5806,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     : chartLayout?.valueAxis && groupsAxisTicks(chartLayout.valueAxis));
   const secondaryGroups = comboValues && secondaryIndex >= 0 && chartData.formats?.series?.[secondaryIndex] === undefined && groupsDataRange(comboValues('secondary'), {zeroBased: false});
   const xAxisGroups = scatterGroups && chartData.resolved?.hasX && chartData.formats?.x === undefined && groupsDataRange(numbers(chartData.series[0]), {zeroBased: false, minRange: 1000});
-  const numberFormats = (chartData.formats ?? (axisGroups || secondaryGroups || xAxisGroups ? {series: []} : undefined)) && {...(chartData.formats ?? {series: []}), axis: chartData.spec.grouping === 'percentStacked' ? undefined : axisGroups ? GROUPED_LABEL_CODE : chartData.formats.series[0],
+  const numberFormats = (chartData.formats ?? (axisGroups || secondaryGroups || xAxisGroups ? {series: []} : undefined)) && {...(chartData.formats ?? {series: []}), axis: chartData.spec.grouping === 'percentStacked' ? undefined : axisGroups ? GROUPED_LABEL_CODE : chartData.formats?.series[0],
     ...(secondaryIndex >= 0 && (chartData.formats || secondaryGroups) ? {secondaryAxis: secondaryGroups ? GROUPED_LABEL_CODE : chartData.formats.series[secondaryIndex]} : {}),
     ...(xAxisGroups ? {xAxis: GROUPED_LABEL_CODE} : {}),
     labels: !chartOptions?.dataLabels?.content?.includes('percent'), scatter: chartData.type === 'scatter'};
