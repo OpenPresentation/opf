@@ -7118,7 +7118,7 @@
           "type": "string",
           "enum": ["linear", "log"],
           "default": "linear",
-          "description": "How the numbers of the axis count (OPF 0.41). \"log\" counts in powers of ten (1, 10, 100), so equal steps show equal growth and small values stay visible beside large ones. For the value axis of column, bar and line charts (not stacked), and both axes of scatter and bubble charts. A chart with a value of zero or less, and any other type, keeps even steps with a 'chart-option-adapted' warning. 'step' does not apply to it.",
+          "description": "How the numbers of the axis count. \"log\" counts in powers of ten (1, 10, 100), so equal steps show equal growth and small values stay visible beside large ones. For the value axis of column, bar and line charts (not stacked), and both axes of scatter and bubble charts. A chart with a value of zero or less, and any other type, keeps even steps with a 'chart-option-adapted' warning. 'step' does not apply to it.",
           "examples": ["log"]
         },
         "gridlines": {
@@ -7168,7 +7168,7 @@
         "forecastFrom": { "type": "string", "minLength": 1, "description": "The category from which on the values are a forecast. A line is dashed from the point before it, and a column or bar from there on is drawn as an outline. For line and bar series over categories." },
         "curve": { "type": "string", "enum": ["straight", "smooth"], "default": "straight", "description": "How a line series, or the line of a scatter series, joins its points. A smooth curve can rise or fall past the values between two points." },
         "trendline": {
-          "description": "A line fitted to the series' values, which shows where they are heading (OPF 0.41): the name of its type, which is { \"type\": … }, or an object. For series of column, bar, line, area, combo, scatter and bubble charts, not of stacked ones; any other chart ignores it with a 'chart-option-adapted' warning. PowerPoint gets its own trendline, which follows the data.",
+          "description": "A line fitted to the series' values, which shows where they are heading: the name of its type, which is { \"type\": … }, or an object. For series of column, bar, line, area, combo, scatter and bubble charts, not of stacked ones; any other chart ignores it with a 'chart-option-adapted' warning. PowerPoint gets its own trendline, which follows the data.",
           "anyOf": [
             { "type": "string", "enum": ["linear", "exponential", "logarithmic", "polynomial", "power", "moving-average"] },
             {
@@ -7919,7 +7919,7 @@
           "type": "array",
           "items": { "type": "string" },
           "minItems": 1,
-          "description": "The plotted columns, in order. Default: every column that is not the category or the X column, nor a column another key takes: a bullet's target, a bubble's size (see 'size': its default applies only when 'series' is absent), a stacked chart's offset, a sunburst's levels, or the amount column of an error bar. On a stock chart the plotted columns are positional: the first four are open, high, low and close, in that order, whatever their names; with three they are high, low and close (OPF 0.41); fewer than three is a 'chart-stock-series' error and more are not plotted ('chart-series-dropped'). A name that is the category, X, target, size, offset, a level or an amount column, or that is listed twice, is dropped with a 'chart-mapping-adapted' warning.",
+          "description": "The plotted columns, in order. Default: every column that is not the category or the X column, nor a column another key takes: a bullet's target, a bubble's size (see 'size': its default applies only when 'series' is absent), a stacked chart's offset, a sunburst's levels, or the amount column of an error bar. On a stock chart the plotted columns are positional: the first four are open, high, low and close, in that order, whatever their names; with three they are high, low and close; fewer than three is a 'chart-stock-series' error and more are not plotted ('chart-series-dropped'). A name that is the category, X, target, size, offset, a level or an amount column, or that is listed twice, is dropped with a 'chart-mapping-adapted' warning.",
           "examples": [["Revenue", "Costs"]]
         },
         "target": {
