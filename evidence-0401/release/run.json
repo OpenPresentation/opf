@@ -1,0 +1,814 @@
+{
+  "schemaVersion": 1,
+  "target": "keynote",
+  "application": {
+    "name": "Keynote",
+    "version": "16.0",
+    "build": "7052.0.68"
+  },
+  "system": {
+    "os": "macOS",
+    "version": "26.6.2"
+  },
+  "fonts": "installed",
+  "opf": {
+    "version": "0.40.0",
+    "commit": "41a0e8adf90e73859fe72510efda2c918cd3f84b"
+  },
+  "tier": "release",
+  "baseline": "0.40.0",
+  "started": "2026-12-30T17:41:49Z",
+  "finished": "2026-12-30T18:13:48Z",
+  "check": {
+    "status": "ready",
+    "reasons": [
+      "Keynote's wear: process 2648, started 2026-12-29T21:33:06Z; 328 open descriptors on app-remote-assets (671 in all), about 164 documents imported; 98 file(s) planned, which would bring app-remote-assets to about 524 (refused above 1500)."
+    ]
+  },
+  "files": [
+    {
+      "id": "smartart~default",
+      "deck": "smartart",
+      "variant": "default",
+      "result": "files/smartart~default/result.json",
+      "open": "done",
+      "slideCount": 17
+    },
+    {
+      "id": "smartart~shapes",
+      "deck": "smartart",
+      "variant": "shapes",
+      "result": "files/smartart~shapes/result.json",
+      "open": "done",
+      "slideCount": 17
+    },
+    {
+      "id": "smartart~reader-keynote",
+      "deck": "smartart",
+      "variant": "reader-keynote",
+      "result": "files/smartart~reader-keynote/result.json",
+      "open": "done",
+      "slideCount": 17
+    },
+    {
+      "id": "smartart-arabic~default",
+      "deck": "smartart-arabic",
+      "variant": "default",
+      "result": "files/smartart-arabic~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "smartart-japanese~default",
+      "deck": "smartart-japanese",
+      "variant": "default",
+      "result": "files/smartart-japanese~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "layout-harvest~default",
+      "deck": "layout-harvest",
+      "variant": "default",
+      "result": "files/layout-harvest~default/result.json",
+      "open": "done",
+      "slideCount": 20
+    },
+    {
+      "id": "layout-harvest~native-body",
+      "deck": "layout-harvest",
+      "variant": "native-body",
+      "result": "files/layout-harvest~native-body/result.json",
+      "open": "done",
+      "slideCount": 20
+    },
+    {
+      "id": "footers~default",
+      "deck": "footers",
+      "variant": "default",
+      "result": "files/footers~default/result.json",
+      "open": "done",
+      "slideCount": 4
+    },
+    {
+      "id": "footers~static",
+      "deck": "footers",
+      "variant": "static",
+      "result": "files/footers~static/result.json",
+      "open": "done",
+      "slideCount": 4
+    },
+    {
+      "id": "footers~reader-keynote",
+      "deck": "footers",
+      "variant": "reader-keynote",
+      "result": "files/footers~reader-keynote/result.json",
+      "open": "done",
+      "slideCount": 4
+    },
+    {
+      "id": "shapes~default",
+      "deck": "shapes",
+      "variant": "default",
+      "result": "files/shapes~default/result.json",
+      "open": "done",
+      "slideCount": 8
+    },
+    {
+      "id": "shape-effects~default",
+      "deck": "shape-effects",
+      "variant": "default",
+      "result": "files/shape-effects~default/result.json",
+      "open": "done",
+      "slideCount": 4
+    },
+    {
+      "id": "shape-overlays~default",
+      "deck": "shape-overlays",
+      "variant": "default",
+      "result": "files/shape-overlays~default/result.json",
+      "open": "done",
+      "slideCount": 6
+    },
+    {
+      "id": "shape-overlays-rtl~default",
+      "deck": "shape-overlays-rtl",
+      "variant": "default",
+      "result": "files/shape-overlays-rtl~default/result.json",
+      "open": "done",
+      "slideCount": 1
+    },
+    {
+      "id": "embed~default",
+      "deck": "embed",
+      "variant": "default",
+      "result": "files/embed~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "surfaces~default",
+      "deck": "surfaces",
+      "variant": "default",
+      "result": "files/surfaces~default/result.json",
+      "open": "done",
+      "slideCount": 6
+    },
+    {
+      "id": "diagrams~default",
+      "deck": "diagrams",
+      "variant": "default",
+      "result": "files/diagrams~default/result.json",
+      "open": "done",
+      "slideCount": 7
+    },
+    {
+      "id": "diagrams~picture",
+      "deck": "diagrams",
+      "variant": "picture",
+      "result": "files/diagrams~picture/result.json",
+      "open": "done",
+      "slideCount": 7
+    },
+    {
+      "id": "dot-diagrams~default",
+      "deck": "dot-diagrams",
+      "variant": "default",
+      "result": "files/dot-diagrams~default/result.json",
+      "open": "done",
+      "slideCount": 5
+    },
+    {
+      "id": "plantuml-diagrams~default",
+      "deck": "plantuml-diagrams",
+      "variant": "default",
+      "result": "files/plantuml-diagrams~default/result.json",
+      "open": "done",
+      "slideCount": 8
+    },
+    {
+      "id": "diagrams-markdown~default",
+      "deck": "diagrams-markdown",
+      "variant": "default",
+      "result": "files/diagrams-markdown~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "diagram-connectors~default",
+      "deck": "diagram-connectors",
+      "variant": "default",
+      "result": "files/diagram-connectors~default/result.json",
+      "open": "done",
+      "slideCount": 2
+    },
+    {
+      "id": "layout-sampler~default",
+      "deck": "layout-sampler",
+      "variant": "default",
+      "result": "files/layout-sampler~default/result.json",
+      "open": "done",
+      "slideCount": 72
+    },
+    {
+      "id": "layout-sampler~native-body",
+      "deck": "layout-sampler",
+      "variant": "native-body",
+      "result": "files/layout-sampler~native-body/result.json",
+      "open": "done",
+      "slideCount": 72
+    },
+    {
+      "id": "layout-sampler~reader-keynote",
+      "deck": "layout-sampler",
+      "variant": "reader-keynote",
+      "result": "files/layout-sampler~reader-keynote/result.json",
+      "open": "done",
+      "slideCount": 72
+    },
+    {
+      "id": "chart-type-sampler~default",
+      "deck": "chart-type-sampler",
+      "variant": "default",
+      "result": "files/chart-type-sampler~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "table-and-code~default",
+      "deck": "table-and-code",
+      "variant": "default",
+      "result": "files/table-and-code~default/result.json",
+      "open": "done",
+      "slideCount": 2
+    },
+    {
+      "id": "columns~default",
+      "deck": "columns",
+      "variant": "default",
+      "result": "files/columns~default/result.json",
+      "open": "done",
+      "slideCount": 2
+    },
+    {
+      "id": "header-footer-logo-set~default",
+      "deck": "header-footer-logo-set",
+      "variant": "default",
+      "result": "files/header-footer-logo-set~default/result.json",
+      "open": "done",
+      "slideCount": 2
+    },
+    {
+      "id": "full-feature-tour~default",
+      "deck": "full-feature-tour",
+      "variant": "default",
+      "result": "files/full-feature-tour~default/result.json",
+      "open": "done",
+      "slideCount": 11
+    },
+    {
+      "id": "full-feature-tour~reader-keynote",
+      "deck": "full-feature-tour",
+      "variant": "reader-keynote",
+      "result": "files/full-feature-tour~reader-keynote/result.json",
+      "open": "done",
+      "slideCount": 11
+    },
+    {
+      "id": "data-story-academy~default",
+      "deck": "data-story-academy",
+      "variant": "default",
+      "result": "files/data-story-academy~default/result.json",
+      "open": "done",
+      "slideCount": 16
+    },
+    {
+      "id": "compliance-readiness-review~default",
+      "deck": "compliance-readiness-review",
+      "variant": "default",
+      "result": "files/compliance-readiness-review~default/result.json",
+      "open": "done",
+      "slideCount": 10
+    },
+    {
+      "id": "chart-point-overlays~default",
+      "deck": "chart-point-overlays",
+      "variant": "default",
+      "result": "files/chart-point-overlays~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "duration-timeline~default",
+      "deck": "duration-timeline",
+      "variant": "default",
+      "result": "files/duration-timeline~default/result.json",
+      "open": "done",
+      "slideCount": 1
+    },
+    {
+      "id": "explicit-chart-reference-lines~default",
+      "deck": "explicit-chart-reference-lines",
+      "variant": "default",
+      "result": "files/explicit-chart-reference-lines~default/result.json",
+      "open": "done",
+      "slideCount": 5
+    },
+    {
+      "id": "singleton-combo-reference-lines~default",
+      "deck": "singleton-combo-reference-lines",
+      "variant": "default",
+      "result": "files/singleton-combo-reference-lines~default/result.json",
+      "open": "done",
+      "slideCount": 1
+    },
+    {
+      "id": "localized-chart-references~default",
+      "deck": "localized-chart-references",
+      "variant": "default",
+      "result": "files/localized-chart-references~default/result.json",
+      "open": "done",
+      "slideCount": 7
+    },
+    {
+      "id": "image-callouts~default",
+      "deck": "image-callouts",
+      "variant": "default",
+      "result": "files/image-callouts~default/result.json",
+      "open": "done",
+      "slideCount": 1
+    },
+    {
+      "id": "inverted-pyramids~default",
+      "deck": "inverted-pyramids",
+      "variant": "default",
+      "result": "files/inverted-pyramids~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "localized-timeline~default",
+      "deck": "localized-timeline",
+      "variant": "default",
+      "result": "files/localized-timeline~default/result.json",
+      "open": "done",
+      "slideCount": 1
+    },
+    {
+      "id": "multilingual-slides~default",
+      "deck": "multilingual-slides",
+      "variant": "default",
+      "result": "files/multilingual-slides~default/result.json",
+      "open": "done",
+      "slideCount": 4
+    },
+    {
+      "id": "trees-and-sets~default",
+      "deck": "trees-and-sets",
+      "variant": "default",
+      "result": "files/trees-and-sets~default/result.json",
+      "open": "done",
+      "slideCount": 5
+    },
+    {
+      "id": "variable-limits~default",
+      "deck": "variable-limits",
+      "variant": "default",
+      "result": "files/variable-limits~default/result.json",
+      "open": "done",
+      "slideCount": 2
+    },
+    {
+      "id": "block-place-distribute~default",
+      "deck": "block-place-distribute",
+      "variant": "default",
+      "result": "files/block-place-distribute~default/result.json",
+      "open": "done",
+      "slideCount": 5
+    },
+    {
+      "id": "table-color-scale~default",
+      "deck": "table-color-scale",
+      "variant": "default",
+      "result": "files/table-color-scale~default/result.json",
+      "open": "done",
+      "slideCount": 9
+    },
+    {
+      "id": "variable-translations~default",
+      "deck": "variable-translations",
+      "variant": "default",
+      "result": "files/variable-translations~default/result.json",
+      "open": "done",
+      "slideCount": 4
+    },
+    {
+      "id": "computed-metrics~default",
+      "deck": "computed-metrics",
+      "variant": "default",
+      "result": "files/computed-metrics~default/result.json",
+      "open": "done",
+      "slideCount": 8
+    },
+    {
+      "id": "bands-and-bullet~default",
+      "deck": "bands-and-bullet",
+      "variant": "default",
+      "result": "files/bands-and-bullet~default/result.json",
+      "open": "done",
+      "slideCount": 4
+    },
+    {
+      "id": "gauges~default",
+      "deck": "gauges",
+      "variant": "default",
+      "result": "files/gauges~default/result.json",
+      "open": "done",
+      "slideCount": 4
+    },
+    {
+      "id": "text-align~default",
+      "deck": "text-align",
+      "variant": "default",
+      "result": "files/text-align~default/result.json",
+      "open": "done",
+      "slideCount": 4
+    },
+    {
+      "id": "title-keys~default",
+      "deck": "title-keys",
+      "variant": "default",
+      "result": "files/title-keys~default/result.json",
+      "open": "done",
+      "slideCount": 6
+    },
+    {
+      "id": "title-placement~default",
+      "deck": "title-placement",
+      "variant": "default",
+      "result": "files/title-placement~default/result.json",
+      "open": "done",
+      "slideCount": 4
+    },
+    {
+      "id": "timeline-options~default",
+      "deck": "timeline-options",
+      "variant": "default",
+      "result": "files/timeline-options~default/result.json",
+      "open": "done",
+      "slideCount": 8
+    },
+    {
+      "id": "overlay-shape-options~default",
+      "deck": "overlay-shape-options",
+      "variant": "default",
+      "result": "files/overlay-shape-options~default/result.json",
+      "open": "done",
+      "slideCount": 7
+    },
+    {
+      "id": "list-diagrams~default",
+      "deck": "list-diagrams",
+      "variant": "default",
+      "result": "files/list-diagrams~default/result.json",
+      "open": "done",
+      "slideCount": 17
+    },
+    {
+      "id": "coverage-text~default",
+      "deck": "coverage-text",
+      "variant": "default",
+      "result": "files/coverage-text~default/result.json",
+      "open": "done",
+      "slideCount": 44
+    },
+    {
+      "id": "coverage-lists~default",
+      "deck": "coverage-lists",
+      "variant": "default",
+      "result": "files/coverage-lists~default/result.json",
+      "open": "done",
+      "slideCount": 21
+    },
+    {
+      "id": "coverage-tables~default",
+      "deck": "coverage-tables",
+      "variant": "default",
+      "result": "files/coverage-tables~default/result.json",
+      "open": "done",
+      "slideCount": 14
+    },
+    {
+      "id": "coverage-charts~default",
+      "deck": "coverage-charts",
+      "variant": "default",
+      "result": "files/coverage-charts~default/result.json",
+      "open": "done",
+      "slideCount": 63
+    },
+    {
+      "id": "coverage-images~default",
+      "deck": "coverage-images",
+      "variant": "default",
+      "result": "files/coverage-images~default/result.json",
+      "open": "done",
+      "slideCount": 17
+    },
+    {
+      "id": "coverage-backgrounds~default",
+      "deck": "coverage-backgrounds",
+      "variant": "default",
+      "result": "files/coverage-backgrounds~default/result.json",
+      "open": "done",
+      "slideCount": 29
+    },
+    {
+      "id": "coverage-shape-presets~default",
+      "deck": "coverage-shape-presets",
+      "variant": "default",
+      "result": "files/coverage-shape-presets~default/result.json",
+      "open": "done",
+      "slideCount": 16
+    },
+    {
+      "id": "coverage-shape-styles~default",
+      "deck": "coverage-shape-styles",
+      "variant": "default",
+      "result": "files/coverage-shape-styles~default/result.json",
+      "open": "done",
+      "slideCount": 12
+    },
+    {
+      "id": "coverage-overlays~default",
+      "deck": "coverage-overlays",
+      "variant": "default",
+      "result": "files/coverage-overlays~default/result.json",
+      "open": "done",
+      "slideCount": 13
+    },
+    {
+      "id": "coverage-diagrams~default",
+      "deck": "coverage-diagrams",
+      "variant": "default",
+      "result": "files/coverage-diagrams~default/result.json",
+      "open": "done",
+      "slideCount": 19
+    },
+    {
+      "id": "coverage-regions~default",
+      "deck": "coverage-regions",
+      "variant": "default",
+      "result": "files/coverage-regions~default/result.json",
+      "open": "done",
+      "slideCount": 28
+    },
+    {
+      "id": "coverage-composition~default",
+      "deck": "coverage-composition",
+      "variant": "default",
+      "result": "files/coverage-composition~default/result.json",
+      "open": "done",
+      "slideCount": 19
+    },
+    {
+      "id": "coverage-design~default",
+      "deck": "coverage-design",
+      "variant": "default",
+      "result": "files/coverage-design~default/result.json",
+      "open": "done",
+      "slideCount": 58
+    },
+    {
+      "id": "coverage-furniture~default",
+      "deck": "coverage-furniture",
+      "variant": "default",
+      "result": "files/coverage-furniture~default/result.json",
+      "open": "done",
+      "slideCount": 10
+    },
+    {
+      "id": "coverage-metadata~default",
+      "deck": "coverage-metadata",
+      "variant": "default",
+      "result": "files/coverage-metadata~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "coverage-variables~default",
+      "deck": "coverage-variables",
+      "variant": "default",
+      "result": "files/coverage-variables~default/result.json",
+      "open": "done",
+      "slideCount": 6
+    },
+    {
+      "id": "coverage-template~default",
+      "deck": "coverage-template",
+      "variant": "default",
+      "result": "files/coverage-template~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "coverage-languages~default",
+      "deck": "coverage-languages",
+      "variant": "default",
+      "result": "files/coverage-languages~default/result.json",
+      "open": "done",
+      "slideCount": 10
+    },
+    {
+      "id": "coverage-languages~reader-keynote",
+      "deck": "coverage-languages",
+      "variant": "reader-keynote",
+      "result": "files/coverage-languages~reader-keynote/result.json",
+      "open": "done",
+      "slideCount": 10
+    },
+    {
+      "id": "coverage-catalogs~default",
+      "deck": "coverage-catalogs",
+      "variant": "default",
+      "result": "files/coverage-catalogs~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "coverage-catalogs-off~default",
+      "deck": "coverage-catalogs-off",
+      "variant": "default",
+      "result": "files/coverage-catalogs-off~default/result.json",
+      "open": "done",
+      "slideCount": 1
+    },
+    {
+      "id": "coverage-warnings~default",
+      "deck": "coverage-warnings",
+      "variant": "default",
+      "result": "files/coverage-warnings~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "coverage-playback~default",
+      "deck": "coverage-playback",
+      "variant": "default",
+      "result": "files/coverage-playback~default/result.json",
+      "open": "done",
+      "slideCount": 20
+    },
+    {
+      "id": "coverage-size-16x9~default",
+      "deck": "coverage-size-16x9",
+      "variant": "default",
+      "result": "files/coverage-size-16x9~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "coverage-size-4x3~default",
+      "deck": "coverage-size-4x3",
+      "variant": "default",
+      "result": "files/coverage-size-4x3~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "coverage-size-16x10~default",
+      "deck": "coverage-size-16x10",
+      "variant": "default",
+      "result": "files/coverage-size-16x10~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "coverage-size-1x1~default",
+      "deck": "coverage-size-1x1",
+      "variant": "default",
+      "result": "files/coverage-size-1x1~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "coverage-size-4x5~default",
+      "deck": "coverage-size-4x5",
+      "variant": "default",
+      "result": "files/coverage-size-4x5~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "coverage-size-9x16~default",
+      "deck": "coverage-size-9x16",
+      "variant": "default",
+      "result": "files/coverage-size-9x16~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "coverage-size-letter~default",
+      "deck": "coverage-size-letter",
+      "variant": "default",
+      "result": "files/coverage-size-letter~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "coverage-size-a4~default",
+      "deck": "coverage-size-a4",
+      "variant": "default",
+      "result": "files/coverage-size-a4~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "coverage-size-standard~default",
+      "deck": "coverage-size-standard",
+      "variant": "default",
+      "result": "files/coverage-size-standard~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "combinations~default",
+      "deck": "combinations",
+      "variant": "default",
+      "result": "files/combinations~default/result.json",
+      "open": "done",
+      "slideCount": 9
+    },
+    {
+      "id": "m-charts~default",
+      "deck": "m-charts",
+      "variant": "default",
+      "result": "files/m-charts~default/result.json",
+      "open": "done",
+      "slideCount": 16
+    },
+    {
+      "id": "m-negative-bars~default",
+      "deck": "m-negative-bars",
+      "variant": "default",
+      "result": "files/m-negative-bars~default/result.json",
+      "open": "done",
+      "slideCount": 8
+    },
+    {
+      "id": "m-agenda~default",
+      "deck": "m-agenda",
+      "variant": "default",
+      "result": "files/m-agenda~default/result.json",
+      "open": "done",
+      "slideCount": 5
+    },
+    {
+      "id": "m-text-flush~default",
+      "deck": "m-text-flush",
+      "variant": "default",
+      "result": "files/m-text-flush~default/result.json",
+      "open": "done",
+      "slideCount": 7
+    },
+    {
+      "id": "m-text-flush~native-body",
+      "deck": "m-text-flush",
+      "variant": "native-body",
+      "result": "files/m-text-flush~native-body/result.json",
+      "open": "done",
+      "slideCount": 7
+    },
+    {
+      "id": "m-text-flush-rtl~default",
+      "deck": "m-text-flush-rtl",
+      "variant": "default",
+      "result": "files/m-text-flush-rtl~default/result.json",
+      "open": "done",
+      "slideCount": 7
+    },
+    {
+      "id": "layouts-lots~default",
+      "deck": "layouts-lots",
+      "variant": "default",
+      "result": "files/layouts-lots~default/result.json",
+      "open": "done",
+      "slideCount": 38
+    },
+    {
+      "id": "lang-rtl~default",
+      "deck": "lang-rtl",
+      "variant": "default",
+      "result": "files/lang-rtl~default/result.json",
+      "open": "done",
+      "slideCount": 6
+    },
+    {
+      "id": "lang-cjk~native-body",
+      "deck": "lang-cjk",
+      "variant": "native-body",
+      "result": "files/lang-cjk~native-body/result.json",
+      "open": "done",
+      "slideCount": 4
+    }
+  ]
+}

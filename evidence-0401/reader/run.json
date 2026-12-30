@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "target": "keynote",
+  "application": {
+    "name": "Keynote",
+    "version": "16.0",
+    "build": "7052.0.68"
+  },
+  "system": {
+    "os": "macOS",
+    "version": "26.6.2"
+  },
+  "fonts": "installed",
+  "opf": {
+    "version": "0.40.0",
+    "commit": "41a0e8adf90e73859fe72510efda2c918cd3f84b"
+  },
+  "tier": null,
+  "baseline": null,
+  "started": "2026-12-30T18:13:53Z",
+  "finished": "2026-12-30T18:17:06Z",
+  "check": {
+    "status": "ready",
+    "reasons": [
+      "Keynote's wear: process 2648, started 2026-12-29T21:33:06Z; 524 open descriptors on app-remote-assets (867 in all), about 262 documents imported; 9 file(s) planned, which would bring app-remote-assets to about 542 (refused above 1500)."
+    ]
+  },
+  "files": [
+    {
+      "id": "combinations~reader-keynote",
+      "deck": "combinations",
+      "variant": "reader-keynote",
+      "result": "files/combinations~reader-keynote/result.json",
+      "open": "done",
+      "slideCount": 9
+    },
+    {
+      "id": "coverage-backgrounds~reader-keynote",
+      "deck": "coverage-backgrounds",
+      "variant": "reader-keynote",
+      "result": "files/coverage-backgrounds~reader-keynote/result.json",
+      "open": "done",
+      "slideCount": 29
+    },
+    {
+      "id": "coverage-charts~reader-keynote",
+      "deck": "coverage-charts",
+      "variant": "reader-keynote",
+      "result": "files/coverage-charts~reader-keynote/result.json",
+      "open": "done",
+      "slideCount": 63
+    },
+    {
+      "id": "coverage-overlays~reader-keynote",
+      "deck": "coverage-overlays",
+      "variant": "reader-keynote",
+      "result": "files/coverage-overlays~reader-keynote/result.json",
+      "open": "done",
+      "slideCount": 13
+    },
+    {
+      "id": "coverage-tables~reader-keynote",
+      "deck": "coverage-tables",
+      "variant": "reader-keynote",
+      "result": "files/coverage-tables~reader-keynote/result.json",
+      "open": "done",
+      "slideCount": 14
+    },
+    {
+      "id": "coverage-text~reader-keynote",
+      "deck": "coverage-text",
+      "variant": "reader-keynote",
+      "result": "files/coverage-text~reader-keynote/result.json",
+      "open": "done",
+      "slideCount": 44
+    },
+    {
+      "id": "lang-rtl~reader-keynote",
+      "deck": "lang-rtl",
+      "variant": "reader-keynote",
+      "result": "files/lang-rtl~reader-keynote/result.json",
+      "open": "done",
+      "slideCount": 6
+    },
+    {
+      "id": "overlay-shape-options~reader-keynote",
+      "deck": "overlay-shape-options",
+      "variant": "reader-keynote",
+      "result": "files/overlay-shape-options~reader-keynote/result.json",
+      "open": "done",
+      "slideCount": 7
+    },
+    {
+      "id": "timeline-options~reader-keynote",
+      "deck": "timeline-options",
+      "variant": "reader-keynote",
+      "result": "files/timeline-options~reader-keynote/result.json",
+      "open": "done",
+      "slideCount": 8
+    }
+  ]
+}

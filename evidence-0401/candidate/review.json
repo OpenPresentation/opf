@@ -1,0 +1,26 @@
+{
+  "decisions": [
+    {
+      "key": "b1c3bf76b78f9e101b01ee68c2eed9f73aafc90b1095299fe3e508ded639d779",
+      "disposition": "no-defect",
+      "rationale": "The bars, names, axis and grid lines now stand in the same places as in the preview; in 0.40.0 they were lower. Only the substitute for the missing deck font differs."
+    },
+    {
+      "key": "6a6f05c002effc8b724f203ace39f83c05e87d476fcea717b52dc6fbdbef6441",
+      "disposition": "application-limit",
+      "record": "kn-exploded-ring-smaller",
+      "rationale": "The ring is about an eighth smaller than in the preview. Slices, colors, the gap and the table match. With reader keynote it has the full size."
+    },
+    {
+      "key": "1f2f211a4fec115d9ce98e3b3a84106eb6ad37506dd7e100d47b044e8c2dfb8c",
+      "disposition": "application-limit",
+      "record": "kn-axis-line-style",
+      "rationale": "The thick black axis line is drawn thin and gray. Columns, values and legend match. With reader keynote the line is right."
+    },
+    {
+      "key": "bb482ca36e3169e50a46c13e1108ac37c7528992d0ec0bddaaec2ea1f2a6308d",
+      "disposition": "no-defect",
+      "rationale": "New slide of this deck. The title, all table rows, fills and rules match the preview. Only the substitute for the missing deck font differs."
+    }
+  ]
+}

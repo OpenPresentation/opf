@@ -1,0 +1,25 @@
+
+> openpresentation-workspace@ native ~/opf-work/keynote-2082
+> node scripts/native-acceptance/native.mjs keynote --from-run ~/opf-work/native/keynote-0.40.1/run --release 0.40.1 --review ~/opf-work/native/keynote-0.40.1/review.json
+
+[select] ...
+[select] done in 0 s: every file of the run directory, 2 slide(s) to look at
+[round trip] ...
+[round trip] done in 0 s: kept: every file (and edit case) was round-tripped before
+[compare] ...
+[compare] done in 0 s: kept: every slide was compared before (pass --previews to compare again)
+[classify] ...
+[classify] done in 0.1 s: known records: 100; baseline: runs/0.40.0/keynote.json
+
+keynote (Keynote 16.0 7052.0.68), OPF workspace 0.40.0 at 41a0e8adf, release candidate 0.40.1, tier release, baseline 0.40.0
+  files opened                              98 of 98
+  slides same                               7
+  known and still there                     1100
+  known and gone                            0
+  new                                       0
+  not compared                              4
+  file findings                             56 known, 0 new
+  new import-warning lines                  0
+  slides whose export changed since 0.40.0  14
+note: applied 4 native review decision(s); classify.json retains the raw classification
+run directory: ~/opf-work/native/keynote-0.40.1/run

@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "target": "keynote",
+  "application": {
+    "name": "Keynote",
+    "version": "16.0",
+    "build": "7052.0.68"
+  },
+  "system": {
+    "os": "macOS",
+    "version": "26.6.2"
+  },
+  "fonts": "installed",
+  "opf": {
+    "version": "0.40.0",
+    "commit": "41a0e8adf90e73859fe72510efda2c918cd3f84b"
+  },
+  "tier": "candidate",
+  "baseline": "0.40.0",
+  "started": "2026-12-30T17:17:35Z",
+  "finished": "2026-12-30T17:31:27Z",
+  "check": {
+    "status": "ready",
+    "reasons": [
+      "Keynote's wear: process 2648, started 2026-12-29T21:33:06Z; 288 open descriptors on app-remote-assets (631 in all), about 144 documents imported; 98 file(s) planned, which would bring app-remote-assets to about 484 (refused above 1500)."
+    ]
+  },
+  "files": [
+    {
+      "id": "smartart~default",
+      "deck": "smartart",
+      "variant": "default",
+      "result": "files/smartart~default/result.json",
+      "open": "done",
+      "slideCount": 17
+    },
+    {
+      "id": "footers~default",
+      "deck": "footers",
+      "variant": "default",
+      "result": "files/footers~default/result.json",
+      "open": "done",
+      "slideCount": 4
+    },
+    {
+      "id": "footers~static",
+      "deck": "footers",
+      "variant": "static",
+      "result": "files/footers~static/result.json",
+      "open": "done",
+      "slideCount": 4
+    },
+    {
+      "id": "shape-overlays~default",
+      "deck": "shape-overlays",
+      "variant": "default",
+      "result": "files/shape-overlays~default/result.json",
+      "open": "done",
+      "slideCount": 6
+    },
+    {
+      "id": "diagrams~default",
+      "deck": "diagrams",
+      "variant": "default",
+      "result": "files/diagrams~default/result.json",
+      "open": "done",
+      "slideCount": 7
+    },
+    {
+      "id": "layout-sampler~default",
+      "deck": "layout-sampler",
+      "variant": "default",
+      "result": "files/layout-sampler~default/result.json",
+      "open": "done",
+      "slideCount": 72
+    },
+    {
+      "id": "layout-sampler~native-body",
+      "deck": "layout-sampler",
+      "variant": "native-body",
+      "result": "files/layout-sampler~native-body/result.json",
+      "open": "done",
+      "slideCount": 72
+    },
+    {
+      "id": "chart-type-sampler~default",
+      "deck": "chart-type-sampler",
+      "variant": "default",
+      "result": "files/chart-type-sampler~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "full-feature-tour~default",
+      "deck": "full-feature-tour",
+      "variant": "default",
+      "result": "files/full-feature-tour~default/result.json",
+      "open": "done",
+      "slideCount": 11
+    },
+    {
+      "id": "full-feature-tour~reader-keynote",
+      "deck": "full-feature-tour",
+      "variant": "reader-keynote",
+      "result": "files/full-feature-tour~reader-keynote/result.json",
+      "open": "done",
+      "slideCount": 11
+    },
+    {
+      "id": "compliance-readiness-review~default",
+      "deck": "compliance-readiness-review",
+      "variant": "default",
+      "result": "files/compliance-readiness-review~default/result.json",
+      "open": "done",
+      "slideCount": 10
+    },
+    {
+      "id": "chart-point-overlays~default",
+      "deck": "chart-point-overlays",
+      "variant": "default",
+      "result": "files/chart-point-overlays~default/result.json",
+      "open": "done",
+      "slideCount": 3
+    },
+    {
+      "id": "bands-and-bullet~default",
+      "deck": "bands-and-bullet",
+      "variant": "default",
+      "result": "files/bands-and-bullet~default/result.json",
+      "open": "done",
+      "slideCount": 4
+    },
+    {
+      "id": "overlay-shape-options~default",
+      "deck": "overlay-shape-options",
+      "variant": "default",
+      "result": "files/overlay-shape-options~default/result.json",
+      "open": "done",
+      "slideCount": 7
+    },
+    {
+      "id": "coverage-charts~default",
+      "deck": "coverage-charts",
+      "variant": "default",
+      "result": "files/coverage-charts~default/result.json",
+      "open": "done",
+      "slideCount": 63
+    },
+    {
+      "id": "coverage-images~default",
+      "deck": "coverage-images",
+      "variant": "default",
+      "result": "files/coverage-images~default/result.json",
+      "open": "done",
+      "slideCount": 17
+    },
+    {
+      "id": "coverage-variables~default",
+      "deck": "coverage-variables",
+      "variant": "default",
+      "result": "files/coverage-variables~default/result.json",
+      "open": "done",
+      "slideCount": 6
+    },
+    {
+      "id": "coverage-languages~default",
+      "deck": "coverage-languages",
+      "variant": "default",
+      "result": "files/coverage-languages~default/result.json",
+      "open": "done",
+      "slideCount": 10
+    },
+    {
+      "id": "coverage-playback~default",
+      "deck": "coverage-playback",
+      "variant": "default",
+      "result": "files/coverage-playback~default/result.json",
+      "open": "done",
+      "slideCount": 20
+    },
+    {
+      "id": "layouts-lots~default",
+      "deck": "layouts-lots",
+      "variant": "default",
+      "result": "files/layouts-lots~default/result.json",
+      "open": "done",
+      "slideCount": 38
+    }
+  ]
+}

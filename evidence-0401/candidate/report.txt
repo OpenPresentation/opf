@@ -1,0 +1,22 @@
+keynote (Keynote 16.0 7052.0.68), OPF workspace 0.40.0 at 41a0e8adf, release candidate 0.40.1, tier candidate, baseline 0.40.0
+  files opened                              20 of 20
+  slides same                               5
+  known and still there                     373
+  known and gone                            0
+  new                                       4
+  not compared                              3
+  file findings                             0 known, 0 new
+  new import-warning lines                  0
+  slides whose export changed since 0.40.0  14
+
+New (look at each, then record it in known/<target>.json or fix it):
+  coverage-charts~default slide 19 (score 0.01263, down): moved since the 0.40.0 baseline: 0.11268 → 0.01263
+    sheet: ~/opf-work/native/keynote-0.40.1-candidate/run/sheets/coverage-charts~default/slide-019.jpg
+  coverage-charts~default slide 44 (score 0.06232): named by a change: changes/keynote-ring-axis-line.md
+    sheet: ~/opf-work/native/keynote-0.40.1-candidate/run/sheets/coverage-charts~default/slide-044.jpg
+  coverage-charts~default slide 51 (score 0.0289): named by a change: changes/keynote-ring-axis-line.md
+    sheet: ~/opf-work/native/keynote-0.40.1-candidate/run/sheets/coverage-charts~default/slide-051.jpg
+  coverage-variables~default slide 6 (score 0.01744): score 0.01744 > 0.005, no record names this slide and the baseline does not have it
+    sheet: ~/opf-work/native/keynote-0.40.1-candidate/run/sheets/coverage-variables~default/slide-006.jpg
+run directory: ~/opf-work/native/keynote-0.40.1-candidate/run
+ ELIFECYCLE  Command failed with exit code 1.

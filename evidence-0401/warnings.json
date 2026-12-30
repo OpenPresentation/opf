@@ -1,0 +1,3094 @@
+[
+ {
+  "id": "bands-and-bullet~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "Mixed-type chart has an unsupported sub-type. Chart was imported as a single type chart."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "block-place-distribute~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree Medium is missing. Your text might look different."
+    },
+    {
+     "text": "SVG images were converted to PNG."
+    }
+   ]
+  }
+ },
+ {
+  "id": "chart-point-overlays~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Roboto is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "chart-type-sampler~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "SVG images were converted to PNG."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "columns~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "combinations~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree SemiBold is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "compliance-readiness-review~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Aptos is missing. Your text might look different."
+    },
+    {
+     "text": "The font Consolas is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "computed-metrics~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree Medium is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-backgrounds~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover 1",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-catalogs-off~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-catalogs~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "SVG images were converted to PNG."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-charts~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "Stacked Line charts aren't supported and were converted to regular Line chart type.",
+     "slides": [
+      4
+     ]
+    },
+    {
+     "text": "Mixed-type chart has an unsupported sub-type. Chart was imported as a single type chart."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-composition~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree SemiBold is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-design~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Roboto Mono is missing. Your text might look different."
+    },
+    {
+     "text": "SVG images were converted to PNG."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-diagrams~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "SVG images were converted to PNG."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-furniture~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 2",
+      "Cover 2 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "SVG images were converted to PNG."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-images~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree SemiBold is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-languages~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Nirmala UI is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree Medium is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-languages~reader-keynote",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Nirmala UI is missing. Your text might look different."
+    },
+    {
+     "text": "The font Microsoft YaHei is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-lists~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    },
+    {
+     "text": "The font Aptos is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-metadata~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-overlays~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    },
+    {
+     "text": "The font Aptos is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-playback~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "Poster frames for imported movies may look different.",
+     "slides": [
+      1,
+      3,
+      4,
+      9
+     ]
+    },
+    {
+     "text": "SVG images were converted to PNG."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-regions~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "A picture in a bled region",
+      "A picture region above the title",
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree Medium is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-shape-presets~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-shape-styles~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-size-16x10~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-size-16x9~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-size-1x1~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-size-4x3~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-size-4x5~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-size-9x16~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-size-a4~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-size-letter~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-size-standard~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-tables~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-template~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree Medium is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-text~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Roboto Mono is missing. Your text might look different."
+    },
+    {
+     "text": "SVG images were converted to PNG."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-variables~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "SVG images were converted to PNG."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverage-warnings~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree SemiBold is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "data-story-academy~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Montserrat is missing. Your text might look different."
+    },
+    {
+     "text": "The font Work Sans is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "diagram-connectors~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "diagrams-markdown~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Aptos Display is missing. Your text might look different."
+    },
+    {
+     "text": "The font Aptos is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "diagrams~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Aptos Display is missing. Your text might look different."
+    },
+    {
+     "text": "The font Aptos is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "diagrams~picture",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Aptos Display is missing. Your text might look different."
+    },
+    {
+     "text": "The font Aptos is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "dot-diagrams~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Aptos Display is missing. Your text might look different."
+    },
+    {
+     "text": "The font Aptos is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "duration-timeline~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Roboto Medium is missing. Your text might look different."
+    },
+    {
+     "text": "The font Roboto is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "embed~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "explicit-chart-reference-lines~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Roboto is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "footers~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "footers~reader-keynote",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "footers~static",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "full-feature-tour~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 2",
+      "Cover 2 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Aptos is missing. Your text might look different."
+    },
+    {
+     "text": "The font Roboto Mono is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "full-feature-tour~reader-keynote",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 2",
+      "Cover 2 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "gauges~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree Medium is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "header-footer-logo-set~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "SVG images were converted to PNG."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "image-callouts~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Roboto is missing. Your text might look different."
+    },
+    {
+     "text": "SVG images were converted to PNG."
+    }
+   ]
+  }
+ },
+ {
+  "id": "inverted-pyramids~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "lang-cjk~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    },
+    {
+     "text": "The font Microsoft JhengHei is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "lang-cjk~native-body",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    },
+    {
+     "text": "The font Microsoft JhengHei is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "lang-rtl~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Segoe UI is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "layout-harvest~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree SemiBold is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "layout-harvest~native-body",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree SemiBold is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "layout-sampler~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover middle 0",
+      "Cover split",
+      "Cover split 0",
+      "Cover top",
+      "Cover top 0",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture",
+      "Section picture 0"
+     ]
+    },
+    {
+     "text": "The font Figtree SemiBold is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "layout-sampler~native-body",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover middle 0",
+      "Cover split",
+      "Cover split 0",
+      "Cover top",
+      "Cover top 0",
+      "Gallery",
+      "Hero",
+      "Hero 2",
+      "Image",
+      "Image beside",
+      "Image beside 2",
+      "Section picture",
+      "Section picture 0"
+     ]
+    },
+    {
+     "text": "The font Figtree SemiBold is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "layout-sampler~reader-keynote",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover middle 0",
+      "Cover split",
+      "Cover split 0",
+      "Cover top",
+      "Cover top 0",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture",
+      "Section picture 0"
+     ]
+    },
+    {
+     "text": "SVG images were converted to PNG."
+    }
+   ]
+  }
+ },
+ {
+  "id": "layouts-lots~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree SemiBold is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "layouts-lots~native-body",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree SemiBold is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "list-diagrams~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "localized-chart-references~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "localized-timeline~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Aptos Display is missing. Your text might look different."
+    },
+    {
+     "text": "The font Aptos is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "m-agenda~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "m-charts~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "Stacked Line charts aren't supported and were converted to regular Line chart type.",
+     "slides": [
+      4
+     ]
+    },
+    {
+     "text": "The font Figtree Medium is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "m-negative-bars~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "m-text-flush-rtl~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Segoe UI is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "m-text-flush~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "m-text-flush~native-body",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "multilingual-slides~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Aptos is missing. Your text might look different."
+    },
+    {
+     "text": "The font Noto Naskh Arabic is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "overlay-shape-options~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "plantuml-diagrams~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Open Sans is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "shape-effects~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "shape-overlays-rtl~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "shape-overlays~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree Medium is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "shapes~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "singleton-combo-reference-lines~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Roboto is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "smartart-arabic~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Noto Naskh Arabic is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "smartart-japanese~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "smartart~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "SVG images were converted to PNG."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "smartart~reader-keynote",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "smartart~shapes",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "surfaces~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Aptos Display is missing. Your text might look different."
+    },
+    {
+     "text": "The font Aptos is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "table-and-code~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Roboto Mono is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "table-color-scale~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "text-align~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree SemiBold is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "timeline-options~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree SemiBold is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "title-keys~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover 0",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    },
+    {
+     "text": "The font Figtree SemiBold is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "title-placement~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "trees-and-sets~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "variable-limits~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ },
+ {
+  "id": "variable-translations~default",
+  "open": "done",
+  "close": "done",
+  "warnings": {
+   "status": "read",
+   "source": "screen",
+   "lines": [
+    {
+     "text": "Unsupported media were removed.",
+     "layouts": [
+      "Agenda beside",
+      "Cover",
+      "Cover middle",
+      "Cover split",
+      "Cover top",
+      "Gallery",
+      "Hero",
+      "Image",
+      "Image beside",
+      "Section picture"
+     ]
+    },
+    {
+     "text": "SVG images were converted to PNG."
+    },
+    {
+     "text": "The font Figtree is missing. Your text might look different."
+    }
+   ]
+  }
+ }
+]

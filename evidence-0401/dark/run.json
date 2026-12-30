@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "target": "keynote",
+  "application": {
+    "name": "Keynote",
+    "version": "16.0",
+    "build": "7052.0.68"
+  },
+  "system": {
+    "os": "macOS",
+    "version": "26.6.2"
+  },
+  "fonts": "installed",
+  "opf": {
+    "version": "0.40.0",
+    "commit": "41a0e8adf90e73859fe72510efda2c918cd3f84b"
+  },
+  "tier": null,
+  "baseline": null,
+  "started": "2026-12-30T18:33:32Z",
+  "finished": "2026-12-30T18:33:39Z",
+  "check": {
+    "status": "ready",
+    "reasons": [
+      "Keynote's wear: process 2648, started 2026-12-29T21:33:06Z; 742 open descriptors on app-remote-assets (1085 in all), about 371 documents imported; 1 file(s) planned, which would bring app-remote-assets to about 744 (refused above 1500)."
+    ]
+  },
+  "files": [
+    {
+      "id": "dark-faded~default",
+      "deck": "dark-faded",
+      "variant": "default",
+      "result": "files/dark-faded~default/result.json",
+      "open": "done",
+      "slideCount": 2
+    }
+  ]
+}

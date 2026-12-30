@@ -1,0 +1,207 @@
+{
+  "target": "keynote",
+  "tier": "candidate",
+  "fromRun": true,
+  "steps": [
+    {
+      "name": "select",
+      "status": "done",
+      "message": "every file of the run directory, 2 slide(s) to look at",
+      "seconds": 0
+    },
+    {
+      "name": "round trip",
+      "status": "done",
+      "message": "kept: every file (and edit case) was round-tripped before",
+      "seconds": 0
+    },
+    {
+      "name": "compare",
+      "status": "done",
+      "message": "kept: every slide was compared before (pass --previews to compare again)",
+      "seconds": 0
+    },
+    {
+      "name": "classify",
+      "status": "done",
+      "message": "known records: 100; baseline: runs/0.40.0/keynote.json",
+      "seconds": 0.2
+    },
+    {
+      "name": "sheets",
+      "status": "done",
+      "message": "4 sheet(s) in ~/opf-work/native/keynote-0.40.1-candidate/run/sheets",
+      "seconds": 1.1
+    }
+  ],
+  "notRun": [],
+  "notes": [],
+  "exit": 1,
+  "baseline": "0.40.0",
+  "release": "0.40.1",
+  "runDir": "~/opf-work/native/keynote-0.40.1-candidate/run",
+  "review": {
+    "items": [
+      {
+        "key": "b1c3bf76b78f9e101b01ee68c2eed9f73aafc90b1095299fe3e508ded639d779",
+        "file": "coverage-charts~default",
+        "slide": 19,
+        "index": 19,
+        "class": "new",
+        "score": 0.01263,
+        "known": [],
+        "reasons": [
+          "moved since the 0.40.0 baseline: 0.11268 → 0.01263"
+        ],
+        "direction": "down",
+        "changed": true,
+        "noDefect": true,
+        "eligibleRecords": [],
+        "records": []
+      },
+      {
+        "key": "6a6f05c002effc8b724f203ace39f83c05e87d476fcea717b52dc6fbdbef6441",
+        "file": "coverage-charts~default",
+        "slide": 44,
+        "index": 44,
+        "class": "new",
+        "score": 0.06232,
+        "known": [
+          "kn-exploded-ring-smaller"
+        ],
+        "reasons": [
+          "named by a change: changes/keynote-ring-axis-line.md"
+        ],
+        "changed": true,
+        "noDefect": false,
+        "eligibleRecords": [
+          {
+            "id": "kn-exploded-ring-smaller",
+            "disposition": "application-limit"
+          }
+        ],
+        "records": [
+          {
+            "id": "kn-exploded-ring-smaller",
+            "whose": "application",
+            "firstSeen": {
+              "application": "16.0",
+              "opf": "0.40.0"
+            }
+          }
+        ]
+      },
+      {
+        "key": "1f2f211a4fec115d9ce98e3b3a84106eb6ad37506dd7e100d47b044e8c2dfb8c",
+        "file": "coverage-charts~default",
+        "slide": 51,
+        "index": 51,
+        "class": "new",
+        "score": 0.0289,
+        "known": [
+          "kn-axis-line-style"
+        ],
+        "reasons": [
+          "named by a change: changes/keynote-ring-axis-line.md"
+        ],
+        "noDefect": false,
+        "eligibleRecords": [
+          {
+            "id": "kn-axis-line-style",
+            "disposition": "application-limit"
+          }
+        ],
+        "records": [
+          {
+            "id": "kn-axis-line-style",
+            "whose": "application",
+            "firstSeen": {
+              "application": "16.0",
+              "opf": "0.40.0"
+            }
+          }
+        ]
+      },
+      {
+        "key": "bb482ca36e3169e50a46c13e1108ac37c7528992d0ec0bddaaec2ea1f2a6308d",
+        "file": "coverage-variables~default",
+        "slide": 6,
+        "index": 6,
+        "class": "new",
+        "score": 0.01744,
+        "known": [],
+        "reasons": [
+          "score 0.01744 > 0.005, no record names this slide and the baseline does not have it"
+        ],
+        "changed": true,
+        "noDefect": true,
+        "eligibleRecords": [],
+        "records": []
+      }
+    ],
+    "applied": []
+  },
+  "application": {
+    "name": "Keynote",
+    "version": "16.0",
+    "build": "7052.0.68"
+  },
+  "opf": {
+    "version": "0.40.0",
+    "commit": "41a0e8adf90e73859fe72510efda2c918cd3f84b"
+  },
+  "counts": {
+    "files": 20,
+    "opened": 20,
+    "slides": {
+      "same": 5,
+      "known-present": 373,
+      "known-gone": 0,
+      "new": 4,
+      "not-compared": 3
+    },
+    "findings": {
+      "known-present": 0,
+      "new": 0
+    },
+    "newWarnings": 0,
+    "knownGone": 0,
+    "new": 4,
+    "exportChanged": 14
+  },
+  "new": [
+    {
+      "file": "coverage-charts~default",
+      "slide": 19,
+      "score": 0.01263,
+      "direction": "down",
+      "changed": true,
+      "reason": "moved since the 0.40.0 baseline: 0.11268 → 0.01263",
+      "sheet": "~/opf-work/native/keynote-0.40.1-candidate/run/sheets/coverage-charts~default/slide-019.jpg"
+    },
+    {
+      "file": "coverage-charts~default",
+      "slide": 44,
+      "score": 0.06232,
+      "changed": true,
+      "reason": "named by a change: changes/keynote-ring-axis-line.md",
+      "sheet": "~/opf-work/native/keynote-0.40.1-candidate/run/sheets/coverage-charts~default/slide-044.jpg"
+    },
+    {
+      "file": "coverage-charts~default",
+      "slide": 51,
+      "score": 0.0289,
+      "reason": "named by a change: changes/keynote-ring-axis-line.md",
+      "sheet": "~/opf-work/native/keynote-0.40.1-candidate/run/sheets/coverage-charts~default/slide-051.jpg"
+    },
+    {
+      "file": "coverage-variables~default",
+      "slide": 6,
+      "score": 0.01744,
+      "changed": true,
+      "reason": "score 0.01744 > 0.005, no record names this slide and the baseline does not have it",
+      "sheet": "~/opf-work/native/keynote-0.40.1-candidate/run/sheets/coverage-variables~default/slide-006.jpg"
+    }
+  ],
+  "knownGone": []
+}
