@@ -771,6 +771,7 @@ const embedCredentials: RuleText = (finding) => {
 const viewLabelDuplicate: RuleText = (finding) => ({ message: finding.message, next: "give each view a label of its own." });
 const videoTrimOrder: RuleText = (finding) => ({ message: finding.message, next: "set `trim.to` after `trim.from`, or remove `trim`." });
 const videoDataUri: RuleText = (finding) => ({ message: finding.message, next: "save the clip as a file beside the document, or give its https address." });
+const modelFileType: RuleText = (finding) => ({ message: finding.message, next: "export the model as binary glTF (`.glb`) and name that file." });
 const slideTiming: RuleText = (finding) => ({
   message: finding.message,
   next: /loops/.test(finding.message) ? "remove `loop` from the clip, or set `design.advance.after` to a number of seconds." : "set `design.advance.after` to a number of seconds, or to `\"video\"` on a slide with a clip.",
@@ -1001,6 +1002,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/view-label-duplicate": viewLabelDuplicate,
   "opf/video-trim-order": videoTrimOrder,
   "opf/video-data-uri": videoDataUri,
+  "opf/model-file-type": modelFileType,
   "opf/slide-timing": slideTiming,
   "opf/reveal-empty": revealEmpty,
   "opf/math-invalid": mathInvalid,

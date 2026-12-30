@@ -14,6 +14,8 @@ export interface WebPageModule {
 	toWebPage(deck: unknown, options: Record<string, unknown>): Promise<string>;
 }
 
+type MediaKind = "video" | "captions" | "model";
+
 interface Clip {
 	bytes: Uint8Array;
 	mediaType: string;
@@ -21,8 +23,9 @@ interface Clip {
 }
 
 /** What a clip's or caption's bytes are. A name or a server's media type is not trusted, and a sign-in page is not a clip. */
-function clipType(bytes: Uint8Array, kind: "video" | "captions"): { mediaType: string; extension: string } | undefined {
+function clipType(bytes: Uint8Array, kind: MediaKind): { mediaType: string; extension: string } | undefined {
 	if (kind === "captions") return bytes.length <= CAPTIONS && /^\uFEFF?WEBVTT(?:[ \t\r\n]|$)/.test(new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes.subarray(0, 64))) ? { mediaType: "text/vtt", extension: "vtt" } : undefined;
+	if (kind === "model") return bytes.length > 12 && String.fromCharCode(...bytes.subarray(0, 4)) === "glTF" ? { mediaType: "model/gltf-binary", extension: "glb" } : undefined;
 	if (bytes.length > 12 && String.fromCharCode(...bytes.subarray(4, 8)) === "ftyp") return { mediaType: "video/mp4", extension: "mp4" };
 	return bytes.length > 4 && bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3 ? { mediaType: "video/webm", extension: "webm" } : undefined;
 }
@@ -75,7 +78,7 @@ function withPaths(value: unknown, paths: ReadonlyMap<string, string>): unknown 
 export interface VideoModule {
 	toVideo(deck: unknown, options: Record<string, unknown>): Promise<{ bytes: Uint8Array; width: number; height: number; duration: number }>;
 }
-const notA = (source: string, kind: "video" | "captions") => new Error(`The file "${shown(source)}" is not ${kind === "video" ? "an MP4 or WebM clip" : "a WebVTT captions file"}.`);
+const notA = (source: string, kind: MediaKind) => new Error(`The file "${shown(source)}" is not ${{ video: "an MP4 or WebM clip", captions: "a WebVTT captions file", model: "a 3D model in the GLB format" }[kind]}.`);
 const shown = (source: string) => (source.length > 80 ? `${source.slice(0, 77)}...` : source);
 
 /** opf#1865: the deck as a video, recorded by the renderer in a browser that is installed on this computer. */
@@ -83,7 +86,7 @@ export async function writeVideo(module: VideoModule, run: VideoRun): Promise<Ex
 	const { bytes, width, height } = await module.toVideo(run.presentation, {
 		fonts: run.fonts, renderOptions: { ...run.renderOptions, catalogs: run.catalogs }, ...(run.date ? { date: run.date } : {}), continuation: run.continuation, onDiagnostic: run.report,
 		clickSeconds: run.clickSeconds, ...(run.fps === undefined ? {} : { fps: run.fps }), ...(run.height === undefined ? {} : { height: run.height }),
-		mediaResolver: async (source: string, { kind }: { kind: "video" | "captions" }) => {
+		mediaResolver: async (source: string, { kind }: { kind: MediaKind }) => {
 			const file = await run.clip(source);
 			if (file && !clipType(file, kind)) throw notA(source, kind);
 			return file;
@@ -96,22 +99,22 @@ export async function writeWebPage(module: WebPageModule, run: WebPageRun): Prom
 	const folder = run.zip ? mediaFolder() : undefined;
 	const missing: string[] = [];
 	let carried = 0;
-	const mediaResolver = async (source: string, { kind }: { kind: "video" | "captions" }) => {
+	const mediaResolver = async (source: string, { kind }: { kind: MediaKind }) => {
 		let clip: Clip | undefined;
 		try {
 			const bytes = await run.clip(source);
 			if (!bytes) { missing.push(source); return undefined; }
 			const type = clipType(bytes, kind);
 			if (!type) throw notA(source, kind);
-			if (!folder && kind === "video") carried += bytes.length;
-			if (carried > PAGE_CLIPS) throw new Error(`The clips are over ${PAGE_CLIPS / MEGABYTE} MB together, too much for one page; export a package instead (a .zip output with format html).`);
+			if (!folder && kind !== "captions") carried += bytes.length;
+			if (carried > PAGE_CLIPS) throw new Error(`The clips and 3D models are over ${PAGE_CLIPS / MEGABYTE} MB together, too much for one page; export a package instead (a .zip output with format html).`);
 			clip = { bytes, ...type };
 		} catch (error) {
 			missing.push(source);
 			throw error;
 		}
 		const path = folder?.add(source, clip.bytes, clip.mediaType, clip.extension);
-		// A page opened from a disk may not read a file beside it as text, so its captions are always inside it.
+		// A page opened from a disk may not read a file beside it as text, so its captions and 3D models are always inside it.
 		return path && kind === "video" ? path : dataUri(clip);
 	};
 	const html = await module.toWebPage(run.presentation, {

@@ -139,12 +139,14 @@ import {
   resolveVariables,
   validate
 } from "@openpresentation/opf";
-import {assetSource, clipLength, clipValue, selectViews, slideAdvance, slideClips, slideReveal, slideTransition} from "@openpresentation/opf";
+import {MODEL_LABEL, assetSource, clipLength, clipValue, modelValue, placeModelLabels, selectViews, slideAdvance, slideClips, slideReveal, slideTransition} from "@openpresentation/opf";
+import {readModelFile} from "@openpresentation/opf/model-file";
 import {omittedComments, planComments, readComments, writeComments} from './comments.js';
 import {writeLocks} from './locks.js';
 import {nameMorphObjects, restoreMorphNames} from "./morph.js";
 import {animatedSteps, clickSignature, importReveals, partsOf} from "./reveals.js";
 import {importClips, mp4Seconds, mp4Size, readPlayback, tagClips, writePlayback} from "./playback-parts.js";
+import {importModels, modelRecord, planModelMoves, tagModels, writeModels} from "./model-parts.js";
 import {checkFormat, checkImportedFormat, isValidFormat} from "./format-check.js";
 import {backgroundInFormat, inFormat, pictureItself} from './format-form.js';
 import {OPFPptxError} from './errors.js';
@@ -255,6 +257,7 @@ const ROOT_PAYLOAD_FIELDS = [
   "bullets",
   "image",
   "video",
+  "model",
   "embed",
   "chart",
   "table",
@@ -452,6 +455,9 @@ async function writeDeck(input, options) {
   // opf#1865: the clips embedded as native videos, by the name of their picture.
   context.clips = new Map();
   context.clipTags = new Map();
+  // The 3D models, by the name of their still picture, and the OPF_MODEL_V1 records of that picture and of their labels.
+  context.models = new Map();
+  context.modelTags = new Map();
   context.playback = {presentation, options};
   // opf#1297: the comments to write, and for each slide the names of the objects drawn for each payload, which a comment on a block sits on.
   context.comments = options.comments ? planComments(presentation, options[COMMENTED_DECK]) : [];
@@ -1793,10 +1799,11 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
     nativeContext.pictures.forEach((picture, index) => keyByName.set(shapeName(picture), `pic:${index}`));
     asArray(tree?.['p:graphicFrame']).forEach((frame, index) => keyByName.set(shapeName(frame), `frame:${index}`));
     asArray(tree?.['mc:AlternateContent']).forEach((alternate, index) => { for (const node of [...asArray(alternate?.['mc:Choice']), ...asArray(alternate?.['mc:Fallback'])]) if (node?.['p:graphicFrame']) keyByName.set(shapeName(node['p:graphicFrame']), `alt:${index}`); });
+    for (const [name, source] of nativeContext.modelNames ?? []) keyByName.set(name, source);
     for (const [mediaName, caption] of annotations.captions) {
       const key = keyByName.get(mediaName);
       const entry = key === undefined ? undefined : content.find(item => item.sources.includes(key));
-      if (!entry || !['image', 'chart', 'table', 'video', 'embed', 'diagram'].includes(inferPayloadKind(entry.payload))) {
+      if (!entry || !['image', 'chart', 'table', 'video', 'model', 'embed', 'diagram'].includes(inferPayloadKind(entry.payload))) {
         options.onDiagnostic?.({code: 'caption-detached', path: `slides.${slideIndex}`, message: `The caption of ${caption.path} no longer has its media shape (${mediaName}); its text is imported as an ordinary text block.`});
         blocks.push({type: 'text', text: caption.value});
         continue;
@@ -1955,7 +1962,16 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   const clips = importClips({pictures: nativeContext.pictures, registry: nativeContext.mediaRegistry, relationships, entries, slideIndex,
     keyOf: id => { const bytes = entries[relationships.get(id)?.path]; return bytes ? mediaKey(bytes) : undefined; },
     valid: (payload, assets) => isValidFormat({assets, slides: [{blocks: [payload]}]}), report: diagnostic => options.onDiagnostic?.(diagnostic)});
-  nativeContext.mediaAssets = {...nativeContext.mediaAssets, ...clips.assets};
+  const models = importModels({alternates: asArray(tree?.['mc:AlternateContent']), pictures: nativeContext.pictures, shapes, textOf: index => paragraphs[index].map(paragraph => paragraph.text).join(' '), registry: nativeContext.mediaRegistry, relationships, entries, slideIndex,
+    keyOf: id => { const bytes = entries[relationships.get(id)?.path]; return bytes ? mediaKey(bytes) : undefined; }, readable: bytes => { try { return Boolean(readModelFile(bytes)); } catch { return false; } },
+    valid: (payload, assets) => isValidFormat({assets, slides: [{blocks: [payload]}]}), report: diagnostic => options.onDiagnostic?.(diagnostic)});
+  for (const index of models.shapes) roles.set(`sp:${index}`, 'model');
+  for (const [index, payload] of models.signs) {
+    models.shapes.add(index);
+    items.push({kind: 'model', bounds: shapeBounds(shapes[index]['p:spPr']?.['a:xfrm']), payload, sources: [`sp:${index}`]});
+  }
+  nativeContext.modelNames = models.names;
+  nativeContext.mediaAssets = {...nativeContext.mediaAssets, ...clips.assets, ...models.assets};
   const embedShapes = new Set();
   for (const card of embeds.cards) {
     for (const member of card.members) { embedShapes.add(member); roles.set(`sp:${member}`, 'embed'); }
@@ -1991,7 +2007,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     if(adoptedScalars.consumed.has(shape)){roles.set(shapeKeys.get(shape),'native-scalar-fragment');continue;}
     if(adoptedFragments.consumed.has(shape)){roles.set(shapeKeys.get(shape),'native-fragment');continue;}
     if(named.consumed.has(shape)){roles.set(shapeKeys.get(shape),'opf-name');continue;}
-    if (furniture.text.has(index) || nativeContext.imageShapes?.has(index) || nativeContext.watermarkShapes?.has(index) || nativeContext.logoPlaceholderShapes?.has(index) || placeholders.consumed.has(index) || diagrams.shapes.has(index) || diagramMembers.has(shape) || embedShapes.has(index)) continue;
+    if (furniture.text.has(index) || nativeContext.imageShapes?.has(index) || nativeContext.watermarkShapes?.has(index) || nativeContext.logoPlaceholderShapes?.has(index) || placeholders.consumed.has(index) || models.shapes.has(index) || diagrams.shapes.has(index) || diagramMembers.has(shape) || embedShapes.has(index)) continue;
     if (annotations.consumed.has(shape)) { roles.set(shapeKeys.get(shape), 'annotation'); continue; }
     if (referenceOverlays.consumed.has(shape)) { roles.set(shapeKeys.get(shape), 'chart-mark'); continue; }
     if (chartMarks.consumed.has(shape)) { roles.set(shapeKeys.get(shape), 'chart-mark'); continue; }
@@ -2114,6 +2130,10 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   // preview (this exporter, RR-105), a classic chart frame (this exporter without that picture, and earlier versions) or a text shape
   // (PowerPoint). The choice is read first and a fallback frame only when the choice names no OPF chart type; a fallback picture is never read.
   for (const [alternateIndex, alternate] of asArray(tree?.["mc:AlternateContent"]).entries()) {
+    if (models.frames.has(alternateIndex)) {
+      items.push({kind: 'model', bounds: shapeBounds(asArray(alternate['mc:Choice'])[0]['p:graphicFrame']['p:xfrm']), payload: models.frames.get(alternateIndex), sources: [`alt:${alternateIndex}`]});
+      continue;
+    }
     const choice = asArray(alternate?.["mc:Choice"]).map((node) => node?.["p:graphicFrame"]).find(Boolean);
     // SH-16: a SmartArt frame wrapped with its fallback picture is read from the mc:Choice, as an unwrapped frame (SH-09).
     const wrapped = choice ? importSmartArt({frames: [choice], relationships, entries, slideIndex, report: diagnostic => options.onDiagnostic?.(diagnostic)}).get(0) : undefined;
@@ -2157,6 +2177,10 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     if (pictureRole ?? (decorationName(picture['p:nvPicPr']?.['p:cNvPr']?.name) ? 'decoration' : undefined)) { roles.set(`pic:${index}`, pictureRole ?? 'decoration'); continue; }
     if (diagrams.pictures.has(index)) {
       items.push({kind: 'diagram', bounds: shapeBounds(picture['p:spPr']?.['a:xfrm']), visualBounds: visualBounds(picture['p:spPr']?.['a:xfrm']), payload: diagrams.pictures.get(index), sources: [`pic:${index}`]});
+      continue;
+    }
+    if (models.pictures.has(index)) {
+      items.push({kind: 'model', bounds: shapeBounds(picture['p:spPr']?.['a:xfrm']), visualBounds: visualBounds(picture['p:spPr']?.['a:xfrm']), payload: models.pictures.get(index), sources: [`pic:${index}`]});
       continue;
     }
     if (clips.pictures.has(index)) {
@@ -4230,7 +4254,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
       const mediaNames = item.caption ? new Set([...context.images.keys(), ...context.imagePlaceholders.keys(), ...context.chartHeadings.keys(), ...context.mapCharts, ...context.tableHeaders.keys()]) : undefined;
       await addPayload(slide, presentation, item.payload, region, item.path, { ...itemContext, composition: item.composition, contentAlignment: item.alignment ?? "left", tableAlignment: itemAlignment(geometry.design.align), direction: geometry.direction, tableGrowth: item.tableGrowth, tableRowHeight: item.tableRowHeight, tableHighlight: item.tableHighlight, tableHighlightColumns: item.tableHighlightColumns, tableLook: item.tableLook, unevenGround: Boolean(geometry.backgroundImage) || !['solid', undefined].includes(backgroundDefinition?.type), metricRecord: item.metricRecord }, options, item.quoteLayout, item.codeLayout,item.metricLayout,item.timelineLayout, item.chart);
       if (item.caption) {
-        const mediaName = item.field === 'video' ? `OPF media ${item.path} frame` : item.field === 'embed' ? embedName(item.path) : [...context.images.keys(), ...context.imagePlaceholders.keys(), ...context.chartHeadings.keys(), ...context.mapCharts, ...context.tableHeaders.keys()].find(name => !mediaNames.has(name));
+        const mediaName = item.field === 'video' || item.field === 'model' ? `OPF media ${item.path} frame` : item.field === 'embed' ? embedName(item.path) : [...context.images.keys(), ...context.imagePlaceholders.keys(), ...context.chartHeadings.keys(), ...context.mapCharts, ...context.tableHeaders.keys()].find(name => !mediaNames.has(name));
         addCaption(slide, item, mediaName, itemContext, exportHelpers, (code, message) => new OPFPptxError(code, message, {path: item.caption.path}));
       }
     }
@@ -4418,6 +4442,9 @@ async function addPayload(slide, presentation, payload, region, path, context, o
       break;
     case "video":
       if (!await addClipPicture(slide, presentation, payload.video, region, path, context, options)) addMediaPayload(slide, presentation, payload.video, region, path, context, options);
+      break;
+    case "model":
+      await addModelPayload(slide, presentation, payload.model, region, path, context, options);
       break;
     case "embed":
       await addEmbedPayload(slide, presentation, payload.embed, region, path, context, options);
@@ -7757,6 +7784,63 @@ async function addClipPicture(slide, presentation, value, region, path, context,
   return true;
 }
 
+// A 3D model whose file the exporter has (`options.models`, prepareModels) is its still picture here; src/model-parts.js puts PowerPoint's own
+// 3D model over it. Without the file its preview or a sign with its name stands for it.
+async function addModelPayload(slide, presentation, value, region, path, context, options) {
+  const model = modelValue(value), source = model && assetSource(presentation, model.src);
+  if (!model) return;
+  const frame = pixelBox(region), slideHeight = context.dimensions.heightInches * 96, scale = Math.min(context.dimensions.widthInches, context.dimensions.heightInches) * 96 / 720;
+  const alt = model.alt ?? (assetAlt(value, presentation) || '3D model'), name = `OPF media ${path} frame`;
+  const still = options.models?.still(source, model, frame, {slideHeight, scale}), file = options.models?.file(source), report = (code, message, extra = {}) => options.onDiagnostic?.({code, path, message, ...extra});
+  const draw = picture => addImagePicture(slide, presentation, picture, region, path, context, options, {fit: 'contain', shrink: false, objectName: name, alt, unresolved: "The model's preview could not be read."});
+  let live = false, seen = [];
+  if (still?.href) {
+    for (const note of still.notes) report('model-adapted', note);
+    // PowerPoint moves only parts with a bone, so a model without them stays the picture of its parts.
+    live = !still.apart || file.rigged;
+    if (!live) report('model-adapted', "PowerPoint can take a model apart only when each part has a bone of its own, so this one is a picture of its parts.");
+    if (live && model.spin) report('model-adapted', 'PowerPoint shows the model without its slow turn. It can be turned by hand.');
+    if (!await draw({src: still.href})) return;
+    seen = addModelLabels(slide, model, still, frame, path, context, options, scale);
+    context.models.set(name, {path, source, live, bytes: options.models.bytes(source), file, camera: still.camera, frame, slideHeight, apart: still.apart, click: model.apart === 'click', labels: seen.flatMap(part => modelLabelNames(path, part))});
+  } else {
+    const problem = options.models?.problem(source) ?? {problem: 'The export was given no 3D files (the `models` option, from prepareModels).'};
+    report('model-not-drawn', `The 3D model "${source.startsWith('data:') ? 'data:...' : source}" is not in the file; ${model.preview ? 'its preview' : 'a sign'} stands in its place. ${problem.problem}`, {reason: problem.code ?? 'model-missing'});
+    if (!(model.preview !== undefined && await draw({src: model.preview}))) {
+      const style = resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 600, path}, options.textMeasurement);
+      slide.addText(alt, {...textBoxOptions(region, context, 18 * scale * .75), ...nativeFontOptions(style), shape: 'rect', color: pptxColor(context.mutedColor), align: 'center', valign: 'middle', fill: {color: normalizeHex(context.colors.surface)}, line: {color: normalizeHex(context.colors.border), width: .75}, objectName: name});
+    }
+  }
+  if (context.provenanceMode !== 'full') return;
+  const record = modelRecord(value, path, presentation.assets, {seen, ...model.view});
+  if (!record || (record.embedded && !live)) { options.onDiagnostic?.({code: 'media-provenance-omitted', path, message: 'The 3D model value is not stored in the PPTX; import keeps the picture.'}); return; }
+  context.modelTags.set(name, record);
+  for (const part of seen) for (const [index, shape] of ['line', 'dot', 'text'].entries()) context.modelTags.set(modelLabelNames(path, part)[index], {v: 1, role: 'label', shape, path, part});
+}
+
+const modelLabelNames = (path, part) => ['line', 'dot', 'text'].map(shape => `OPF model ${path} ${mediaTextFingerprint(part)} ${shape}`);
+
+// The names of a model's parts, as the preview draws them: a line from the part to a rounded box with the text. Gives the parts whose name is drawn.
+function addModelLabels(slide, model, still, frame, path, context, options, scale) {
+  const size = MODEL_LABEL.fontSize * scale, style = resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 600, path}, options.textMeasurement), measure = textWidthMeasurer(style, options.textMeasurement);
+  const shown = model.labels.flatMap((label, index) => {
+    const pin = still.pins[index], own = `${path}.labels.${label.part}`;
+    if (!pin) { options.onDiagnostic?.({code: 'model-part-missing', path: own, message: `The model has no part named '${label.part}', so its label '${label.text}' is not drawn.`}); return []; }
+    if (!pin.seen) { options.onDiagnostic?.({code: 'model-label-hidden', path: own, message: `The part '${label.part}' is behind others from this side, so its label '${label.text}' is not drawn.`}); return []; }
+    return [{...label, own, above: pin.above, x: frame.x + pin.x, y: frame.y + pin.y, textWidth: Math.min(measure(label.text, size), frame.width * .8)}];
+  });
+  const card = context.roles.neutrals?.card?.hex ?? `#${normalizeHex(context.colors.surface)}`, border = context.roles.neutrals?.cardBorder?.hex ?? `#${normalizeHex(context.colors.border)}`, line = normalizeHex(context.mutedColor), color = normalizeHex(textColorForFill(card, `#${normalizeHex(context.colors.text)}`));
+  for (const [index, place] of placeModelLabels(shown, frame, scale).entries()) {
+    const label = shown[index], [lineName, dotName, textName] = modelLabelNames(path, label.part), {x1, y1, x2, y2} = place.line, r = MODEL_LABEL.dot * scale;
+    assertXmlText(label.text, label.own);
+    slide.addShape('line', {objectName: lineName, x: Math.min(x1, x2) / 96, y: Math.min(y1, y2) / 96, w: Math.abs(x2 - x1) / 96, h: Math.abs(y2 - y1) / 96, flipV: (x2 - x1) * (y2 - y1) < 0, line: {color: line, width: 1.5 * scale * .75}});
+    slide.addShape('ellipse', {objectName: dotName, x: (x2 - r) / 96, y: (y2 - r) / 96, w: r / 48, h: r / 48, fill: {color: line}, line: {color: normalizeHex(card), width: 1.5 * scale * .75}});
+    context.nativeLatinSlots.remember(context.slideIndex, textName, [{text: label.text, source: label.text, start: 0, end: label.text.length, style}], label.own);
+    slide.addText(label.text, {...textBoxOptions({x: place.x / 96, y: place.y / 96, w: place.width / 96, h: place.height / 96}, context, size * .75), ...nativeFontOptions(style), shape: 'roundRect', rectRadius: place.height / 192, fill: {color: normalizeHex(card)}, line: {color: normalizeHex(border), width: scale * .75}, color, align: 'center', valign: 'middle', objectName: textName, fit: 'none', wrap: false});
+  }
+  return shown.map(label => label.part);
+}
+
 /** When each slide moves on and how it arrives, for PowerPoint. A slide that waits for a clip PowerPoint does not have waits for a click. */
 /** opf#250: what each click of each slide shows, on the finished slide parts. */
 function slideReveals(entries, context) {
@@ -8859,7 +8943,9 @@ async function normalizePptxZip(entries, context) {
     entries[path] = encodeText(groupSlideObjects(decodeText(entries[path]), context, apart));
     context.groupedSlides.add(path);
   }
-  writePlayback(entries, {clips: context.clips, slides: slidePlayback(context.playback, context.clips), reveals: slideReveals(entries, context), rtl: context.direction === 'rtl'});
+  const {names: modelNames, arrivals} = planModelMoves(context.models);
+  const comingApart = [...context.models].filter(([, model]) => model.live && model.apart).map(([name, model]) => [name, {milliseconds: Math.round(model.file.apartSeconds * 1000), animation: model.file.apartIndex, click: model.click, labels: model.labels}]);
+  writePlayback(entries, {clips: context.clips, models: new Map(comingApart), slides: slidePlayback(context.playback, context.clips).map((slide, index) => ({...slide, morph: arrivals.has(index)})), reveals: slideReveals(entries, context), rtl: context.direction === 'rtl'});
   for (const [index, slide] of (context.documentProvenance?.slides ?? []).entries()) {
     const signature = clickSignature(decodeText(entries[`ppt/slides/slide${index + 1}.xml`]));
     if (signature) slide.clicks = signature;
@@ -9108,6 +9194,7 @@ async function normalizePptxZip(entries, context) {
     tagEmbeds(entries, context.embedTags, {relationshipsOf: parseRelationships, mediaKeyFor});
     // opf#1865: a clip's picture carries the authored block and the keys of its two files.
     tagClips(entries, context.clipTags, mediaKeyFor);
+    tagModels(entries, context.modelTags, mediaKeyFor);
   } catch (error) {
     throw new OPFPptxError("packaging-failed", `Embed tags could not be attached: ${errorMessage(error)}`);
   }
@@ -9118,6 +9205,10 @@ async function normalizePptxZip(entries, context) {
   placeLogos(entries, context.logos, (part, id) => imageMetadata.get(parseRelationships(entries, part).get(id)?.path), path => {
     throw new OPFPptxError("unsupported-image-dimensions", "Image fitting requires readable PNG, JPEG, GIF or WebP dimensions. Supply a supported raster image through imageResolver.", { path });
   });
+  if (modelNames.size) {
+    writeModels(entries, context.models, modelNames);
+    for (const drawn of context.drawnObjects) for (const object of drawn) object.names = object.names.map(name => modelNames.get(name) ?? name);
+  }
   // A picture repeated across slides embeds once (after fitting, which needs each slide's own relationship).
   dedupeMedia(entries, imageMetadata, resolveRelationshipTarget);
   masterPictureBackground(entries, context, imageMetadata);

@@ -25,6 +25,7 @@ import { createSourceMemory, updateJsonSource } from "./exact-source.js";
 import { continuationOf, pageCount } from "./continuation.js";
 import { withPictureSizes } from "./picture-sizes.js";
 import { jsonEqual, toIdPointer } from "@openpresentation/opf/patch";
+import { createDeckModels } from "./deck-models.js";
 import { collaboratorName, createCollaboratorLayer, normalizeCollaborators, peopleBySlide, peopleInSource } from "./collaborators.js";
 import { openOutside, slideIndexOf } from "./view-links.js";
 
@@ -453,10 +454,16 @@ export function createOpfEditor(element, options = {}) {
   };
   const exportModeFor = (setting) => (setting === "sheet" || setting === "menu" ? setting : win?.matchMedia?.("(max-width: 900px)").matches ? "sheet" : "menu");
 
+  // The deck's 3D models, read when the host opts in; the parts draw again once the files are there.
+  const deckModels = typeof options.models === "function" && !options.renderOptions?.models
+    ? createDeckModels({ load: options.models, resolver: options.modelResolver, baseUrl: options.baseUrl ?? doc?.baseURI, onChange: () => { if (destroyed || !mounted) return; thumbnailCache?.clear(); strip?.refresh({ clear: true }); refresh(undefined, { images: true }); } })
+    : undefined;
+
   // The options a draw uses: the host's, the image hook, and the registered catalogs. `variables` follow the document in "resolved" mode.
   function renderOptions() {
     const out = { ...(options.renderOptions ?? {}), catalogs: catalogs() };
     if (options.imageResolver) out.imageResolver = options.imageResolver;
+    if (deckModels) out.models = deckModels.models;
     if (variablesMode === "resolved") out.variables = authoredTemplate ? false : {};
     return withPictureSizes(out);
   }
@@ -655,6 +662,7 @@ export function createOpfEditor(element, options = {}) {
   function update(navigation, { images = false } = {}) {
     const token = ++refreshToken;
     let loaded = false;
+    deckModels?.update(session.snapshot().presentation);
     lastRefresh = whenFontsReady(fonts, session.snapshot().presentation, {
       renderOptions: renderOptions(),
       isCurrent: () => token === refreshToken && !destroyed,
@@ -948,7 +956,7 @@ export function createOpfEditor(element, options = {}) {
       },
       fonts,
       catalogs,
-      renderOptions: { ...(configured.renderOptions ?? options.renderOptions ?? {}), ...(options.imageResolver ? { imageResolver: options.imageResolver } : {}) },
+      renderOptions: { ...(configured.renderOptions ?? options.renderOptions ?? {}), ...(options.imageResolver ? { imageResolver: options.imageResolver } : {}), ...(deckModels ? { models: deckModels.models } : {}) },
       onExport: (done) => {
         configured.onExport?.(done);
         emit("export", done);
@@ -1362,6 +1370,7 @@ export function createOpfEditor(element, options = {}) {
         continuation: options.continuation !== false,
         // FR-08: the embedded pages shown live in the presenter, by address (default none).
         ...(typeof options.embeds === "function" ? { embeds: options.embeds } : {}),
+        ...(typeof options.models === "function" ? { models: options.models } : {}),
         get renderOptions() {
           return renderOptions();
         },
@@ -2256,6 +2265,7 @@ export function createOpfEditor(element, options = {}) {
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      deckModels?.dispose();
       mounted = false;
       refreshToken++;
       dropIncoming();

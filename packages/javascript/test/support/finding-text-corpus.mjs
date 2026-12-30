@@ -188,6 +188,7 @@ export const CASES = [
 	{ name: 'embed-credentials', rule: 'opf/embed-credentials', input: deck([{ title: 'T', embed: 'https://app.example.com/dashboards/revenue?api_key=abc123' }]) },
 	{ name: 'view-label-duplicate', rule: 'opf/view-label-duplicate', input: deck([{ title: 'T', views: [{ label: 'View', image: { src: './a.png', alt: 'a' } }, { label: 'View', image: { src: './b.png', alt: 'b' } }] }]) },
 	{ name: 'video-trim-order', rule: 'opf/video-trim-order', input: deck([{ title: 'T', video: { src: './a.mp4', title: 'Clip', trim: { from: 8, to: 3 } } }]) },
+	{ name: 'model-file-type', rule: 'opf/model-file-type', input: deck([{ title: 'T', model: { src: './motor.fbx', alt: 'A motor' } }]) },
 	{ name: 'video-data-uri', rule: 'opf/video-data-uri', input: deck([{ title: 'T', video: { src: 'data:video/mp4;base64,AAAA', title: 'Clip' } }]) },
 	{ name: 'slide-timing', rule: 'opf/slide-timing', input: deck([{ title: 'T', text: 'x', design: { advance: 'time' } }]) },
 	{ name: 'math-invalid', rule: 'opf/math-invalid', input: deck([{ title: 'T', math: 'c = \\fraq{1}{2}' }]) },

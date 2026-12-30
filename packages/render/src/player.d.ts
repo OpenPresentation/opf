@@ -47,6 +47,11 @@ export interface PresentOptions {
    * to its address. Default: none is live. A page on the presenting page's own origin is never shown live, whatever this returns.
    */
   embeds?: (src: string) => boolean;
+  /**
+   * What shows the deck's 3D models live, loaded only for a deck that has one: `() => import("@openpresentation/opf-render/live-models")`.
+   * A viewer turns a model by dragging, and the camera moves from one slide's view to the next one's. Absent: each model is a still picture.
+   */
+  models?: () => Promise<typeof import("./live-models.js")> | typeof import("./live-models.js");
   /** Play hidden slides too. Default false. */
   includeHidden?: boolean;
   /** Ask for full screen (needs a user gesture). Default true. */
@@ -119,7 +124,7 @@ export declare class PlayerSession extends EventTarget {
 
 /** The parts of the show whose class names a shell may add to. */
 export type ShowPart = "slide" | "message" | "counterText" | "exit" | "live";
-export interface ShowOptions extends Pick<PresentOptions, "renderOptions" | "continuation" | "includeHidden" | "embeds" | "baseUrl" | "channel"> {
+export interface ShowOptions extends Pick<PresentOptions, "renderOptions" | "continuation" | "includeHidden" | "embeds" | "models" | "baseUrl" | "channel"> {
   document: unknown;
   /** The document index of the slide to open on, and its 0-based page. */
   index?: number;

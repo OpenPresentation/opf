@@ -1,6 +1,7 @@
 import type { ErrorObject, ValidateFunction } from "ajv/dist/2020.js";
 
-import { playbackIssues } from "./playback.js";
+import { isOtherModelFile, modelValue } from "./model.js";
+import { assetSource, playbackIssues } from "./playback.js";
 import { resolveReference, type Catalog } from "./catalog-refs.js";
 import { catalogSchemaNames, type CatalogRecordKind } from "./catalog-schemas.js";
 import { resolveDesignHints, type ResolvedDesignHints } from "./design-hints.js";
@@ -104,6 +105,7 @@ const rootPayloadFields = [
   "video",
   "views",
   "embed",
+  "model",
   "chart",
   "table",
   "code",
@@ -124,6 +126,7 @@ type ContentKind =
   | "video"
   | "views"
   | "embed"
+  | "model"
   | "code"
   | "metric"
   | "quote"
@@ -173,6 +176,10 @@ const contentKindSpecs: Record<ContentKind, ContentKindSpec> = {
     fields: ["embed"],
     required: ["embed"],
   },
+  model: {
+    fields: ["model"],
+    required: ["model"],
+  },
   code: {
     fields: ["code"],
     required: ["code"],
@@ -206,7 +213,7 @@ const contentKindSpecs: Record<ContentKind, ContentKindSpec> = {
 };
 
 // RR-34: payload kinds whose blocks may carry a caption.
-const captionableKinds = new Set<ContentKind>(["image", "chart", "table", "video", "views", "embed", "diagram"]);
+const captionableKinds = new Set<ContentKind>(["image", "chart", "table", "video", "views", "embed", "model", "diagram"]);
 // `size` belongs to a picture or a shape. A picture's outline is written inside it (`image.shape`), so `shape` beside another payload is a mistake.
 const imageOptionFields = ["shape", BLOCK_SIZE_KEY] as const;
 // SH-02: what a shape block takes of those, and the block key only a shape block takes.
@@ -325,6 +332,7 @@ function inferredKinds(value: Record<string, unknown>): ContentKind[] {
   if (hasOwn(value, "video")) kinds.push("video");
   if (hasOwn(value, "views")) kinds.push("views");
   if (hasOwn(value, "embed")) kinds.push("embed");
+  if (hasOwn(value, "model")) kinds.push("model");
   if (hasOwn(value, "chart")) kinds.push("chart");
   if (hasOwn(value, "table")) kinds.push("table");
   if (hasOwn(value, "code")) kinds.push("code");
@@ -360,8 +368,8 @@ function validateContentPayload(
   const explicitType = value.type;
   const payloadFields = presentFields(value, rootPayloadFields);
   const hasBlocks = hasOwn(value, "blocks");
-  // RR-34: a caption belongs to exactly one image, chart, table, video, views, embed or diagram payload of this host.
-  const captionIssue = (reason: string, params: Record<string, unknown> = {}) => semanticIssue(pathFor(path, "caption"), `caption is only valid on an image, chart, table, video, views, embed or diagram payload; ${reason}`, { code: "caption-unsupported-payload", ...params });
+  // RR-34: a caption belongs to exactly one image, chart, table, video, views, embed, model or diagram payload of this host.
+  const captionIssue = (reason: string, params: Record<string, unknown> = {}) => semanticIssue(pathFor(path, "caption"), `caption is only valid on an image, chart, table, video, views, embed, model or diagram payload; ${reason}`, { code: "caption-unsupported-payload", ...params });
   const picture = isRecord(value.image) ? value.image : {};
   // FA-22: size or a shape on a payload that takes none, and a placement anywhere but a top-level block.
   const imageOptionIssues = (reason: string, params: Record<string, unknown> = {}, except: ReadonlySet<string> = new Set()) => {
@@ -745,6 +753,13 @@ function presentationSemanticIssues(value: unknown, catalogs?: readonly Catalog[
       };
       payloadPlaybackIssues(slide, slidePath);
       visitContentPayloads(slide, slidePath, payloadPlaybackIssues);
+      // A 3D model is a .glb file: an engine draws a placeholder for any other kind.
+      const payloadModelIssues = (payload: Record<string, unknown>, path: string): void => {
+        const model = modelValue(payload.model);
+        if (model && isOtherModelFile(assetSource(value, model.src))) issues.push(semanticIssue(isRecord(payload.model) ? pathFor(pathFor(path, "model"), "src") : pathFor(path, "model"), "The model is not a .glb file, so it is not shown.", { code: "model-file-type" }));
+      };
+      payloadModelIssues(slide, slidePath);
+      visitContentPayloads(slide, slidePath, payloadModelIssues);
     }
   });
   // RR-34: reference ids, cited ids and where cite/footnote may appear.

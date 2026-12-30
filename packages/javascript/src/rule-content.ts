@@ -23,7 +23,7 @@ export interface Payload {
 	root: boolean;
 }
 
-const BODY_FIELDS = ['text', 'list', 'bullets', 'image', 'video', 'views', 'embed', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'math', 'shape', 'path'] as const;
+const BODY_FIELDS = ['text', 'list', 'bullets', 'image', 'video', 'views', 'embed', 'model', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'math', 'shape', 'path'] as const;
 export const bodyFields = BODY_FIELDS;
 
 /** Root payload, then every block of a slide (recursively). */
@@ -169,7 +169,7 @@ export function runsOf(tv: TextValue): Run[] {
 export interface AssetRef {
 	path: string;
 	value: unknown;
-	kind: 'image' | 'video' | 'furniture' | 'speaker' | 'organization' | 'quote-photo' | 'quote-logo';
+	kind: 'image' | 'video' | 'model' | 'furniture' | 'speaker' | 'organization' | 'quote-photo' | 'quote-logo';
 }
 
 /** Alt text of an asset value: its own `alt`, else the registry entry an `asset:<id>` source points to. */
@@ -206,6 +206,7 @@ export function assetRefs(document: Rec, slide: Rec, slidePath: string, includeD
 		const at = (...tail: string[]) => pointer(...splitPointer(payload.path), ...tail);
 		if (payload.node.image !== undefined && !isLogoReference(payload.node.image)) out.push({ path: at('image'), value: payload.node.image, kind: 'image' });
 		if (payload.node.video !== undefined) out.push({ path: at('video'), value: payload.node.video, kind: 'video' });
+		if (payload.node.model !== undefined) out.push({ path: at('model'), value: payload.node.model, kind: 'model' });
 		for (const view of viewsOf(payload.node)) if (view.kind !== 'diagram' && !isLogoReference(view.value)) out.push({ path: at('views', String(view.index), view.kind), value: view.value, kind: view.kind });
 		if (rec(payload.node.quote).photo !== undefined) out.push({ path: at('quote', 'photo'), value: rec(payload.node.quote).photo, kind: 'quote-photo' });
 		if (rec(payload.node.quote).logo !== undefined) out.push({ path: at('quote', 'logo'), value: rec(payload.node.quote).logo, kind: 'quote-logo' });

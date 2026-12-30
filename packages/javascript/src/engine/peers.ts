@@ -96,6 +96,7 @@ export interface RenderModule {
 	toPdf(svgs: string[], options?: Record<string, unknown>): Promise<Uint8Array>;
 	/** LH-145: the luminance sampler of the deck's picture backgrounds (`pictureLuminance`). Absent from releases before LH-145. */
 	measurePictures?(presentation: unknown, options?: Record<string, unknown>): Promise<(src: string) => unknown>;
+	prepareModels?(presentation: unknown, options?: Record<string, unknown>): Promise<unknown>;
 	/** CE-02: reads a WebP picture for the PowerPoint file where the host has no decoder of its own (an edge server). */
 	webpToPng?(bytes: Uint8Array): Uint8Array;
 }

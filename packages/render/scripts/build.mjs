@@ -34,6 +34,11 @@ for (const name of ["font-profile.js","font-profile.d.ts"]) await copyFile(new U
 // LH-145: measurePictures, the picture sampler of the automatic scrim (edge-safe core, and the Node decoder).
 for (const name of ["measure-pictures.js","measure-pictures-node.js"]) await copyFile(new URL(`src/${name}`,root),new URL(name,dist));
 
+// 3D models: their files read before the drawing (`/models`), and the still picture.
+for (const name of ["models.js","models.d.ts","models-node.js","model-still.js","model-light.js","export-browser-models.js","live-models.d.ts"]) await copyFile(new URL(`src/${name}`,root),new URL(name,dist));
+// The live view of them with three.js inside (`/live-models`), and as the script an exported web page carries.
+await (await import("./build-live-models.mjs")).buildLiveModels();
+
 // SH-03: the shape effects (SVG filters), kept on their own line so other work on the lists above does not collide.
 for (const name of ["effects.js"]) await copyFile(new URL(`src/${name}`,root),new URL(name,dist));
 

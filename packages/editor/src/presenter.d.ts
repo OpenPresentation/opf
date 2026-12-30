@@ -55,6 +55,8 @@ export interface PresenterOptions {
    * Default: none is live. A page on the presenting page's own origin is never shown live, whatever this returns.
    */
   embeds?: (src: string) => boolean;
+  /** Shows 3D models live: `() => import("@openpresentation/opf-render/live-models")`. Default: their still pictures (`renderOptions.models`). */
+  models?: () => Promise<typeof import("@openpresentation/opf-render/live-models")>;
   labels?: PresenterLabels;
 }
 

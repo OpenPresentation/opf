@@ -85,8 +85,8 @@ export function entranceXml({object, effect, chart}, {next, node, delay = 0, rtl
 // Text shapes and charts are listed with how they are built; pictures, lines, tables and groups are not.
 const isChart = object => object.kind === 'graphicFrame' && /<c:chart\b|<cx:chart\b/.test(object.xml);
 const built = object => object.kind === 'sp' || isChart(object);
-/** `p:bldLst`: a shape as a whole, a chart as a whole or in the parts it arrives in. */
-export function buildsXml(steps) {
+/** `p:bldLst`: a shape as a whole, a chart as a whole or in the parts it arrives in. `shapes` are the ids of other shapes that appear as a whole. */
+export function buildsXml(steps, shapes = []) {
   const seen = new Map();
   for (const {targets} of steps) for (const target of targets) if (built(target.object)) seen.set(target.object.id, [...(seen.get(target.object.id) ?? []), target]);
   const entries = [...seen].map(([id, targets]) => {
@@ -95,6 +95,7 @@ export function buildsXml(steps) {
     const [, properties = ''] = /<p:spPr\b[^>]*>([\s\S]*?)<\/p:spPr>/.exec(object.xml) ?? [], painted = /<a:(?:solidFill|gradFill|pattFill|blipFill)\b/.test(properties);
     return `<p:bldP spid="${id}" grpId="0"${painted || !/<a:t>/.test(object.xml) ? ' animBg="1"' : ''}/>`;
   });
+  entries.push(...shapes.map(id => `<p:bldP spid="${id}" grpId="0" animBg="1"/>`));
   return entries.length ? `<p:bldLst>${entries.join('')}</p:bldLst>` : '';
 }
 
@@ -108,12 +109,14 @@ const PRESETS = {1: 'appear', 10: 'fade', 22: 'wipe'};
 /**
  * The animations of a slide that show something: `{clicks: [[{shape, paragraphs?, chart?, effect, exact}]], start, other}`. `clicks` is what each
  * click shows, `start` what comes by itself after the slide begins, one entry for each moment, and `other` counts the animations that show
- * nothing: a way out, an emphasis, a movement, or a click on an object. A clip that plays is none of these.
+ * nothing: a way out, an emphasis, a movement, or a click on an object. A clip that plays and a 3D model that comes apart, with its names, are
+ * none of these.
  */
 export function readAnimations(xml) {
   const timing = /<p:timing\b[\s\S]*?<\/p:timing>/.exec(xml)?.[0] ?? '', clicks = [], start = new Map();
   let other = 0, group = 0;
   const main = /nodeType="mainSeq"[\s\S]*?(?=<p:prevCondLst>|<p:nextCondLst>|<\/p:seq>)/.exec(timing)?.[0] ?? '';
+  const modelNames = main.includes('>embedded') ? new Set(slideObjects(xml).filter(({name}) => name.startsWith('OPF model ')).map(({id}) => id)) : new Set();
   // Every node of the sequence in its order: an effect has a `nodeType`, and the group around it the time it starts at.
   for (const match of main.matchAll(/<p:cTn\b([^>]*)>(?:\s*<p:stCondLst>\s*<p:cond\b([^>]*?)\/?>)?/g)) {
     const attribute = name => new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(match[1])?.[1], delay = Number(/\bdelay="(\d+)"/.exec(match[2] ?? '')?.[1] ?? 0);
@@ -122,6 +125,7 @@ export function readAnimations(xml) {
     if (family === 'mediacall') { if (node === 'clickEffect') clicks.push([]); continue; }
     if (node === 'clickEffect') clicks.push([]);
     const body = main.slice(match.index + match[0].length), target = /<p:tgtEl>([\s\S]*?)<\/p:tgtEl>/.exec(body)?.[1] ?? '', shape = /<p:spTgt\b[^>]*spid="(\d+)"/.exec(target)?.[1];
+    if (modelNames.has(shape) || (family === 'emph' && /<p:attrName>embedded\d+</.test(body.split('presetClass=', 1)[0]))) continue;
     if (family !== 'entr' || shape === undefined) { other += 1; continue; }
     const effect = PRESETS[attribute('presetID')], paragraphs = /<p:pRg\b[^>]*st="(\d+)"[^>]*end="(\d+)"/.exec(target), part = /<a:chart\b[^>]*>/.exec(target)?.[0];
     const chart = part && {series: Number(/seriesIdx="(-?\d+)"/.exec(part)?.[1] ?? -3), category: Number(/categoryIdx="(-?\d+)"/.exec(part)?.[1] ?? -3)};

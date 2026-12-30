@@ -402,6 +402,13 @@ export interface OpfEditorOptions {
    * host page's own origin is never shown live, whatever this returns. The canvas, the thumbnails and the exports never show a live frame.
    */
   embeds?: (src: string) => boolean;
+  /**
+   * Shows the deck's 3D models: `() => import("@openpresentation/opf-render/live-models")`. The module loads with the first model. The slide, the
+   * thumbnails and the exports show its still picture, and the presenter the model that turns. Without it a sign with the model's name stands there.
+   */
+  models?: () => Promise<typeof import("@openpresentation/opf-render/live-models")>;
+  /** The bytes of a 3D model file, by the address the deck gives it. Nothing: a file beside the page (`baseUrl`) or at a web address. */
+  modelResolver?: (source: string) => Uint8Array | null | undefined | Promise<Uint8Array | null | undefined>;
   /** `"auto"` (default) follows `(pointer: coarse)`. */
   density?: OpfEditorDensity | "auto";
   /** `"auto"` (default) shows the sheet at 900px and under. */

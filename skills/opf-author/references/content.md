@@ -14,6 +14,7 @@ Consult the installed schema for optional fields and constraints. This guide sel
 | Numbered list | `{"list":["First step","Second step"],"numbering":"numbers"}` (also `roman-upper`, `roman-lower`, `alpha-upper`, `alpha-lower`; `{"style":"alpha-lower","start":3,"suffix":"paren"}`; an array is one entry per level; works on `bullets` too) |
 | Image | `{"image":{"src":"asset:diagram","alt":"Description of the diagram"}}` |
 | Video | `{"video":{"src":"asset:demo","title":"Demo"}}` |
+| 3D model | `{"model":{"src":"./media/speaker.glb","alt":"A portable speaker","view":{"turn":36,"tilt":14}}}` |
 | Embed | `{"embed":{"src":"https://app.example.com/dashboards/revenue","title":"Revenue dashboard","preview":"asset:dashboard"}}` |
 | Table | `{"table":{"columns":["Quarter","Revenue"],"rows":[["Q1",12],["Q2",18]]}}`; an optional `alt` is a summary of what a large or dense table shows, read before its cells (`""` hides a purely decorative table) |
 | Metric | `{"metric":{"value":98,"unit":"%","label":"Retention"}}`; `trend` (`up`, `down`, `flat`) draws an arrow, and `sentiment` (`positive`, `negative`, `neutral`) says whether the change is good news, so a falling churn is `"trend":"down","sentiment":"positive"` (absent: up green, down red, flat neutral) |
@@ -77,6 +78,14 @@ const report = validate(document);
 if (!report.valid) throw new Error(JSON.stringify(report.findings.filter((finding) => finding.severity === 'error')));
 console.log(report.findings); // warnings and info: unresolved references, alt text, contrast, overflow
 ```
+
+## 3D models
+
+```json
+{ "model": { "src": "./media/speaker.glb", "alt": "A portable speaker", "view": { "turn": 36, "tilt": 14 }, "labels": { "Battery": "20-hour battery" } } }
+```
+
+The file is a `.glb`. `labels` use the names of its parts. Show the same file on the next slide with another `view` (`zoom`, `at` a part) and the camera moves there by itself. `"apart": "click"` takes it apart when the file has an animation named `apart`; `"auto"` does so when the slide opens. Pages and PowerPoint turn the model live; PDF and pictures show it as the slide first shows it.
 
 ## Tables you can read from the back of the room
 
@@ -142,7 +151,7 @@ Cite a source from a heading, text, bullet, list item or quote run with `cite` (
 
 A shape block draws a PowerPoint preset with optional text inside: `{"shape": "chevron", "text": "Plan"}`. Use one for a process step, a callout, a badge or a labeled figure; use a list or a table when the words carry the slide. `shape` takes a preset's name (`rectangle`, `roundedRectangle`, `ellipse`, `rightArrow`, `chevron`, `rectangleCallout`, `flowChartDecision`, all 187 in docs/shapes.md). Every setting of the shape goes inside it: `{"shape": {"name": "chevron", "fill": "accent2"}, "text": "Plan"}`; `path` in place of `name` gives an outline of your own (SVG path data in a 0 to 1 box). `adjust` moves the preset's handles in fractions and degrees (`{"adj": 0.3}` on a `roundedRectangle`). `fill` is `"none"`, a color, `{"gradient": {...}}` or `{"pattern": {...}}`; `stroke` is the line (`{"color", "width", "dash", "end": {"type": "triangle"}}`); `style` (`none`, `subtle`, `moderate` by default, `intense`) is the theme's shape style for whatever you leave unset, so a bare shape already follows the deck. Text is fitted inside the preset's text rectangle at the readable size, never shrunk below `minFontSize`: keep it to a few words. A `fontSize` written on its runs is kept (a 12 pt label in a thin pill is drawn at 12 pt, as PowerPoint draws it) and shrinks only when the lines do not fit, which `opf/text-overflow` reports; leave sizes unwritten unless the design needs one. `verticalAlign`, `padding` and `textDirection` place it; `rotate` and `flip` turn the shape; `alt`, `decorative` and `link` set its accessibility and click (`hidden` stays on the block). Any color can be lighter or darker: `{"color": "accent1", "lighten": 0.4}` is PowerPoint's "Lighter 40%".
 
-An `image`, `chart`, `table`, `video` or `embed` payload takes a `caption` (a string, `TextRun[]`, or `{text, position: "below" | "above", align: "start" | "center" | "end"}`), composed inside the block's region; only one captionable payload per block or slide root.
+An `image`, `chart`, `table`, `video`, `embed` or `model` payload takes a `caption` (a string, `TextRun[]`, or `{text, position: "below" | "above", align: "start" | "center" | "end"}`), composed inside the block's region; only one captionable payload per block or slide root.
 
 ```json
 {

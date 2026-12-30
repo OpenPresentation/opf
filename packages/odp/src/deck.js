@@ -5,7 +5,7 @@ import { mathToText, parseMath } from '@openpresentation/opf/composition';
 import { CLIPS } from './pictures.js';
 import { readMp4 } from './mp4.js';
 
-const OPTIONS = new Set(['fonts', 'catalogs', 'imageResolver', 'clipResolver', 'pictureLuminance', 'pictureSizes', 'variables', 'date', 'strictAssets', 'strictReferences', 'textRasterPadding', 'glyphFallback', 'onDiagnostic', 'rasterize', 'chartMode']);
+const OPTIONS = new Set(['fonts', 'catalogs', 'imageResolver', 'clipResolver', 'models', 'pictureLuminance', 'pictureSizes', 'variables', 'date', 'strictAssets', 'strictReferences', 'textRasterPadding', 'glyphFallback', 'onDiagnostic', 'rasterize', 'chartMode']);
 /** Throws, through `fail(message, details)`, what is wrong with the options of `name`; `more` names the options only that format has, each true or false. */
 export function checkOptions(options, name, fail, more = []) {
   if (options === null || typeof options !== 'object' || Array.isArray(options)) fail(`${name} options must be an object.`);
