@@ -63,6 +63,7 @@ await copyFile(new URL('src/chart-form.js', root), new URL('chart-form.js', dist
 await copyFile(new URL('src/chart-style.js', root), new URL('chart-style.js', dist));
 await copyFile(new URL('src/chart-pictogram.js', root), new URL('chart-pictogram.js', dist));
 await copyFile(new URL('src/chart-radial.js', root), new URL('chart-radial.js', dist));
+await copyFile(new URL('src/chart-foreign.js', root), new URL('chart-foreign.js', dist));
 await copyFile(new URL('src/chart-point-series.js', root), new URL('chart-point-series.js', dist));
 await copyFile(new URL('src/chart-pictures.js', root), new URL('chart-pictures.js', dist));
 // opf#509: equations.
@@ -131,6 +132,7 @@ await copyFile(new URL('src/picture-slides.js', root), new URL('picture-slides.j
 await copyFile(new URL('src/script-fonts.js', root), new URL('script-fonts.js', dist));
 await copyFile(new URL('src/native-language-provenance.js', root), new URL('native-language-provenance.js', dist));
 await copyFile(new URL('src/numbered-list.js', root), new URL('numbered-list.js', dist));
+await copyFile(new URL('src/generated-text.js', root), new URL('generated-text.js', dist));
 await copyFile(new URL('src/line-mark.js', root), new URL('line-mark.js', dist));
 
 // SH-03: the shape effects (a:effectLst), kept on their own line so other work on the list above does not collide.

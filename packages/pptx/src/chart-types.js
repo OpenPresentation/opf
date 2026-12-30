@@ -138,16 +138,19 @@ export function chartTypeFromNative(element, node) {
       // 0.38: a scatter whose points are joined (c:scatterStyle line or lineMarker, with a visible series line) is a connected scatter;
       // a style that joins nothing (a:ln noFill, as the package writer writes a plain scatter) stays a scatter.
       const style = attr('scatterStyle');
-      const joined = (style === 'line' || style === 'lineMarker') && series.some((ser) => {
+      // opf#2046: a smooth line joins its points too, also where the series states no line of its own (PowerPoint draws its default one).
+      const joined = series.some((ser) => {
         const line = ser?.['c:spPr']?.['a:ln'];
-        return line !== undefined && line?.['a:noFill'] === undefined;
+        if (line?.['a:noFill'] !== undefined) return false;
+        if (style === 'smooth' || style === 'smoothMarker') return true;
+        return (style === 'line' || style === 'lineMarker') && (line !== undefined || ['1', 'true', 1].includes(ser?.['c:smooth']?.val));
       });
       if (!joined) return 'scatter';
       return markers ? 'scatter-straight-lines-with-markers' : 'scatter-straight-lines';
     }
     case 'bubbleChart':
       return 'bubble';
-    // 0.38: open-high-low-close candlesticks (four series; a high-low-close or volume chart is read as its series, src/index.js).
+    // 0.38: open-high-low-close candlesticks (four series; any other stock chart is read as lines, src/chart-foreign.js).
     case 'stockChart':
       return 'stock';
     case 'radarChart': {

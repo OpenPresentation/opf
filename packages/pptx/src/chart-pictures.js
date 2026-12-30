@@ -24,7 +24,7 @@ const POINT_LABEL = /<c:dLbl>(?:(?!<\/c:dLbl>)[\s\S])*<\/c:dLbl>/g;
  * Whether Keynote 16.0 draws the finished chart part `xml` wrong (checked slide by slide on 2026-12-29):
  *
  * - bars filled with pictures (icon charts, rounded bars) come out cropped, square or at the edges of the plot;
- * - of several rings only the innermost one is drawn;
+ * - of several rings only the innermost one is drawn, and a ring with a slice pulled out is about an eighth smaller;
  * - a line over stacked columns becomes one more stacked column;
  * - a style of single bars, columns or line sections (a highlight, a forecast) is dropped, or moves the outer columns;
  * - labels lose their box, a text of their own (names at the end of lines and on bubbles), or all of them when some are left out;
@@ -32,12 +32,19 @@ const POINT_LABEL = /<c:dLbl>(?:(?!<\/c:dLbl>)[\s\S])*<\/c:dLbl>/g;
  * - a value axis with steps below 1 (5%, 10%) keeps its first and its last number only (the shares of a percent stacked chart are right);
  * - an area runs on over a gap, and its labels stand at the top of the area and are cut off at the plot's edges;
  * - category names in the labels of bars, columns and lines are left out;
+ * - a category axis with a line of its own (thicker, or dashed) gets the usual thin gray one;
  * - stacked lines are drawn from zero, each on its own, and a stock chart becomes four lines.
  */
 export function drawnWrongInKeynote(xml) {
   const plots = plotsOf(xml), of = (...types) => plots.filter(([type]) => types.includes(type)).map(([, body]) => body);
   if (of('bar').some(body => body.includes('<a:blipFill')) || of('bar', 'line', 'area').some(body => body.includes('<c:dPt>'))) return true;
   if (of('doughnut').some(body => body.split('<c:ser>').length > 2)) return true;
+  if (of('doughnut').some(body => /<c:explosion val="[1-9]/.test(body))) return true;
+  if ([...xml.matchAll(/<c:(cat|date)Ax>([\s\S]*?)<\/c:\1Ax>/g)].some(([, , axis]) => {
+    const line = /<c:delete val="0"/.test(axis) && /<c:spPr>\s*<a:ln\b([^>]*)>((?:(?!<\/a:ln>)[\s\S])*)<\/a:ln>/.exec(axis.replace(/<c:(title|majorGridlines|minorGridlines)>[\s\S]*?<\/c:\1>/g, ''));
+    // The export's own line is 1 pt.
+    return line && !line[2].includes('<a:noFill') && (Number(/\bw="(\d+)"/.exec(line[1])?.[1] ?? 0) > 12700 || /<a:prstDash val="(?!solid")/.test(line[2]));
+  })) return true;
   if (xml.includes('<c:stockChart>') || of('line').some(body => /<c:grouping val="(?:stacked|percentStacked)"/.test(body))) return true;
   if (of('line').length && of('bar').some(body => /<c:grouping val="(?:stacked|percentStacked)"/.test(body))) return true;
   for (const [, labels] of xml.matchAll(/<c:dLbls>([\s\S]*?)<\/c:dLbls>/g)) {
