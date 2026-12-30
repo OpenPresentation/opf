@@ -1239,6 +1239,23 @@ export function createDesignControls(container, options = {}) {
         points.set(typeof option.value === "number" ? String(option.value) : "");
       });
     };
+    // A title's line: a value in the object form shows its position (from the deck when the slide's object names none), and a choice
+    // replaces the whole object at this scope.
+    const RULE_LABELS = { above: "Above the title", below: "Below the title", none: "No line" };
+    const ruleField = (id, label, help) => {
+      const field = selectField(`opt-${id.replaceAll(".", "-")}`, label, {
+        empty: "Default",
+        help,
+        onChange: (value) => run(() => setDesignOption(editor, id, value === "" ? null : value, scoped()), `${label} changed.`),
+      });
+      field.setOptions(Object.entries(RULE_LABELS).map(([value, text]) => ({ value, label: text })));
+      body.append(field.wrap);
+      const word = (value) => (typeof value === "string" ? value : value?.position);
+      syncs.push(() => {
+        const option = getDesignOption(deckNow(), id, scoped());
+        field.set(word(option.value) ?? word(getDesignOption(deckNow(), id).value) ?? "", sourceNote(option.scope, option.value !== undefined));
+      });
+    };
     enumField("title.align", "Title alignment", ["start", "center", "end"], {});
     enumField("title.position", "Title position", ["top", "start", "bottom"], { top: "Above the body", start: "Beside the body", bottom: "Under the body" }, "Beside: a column on the reading side, two fifths of the slide wide unless Title width says otherwise");
     const titleWidth = numberField("opt-title-width", "Title width", {
@@ -1264,8 +1281,10 @@ export function createDesignControls(container, options = {}) {
       titleHidden.set(hidden.value === true, sourceNote(hidden.scope, hidden.value !== undefined));
     });
     sizeField("title.fontSize", "Title size");
+    ruleField("title.rule", "Title line", "A short line above or below the title; unset, the theme's or the layout's");
     enumField("titleSlide.title.align", "Title slide title alignment", ["start", "center", "end"], {}, "Slides on a title slide layout (covers, sections, closings); unset, the title alignment");
     sizeField("titleSlide.title.fontSize", "Title slide title size", "Slides on a title slide layout (covers, sections, closings); unset, the title slide's own size");
+    ruleField("titleSlide.title.rule", "Title slide title line", "Slides on a title slide layout (covers, sections, closings); unset, the title line");
     enumField("subtitle.align", "Subtitle alignment", ["start", "center", "end"], {});
     enumField("align", "Text alignment", ["start", "center", "end"], {}, "Body text, quotes and metrics; the title follows Title alignment");
     enumField("image.fit", "Image fit", IMAGE_FITS, { cover: "Cover (crop to fill)", contain: "Contain (whole image)", stretch: "Stretch to the frame", auto: "Auto (cover a near fit, else whole)" }, "When an image block sets no fit");

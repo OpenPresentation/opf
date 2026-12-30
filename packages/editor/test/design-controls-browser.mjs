@@ -45,7 +45,7 @@ const source = {
     // RR-26: a group of metrics, an image block and two blocks that can be placed in regions.
     { id: 'kpis', title: 'KPIs', blocks: [{ metric: { value: 42, label: 'Retention' } }, { metric: { value: '$1.2M', label: 'Revenue' } }] },
     { id: 'media', title: 'Media', blocks: [{ image: { src: 'asset:photo', alt: 'A pixel' } }, { text: 'Caption' }] },
-    { id: 'cols', title: 'Columns', blocks: [{ text: 'Left text' }, { list: ['Right'] }] },
+    { id: 'cols', title: 'Columns', design: { title: { rule: { position: 'below', length: 64, color: 'accent2' } } }, blocks: [{ text: 'Left text' }, { list: ['Right'] }] },
   ],
 };
 
@@ -298,6 +298,17 @@ try {
   await step('title size in points', async () => { const input = field(design, 'Title size in points'); await input.fill('44'); await input.press('Enter'); }, current => current.design.title?.fontSize === 44);
   await step('title slide title size in points', async () => { const input = field(design, 'Title slide title size in points'); await input.fill('60'); await input.press('Enter'); }, current => current.design.titleSlide?.title?.fontSize === 60 && current.design.title === undefined); // each step is undone, so the deck has no design.title here: the title slide size writes design.titleSlide.title only
   await step('title slide title alignment', () => field(design, 'Title slide title alignment').selectOption('center'), current => current.design.titleSlide?.title?.align === 'center');
+  await step('title line', () => field(design, 'Title line').selectOption('below'), current => current.design.title?.rule === 'below', { preview: true });
+  await step('title slide title line', () => field(design, 'Title slide title line').selectOption('above'), current => current.design.titleSlide?.title?.rule === 'above' && current.design.title === undefined);
+  { // opf#1722: an object form shows its position on its own slide, and a word replaces the whole object
+    await slide(5);
+    await field(design, 'Applies to').selectOption('slide');
+    assert.equal(await field(design, 'Title line').inputValue(), 'below', "an object's position is the menu's value");
+    await step('title line replaces the object form', () => field(design, 'Title line').selectOption('above'), current => current.slides[5].design.title.rule === 'above', { preview: true });
+    await field(design, 'Applies to').selectOption('deck');
+    assert.equal(await field(design, 'Title line').inputValue(), '', 'the presentation sets none');
+    await slide(0);
+  }
   await step('text alignment', () => field(design, 'Text alignment').selectOption('center'), current => current.design.align === 'center');
   await step('content surface', () => field(design, 'Content surface').selectOption('card'), current => current.design.surface === 'card');
   await step('accent font', async () => { const input = field(design, 'Accent font'); await input.fill('Georgia'); await input.press('Enter'); }, current => current.design.fontScheme?.accent === 'Georgia');
