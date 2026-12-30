@@ -14,10 +14,10 @@ echo "Keynote: $APP $(defaults read "$APP/Contents/Info" CFBundleShortVersionStr
 # A Keynote that does not know the format would only show an alert.
 plutil -p "$APP/Contents/Info.plist" | grep -qi keyx || { echo "STOP: this Keynote does not list .keyx among its files. Nothing was opened."; exit 4; }
 ask() { osascript -e "with timeout of ${LIMIT:-5} seconds" -e "tell application \"$APP\"" "$@" -e "end tell" -e "end timeout" 2>&1; }
-names() { ask -e 'set text item delimiters to linefeed' -e '(name of every document) as text'; }
+names() { ask -e 'set AppleScript's text item delimiters to linefeed' -e '(name of every document) as text'; }
 BEFORE=$(names) || { echo "STOP: Keynote does not answer ($BEFORE). Nothing was opened."; exit 5; }
 echo "Open before: ${BEFORE:-nothing}"
-BOX="$HOME/Library/Containers/$(defaults read "$APP/Contents/Info" CFBundleIdentifier)/Data/tmp"
+BOX="$OUT"
 RUN="opf-check-$$"
 
 try() { # name, file: opened as a copy with a name of its own, so that no document of anybody else can be meant
