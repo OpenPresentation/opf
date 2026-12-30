@@ -19,6 +19,7 @@ await copyFile(new URL('src/playback-parts.js', root), new URL('playback-parts.j
 await copyFile(new URL('src/model-parts.js', root), new URL('model-parts.js', dist));
 await copyFile(new URL('src/comments.js', root), new URL('comments.js', dist));
 await copyFile(new URL('src/locks.js', root), new URL('locks.js', dist));
+await copyFile(new URL('src/morph.js', root), new URL('morph.js', dist));
 await copyFile(new URL('src/reveals.js', root), new URL('reveals.js', dist));
 await copyFile(new URL('src/clip-poster.js', root), new URL('clip-poster.js', dist));
 await copyFile(new URL('src/media-provenance.js', root), new URL('media-provenance.js', dist));
@@ -64,6 +65,7 @@ await copyFile(new URL('src/chart-form.js', root), new URL('chart-form.js', dist
 await copyFile(new URL('src/chart-style.js', root), new URL('chart-style.js', dist));
 await copyFile(new URL('src/chart-pictogram.js', root), new URL('chart-pictogram.js', dist));
 await copyFile(new URL('src/chart-radial.js', root), new URL('chart-radial.js', dist));
+await copyFile(new URL('src/builtin-table-styles.js', root), new URL('builtin-table-styles.js', dist));
 await copyFile(new URL('src/chart-foreign.js', root), new URL('chart-foreign.js', dist));
 await copyFile(new URL('src/chart-point-series.js', root), new URL('chart-point-series.js', dist));
 await copyFile(new URL('src/chart-pictures.js', root), new URL('chart-pictures.js', dist));

@@ -430,6 +430,96 @@
       }
     },
     {
+      "title": "The ship is far out",
+      "blocks": [
+        {
+          "metric": {
+            "value": "12 km",
+            "label": "To the quay"
+          }
+        },
+        {
+          "text": "The pilot boards by boat."
+        }
+      ],
+      "shapes": [
+        {
+          "shape": {
+            "name": "ellipse",
+            "fill": "accent2"
+          },
+          "x": 0.85,
+          "y": 0.08,
+          "width": 0.06,
+          "height": 0.1
+        }
+      ]
+    },
+    {
+      "title": "The ship is near",
+      "blocks": [
+        {
+          "text": "The pilot boards by boat."
+        },
+        {
+          "list": [
+            "Slow down",
+            "Turn"
+          ]
+        },
+        {
+          "metric": {
+            "value": "2 km",
+            "label": "To the quay"
+          }
+        }
+      ],
+      "shapes": [
+        {
+          "shape": {
+            "name": "ellipse",
+            "fill": "accent2"
+          },
+          "x": 0.05,
+          "y": 0.7,
+          "width": 0.15,
+          "height": 0.25
+        }
+      ],
+      "design": {
+        "transition": "morph"
+      }
+    },
+    {
+      "title": "The ship is moored",
+      "blocks": [
+        {
+          "metric": {
+            "value": "0 km",
+            "label": "To the quay"
+          }
+        }
+      ],
+      "shapes": [
+        {
+          "shape": {
+            "name": "ellipse",
+            "fill": "accent2"
+          },
+          "x": 0.4,
+          "y": 0.6,
+          "width": 0.2,
+          "height": 0.35
+        }
+      ],
+      "design": {
+        "transition": {
+          "type": "morph",
+          "duration": 2
+        }
+      }
+    },
+    {
       "title": "A 3D model",
       "model": "./assets/device.glb"
     },

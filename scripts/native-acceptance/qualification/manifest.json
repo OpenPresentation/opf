@@ -35,6 +35,10 @@
           "why": "One chart of each classic family Keynote reads differently: stacked area labels (3), stacked lines and direct labels (4), radar with lines (5), doughnut (6), the map written as columns (7), scatter labels (9), an area gap (13), a combo with a secondary axis and a reference line (14), negative bars (15), a one-series highlight (16), a chartex histogram (17) and a legend below a line chart (63); Keynote's copy fails OPF's import (kn-import-missing-value)."
         },
         {
+          "deck": "coverage-chart-lines",
+          "why": "Trendlines Keynote cuts short (11, kn-trendline-forecast) or draws beside the group (12, kn-trendline-grouped), 100% stacked lines it leaves out (1, 2), a stock chart without an opening price (3) and axes in powers of ten."
+        },
+        {
           "deck": "chart-type-sampler",
           "why": "Extended charts that Keynote shows as OPF's picture and Impress cannot draw (kn-extended-chart), and Keynote's own axis scale (kn-automatic-axis-scale)."
         },
@@ -442,6 +446,10 @@
     {
       "id": "coverage-charts",
       "source": "scripts/native-acceptance/qualification/decks/coverage-charts.opf.json"
+    },
+    {
+      "id": "coverage-chart-lines",
+      "source": "scripts/native-acceptance/qualification/decks/coverage-chart-lines.opf.json"
     },
     {
       "id": "coverage-images",
@@ -3952,6 +3960,54 @@
             "kn-lo-chart-geometry"
           ],
           "note": "The LibreOffice 26.8.2.2 run of 2026-12-27 on the way to 0.39.0 (943afd12e): 24 of 35 compared slides match OPF's preview, the others carry the known records."
+        }
+      }
+    },
+    {
+      "id": "COV-chart-lines",
+      "title": "Shares, powers of ten and trendlines",
+      "changes": [
+        "chart-100pct-lines",
+        "chart-stock-close",
+        "chart-smooth-scatter",
+        "chart-log-axis",
+        "chart-trendlines"
+      ],
+      "deck": "coverage-chart-lines",
+      "checks": [
+        "opens",
+        "slides",
+        "noOverflow",
+        "noShrink",
+        "visual",
+        "roundtrip"
+      ],
+      "check": "Every slide opens and matches the preview: 100% stacked lines, a stock chart without an opening price, smooth scatter lines, axes in powers of ten (labels at each power) and trendlines of all six kinds. Changing a value in PowerPoint moves its trendline.",
+      "targets": {
+        "powerpoint": {
+          "outcome": "native",
+          "kind": "chart"
+        },
+        "keynote": {
+          "outcome": "changed",
+          "kind": "chart",
+          "known": [
+            "kn-stacked-lines",
+            "kn-stock-as-lines",
+            "kn-axis-step",
+            "kn-trendline-forecast",
+            "kn-trendline-grouped",
+            "kn-extended-chart"
+          ],
+          "note": "Written for Keynote (--reader keynote), the charts it draws wrong are pictures."
+        },
+        "impress": {
+          "outcome": "changed",
+          "kind": "chart",
+          "known": [
+            "kn-lo-chart-geometry"
+          ],
+          "note": "LibreOffice draws every trendline and the logarithmic axis itself."
         }
       }
     },

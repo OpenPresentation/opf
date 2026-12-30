@@ -4,6 +4,8 @@
     "100pct-stacked-area",
     "100pct-stacked-bar",
     "100pct-stacked-column",
+    "100pct-stacked-line",
+    "100pct-stacked-line-with-markers",
     "area",
     "bar",
     "box-and-whisker",

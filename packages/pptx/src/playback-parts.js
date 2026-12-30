@@ -9,6 +9,7 @@ import {REVEAL_DURATION, stepTimes} from '@openpresentation/opf';
 
 const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const P14 = 'http://schemas.microsoft.com/office/powerpoint/2010/main';
+const P159 = 'http://schemas.microsoft.com/office/powerpoint/2015/09/main';
 const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006';
 const escape = text => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const u32 = (bytes, at) => ((bytes[at] << 24) | (bytes[at + 1] << 16) | (bytes[at + 2] << 8) | bytes[at + 3]) >>> 0;
@@ -52,6 +53,8 @@ export function mp4Size(bytes) {
 
 /** How long the camera takes from one slide's model to the next, in milliseconds, as the web presenter's. */
 const MORPH_LENGTH = 1400;
+/** A deck's own fade under the Morph of a 3D model. */
+const OWN_FADE = '<p:fade thruBlk="0"/>';
 
 const TRANSITIONS = {fade: () => '<p:fade/>', push: dir => `<p:push dir="${dir}"/>`, wipe: dir => `<p:wipe dir="${dir}"/>`, cover: dir => `<p:cover dir="${dir}"/>`};
 
@@ -60,17 +63,20 @@ const TRANSITIONS = {fade: () => '<p:fade/>', push: dir => `<p:push dir="${dir}"
  * `{type, duration}`. A length in milliseconds is a PowerPoint 2010 attribute, so older readers get the nearest named speed.
  */
 export function transitionXml({advance, transition, rtl = false, morph = false}) {
-  const milliseconds = advance?.on === 'click' ? undefined : advance?.milliseconds, draw = TRANSITIONS[transition?.type];
+  const milliseconds = advance?.on === 'click' ? undefined : advance?.milliseconds, draw = TRANSITIONS[transition?.type === 'morph' ? 'fade' : transition?.type];
   const timed = Number.isFinite(milliseconds);
   if (!draw && !timed && !morph) return '';
   const attributes = `${timed && advance.on === 'time' ? ' advClick="0"' : ''}${timed ? ` advTm="${Math.max(0, Math.round(milliseconds))}"` : ''}`;
-  if (morph) {
-    // The slide shows the 3D model of the one before it: Morph moves the camera. The deck's own transition is the fallback.
+  if (morph && transition?.type !== 'morph') {
+    // The slide shows the 3D model of the one before it: Morph moves the camera. The deck's own transition is the fallback. A fade there names
+    // its default (`thruBlk`), so import can tell it from the plain fade beside a Morph that the deck itself asks for.
     const length = draw ? Math.round(transition.duration * 1000) : MORPH_LENGTH, speed = length <= 500 ? 'fast' : length <= 1000 ? 'med' : 'slow';
-    return `<mc:AlternateContent xmlns:mc="${MC}"><mc:Choice xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main" Requires="p159"><p:transition xmlns:p14="${P14}" spd="${speed}" p14:dur="${length}"${attributes}><p159:morph option="byObject"/></p:transition></mc:Choice><mc:Fallback><p:transition spd="${speed}"${attributes}${draw ? `>${draw(rtl ? 'r' : 'l')}</p:transition>` : '/>'}</mc:Fallback></mc:AlternateContent>`;
+    return `<mc:AlternateContent xmlns:mc="${MC}"><mc:Choice xmlns:p159="${P159}" Requires="p159"><p:transition xmlns:p14="${P14}" spd="${speed}" p14:dur="${length}"${attributes}><p159:morph option="byObject"/></p:transition></mc:Choice><mc:Fallback><p:transition spd="${speed}"${attributes}${draw ? `>${transition.type === 'fade' ? OWN_FADE : draw(rtl ? 'r' : 'l')}</p:transition>` : '/>'}</mc:Fallback></mc:AlternateContent>`;
   }
   if (!draw) return `<p:transition${attributes}/>`;
   const length = Math.round(transition.duration * 1000), speed = length <= 500 ? 'fast' : length <= 1000 ? 'med' : 'slow', body = draw(rtl ? 'r' : 'l');
+  // PowerPoint 2019 and later play a Morph; the others the fade beside it.
+  if (transition.type === 'morph') return `<mc:AlternateContent xmlns:mc="${MC}"><mc:Choice xmlns:p159="${P159}" Requires="p159"><p:transition spd="${speed}" xmlns:p14="${P14}" p14:dur="${length}"${attributes}><p159:morph option="byObject"/></p:transition></mc:Choice><mc:Fallback><p:transition spd="${speed}"${attributes}>${body}</p:transition></mc:Fallback></mc:AlternateContent>`;
   return `<mc:AlternateContent xmlns:mc="${MC}"><mc:Choice xmlns:p14="${P14}" Requires="p14"><p:transition spd="${speed}" p14:dur="${length}"${attributes}>${body}</p:transition></mc:Choice><mc:Fallback><p:transition spd="${speed}"${attributes}>${body}</p:transition></mc:Fallback></mc:AlternateContent>`;
 }
 
@@ -175,12 +181,12 @@ export function importClips({pictures, registry = {}, relationships, entries, sl
  */
 export function readPlayback(source) {
   // The Morph the export writes between two slides with one 3D model: the deck's own transition is in its fallback, and its length in the Morph.
-  const morph = source.includes('name="!!3D model ') && /<mc:Choice\b[^>]*>\s*<p:transition\b[^>]*>\s*<p159:morph\b/.exec(source), span = morph && /\bp14:dur="(\d+)"/.exec(morph[0])?.[1];
-  const xml = morph ? source.slice(0, morph.index) + source.slice(source.indexOf('<mc:Fallback>', morph.index)).replace(/<p:transition\b/, `<p:transition${span ? ` p14:dur="${span}"` : ''}`) : source;
+  const morph = source.includes('name="!!3D model ') && !/<mc:Fallback\b[^>]*>\s*<p:transition\b[^>]*>\s*<p:fade\s*\/>/.test(source) && /<mc:Choice\b[^>]*>\s*<p:transition\b[^>]*>\s*<p159:morph\b/.exec(source), span = morph && /\bp14:dur="(\d+)"/.exec(morph[0])?.[1];
+  const xml = morph ? source.slice(0, morph.index) + source.slice(source.indexOf('<mc:Fallback', morph.index)).replace(/<p:transition\b/, `<p:transition${span ? ` p14:dur="${span}"` : ''}`) : source;
   const element = /<p:transition\b([^>]*?)(?:\/>|>([\s\S]*?)<\/p:transition>)/.exec(xml);
   if (!element) return {};
   const [, attributes, body = ''] = element, attribute = name => new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(attributes)?.[1];
-  const named = /<(?:\w+:)?(\w+)\b/.exec(body)?.[1], own = /<p:(fade|push|wipe|cover)\b/, second = /<mc:Fallback\b[^>]*>\s*<p:transition\b[^>]*>([\s\S]*?)<\/p:transition>/.exec(xml)?.[1];
+  const named = /<(?:\w+:)?(\w+)\b/.exec(body)?.[1], own = /<p(?:159)?:(fade|push|wipe|cover|morph)\b/, second = /<mc:Fallback\b[^>]*>\s*<p:transition\b[^>]*>([\s\S]*?)<\/p:transition>/.exec(xml)?.[1];
   // A plain cut is what a slide without a transition does.
   const type = (own.exec(body) ?? own.exec(second ?? ''))?.[1], changed = named !== undefined && named !== type && !(named === 'cut' && !/thruBlk="(?:1|true)"/.test(body)) ? named : undefined;
   const time = Number(attribute('advTm')), length = Number(attribute('p14:dur')) || {fast: 500, med: 750, slow: 1000}[attribute('spd') ?? 'fast'];

@@ -58,8 +58,9 @@ try {
   await page.mouse.move(480, 300); await page.mouse.down(); await page.mouse.move(640, 300, {steps: 4}); await page.mouse.up();
   await page.waitForTimeout(700);
   assert.notEqual(await picture(), front, 'dragging turns the model');
-  await page.evaluate(() => session.next());
+  await page.evaluate(() => { window.leaving = player.querySelector('[data-opf-model]'); session.next(); });
   await until(() => shownLabels().join() === 'Steel lid');
+  assert.equal(await page.evaluate(() => leaving.style.visibility), 'hidden', 'the model flies on, so its picture does not fade out with the slide before');
   await page.evaluate(() => session.next());
   await until(() => [...player.querySelectorAll('[data-opf-live-model] button')].some(button => button.offsetParent));
   await page.waitForTimeout(2500);

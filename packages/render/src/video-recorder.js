@@ -4,6 +4,7 @@ import { presentationTimeline } from "@openpresentation/opf";
 import { prepareSlideSvg, sanitizeSvgTree } from "./deck-runtime.js";
 import { clipsOf } from "./live-clips.js";
 import { writeMp4 } from "./mp4-writer.js";
+import { morphPlan, setMorph } from "./morph.js";
 import { REVEAL_MS, clipStep, drawingAt, revealSteps } from "./reveal-steps.js";
 import { SAMPLE_RATE, changeSpeed, mix } from "./video-sound.js";
 
@@ -201,14 +202,37 @@ export async function recordVideo(plan, { address = () => undefined, fps = DEFAU
     const layers = [0, 1].map(() => { const layer = doc.createElement("canvas"); layer.width = width; layer.height = height; return layer.getContext("2d", { alpha: false }); });
     const direction = /^(?:ar|he|iw|fa|ur|ps|sd|ug|yi|dv|ckb)(?:-|$)/i.test(plan.language ?? "") ? -1 : 1;
     let held;
+    /** A morph at `progress`: both slides as they are laid out in the page, their parts set to that moment, the new one over the old. */
+    const morphing = async (before, entry) => {
+      stage.replaceChildren();
+      const pages = [[before.index, before.pages.length - 1, Infinity], [entry.index, 0, 0]].map(([index, number, count]) => {
+        const template = doc.createElement("template");
+        template.innerHTML = prepareSlideSvg(drawingAt(pagesOf[index][number].svg, count), { idPrefix: "video-" });
+        const node = template.content.firstElementChild;
+        sanitizeSvgTree(node);
+        stage.append(node);
+        return node;
+      });
+      return { pages, plan: morphPlan(...pages) };
+    };
+    const drawMorph = async ({ pages, plan }, progress) => {
+      setMorph(plan, progress);
+      for (const page of pages) {
+        const image = new Image(width, height), url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(page)], { type: "image/svg+xml" }));
+        try { image.src = url; await image.decode(); } finally { URL.revokeObjectURL(url); }
+        context.drawImage(image, 0, 0, width, height);
+      }
+    };
+    let morphed;
     const draw = async (time) => {
       let at = timeline.slides.findIndex((entry) => time < entry.end);
       if (at < 0) at = timeline.slides.length - 1;
       const entry = timeline.slides[at], before = timeline.slides[at - 1];
       if (time >= entry.start || !before) { held = undefined; return drawSlide(context, entry, time); }
       // The slide before stays as it ended; the new one is still until its own clock starts.
-      if (held !== at) { await drawSlide(layers[0], before, before.end - 1); await drawSlide(layers[1], entry, entry.start); held = at; }
+      if (held !== at) { await drawSlide(layers[0], before, before.end - 1); await drawSlide(layers[1], entry, entry.start); held = at; morphed = entry.transition.type === "morph" ? await morphing(before, entry) : undefined; }
       const progress = ease((time - (entry.start - entry.transition.duration)) / entry.transition.duration), shift = Math.round(width * (1 - progress)) * direction, [old, next] = layers.map((layer) => layer.canvas);
+      if (morphed) { await drawMorph(morphed, progress); return undefined; }
       context.drawImage(old, entry.transition.type === "push" ? shift - width * direction : 0, 0);
       if (entry.transition.type === "fade") { context.globalAlpha = progress; context.drawImage(next, 0, 0); context.globalAlpha = 1; }
       else if (entry.transition.type === "wipe") { const w = Math.round(width * progress); if (w) context.drawImage(next, direction > 0 ? 0 : width - w, 0, w, height, direction > 0 ? 0 : width - w, 0, w, height); }

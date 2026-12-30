@@ -6973,7 +6973,7 @@
       "properties": {
         "type": {
           "type": "string",
-          "enum": ["100pct-stacked-area", "100pct-stacked-bar", "100pct-stacked-column", "area", "bar", "box-and-whisker", "bubble", "bullet", "column", "combo", "doughnut", "filled-radar", "funnel", "histogram", "line", "line-with-markers", "pareto", "pictogram", "pie", "radar", "radar-with-markers", "radial-bar", "scatter", "scatter-straight-lines", "scatter-straight-lines-with-markers", "stacked-area", "stacked-bar", "stacked-column", "stacked-line", "stacked-line-with-markers", "stock", "sunburst", "treemap", "waterfall", "world"],
+          "enum": ["100pct-stacked-area", "100pct-stacked-bar", "100pct-stacked-column", "100pct-stacked-line", "100pct-stacked-line-with-markers", "area", "bar", "box-and-whisker", "bubble", "bullet", "column", "combo", "doughnut", "filled-radar", "funnel", "histogram", "line", "line-with-markers", "pareto", "pictogram", "pie", "radar", "radar-with-markers", "radial-bar", "scatter", "scatter-straight-lines", "scatter-straight-lines-with-markers", "stacked-area", "stacked-bar", "stacked-column", "stacked-line", "stacked-line-with-markers", "stock", "sunburst", "treemap", "waterfall", "world"],
           "description": "Chart type, an engine vocabulary validated directly (no catalog lookup); each engine maps a type to its own chart model, and labels and picker groups are catalog display metadata. Category charts (column, bar, line, area and their stacked and 100% stacked forms, radar) draw one mark per category and series. Circular charts (pie, doughnut) draw one slice per category. XY charts plot each row at its X value (see 'mapping.x'): 'scatter' draws a marker at each point; 'scatter-straight-lines' joins the points with straight lines in row order and draws no markers, and 'scatter-straight-lines-with-markers' draws the same lines with a marker at each point; either draws a connected scatter, or, with two rows at each change sharing the X value, a step outline; 'bubble' draws each point as a bubble whose area is its size (see 'mapping.size'). 'combo' draws clustered columns with line series (see 'series'). 'bullet' draws one thin bar per category against its target tick (see 'mapping.target' and 'bands'). 'stock' draws one open-high-low-close candlestick per row (see 'mapping.series'). 'pictogram' draws a row of icons per category, filled up to its value (see 'pictogram'). 'radial-bar' draws a ring per category, filled clockwise up to its value: three quarters of a turn are 100% (100 for values over 10 and up to 100), else the round number an axis would end on. The Office 2016 constructs (histogram, pareto, waterfall, funnel, treemap, sunburst, box-and-whisker, world) draw their own shapes (a sunburst's rings: see 'mapping.levels'). The per-type rules live with each key: 'mapping' and its keys say which columns a type reads, and each option says which types draw it and which warning every other type reports.",
           "examples": ["column", "bar", "line", "pie", "doughnut", "area", "scatter", "radar", "waterfall", "funnel", "treemap", "stacked-column", "combo"]
         },
@@ -7236,6 +7236,13 @@
           "description": "The number the axis ends at, for the same axes and in the same unit as 'min'. Absent: chosen from the data. A 'max' below the highest plotted value is not used, and neither end is when 'min' is not the smaller; each is a 'chart-option-adapted' warning. Two charts with the same 'min' and 'max' can be compared by height.",
           "examples": [12, 100]
         },
+        "scale": {
+          "type": "string",
+          "enum": ["linear", "log"],
+          "default": "linear",
+          "description": "How the numbers of the axis count. \"log\" counts in powers of ten (1, 10, 100), so equal steps show equal growth and small values stay visible beside large ones. For the value axis of column, bar and line charts (not stacked), and both axes of scatter and bubble charts. A chart with a value of zero or less, and any other type, keeps even steps with a 'chart-option-adapted' warning. 'step' does not apply to it.",
+          "examples": ["log"]
+        },
         "gridlines": {
           "description": "The lines across the plot at the axis's numbers (between its categories on a category axis). \"none\" draws none; a dash name such as \"dot\" is { \"dash\": \"dot\" }. Default: thin solid lines on the value axis, none on the other axes. A part left out keeps that default: 4/3 reference pixels (1 point) in the quiet gridline color.",
           "anyOf": [{ "type": "string", "enum": ["none", "solid", "dot", "dash", "longDash", "dashDot", "longDashDot", "longDashDotDot", "sysDot", "sysDash", "sysDashDot", "sysDashDotDot"] }, { "$ref": "#/$defs/ChartLineStroke" }],
@@ -7281,7 +7288,27 @@
         },
         "stroke": { "$ref": "#/$defs/ChartLineStroke", "description": "The line of a line series, or the outline of its bars, area or bubbles. A color here is the color of a line series in the legend too. Default on a line: the series color, 8/3 reference pixels (2 points), solid; default elsewhere: no outline. 'none' on a line series leaves its markers only." },
         "forecastFrom": { "type": "string", "minLength": 1, "description": "The category from which on the values are a forecast. A line is dashed from the point before it, and a column or bar from there on is drawn as an outline. For line and bar series over categories." },
-        "curve": { "type": "string", "enum": ["straight", "smooth"], "default": "straight", "description": "How a line series joins its points. A smooth curve can rise or fall past the values between two points." },
+        "curve": { "type": "string", "enum": ["straight", "smooth"], "default": "straight", "description": "How a line series, or the line of a scatter series, joins its points. A smooth curve can rise or fall past the values between two points." },
+        "trendline": {
+          "description": "A line fitted to the series' values, which shows where they are heading: the name of its type, which is { \"type\": … }, or an object. For series of column, bar, line, area, combo, scatter and bubble charts, not of stacked ones; any other chart ignores it with a 'chart-option-adapted' warning. PowerPoint gets its own trendline, which follows the data.",
+          "anyOf": [
+            { "type": "string", "enum": ["linear", "exponential", "logarithmic", "polynomial", "power", "moving-average"] },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type"],
+              "properties": {
+                "type": { "type": "string", "enum": ["linear", "exponential", "logarithmic", "polynomial", "power", "moving-average"], "description": "How the line is fitted: \"linear\" is a straight line, \"moving-average\" the mean of the last few values, and the others are curves. An \"exponential\" or \"power\" line needs values above zero." },
+                "order": { "type": "integer", "minimum": 2, "maximum": 6, "default": 2, "description": "The highest power of a \"polynomial\" line: 2 bends once, 3 twice." },
+                "period": { "type": "integer", "minimum": 2, "maximum": 255, "default": 2, "description": "How many values a \"moving-average\" takes the mean of." },
+                "forward": { "type": "number", "minimum": 0, "description": "How far the line runs on past the last point, in units of the X axis. Scatter and bubble charts only." },
+                "backward": { "type": "number", "minimum": 0, "description": "How far the line starts before the first point, in units of the X axis. Scatter and bubble charts only." },
+                "stroke": { "$ref": "#/$defs/ChartLineStroke", "description": "The line. Default: dashed, 2 reference pixels (1.5 points), in the text color over columns, bars and areas and in the series color on other charts." }
+              }
+            }
+          ],
+          "examples": ["linear", { "type": "moving-average", "period": 3 }]
+        },
         "marker": {
           "description": "The mark at each point of a line or scatter series: a shape name, which is { \"shape\": … }, or an object. Default: what the chart type draws.",
           "anyOf": [
@@ -8014,7 +8041,7 @@
           "type": "array",
           "items": { "type": "string" },
           "minItems": 1,
-          "description": "The plotted columns, in order. Default: every column that is not the category or the X column, nor a column another key takes: a bullet's target, a bubble's size (see 'size': its default applies only when 'series' is absent), a stacked chart's offset, a sunburst's levels, or the amount column of an error bar. On a stock chart the plotted columns are positional: the first four are open, high, low and close, in that order, whatever their names; fewer than four is a 'chart-stock-series' error and more are not plotted ('chart-series-dropped'). A name that is the category, X, target, size, offset, a level or an amount column, or that is listed twice, is dropped with a 'chart-mapping-adapted' warning.",
+          "description": "The plotted columns, in order. Default: every column that is not the category or the X column, nor a column another key takes: a bullet's target, a bubble's size (see 'size': its default applies only when 'series' is absent), a stacked chart's offset, a sunburst's levels, or the amount column of an error bar. On a stock chart the plotted columns are positional: the first four are open, high, low and close, in that order, whatever their names; with three they are high, low and close; fewer than three is a 'chart-stock-series' error and more are not plotted ('chart-series-dropped'). A name that is the category, X, target, size, offset, a level or an amount column, or that is listed twice, is dropped with a 'chart-mapping-adapted' warning.",
           "examples": [["Revenue", "Costs"]]
         },
         "target": {
@@ -8683,23 +8710,23 @@
       "examples": ["click", { "on": "click-or-time", "after": "video", "hold": 0.5 }]
     },
     "Transition": {
-      "description": "How a slide arrives. A string is shorthand for { \"type\": value }. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's. The first slide has none. A viewer who asks for reduced motion sees a cut on the same schedule.",
+      "description": "How a slide arrives. A string is shorthand for { \"type\": value }. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's. The first slide has none. 'morph' moves what both slides show (the same content, or the title, chart or table of each) from its old place to its new one and fades the rest; PowerPoint 2019 and later play it as their Morph, older versions and other apps as a fade. A viewer who asks for reduced motion sees a cut on the same schedule.",
       "oneOf": [
-        { "type": "string", "enum": ["none", "fade", "push", "wipe", "cover"] },
+        { "type": "string", "enum": ["none", "fade", "push", "wipe", "cover", "morph"] },
         {
           "type": "object",
           "additionalProperties": false,
           "properties": {
             "type": {
               "type": "string",
-              "enum": ["none", "fade", "push", "wipe", "cover"],
+              "enum": ["none", "fade", "push", "wipe", "cover", "morph"],
               "description": "Absent: 'none'."
             },
             "duration": {
               "type": "number",
               "exclusiveMinimum": 0,
               "maximum": 10,
-              "description": "Seconds. Absent: 0.5."
+              "description": "Seconds. Absent: 0.5, and 1 for 'morph'."
             }
           }
         }

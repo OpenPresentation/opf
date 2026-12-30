@@ -1,5 +1,5 @@
 {
-  "description": "NT-12: the time budget of each run tier per application, in minutes of the application's own time (opening, probing and saving each file), and the model that turns a tier's files and slides into that time. Read by check:native-coverage (rule d) and report:native-coverage. A tier over its budget fails the check: move decks to a later tier, merge decks that show the same units, or raise the budget here in the same pull request with a reason.",
+  "description": "NT-12: the time budget of each run tier per application, in minutes of the application's own time (opening, probing and saving each file), and the model that turns a tier's files and slides into that time. Read by check:native-coverage (rule d) and report:native-coverage. A tier over its budget fails the check: move decks to a later tier, merge decks that show the same units, or raise the budget here in the same pull request with a reason. Keynote smoke was raised from 6 to 6.5 for coverage-chart-lines (0.41), whose trendlines, 100% stacked lines and axes in powers of ten no other deck of the tier shows.",
   "models": {
     "keynote": {
       "perFile": 4.15,
@@ -8,6 +8,6 @@
     }
   },
   "budgets": {
-    "keynote": { "smoke": 6, "release": 25, "full": 90 }
+    "keynote": { "smoke": 6.5, "release": 25, "full": 90 }
   }
 }

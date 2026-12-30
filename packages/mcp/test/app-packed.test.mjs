@@ -13,7 +13,7 @@ import { loadFonts } from "@openpresentation/opf-render/fonts-node";
 import { build } from "esbuild";
 import { unpackBytes, unpackJson } from "../app/unpack.js";
 import { compactDataPlugin } from "../scripts/app-data.mjs";
-import { assertJsonTree, PACKED_SECTIONS, PACKED_TEXT_SECTIONS, packCoreModule, packCoreTexts, packedDataPlugin, packedExpression, packedText } from "../scripts/app-packed.mjs";
+import { assertJsonTree, PACKED_SECTIONS, PACKED_TEXT_SECTIONS, PACKED_VALIDATORS, packCoreModule, packCoreTexts, packedDataPlugin, packedExpression, packedText, packValidatorTexts } from "../scripts/app-packed.mjs";
 
 const here = fileURLToPath(new URL("..", import.meta.url));
 const scratch = await mkdtemp(path.join(tmpdir(), "opf-app-packed-"));
@@ -27,7 +27,7 @@ export * as symbols from "@openpresentation/opf/symbol-font-encodings";
 export * as geometry from "@openpresentation/opf/shape-geometry";
 export * as composition from "@openpresentation/opf/composition";
 export * as gallery from "@openpresentation/gallery";
-export { validationRules } from "@openpresentation/opf";
+export { validate, validationRules } from "@openpresentation/opf";
 export { BUNDLED_FONT_MANIFEST } from "@openpresentation/opf-render/fonts-node";
 `;
 
@@ -62,7 +62,7 @@ const frozenTree = (value) => (value === null || typeof value !== "object" ? nul
 const dataExports = (namespace) => Object.entries(namespace).filter(([, value]) => typeof value !== "function");
 
 test("every table is packed once and the bundle carries no copy of it", () => {
-	assert.deepEqual(packed.counts, Object.fromEntries([...PACKED_SECTIONS, ...PACKED_TEXT_SECTIONS].map((name) => [name, 1])));
+	assert.deepEqual(packed.counts, Object.fromEntries([...PACKED_SECTIONS, ...PACKED_TEXT_SECTIONS, PACKED_VALIDATORS].map((name) => [name, 1])));
 	assert.deepEqual(packed.data, { gallery: 1, "font manifest": 1, fontkit: 1, "Indic shaper": 1, "Myanmar shaper": 1, "universal shaper": 1 });
 	assert.ok(packed.text.length < plain.text.length - 500_000, "the packed bundle is smaller");
 	// A string of each table appears in the plain bundle and not in the packed one.
@@ -128,6 +128,19 @@ test("only the long texts of a text section move, and never a property name", ()
 	assert.equal(code.split(long).length, 4, "the other sections and the property name keep it");
 	assert.equal(packCoreTexts("// src/other.ts\nvar a = 1;\n").packed.length, 0);
 	assert.throws(() => packCoreTexts("// src/validation-rule-info.ts\nvar a = 1;\n"), /no text to pack/);
+});
+
+test("the precompiled validators report the same errors, and only their long texts move", async () => {
+	const long = "must be equal to one of the allowed values";
+	const { code, packed: names } = packValidatorTexts(`var v={"${long}":1};function f(){return"${long}"}var m="${PACKED_VALIDATORS}",g=["${long}"];`);
+	assert.deepEqual(names, [PACKED_VALIDATORS]);
+	assert.ok(code.endsWith(`var v={"${long}":1};function f(){return packedMessages[0]}var m="${PACKED_VALIDATORS}",g=[packedMessages[0]];`), code);
+	assert.deepEqual(packValidatorTexts(`var a="${long}";`).packed, []);
+	assert.throws(() => packValidatorTexts(`var m="${PACKED_VALIDATORS}";`), /no text to pack/);
+	const wrong = { slides: [{ title: 1, blocks: [{ type: "chart", chart: { type: "none" } }, { type: "list", list: 3 }], design: { background: 4 } }], unknown: true };
+	const report = packed.module.validate(wrong);
+	assert.equal(report.ok ?? report.valid, false);
+	assert.deepEqual(report, plain.module.validate(wrong));
 });
 
 test("packedExpression accepts only a tree of plain JSON values, and unpacks to the same value", () => {

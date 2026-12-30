@@ -90,6 +90,14 @@ const without = await write(views, {models: undefined});
 assert.equal(without.codes.filter(code => code === 'model-not-drawn').length, 4); assert.doesNotMatch(slideOf(without.entries, 1), /am3d/);
 assert.deepEqual(modelsIn((await back(without.bytes)).deck), modelsIn(views), 'the sign is the model again');
 
+// A deck that asks for a Morph itself gets that one, and its own fade under the camera's move stays a fade, also after PowerPoint has saved the file.
+{
+  const view = turn => ({model: {src: './media/device.glb', view: {turn}}}), design = transition => ({design: {transition}});
+  const own = await write({name: 'M', slides: [view(0), {...view(30), ...design('morph')}, {...view(60), ...design('fade')}, {...view(90), ...design({type: 'push', duration: 0.8})}]});
+  const read = async files => (await back(zipSync(files))).deck.slides.map(slide => slide.design?.transition);
+  const saved = Object.fromEntries(Object.entries(own.entries).map(([path, bytes]) => [path, /slides\/slide\d+\.xml$/.test(path) ? strToU8(strFromU8(bytes).replace('<mc:Fallback><p:transition', '<mc:Fallback xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" xmlns=""><p:transition')) : bytes]));
+  for (const files of [own.entries, saved]) assert.deepEqual(await read(files), [undefined, {type: 'morph', duration: 1}, {type: 'fade', duration: 0.5}, {type: 'push', duration: 0.8}]);
+}
 // PowerPoint cannot put a model together while the camera moves, so the slide after one in parts has no Morph.
 const together = {...views, slides: [views.slides[2], views.slides[0], views.slides[1]]}, after = await write(together);
 assert.doesNotMatch(slideOf(after.entries, 2), /p159:morph/); assert.match(slideOf(after.entries, 3), /p159:morph/);

@@ -204,6 +204,8 @@ export type { MathIssue, MathNode, ParsedMath } from './math.js';
 export { hasMath, MATH_SIGN, mathBox, mathEngine, registerMathEngine, slideWithMath } from './math-layout.js';
 export type { DrawnMath, MathBox, MathEngine } from './math-layout.js';
 export { ADVANCE_TRIGGERS, assetSource, clipLength, clipValue, presentationTimeline, selectViews, slideAdvance, slideClips, slideLength, slideTransition, stepTimes, TRANSITION_DURATION, TRANSITION_TYPES, VIEW_KINDS, viewsOf } from './playback.js';
+export { morphKey, slideMorph } from './morph.js';
+export type { MorphPart } from './morph.js';
 export { REVEAL_DURATION, REVEAL_EFFECTS, REVEAL_PARTS, revealPlace, slideReveal } from './reveals.js';
 export type { RevealBy, RevealEffect, RevealKind, RevealPlace, RevealStep, RevealTarget, SlideReveal } from './reveals.js';
 export type { ClipValue, SelectViewsOptions, SlideAdvance, SlideLengthOptions, SlideTransition, Timeline, TimelineOptions, TimelineSlide, ViewEntry, ViewKind } from './playback.js';

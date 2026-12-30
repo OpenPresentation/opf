@@ -41,13 +41,43 @@ const colors={wholeTbl:'101010',band1H:'202020',band2H:'303030',band1V:'404040',
 const conditions=Object.entries(colors).map(([name,color])=>part(name,edge('top',line(color)))).join('');
 const properties='firstRow="1" lastRow="1" firstCol="1" lastCol="1" bandRow="1" bandCol="1"';
 const conditional=await fixture({rows:5,columns:5,properties,definition:conditions});assert.deepEqual(conditional.diagnostics,[]);
+// A first or last column and a column band are one region from top to bottom, so their top is the table's; a row's or a band's is its own.
 assert.deepEqual(conditional.rows.map(row=>row.map(cell=>cell.style.borders.top.color)),[
  ['#D0D0D0','#B0B0B0','#B0B0B0','#B0B0B0','#C0C0C0'],
- ['#707070','#404040','#505050','#404040','#606060'],
- ['#707070','#404040','#505050','#404040','#606060'],
- ['#707070','#404040','#505050','#404040','#606060'],
+ Array(5).fill('#202020'),Array(5).fill('#303030'),Array(5).fill('#202020'),
  ['#A0A0A0','#808080','#808080','#808080','#909090']
 ]);
+// Which part's line PowerPoint 16.0 draws on every edge, measured with one color for each line of each part. `h` lists the horizontal edges from top
+// to bottom and `v` the vertical ones of a row, the parts and lines by their initials (2H.b: the bottom line of band2H).
+{
+ const parts={W:'wholeTbl','1H':'band1H','2H':'band2H','1V':'band1V','2V':'band2V',LC:'lastCol',FC:'firstCol',LR:'lastRow',FR:'firstRow',se:'seCell',sw:'swCell',ne:'neCell',nw:'nwCell'};
+ const sides={l:'left',r:'right',t:'top',b:'bottom',iH:'insideH',iV:'insideV'},names=new Map();
+ const definitionOf=(list,change=(part,side,xml)=>xml)=>list.map((key,p)=>part(parts[key],Object.entries(sides).map(([side,name],s)=>{
+  const color=(0x101010+p*0x100000+s*0x1000).toString(16).toUpperCase().slice(-6);names.set('#'+color,`${key}.${side}`);return change(key,side,edge(name,line(color)));
+ }).join('')));
+ const eleven=Object.keys(parts).slice(0,9),on=(...flags)=>flags.map(flag=>`${flag}="1"`).join(' ');
+ const measured=async(properties,list,change)=>{
+  const {rows}=await fixture({rows:7,columns:6,properties,definition:definitionOf(list,change).join('')});
+  const name=border=>border.width?names.get(border.color):'none',at=(r,c,side)=>name(rows[r][c].style.borders[side]);
+  for(let r=0;r<7;r++)for(let c=0;c<6;c++){
+   if(r)assert.equal(at(r,c,'top'),at(r-1,c,'bottom'),'cells that touch agree');
+   if(c)assert.equal(at(r,c,'start'),at(r,c-1,'end'),'cells that touch agree');
+  }
+  return {h:Array.from({length:8},(_,r)=>Array.from({length:6},(_,c)=>r<7?at(r,c,'top'):at(6,c,'bottom'))),v:Array.from({length:7},(_,r)=>Array.from({length:7},(_,c)=>c<6?at(r,c,'start'):at(r,5,'end')))};
+ };
+ const six=name=>Array(6).fill(name),row=key=>[`${key}.l`,...Array(5).fill(`${key}.iV`),`${key}.r`];
+ const banded=await measured(on('firstRow','lastRow','bandRow'),eleven);
+ assert.deepEqual(banded,{h:['FR.t','FR.b','2H.t','2H.b','2H.t','2H.b','LR.t','LR.b'].map(six),v:['FR','1H','2H','1H','2H','1H','LR'].map(row)});
+ const columns=await measured(on('firstCol','lastCol'),eleven);
+ assert.deepEqual(columns,{h:['t',...Array(6).fill('iH'),'b'].map(side=>[`FC.${side}`,...Array(4).fill(`W.${side}`),`LC.${side}`]),v:Array(7).fill(['FC.l','FC.r','W.iV','W.iV','W.iV','LC.l','LC.r'])});
+ const corners=await measured(on('firstRow','lastRow','firstCol','lastCol','bandRow','bandCol'),Object.keys(parts)),ends=(key,side,left,right)=>[`${left}.${side}`,...Array(4).fill(`${key}.${side}`),`${right}.${side}`];
+ assert.deepEqual(corners.h,[ends('FR','t','nw','ne'),ends('FR','b','nw','ne'),...Array(4).fill(['FC.iH','1V.iH','2V.iH','1V.iH','2V.iH','LC.iH']),ends('LR','t','sw','se'),ends('LR','b','sw','se')]);
+ assert.deepEqual(corners.v,[['nw.l','nw.r','FR.iV','FR.iV','FR.iV','ne.l','ne.r'],...Array(5).fill(['FC.l','FC.r','2V.l','2V.r','2V.l','LC.l','LC.r']),['sw.l','sw.r','LR.iV','LR.iV','LR.iV','se.l','se.r']]);
+ const hidden=await measured(on('firstRow','lastRow','bandRow'),eleven,(key,side,xml)=>key==='FR'&&side==='b'||key==='LR'&&side==='t'?edge(sides[side],'<a:ln><a:noFill/></a:ln>'):xml);
+ assert.deepEqual([hidden.h[1],hidden.h[6],hidden.h[2]],[six('none'),six('none'),six('2H.t')],'a line without fill hides the weaker line');
+ const empty=await measured(on('firstRow','lastRow','bandRow'),eleven,(key,side,xml)=>/^[12]H$/.test(key)?'':xml);
+ assert.deepEqual([empty.h[2],empty.v[1]],[six('W.iH'),row('W')],'an empty part shows the one below');
+}
 const one=await fixture({rows:1,columns:1,properties,definition:conditions});assert.equal(one.rows[0][0].style.borders.top.color,'#D0D0D0');
 const partial=await fixture({definition:frame+part('firstRow',edge('top','<a:ln w="47625"/>')),properties:'firstRow="1"',direct:(r,c)=>r===0&&c===0?`<a:lnT>${rgb('FEDCBA')}</a:lnT>`:''});
 assert.deepEqual(partial.diagnostics,[]);assert.deepEqual(partial.rows[0][0].style.borders.top,{color:'#FEDCBA',width:5});assert.deepEqual(partial.rows[0][1].style.borders.top,{color:'#AA0000',width:5});
@@ -55,7 +85,7 @@ const reset=await fixture({definition:frame,direct:()=>'<a:lnT><a:noFill/></a:ln
 assert.ok(reset.rows.flat().every(cell=>cell.style.borders.top.width===0&&cell.style.borders.start.width===0));
 const overrideInterior=await fixture({definition:frame+part('band1H',edge('insideH',line('ABCDEF',9525))),properties:'bandRow="1"'});
 assert.equal(overrideInterior.rows[0][1].style.borders.top.color,'#AA0000','Interior overrides do not recolor the outer frame');
-assert.equal(overrideInterior.rows[0][1].style.borders.bottom.color,'#ABCDEF');
+assert.equal(overrideInterior.rows[0][1].style.borders.bottom.color,'#112233','A band is one row, so it has no line inside');
 assert.equal(overrideInterior.rows[1][1].style.borders.top.color,'#112233');
 
 const reference=index=>part('wholeTbl',edge('top',`<a:lnRef idx="${index}"><a:srgbClr val="2468AC"><a:alpha val="50000"/></a:srgbClr></a:lnRef>`));

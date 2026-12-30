@@ -10,7 +10,7 @@ import { chartOptionTarget, resolveChartOptions } from "./chart-options.js";
 import { credentialInSrc, dataSourceDiagnostics, provenanceDiagnostics } from "./data-source-checks.js";
 import { datasetDiagnostics, isDatasetRef, resolveChartData, resolveTableData, type DataDiagnostic } from "./chart-data.js";
 import { chartDrawDiagnostics } from "./chart-fallback.js";
-import { chartLimitDiagnostics } from "./chart-limit-checks.js";
+import { chartLimitDiagnostics, chartTrendlineDiagnostics } from "./chart-limit-checks.js";
 import { resolveMetric, type MetricDataDiagnostic } from "./metric-data.js";
 import { MAX_COMPOSITION_DEPTH, resolveCanvasDimensions, resolveSlideDirection } from "./composition.js";
 import { layoutTemplateIssues } from "./layout-template.js";
@@ -920,6 +920,7 @@ function dataIssues(value: unknown, asOf?: string): { errors: ValidationIssue[];
       if (isRecord(node.chart.data) && !isDatasetRef(node.chart.data)) add(provenanceDiagnostics(node.chart.data, pathFor(pathFor(path, "chart"), "data"), value, { asOf }));
       add(resolved.diagnostics);
       add(chartLimitDiagnostics(node.chart, resolved, pathFor(path, "chart")));
+      add(chartTrendlineDiagnostics(node.chart, resolved, pathFor(path, "chart")));
       // LH-60: a series the drawn chart type cannot plot is named (chart-series-dropped).
       add(chartDrawDiagnostics(node.chart, resolved, pathFor(path, "chart"), { language: typeof value.language === "string" ? value.language : undefined }));
     }

@@ -18014,6 +18014,7 @@ export function resolveCanvasDimensions(input: unknown): { width: number; height
   return { width, height };
 }
 // RR-92: the value axis (scale, intervals and the axis of a category chart), shared by the preview and the PPTX export.
+export {CHART_TRENDLINE_WIDTH,chartTrendlinePoints,chartTrendlines,type ChartTrendline,type ChartTrendlineType} from './chart-trendlines.js';
 export {chartAxisFraction,chartAxisScale,limitedScale,niceScale,maxIntervalsFor,stackCategoryValues,waterfallSteps,CHART_AXIS_MAX_OVERSHOOT,CHART_LABELED_ZERO_SHARE,chartValueAxis,chartComboAxes,shareSiblingChartAxes,chartTextSize,chartIntervalsFor,CHART_TEXT_PX,CHART_TEXT_FLOOR_PX,CHART_MIN_TICK_SPACING_PX,CHART_MAX_INTERVALS} from './chart-axis.js';
 export type {ChartScale,ChartValueAxis,ChartAxisGeometry,WaterfallStep} from './chart-axis.js';
 export {CHART_AXIS_NAMES,chartAxisLimits,chartAxisTitle,chartSeriesEntries,withAxisTitles,withComboSeries} from './chart-series.js';
@@ -18047,13 +18048,13 @@ export {CHART_CONNECTED_MARKER_SIZE,chartBubbleRadii,CHART_BUBBLE_SCALE,CHART_BU
 export {CHART_ERROR_BAR_TYPES,CHART_OFFSET_TYPES,CHART_ERROR_BAR_WIDTH,CHART_ERROR_BAR_CAP,CHART_ERROR_BAR_MUTED_LUMINANCE,chartErrorBarsSupported,chartOffsetSupported,chartErrorAmount,chartErrorAmountColumn,chartErrorAmountIsZero,chartErrorBarLengths,chartErrorBarAxis,chartErrorBarStroke,chartErrorBarExtents,chartErrorBarColor} from './chart-error-bars.js';
 export {chartBoxLabels,chartBoxStatistics,type ChartBoxLabel,type ChartBoxStatistics,type ChartLayerBoxLabels} from './chart-box.js';
 export {chartSunburstLabels,chartSunburstLabelRotation,type ChartLayerSunburst,type ChartSunburstLabel} from './chart-sunburst-labels.js';
-export {chartSunburstHole,CHART_SUNBURST_TINT_STEP,CHART_SUNBURST_TINT_MAX,CHART_STOCK_GAP_WIDTH,CHART_STOCK_WICK_WIDTH,chartSunburstPlan,chartSunburstHighlight,chartSunburstTint,chartSunburstColors} from './chart-sunburst.js';
+export {chartSunburstHole,CHART_SUNBURST_TINT_STEP,CHART_SUNBURST_TINT_MAX,CHART_STOCK_GAP_WIDTH,CHART_STOCK_WICK_WIDTH,CHART_STOCK_CLOSE_WIDTH,chartSunburstPlan,chartSunburstHighlight,chartSunburstTint,chartSunburstColors} from './chart-sunburst.js';
 export type {ChartSunburstNode,ChartSunburstPlan} from './chart-sunburst.js';
 export type {ChartErrorAmount,ChartErrorBarAxis,ChartErrorBarStroke,ResolvedChartErrorBars} from './chart-error-bars.js';
 export type {ChartNumericAxes} from './chart-numeric-axes.js';
 export {chartHistogram,histogramBins,paretoPlan,scottBinCount,histogramEdgeDecimals,histogramEdgeFormat,histogramEdgeText,HISTOGRAM_LABEL_SLOT,HISTOGRAM_MIN_BINS} from './chart-histogram.js';
 export type {ChartLayerHistogram,HistogramBin} from './chart-histogram.js';
-export {CHART_AXIS_LINE_WIDTH,CHART_MARKER_SIZE,CHART_SERIES_LINE_WIDTH,CHART_SERIES_OUTLINE_WIDTH,chartAxisFontPx,chartAxisStyle,chartSeriesColors,chartSeriesRole,chartSeriesStyles,chartTakesStyle,type ChartAxisStyle,type ChartLineStyle,type ChartSeriesRole,type ChartSeriesStyle} from './chart-style.js';
+export {chartAxisLogged,chartTakesTrendline,CHART_AXIS_LINE_WIDTH,CHART_MARKER_SIZE,CHART_SERIES_LINE_WIDTH,CHART_SERIES_OUTLINE_WIDTH,chartAxisFontPx,chartAxisStyle,chartSeriesColors,chartSeriesRole,chartSeriesStyles,chartTakesStyle,type ChartAxisStyle,type ChartLineStyle,type ChartSeriesRole,type ChartSeriesStyle} from './chart-style.js';
 export {CHART_BAR_GAP_WIDTH,CHART_BAR_MAX_GAP_WIDTH,CHART_DOUGHNUT_HOLE,CHART_PULLED_SLICE,chartBarCorner,chartBarGapWidth,chartBarGrouping,chartBarRadius,chartLabelFontPx,chartSliceForm,chartSliceRadius,type ChartSliceForm} from './chart-form.js';
 export {CHART_FILLED_RADAR_OPACITY,chartLayer,chartHeader,chartHeaderCaption,chartRingLabels,smallChart,chartLayerDataLabels,SMALL_CHART_MAX_SERIES,SMALL_CHART_MAX_POINTS,CHART_HEADER_MAX_LEGEND,CHART_HEADER_LEGEND_ROWS,chartValueAxisHidden,chartBarGeometry,chartBarSeriesOffset} from './chart-layer.js';
 export {chartRadarLayout,RADAR_BOTTOM_LEGEND_GAIN} from './chart-radar.js';

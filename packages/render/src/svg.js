@@ -31,7 +31,9 @@ import {
   validate,
   assetSource, clipValue,
   MODEL_LABEL, modelValue, placeModelLabels,
+  morphKey,
   revealPlace,
+  slideMorph,
   slideReveal
 } from "@openpresentation/opf";
 import { adjustedFontSize, baselineShift, createScriptFonts } from "./script-fonts.js";
@@ -835,7 +837,9 @@ function renderResolvedSlide(resolved, slideIndex, options) {
   options = { ...options, ...(bound.textMeasurement ? { textMeasurement: bound.textMeasurement } : {}), _diagnosticPaths: new Set() };
   // opf#250: with `reveals`, what waits for a click says so (`stepped`). Every other output draws the finished slide.
   const reveal = options.reveals === true ? slideReveal(resolved.presentation, slideIndex) : undefined;
-  options._reveal = reveal?.steps.length ? reveal : undefined;
+  const morph = options.reveals === true ? slideMorph(resolved.presentation, slideIndex, { catalogs: options.catalogs }) : [];
+  options._morph = morph.length ? morph : undefined;
+  options._reveal = reveal?.steps.length || morph.length ? reveal : undefined;
   const script = bound.scriptFonts?.profile;
   // Only a language the document names sets lang; the renderer default does not.
   const lang = script?.languageSource === "document" || script?.languageSource === "option" ? script.bcp47 : undefined;
@@ -3287,13 +3291,16 @@ function traceAttrs(options, path) {
 /**
  * opf#250: a drawn part that waits for a click, in a group that names the step (`data-opf-reveal`, from 1) and how it arrives
  * (`data-opf-effect`). `mark` names a chart's mark, and `within` the part this one is drawn inside, whose own group already covers it when
- * both come together. Anything else, and every drawing without the `reveals` option, is returned as it is.
+ * both come together. A part that glides to or from the slide beside it carries `data-opf-morph`, the key the two share. Anything else, and every drawing without the `reveals` option, is returned as it is.
  */
 function stepped(drawn, options, path, mark, within) {
   if (!options._reveal || !drawn || path === undefined) return drawn;
   const place = revealPlace(options._reveal, path, mark), outer = within === undefined ? undefined : revealPlace(options._reveal, within);
-  if (!place || place.step === outer?.step) return drawn;
-  return tag("g", { "data-opf-reveal": place.step, "data-opf-effect": place.effect }, drawn);
+  const waits = place && place.step !== outer?.step, key = options._morph && morphKey(options._morph, path);
+  // A part within one that glides moves with it.
+  const glides = key !== undefined && !(within !== undefined && morphKey(options._morph, within) === key);
+  if (!waits && !glides) return drawn;
+  return tag("g", { ...(waits ? { "data-opf-reveal": place.step, "data-opf-effect": place.effect } : {}), ...(glides ? { "data-opf-morph": key } : {}) }, drawn);
 }
 
 // Generated pictures (the deck logo) are drawn from design fields, not authored content: editors skip them.

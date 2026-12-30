@@ -18,9 +18,9 @@ import {pointSeriesWorkbookReader,readChartCategoryHeading,writeChartCategoryHea
 import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedColumns,inlineChartData,inlineTableData,isDatasetRef,numericRanges,resolveChartData} from './chart-data.js';
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,seriesInOrder,tableDataRecord,tableCellEvidence,tableEnvironments} from './data-provenance.js';
 import {restoreChartLook} from './chart-look.js';
-import {foreignChartNotes,nearestPlot} from './chart-foreign.js';
+import {foreignChartNotes,nearestPlot,smoothScatterSeries} from './chart-foreign.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
-import {drawingSource, minFontPx, paragraphDirection, paragraphDirectionAt, paretoPlan, categoryLabelPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
+import {chartAxisFraction, drawingSource, minFontPx, paragraphDirection, paragraphDirectionAt, paretoPlan, categoryLabelPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
 import {attachChartexFallbacks,attachChartexParts,chartexFallbackName,chartFromChartex,CHARTEX_GRAPHIC_DATA_URI,funnelLabel} from './chartex.js';
 import {backgroundRegionSvg, chartRegionSvg, mathRegionSvg} from './preview-region.js';
 import {mapChartSlideSvg} from './map-chart.js';
@@ -28,7 +28,7 @@ import {applyDoughnutRings,applyRingLabels,chartDrawPlan,chartFallbackAdaptation
 import {applyFrameAlt,readFrameAlt,writeFrameAlt} from './frame-alt.js';
 import {authoredChartAlt,authoredTableAlt,chartAlt,generatedChartAlts,logoAlt,photoAlt,tableAlt} from './default-alt.js';
 import {applyPictogramPictures,applyPictogramSeries,pictogramPoints,readNativePictogram,readPictogramPictures,totalSeries} from './chart-pictogram.js';
-import {applyChartStyle, applySeriesLabels, chartStyleFromClassic} from './chart-style.js';
+import {applyChartStyle, applySeriesLabels, chartStyleFromClassic, withoutTrendlineEntries} from './chart-style.js';
 import {applyLabelStyle,applyRoundedBars,applySliceForm,chartFormFromClassic,pictureRelationships,readRoundedBars} from './chart-form.js';
 import {applyDataLabels,chartOptionsFromClassic,chartTargetFor,classicColorBy,classicChartOptions,noWrapDataLabels,reportChartOptionDiagnostics,resolveChartOptionsFor} from './chart-options.js';
 import {applyChartLayerLayout,chartEmphasisPlan,chartFocusPlan,chartLayerOptions,withoutLayerDefaults} from './chart-layer.js';
@@ -143,6 +143,7 @@ import {MODEL_LABEL, assetSource, clipLength, clipValue, modelValue, placeModelL
 import {readModelFile} from "@openpresentation/opf/model-file";
 import {omittedComments, planComments, readComments, writeComments} from './comments.js';
 import {writeLocks} from './locks.js';
+import {nameMorphObjects, restoreMorphNames} from "./morph.js";
 import {animatedSteps, clickSignature, importReveals, partsOf} from "./reveals.js";
 import {importClips, mp4Seconds, mp4Size, readPlayback, tagClips, writePlayback} from "./playback-parts.js";
 import {importModels, modelRecord, planModelMoves, tagModels, writeModels} from "./model-parts.js";
@@ -717,6 +718,11 @@ async function readPackage(entries, options) {
   // OPF 0.15 (FA-23): catalogs the host registered (core `Catalog[]`, never fetched). Theme and color-scheme recovery and
   // stored layout ids resolve against them; with none, a color scheme imports inline and no theme id is recovered.
   checkCatalogs('fromPptx', options.catalogs);
+  // OPF 0.41: the objects of a Morph have their own names again.
+  for (const path of Object.keys(entries)) if (/^ppt\/slides\/slide\d+\.xml$/.test(path)) {
+    const xml = decodeText(entries[path]), read = restoreMorphNames(xml);
+    if (read !== xml) entries[path] = encodeText(read);
+  }
   // opf#1541: the pictures an export for Keynote put beside its live charts are taken off first, so the slides read as they were sealed.
   readChartPictures(entries, decodeText, encodeText);
   // opf#509: and its equations are characters of their texts again.
@@ -2778,7 +2784,7 @@ function chartDataEvidence(xml, referenceXml, referenceContext, codes) {
 // opf#1431: the classic chart types (chart-types.js chartTypeFromNative, and combo). Their export can label the marks by default (core's
 // small chart, LH-03; a stacked chart's segment values, LH-109; a pie's or doughnut's value list, LH-108), so a file without labels may
 // hold an authored `dataLabels: "none"`. The chartex types read their own `"none"` (chart-options.js chartOptionsFromChartex).
-const DEFAULT_LABEL_TYPES = new Set(['column', 'bar', 'line', 'line-with-markers', 'area', 'stacked-column', 'stacked-bar', 'stacked-area', '100pct-stacked-column', '100pct-stacked-bar', '100pct-stacked-area', 'stacked-line', 'stacked-line-with-markers', 'pie', 'doughnut', 'scatter', 'radar', 'radar-with-markers', 'filled-radar', 'combo', 'bullet']);
+const DEFAULT_LABEL_TYPES = new Set(['column', 'bar', 'line', 'line-with-markers', 'area', 'stacked-column', 'stacked-bar', 'stacked-area', '100pct-stacked-column', '100pct-stacked-bar', '100pct-stacked-area', 'stacked-line', 'stacked-line-with-markers', '100pct-stacked-line', '100pct-stacked-line-with-markers', 'pie', 'doughnut', 'scatter', 'radar', 'radar-with-markers', 'filled-radar', 'combo', 'bullet']);
 // Whether any series or chart group of the plot area shows a data label (a value, category, percent or series name) that is not deleted.
 function showsNativeLabels(plotArea) {
   const shown = node => node !== undefined && node?.val !== '0' && node?.val !== 'false' && node?.val !== 0;
@@ -2917,7 +2923,7 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
     if (!mixed && !coalesced && chartTakesStyle(chartNode.type) && (chart?.data?.columns?.length ?? 0) > series.length) {
       const lined = new Set((combo ? combo.lines : /line/.test(chartNode.type) || xyChart ? [chartNode] : []).flatMap(({node}) => asArray(node['c:ser']))), width = chartNode.type === 'bubble' ? 2 : 1, columns = chart.data.columns.slice(-series.length * width).filter((_, index) => index % width === 0).map(column => column?.name ?? column); // a column with a number format is {name, format}
       const looks = chartStyleFromClassic(plotArea, {series: series.map((ser, index) => ({ser, name: columns[index], line: chartNode.type !== 'bubble' && lined.has(ser)})), axisIds: asArray(chartNode.node['c:axId']).map(axis => axis?.val),
-        categories: chart.data.rows.map(row => row[0] === null || row[0] === undefined ? '' : String(row[0])), xy: xyChart, markers: Boolean(combo) || /markers$/.test(chartNode.type)});
+        categories: chart.data.rows.map(row => row[0] === null || row[0] === undefined ? '' : String(row[0])), xy: xyChart, type: combo ? 'combo' : chartNode.type, smooth: ser => xyChart ? /lines/.test(chartNode.type) && smoothScatterSeries(chartNode.node, ser) : ser['c:smooth']?.val === '1', markers: Boolean(combo) || /markers$/.test(chartNode.type), scale: referenceContext?.scale ?? 1});
       // Beside the titles the axes show and the lines a combo chart names.
       if (looks.axes) options.axes = Object.fromEntries(['category', 'value', 'secondary'].map(name => [name, {...options.axes?.[name], ...looks.axes[name]}]).filter(([, axis]) => Object.keys(axis).length));
       if (looks.series) options.series = withComboSeries([...looks.series, ...(chart.series ?? []).filter(entry => !looks.series.some(({name}) => name === entry.name))], {lines: namesOf(chart, 'draw', 'line'), secondary: namesOf(chart, 'axis', 'secondary')});
@@ -5592,7 +5598,7 @@ function areaLabels(chart, chartData, {content, separator}, plot, region, edge, 
   const values = chartData.series.map(entry => ({values: Array.from({length: count}, (_, row) => entry.values[row] ?? null)}));
   const band = plot.w * width / Math.max(1, edge ? count - 1 : count), side = context.direction === 'rtl' ? -1 : 1;
   const grouping = chartData.spec.grouping ?? 'standard';
-  const edgeOf = value => (valueAxis.max - Math.min(valueAxis.max, Math.max(valueAxis.min, value))) / (valueAxis.max - valueAxis.min) * plot.h;
+  const edgeOf = value => chartAxisFraction(Math.min(valueAxis.max, Math.max(valueAxis.min, value)), valueAxis, true) * plot.h;
   const spans = grouping === 'standard' && valueAxis && values.length > 1 ? chartAreaLabelSpans(values.map(entry => entry.values), (from, to) => Math.abs(edgeOf(from) - edgeOf(to)) * region.h * 96, fontPx * 1.4) : undefined;
   return stackCategoryValues(values, count, 'area', grouping).map((points, j) => {
     const widths = points.map((point, row) => values[j].values[row] === null ? 0 : measure(chartLabelText({category: String(data.rows[row][0] ?? ''), value: columnValueLabel(data, first + j, values[j].values[row], language)}, content, separator), fontPx));
@@ -5613,7 +5619,7 @@ function comboLabels(chart, chartData, {content, separator}, plot, region, {valu
   const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
   const language = chartNumberLanguage(chart, typeof presentation?.language === 'string' ? presentation.language : presentation?.language?.bcp47);
   const rtl = context.direction === 'rtl', band = width / Math.max(1, count), left = row => (rtl ? count - 1 - row : row) * band;
-  const at = (value, axis) => (axis.max - value) / (axis.max - axis.min) * height;
+  const at = (value, axis) => chartAxisFraction(value, axis, true) * height;
   const indexes = role => chartData.series.flatMap((_, index) => chartData.combo[index].role === role ? [index] : []);
   const bars = indexes('bar'), lines = indexes('line'), grouping = chartBarGrouping(chart, 'clustered'), geometry = chartBarGeometry(band, bars.length, grouping, chartBarGapWidth(chart, bars.length, grouping));
   const stacks = stackCategoryValues(bars.map(index => chartData.series[index]), count, 'bar', grouping), clamp = value => Math.min(valueAxis.max, Math.max(valueAxis.min, value));
@@ -5656,7 +5662,7 @@ function crossedLabels(chart, chartData, labels, lines, plot, region, axes, text
       const end = roles[j] === 'bar' ? stacks[bars.indexOf(j)][row].to : value;
       const text = chartLabelText({category: String(data.rows[row][0] ?? ''), value: columnValueLabel(data, first + j, value, language)}, labels?.content ?? ['value'], labels?.separator ?? ', ');
       const width = measure(text, fontPx) + fontPx * 0.5, slot = (rtl ? count - 1 - row : row) * band + box.x;
-      const at = box.y + (axis.max - Math.min(axis.max, Math.max(axis.min, end))) / (axis.max - axis.min) * box.height;
+      const at = box.y + chartAxisFraction(Math.min(axis.max, Math.max(axis.min, end)), axis, true) * box.height;
       const center = roles[j] === 'bar' ? slot + bar.offset + chartBarSeriesOffset(bar, bars.indexOf(j), bars.length, rtl) + bar.width / 2 : slot + band / 2;
       const x = position === 'l' ? center - gap - width : position === 'r' ? center + gap : center - width / 2;
       const y = position === 'outEnd' ? value < 0 ? at : at - height : position === 'b' ? at + gap : position === 't' ? at - gap - height : at - height / 2;
@@ -5688,7 +5694,7 @@ function roundedBars(chart, chartData, plot, region, valueAxis, {scale, fill}) {
   const horizontal = chartData.barDir === 'bar' && !chartData.combo, count = chartData.pointCount, width = (plot?.w ?? 0.9) * region.w * 96, height = (plot?.h ?? 0.8) * region.h * 96;
   const roles = chartData.series.map((_, index) => chartData.combo?.[index]?.role ?? 'bar'), series = roles.filter(role => role === 'bar').length;
   const {width: thickness} = chartBarGeometry((horizontal ? height : width) / Math.max(1, count), series, 'clustered', chartBarGapWidth(chart, series, 'clustered'));
-  const share = value => (Math.min(valueAxis.max, Math.max(valueAxis.min, value)) - valueAxis.min) / (valueAxis.max - valueAxis.min);
+  const share = value => chartAxisFraction(Math.min(valueAxis.max, Math.max(valueAxis.min, value)), valueAxis);
   const bars = chartData.series.map((entry, index) => roles[index] !== 'bar' ? null : entry.values.map((value, row) => {
     if (typeof value !== 'number') return null;
     const length = Math.abs(share(value) - share(0)) * (horizontal ? width : height), box = horizontal ? {width: length, height: thickness} : {width: thickness, height: length};
@@ -6293,7 +6299,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     } : {}),
     // RR-92: the value axis core composed (column, bar, line and area charts), as the preview draws it: PowerPoint and Keynote
     // otherwise choose their own bounds and major unit. A 100% stacked chart's axis is a fraction.
-    ...(classicValueAxis ? {valAxisMinVal: classicValueAxis.min, valAxisMaxVal: classicValueAxis.max, valAxisMajorUnit: classicValueAxis.majorUnit} : {}),
+    ...(classicValueAxis ? {valAxisMinVal: classicValueAxis.min, valAxisMaxVal: classicValueAxis.max, valAxisMajorUnit: classicValueAxis.majorUnit, ...(classicValueAxis.log ? {valAxisLog: true} : {})} : {}),
     barDir: chartData.barDir,
     barGrouping: chartData.barGrouping,
     // LH-176: core's gap width (clustered 150%, stacked 50%), the preview's bar geometry (chartBarGeometry), written explicitly.
@@ -6324,7 +6330,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     ...(chartData.spec.radarStyle ? { radarStyle: chartData.spec.radarStyle } : {}),
     // ScatterWithMarkers: markers only, no connecting line.
     ...(chartData.type === 'scatter' ? { lineSize: 0, lineDataSymbol: 'circle', catGridLine: {style: 'none'},
-      ...(chartLayout?.layer?.numericAxes ? {valAxisMinVal: chartLayout.layer.numericAxes.value.min, valAxisMaxVal: chartLayout.layer.numericAxes.value.max, valAxisMajorUnit: chartLayout.layer.numericAxes.value.majorUnit,
+      ...(chartLayout?.layer?.numericAxes ? {valAxisMinVal: chartLayout.layer.numericAxes.value.min, valAxisMaxVal: chartLayout.layer.numericAxes.value.max, valAxisMajorUnit: chartLayout.layer.numericAxes.value.majorUnit, valAxisLog: chartLayout.layer.numericAxes.value.log, catAxisLog: chartLayout.layer.numericAxes.category.log,
         catAxisMinVal: chartLayout.layer.numericAxes.category.min, catAxisMaxVal: chartLayout.layer.numericAxes.category.max, catAxisMajorUnit: chartLayout.layer.numericAxes.category.majorUnit} : {})} : {}),
     // LH-03, LH-81: no chart area fill, no value axis or gridlines, the caption and the header legend (their positions are written below).
     ...layerXml.options
@@ -8446,7 +8452,7 @@ function toPptxChartData(chart, chartexMode = 'auto', presentation, path = 'char
     codes = codes.slice(0, plotted);
   }
   // 0.38: a stock chart draws its candles from four series (core reports chart-stock-series when it has fewer).
-  if (spec.stock && series.length < 4) return unplottable('stock-series', 'The stock chart needs open, high, low and close columns.', `The stock chart has ${series.length} value ${series.length === 1 ? 'column' : 'columns'}; a candlestick needs four, open, high, low and close in that order.`);
+  if (spec.stock && series.length < 3) return unplottable('stock-series', 'The stock chart needs open, high, low and close columns, or high, low and close columns.', `The stock chart has ${series.length} value ${series.length === 1 ? 'column' : 'columns'}; it needs four, open, high, low and close, or three, high, low and close, in that order.`);
   // Only the exported cells count. Core reports a cell at its authored column, which is its resolved position (1 for the
   // first series) unless a mapping reorders the columns; a series that a pie or a single-series construct drops is not counted.
   const position = (entry) => {
@@ -8950,6 +8956,8 @@ async function normalizePptxZip(entries, context) {
   attachTextTags(entries,context.logoPlaceholderTags,LOGO_TAG,'opfLogoPlaceholder','logo placeholder');
   // opf-pptx#221: the image block of an unavailable-image placeholder, on its panel (full provenance).
   attachTextTags(entries,currentTags(context.imagePlaceholderTags),IMAGE_PLACEHOLDER_TAG,'opfImagePlaceholder','image placeholder');
+  // OPF 0.41: the chart parts whose series have a trendline of their own.
+  const trended=new Set();
   for(const [part,bytes]of Object.entries(entries)){
     if(!/^ppt\/slides\/slide\d+\.xml$/.test(part))continue;
     const relationships=parseRelationships(entries,part);
@@ -9039,6 +9047,7 @@ async function normalizePptxZip(entries, context) {
       if(radial){entries[chartPart]=encodeText(applyRadialRings(decodeText(entries[chartPart]),radial));writeChartWorkbookFormulas(entries,chartPart,radialFormulas(radial.values,radial.full));}
       if(pictogram){entries[chartPart]=encodeText(applyPictogramSeries(decodeText(entries[chartPart]),pictogram));context.pictograms.set(chartPart,icons);}
       if(chartStyle)entries[chartPart]=encodeText(applyChartStyle(decodeText(entries[chartPart]),chartStyle));
+      if(chartStyle?.series?.some(style=>style?.trendline))trended.add(chartPart);
       if(errorBars)entries[chartPart]=encodeText(applyChartErrorBars(decodeText(entries[chartPart]),errorBars));
       if(offset)entries[chartPart]=encodeText(applyChartOffset(decodeText(entries[chartPart]),{labels:Boolean(chartOptions?.dataLabels)}));
     }
@@ -9073,7 +9082,7 @@ async function normalizePptxZip(entries, context) {
   // on one line, as the preview draws it (chart-options.js noWrapDataLabels).
   for(const part of Object.keys(entries)){
     if(!/^ppt\/charts\/chart\d+\.xml$/.test(part))continue;
-    const xml=decodeText(entries[part]),ordered=orderChartSeries(markLoneLinePoints(noWrapDataLabels(xml)));
+    const xml=decodeText(entries[part]),read=orderChartSeries(markLoneLinePoints(noWrapDataLabels(xml))),ordered=trended.has(part)?withoutTrendlineEntries(read):read;
     if(ordered!==xml)entries[part]=encodeText(ordered);
   }
   applyChartFonts(entries,context.chartFonts,parseRelationships);
@@ -9412,6 +9421,13 @@ async function normalizePptxZip(entries, context) {
   // opf#509: PowerPoint's equations, over a picture for the apps that have none.
   if (context.math) await attachMath(context.math.equations, Object.keys(output).filter(path => /^ppt\/slides\/slide\d+\.xml$/.test(path)), {picture: context.math.picture, keynote: context.mixedCharts === 'picture', read: path => decodeText(output[path][0]),
     write: (path, xml) => { output[path] = [encodeText(xml), output[path][1]]; }, add: (path, bytes) => { output[path] = [bytes, {level: context.compressionLevel, mtime: context.zipDate}]; }});
+
+  // OPF 0.41: the objects that glide to the next slide, named as PowerPoint pairs them, once every record has read the names above.
+  for (const [index] of context.playback.presentation.slides.entries()) {
+    const path = `ppt/slides/slide${index + 1}.xml`, xml = output[path] && decodeText(output[path][0]);
+    const named = xml && nameMorphObjects(xml, context.playback.presentation, index, {catalogs: context.playback.options.catalogs, drawn: context.drawnObjects[index], parts: partsOf(context)});
+    if (named !== xml) output[path] = [encodeText(named), output[path][1]];
+  }
 
   // DD-30: last, once every part names its final fonts and every record is sealed: the open faces those fonts are, as font parts.
   if (context.embedFonts) {

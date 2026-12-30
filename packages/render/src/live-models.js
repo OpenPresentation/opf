@@ -332,7 +332,9 @@ export function createModelStage({ document: doc, read, file, reduced = () => fa
         const number = (name) => Number(entry.area.getAttribute(name));
         entry.frame = { x: number("x"), y: number("y"), width: number("width"), height: number("height") };
         entry.labels = [];
-        const same = before.findIndex(({ value }) => value.src === entry.value.src), from = same < 0 ? undefined : before.splice(same, 1)[0].now;
+        const same = before.findIndex(({ value }) => value.src === entry.value.src), flown = same < 0 ? undefined : before.splice(same, 1)[0], from = flown?.now;
+        // The model flies on, so its picture must not come back on the slide that leaves.
+        if (flown) flown.group.style.visibility = "hidden";
         const model = load(entry.value.src);
         if (model.ready) enter(entry, model, from);
         else model.then((ready) => { if (turn === visit && !destroyed) enter(entry, ready, from); }, (error) => { if (turn === visit) onerror?.(entry.path, `The 3D model is shown as a picture: ${error?.message ?? error}`); });

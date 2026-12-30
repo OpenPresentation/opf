@@ -5,8 +5,9 @@ import {nativeAutofit, scaledNativeRun, reportNativeAutofit} from './native-auto
 import {drawingObject, readSlideTheme} from './background-import.js';
 import {readBackgroundColor} from './background.js';
 import {nativeCellStyle, nativeTableGrid, nativeStyleFill} from './table-cell-import.js';
+import {builtInTableStyle} from './builtin-table-styles.js';
 import {readTableStyle} from './table-styles.js';
-import {nativeCellExtent,inheritNativeBorders,nativeBorderProperties,mergeCellBorderOverrides} from './table-border-import.js';
+import {nativeCellExtent,inheritNativeBorders,shareNativeBorders,nativeBorderProperties,mergeCellBorderOverrides} from './table-border-import.js';
 
 const nodes = (tree, tag) => (tree ?? []).filter(node => Object.hasOwn(node, tag));
 const child = (tree, tag) => nodes(tree, tag)[0]?.[tag];
@@ -54,8 +55,7 @@ function cellText(body, context, relationships, report, header, tableDefaults, d
 
 // Table styles are archive data, resolved through the presentation relationship.
 // The list's def attribute is an insertion default, not an implicit style for
-// existing unstyled tables. Built-in IDs without archive definitions stay explicit
-// diagnostics; do not substitute a guessed theme or download style definitions.
+// existing unstyled tables. OPF 0.41: PowerPoint's built-in styles have no definition in the file; theirs is in builtin-table-styles.js.
 const STYLE_NAME = Symbol('style name');
 function tableStyle(props, archive, context, report) {
   const inline = child(props, 'a:tableStyle');
@@ -67,6 +67,8 @@ function tableStyle(props, archive, context, report) {
   const list = relationship && child(context.parsedPart(relationship.path)?.tree, 'a:tblStyleLst');
   const selected = nodes(list, 'a:tblStyle').find(node => node[':@']?.styleId?.trim().toLowerCase() === id);
   if (selected) return Object.assign(drawingObject(selected['a:tblStyle']), {[STYLE_NAME]: selected[':@']?.styleName});
+  const builtIn = builtInTableStyle(id);
+  if (builtIn) return drawingObject(builtIn);
   report('unsupported-table-style', 'The referenced native table style has no definition in this archive; direct text formatting is retained.');
   return undefined;
 }
@@ -94,7 +96,23 @@ function tableTextProperties(style, context) {
   return result;
 }
 
-function conditionalProperties(style, properties, row, column, rowCount, columnCount, context, report, geometry) {
+const solidFill = ({hex, alpha}) => ({'a:solidFill': {'a:srgbClr': {val: hex.slice(1), 'a:alpha': {val: String(Math.round(alpha * 100000))}}}});
+/** The color behind the whole table (a:tblBg), which PowerPoint's Themed Styles have; undefined without one. A theme's gradient runs once from
+ * the table's top to its bottom, so a row takes its color at the row's middle: `at`, in thousandths of a percent of the table's height. */
+function tableBackground(style, context, at) {
+  const fill = style?.['a:tblBg'] && nativeStyleFill(style['a:tblBg'], context, at)['a:solidFill'], color = fill && readBackgroundColor(fill, context);
+  return color?.alpha === 1 ? color : undefined;
+}
+// OPF has no fill behind a table, so each cell takes it: alone where the cell has none, and mixed with a see-through one.
+function overBackground(cell, background, context) {
+  const color = cell['a:solidFill'] && readBackgroundColor(cell['a:solidFill'], context);
+  if (cell['a:solidFill'] && !color || Object.keys(cell).some(key => /Fill$/.test(key) && !['a:solidFill', 'a:noFill'].includes(key)) || color?.alpha === 1) return cell;
+  const channel = at => { const [over, under] = [color?.hex ?? background.hex, background.hex].map(hex => Number.parseInt(hex.slice(at, at + 2), 16)); return Math.round(under + (over - under) * (color?.alpha ?? 0)).toString(16).padStart(2, '0').toUpperCase(); };
+  const {'a:noFill': _none, ...rest} = cell;
+  return {...rest, ...solidFill({hex: `#${channel(1)}${channel(3)}${channel(5)}`, alpha: 1})};
+}
+
+function conditionalProperties(style, properties, row, column, rowCount, columnCount, context, report, geometry, at) {
   if (!style) return {text:undefined,cell:{}};
   const enabled = key => boolean(properties[key]) === true;
   const firstRow = enabled('firstRow') && row === 0;
@@ -116,6 +134,7 @@ function conditionalProperties(style, properties, row, column, rowCount, columnC
   const textStyle = {};
   let cellStyle = {};
   let borders = {};
+  const background = tableBackground(style, context, at);
   const extent=nativeCellExtent(row,column,rowCount,columnCount,geometry);
   for (const name of parts) {
     const part = style['a:' + name];
@@ -134,7 +153,8 @@ function conditionalProperties(style, properties, row, column, rowCount, columnC
       textStyle[key] = value;
     }
   }
-  return {text:tableTextProperties(textStyle, context),cell:{...cellStyle,...nativeBorderProperties(borders,extent)}};
+  if (background) cellStyle = overBackground(cellStyle, background, context);
+  return {text:tableTextProperties(textStyle, context),cell:cellStyle,borders};
 }
 
 // The formatting a cell of a table with a look of ours has of its own: the fill and lines it writes, and its padding less the table's gap where
@@ -151,7 +171,7 @@ function ownCellStyle({fill, borders, padding, ...style}, properties, geometry, 
 // Keep the slide collector's two index spaces separate. The ordered reader
 // retains interleaved runs, fields, breaks, empty paragraphs and spaces.
 export function tableFrameReader(slidePath, archive, relationships, report, dimensions, {rtlDeck = false, deckLang} = {}) {
-  const context = readSlideTheme(slidePath, archive);
+  const context = {...readSlideTheme(slidePath, archive), tints: true};
   const scale = Math.min(dimensions.widthInches,dimensions.heightInches) * 96 / 720;
   const root = child(context.parsedPart(slidePath)?.tree, 'p:sld');
   const tree = child(child(root, 'p:cSld'), 'p:spTree');
@@ -165,7 +185,7 @@ export function tableFrameReader(slidePath, archive, relationships, report, dime
     if (!table) return undefined;
     const props = child(table, 'a:tblPr');
     const style = tableStyle(props, archive, context, (code, message) => report(frameIndex, '', code, message));
-    if (style?.['a:tblBg']) report(frameIndex, '', 'unsupported-table-cell-style', 'The native table style background is not represented; supported character styles are retained.');
+    if (style?.['a:tblBg'] && !tableBackground(style, context)) report(frameIndex, '', 'unsupported-table-cell-style', 'The native table style background is not represented; supported character styles are retained.');
     const properties = attrs(table, 'a:tblPr');
     // A right-to-left table of a right-to-left deck keeps its logical column order (RR-05); the deck language carries the direction.
     if (boolean(properties.rtl) === true && !rtlDeck) report(frameIndex, '', 'unsupported-table-direction', 'Right-to-left table geometry is not represented; cells retain native source order.');
@@ -175,12 +195,18 @@ export function tableFrameReader(slidePath, archive, relationships, report, dime
     const look = style && readTableStyle(style[STYLE_NAME], style, {banded: boolean(properties.bandRow) === true, read: solid, pixels: width => Math.round(Number(width) / (9525 * scale) * 100) / 100});
     const nativeRows = nodes(table, 'a:tr');
     const columnCount = nodes(child(table, 'a:tblGrid'), 'a:gridCol').length;
-    const rows = nativeRows.map((row, rowIndex) => nodes(row['a:tr'], 'a:tc').map((cell, columnIndex) => {
-      const cellPath = `rows.${rowIndex}.${columnIndex}`;
+    const heights = nativeRows.map(row => Math.max(0, Number(row[':@']?.h) || 0)), height = heights.reduce((sum, value) => sum + value, 0);
+    const middleOf = row => height > 0 ? (heights.slice(0, row).reduce((sum, value) => sum + value, 0) + heights[row] / 2) / height * 100000 : (row + 0.5) / nativeRows.length * 100000;
+    const cells = nativeRows.map((row, rowIndex) => nodes(row['a:tr'], 'a:tc').map((cell, columnIndex) => {
       const reported = new Set();
-      const emit = (code, message) => {if (!reported.has(code)) {reported.add(code);report(frameIndex, cellPath, code, message);}};
+      const emit = (code, message) => {if (!reported.has(code)) {reported.add(code);report(frameIndex, `rows.${rowIndex}.${columnIndex}`, code, message);}};
       const geometry = cell[':@'] ?? {};
-      const defaults = look ? {text: headers && rowIndex === 0 ? {b: '1'} : undefined, cell: {}} : conditionalProperties(style, properties, rowIndex, columnIndex, nativeRows.length, columnCount, context, emit, geometry);
+      return {cell, geometry, emit, ...(look ? {defaults: {text: headers && rowIndex === 0 ? {b: '1'} : undefined, cell: {}}}
+        : (({borders, ...defaults}) => ({borders, defaults}))(conditionalProperties(style, properties, rowIndex, columnIndex, nativeRows.length, columnCount, context, emit, geometry, middleOf(rowIndex))))};
+    }));
+    shareNativeBorders(cells);
+    const rows = cells.map((row, rowIndex) => row.map(({cell, geometry, emit, borders, defaults: own}, columnIndex) => {
+      const defaults = borders ? {...own, cell: {...own.cell, ...nativeBorderProperties(borders)}} : own;
       const body = child(cell['a:tc'],'a:txBody');
       const cellProperties = {...attrs(cell['a:tc'],'a:tcPr'),...drawingObject(child(cell['a:tc'],'a:tcPr'))};
       const inherited=mergeProperties(defaults.cell,cellProperties);

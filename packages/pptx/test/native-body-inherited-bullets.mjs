@@ -51,6 +51,12 @@ assert.equal(historical.design?.variant, undefined);
 // OPF 0.40: a chart's own column width imports as `chart.bars`; without it the import is what it was before.
 assert.deepEqual(historical.slides[9].blocks[0].chart.bars, {width: 0.4});
 delete historical.slides[9].blocks[0].chart.bars;
+// OPF 0.41: the line between two rows is one line, as PowerPoint draws it: the 3 points below the first row are also the next row's top. With
+// the 1 point it had, the import is what it was before.
+for (const index of [11, 12]) for (const cell of historical.slides[index].blocks[0].table.rows[0]) {
+  assert.deepEqual(cell.style.borders.top, {color: '#475569', width: 4});
+  cell.style.borders.top.width = 12700 / 9525;
+}
 assert.equal(hash(JSON.stringify({...historical, slides: historical.slides.slice(0, 16)})), 'a1774d75c10e5350f5c551a00e142f56197d8a511a08f88d4cbfa5d91f9da27c');
 assert.equal(hash(JSON.stringify(diagnostics)), 'db2fa6bd5a00ab2921d77b514e1efb3331b005dd55d6978da374bee721541fc2');
 assert.equal(diagnostics.length, 21, 'All existing adaptations and the precise current K11 paint gap remain explicit');

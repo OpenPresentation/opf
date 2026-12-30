@@ -266,7 +266,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/dataset-field-unknown`](#opfdataset-field-unknown) | Format | error | structure | A table asks a dataset for a column it does not have. |
 | [`opf/data-column-duplicate`](#opfdata-column-duplicate) | Format | error | structure | A dataset or table has two columns with the same name. |
 | [`opf/chart-mapping-unknown-column`](#opfchart-mapping-unknown-column) | Format | error | structure | A chart mapping names a column the data does not have. |
-| [`opf/chart-stock-series`](#opfchart-stock-series) | Format | error | structure | A stock chart has fewer than four value columns. |
+| [`opf/chart-stock-series`](#opfchart-stock-series) | Format | error | structure | A stock chart has fewer than three value columns. |
 | [`opf/chart-reference-axis-unavailable`](#opfchart-reference-axis-unavailable) | Format | error | structure | A reference names a value axis the chart does not have. |
 | [`opf/chart-reference-unsupported-type`](#opfchart-reference-unsupported-type) | Format | error | structure | A chart has reference lines but its type has no single value axis to draw them on. |
 | [`opf/number-format-invalid`](#opfnumber-format-invalid) | Format | error | structure | A number format cannot be read. |
@@ -661,9 +661,9 @@ Default severity: **error**. Cost: structure. A chart mapping names a column the
 
 ### `opf/chart-stock-series`
 
-Default severity: **error**. Cost: structure. A stock chart has fewer than four value columns.
+Default severity: **error**. Cost: structure. A stock chart has fewer than three value columns.
 
-**Why.** A stock chart draws one candlestick per period from four value columns, open, high, low and close in that order; with fewer, no candlestick can be drawn.
+**Why.** A stock chart draws each period from four value columns, open, high, low and close in that order, or from three, high, low and close; with fewer there is no range to draw.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 

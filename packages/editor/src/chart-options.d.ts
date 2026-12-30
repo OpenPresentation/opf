@@ -44,7 +44,9 @@ export interface ChartOptionFields {
   quadrants: boolean;
   comparisons: boolean;
   /** OPF 0.40: the axes `chart.axes` can style, and whether the category axis carries numbers with a step. */
-  axes: { category: boolean; value: boolean; secondary: boolean; categoryStep: boolean };
+  axes: { category: boolean; value: boolean; secondary: boolean; categoryStep: boolean; log: { value: boolean; category: boolean } };
+  /** OPF 0.41: whether a series can take a trendline. */
+  trendline: boolean;
   /** OPF 0.40: the type takes `chart.series`. */
   series: boolean;
 }
@@ -64,17 +66,19 @@ export type ChartLineLook = "none" | ChartDash | ChartStrokeLook;
 export type ChartStrokeLook = { color?: string; width?: number; dash?: ChartDash };
 export type ChartDash = "solid" | "dot" | "dash" | "longDash" | "dashDot" | "longDashDot" | "longDashDotDot" | "sysDot" | "sysDash" | "sysDashDot" | "sysDashDotDot";
 /** OPF 0.40: the look of one axis. */
-export interface ChartAxisLook { gridlines?: ChartLineLook; labels?: "none" | { fontSize?: number; color?: string }; step?: number; line?: ChartLineLook }
+export interface ChartAxisLook { gridlines?: ChartLineLook; labels?: "none" | { fontSize?: number; color?: string }; step?: number; scale?: "linear" | "log"; line?: ChartLineLook }
 /** OPF 0.40: the look of one series. */
 export interface ChartSeriesLook {
   stroke?: "none" | ChartStrokeLook;
   forecastFrom?: string;
   curve?: "straight" | "smooth";
+  trendline?: ChartTrendlineType | { type: ChartTrendlineType; order?: number; period?: number; forward?: number; backward?: number; stroke?: "none" | ChartStrokeLook };
   marker?: ChartMarkerShape | { shape?: ChartMarkerShape; size?: number; fill?: string };
   fill?: string;
   opacity?: number;
   dataLabels?: { fontSize?: number; color?: string; chip?: string };
 }
+export type ChartTrendlineType = "linear" | "exponential" | "logarithmic" | "polynomial" | "power" | "moving-average";
 export type ChartMarkerShape = "none" | "circle" | "square" | "diamond";
 /** A plotted series of a combo chart: drawn as columns ("bar") or as a line, on the primary or secondary value axis (FA-15). */
 export interface ChartComboSeriesState {

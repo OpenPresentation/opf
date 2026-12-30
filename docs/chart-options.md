@@ -103,6 +103,7 @@ OPF 0.40. Beside its title and ends, an entry of `axes` styles its axis, and an 
 | `gridlines` | `"none"`, a dash name (`"dot"` is `{ "dash": "dot" }`) or `{ color?, width?, dash? }` | thin solid lines on the value axis, none on the others |
 | `labels` | `"none"`, or `{ fontSize?, color? }` with the size in points | the chart's text size and its quiet text color |
 | `step` | the distance between two numbers, in the data's unit (percent on a 100% stacked chart); the axis starts and ends on such a number, unless `min` or `max` fixes that end. Axes of numbers only | chosen from the data and the room |
+| `scale` | `"linear"`, or `"log"` to count in powers of ten ([below](#an-axis-in-powers-of-ten-scale)) | `linear` |
 | `line` | `"none"` or `{ color?, width?, dash? }` | a thin line |
 
 | Key of a series | Values | Where |
@@ -110,7 +111,8 @@ OPF 0.40. Beside its title and ends, an entry of `axes` styles its axis, and an 
 | `name` | the data column, matched exactly; an unknown name is a `chart-mapping-unknown-column` error | required |
 | `stroke` | `"none"` or `{ color?, width?, dash? }` | the line of a line series, the outline of bars, an area or bubbles |
 | `forecastFrom` | a category: from there on the values are a forecast | lines (dashed from the point before it) and bars (drawn as outlines) |
-| `curve` | `straight` (default) or `smooth` | lines |
+| `curve` | `straight` (default) or `smooth` | lines, and the lines of a scatter chart |
+| `trendline` | a kind of line, or `{ type, ... }` ([below](#trendlines-trendline)) | bars, lines, areas, bubbles and scatter points that do not stand on one another |
 | `marker` | `none`, `circle`, `square`, `diamond`, or `{ shape?, size?, fill? }` with the size in points | lines and scatter points |
 | `fill` | any `ColorRef`, or `"none"` for an outline | bars, areas, bubbles, scatter points |
 | `opacity` | 0 to 1 | every series |
@@ -124,6 +126,41 @@ Line widths are reference pixels (4/3 of a point), as in every other `stroke`. B
 - **PowerPoint.** The chart stays a native, editable chart: every key is the chart's own setting, and a forecast is the format of the points after it, so the dashes stay on their quarters when a value is edited.
 - **Import** gives `axes` and `series` of an OPF export back while the chart still shows them. From any other PowerPoint chart it reads what changes the form: missing gridlines or numbers, category gridlines, dashes, smooth lines, square and diamond markers, outlines without a fill and a forecast part. The sizes and colors of such a chart are its theme's and stay out.
 - **Other apps.** LibreOffice draws a partly dashed line solid, smooths every line of a chart when one is smooth, and ignores a marker's own fill.
+
+### An axis in powers of ten: `scale`
+
+OPF 0.41. `"scale": "log"` gives each step of an axis ten times the value of the one before, so 7 and 48,000 fit in one chart and steady growth is a straight line.
+
+```json
+{ "chart": { "type": "line", "axes": { "value": { "scale": "log" } } } }
+```
+
+- It works on the value axis of the `column`, `bar`, `line` and `line-with-markers` types, and on both axes of the scatter and bubble types. Elsewhere it is ignored with `chart-option-adapted`.
+- Every value must be above zero. With a zero or a negative value the axis counts in equal steps, and validation says so.
+- The axis starts and ends on a power of ten, unless `min` or `max` fixes that end. `step` is ignored.
+- PowerPoint gets its own logarithmic axis, base 10. Import reads one back; an axis with another base imports as an ordinary one and is reported.
+
+### Trendlines: `trendline`
+
+OPF 0.41. A trendline runs through a series and shows where its values are heading. It is worked out from the data, and PowerPoint works it out again when a value is edited.
+
+```json
+{ "chart": { "type": "column", "series": [{ "name": "Orders", "trendline": "linear" }] } }
+```
+
+| `type` | The line |
+| --- | --- |
+| `linear` | straight |
+| `exponential` | grows by the same percentage each step; every value above zero |
+| `logarithmic` | rises fast, then levels off |
+| `polynomial` | a curve that can turn; `order` 2 to 6 says how often (2) |
+| `power` | growth that speeds up; every value above zero |
+| `moving-average` | the average of the last `period` values (2) |
+
+- As an object it also takes `stroke` and, on scatter and bubble charts, `forward` and `backward`: how far the line runs on past the data, in units of the X axis.
+- The line is dashed: in the text color over bars and areas, in the series' color elsewhere.
+- The axes make room for it. A line the values cannot give is left out, with a `chart-option-adapted` warning.
+- Import reads PowerPoint's trendlines back. The equation, a fixed starting point and a second line on the same series are reported and left out.
 
 ## Four fields and changes: `quadrants`, `comparisons`
 
@@ -485,12 +522,13 @@ Every reference participates in its own axis's automatic nice bounds, zero ancho
   "data": { "columns": ["Week", "Open", "High", "Low", "Close"], "rows": [["W1", 41.2, 43.8, 40.6, 43.1], ["W2", 43.1, 44.0, 41.9, 42.4]] } } }
 ```
 
-**`stock`** (open-high-low-close). The category column is the period; the next four columns, or the four `mapping.series` names, are open, high, low and close, in that order: `mapping.series` is positional, so its names are listed in open, high, low, close order whatever the columns are called. Fewer than four is an error (`opf/chart-stock-series`); more are not plotted (`chart-series-dropped`).
+**`stock`** (open-high-low-close). The category column is the period; the next four columns, or the four `mapping.series` names, are open, high, low and close, in that order: `mapping.series` is positional, so its names are listed in open, high, low, close order whatever the columns are called. With three they are high, low and close (OPF 0.41): there is no body, and a short tick marks the close. Fewer than three is an error (`opf/chart-stock-series`); more are not plotted (`chart-series-dropped`).
 
 - **Preview.** Each period is a wick from low to high (1 pt, the muted neutral) and a body from open to close, `positive` when close is at or above open and `negative` when it is below (the color scheme's named colors), on a category axis with the value axis of a line chart, whose automatic bounds hold every low and high. Bodies fill 1/1.7 of their slot (gap width 70). No legend by default; data labels and error bars are not drawn (`chart-option-adapted`); `bands` are ignored with a warning (`chart-bands-unsupported`) and `referenceLines` are an error (`chart-reference-unsupported-type`).
 - **PPTX.** A `c:stockChart`: four `c:ser` with no line (`a:ln` `a:noFill`) and no markers, then the group's `c:dLbls`, `c:hiLowLines` (1 pt in the muted color) and `c:upDownBars` (`c:gapWidth` 70, `c:upBars` and `c:downBars` filled with no outline), then the two `c:axId`, in CT_StockChart order. A named color that points at a color-scheme slot is written as that slot (`a:schemeClr val="accent2"` for Studio's `positive`), so re-theming in PowerPoint recolors the candles; a hex color, and the default `positive` and `negative` (the engine's green and red), is an `a:srgbClr`.
+- **Without an opening price** the `c:stockChart` has three `c:ser` and no `c:upDownBars`; the close is a dash marker in the color of the wicks.
 - **Highlight.** None: PowerPoint has one color for every up bar and one for every down bar, so neither engine mutes a period, and core drops `highlight` with `chart-option-adapted` at `highlight`.
-- **Import.** `c:stockChart` reads as `stock` with its period and four value columns, with or without the data record.
+- **Import.** `c:stockChart` reads as `stock` with its period and four value columns, or three without an opening price, with or without the data record.
 
 ```json
 { "chart": { "type": "sunburst",

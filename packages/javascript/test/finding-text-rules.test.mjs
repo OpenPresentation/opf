@@ -41,7 +41,7 @@ const GOLDEN = {
   "dataset-field-unknown": ["`regon` is not a column of `sales`. Columns: region, revenue.", "did you mean `region`?"],
   "data-column-duplicate": ["Two columns are named `region`. Series and mappings address columns by name.", "rename the second one (for example `region-2`)."],
   "chart-mapping-unknown-column": ["The chart mapping names column `Profit`, which the data does not have. Columns: Q, R, S.", "pick one of `Q`, `R` or `S`."],
-  "chart-stock-series": ["A stock chart needs four value columns, open, high, low and close in that order, so no candlestick is drawn.", "add the missing columns, or name the four in `mapping.series`."],
+  "chart-stock-series": ["A stock chart needs an open, high, low and close column, or a high, low and close column, in that order, so no price is drawn.", "add the missing columns, or name them in `mapping.series`."],
   "number-format-invalid": ["`%` is not a number format OPF can read. It needs a numeric part of '#' and '0' characters.", "write a format such as `0.0`, `#,##0`, `0%` or `$#,##0.00`."],
   "variable-unknown-builtin": ["`{{deck.nmae}}` is not a built-in variable.", "did you mean `deck.name`?"],
   "chart-highlight-unknown-name-series": ["`highlight: \"Foo\"` matches no series. Available: Q, Rev.", "pick one of `Q` or `Rev`."],
