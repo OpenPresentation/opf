@@ -42,11 +42,16 @@ Object.assign(wrong, {
   'stacked lines': {type: 'stacked-line', dataLabels: 'none', data: two},
   'a stock chart': {type: 'stock', data: {columns: ['Day', 'Open', 'High', 'Low', 'Close'], rows: [['Mon', 10, 12, 9, 11], ['Tue', 11, 14, 10, 13]]}},
   'category names on columns': {type: 'column', dataLabels: {marks: 'all', content: 'category'}, data},
+  'a trendline into the future': {type: 'scatter', dataLabels: 'none', data: {columns: ['Week', 'No.', 'Visits'], rows: [['W1', 1, 12], ['W2', 2, 15], ['W3', 3, 19]]}, series: [{name: 'Visits', trendline: {type: 'linear', forward: 1}}]},
+  'trendlines on grouped columns': {type: 'column', data: two, series: [{name: 'Plan', trendline: 'linear'}]},
+  '100% stacked lines': {type: '100pct-stacked-line', dataLabels: 'none', data: two},
+  'a stock chart without an opening price': {type: 'stock', data: {columns: ['Day', 'High', 'Low', 'Close'], rows: [['Mon', 12, 9, 11], ['Tue', 14, 10, 13]]}},
   'category names on a line': {type: 'line', dataLabels: {marks: 'all', content: 'category'}, data: two},
 });
 const right = {
   'a plain area': {type: 'area', dataLabels: 'none', data: two}, 'shares of a whole': {type: '100pct-stacked-column', dataLabels: 'none', data: two},
   'plain columns': {type: 'column', data: two}, 'one ring': {type: 'doughnut', data}, 'a pie': {type: 'pie', data},
+  'a trendline on a line': {type: 'line', dataLabels: 'none', legend: 'none', data, series: [{name: 'Wait', trendline: 'linear'}]}, 'a trendline on single columns': {type: 'column', data, series: [{name: 'Wait', trendline: 'linear'}]},
   'a plain line over plain columns': {type: 'combo', data: two},
 };
 const named = (entries, kind) => Object.entries(entries).map(([title, chart]) => ({title: `${kind}: ${title}`, chart}));

@@ -33,7 +33,9 @@ const POINT_LABEL = /<c:dLbl>(?:(?!<\/c:dLbl>)[\s\S])*<\/c:dLbl>/g;
  * - an area runs on over a gap, and its labels stand at the top of the area and are cut off at the plot's edges;
  * - category names in the labels of bars, columns and lines are left out;
  * - a category axis with a line of its own (thicker, or dashed) gets the usual thin gray one;
- * - stacked lines are drawn from zero, each on its own, and a stock chart becomes four lines.
+ * - stacked lines are drawn from zero, each on its own, or not at all (100%), and a stock chart becomes three or four lines;
+ * - a trendline ends at the first and last point where it should run on past them, and beside bars or columns of several series it stands
+ *   on its own series' bars and not in the middle of each group (2026-12-30).
  */
 export function drawnWrongInKeynote(xml) {
   const plots = plotsOf(xml), of = (...types) => plots.filter(([type]) => types.includes(type)).map(([, body]) => body);
@@ -46,6 +48,8 @@ export function drawnWrongInKeynote(xml) {
     return line && !line[2].includes('<a:noFill') && (Number(/\bw="(\d+)"/.exec(line[1])?.[1] ?? 0) > 12700 || /<a:prstDash val="(?!solid")/.test(line[2]));
   })) return true;
   if (xml.includes('<c:stockChart>') || of('line').some(body => /<c:grouping val="(?:stacked|percentStacked)"/.test(body))) return true;
+  if (/<c:(?:forward|backward) val="/.test(xml)) return true;
+  if (of('bar').some(body => body.includes('<c:trendline>') && /<c:grouping val="clustered"/.test(body) && body.split('<c:ser>').length > 2)) return true;
   if (of('line').length && of('bar').some(body => /<c:grouping val="(?:stacked|percentStacked)"/.test(body))) return true;
   for (const [, labels] of xml.matchAll(/<c:dLbls>([\s\S]*?)<\/c:dLbls>/g)) {
     const own = labels.match(POINT_LABEL) ?? [], rest = labels.replace(POINT_LABEL, '');

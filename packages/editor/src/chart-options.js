@@ -10,7 +10,7 @@
 // axis (`secondaryAxis`) and that axis's title. (RR-96) `colors` edits `chart.colors`, the series (or slice) colors by position, each a hex
 // color, a scheme slot such as `accent3` (it keeps following the deck) or a `var:` color variable.
 import { parseIconReference, resolveChartData, resolveSlideContext } from "@openpresentation/opf";
-import { CHART_COMPARISON_TYPES, chartOptionSupport, chartOptionTarget, chartSeriesEntries, chartSeriesPalette, chartSeriesRole, chartTakesStyle, dataLabelsForm, smallChart, withAxisTitles, withComboSeries } from "@openpresentation/opf/composition";
+import { CHART_COMPARISON_TYPES, chartAxisLogged, chartOptionSupport, chartOptionTarget, chartSeriesEntries, chartSeriesPalette, chartSeriesRole, chartTakesStyle, chartTakesTrendline, dataLabelsForm, smallChart, withAxisTitles, withComboSeries } from "@openpresentation/opf/composition";
 import { getValueAtPath, opfPathToJsonPointer, splitOpfPath } from "./index.js";
 import { checkedDocument, fail, same } from "./edit-helpers.js";
 import { checkFormat } from "./checks.js";
@@ -121,8 +121,10 @@ export function readChartOptions(chart, presentation, options = {}) {
       // OPF 0.40: the two lines that divide a scatter or bubble chart, and the brackets that state a change.
       quadrants: target?.kind === "scatter", comparisons: CHART_COMPARISON_TYPES.has(chart?.type),
       // OPF 0.40: the axes and the single series whose look the type takes.
-      axes: { category: styled, value: styled, secondary: target?.kind === "combo", categoryStep: target?.kind === "scatter" },
-      series: styled,
+      axes: { category: styled, value: styled, secondary: target?.kind === "combo", categoryStep: target?.kind === "scatter",
+        // OPF 0.41: the axes that can count in powers of ten.
+        log: Object.fromEntries(["value", "category"].map((name) => [name, styled && chartAxisLogged({ ...chart, axes: { [name]: { scale: "log" } } }, name)])) },
+      series: styled, trendline: styled && chartTakesTrendline(chart),
     },
     // FA-15: a combo chart's plotted series, each drawn as columns ("bar") or as a line, on the primary or secondary value axis.
     ...(combo ? { combo: { series: combo } } : {}),
@@ -356,7 +358,7 @@ function desired(chart, change, support, choices, current, document, parts) {
     const plain = ({ title, min, max } = {}) => withoutEmpty({ title, min, max });
     const axes = change.axes === null ? Object.fromEntries(Object.entries(now).map(([axis, parts]) => [axis, plain(parts)])) : { ...now };
     for (const [axis, parts] of Object.entries(change.axes ?? {})) {
-      if (!support.axes[axis]) continue;
+      if (support.axes[axis] !== true) continue;
       axes[axis] = parts === null ? plain(axes[axis]) : withoutEmpty({ ...axes[axis], ...parts });
       if (axis === "category" && !support.axes.categoryStep) delete axes[axis]?.step;
     }
@@ -445,8 +447,8 @@ function paletteOf(document, parts) {
  * `{ hole?, startAngle?, pulled? }`, where `null` removes a part; `dataLabels` also takes `fontSize`, `color` and `chip`.
  * `pictogram` (OPF 0.40) is `null` or the parts `{ icon?, per?, total? }` in the same way: an icon name such as `lucide:user`, the value of one icon, the icons of a full row.
  * `quadrants` (OPF 0.40) is `null` or the parts `{ x?, y?, names? }`, and `comparisons` is `null` or the whole list of `{ from, to, series?, as?, label? }`.
- * `axes` (OPF 0.40) is `null` (removes the looks; titles and fixed ends stay) or the parts of each axis (`category`, `value`, `secondary`): `{ gridlines?, labels?, step?, line? }`; `series` is `null` or a list
- * of `{ name, stroke?, forecastFrom?, curve?, marker?, fill?, opacity?, dataLabels? }`, each merged over the entry of that name. `null` removes a part.
+ * `axes` (OPF 0.40) is `null` (removes the looks; titles and fixed ends stay) or the parts of each axis (`category`, `value`, `secondary`): `{ gridlines?, labels?, step?, scale?, line? }`; `series` is `null` or a list
+ * of `{ name, stroke?, forecastFrom?, curve?, trendline?, marker?, fill?, opacity?, dataLabels? }`, each merged over the entry of that name. `null` removes a part.
  * Fields the chart type cannot show are never written. The document is not modified.
  */
 export function prepareChartOptions(presentation, chartPath, change, options = {}) {

@@ -39,11 +39,18 @@ const priced = (list = prices) => list.map(([name, values]) => ser(name, values,
 // 1. Stock charts. High, low and close: lines that show, not the hidden lines of the native series.
 {
   const result = await read(() => `<c:stockChart>${priced()}<c:hiLowLines/>${AX}</c:stockChart>${axes()}`);
-  assert.equal(result.chart.type, 'line');
-  assert.deepEqual(names(result.chart).slice(1), ['High', 'Low', 'Close']);
+  assert.equal(result.chart.type, 'stock');
   assert.deepEqual(result.chart.data.rows, [['Mon', 55, 11, 32], ['Tue', 57, 12, 35], ['Wed', 58, 13, 34]]);
+  assert.deepEqual(result.notes, []);
+}
+// Two prices are no stock chart.
+{
+  const result = await read(() => `<c:stockChart>${priced(prices.slice(0, 2))}<c:hiLowLines/>${AX}</c:stockChart>${axes()}`);
+  assert.equal(result.chart.type, 'line');
+  assert.deepEqual(names(result.chart).slice(1), ['High', 'Low']);
+  assert.deepEqual(result.chart.data.rows, [['Mon', 55, 11], ['Tue', 57, 12], ['Wed', 58, 13]]);
   assert.doesNotMatch(JSON.stringify(result.chart.series ?? []), /none|opacity/, 'no line is hidden');
-  said(result, /open, high, low and close price/);
+  said(result, /high, low and close price/);
   assert.ok(!result.codes.includes('chart-unreadable'));
 }
 // With volume, with and without an opening price: columns, and the prices as lines on their own axis.
@@ -76,7 +83,8 @@ for (const element of ['surfaceChart', 'surface3DChart']) {
     const result = await scatter(style, options);
     assert.match(result.chart.type, /^scatter-straight-lines/, `${style} ${JSON.stringify(options)}`);
     assert.deepEqual(result.chart.data.rows.map(row => row.slice(1)), [[1, 3], [2, 9], [4, 5]]);
-    said(result, /smooth lines/);
+    assert.deepEqual(result.chart.series, [{name: 'Y', curve: 'smooth'}]);
+    assert.deepEqual(result.notes, []);
   }
   for (const [style, options] of [['smoothMarker', {paint: NO_LINE, smooth: 1}], ['lineMarker', {paint: NO_LINE, smooth: 0}]]) {
     const result = await scatter(style, options);
@@ -88,12 +96,9 @@ for (const element of ['surfaceChart', 'surface3DChart']) {
 const bars = (more = {}, scaling = '', rest = '') => `<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/>${ser('A', [1, 10, 100], more)}${AX}</c:barChart>${axes(scaling)}${rest}`;
 const line = (grouping, extra = '') => `<c:lineChart><c:grouping val="${grouping}"/>${ser('A', [1, 10, 100])}${extra}${AX}</c:lineChart>${axes()}`;
 for (const [type, pattern, plot] of [
-  ['stacked-line-with-markers', /no 100% stacked line chart/, () => line('percentStacked')],
   ['pie', /second pie or bar/, () => `<c:ofPieChart><c:ofPieType val="bar"/>${ser('A', [1, 10, 100])}</c:ofPieChart>`],
   ['pie', /3-D pie/, () => `<c:pie3DChart>${ser('A', [1, 10, 100])}</c:pie3DChart>`],
   ['column', /3-D bar or column/, () => bars().replaceAll('barChart', 'bar3DChart')],
-  ['column', /no trendline/, () => bars({before: '<c:trendline><c:trendlineType val="linear"/></c:trendline>'})],
-  ['column', /no logarithmic axis/, () => bars({}, '<c:logBase val="10"/>')],
   ['column', /no data table/, () => bars({}, '', '<c:dTable><c:showKeys val="1"/></c:dTable>')],
   ['line-with-markers', /no drop lines/, () => line('standard', '<c:dropLines/>')],
   ['line-with-markers', /no high-low lines/, () => line('standard', '<c:hiLowLines/>')],

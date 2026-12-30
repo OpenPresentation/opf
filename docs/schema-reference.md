@@ -2000,7 +2000,7 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `type` | yes | `enum:100pct-stacked-area \| 100pct-stacked-bar \| 100pct-stacked-column \| area \| bar \| box-and-whisker \| bubble \| bullet \| column \| combo \| doughnut \| filled-radar \| funnel \| histogram \| line \| line-with-markers \| pareto \| pictogram \| pie \| radar \| radar-with-markers \| radial-bar \| scatter \| scatter-straight-lines \| scatter-straight-lines-with-markers \| stacked-area \| stacked-bar \| stacked-column \| stacked-line \| stacked-line-with-markers \| stock \| sunburst \| treemap \| waterfall \| world` | Chart type, an engine vocabulary validated directly (no catalog lookup); each engine maps a type to its own chart model, and labels and picker groups are catalog display metadata. Category charts (column, bar, line, a... |
+| `type` | yes | `enum:100pct-stacked-area \| 100pct-stacked-bar \| 100pct-stacked-column \| 100pct-stacked-line \| 100pct-stacked-line-with-markers \| area \| bar \| box-and-whisker \| bubble \| bullet \| column \| combo \| doughnut \| filled-radar \| funnel \| histogram \| line \| line-with-markers \| pareto \| pictogram \| pie \| radar \| radar-with-markers \| radial-bar \| scatter \| scatter-straight-lines \| scatter-straight-lines-with-markers \| stacked-area \| stacked-bar \| stacked-column \| stacked-line \| stacked-line-with-markers \| stock \| sunburst \| treemap \| waterfall \| world` | Chart type, an engine vocabulary validated directly (no catalog lookup); each engine maps a type to its own chart model, and labels and picker groups are catalog display metadata. Category charts (column, bar, line, a... |
 | `data` | yes | `oneOf:ref:ChartData / ref:DatasetRef` | Chart data. Inline data uses a tabular columns/rows shape; renderers convert rows to chart series internally. A DatasetRef ({ "dataset": "<id>" }) plots a top-level dataset instead. Data from a spreadsheet or file is... |
 | `mapping` | no | `ref:ChartMapping` | Optional column mapping by name: which column is the category, which is the X column of an XY chart, which columns are plotted, in order, and the columns some types read besides their series (a bubble's size, a bullet... |
 | `series` | no | `array<ref:ChartSeries>` | How single series are drawn, one entry per series that needs one: as columns or a line in a combo chart, and their line, fill, markers, forecast part and labels; a series without an entry keeps the chart type's own lo... |
@@ -2139,6 +2139,7 @@ _No named properties._
 | `title` | no | `string` | The title of the axis. Supported on the chart types that have a category/value (or X/Y) axis pair: column, bar, line, area, stock, the XY types, and the histogram, pareto, waterfall and box-and-whisker constructs; the... |
 | `min` | no | `number` | The number the axis starts at, in the data's own unit (0.2 for 20%). Absent: chosen from the data. For the value axes of column, bar, line, area (and their stacked forms), stock, bullet, combo and XY charts, and the c... |
 | `max` | no | `number` | The number the axis ends at, for the same axes and in the same unit as 'min'. Absent: chosen from the data. A 'max' below the highest plotted value is not used, and neither end is when 'min' is not the smaller; each i... |
+| `scale` | no | `enum:linear \| log` | How the numbers of the axis count. "log" counts in powers of ten (1, 10, 100), so equal steps show equal growth and small values stay visible beside large ones. For the value axis of column, bar and line charts (not s... |
 | `gridlines` | no | `anyOf:enum:none \| solid \| dot \| dash \| longDash \| dashDot \| longDashDot \| longDashDotDot \| sysDot \| sysDash \| sysDashDot \| sysDashDotDot / ref:ChartLineStroke` | The lines across the plot at the axis's numbers (between its categories on a category axis). "none" draws none; a dash name such as "dot" is { "dash": "dot" }. Default: thin solid lines on the value axis, none on the... |
 | `labels` | no | `anyOf:const:"none" / object` | The numbers or names along the axis. "none" leaves them out and gives their room to the plot. Default: the chart text size and its quiet text color. |
 | `step` | no | `number` | The distance between two numbers on the axis, in the data's own unit; on a 100% stacked chart in percent. The axis then starts and ends on such a number, unless 'min' or 'max' fixes that end; the numbers count from th... |
@@ -2158,7 +2159,8 @@ _No named properties._
 | `axis` | no | `enum:value \| secondary` | Combo charts only: the value axis a line series is plotted against. 'secondary' is a second axis at the end of the plot (the right; the left in a right-to-left deck) with its own scale; its tick labels use the number... |
 | `stroke` | no | `ref:ChartLineStroke` | The line of a line series, or the outline of its bars, area or bubbles. A color here is the color of a line series in the legend too. Default on a line: the series color, 8/3 reference pixels (2 points), solid; defaul... |
 | `forecastFrom` | no | `string` | The category from which on the values are a forecast. A line is dashed from the point before it, and a column or bar from there on is drawn as an outline. For line and bar series over categories. |
-| `curve` | no | `enum:straight \| smooth` | How a line series joins its points. A smooth curve can rise or fall past the values between two points. |
+| `curve` | no | `enum:straight \| smooth` | How a line series, or the line of a scatter series, joins its points. A smooth curve can rise or fall past the values between two points. |
+| `trendline` | no | `anyOf:enum:linear \| exponential \| logarithmic \| polynomial \| power \| moving-average / object` | A line fitted to the series' values, which shows where they are heading: the name of its type, which is { "type": }, or an object. For series of column, bar, line, area, combo, scatter and bubble charts, not of stacke... |
 | `marker` | no | `anyOf:enum:none \| circle \| square \| diamond / object` | The mark at each point of a line or scatter series: a shape name, which is { "shape": }, or an object. Default: what the chart type draws. |
 | `fill` | no | `anyOf:const:"none" / ref:ColorRef` | The color of the series' bars, area, bubbles or points, over the chart's 'colors'; "none" leaves bars, an area or bubbles as outlines. A line takes its color from 'stroke'. |
 | `opacity` | no | `number` | How solid the series is drawn, from 0 (invisible) to 1. |
@@ -2871,9 +2873,9 @@ _No named properties._
 
 ### Transition
 
-- Type: `oneOf:enum:none | fade | push | wipe | cover / object`
+- Type: `oneOf:enum:none | fade | push | wipe | cover | morph / object`
 - Required fields: none
-- Purpose: How a slide arrives. A string is shorthand for { "type": value }. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's. The first slide has none. A viewer who asks for reduced motion sees a cut on the same schedule.
+- Purpose: How a slide arrives. A string is shorthand for { "type": value }. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's. The first slide has none. 'morph' moves what both slides show (the same content, or the title, chart or table of each) from its old place to its new one and fades the rest; PowerPoint 2019 and later play it as their Morph, older versions and other apps as a fade. A viewer who asks for reduced mo...
 
 _No named properties._
 

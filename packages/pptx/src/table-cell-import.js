@@ -10,7 +10,7 @@ const hex = color => color.hex + (color.alpha < 1 ? Math.round(color.alpha * 255
 
 // Preserve ordered fill-style indexes: grouping XML tags would reorder mixed
 // solid/gradient/image entries. Resolve phClr against this reference only.
-export function nativeStyleFill(style, context) {
+export function nativeStyleFill(style, context, at = 50000) {
   if (style['a:fill']) return style['a:fill'];
   const reference=style['a:fillRef'];
   if (!reference) return {};
@@ -29,6 +29,14 @@ export function nativeStyleFill(style, context) {
     const color=readBackgroundColor(properties['a:solidFill'],{...context,placeholder:readBackgroundColor(reference,context)});
     if (!color) return unresolved;
     return {'a:solidFill':{'a:srgbClr':{val:color.hex.slice(1),'a:alpha':{val:String(Math.round(color.alpha*100000))}}}};
+  }
+  // OPF 0.41: a cell has one color, so a theme's gradient becomes its color at `at` (its middle, in thousandths of a percent) where it runs from top to bottom.
+  const stops=(properties['a:gradFill']?.['a:gsLst']?.['a:gs']??[]).map(stop=>({at:Number(stop.pos??0),color:readBackgroundColor(stop,{...context,placeholder:readBackgroundColor(reference,context)})})).sort((a,b)=>a.at-b.at);
+  const place=Number(properties['a:gradFill']?.['a:lin']?.ang)===5400000?at:50000;
+  if (stops.length>1 && stops.every(stop=>stop.color)) {
+    const after=Math.max(1,stops.findIndex(stop=>stop.at>=place)),low=stops[after-1],high=stops[after]??stops.at(-1),share=high.at>low.at?Math.min(1,Math.max(0,(place-low.at)/(high.at-low.at))):0;
+    const mix=(a,b)=>a+(b-a)*share,channel=at=>Math.round(mix(Number.parseInt(low.color.hex.slice(at,at+2),16),Number.parseInt(high.color.hex.slice(at,at+2),16))).toString(16).padStart(2,'0').toUpperCase();
+    return {'a:solidFill':{'a:srgbClr':{val:channel(1)+channel(3)+channel(5),'a:alpha':{val:String(Math.round(mix(low.color.alpha,high.color.alpha)*100000))}}}};
   }
   return properties;
 }

@@ -24,6 +24,8 @@ export const CHART_SUNBURST_TINT_MAX = 0.7;
 export const CHART_STOCK_GAP_WIDTH = 70;
 /** The width of the stock chart's high-low wick, in points (c:hiLowLines a:ln w 19050). */
 export const CHART_STOCK_WICK_WIDTH = 1.5;
+/** OPF 0.41: the length of the dash at the close of a stock chart without an opening price, in points (a c:marker dash of this size). */
+export const CHART_STOCK_CLOSE_WIDTH = 10;
 
 /** One segment of a sunburst. */
 export interface ChartSunburstNode {

@@ -144,9 +144,11 @@ export function assetSource(presentation: unknown, src: string): string {
 }
 
 export const ADVANCE_TRIGGERS = ["click", "time", "click-or-time"] as const;
-export const TRANSITION_TYPES = ["none", "fade", "push", "wipe", "cover"] as const;
+export const TRANSITION_TYPES = ["none", "fade", "push", "wipe", "cover", "morph"] as const;
 /** The length of a transition that does not set one, in seconds. */
 export const TRANSITION_DURATION = 0.5;
+/** The length of a morph that does not set one, in seconds: a glide takes longer to follow than a fade. */
+export const MORPH_DURATION = 1;
 export interface SlideAdvance { on: (typeof ADVANCE_TRIGGERS)[number]; after?: number | "video"; hold: number }
 export interface SlideTransition { type: (typeof TRANSITION_TYPES)[number]; duration: number }
 
@@ -181,7 +183,7 @@ export function slideTransition(presentation: unknown, index: number, options: C
   const levels = designLevels(presentation, index, options);
   const type = field(levels, "transition", "type", "type", (value) => (TRANSITION_TYPES as readonly unknown[]).includes(value));
   const duration = field(levels, "transition", "duration", "type", positive);
-  return { type: (type ?? "none") as SlideTransition["type"], duration: (duration ?? TRANSITION_DURATION) as number };
+  return { type: (type ?? "none") as SlideTransition["type"], duration: (duration ?? (type === "morph" ? MORPH_DURATION : TRANSITION_DURATION)) as number };
 }
 
 const ms = (seconds: number) => Math.round(seconds * 1000);

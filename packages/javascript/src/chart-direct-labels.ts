@@ -17,7 +17,7 @@
 // it asks for. Area charts keep their header legend: PowerPoint has no label position for an area point, so a name at the end of an area
 // could not be placed natively where the preview draws it.
 import {stableNameWidths} from './chart-references.js';
-import {chartTextSize, stackCategoryValues, type ChartValueAxis} from './chart-axis.js';
+import {chartAxisFraction, chartTextSize, stackCategoryValues, type ChartValueAxis} from './chart-axis.js';
 import {CHART_PULLED_SLICE, chartSliceForm, chartSliceRadius} from './chart-form.js';
 import {chartNumber, resolveChartData, type ResolvedChartData} from './chart-data.js';
 import {chartHeader, CHART_HEADER_MAX_LEGEND, columnValueLabel, type ChartEndLabel, type ChartLayer, type ChartLayerGeometry, type ChartLayerSlices, type ChartSliceLabel} from './chart-layer.js';
@@ -27,7 +27,7 @@ interface Box { x: number; y: number; width: number; height: number }
 
 const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const label = (value: unknown): string => value === null || value === undefined ? '' : String(value).replace(/[\r\n]+/g, ' ').trim();
-const LINES: Readonly<Record<string, string>> = {line: 'standard', 'line-with-markers': 'standard', 'stacked-line': 'stacked', 'stacked-line-with-markers': 'stacked'};
+const LINES: Readonly<Record<string, string>> = {line: 'standard', 'line-with-markers': 'standard', 'stacked-line': 'stacked', 'stacked-line-with-markers': 'stacked', '100pct-stacked-line': 'percentStacked', '100pct-stacked-line-with-markers': 'percentStacked'};
 
 /** The lengths the preview draws chart text with, for a chart box. */
 function metrics(box: Box, scale: number, minFontSizePx: number | undefined) {
@@ -66,7 +66,7 @@ export function placeEndLabels(chart: unknown, data: ResolvedChartData, axis: Ch
   const stacks = stackCategoryValues(series, count, 'line', grouping);
   // The last category is the rightmost point (the leftmost right to left: the categories run from the right).
   const x = plot.x + ((rtl ? 0 : last) + 0.5) * band;
-  const at = (value: number) => plot.y + (axis.max - Math.min(axis.max, Math.max(axis.min, value))) / (axis.max - axis.min) * plot.height;
+  const at = (value: number) => plot.y + chartAxisFraction(Math.min(axis.max, Math.max(axis.min, value)), axis, true) * plot.height;
   // The gap and label box of the preview's point labels (drawPointLabel: a marker radius and a quarter text size; text plus half a size).
   const gap = 3 * pt + fontPx * 0.25;
   const stable = stableNameWidths(chart);

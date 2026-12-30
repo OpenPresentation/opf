@@ -16,6 +16,7 @@ const POSITION_LABELS = { auto: "Automatic", center: "Center", "inside-end": "In
 
 const LINE_CHOICES = { "": "Automatic", none: "None", solid: "Solid", dot: "Dotted", dash: "Dashed" };
 const MARKER_CHOICES = { "": "Automatic", none: "None", circle: "Circle", square: "Square", diamond: "Diamond" };
+const TREND_CHOICES = { "": "None", linear: "Straight", exponential: "Exponential", logarithmic: "Logarithmic", polynomial: "Curved (polynomial)", power: "Power", "moving-average": "Moving average" };
 const FIELD_NAMES = ["Top left", "Top right", "Bottom left", "Bottom right"];
 const AXIS_NAMES = { value: "Value axis", category: "Category axis" };
 
@@ -65,6 +66,7 @@ export function createChartOptionsPanel(host, { editor, getSelectedPath, getGeom
         <label class="opf-co-row opf-co-check"><input type="checkbox" aria-label="${AXIS_NAMES[axis]} labels" data-opf-chart-option="axes.${axis}.labels"><span>Show labels</span></label>
         <label class="opf-co-row"><span>Label size (pt)</span><input type="number" min="1" max="400" step="1" aria-label="${AXIS_NAMES[axis]} label size in points" data-opf-chart-option="axes.${axis}.labels.fontSize" placeholder="Automatic"></label>
         <label class="opf-co-row" data-row="axes.${axis}.step"><span>Step</span><input type="number" min="0" step="any" aria-label="${AXIS_NAMES[axis]} step" data-opf-chart-option="axes.${axis}.step" placeholder="Automatic"></label>
+        <label class="opf-co-row opf-co-check" data-row="axes.${axis}.scale"><input type="checkbox" aria-label="${AXIS_NAMES[axis]} in powers of ten" data-opf-chart-option="axes.${axis}.scale"><span>Powers of ten (logarithmic)</span></label>
       </fieldset>`).join("")}
     </div>
     <fieldset class="opf-co-group" data-group="series"><legend>Series look</legend>
@@ -72,6 +74,7 @@ export function createChartOptionsPanel(host, { editor, getSelectedPath, getGeom
       <label class="opf-co-row" data-forms="line bar area bubble"><span data-row="series.stroke.name">Line</span><select id="${id}-series-line" aria-label="Line of the series" data-opf-chart-option="series.stroke">${optionsOf(LINE_CHOICES)}</select></label>
       <label class="opf-co-row" data-forms="line point"><span>Markers</span><select id="${id}-series-marker" aria-label="Markers of the series" data-opf-chart-option="series.marker">${optionsOf(MARKER_CHOICES)}</select></label>
       <label class="opf-co-row opf-co-check" data-forms="line"><input type="checkbox" id="${id}-series-smooth" aria-label="Smooth line" data-opf-chart-option="series.curve"><span>Smooth line</span></label>
+      <label class="opf-co-row" data-row="series.trendline"><span>Trendline</span><select id="${id}-series-trendline" aria-label="Trendline of the series" data-opf-chart-option="series.trendline">${optionsOf(TREND_CHOICES)}</select></label>
       <label class="opf-co-row" data-forms="line bar"><span>Forecast from</span><select id="${id}-series-forecast" aria-label="First forecast category of the series" data-opf-chart-option="series.forecastFrom"></select></label>
     </fieldset>
     <div class="opf-co-group" data-group="bars">
@@ -128,7 +131,7 @@ export function createChartOptionsPanel(host, { editor, getSelectedPath, getGeom
   const fields = {
     alt: $(`#${id}-alt`), decorative: $(`#${id}-decorative`), category: $(`#${id}-category`), value: $(`#${id}-value`), secondary: $(`#${id}-secondary`), legend: $(`#${id}-legend`), labels: $(`#${id}-labels`),
     barWidth: $(`#${id}-bar-width`), barRadius: $(`#${id}-bar-radius`), barStacked: $(`#${id}-bar-stacked`), hole: $(`#${id}-hole`), angle: $(`#${id}-angle`), pulled: $("[data-choices='pulled']"),
-    axes: $("[data-group='axes']"), pick: $(`#${id}-series-pick`), line: $(`#${id}-series-line`), marker: $(`#${id}-series-marker`), smooth: $(`#${id}-series-smooth`), forecast: $(`#${id}-series-forecast`),
+    axes: $("[data-group='axes']"), pick: $(`#${id}-series-pick`), line: $(`#${id}-series-line`), marker: $(`#${id}-series-marker`), smooth: $(`#${id}-series-smooth`), trendline: $(`#${id}-series-trendline`), forecast: $(`#${id}-series-forecast`),
     quadrants: $("[data-group='quadrants']"), comparisons: $("[data-group='comparisons']"),
     icon: $(`#${id}-icon`), per: $(`#${id}-per`), total: $(`#${id}-total`),
     labelSize: $(`#${id}-label-size`), labelColor: $(`#${id}-label-color`), labelChip: $(`#${id}-label-chip`),
@@ -327,6 +330,9 @@ export function createChartOptionsPanel(host, { editor, getSelectedPath, getGeom
       if (size !== document.activeElement) size.value = own.labels?.fontSize ?? "";
       size.disabled = own.labels === "none";
       if (step !== document.activeElement) step.value = own.step ?? "";
+      field("scale").checked = own.scale === "log";
+      step.disabled = support.axes.log[axis] && own.scale === "log";
+      $(`[data-row='axes.${axis}.scale']`).hidden = !support.axes.log[axis];
       $(`[data-row='axes.${axis}.step']`).hidden = axis === "category" && !support.axes.categoryStep;
     }
     const named = support.series ? choices.series : [];
@@ -342,6 +348,7 @@ export function createChartOptionsPanel(host, { editor, getSelectedPath, getGeom
     fill(fields.pick, named);
     // The first category cannot start a forecast: nothing would come before it.
     fill(fields.forecast, choices.categories.slice(1), '<option value="">None</option>');
+    $("[data-row='series.trendline']").hidden = !support.trendline;
     refreshSeries(forms);
   }
   let formsNow = {};
@@ -354,6 +361,7 @@ export function createChartOptionsPanel(host, { editor, getSelectedPath, getGeom
     fields.line.value = Object.hasOwn(LINE_CHOICES, line) ? line : "dash";
     fields.marker.value = marker;
     fields.smooth.checked = own.curve === "smooth";
+    fields.trendline.value = nameOf(own.trendline, "type", "");
     fields.forecast.value = own.forecastFrom ?? "";
   }
 
@@ -457,11 +465,13 @@ export function createChartOptionsPanel(host, { editor, getSelectedPath, getGeom
         const { fontSize: _size, ...labels } = typeof own.labels === "object" ? own.labels : {}, size = numberOf(event.target);
         commit({ axes: { [axis]: { labels: size === null ? labels : { ...labels, fontSize: size } } } }, "Changed the size of the axis labels.");
       } else if (part === "step") commit({ axes: { [axis]: { step: numberOf(event.target) } } }, "Changed the step of the axis.");
+      else if (part === "scale") commit({ axes: { [axis]: { scale: event.target.checked ? "log" : null } } }, event.target.checked ? "The axis counts in powers of ten." : "The axis counts in equal steps.");
     }],
     [fields.pick, "change", () => refreshSeries()],
     [fields.line, "change", () => commitSeries({ stroke: strokeNamed(seriesLook().stroke, fields.line.value) }, "Changed the line of a series.")],
     [fields.marker, "change", () => commitSeries({ marker: renamed(seriesLook().marker, "shape", fields.marker.value) }, "Changed the markers of a series.")],
     [fields.smooth, "change", () => commitSeries({ curve: fields.smooth.checked ? "smooth" : null }, fields.smooth.checked ? "Smoothed the line." : "Straightened the line.")],
+    [fields.trendline, "change", () => commitSeries({ trendline: renamed(seriesLook().trendline, "type", fields.trendline.value || null) }, fields.trendline.value ? "Added a trendline." : "Removed the trendline.")],
     [fields.forecast, "change", () => commitSeries({ forecastFrom: fields.forecast.value || null }, fields.forecast.value ? "Marked the forecast." : "Removed the forecast.")],
     [fields.barWidth, "change", () => commit({ bars: { width: numberOf(fields.barWidth, 100) } }, "Changed the width of the bars.")],
     [fields.barRadius, "change", () => commit({ bars: { radius: numberOf(fields.barRadius) } }, "Changed the corners of the bars.")],

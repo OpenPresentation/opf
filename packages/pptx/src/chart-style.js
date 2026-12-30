@@ -11,7 +11,7 @@
 // The import reads what a chart shows of these (chartStyleFromClassic); in a full export the data record gives the stated form back while
 // the part shows it as exported (src/chart-look.js).
 import {PRESET_DASH_VALUES} from './shape-blocks.js';
-import {CHART_AXIS_LINE_WIDTH, CHART_SERIES_LINE_WIDTH, CHART_SERIES_OUTLINE_WIDTH} from '@openpresentation/opf/composition';
+import {CHART_AXIS_LINE_WIDTH, CHART_SERIES_LINE_WIDTH, CHART_SERIES_OUTLINE_WIDTH, CHART_TRENDLINE_WIDTH, chartAxisLogged, chartSeriesStyles} from '@openpresentation/opf/composition';
 
 const EMU = 9525; // per slide pixel
 // The package writer's axis ids (chart-writer.js).
@@ -117,6 +117,29 @@ function styleSeries(ser, style, tools) {
   return out;
 }
 
+// OPF 0.41: PowerPoint's names of the trendlines.
+const TRENDLINES = {linear: 'linear', exponential: 'exp', logarithmic: 'log', polynomial: 'poly', power: 'power', 'moving-average': 'movingAvg'};
+
+/** The series with the trendline `style` states: PowerPoint fits it, and the preview draws the same fit (core chart-trendlines.ts). */
+function withTrendline(ser, {trendline: line, role, opacity}, tools) {
+  if (!line) return ser;
+  const shape = /<c:spPr>[\s\S]*?<\/c:spPr>/.exec(ser.slice(0, seriesHead(ser)))?.[0] ?? '', series = fillIn(LINE.exec(shape)?.[0] ?? '') ?? fillIn(shape), marker = fillIn(/<c:marker>[\s\S]*?<\/c:marker>/.exec(ser)?.[0] ?? '');
+  const color = role === 'bar' || role === 'area' ? tools.paint('text') : role === 'bubble' ? fillIn(shape) : series ?? marker;
+  const paint = lineXml(line.stroke, {...tools, color, width: CHART_TRENDLINE_WIDTH, opacity, round: true, dash: 'dash'});
+  const value = (name, number) => number === undefined ? '' : `<c:${name} val="${number}"/>`;
+  const xml = `<c:trendline><c:spPr>${paint}<a:effectLst/></c:spPr>${value('trendlineType', TRENDLINES[line.type])}${value('order', line.order)}${value('period', line.period)}${value('forward', line.forward)}${value('backward', line.backward)}<c:dispRSqr val="0"/><c:dispEq val="0"/></c:trendline>`;
+  const at = ser.search(/<c:(?:errBars|cat|val|xVal|yVal)>/);
+  return at < 0 ? ser : ser.slice(0, at) + xml + ser.slice(at);
+}
+
+/** A legend names every trendline ("Linear (Orders)") after the last series; OPF's names the series only. Run on the finished part. */
+export function withoutTrendlineEntries(xml) {
+  const lines = xml.match(/<c:trendline>/g)?.length ?? 0, series = xml.match(/<c:ser>/g)?.length ?? 0;
+  if (!lines) return xml;
+  return xml.replace(/(<c:legend>\s*<c:legendPos\b[^>]*\/>)((?:\s*<c:legendEntry>[\s\S]*?<\/c:legendEntry>)*)/, (_, head, entries) =>
+    head + entries.replace(/\s*<c:legendEntry>\s*<c:idx val="(\d+)"\/>[\s\S]*?<\/c:legendEntry>/g, (entry, index) => Number(index) >= series ? '' : entry) + Array.from({length: lines}, (_entry, n) => `<c:legendEntry><c:idx val="${series + n}"/><c:delete val="1"/></c:legendEntry>`).join(''));
+}
+
 /**
  * The generated chart part with the look of its axes and series. `axes` is `{category, value, secondary}` as core resolved them,
  * `series` core's style per series in the order of c:idx. `gridColor` and `lineColor` the chart's own colors as
@@ -128,7 +151,7 @@ export function applyChartStyle(xml, {axes, series, ...tools}) {
     if (!style) continue;
     out = out.replace(/<c:(catAx|valAx)>[\s\S]*?<\/c:\1>/g, axis => /<c:axId val="(\d+)"\/>/.exec(axis)?.[1] === AXES[name] ? styleAxis(axis, style, tools) : axis);
   }
-  if (series) out = out.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, ser => { const style = series[pointIndex(ser)]; return style ? styleSeries(ser, style, tools) : ser; });
+  if (series) out = out.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, ser => { const style = series[pointIndex(ser)]; return style ? withTrendline(styleSeries(ser, style, tools), style, tools) : ser; });
   return out;
 }
 
@@ -143,6 +166,30 @@ const IMPORT_DASHES = Object.fromEntries(Object.entries(PRESET_DASH_VALUES).map(
 const dashOf = line => { const name = IMPORT_DASHES[line?.['a:prstDash']?.val]; return name === undefined || name === 'solid' ? undefined : name; };
 const hollowShape = shape => shape?.['a:noFill'] !== undefined && shape['a:ln'] !== undefined && shape['a:ln']['a:noFill'] === undefined;
 
+const SLOT_NAMES = {tx1: 'text', bg1: 'background', dk1: 'dark1', lt1: 'light1', dk2: 'dark2', lt2: 'light2', tx2: 'dark2', bg2: 'light2'};
+/** The color of an `a:solidFill` without transforms: a slot or role of the theme, or a hex color. */
+function plainColor(fill) {
+  const [name, color] = Object.entries(fill ?? {}).find(([key]) => /^a:(?:schemeClr|srgbClr)$/.test(key)) ?? [];
+  if (!color || Object.keys(color).some(key => key.startsWith('a:'))) return undefined;
+  if (name === 'a:srgbClr') return /^[\da-f]{6}$/i.test(color.val ?? '') ? `#${color.val.toUpperCase()}` : undefined;
+  return SLOT_NAMES[color.val] ?? (/^accent[1-6]$/.test(color.val ?? '') ? color.val : undefined);
+}
+
+// The first trendline of a series; `type` is the chart's, which may take none. A color or width is stated where it is not the one OPF draws:
+// the series' own color (over bars and areas the text color) and 1.5 points.
+function readTrendline(line, type, xy, shape, scale, filled) {
+  const kind = Object.keys(TRENDLINES).find(name => TRENDLINES[name] === (line?.['c:trendlineType']?.val ?? 'linear'));
+  if (!line || !kind || !chartSeriesStyles({type, series: [{name: 'A', trendline: kind}]}, ['A'], [])?.[0]?.trendline) return undefined;
+  const number = name => { const value = Number(line[`c:${name}`]?.val); return Number.isFinite(value) && value > 0 ? value : undefined; };
+  const order = kind === 'polynomial' ? number('order') : undefined, period = kind === 'moving-average' ? number('period') : undefined, forward = xy ? number('forward') : undefined, backward = xy ? number('backward') : undefined;
+  const stroke = line['c:spPr']?.['a:ln'], dash = stroke?.['a:noFill'] !== undefined ? 'none' : dashOf(stroke) ?? (stroke?.['a:prstDash']?.val === 'solid' ? 'solid' : undefined);
+  const color = plainColor(stroke?.['a:solidFill']), width = Math.round(Number(stroke?.w ?? NaN) / (EMU * scale) * 100) / 100;
+  const series = [shape?.['a:ln']?.['a:solidFill'], shape?.['a:solidFill']].map(plainColor);
+  const look = dash === 'none' ? 'none' : {...(color === undefined || filled && color === 'text' || series.includes(color) ? {} : {color}), ...(width > 0 && Math.abs(width - CHART_TRENDLINE_WIDTH) > 0.05 ? {width} : {}), ...(dash === undefined || dash === 'dash' ? {} : {dash})};
+  const stated = {...(order === undefined || order === 2 ? {} : {order}), ...(period === undefined || period === 2 ? {} : {period}), ...(forward ? {forward} : {}), ...(backward ? {backward} : {}), ...(look === 'none' || Object.keys(look).length ? {stroke: look} : {})};
+  return Object.keys(stated).length ? {type: kind, ...stated} : kind;
+}
+
 /**
  * What a parsed classic chart shows of `axes` and `series` that OPF draws otherwise: `{axes?, series?}`. Only what changes the form is
  * read: a value axis without gridlines or numbers, gridlines on the category axis, a smooth or dashed line, square and diamond markers,
@@ -150,21 +197,24 @@ const hollowShape = shape => shape?.['a:noFill'] !== undefined && shape['a:ln'] 
  * the plotted c:ser as `{ser, name, line}`, `axisIds` the ids of the first chart group's axes, `categories` the row labels, `xy` a scatter or
  * bubble chart, `markers` a type that draws them on its lines.
  */
-export function chartStyleFromClassic(plotArea, {series: plotted, axisIds, categories, xy = false, markers = false}) {
+export function chartStyleFromClassic(plotArea, {series: plotted, axisIds, categories, xy = false, markers = false, smooth = () => false, type = '', scale = 1}) {
   const all = ['c:catAx', 'c:dateAx', 'c:valAx'].flatMap(name => asArray(plotArea?.[name])), [category, value] = axisIds.map(id => all.find(axis => axis?.['c:axId']?.val === id));
   const shown = axis => axis !== undefined && (axis['c:delete'] === undefined || ['0', 'false'].includes(axis['c:delete']?.val));
-  const axes = {};
+  const logged = (axis, name) => axis?.['c:scaling']?.['c:logBase'] !== undefined && chartAxisLogged({type, axes: {[name]: {scale: 'log'}}}, name), axes = {};
   if (shown(value)) {
     const own = {...(value['c:majorGridlines'] === undefined ? {gridlines: 'none'} : {}), ...(value['c:tickLblPos']?.val === 'none' ? {labels: 'none'} : {})};
     const dash = value['c:majorGridlines'] === undefined ? undefined : dashOf(value['c:majorGridlines']?.['c:spPr']?.['a:ln']);
     if (dash) own.gridlines = dash;
     if (Object.keys(own).length) axes.value = own;
   }
+  // OPF 0.41: a hidden axis still says how the values are placed.
+  if (logged(value, 'value')) axes.value = {...axes.value, scale: 'log'};
   if (shown(category)) {
     const lines = category['c:majorGridlines'];
     const own = {...(lines === undefined || lines?.['c:spPr']?.['a:ln']?.['a:noFill'] !== undefined ? {} : {gridlines: dashOf(lines?.['c:spPr']?.['a:ln']) ?? 'solid'}), ...(category['c:tickLblPos']?.val === 'none' ? {labels: 'none'} : {})};
     if (Object.keys(own).length) axes.category = own;
   }
+  if (logged(category, 'category')) axes.category = {...axes.category, scale: 'log'};
   const series = [], names = plotted.map(entry => entry.name);
   for (const {ser, name, line} of plotted) {
     if (typeof name !== 'string' || name === '' || names.indexOf(name) !== names.lastIndexOf(name)) continue;
@@ -180,10 +230,12 @@ export function chartStyleFromClassic(plotArea, {series: plotted, axisIds, categ
       if (!xy && shape?.['a:ln']?.['a:noFill'] !== undefined) entry.stroke = 'none';
       else if (dash) entry.stroke = {dash};
       if (symbol === 'none' && markers) entry.marker = 'none';
-      if (!xy && ser['c:smooth']?.val === '1') entry.curve = 'smooth';
+      if (smooth(ser)) entry.curve = 'smooth';
       if (symbol === 'square' || symbol === 'diamond') entry.marker = symbol;
     } else if (hollowShape(shape)) Object.assign(entry, {fill: 'none', ...(dashOf(shape['a:ln']) ? {stroke: {dash: dashOf(shape['a:ln'])}} : {})});
     if (label && categories.indexOf(label) === forecast && !(line ? entry.stroke : entry.fill)) entry.forecastFrom = label;
+    const trendline = readTrendline(asArray(ser['c:trendline'])[0], type, xy, shape, scale, !line && !xy);
+    if (trendline) entry.trendline = trendline;
     if (Object.keys(entry).length) series.push({name, ...entry});
   }
   return {...(Object.keys(axes).length ? {axes} : {}), ...(series.length ? {series} : {})};

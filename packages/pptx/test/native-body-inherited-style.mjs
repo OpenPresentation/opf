@@ -42,6 +42,16 @@ assert.equal(historical.design?.variant, undefined);
 // OPF 0.40: a chart's own column width imports as `chart.bars`; without it the import is what it was before.
 assert.deepEqual(historical.slides[9].blocks[0].chart.bars, {width: 0.4});
 delete historical.slides[9].blocks[0].chart.bars;
+// OPF 0.41: the line between two rows is one line, as PowerPoint draws it. The style gives the first row a line of 3 points below it, so the
+// next row's top is that line too; with the 1 point it had, the import is what it was before.
+for (const index of [11, 12]) {
+  const {columns, rows} = historical.slides[index].blocks[0].table;
+  for (const [column, cell] of rows[0].entries()) {
+    assert.deepEqual(cell.style.borders.top, {color: '#475569', width: 4});
+    assert.equal(columns[column].style.borders.bottom.width, 4);
+    cell.style.borders.top.width = 12700 / 9525;
+  }
+}
 assert.equal(createHash('sha256').update(JSON.stringify(historical)).digest('hex'), '097542c6d53cc3726e506f6ea773bca9af140f39fb5759031614e51cc4621ec6', 'Exact reviewed whole import through fourteen closed vocabulary slots; no style normalization (RR-96: table fills equal to a package theme color import as the slot; opf#1431: the two unlabeled charts import as dataLabels none)');
 for (const slide of [1,2,4,6,8,13,14,15,16]) {
   const block = deck.slides[slide].blocks[0], values = slide === 16 ? block.list : [block.text];

@@ -33,7 +33,7 @@ export interface ChartPointMissing {
     reason: string;
 }
 export type ChartPointResult = ChartPointSelection | ChartPointMissing;
-const CLASSIC = new Set(['column', 'stacked-column', '100pct-stacked-column', 'bar', 'stacked-bar', '100pct-stacked-bar', 'line', 'line-with-markers', 'stacked-line', 'stacked-line-with-markers', 'area', 'stacked-area', '100pct-stacked-area', 'scatter', 'pie', 'doughnut']);
+const CLASSIC = new Set(['column', 'stacked-column', '100pct-stacked-column', 'bar', 'stacked-bar', '100pct-stacked-bar', 'line', 'line-with-markers', 'stacked-line', 'stacked-line-with-markers', '100pct-stacked-line', '100pct-stacked-line-with-markers', 'area', 'stacked-area', '100pct-stacked-area', 'scatter', 'pie', 'doughnut']);
 const record = (value: unknown): Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const label = (value: unknown) => value === null || value === undefined ? '' : String(value);
 const missing = (field: ChartPointMissing['field'], reason: string): ChartPointMissing => ({ ok: false, field, reason });
