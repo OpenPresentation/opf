@@ -1094,7 +1094,7 @@
       "id": "kn-curved-text",
       "title": "Text on a curve (`textCurve`)",
       "feature": "shapes",
-      "sees": "Straight text in the middle of the shape; text on a full circle stands upright as one line (PowerPoint draws the curve)",
+      "sees": "Straight text in the middle of the shape; text on a full circle stands upright as one line, and text on a wave is about 40% smaller (PowerPoint draws the curve)",
       "workaround": "Keep the words readable without the curve, and nothing on top of the middle of the shape",
       "where": [
         {
@@ -1119,7 +1119,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1954",
       "skill": true,
@@ -4883,8 +4883,8 @@
       "title": "Ring chart with one slice pulled out",
       "feature": "charts",
       "sees": "The whole ring is about an eighth smaller. The slices, colors and gap are right",
-      "workaround": null,
-      "workaroundTried": null,
+      "workaround": "Export with `--reader keynote` (0.40.1)",
+      "workaroundTried": true,
       "whose": "application",
       "grade": "small",
       "where": [
@@ -4899,12 +4899,12 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
       "status": "open",
-      "note": "The same with `--reader keynote`, which leaves this chart live."
+      "note": "With `--reader keynote` Keynote shows a picture of the chart as OPF draws it, seen in Keynote 16.0 on 2026-12-30. PowerPoint keeps the live chart."
     },
     {
       "id": "kn-label-box",
@@ -4977,8 +4977,8 @@
       "title": "Axis line with its own color and width",
       "feature": "charts",
       "sees": "A thin gray line, whatever the color and width are",
-      "workaround": null,
-      "workaroundTried": null,
+      "workaround": "Export with `--reader keynote` (0.40.1)",
+      "workaroundTried": true,
       "whose": "application",
       "grade": "small",
       "where": [
@@ -4993,12 +4993,12 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
       "status": "open",
-      "note": "The same with `--reader keynote`, which leaves this chart live."
+      "note": "With `--reader keynote` Keynote shows a picture of the chart as OPF draws it, seen in Keynote 16.0 on 2026-12-30. PowerPoint keeps the live chart."
     },
     {
       "id": "kn-forecast-points",
@@ -5063,7 +5063,7 @@
       "title": "Fraction inside a line of text or a list",
       "feature": "text",
       "sees": "Drawn at full size, larger than in the preview; in a list it runs into the lines above and below",
-      "workaround": "Put an equation with a fraction in a block of its own",
+      "workaround": "Export with `--reader keynote` (0.40.1), or put an equation with a fraction in a block of its own",
       "workaroundTried": true,
       "whose": "application",
       "grade": "wrong",
@@ -5083,12 +5083,12 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#2042",
       "skill": true,
       "status": "open",
-      "note": "On coverage-text 43 the fraction is only larger; on 44 it touches the lines around it, in the normal file and with `--reader keynote`. The file is valid and the drawing is Keynote's, but the export could leave more room or write a smaller fraction: opf#2042."
+      "note": "In the normal file the fraction on coverage-text 43 is only larger, and on 44 it touches the lines around it. With `--reader keynote` a line with a fraction is a picture since 0.40.1 (opf#2042), and both slides are right."
     }
   ]
 }

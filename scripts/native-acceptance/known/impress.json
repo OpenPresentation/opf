@@ -662,6 +662,14 @@
       "grade": "small",
       "where": [
         {
+          "deck": "timeline-options",
+          "slide": 2
+        },
+        {
+          "deck": "timeline-options",
+          "slide": 3
+        },
+        {
           "deck": "layout-sampler",
           "slide": 15
         },
@@ -1071,9 +1079,9 @@
     },
     {
       "id": "kn-lo-text-curve",
-      "title": "Text along a circle, an arch or a wave",
+      "title": "Text along a circle or an arch",
       "feature": "shapes",
-      "sees": "Text on a circle or an arch is smaller and does not reach as far around; text on a wave is taller",
+      "sees": "Text on a circle or an arch is smaller and does not reach as far around",
       "workaround": null,
       "workaroundTried": null,
       "whose": "application",
