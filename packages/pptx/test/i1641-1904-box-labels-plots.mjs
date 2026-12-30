@@ -66,4 +66,17 @@ for (const [index, name] of ['scatter', 'bubble', 'stock', 'radar'].entries()) {
   }
 }
 
+// 5. The last label of a formatted X axis stays inside the chart: PowerPoint moved a plot whose label would leave it, onto the axis title.
+{
+  const money = format => ({type: 'scatter', data: {columns: ['Year', {name: 'Sales', format}, 'Profit'], rows: [['2019', 410000, 38], ['2020', 455000, 47], ['2022', 690000, 74]]}, axes: {value: {title: 'Profit'}}});
+  const inner = async chart => {
+    const part = (await partsOf([chart], /^ppt\/charts\/chart\d+\.xml$/)).parts[0];
+    const [x, w] = ['x', 'w'].map(key => Number(new RegExp(`<c:${key} val="([^"]+)"`).exec(part)[1]));
+    return {x, right: x + w};
+  };
+  const long = await inner(money('$#,##0')), short = await inner(money('0'));
+  assert.equal(long.x, short.x, 'the left side stays');
+  assert.ok(long.right < short.right - 0.005, `a long last label takes room at the right (${long.right}, ${short.right})`);
+}
+
 console.log('Box labels and plots passed: the same labels in the preview and the export, hidden points by index, one series only, round trip; inner plots of scatter, bubble, stock and radar charts.');
