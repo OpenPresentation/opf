@@ -18,7 +18,10 @@ export function turnOf(matrix) {
 }
 /** One slide's drawing. `heavier` is how much wider the program may draw a semibold than OPF does. */
 /** Whether a text is the piece of a line that also holds a drawn equation (opf#509). Another font may be wider, and the piece must not break. */
-const besideEquation = (node) => { const pieces = node.parent?.children ?? []; return pieces.some((piece) => piece.attributes?.['data-opf-segment'] === 'math'); };
+const besideEquation = (node) => (node.parent?.children ?? []).some(isEquation);
+const isEquation = (node) => node.attributes?.['data-opf-segment'] === 'math';
+/** The click a drawn group waits for, and how it arrives; undefined for one that is there from the start. */
+export const waitOf = (node) => { const step = Number(node.attributes?.['data-opf-reveal']); return step > 0 ? { step, effect: node.attributes['data-opf-effect'] ?? 'fade' } : undefined; };
 
 export class SlideObjects {
   heavier = 1.03;
@@ -166,17 +169,34 @@ export class SlideObjects {
     return Boolean(a.filter || a.mask || a['clip-path'] || node.name === 'use' || (node.name === 'svg' && node.parent) || (GEOMETRY.has(node.name) && !this.paint(node)));
   }
 
+  // ── What only some formats have ────────────────────────────────────────────────────────────────────
+  /** An equation, as the program's own object. Undefined: it is its outline. */
+  async equation(_node) { return undefined; }
+  /** The pieces of a line of text that holds an equation, as one object where the program can keep them together. */
+  sentence(_objects, _path) { return undefined; }
+  /** The objects of a part that waits for a click: `step` from 1, `effect` how it arrives. */
+  arrive(_step, _effect, objects) { return objects; }
+  /** Draws what `path` names with the look that is its own, such as its lock. */
+  within(_path, draw) { return draw(); }
+
   // ── The slide, in the order it stacks ──────────────────────────────────────────────────────────────
   /** The objects one drawn element is. */
-  async convert(node) {
+  convert(node) {
+    const path = node.attributes?.['data-opf-path'];
+    return path === undefined ? this.objectsOf(node, '') : this.within(path, () => this.objectsOf(node, path));
+  }
+
+  async objectsOf(node, path) {
     if (['defs', 'title', 'desc', 'style', '#text', 'metadata'].includes(node.name)) return [];
-    const path = node.attributes['data-opf-path'] ?? '';
+    const wait = waitOf(node);
+    if (wait) return this.arrive(wait.step, wait.effect, await this.children(node));
     if (node.name === 'a') {
       const inner = await this.children(node), target = this.link(node.attributes.href);
       // A text run's own link is written in its paragraph; a linked object is wrapped.
       return target && inner.length && !isTextOnly(node) ? this.linked(target, inner) : inner;
     }
     if (this.needsPicture(node)) return some(await this.region([node]));
+    if (isEquation(node)) { const equation = await this.equation(node); if (equation) return [equation]; }
     if (GEOMETRY.has(node.name)) return some(this.shape(node, this.paint(node)));
     if (node.name === 'image') return some(await this.image(node));
     if (node.name === 'text') { const text = this.text({ ...node, children: [node] }); return text ? [this.textFrame(text)] : []; }
@@ -187,7 +207,8 @@ export class SlideObjects {
       if (chart) {
         const rest = async (children) => { const was = this.grouped; this.grouped = true; const found = await this.children({ ...node, children }); this.grouped = was; return found; };
         const under = await rest(chart.under), over = await rest(chart.over);
-        return [...under, chart.frame, ...over];
+        const objects = [...under, chart.frame, ...over];
+        return chart.wait ? this.arrive(chart.wait.step, chart.wait.effect, objects) : objects;
       }
     }
     if (item?.type === 'video' && !this.clips.has(item)) { this.clips.add(item); const clip = await this.video(node, item); if (clip) return [clip]; }
@@ -198,8 +219,9 @@ export class SlideObjects {
       return text ? [this.textFrame(text)] : [];
     }
     const inner = await this.children(node), parts = this.parts;
-    // One item's drawing moves as one object.
-    return item && parts > 1 && !this.grouped ? [this.group(node.attributes['aria-label'], inner)] : inner;
+    if (parts > 1 && node.children.some(isEquation) && node.children.some((child) => child.name === 'text')) { const line = this.sentence(inner, path); if (line) return line; }
+    // One item's drawing moves as one object, unless its parts arrive one at a time: only the outermost objects can.
+    return item && parts > 1 && !this.grouped && ![...descendants(node)].some(waitOf) ? [this.group(node.attributes['aria-label'], inner)] : inner;
   }
 
   /** The objects of a node's children; an outline and the outline of its line are one object, and hold the text over them. */
@@ -210,7 +232,7 @@ export class SlideObjects {
     let parts = 0;
     for (let i = 0; i < list.length; i++) {
       const child = list[i];
-      const merged = this.framedText(child, list[i + 1]);
+      const merged = this.within(list[i + 1]?.attributes['data-opf-path'] ?? '', () => this.framedText(child, list[i + 1]));
       if (merged) { out.push(merged.object); i += merged.used - 1; parts++; continue; }
       const pair = this.pair(child, list[i + 1]);
       if (pair) { out.push(...some(this.shape(child, pair))); i++; parts++; continue; }
@@ -235,7 +257,7 @@ export class SlideObjects {
 
   /** A shape's outline group followed by its text group, as one shape that holds the text. */
   framedText(outline, textNode) {
-    if (outline.name !== 'g' || !textNode || textNode.name !== 'g' || outline.attributes['data-opf-path'] || textNode.attributes['data-opf-box-x'] === undefined || !isTextOnly(textNode) || this.needsPicture(outline)) return undefined;
+    if (outline.name !== 'g' || waitOf(outline) || !textNode || textNode.name !== 'g' || outline.attributes['data-opf-path'] || textNode.attributes['data-opf-box-x'] === undefined || !isTextOnly(textNode) || this.needsPicture(outline)) return undefined;
     const parts = outline.children.filter((child) => child.name !== '#text');
     if (parts.length < 1 || parts.length > 2 || parts.some((part) => !GEOMETRY.has(part.name) || part.name === 'line' || this.needsPicture(part))) return undefined;
     const paint = parts.length === 2 ? this.pair(parts[0], parts[1]) : this.paint(parts[0]);
@@ -252,18 +274,19 @@ export class SlideObjects {
   list(node) {
     if (node.attributes['data-opf-arrangement'] || turnOf(node.matrix)?.angle !== 0) return undefined;
     const entries = [], rest = [];
-    let marker;
+    let marker, wait;
     const visit = (children) => {
       for (const child of children) {
         if (child.name === '#text') continue;
+        if (child.name === 'g' && !wait && waitOf(child)) { wait = waitOf(child); const read = visit(child.children); wait = undefined; if (!read) return false; continue; }
         if (child.name === 'text' && child.attributes['data-opf-path'] === undefined) { marker = child; continue; }
         const path = child.attributes['data-opf-path'];
         if (child.name === 'g' && child.attributes['data-opf-box-width'] !== undefined && path && isTextOnly(child)) {
           const id = path.replace(/\.(text|description|label|heading)$/, ''), open = entries[entries.length - 1];
           if (open?.id === id && !marker) open.groups.push(child);
-          else entries.push({ id, marker, groups: [child] });
+          else entries.push({ id, marker, groups: [child], wait });
           marker = undefined;
-        } else if (GEOMETRY.has(child.name) && child.attributes['data-opf-generated']) rest.push(child);
+        } else if (GEOMETRY.has(child.name) && child.attributes['data-opf-generated']) rest.push({ child, wait });
         else return false;
       }
       return true;
@@ -278,7 +301,7 @@ export class SlideObjects {
       const rtl = paragraphs.some((paragraph) => paragraph.lines.some((line) => line.direction === 'rtl')), found = paragraphs.flatMap((paragraph) => paragraph.lines);
       // Right to left, the list runs from its right edge: places count from there.
       const edge = rtl ? -Math.max(...found.map((line) => line.runs[0].x + (line.width ?? 0))) : Math.min(...found.map((line) => line.runs[0].x));
-      return { paragraphs, mark, rtl, x: edge, markX: mark && (rtl ? -(mark.anchor === 'end' ? mark.x : mark.x + (mark.width ?? 0)) : mark.x), width: Number(entry.groups[0].attributes['data-opf-box-width']) };
+      return { paragraphs, wait: entry.wait, mark, rtl, x: edge, markX: mark && (rtl ? -(mark.anchor === 'end' ? mark.x : mark.x + (mark.width ?? 0)) : mark.x), width: Number(entry.groups[0].attributes['data-opf-box-width']) };
     });
     const paragraphs = read.flatMap((entry) => entry.paragraphs), lines = paragraphs.flatMap((paragraph) => paragraph.lines);
     if (lines.some((line, i) => line.anchor !== 'start' || line.width === undefined || (i && line.y <= lines[i - 1].y))) return undefined;
@@ -315,7 +338,7 @@ export class SlideObjects {
     }
     const outline = marked.length && !this.outlined ? 'outline' : undefined;
     if (outline) this.outlined = true;
-    return [this.listFrame({ box, matrix: node.matrix, presentation: outline, entries: read, looks, rtl, paragraphs }), ...rest.flatMap((child) => some(this.shape(child, this.paint(child))))];
+    return [this.listFrame({ box, matrix: node.matrix, presentation: outline, entries: read, looks, rtl, paragraphs }), ...rest.flatMap(({ child, wait: own }) => { const drawn = some(this.shape(child, this.paint(child))); return own ? this.arrive(own.step, own.effect, drawn) : drawn; })];
   }
 
   // ── Tables ─────────────────────────────────────────────────────────────────────────────────────────

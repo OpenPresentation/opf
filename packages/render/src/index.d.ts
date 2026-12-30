@@ -259,6 +259,18 @@ export type PdfDiagnostic = {
   message: string; path?: string; element?: string; kind?: string;
 };
 
+/** A review comment on a page of a PDF, its corner at `x`, `y` in the slide's units. */
+export interface PdfComment {
+  x: number;
+  y: number;
+  author: string;
+  text: string;
+  /** ISO 8601. */
+  created?: string;
+  resolved?: boolean;
+  replies?: readonly { author: string; text: string; created?: string }[];
+}
+
 export interface PdfMetadata {
   title?: string;
   author?: string;
@@ -284,6 +296,11 @@ export interface ToPdfOptions extends Omit<ToPngOptions, "onDiagnostic"> {
   background?: string;
   /** Vector only. Family drawn for the generic `serif`; default `defaultFontFamily`. */
   serifFamily?: string;
+  /**
+   * Vector only. Review comments to write as PDF notes, one list for each page. A note holds a comment with its replies, and a resolved one is
+   * marked so. Omitted: none, since a PDF usually goes to an audience.
+   */
+  comments?: (readonly PdfComment[] | undefined)[];
   /** Vector only. Document title, author, language and dates. */
   metadata?: PdfMetadata;
   /** Vector only. Write the structure tree (reading order, headings, links, figures) and mark decoration as artifacts; default true. */

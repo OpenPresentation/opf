@@ -43,7 +43,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -75,7 +75,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -133,7 +133,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -166,7 +166,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -193,7 +193,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -224,7 +224,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -275,7 +275,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -330,7 +330,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -361,10 +361,6 @@
         },
         {
           "deck": "coverage-charts",
-          "slide": 19
-        },
-        {
-          "deck": "coverage-charts",
           "slide": 28
         },
         {
@@ -390,7 +386,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -422,7 +418,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -461,7 +457,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -489,7 +485,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -528,7 +524,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -563,7 +559,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -590,7 +586,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -645,7 +641,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -661,6 +657,14 @@
       "whose": "application",
       "grade": "small",
       "where": [
+        {
+          "deck": "timeline-options",
+          "slide": 2
+        },
+        {
+          "deck": "timeline-options",
+          "slide": 3
+        },
         {
           "deck": "layout-sampler",
           "slide": 15
@@ -709,7 +713,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -804,7 +808,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -840,7 +844,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -881,7 +885,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -908,7 +912,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -935,7 +939,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -970,7 +974,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -1005,7 +1009,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -1036,7 +1040,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -1063,7 +1067,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -1071,9 +1075,9 @@
     },
     {
       "id": "kn-lo-text-curve",
-      "title": "Text along a circle, an arch or a wave",
+      "title": "Text along a circle or an arch",
       "feature": "shapes",
-      "sees": "Text on a circle or an arch is smaller and does not reach as far around; text on a wave is taller",
+      "sees": "Text on a circle or an arch is smaller and does not reach as far around",
       "workaround": null,
       "workaroundTried": null,
       "whose": "application",
@@ -1098,7 +1102,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,

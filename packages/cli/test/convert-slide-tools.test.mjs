@@ -76,3 +76,34 @@ test("a deck written by hand opens, with what was left out as a finding", async 
 	assert.deepEqual(deck.slides.map(({ title }) => title), ["Hand made", "Two"]);
 	assert.ok(opened.report.findings.some(({ ruleId, message }) => /slidev\/left-out$/.test(ruleId) && /Counter/.test(message)));
 });
+
+const REVIEW = {
+	name: "Review",
+	slides: [
+		{ id: "points", title: "Points", list: ["First", "Second"], reveal: "items" },
+		{ id: "parts", title: "Parts", blocks: [{ id: "words", text: "Late", reveal: { step: 2 } }, { id: "sum", math: "a^2 + b^2", reveal: { step: 1, effect: "wipe" } }] },
+	],
+	comments: [{ slide: "parts", author: "Dana Lee", text: "Is the sum right?" }],
+};
+
+for (const [name, clicks] of [["review.marp.md", /^\* First|data-marpit-fragment/m], ["review.slidev.md", /<v-clicks|v-click=/], ["review.reveal.html", /class="[^"]*\bfragment\b[^"]*"[^>]*data-fragment-index/]]) test(`${name}: clicks are the tool's own and come back`, async () => {
+	await writeFile(path.join(temp, "review.opf.json"), JSON.stringify(REVIEW));
+	const saved = run("convert", "review.opf.json", name, "--force");
+	assert.equal(saved.status, 0, saved.stderr.toString());
+	assert.match(await textAt(name), clicks);
+	assert.equal(run("convert", name, "review-back.opf.json", "--force").status, 0);
+	const { $schema, ...back } = JSON.parse(await textAt("review-back.opf.json"));
+	assert.deepEqual(back.slides, REVIEW.slides);
+});
+
+test("--comments: a PDF, an .odp and a kept template carry them, the rest say that they do not", async () => {
+	await writeFile(path.join(temp, "review.opf.json"), JSON.stringify(REVIEW));
+	for (const [output, ...flags] of [["review.pdf"], ["review.odp"], ["review.potx", "--template-slides", "keep"]]) {
+		const saved = run("convert", "review.opf.json", output, "--comments", ...flags);
+		assert.equal(saved.status, 0, saved.stderr.toString());
+		assert.ok(!saved.report.findings.some(({ ruleId }) => /comments-omitted$/.test(ruleId)), output);
+	}
+	assert.match((await readFile(path.join(temp, "review.pdf"))).toString("latin1"), /\/Subtype\/Text\b/);
+	const without = run("convert", "review.opf.json", "plain.pdf");
+	assert.ok(without.report.findings.some(({ ruleId, severity }) => /comments-omitted$/.test(ruleId) && severity === "info"));
+});

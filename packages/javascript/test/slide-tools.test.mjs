@@ -29,7 +29,7 @@ test("a Slidev deck: cover, two columns, notes, transition, and a page of anothe
 	assert.deepEqual(presentation.slides[0], { title: "Talk", subtitle: "Intro", layout: "cover" });
 	assert.equal(presentation.slides[1].notes, "Notes here");
 	assert.deepEqual(presentation.slides[1].composition, { mode: "row" });
-	assert.deepEqual(presentation.slides[1].blocks.map((block) => block.list ?? block.blocks), [["One"], [{ text: "Right words" }, { text: "Later" }]]);
+	assert.deepEqual(presentation.slides[1].blocks.map((block) => block.list ?? block.blocks), [["One"], [{ text: "Right words" }, { text: "Later", reveal: { step: 1 } }]]);
 	const left = findings.find(({ ruleId }) => ruleId === "slidev/left-out");
 	assert.match(left.message, /pages\/more\.md/);
 	assert.equal(left.path, "/slides/2");
@@ -53,8 +53,35 @@ test("a reveal.js page: vertical slides in a row, notes, a colored slide, Markdo
 	assert.deepEqual(presentation.slides[2].list, ["x", "y"]);
 });
 
+test("Marp: a list written with `*` or `1)` comes one point at a time, one written with `-` is there at once", () => {
+	const { presentation, valid } = fromMarp(lines("---", "marp: true", "---", "", "# A", "", "* one", "* two", "  - part", "* three", "", "---", "", "# B", "", "- x", "- y", "", "Words", "", "1) p", "2) q"));
+	assert.equal(valid, true);
+	assert.deepEqual(presentation.slides[0], { title: "A", list: ["one", "two", { text: "part", level: 1 }, "three"], reveal: "items" });
+	assert.deepEqual(presentation.slides[1].blocks.map(({ reveal }) => reveal), [undefined, undefined, "items"]);
+});
+
+test("Slidev: v-click, v-clicks and v-after become the clicks of OPF", () => {
+	const { presentation, valid } = fromSlidev(lines("# A", "", "<v-clicks>", "", "- one", "- two", "", "</v-clicks>", "", "---", "", "# B", "", "<v-click>", "", "First", "", "</v-click>", "", '<div v-click="3">Third</div>', "", "<div v-after>With it</div>", "", '<div v-click="+2" class="wipe">Fifth</div>', "", "---", "", "# C", "", "Always", "", "<v-clicks>", "", "Hello", "", "World", "", "</v-clicks>", "", "---", "", "# D", "", '<p v-click.hide="1">Goes</p>'));
+	assert.equal(valid, true);
+	const [a, b, c, d] = presentation.slides;
+	assert.equal(a.reveal, "items");
+	assert.deepEqual(b.blocks.map(({ reveal }) => reveal), [{ step: 1 }, { step: 3 }, { step: 3 }, { step: 5, effect: "wipe" }]);
+	assert.deepEqual(c.blocks.map(({ reveal }) => reveal), [undefined, { step: 1 }, { step: 2 }]);
+	assert.doesNotMatch(JSON.stringify(d), /reveal/, "what goes away on a click is there from the start");
+});
+
+test("reveal.js: fragments become the clicks of OPF, in the order of their numbers", () => {
+	const section = (body) => `<section>${body}</section>`;
+	const { presentation, valid } = fromReveal(`<div class="reveal"><div class="slides">${section('<h2>A</h2><ul><li class="fragment">one</li><li class="fragment">two</li></ul>')}${section('<h2>B</h2><p class="fragment" data-fragment-index="1">Late</p><p class="fragment" data-fragment-index="0">Early</p><p class="fragment highlight-red">Red</p>')}${section('<h2>C</h2><p class="fragment">One</p><p class="fragment">Two</p>')}</div></div>`);
+	assert.equal(valid, true);
+	const [a, b, c] = presentation.slides;
+	assert.equal(a.reveal, "items");
+	assert.deepEqual(b.blocks.map(({ reveal }) => reveal), [{ step: 2 }, { step: 1 }, undefined], "a fragment that only stands out is there from the start");
+	assert.equal(c.reveal, "blocks");
+});
+
 test("odd input never throws: it opens, or a finding says why not", () => {
-	const odd = ["", "---", "---\n---", "---\nmarp: [\n---\n# x", "# a\n\n---\n\n---\n\n", "<div><p>open", "<!--", "```\nnever closed\n---\n# in code", "<section><section></section>", "\u0000\ud800", "| a |\n| - |", "[x][y]\n\n[y]: javascript:alert(1)"];
+	const odd = ["", "---", "---\n---", "---\nmarp: [\n---\n# x", "# a\n\n---\n\n---\n\n", "<div><p>open", "<!--", "```\nnever closed\n---\n# in code", "<section><section></section>", "\u0000\ud800", "| a |\n| - |", "[x][y]\n\n[y]: javascript:alert(1)", '<p v-click="x">a</p>', '<v-clicks at="-9">\n\n- a\n\n</v-clicks>', '<ul><li class="fragment" data-fragment-index="1e999">a</li></ul>', "* \n* "];
 	for (const read of [fromMarp, fromSlidev, fromReveal]) for (const text of odd) {
 		const { presentation, valid, findings } = read(text);
 		assert.equal(valid, !findings.some(({ severity }) => severity === "error"), JSON.stringify(text));

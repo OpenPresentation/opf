@@ -87,13 +87,13 @@ describe("opf convert --body-text and --slide-numbers", () => {
 });
 
 describe("opf convert --comments", () => {
-  test("it reaches toPptx, is off without the flag, and is refused for any other output", async () => {
+  test("it reaches toPptx, is off without the flag, and is refused for an output without comments", async () => {
     await fresh(sites.new);
     run(sites.new, ["convert", "deck.opf.json", "review.pptx", "--comments"]);
     run(sites.new, ["convert", "deck.opf.json", "audience.pptx"]);
     assert.deepEqual((await pptxCalls(sites.new)).map((call) => call.args[0].comments), [true, undefined]);
-    for (const output of ["x.svg", "x.pdf", "x.html", "x.opf.yaml"])
-      assert.match(JSON.parse(run(sites.new, ["convert", "deck.opf.json", output, "--comments"], 2).stderr).error, /--comments applies to (pptx output|pdf, pptx)/, output);
+    for (const output of ["x.svg", "x.png", "x.html", "x.opf.md", "x.potx", "x.opf.yaml"])
+      assert.match(JSON.parse(run(sites.new, ["convert", "deck.opf.json", output, "--comments"], 2).stderr).error, /--comments applies to (?:pptx, odp, pdf|pdf, pptx)/, output);
     assert.match(run(sites.new, ["convert", "--help"]).stdout, /--comments/);
   });
 });

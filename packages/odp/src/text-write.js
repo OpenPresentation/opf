@@ -26,8 +26,8 @@ export function textProperties(run, styles) {
 }
 
 const ALIGN = { start: 'start', middle: 'center', end: 'end' };
-/** One paragraph as `<text:p>`; `link(href)` gives a link's target in the file. */
-export function paragraphXml(paragraph, { styles, link, align, indent }) {
+/** One paragraph as `<text:p>`; `link(href)` gives a link's target in the file, `id` the name an animation calls it by. */
+export function paragraphXml(paragraph, { styles, link, align, indent, id, edges }) {
   const own = align ?? ALIGN[paragraph.lines[0].anchor] ?? 'start', base = textProperties(paragraph.runs[0], styles), direction = paragraph.lines[0].direction === 'rtl';
   const name = styles.style('P', 'paragraph', {
     paragraph: {
@@ -43,11 +43,12 @@ export function paragraphXml(paragraph, { styles, link, align, indent }) {
     else merged.push({ look, link: run.link, text: run.text, run });
   }
   const last = merged[merged.length - 1];
-  if (last) last.text = last.text.replace(/ +$/, '');
+  // Beside an equation the space at the end of a piece is part of the sentence.
+  if (last && !edges) last.text = last.text.replace(/ +$/, '');
   const same = JSON.stringify(base);
   let spaced = true;
-  return element('text:p', { 'text:style-name': name }, merged.map(({ look, link: href, text, run }) => {
-    const target = href && link(href), written = characters(text, spaced);
+  return element('text:p', { 'text:style-name': name, 'xml:id': id, 'text:id': id }, merged.map(({ look, link: href, text, run }) => {
+    const target = href && link(href), written = characters(text, spaced).replace(/ $/, edges && text === last.text ? '<text:s/>' : ' ');
     spaced = /\s$/.test(text);
     // The link goes inside the run's span: LibreOffice drops the text of a span inside a link.
     const body = target ? element('text:a', { 'xlink:type': 'simple', 'xlink:href': target }, written) : written;

@@ -27,6 +27,7 @@ The saved deck looks like OPF's own drawing of the slides: the same sizes, color
 - **[Equations](math.md)** are `$…$` in Marp and Slidev, which set them themselves. In reveal.js they are drawn.
 - **Files stand beside the deck.** Pictures, clips and the open typefaces go into a folder named after the tool: `talk.marp-media/`, `talk.reveal-media/`, and for Slidev `public/talk.slidev-media/`. Move them together with the deck. `--embed-fonts none` (`embedFonts: "none"`) leaves the typefaces out.
 - **A live web page needs a connection.** In Slidev and reveal.js an `embed` is the page itself in a frame, so it stays empty offline or when the site does not allow frames. Marp has no frames and shows the picture or the card.
+- **[Click animations](reveals.md)** are the tool's own: `v-click` and `v-clicks` in Slidev, `fragment` in reveal.js, and in Marp a list written with `*` or an element with `data-marpit-fragment`. Marp shows one part for each click, in the order of the page; a slide that needs more shows everything at once, and `reveal-at-once` says so.
 - **Speaker notes, transitions, hidden slides, links between slides, headers, footers and slide numbers** are written as each tool has them. Marp cannot hide a slide, so a hidden slide is kept in the front matter and not shown.
 - **Nothing is lost.** What a tool has no place for is kept as data in the front matter and in comments (Marp, Slidev) or attributes (reveal.js), so opening the file gives the same deck back. Change the words in the file, and the changed words come back in the same design. `not-kept` names what would not come back.
 
@@ -42,7 +43,7 @@ The saved deck looks like OPF's own drawing of the slides: the same sizes, color
 
 A deck written by hand opens as an ordinary OPF deck: slides, titles, lists, tables, quotes, code, pictures, clips, columns, notes, transitions, links, backgrounds, headers, footers and page numbers. Each tool's own themes set the colors and typefaces, and so do colors in the front matter and in style sheets inside the file. Markdown pages of reveal.js (`data-markdown`) and nested, vertical slides open too, the vertical ones one after the other.
 
-Findings say what has no OPF form, each with its line: scripts, components that draw something, and slides kept in another file (`left-out`). Words that a tool shows step by step all show at once. Nothing is downloaded and no code in the file is run.
+Findings say what has no OPF form, each with its line: scripts, components that draw something, and slides kept in another file (`left-out`). Words that the tool shows click by click become a [`reveal`](reveals.md). What goes away or stands out on a click is there from the start, and Slidev's `magic-move` shows its last step. Nothing is downloaded and no code in the file is run.
 
 ## In a browser or a worker
 

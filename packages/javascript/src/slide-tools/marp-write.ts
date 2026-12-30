@@ -14,6 +14,9 @@ export function toMarp(presentation: Presentation | Record<string, unknown>, opt
 
 const tool = (folder: string): Tool => ({
   name: "marp", markdown: true, frames: false, mermaid: false, folder, address: folder, hides: false,
+  // Marp counts what waits in the order of the page, one click for each.
+  steps: { wrap: (content) => `<div data-marpit-fragment="1">\n\n${content}\n\n</div>`, markers: true },
+  plays: (waits) => waits.every((step, index) => step === index + 1),
   slideLink: (number) => `#${number}`,
   read: (text) => fromMarp(text, { validate: false }),
   write: (deck, kept) => {

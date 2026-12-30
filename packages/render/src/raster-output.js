@@ -67,6 +67,12 @@ export function rasterOutput(hostOf) {
     if (options.raster !== undefined && typeof options.raster !== "boolean") {
       throw new OPFRenderError("invalid-conversion-option", "raster must be true or false.", { option: "raster", value: options.raster });
     }
+    if (options.comments !== undefined && !Array.isArray(options.comments)) {
+      throw new OPFRenderError("invalid-conversion-option", "comments is a list with the comments of each page.", { option: "comments" });
+    }
+    if (options.comments && options.raster) {
+      throw new OPFRenderError("invalid-conversion-option", "comments applies to a vector PDF, not to raster: true.", { option: "comments" });
+    }
     if (options.raster !== true) return vectorPdf(pdfInputs, options);
 
     const { PDFDocument } = await hostOf(options).pdfLib();
@@ -117,6 +123,7 @@ export function rasterOutput(hostOf) {
       serifFamily: options.serifFamily,
       background: options.background,
       metadata: options.metadata,
+      comments: options.comments,
       tagged: options.tagged,
       compress: options.compress,
       strict: options.strict === true,
