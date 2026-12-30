@@ -19,7 +19,7 @@ const unescape = text => text.replace(/&(?:#(\d+)|#x([\da-f]+)|(amp|lt|gt|quot|a
 // Whether the chart draws a line of its own at `value` of an axis: a gridline (`grid`), or the other axis, which crosses at zero or the end nearest to it.
 const onChartLine = (value, axis, grid) => {
   if (!axis) return false;
-  const steps = (value - axis.min) / axis.majorUnit;
+  const steps = axis.log ? Math.log10(value / axis.min) / Math.log10(axis.majorUnit) : (value - axis.min) / axis.majorUnit;
   return value === Math.min(axis.max, Math.max(axis.min, 0)) || (grid === true && Math.abs(steps - Math.round(steps)) < 1e-6);
 };
 
@@ -208,16 +208,17 @@ function plotOf(xml, frame) {
 function readLine(shape, plot, axis, upright, stated) {
   const {min, max} = axis, span = max - min;
   if (!shape?.box || !plot || !(span > 0)) return stated;
-  const [x, y, cx, cy] = shape.box, share = upright ? (x + cx / 2 - plot.x) / plot.width : 1 - (y + cy / 2 - plot.y) / plot.height, value = min + share * span, near = other => Math.abs(value - other) <= span * 0.003;
-  if (near(stated ?? (min + max) / 2)) return stated;
-  if (near((min + max) / 2)) return undefined;
+  const [x, y, cx, cy] = shape.box, share = upright ? (x + cx / 2 - plot.x) / plot.width : 1 - (y + cy / 2 - plot.y) / plot.height, value = axis.log ? min * (max / min) ** share : min + share * span, near = other => axis.log ? other > 0 && Math.abs(Math.log(value / other)) <= Math.log(max / min) * 0.003 : Math.abs(value - other) <= span * 0.003;
+  const middle = axis.log ? Math.sqrt(min * max) : (min + max) / 2;
+  if (near(stated ?? middle)) return stated;
+  if (near(middle)) return undefined;
   const step = 10 ** Math.floor(Math.log10(span / 200));
   return Number((Math.round(value / step) * step).toPrecision(12));
 }
 
 function readQuadrants(shapes, plot, xml, stated) {
   if (!shapes.has('quadrant x') && !shapes.has('quadrant y')) return undefined;
-  const axes = [...xml.matchAll(/<c:valAx>[\s\S]*?<\/c:valAx>/g)].map(match => match[0]), axis = side => { const part = axes.find(entry => side.test(entry)); return {min: number(part, 'min'), max: number(part, 'max')}; };
+  const axes = [...xml.matchAll(/<c:valAx>[\s\S]*?<\/c:valAx>/g)].map(match => match[0]), axis = side => { const part = axes.find(entry => side.test(entry)); return {min: number(part, 'min'), max: number(part, 'max'), log: /<c:logBase\b/.test(part ?? '')}; };
   const x = readLine(shapes.get('quadrant x'), plot, axis(/<c:axPos val="[bt]"/), true, stated?.x), y = readLine(shapes.get('quadrant y'), plot, axis(/<c:axPos val="[lr]"/), false, stated?.y);
   const shown = [1, 2, 3, 4].map(index => shapes.get(`quadrant name ${index}`)?.text ?? ''), before = [0, 1, 2, 3].map(index => stated?.names?.[index]?.trim() ?? '');
   const names = shown.every((name, index) => name === before[index]) ? stated?.names : shown.some(Boolean) ? shown : undefined;

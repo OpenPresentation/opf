@@ -5,6 +5,7 @@
 // (chartSeriesColors), so palettes, legends, labels and contrast treat both alike. What a type cannot show is dropped here and reported by
 // chartStyleAdaptations, which resolveChartOptions adds to its `chart-option-adapted` findings.
 
+import type { ChartTrendline } from './chart-trendlines.js';
 import { chartAxisLimits, chartSeriesEntries, type ChartAxisName } from './chart-series.js';
 
 const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -48,6 +49,7 @@ export interface ChartSeriesStyle {
   hollow?: true;
   opacity?: number;
   dataLabels?: { fontSize?: number; color?: string; chip?: string };
+  trendline?: ChartTrendline;
 }
 
 const lineStyle = (value: unknown): ChartLineStyle | false | undefined => {
@@ -58,7 +60,7 @@ const lineStyle = (value: unknown): ChartLineStyle | false | undefined => {
   return { ...(text(value.color) ? { color: value.color } : {}), ...(positive(value.width) ? { width: value.width } : {}), ...(text(value.dash) ? { dash: value.dash } : {}) };
 };
 
-const CATEGORY = /^(?:(?:(?:100pct-)?stacked-)?(?:column|bar|area)|(?:stacked-)?line(?:-with-markers)?|combo)$/;
+const CATEGORY = /^(?:(?:(?:100pct-)?stacked-)?(?:column|bar|area)|(?:(?:100pct-)?stacked-)?line(?:-with-markers)?|combo)$/;
 const XY = /^(?:scatter(?:-straight-lines(?:-with-markers)?)?|bubble)$/;
 
 /** Whether a chart type takes `axes` and `series` (OPF 0.40). */
@@ -76,6 +78,14 @@ export function chartAxisStyle(chart: unknown, axis: ChartAxisName): ChartAxisSt
   };
 }
 
+// OPF 0.41: the types whose number axis can count in powers of ten: marks that stand on their own, not on one another.
+const LOG = /^(?:column|bar|line(?:-with-markers)?)$/;
+/** Whether a chart asks for an axis in powers of ten (`axes.<axis>.scale: "log"`) that its type can have. Its data decides the rest. */
+export function chartAxisLogged(chart: unknown, axis: ChartAxisName): boolean {
+  const type = typeOf(chart), stated = record(chart) && record(chart.axes) ? chart.axes[axis] : undefined;
+  return record(stated) && stated.scale === 'log' && (XY.test(type) ? axis !== 'secondary' : LOG.test(type) && axis === 'value');
+}
+
 /** The size of an axis's labels in slide pixels: their own, or the chart text's (`fontPx`); 0 where the axis has none. `scale` is slide pixels per reference pixel. */
 export function chartAxisFontPx(chart: unknown, axis: ChartAxisName, fontPx: number, scale: number): number {
   const labels = chartAxisStyle(chart, axis)?.labels;
@@ -85,7 +95,7 @@ export function chartAxisFontPx(chart: unknown, axis: ChartAxisName, fontPx: num
 /** Whether a chart asks for its value axis: anything it draws there (gridlines, numbers, a line) is stated. */
 export function chartValueAxisAsked(chart: unknown): boolean {
   const style = chartAxisStyle(chart, 'value');
-  return Boolean(style && (style.gridlines || style.labels || style.line || style.step !== undefined));
+  return chartAxisLogged(chart, 'value') || Boolean(style && (style.gridlines || style.labels || style.line || style.step !== undefined));
 }
 
 /** The axis over the data (`dataMin` to `dataMax`) in the steps the chart states; undefined without one, or for one that draws too many numbers. `fitted` is the axis chosen without a step, which says whether zero stays on it. */
@@ -169,12 +179,13 @@ export function chartSeriesStyles(chart: unknown, names: readonly string[], cate
     const role = chartSeriesRole(chart, name, names), joined = role === 'line', stroke = lineStyle(entry.stroke), labels = entry.dataLabels;
     const from = text(entry.forecastFrom) && (joined || role === 'bar') ? rows.indexOf(entry.forecastFrom) : -1;
     const mark = typeof entry.marker === 'string' ? { shape: entry.marker } : record(entry.marker) ? entry.marker : undefined;
-    const points = joined || role === 'point';
+    const points = joined || role === 'point', trendline = trendlineOf(chart, type, entry.trendline);
     return {
       role,
+      ...(trendline ? { trendline } : {}),
       ...(stroke === undefined || (role === 'point' && !/lines/.test(type)) ? {} : { stroke }),
       ...(from >= 0 ? { forecastFrom: from } : {}),
-      ...(entry.curve === 'smooth' && joined && !XY.test(type) ? { smooth: true as const } : {}),
+      ...(entry.curve === 'smooth' && joined ? { smooth: true as const } : {}),
       ...(mark && points ? { marker: { shape: (['none', 'square', 'diamond'].includes(mark.shape as string) ? mark.shape : 'circle') as 'circle', ...(positive(mark.size) ? { size: Math.round(mark.size) } : {}), ...(text(mark.fill) ? { fill: mark.fill } : {}) } } : {}),
       ...(entry.fill === 'none' && !points ? { hollow: true as const } : {}),
       ...(typeof entry.opacity === 'number' && entry.opacity >= 0 && entry.opacity < 1 ? { opacity: entry.opacity } : {}),
@@ -183,7 +194,23 @@ export function chartSeriesStyles(chart: unknown, names: readonly string[], cate
   });
 }
 
-const AXIS_LOOKS = ['gridlines', 'labels', 'step', 'line'], SERIES_LOOKS = ['stroke', 'forecastFrom', 'curve', 'marker', 'fill', 'opacity', 'dataLabels'];
+const TRENDS: readonly string[] = ['linear', 'exponential', 'logarithmic', 'polynomial', 'power', 'moving-average'];
+// OPF 0.41: the types whose series can take a trendline: marks that stand on their own, not on one another.
+const TREND = /^(?:column|bar|line(?:-with-markers)?|area|combo)$/;
+/** Whether the series of a chart can take a trendline of their own. */
+export const chartTakesTrendline = (chart: unknown): boolean => record(chart) && takesTrendline(chart, typeOf(chart));
+const takesTrendline = (chart: Record<string, unknown>, type: string): boolean => (TREND.test(type) || XY.test(type)) && !(type === 'combo' && record(chart.bars) && chart.bars.grouping === 'stacked');
+function trendlineOf(chart: unknown, type: string, value: unknown): ChartTrendline | undefined {
+  const stated = typeof value === 'string' ? { type: value } : value;
+  if (!record(chart) || !record(stated) || !TRENDS.includes(stated.type as string) || !takesTrendline(chart, type)) return undefined;
+  const kind = stated.type as ChartTrendline['type'], stroke = lineStyle((stated as { stroke?: unknown }).stroke), { order, period, forward, backward } = stated as Record<string, unknown>;
+  return {
+    type: kind, ...(kind === 'polynomial' ? { order: positive(order) ? Math.min(6, Math.max(2, Math.round(order))) : 2 } : {}), ...(kind === 'moving-average' ? { period: positive(period) ? Math.max(2, Math.round(period)) : 2 } : {}),
+    ...(XY.test(type) && kind !== 'moving-average' ? { ...(positive(forward) ? { forward } : {}), ...(positive(backward) ? { backward } : {}) } : {}), ...(stroke === undefined ? {} : { stroke }),
+  };
+}
+
+const AXIS_LOOKS = ['gridlines', 'labels', 'step', 'line', 'scale'], SERIES_LOOKS = ['trendline', 'stroke', 'forecastFrom', 'curve', 'marker', 'fill', 'opacity', 'dataLabels'];
 /** What of `axes` and `series` a chart's type cannot show: the option and why, for the `chart-option-adapted` finding. */
 export function chartStyleAdaptations(chart: unknown): { option: string; message: string }[] {
   if (!record(chart)) return [];
@@ -196,6 +223,10 @@ export function chartStyleAdaptations(chart: unknown): { option: string; message
     if (Array.isArray(chart.series)) chart.series.forEach((entry, index) => { for (const key of looks(entry, SERIES_LOOKS)) say(`series.${index}.${key}`, `A '${type}' chart takes no series looks (${only}); ${key} is ignored.`); });
     return out;
   }
+  for (const [name, axis] of Object.entries(axes)) if (record(axis) && axis.scale === 'log') {
+    if (!chartAxisLogged(chart, name as ChartAxisName)) say(`axes.${name}.scale`, name === 'category' ? `The category axis of a '${type}' chart carries names, not numbers; axes.category.scale is ignored.` : `The ${name} axis of a '${type}' chart cannot count in powers of ten (the column, bar, line, scatter and bubble types can); scale is ignored.`);
+    else if (axis.step !== undefined) say(`axes.${name}.step`, 'An axis with scale "log" counts in powers of ten; step is ignored.');
+  }
   if (record(chart.axes)) {
     const second = looks(axes.secondary, AXIS_LOOKS);
     if (type !== 'combo') for (const key of second) say(`axes.secondary.${key}`, `Only a 'combo' chart has a second value axis; ${key} is ignored on a '${type}' chart.`);
@@ -205,7 +236,12 @@ export function chartStyleAdaptations(chart: unknown): { option: string; message
   if (Array.isArray(chart.series)) chart.series.forEach((entry, index) => {
     if (!record(entry) || !text(entry.name)) return;
     const role = chartSeriesRole(chart, entry.name), at = (key: string) => `series.${index}.${key}`, joined = role === 'line', named = `the series '${entry.name}'`;
-    if (entry.curve === 'smooth' && !(joined && !XY.test(type))) say(at('curve'), `Only a line series over categories can be smooth; ${named} keeps straight lines.`);
+    if (entry.curve === 'smooth' && !joined) say(at('curve'), `Only a series drawn as a line can be smooth; curve is ignored on ${named}.`);
+    if (entry.trendline !== undefined) {
+      const trend = record(entry.trendline) ? entry.trendline : {};
+      if (!takesTrendline(chart, type)) say(at('trendline'), `A trendline needs series that do not stand on one another (column, bar, line, area, combo, scatter and bubble charts); it is ignored on ${named}.`);
+      else if (!XY.test(type)) for (const key of ['forward', 'backward']) if (trend[key] !== undefined) say(at(`trendline.${key}`), `Only scatter and bubble charts have an axis a trendline can run on along; ${key} is ignored on ${named}.`);
+    }
     if (entry.forecastFrom !== undefined && !joined && role !== 'bar') say(at('forecastFrom'), `Only line and bar series over categories draw a forecast part; forecastFrom is ignored on ${named}.`);
     if (entry.marker !== undefined && !joined && role !== 'point') say(at('marker'), `Only line and scatter series have markers; marker is ignored on ${named}.`);
     if (entry.fill !== undefined && joined) say(at('fill'), `A line has no fill: set the color of ${named} with stroke.color.`);

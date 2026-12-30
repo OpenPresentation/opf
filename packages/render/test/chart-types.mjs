@@ -11,9 +11,9 @@ const AXIS=resolvePresentation({slides:[{chart:{type:'column',data:{columns:['A'
 // FA-15: combo (clustered columns with line series) is a classic construct too: one barChart and one lineChart per value axis.
 // FR-07: bullet (bands, a thin measure bar and a target tick per row) is its own construct (test/fr-07-bands-bullet.mjs).
 // OPF 0.40: pictogram (rows of icons) is tested in test/chart-pictogram.mjs, radial-bar (rings) in test/chart-radial.mjs.
-const CLASSIC=['pictogram','radial-bar','bullet','combo','column','stacked-column','100pct-stacked-column','bar','stacked-bar','100pct-stacked-bar','line','line-with-markers','stacked-line','stacked-line-with-markers','area','stacked-area','100pct-stacked-area','pie','doughnut','scatter','scatter-straight-lines','scatter-straight-lines-with-markers','bubble','stock','radar','radar-with-markers','filled-radar'];
+const CLASSIC=['pictogram','radial-bar','bullet','combo','column','stacked-column','100pct-stacked-column','bar','stacked-bar','100pct-stacked-bar','line','line-with-markers','stacked-line','stacked-line-with-markers','100pct-stacked-line','100pct-stacked-line-with-markers','area','stacked-area','100pct-stacked-area','pie','doughnut','scatter','scatter-straight-lines','scatter-straight-lines-with-markers','bubble','stock','radar','radar-with-markers','filled-radar'];
 const CHARTEX=['treemap','sunburst','histogram','pareto','box-and-whisker','waterfall','funnel','world'];
-assert.deepEqual(Object.keys(CHART_TYPES).sort(),[...CLASSIC,...CHARTEX].sort(),'35 kept chart type ids');
+assert.deepEqual(Object.keys(CHART_TYPES).sort(),[...CLASSIC,...CHARTEX].sort(),'37 kept chart type ids');
 for(const id of Object.keys(CHART_TYPES))assert.equal(resolveChartType(id),id);
 assert.equal(resolveChartType('donut'),null,'OPF 0.15 removed the donut alias: only doughnut is a chart type');
 assert.equal(resolveChartType(' Stacked-Column '),'stacked-column');
@@ -98,7 +98,7 @@ assert.deepEqual(niceScale(-0.2,1,10,{percent:true}).min,-1);
 checks++;
 
 // Lines: markers only for the -with-markers ids, and on a value alone between blanks (#1306: the third series' first); stacked lines plot cumulative totals.
-for(const [id,markers] of [['line',false],['line-with-markers',true],['stacked-line',false],['stacked-line-with-markers',true]]){
+for(const [id,markers] of [['line',false],['line-with-markers',true],['stacked-line',false],['stacked-line-with-markers',true],['100pct-stacked-line',false],['100pct-stacked-line-with-markers',true]]){
   const svg=render(id);
   assert.equal(marks(svg,'circle',point).length,markers?11:1,`${id}: markers`);
   // LH-105: three series are named at their line ends instead of a legend: one line per series, no legend keys.

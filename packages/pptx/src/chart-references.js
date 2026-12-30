@@ -721,7 +721,7 @@ function overlayOfficeHash(doc, frame, members, value) {
   const axes = [];
   for (const axis of arr(plot['c:valAx'])) {
     const scale = axis?.['c:scaling'];
-    if (!scale || Object.keys(scale).filter(k => k !== '#text').sort().join() !== 'c:max,c:min,c:orientation') return;
+    if (!scale || Object.keys(scale).filter(k => k !== '#text' && k !== 'c:logBase').sort().join() !== 'c:max,c:min,c:orientation') return;
     if (Object.hasOwn(scale, '#text')) {
       if (scale['#text'] !== '  ') return;
       axes.push(axis);

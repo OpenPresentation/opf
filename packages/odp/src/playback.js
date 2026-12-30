@@ -7,6 +7,8 @@ const seconds = (value) => String(Number(value.toFixed(3)));
 // Each arrives from the end edge: from the right, and from the left in a right-to-left deck.
 const TRANSITIONS = {
   fade: () => ({ 'smil:type': 'fade', 'smil:subtype': 'crossfade' }),
+  // OpenDocument has no Morph.
+  morph: () => ({ 'smil:type': 'fade', 'smil:subtype': 'crossfade' }),
   push: (rtl) => ({ 'smil:type': 'pushWipe', 'smil:subtype': rtl ? 'fromLeft' : 'fromRight' }),
   cover: (rtl) => ({ 'smil:type': 'slideWipe', 'smil:subtype': rtl ? 'fromLeft' : 'fromRight' }),
   wipe: (rtl) => ({ 'smil:type': 'barWipe', 'smil:subtype': 'leftToRight', 'smil:direction': rtl ? undefined : 'reverse' }),

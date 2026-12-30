@@ -9,6 +9,7 @@ import {REVEAL_DURATION, stepTimes} from '@openpresentation/opf';
 
 const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const P14 = 'http://schemas.microsoft.com/office/powerpoint/2010/main';
+const P159 = 'http://schemas.microsoft.com/office/powerpoint/2015/09/main';
 const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006';
 const escape = text => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const u32 = (bytes, at) => ((bytes[at] << 24) | (bytes[at + 1] << 16) | (bytes[at + 2] << 8) | bytes[at + 3]) >>> 0;
@@ -57,12 +58,14 @@ const TRANSITIONS = {fade: () => '<p:fade/>', push: dir => `<p:push dir="${dir}"
  * `{type, duration}`. A length in milliseconds is a PowerPoint 2010 attribute, so older readers get the nearest named speed.
  */
 export function transitionXml({advance, transition, rtl = false}) {
-  const milliseconds = advance?.on === 'click' ? undefined : advance?.milliseconds, draw = TRANSITIONS[transition?.type];
+  const milliseconds = advance?.on === 'click' ? undefined : advance?.milliseconds, draw = TRANSITIONS[transition?.type === 'morph' ? 'fade' : transition?.type];
   const timed = Number.isFinite(milliseconds);
   if (!draw && !timed) return '';
   const attributes = `${timed && advance.on === 'time' ? ' advClick="0"' : ''}${timed ? ` advTm="${Math.max(0, Math.round(milliseconds))}"` : ''}`;
   if (!draw) return `<p:transition${attributes}/>`;
   const length = Math.round(transition.duration * 1000), speed = length <= 500 ? 'fast' : length <= 1000 ? 'med' : 'slow', body = draw(rtl ? 'r' : 'l');
+  // PowerPoint 2019 and later play a Morph; the others the fade beside it.
+  if (transition.type === 'morph') return `<mc:AlternateContent xmlns:mc="${MC}"><mc:Choice xmlns:p159="${P159}" Requires="p159"><p:transition spd="${speed}" xmlns:p14="${P14}" p14:dur="${length}"${attributes}><p159:morph option="byObject"/></p:transition></mc:Choice><mc:Fallback><p:transition spd="${speed}"${attributes}>${body}</p:transition></mc:Fallback></mc:AlternateContent>`;
   return `<mc:AlternateContent xmlns:mc="${MC}"><mc:Choice xmlns:p14="${P14}" Requires="p14"><p:transition spd="${speed}" p14:dur="${length}"${attributes}>${body}</p:transition></mc:Choice><mc:Fallback><p:transition spd="${speed}"${attributes}>${body}</p:transition></mc:Fallback></mc:AlternateContent>`;
 }
 
@@ -157,7 +160,7 @@ export function readPlayback(xml) {
   const element = /<p:transition\b([^>]*?)(?:\/>|>([\s\S]*?)<\/p:transition>)/.exec(xml);
   if (!element) return {};
   const [, attributes, body = ''] = element, attribute = name => new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(attributes)?.[1];
-  const named = /<(?:\w+:)?(\w+)\b/.exec(body)?.[1], own = /<p:(fade|push|wipe|cover)\b/, second = /<mc:Fallback\b[^>]*>\s*<p:transition\b[^>]*>([\s\S]*?)<\/p:transition>/.exec(xml)?.[1];
+  const named = /<(?:\w+:)?(\w+)\b/.exec(body)?.[1], own = /<p(?:159)?:(fade|push|wipe|cover|morph)\b/, second = /<mc:Fallback\b[^>]*>\s*<p:transition\b[^>]*>([\s\S]*?)<\/p:transition>/.exec(xml)?.[1];
   // A plain cut is what a slide without a transition does.
   const type = (own.exec(body) ?? own.exec(second ?? ''))?.[1], changed = named !== undefined && named !== type && !(named === 'cut' && !/thruBlk="(?:1|true)"/.test(body)) ? named : undefined;
   const time = Number(attribute('advTm')), length = Number(attribute('p14:dur')) || {fast: 500, med: 750, slow: 1000}[attribute('spd') ?? 'fast'];

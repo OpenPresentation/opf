@@ -153,11 +153,19 @@ function luminanceHex({l, saturation, direction}) {
   const chroma = (1 - Math.abs(2 * l - 1)) * saturation;
   return '#' + direction.map(c => Math.round(clamp(l + c * chroma) * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
 }
+// A tint mixes white into the color and a shade black, both in linear light, as PowerPoint draws them (4F81BD: tint 40% D0D8E8, shade 50% 385D8A).
+const linearMix = (hex, share, white) => [1, 3, 5].map(at => {
+  const value = Number.parseInt(hex.slice(at, at + 2), 16) / 255, linear = (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4) * share + white;
+  return Math.round((linear <= 0.0031308 ? linear * 12.92 : 1.055 * linear ** (1 / 2.4) - 0.055) * 255).toString(16).padStart(2, '0').toUpperCase();
+}).join('');
+
 export function readBackgroundColor(node, context = {}, seen = new Set()) {
   const kinds = ['a:srgbClr', 'a:sysClr', 'a:schemeClr'].filter(k => node?.[k]);
   if (kinds.length !== 1) return null;
+  // OPF 0.41: a table's import reads tints and shades (`tints`), which PowerPoint's table styles are made of.
+  const known = name => transformNames.has(name) || context.tints === true && (name === 'a:tint' || name === 'a:shade');
   const kind = kinds[0], c = node[kind];
-  if (Array.isArray(c) || Object.keys(c).some(k => !['val', 'lastClr'].includes(k) && !transformNames.has(k))) return null;
+  if (Array.isArray(c) || Object.keys(c).some(k => !['val', 'lastClr'].includes(k) && !known(k))) return null;
   const entries = Object.entries(c).filter(([key]) => key.startsWith('a:'));
   // A parser without the order symbol still lists different transforms in the order the file has them; it groups a repeated one into an
   // array, whose place among the others is lost, so that is never guessed.
@@ -178,9 +186,9 @@ export function readBackgroundColor(node, context = {}, seen = new Set()) {
   }
   if (!resolved) return null;
   let alpha = resolved.alpha;
-  const luminance = {...(resolved.luminance ?? luminanceColor(resolved.hex.slice(1)))};
+  let luminance = {...(resolved.luminance ?? luminanceColor(resolved.hex.slice(1)))};
   for (const [name, attributes] of transforms) {
-    if (!transformNames.has(name) || !attributes || Object.keys(attributes).some(key => key !== 'val')) return null;
+    if (!known(name) || !attributes || Object.keys(attributes).some(key => key !== 'val')) return null;
     const raw = attributes.val;
     if (!/^[+-]?\d+$/.test(raw ?? '')) return null;
     const value = Number(raw) / 100000;
@@ -193,6 +201,10 @@ export function readBackgroundColor(node, context = {}, seen = new Set()) {
     if ((name === 'a:alpha' || name === 'a:lum') && (value < 0 || value > 1)) return null;
     if ((name === 'a:alphaMod' || name === 'a:satMod') && value < 0) return null;
     if (name === 'a:alphaOff' && Math.abs(value) > 1) return null;
+    if (name === 'a:tint' || name === 'a:shade') {
+      if (value < 0 || value > 1) return null;
+      luminance = luminanceColor(linearMix(luminanceHex(luminance), value, name === 'a:tint' ? 1 - value : 0));
+    }
     if (name === 'a:alpha') alpha = value;
     if (name === 'a:alphaMod') alpha = clamp(alpha * value);
     if (name === 'a:alphaOff') alpha = clamp(alpha + value);

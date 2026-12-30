@@ -31,7 +31,7 @@ export function toReveal(presentation: Presentation | Record<string, unknown>, o
   } satisfies Tool, "toReveal");
 }
 
-const TRANSITIONS: Record<string, string> = { fade: "fade", push: "slide", wipe: "slide", cover: "slide" };
+const TRANSITIONS: Record<string, string> = { fade: "fade", morph: "fade", push: "slide", wipe: "slide", cover: "slide" };
 const attribute = (text: string): string => escapeHtml(text).replaceAll('"', "&quot;");
 
 function write(deck: Composed, kept: { deck: Obj; slides: (Obj | undefined)[] }, path: string | undefined): string {

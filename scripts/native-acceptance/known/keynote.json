@@ -987,7 +987,7 @@
       "id": "kn-stacked-lines",
       "title": "Stacked lines",
       "feature": "charts",
-      "sees": "Drawn unstacked (values 18 to 55 where the preview stacks to 122)",
+      "sees": "Drawn unstacked (values 18 to 55 where the preview stacks to 122). 100% stacked lines are not drawn at all: only the axes are left",
       "workaround": "Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart",
       "workaroundTried": null,
       "whose": "application",
@@ -1000,6 +1000,14 @@
         {
           "deck": "m-charts",
           "slide": 4
+        },
+        {
+          "deck": "coverage-chart-lines",
+          "slide": 1
+        },
+        {
+          "deck": "coverage-chart-lines",
+          "slide": 2
         }
       ],
       "warning": "Stacked Line charts aren't supported and were converted to regular Line chart type.",
@@ -4259,7 +4267,7 @@
     {
       "id": "kn-stock-as-lines",
       "title": "Stock chart imported as lines",
-      "sees": "Keynote changes the native stock chart into four line series. The high-low lines and candle bodies are lost.",
+      "sees": "Keynote changes the native stock chart into four line series. The high-low lines and candle bodies are lost. One without an opening price becomes three.",
       "feature": "charts",
       "grade": "wrong",
       "where": [
@@ -4274,6 +4282,10 @@
         {
           "deck": "example-884288c2b7be90baf8766e3d",
           "slide": 2
+        },
+        {
+          "deck": "coverage-chart-lines",
+          "slide": 3
         }
       ],
       "workaround": "Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart",
@@ -4419,6 +4431,10 @@
         {
           "deck": "coverage-charts",
           "slide": 29
+        },
+        {
+          "deck": "coverage-chart-lines",
+          "slide": 4
         }
       ],
       "firstSeen": {
@@ -5089,6 +5105,145 @@
       "skill": true,
       "status": "open",
       "note": "In the normal file the fraction on coverage-text 43 is only larger, and on 44 it touches the lines around it. With `--reader keynote` a line with a fraction is a picture since 0.40.1 (opf#2042), and both slides are right."
+    },
+    {
+      "id": "kn-trendline-forecast",
+      "title": "Trendline that runs on past the points (`forward`, `backward`)",
+      "feature": "charts",
+      "sees": "The line ends at the first and the last point; the part before and after them is missing",
+      "workaround": "Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart",
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "coverage-chart-lines",
+          "slide": 11
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": true,
+      "status": "open",
+      "note": "The other trendlines (linear, curves, moving average) are drawn and look right."
+    },
+    {
+      "id": "kn-trendline-grouped",
+      "title": "Trendlines on bars or columns of several series",
+      "feature": "charts",
+      "sees": "Each line stands on its own series' bars, half a bar (about 14 points) from the middle of the group, where PowerPoint and the preview draw it",
+      "workaround": "Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart",
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-chart-lines",
+          "slide": 12
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": true,
+      "status": "open"
+    },
+    {
+      "id": "kn-advance-early",
+      "title": "Slides that move on by themselves (`advance` with a time)",
+      "feature": "furniture",
+      "sees": "Each time is one slide too early: the time of slide 3 is set on slide 2, and the time of the first slide is lost. PowerPoint keeps the times on their slides",
+      "workaround": "Set the times again in Keynote, or export the deck as a video (`.mp4`)",
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "coverage-playback",
+          "slide": 1
+        },
+        {
+          "deck": "coverage-playback",
+          "slide": 3
+        },
+        {
+          "deck": "coverage-playback",
+          "slide": 5
+        },
+        {
+          "deck": "coverage-playback",
+          "slide": 9
+        },
+        {
+          "deck": "coverage-playback",
+          "slide": 20
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": true,
+      "status": "open",
+      "note": "Read from Keynote's transition settings and from the PPTX it writes, not from a played show. The normal file and the one of `--reader keynote` are alike."
+    },
+    {
+      "id": "kn-transition-length",
+      "title": "Length of a slide transition",
+      "feature": "furniture",
+      "sees": "Some lengths change: a push of 0.6 or 0.8 seconds takes 1 second, a morph of 2 seconds 1.2. The kind of transition is right, and a morph is a Magic Move",
+      "workaround": "Set the length again in Keynote",
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-playback",
+          "slide": 2
+        },
+        {
+          "deck": "coverage-playback",
+          "slide": 6
+        },
+        {
+          "deck": "coverage-playback",
+          "slide": 7
+        },
+        {
+          "deck": "coverage-playback",
+          "slide": 23
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": true,
+      "status": "open",
+      "note": "After a save as .key and an export to PowerPoint the morph is still a morph."
     }
   ]
 }

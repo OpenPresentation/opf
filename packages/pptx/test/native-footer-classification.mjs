@@ -136,6 +136,11 @@ for (const [index, fixture] of manifest.fixtures.entries()) {
   expected.slides[5].blocks[0].list = [long[0].text, second[0].text, {text: third.text, description: description.text}];
   expected.slides[6].blocks = [{type: 'text', text: lines(6)[0]}, {type: 'metric', metric: {value: '24', label: 'teams in the pilot'}}];
   for (const slide of [8, 13, 14, 15]) for (const block of expected.slides[slide].blocks) if (block.type === 'text') block.text = block.text[0].text;
+  // OPF 0.41: the line between two rows is one line, as PowerPoint draws it: the 3 points below the first row are also the next row's top.
+  for (const slide of [11, 12]) for (const cell of expected.slides[slide].blocks[0].table.rows[0]) {
+    assert.equal(cell.style.borders.top.width, 12700 / 9525);
+    cell.style.borders.top.width = 4;
+  }
   assert.deepEqual(current.document, expected, 'Only literal-block removal and footer addition differ from the same-final-runtime diagnostic control');
   assert.deepEqual(current.issues, before[index].issues, 'All twenty ordered diagnostics remain exact, including the K11 paint finding');
   assert.equal(current.issues.length, 20);

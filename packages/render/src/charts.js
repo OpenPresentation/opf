@@ -4,7 +4,7 @@
 // The table below is carried here so the preview stays synchronous and self-contained; test/chart-catalog.mjs checks it
 // against core's CHART_TYPES. Each type renders the construct PowerPoint shows for the exported chart; any other value
 // returns null so the caller keeps its legacy single-series preview.
-import { minFontPx, CHART_FILLED_RADAR_OPACITY, chartAreaLabels, chartBoxStatistics, chartAreaLabelSpans, chartComboLabels, chartHighlightContextColors, chartMapPlan, chartMapRegionPath, CHART_ERROR_BAR_CAP, CHART_STOCK_GAP_WIDTH, CHART_STOCK_WICK_WIDTH, chartSunburstHole, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartErrorBarColor, chartErrorBarExtents, resolveChartColors, CHART_CONNECTED_MARKER_SIZE, chartBubbleRadii, CHART_BUBBLE_OPACITY, CHART_BUBBLE_MUTED_OPACITY, chartAxisFraction as axisFraction, chartAxisScale as composedScale, chartBarGeometry, chartBarSeriesOffset, chartDrawPlan, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, histogramBins, paretoPlan, scottBinCount, chartWaterfallColors, waterfallLabelText, markLabelColor, funnelLabelColor, funnelLabelContrastDiagnostic, funnelStepColors, chartEmphasisColors, chartSeriesLabelColor, chartContextColors, chartFocusContextColors, chartSeriesStrokes, chartHighlightColors, chartHighlightAuthored, chartHighlightScheme, chartColorsAsWritten, funnelPointColorCount, categoryLabelEnd, categoryLabelLines, categoryLabelWidth, chartHighlightMarks, chartLabelMarks, chartLayerDataLabels, chartNumber, chartValueAxisHidden, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette as coreChartSeriesPalette, chartTextSize, CHART_MAX_INTERVALS, chartIntervalsFor, formatDataNumber, groupNumber, groupsAxisTicks, groupsDataRange, groupsThousands, maxIntervalsFor, niceScale, stackCategoryValues, waterfallSteps, numberFormatError, resolveChartData, resolveTextStyle, textColorForFill, textWidthMeasurer, formatNumber, formatPercentNumber, chartNumberLanguage, chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_BAR_SHARE, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX, hairlineColor, chartTextColor as coreChartTextColor, RADIAL_BAR_SWEEP, radialBarLabel, CHART_COMPARISON_ARROW, quadrantNameOpacity, chartSeriesColors, pictogramIconShare, PICTOGRAM_NAME_GAP, metricGaugeTrackFill, colorContrast, chartBarCorner, chartBarGapWidth, chartBarGrouping, chartBarRadius, chartSliceForm, chartSliceRadius, CHART_PULLED_SLICE } from "@openpresentation/opf/composition";
+import { CHART_TRENDLINE_WIDTH, chartTrendlinePoints, minFontPx, CHART_FILLED_RADAR_OPACITY, chartAreaLabels, chartBoxStatistics, chartAreaLabelSpans, chartComboLabels, chartHighlightContextColors, chartMapPlan, chartMapRegionPath, CHART_ERROR_BAR_CAP, CHART_STOCK_CLOSE_WIDTH, CHART_STOCK_GAP_WIDTH, CHART_STOCK_WICK_WIDTH, chartSunburstHole, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartErrorBarColor, chartErrorBarExtents, resolveChartColors, CHART_CONNECTED_MARKER_SIZE, chartBubbleRadii, CHART_BUBBLE_OPACITY, CHART_BUBBLE_MUTED_OPACITY, chartAxisFraction as axisFraction, chartAxisScale as composedScale, chartBarGeometry, chartBarSeriesOffset, chartDrawPlan, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, histogramBins, paretoPlan, scottBinCount, chartWaterfallColors, waterfallLabelText, markLabelColor, funnelLabelColor, funnelLabelContrastDiagnostic, funnelStepColors, chartEmphasisColors, chartSeriesLabelColor, chartContextColors, chartFocusContextColors, chartSeriesStrokes, chartHighlightColors, chartHighlightAuthored, chartHighlightScheme, chartColorsAsWritten, funnelPointColorCount, categoryLabelEnd, categoryLabelLines, categoryLabelWidth, chartHighlightMarks, chartLabelMarks, chartLayerDataLabels, chartNumber, chartValueAxisHidden, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette as coreChartSeriesPalette, chartTextSize, CHART_MAX_INTERVALS, chartIntervalsFor, formatDataNumber, groupNumber, groupsAxisTicks, groupsDataRange, groupsThousands, maxIntervalsFor, niceScale, stackCategoryValues, waterfallSteps, numberFormatError, resolveChartData, resolveTextStyle, textColorForFill, textWidthMeasurer, formatNumber, formatPercentNumber, chartNumberLanguage, chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_BAR_SHARE, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX, hairlineColor, chartTextColor as coreChartTextColor, RADIAL_BAR_SWEEP, radialBarLabel, CHART_COMPARISON_ARROW, quadrantNameOpacity, chartSeriesColors, pictogramIconShare, PICTOGRAM_NAME_GAP, metricGaugeTrackFill, colorContrast, chartBarCorner, chartBarGapWidth, chartBarGrouping, chartBarRadius, chartSliceForm, chartSliceRadius, CHART_PULLED_SLICE } from "@openpresentation/opf/composition";
 import { CHART_MARKER_RADIUS, axisLine, axisText, drawMarker, drawSeriesLine, gridline, legendLook, markerRadius, resolveChartStyle, seenColor, shapePaint, showsMarkers, withSeriesLabels } from "./chart-style.js";
 import { PRESET_DASHES } from "./shapes.js";
 import { drawAxisTitles, labelStyleOf, drawBarLabel, drawCenteredLabel, drawCrossedLabels, drawPointLabel, drawSliceLabel, labelFill, labelString, outsideLabelReserve, reportOptionDiagnostics, reserveAxisTitles, resolveOptions } from "./chart-options.js";
@@ -169,6 +169,8 @@ export const CHART_TYPES = Object.freeze({
   "line-with-markers": line("standard", true),
   "stacked-line": line("stacked", false),
   "stacked-line-with-markers": line("stacked", true),
+  "100pct-stacked-line": line("percentStacked", false),
+  "100pct-stacked-line-with-markers": line("percentStacked", true),
   area: area("standard"),
   "stacked-area": area("stacked"),
   "100pct-stacked-area": area("percentStacked"),
@@ -583,7 +585,7 @@ function dataGroup(c, format, values, options) {
 // RR-54: a formatted horizontal axis (horizontal bars, the scatter X axis) can have end tick labels far wider than the margin the layout
 // leaves beside the plot (a General label is a few characters, a long format code is not). Pull the plot in until the first and
 // last labels, centered on their ticks, stay inside the chart, and lay the ticks out again for the new width. Only formatted axes and
-// axes with grouped thousands (opf#2083, `group`) call it, so any other General axis keeps its placement.
+// axes with grouped thousands (opf#2083, `group`) or in powers of ten call it, so any other General axis keeps its placement.
 function insetForEndLabels(c, x, width, format, scaleFor, group) {
   const left = c.box.x + c.pad, right = c.box.x + c.box.width - c.pad;
   let scale = scaleFor(width);
@@ -1052,8 +1054,8 @@ function renderCategoryChart(c, spec) {
     const tickWidth = Math.max(values.width(formatTick(dataMax, percent, valueFormat, tickGroup, c.language)), values.width(formatTick(dataMin, percent, valueFormat, tickGroup, c.language)), values.width("100%")) + fontPx;
     const scaleFor = (w) => categoryScale(c, dataMin, dataMax, w, tickWidth, percent);
     scale = scaleFor(width);
-    // RR-54: a formatted value axis keeps its end labels inside the chart, and one with grouped thousands (opf#2083).
-    if ((valueFormat !== undefined || (tickGroup && !hidden)) && !percent) ({ x, width, scale } = insetForEndLabels(values, x, width, valueFormat, scaleFor, tickGroup));
+    // RR-54: a formatted value axis keeps its end labels inside the chart, and one with grouped thousands (opf#2083) or in powers of ten.
+    if ((valueFormat !== undefined || ((tickGroup || scale.log) && !hidden)) && !percent) ({ x, width, scale } = insetForEndLabels(values, x, width, valueFormat, scaleFor, tickGroup));
     const aligned = c.alignedRows?.centers.length === count ? c.alignedRows : undefined;
     plot = aligned ? { x, y: aligned.top, width, height: Math.max(1, aligned.bottom - aligned.top) } : { x, y: top, width, height: Math.max(1, bottom - top) };
     // LH-125: a horizontal stacked bar chart draws its plot where core pinned it (its names stand in a row above); the PPTX export pins the same.
@@ -1131,8 +1133,8 @@ function renderCategoryChart(c, spec) {
   const band = (horizontal ? plot.height : plot.width) / count;
   if (spec.kind === "bar") drawBars(c, spec, series, stacks, { plot, band, at, horizontal, scale, categorySlot, rowTop });
   else if (spec.stock) drawCandles(c, series, { plot, band, at, categorySlot });
-  else if (spec.kind === "line") drawLines(c, spec, series, stacks, { plot, band, at, categorySlot });
-  else drawAreas(c, series, stacks, { plot, band, at, crossing, categorySlot, edge: labelPlot !== undefined && labelPlot !== plot });
+  else if (spec.kind === "line") drawLines(c, spec, series, stacks, { plot, band, at, scale, categorySlot });
+  else drawAreas(c, series, stacks, { plot, band, at, scale, crossing, categorySlot, edge: labelPlot !== undefined && labelPlot !== plot });
   // The value axis line goes with its tick labels (LH-03); the category axis line stays, at zero.
   if (horizontal) {
     axisLine(c, crossing, plot.y, crossing, plot.y + plot.height, "category");
@@ -1157,12 +1159,17 @@ function stockColors(c) {
 // period keeps its color.
 function drawCandles(c, series, { plot, band, at, categorySlot }) {
   const colors = stockColors(c);
-  const [open, high, low, close] = series;
+  // OPF 0.41: three series are high, low and close: the bar from low to high, and a dash across it at the close.
+  const [open, high, low, close] = series.length > 3 ? series : [undefined, ...series];
   const bodyWidth = band / (1 + CHART_STOCK_GAP_WIDTH / 100);
   c.rows.forEach((_, i) => {
     const mid = plot.x + (categorySlot(i) + 0.5) * band;
     const h = high?.values[i] ?? null, l = low?.values[i] ?? null, o = open?.values[i] ?? null, k = close?.values[i] ?? null;
     if (h !== null && l !== null) c.mark("line", { x1: mid, y1: at(h), x2: mid, y2: at(l), stroke: colors.wick, "stroke-width": CHART_STOCK_WICK_WIDTH * c.pt }, `${c.path}.data.rows.${i}.${high.column}`);
+    if (!open && k !== null) {
+      const width = CHART_STOCK_CLOSE_WIDTH * c.pt, height = CHART_STOCK_WICK_WIDTH * c.pt;
+      c.mark("rect", { x: mid - width / 2, y: at(k) - height / 2, width, height, fill: colors.wick }, `${c.path}.data.rows.${i}.${close.column}`);
+    }
     if (o === null || k === null) return;
     const fill = k >= o ? colors.up : colors.down;
     const top = at(Math.max(o, k)), bottom = at(Math.min(o, k));
@@ -1204,6 +1211,23 @@ function drawErrorBars(c, j, { value, place, cap = CHART_ERROR_BAR_CAP * c.pt, a
       }
     }
   }
+}
+
+// OPF 0.41: the trendline of series `j` (core chartTrendlinePoints, the fit PowerPoint computes) over its marks: `points` are its values as [x, y] in
+// data units and `place` puts one on the plot. In the text color over filled marks, which the series' own color would not show on.
+// The place between two rows: the rows are evenly spaced, in either direction.
+const between = (placeOf, position) => placeOf(0) + (placeOf(1) - placeOf(0)) * position;
+
+function drawTrendline(c, j, points, place, curved = false) {
+  const style = c.seriesStyles?.[j], line = style?.trendline;
+  if (!line || line.stroke === false) return;
+  const drawn = chartTrendlinePoints(line, points, curved);
+  if (!drawn) return;
+  const own = line.stroke?.color === undefined ? undefined : resolveChartColors([line.stroke.color], c.bound.design.colorScheme, c.colorContext)[0];
+  const stroke = own ?? (style.role === "bar" || style.role === "area" ? resolveChartColors(["text"], c.bound.design.colorScheme, c.colorContext)[0] ?? c.chartTextColor : seriesColor(c, j));
+  const width = (line.stroke?.width ?? CHART_TRENDLINE_WIDTH) * c.u, pattern = PRESET_DASHES[line.stroke?.dash ?? "dash"];
+  const d = `M ${drawn.map(([x, y]) => place(x, y).map((value) => c.num(value)).join(" ")).join(" L ")}`;
+  c.mark("path", { d, fill: "none", stroke, "stroke-width": width, "stroke-linecap": pattern ? "butt" : "round", "stroke-linejoin": "round", ...(pattern ? { "stroke-dasharray": pattern.map((part) => c.num(part * width)).join(" ") } : {}) }, `${c.path}.series`);
 }
 
 // OPF 0.40: one bar, with the corners at its value end rounded by `radius` pixels (core chartBarCorner; the PPTX export's picture is the same shape).
@@ -1254,11 +1278,17 @@ function drawBars(c, spec, series, stacks, { plot, band, at, horizontal, scale, 
     const middle = (i) => horizontal ? rowTop(i) + geometry.offset + slot + geometry.width / 2 : plot.x + categorySlot(i) * band + geometry.offset + slot + geometry.width / 2;
     drawErrorBars(c, j, { value: (i) => stacks[j][i]?.to ?? null, place: (i, v) => horizontal ? [at(v), middle(i)] : [middle(i), at(v)] });
   });
+  series.forEach((s, j) => {
+    // PowerPoint runs it through the middle of each category, also where several series share one (measured in 16.0).
+    const middle = band / 2, limits = (value) => at(Math.min(scale.max, Math.max(scale.min, value)));
+    drawTrendline(c, s.index ?? j, s.values.flatMap((value, i) => value === null ? [] : [[i + 1, value]]), (x, y) => horizontal ? [limits(y), between(rowTop, x - 1) + middle] : [limits(y), plot.x + between(categorySlot, x - 1) * band + middle].reverse(), Boolean(scale.log));
+  });
   // RR-35: data labels sit on top of every bar.
   for (const label of labels) withSeriesLabels(c, label.series, () => drawBarLabel(c, label.text, label.rect, label.direction, label.path, label.color, undefined, label.position));
 }
 
-function drawLines(c, spec, series, stacks, { plot, band, at, categorySlot = (i) => i }) {
+function drawLines(c, spec, series, stacks, { plot, band, at, scale, categorySlot = (i) => i }) {
+  const limits = (value) => at(Math.min(scale.max, Math.max(scale.min, value)));
   const radius = 3 * c.pt;
   for (let j = 0; j < series.length; j++) {
     const s = series[j], color = seriesColor(c, j);
@@ -1275,6 +1305,7 @@ function drawLines(c, spec, series, stacks, { plot, band, at, categorySlot = (i)
       drawMarker(c, j, plot.x + (categorySlot(i) + 0.5) * band, at(point.to), radius, fill, `${c.path}.data.rows.${i}.${s.column}`);
     });
   }
+  series.forEach((s, j) => drawTrendline(c, j, s.values.flatMap((value, i) => value === null ? [] : [[i + 1, value]]), (x, y) => [plot.x + (between(categorySlot, x - 1) + 0.5) * band, limits(y)], true));
   // RR-35: data labels sit beside each point, over every line.
   if (c.dataLabels) series.forEach((s, j) => stacks[j].forEach((point, i) => {
     if (point && labeled(c, j, i)) withSeriesLabels(c, j, () => drawPointLabel(c, labelString(c, { category: c.rows[i][0] === null || c.rows[i][0] === undefined ? "" : String(c.rows[i][0]), value: s.values[i], format: s.format, group: s.group }), [plot.x + (categorySlot(i) + 0.5) * band, at(point.to)], `${c.path}.data.rows.${i}.${s.column}`, undefined, markerRadius(c, j, radius)));
@@ -1295,7 +1326,7 @@ function drawLines(c, spec, series, stacks, { plot, band, at, categorySlot = (i)
 
 const rtl = (c) => c.bound.geometry?.direction === "rtl";
 
-function drawAreas(c, series, stacks, { plot, band, at, crossing, categorySlot = (i) => i, edge = false }) {
+function drawAreas(c, series, stacks, { plot, band, at, scale, crossing, categorySlot = (i) => i, edge = false }) {
   // LH-125: an edge-to-edge area (core layer.stack.edge) stands on its points: the first at the plot's start, the last at its end.
   const pointX = edge ? (i) => plot.x + categorySlot(i) * plot.width / (stacks[0].length - 1) : (i) => plot.x + (categorySlot(i) + 0.5) * band;
   for (let j = 0; j < series.length; j++) {
@@ -1316,6 +1347,7 @@ function drawAreas(c, series, stacks, { plot, band, at, crossing, categorySlot =
     }).join(" ");
     if (d) c.mark("path", { d, ...shapePaint(c, j, -1, seriesColor(c, j)).attributes }, `${c.path}.data.columns.${s.column}`);
   }
+  series.forEach((s, j) => drawTrendline(c, j, s.values.flatMap((value, i) => value === null ? [] : [[i + 1, value]]), (x, y) => [between(pointX, x - 1), at(Math.min(scale.max, Math.max(scale.min, y)))]));
   // RR-35: an area's label sits in the area at each category, halfway between its lower and upper edge. A gap has no label (RR-105).
   // opf#1895: at the ends of an area the label stands inside it, and a lone value's label takes the chart's text color (core chartAreaLabels).
   // opf#1900: where a later series covers part of an area, the label stands in the part that shows (core chartAreaLabelSpans).
@@ -1700,6 +1732,10 @@ function renderComboChart(c, authored) {
       drawMarker(c, s.index, cx, cy, radius, color, `${c.path}.data.rows.${i}.${s.column}`);
     });
   }
+  for (const s of lines) drawTrendline(c, s.index, s.values.flatMap((value, i) => value === null ? [] : [[i + 1, value]]), (x, y) => {
+    const own = onSecondary(s) ? secondary : scale;
+    return [plot.x + (between(categorySlot, x - 1) + 0.5) * band, (onSecondary(s) ? atSecondary : at)(Math.min(own.max, Math.max(own.min, y)))];
+  });
   // Line labels sit beside each point at the combo's line position (core: above unless a point position was asked for).
   if (c.dataLabels) lines.forEach((s, j) => s.values.forEach((value, i) => {
     if (value === null || !labeled(c, s.index, i)) return;
@@ -1865,8 +1901,8 @@ function renderScatterChart(c, spec = {}) {
   const xLabelWidth = Math.max(c.width(formatTick(xs.length ? Math.max(...xs) : 1, false, xFormat, xGroup, c.language)), c.width(formatTick(xs.length ? Math.min(...xs) : 0, false, xFormat, xGroup, c.language))) + fontPx;
   const scaleForX = (w) => niceScale(xs.length ? Math.min(...xs) : 0, xs.length ? Math.max(...xs) : 1, chartIntervalsFor(w, xLabelWidth, c.u));
   let xScale = composedScale(c.numericAxes?.category) ?? scaleForX(plot.width);
-  // RR-54: a formatted X axis keeps its end labels inside the chart.
-  if (xFormat !== undefined) ({ x: plot.x, width: plot.width, scale: xScale } = insetForEndLabels(names, plot.x, plot.width, xFormat, w => composedScale(c.numericAxes?.category) ?? scaleForX(w)));
+  // RR-54: a formatted X axis keeps its end labels inside the chart, and one in powers of ten, whose last label is its widest.
+  if (xFormat !== undefined || xScale.log) ({ x: plot.x, width: plot.width, scale: xScale } = insetForEndLabels(names, plot.x, plot.width, xFormat, w => composedScale(c.numericAxes?.category) ?? scaleForX(w), xGroup));
   if (c.plotBox) Object.assign(plot, c.plotBox);
   c.plotArea = plot;
   const xAt = (v) => plot.x + axisFraction(v, xScale) * plot.width;
@@ -1880,7 +1916,8 @@ function renderScatterChart(c, spec = {}) {
   for (const tick of xScale.ticks) {
     gridline(c, xAt(tick), plot.y, xAt(tick), plot.y + plot.height, "category", xAt(tick) === xCross);
     const label = formatTick(tick, false, xFormat, xGroup, c.language), width = names.width(label) + names.fontPx;
-    names.text(label, { x: xAt(tick) - width / 2, y: plot.y + plot.height, width, height: names.lineHeight }, c.path);
+    // The first power of ten is a wide label, which would touch the value axis's lowest one: it stands a little lower.
+    names.text(label, { x: xAt(tick) - width / 2, y: plot.y + plot.height + (xScale.log ? names.fontPx * 0.35 : 0), width, height: names.lineHeight }, c.path);
   }
   axisLine(c, xCross, plot.y, xCross, plot.y + plot.height);
   axisLine(c, plot.x, yCross, plot.x + plot.width, yCross, "category");
@@ -1917,6 +1954,7 @@ function renderScatterChart(c, spec = {}) {
       }
     }
   }
+  for (let j = 0; j < series.length; j++) drawTrendline(c, j, series[j].points.map(({ x, y }) => [x, y]), (x, y) => [xAt(Math.min(xScale.max, Math.max(xScale.min, x))), yAt(Math.min(yScale.max, Math.max(yScale.min, y)))], Boolean(xScale.log || yScale.log));
   // RR-35: a scatter label shows the Y value, and the X value as its category. 0.38: a bubble or scatter-straight-lines label names its point (the
   // category column) as its category, as the chart designer labels the points it tells the story with.
   // 0.38: a bubble's or connected point's label takes its highlight color when the point is highlighted (the chart designer's named

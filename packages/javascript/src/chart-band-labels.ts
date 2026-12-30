@@ -51,7 +51,7 @@ const BAR_TYPES: Readonly<Record<string, { horizontal: boolean; stacked: boolean
   column: { horizontal: false, stacked: false }, 'stacked-column': { horizontal: false, stacked: true }, '100pct-stacked-column': { horizontal: false, stacked: true },
   bar: { horizontal: true, stacked: false }, 'stacked-bar': { horizontal: true, stacked: true }, '100pct-stacked-bar': { horizontal: true, stacked: true },
 };
-const LINE_TYPES = new Set(['line', 'line-with-markers', 'stacked-line', 'stacked-line-with-markers']);
+const LINE_TYPES = new Set(['line', 'line-with-markers', 'stacked-line', 'stacked-line-with-markers', '100pct-stacked-line', '100pct-stacked-line-with-markers']);
 const AREA_TYPES = new Set(['area', 'stacked-area', '100pct-stacked-area']);
 const overlap = (a: Box, b: Box) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 
