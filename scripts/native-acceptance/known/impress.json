@@ -43,7 +43,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -75,7 +75,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -133,7 +133,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -166,7 +166,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -193,7 +193,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -224,7 +224,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -275,7 +275,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -330,7 +330,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -361,10 +361,6 @@
         },
         {
           "deck": "coverage-charts",
-          "slide": 19
-        },
-        {
-          "deck": "coverage-charts",
           "slide": 28
         },
         {
@@ -390,7 +386,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -422,7 +418,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -461,7 +457,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -489,7 +485,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -528,7 +524,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -563,7 +559,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -590,7 +586,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -645,7 +641,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -717,7 +713,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -812,7 +808,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -848,7 +844,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -889,7 +885,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -916,7 +912,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -943,7 +939,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.38.4"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -978,7 +974,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -1013,7 +1009,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -1044,7 +1040,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -1071,7 +1067,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -1106,7 +1102,7 @@
       },
       "lastSeen": {
         "application": "26.8.2.2",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
