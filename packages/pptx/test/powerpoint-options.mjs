@@ -92,6 +92,19 @@ for (const type of ['100pct-stacked-line', '100pct-stacked-line-with-markers']) 
   assert.deepEqual(chart.referenceLines.map(({value, label}) => [value, label]), [[1000, 'Goal']]);
 }
 
+// The same room beside a scatter chart whose X axis is in powers of ten; without it PowerPoint moves the plot.
+{
+  const rows = [['A', 500, 2], ['B', 12000, 45], ['C', 90000, 900]];
+  const roomOf = async axes => {
+    const files = unzipSync(await toPptx({slides: [{chart: {type: 'scatter', dataLabels: 'none', data: {columns: ['Town', 'Income', 'Visits'], rows}, ...(axes ? {axes} : {})}}]}));
+    const xml = strFromU8(files[Object.keys(files).find(path => /charts\/chart\d+\.xml$/.test(path))]);
+    const [, x, , w] = /<c:x val="([\d.]+)"\/>\s*<c:y val="([\d.]+)"\/>\s*<c:w val="([\d.]+)"\/>/.exec(xml).map(Number);
+    return (1 - x - w) * Number(/<p:graphicFrame>[\s\S]*?<a:ext cx="(\d+)"/.exec(strFromU8(files['ppt/slides/slide1.xml']))[1]) / 12700;
+  };
+  const linear = await roomOf(), log = await roomOf({category: {scale: 'log'}, value: {scale: 'log'}});
+  assert.ok(log > 32 && log > linear + 5, `${log} points beside the plot, ${linear} on a linear axis`);
+}
+
 // 6. A table that names a built-in style and brings no definition. Medium Style 2 - Accent 1 has a filled first row and tinted rows.
 {
   const bytes = await toPptx({name: 'T', language: 'en', slides: [{title: 'T', table: {columns: ['Plan', 'Users'], rows: [['Free', 1], ['Team', 2], ['Plus', 3]]}}]}, plain);
