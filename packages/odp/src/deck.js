@@ -5,11 +5,12 @@ import { CLIPS } from './pictures.js';
 import { readMp4 } from './mp4.js';
 
 const OPTIONS = new Set(['fonts', 'catalogs', 'imageResolver', 'clipResolver', 'pictureLuminance', 'pictureSizes', 'variables', 'date', 'strictAssets', 'strictReferences', 'textRasterPadding', 'glyphFallback', 'onDiagnostic', 'rasterize', 'chartMode']);
-/** Throws, through `fail(message, details)`, what is wrong with the options of `name`. */
-export function checkOptions(options, name, fail) {
+/** Throws, through `fail(message, details)`, what is wrong with the options of `name`; `more` names the options only that format has, each true or false. */
+export function checkOptions(options, name, fail, more = []) {
   if (options === null || typeof options !== 'object' || Array.isArray(options)) fail(`${name} options must be an object.`);
-  for (const key of Object.keys(options)) if (!OPTIONS.has(key)) fail(`${name} has no option "${key}".`, { option: key });
+  for (const key of Object.keys(options)) if (!OPTIONS.has(key) && !more.includes(key)) fail(`${name} has no option "${key}".`, { option: key });
   for (const key of ['onDiagnostic', 'rasterize', 'imageResolver', 'clipResolver']) if (options[key] !== undefined && typeof options[key] !== 'function') fail(`${name} ${key} must be a function.`, { option: key });
+  for (const key of more) if (options[key] !== undefined && typeof options[key] !== 'boolean') fail(`${name} ${key} must be true or false.`, { option: key });
   if (options.chartMode !== undefined && !['native', 'shapes'].includes(options.chartMode)) fail(`${name} chartMode must be "native" or "shapes".`, { option: 'chartMode' });
 }
 

@@ -69,6 +69,7 @@ export async function writeSlideTool(presentation: unknown, environment: SlideTo
 	const deck = presentation as Presentation;
 	const written = format === "marp" ? toMarp(deck, options) : format === "slidev" ? toSlidev(deck, options) : toReveal(deck, { ...options, ...(environment.revealPath === undefined ? {} : { revealPath: environment.revealPath }) });
 	if (!written.lossless) reporter.add(format, { code: "not-kept", path: "", message: `Opening this deck again will not give back ${written.loss.slice(0, 5).join(", ")}${written.loss.length > 5 ? ` and ${written.loss.length - 5} more` : ""}.`, loss: written.loss });
+	for (const path of written.atOnce) reporter.add(format, { code: "reveal-at-once", path, message: `This slide shows everything at once: ${format === "marp" ? "Marp shows one part for each click, in the order of the page, and this slide asks for another order or for several parts together" : `${format === "slidev" ? "Slidev" : "reveal.js"} cannot show its parts on the clicks the deck asks for`}.` });
 	const theme = format === "marp" ? written.files.find((file) => file.type === "text/css") : undefined;
 	if (theme) reporter.add(format, { code: "theme-file", path: "", message: `Marp takes a slide of this size only from a theme file. Show the deck with: marp <deck> --theme-set ${theme.name}`, file: theme.name });
 	return [{ name: `${stem}.${format}.${format === "reveal" ? "html" : "md"}`, type: slideToolMedia(format), bytes: new TextEncoder().encode(written.text) }, ...written.files];

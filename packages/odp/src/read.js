@@ -17,7 +17,10 @@ import { parseXml } from '@rgrove/parse-xml';
 import { OPFOdpError } from './errors.js';
 import { pathBox } from './geometry.js';
 import { readInputZip } from './input-safety.js';
+import { threadsOf } from './comments.js';
+import { readFormula } from './math.js';
 import { readPlayback } from './playback.js';
+import { readAnimations } from './reveals.js';
 
 export const ODP_MIMETYPE = 'application/vnd.oasis.opendocument.presentation';
 const ODP_TEMPLATE_MIMETYPE = 'application/vnd.oasis.opendocument.presentation-template';
@@ -219,6 +222,13 @@ function paragraphRuns(index, paragraph, inherited) {
   return runs.filter((run) => run.text);
 }
 
+/** Whether a paragraph starts or ends with a space it writes as one (`text:s`), which matters where it stands beside an equation. */
+function edgeSpaces(paragraph) {
+  const at = (last) => { for (let node = paragraph; node; node = last ? node.children?.at(-1) : node.children?.[0]) if (node.name === 'text:s') return true; return false; };
+  const starts = at(false), tail = paragraph.text.at(-1) === ' ', ends = tail || at(true);
+  return { ...(starts ? { starts } : {}), ...(ends ? { ends } : {}) };
+}
+
 /** Whether a list style's level draws a number, a bullet or nothing (listStyleKind, per level). */
 function listLevelKind(index, styleName, level) {
   const list = index.listStyles.get(styleName ?? '');
@@ -237,7 +247,8 @@ function textParagraphs(index, box, inherited) {
   const walk = (node, list) => {
     for (const element of elements(node)) {
       if (element.name === 'text:p' || element.name === 'text:h') {
-        out.push({ runs: paragraphRuns(index, element, inherited), list, align: alignOf(index, [attr(element, 'text:style-name'), ...inherited]) });
+        const id = attr(element, 'xml:id') ?? attr(element, 'text:id');
+        out.push({ runs: paragraphRuns(index, element, inherited), ...(id ? { id } : {}), ...edgeSpaces(element), list, align: alignOf(index, [attr(element, 'text:style-name'), ...inherited]) });
       } else if (element.name === 'text:list') {
         const level = list ? list.level + 1 : 0;
         const styleName = attr(element, 'text:style-name') ?? list?.styleName;
@@ -577,21 +588,71 @@ function mirrored(element) {
   return across && down ? 'both' : across ? 'horizontal' : down ? 'vertical' : undefined;
 }
 
-function readSlideItems(context, container, out, groupDepth = 0) {
+/** How a style locks an object: `true` with its content, `"design"` for its place and size, undefined for one that can be moved. */
+function lockOf(index, styleName) {
+  const words = (index.property(styleName, 'style:graphic-properties', 'style:protect') ?? '').split(/\s+/);
+  return words.includes('position') ? (words.includes('content') ? true : 'design') : undefined;
+}
+
+/**
+ * The pieces of a text with equations in it, which stand in a group beside one another, as one text: `items` are what the group holds.
+ * Undefined for any other group.
+ */
+function sentenceOf(items, name) {
+  if (items.length < 2 || !items.some(({ kind }) => kind === 'math') || !items.some(({ kind }) => kind === 'text')) return undefined;
+  if (!items.every((item) => item.box && !item.box.rotation && (item.kind === 'math' || (item.kind === 'text' && !item.cls && !item.look.fill && !item.look.stroke && item.paragraphs.length === 1 && !item.paragraphs[0].list)))) return undefined;
+  // Lines of text first; an equation is on the line whose middle is nearest.
+  const middle = ({ box }) => box.y + box.height / 2, lines = [];
+  for (const item of items.filter(({ kind }) => kind === 'text').sort((a, b) => middle(a) - middle(b))) {
+    const last = lines.at(-1);
+    if (last && Math.abs(last.middle - middle(item)) < item.box.height / 2) last.items.push(item);
+    else lines.push({ middle: middle(item), height: item.box.height, items: [item] });
+  }
+  for (const item of items.filter(({ kind }) => kind === 'math')) {
+    const line = lines.reduce((best, entry) => (Math.abs(entry.middle - middle(item)) < Math.abs(best.middle - middle(item)) ? entry : best));
+    if (Math.abs(line.middle - middle(item)) > line.height && (middle(item) < line.middle || line === lines.at(-1))) lines.push({ middle: middle(item), height: item.box.height, items: [item] });
+    else line.items.push(item);
+  }
+  const runs = [];
+  lines.sort((a, b) => a.middle - b.middle).forEach((line, at) => {
+    line.items.sort((a, b) => a.box.x - b.box.x).forEach((item, i) => {
+      const last = runs.at(-1), own = item.kind === 'math' ? [{ text: item.words, math: item.tex, format: {} }] : item.paragraphs[0].runs, before = line.items[i - 1];
+      // The gap between two pieces says whether there is a space between them, where neither of them does. A new line of the text is one too.
+      const apart = before ? before.paragraphs?.[0].ends || item.paragraphs?.[0].starts || item.box.x - before.box.x - before.box.width > line.height * 0.15 : at > 0;
+      if (last && own.length && apart) { if (!last.math) last.text += ' '; else if (own[0].math) runs.push({ text: ' ', format: {} }); else own[0] = { ...own[0], text: ` ${own[0].text}` }; }
+      for (const run of own) {
+        const open = runs.at(-1);
+        if (open && !open.math && !run.math && !open.link && !run.link && JSON.stringify(open.format) === JSON.stringify(run.format)) open.text += run.text;
+        else runs.push({ ...run });
+      }
+    });
+  });
+  const boxes = items.map(({ box }) => box), x = Math.min(...boxes.map((box) => box.x)), y = Math.min(...boxes.map((box) => box.y)), first = items.find(({ kind }) => kind === 'text');
+  return { ...first, cls: name === 'Title' ? 'title' : undefined, ids: items.flatMap(({ ids }) => ids), box: { x, y, width: Math.max(...boxes.map((box) => box.x + box.width)) - x, height: Math.max(...boxes.map((box) => box.y + box.height)) - y, rotation: 0 }, paragraphs: [{ ...first.paragraphs[0], runs }] };
+}
+
+function readSlideItems(context, container, into, groupDepth = 0, groups = []) {
   const { index, entries, presets, diagnostics, slideNumber, where = `Slide ${slideNumber}` } = context;
   for (const element of elements(container)) {
     if (element.name === 'draw:g') {
-      if (groupDepth < 16) readSlideItems(context, element, out, groupDepth + 1);
+      if (groupDepth < 16) {
+        const inside = [], id = shapeId(element);
+        readSlideItems(context, element, inside, groupDepth + 1, id ? [...groups, id] : groups);
+        const line = sentenceOf(inside, attr(element, 'draw:name'));
+        into.push(...(line ? [line] : inside));
+      }
       continue;
     }
-    if (element.name === 'presentation:notes' || element.name === 'office:annotation' || element.name === 'office:forms' || element.name === 'anim:par' || element.name === 'anim:seq') continue;
+    if (element.name === 'presentation:notes' || /:annotation$/.test(element.name) || element.name === 'office:forms' || element.name.startsWith('anim:')) continue;
     const box = placement(element);
     const styleName = attr(element, 'presentation:style-name') ?? attr(element, 'draw:style-name');
     const inherited = [attr(element, 'draw:text-style-name'), styleName];
+    // Every object knows the names an animation can call it by, and how it is locked.
+    const own = shapeId(element), locked = lockOf(index, styleName), out = { push: (item) => into.push({ ...item, ids: own ? [...groups, own] : groups, ...(locked ? { locked } : {}) }) };
     if (element.name === 'draw:frame') {
       const cls = attr(element, 'presentation:class');
       const alt = (textOf(child(element, 'svg:title')) || textOf(child(element, 'svg:desc'))).trim() || undefined;
-      const textBox = child(element, 'draw:text-box'), table = child(element, 'table:table'), object = child(element, 'draw:object'), image = child(element, 'draw:image'), plugin = child(element, 'draw:plugin');
+      const textBox = child(element, 'draw:text-box'), table = child(element, 'table:table'), ole = child(element, 'draw:object-ole'), object = child(element, 'draw:object') ?? (entries[`${memberPath(attr(ole, 'xlink:href'))}/content.xml`] ? ole : undefined), image = child(element, 'draw:image'), plugin = child(element, 'draw:plugin');
       if (plugin && !/^https:\/\//i.test(attr(plugin, 'xlink:href') ?? '')) diagnostics.push({ code: 'odp-clip-skipped', ...(slideNumber ? { slide: slideNumber } : {}), message: `${where}: a sound or video inside the file was left out${image ? '; its picture was imported' : ''}.`, path: memberPath(attr(plugin, 'xlink:href')) });
       if (textBox) out.push({ kind: 'text', cls, box, id: shapeId(element), look: frameLook(index, styleName), textAlign: textAreaAlign(index, styleName), paragraphs: textParagraphs(index, textBox, inherited) });
       else if (table) out.push({ kind: 'table', box, ...readTable(index, table, inherited) });
@@ -599,8 +660,10 @@ function readSlideItems(context, container, out, groupDepth = 0) {
         const path = memberPath(attr(object, 'xlink:href'));
         const doc = path ? parsePart(entries, `${path}/content.xml`, false) : undefined;
         const chart = doc ? readOdfChart(doc) : undefined;
+        const formula = doc && !chart ? readFormula(elements(doc)[0]) : undefined;
         if (chart) out.push({ kind: 'chart', box, chart, alt });
-        else diagnostics.push({ code: 'odp-object-skipped', ...(slideNumber ? { slide: slideNumber } : {}), message: `${where}: an embedded object that is not a chart was left out.`, ...(path ? { path } : {}) });
+        else if (formula) out.push({ kind: 'math', box, ...formula });
+        else diagnostics.push({ code: 'odp-object-skipped', ...(slideNumber ? { slide: slideNumber } : {}), message: `${where}: an embedded object that is neither a chart nor an equation was left out.`, ...(path ? { path } : {}) });
       } else if (/^https:\/\//i.test(attr(plugin, 'xlink:href') ?? '') && /^video\//.test(attr(plugin, 'draw:mime-type') ?? 'video/')) out.push({ kind: 'video', box, src: attr(plugin, 'xlink:href'), alt });
       else if (image) {
         const picture = readPicture(entries, attr(image, 'xlink:href'));
@@ -637,6 +700,18 @@ function readSlideItems(context, container, out, groupDepth = 0) {
       else diagnostics.push({ code: 'odp-line-skipped', ...(slideNumber ? { slide: slideNumber } : {}), message: `${where}: a line or connector was left out.` });
     }
   }
+}
+
+/** The comments of a page. LibreOffice writes them with a prefix of its own (`officeooo:annotation`). */
+function readComments(page) {
+  return threadsOf(elements(page).filter(({ name }) => /^[\w-]+:annotation$/.test(name)).map((note) => {
+    const written = textOf(child(note, 'dc:date')).trim(), date = new Date(/(?:Z|[+-]\d\d:?\d\d)$/i.test(written) ? written : `${written.replace(/(\.\d{3})\d+$/, '$1')}Z`);
+    return {
+      name: attr(note, 'office:name'), parent: attr(note, 'loext:parent-name'), resolved: attr(note, 'loext:resolved') === 'true', x: lengthToPt(attr(note, 'svg:x')), y: lengthToPt(attr(note, 'svg:y')),
+      author: textOf(child(note, 'dc:creator')).trim() || 'Unknown', ...(written && !Number.isNaN(date.getTime()) ? { created: date.toISOString().replace(/\.000Z$/, 'Z') } : {}),
+      text: descendants(note, 'text:p').map(textOf).join('\n').trim(),
+    };
+  }));
 }
 
 function readNotes(index, page) {
@@ -701,7 +776,7 @@ export function readOdp(input, { presets }) {
     const filter = descendants(page, 'anim:transitionFilter')[0];
     const playback = readPlayback((key) => index.property(pageStyle, 'style:drawing-page-properties', key), Number(/^(\d+(?:\.\d+)?)s$/.exec(attr(filter, 'smil:dur') ?? '')?.[1]));
     const hidden = index.property(pageStyle, 'style:drawing-page-properties', 'presentation:visibility') === 'hidden';
-    return { name: attr(page, 'draw:name'), items, notes: readNotes(index, page), background, behind, hidden, playback };
+    return { name: attr(page, 'draw:name'), items, comments: readComments(page), animations: readAnimations(page), notes: readNotes(index, page), background, behind, hidden, playback };
   });
   const metaRoot = meta ? descendants(meta, 'office:meta')[0] : undefined;
   const metaText = (name) => textOf(child(metaRoot, name)).trim() || undefined;

@@ -1,13 +1,17 @@
 // Drawn objects as OpenDocument: outlines, text frames, pictures, lists and tables.
-import { commandsData } from './geometry.js';
+import { commandsBox, commandsData, outlineOf, transformCommands } from './geometry.js';
 import { cm, element, escapeXml, percent } from './odf.js';
 import { SlideObjects, turnOf } from './slide-objects.js';
-import { apply, IDENTITY } from './svg-tree.js';
+import { FORMULA_TYPE, formulaXml } from './math.js';
+import { apply, color, IDENTITY } from './svg-tree.js';
 import { above, paragraphXml } from './text-write.js';
 
 const NO_PADDING = { 'fo:padding-top': '0cm', 'fo:padding-bottom': '0cm', 'fo:padding-left': '0cm', 'fo:padding-right': '0cm' };
 const PLAIN = { 'draw:stroke': 'none', 'draw:fill': 'none', ...NO_PADDING };
 const LINK = { 'xlink:type': 'simple', 'xlink:show': 'embed', 'xlink:actuate': 'onLoad' };
+
+// LibreOffice knows the position and the size as locked; `content` is OpenDocument's own word for the rest, which it leaves out.
+const PROTECT = new Map([[true, 'content position size'], ['design', 'position size']]);
 
 /** A box's place on the page as attributes; under a turn, by OpenDocument's `rotate() translate()` of its corner. */
 export function place(box, matrix = IDENTITY) {
@@ -18,10 +22,18 @@ export function place(box, matrix = IDENTITY) {
 
 /** One slide's objects as the XML of a `draw:page`. */
 export class SlideDrawing extends SlideObjects {
-  constructor({ styles, ...slide }) {
+  /** `lockOf(path)` is how a part of the deck is locked, `equationOf(path, words)` the equation of a drawn one, and `objects` the package's embedded objects. */
+  constructor({ styles, lockOf, equationOf, objects, name, ...slide }) {
     super(slide);
-    this.styles = styles;
+    Object.assign(this, { styles, lockOf, equationOf, objects, name });
   }
+
+  /** What each click shows: `[[{ id, effect, words? }]]`. */
+  steps = [];
+  /** The click that shows each clip, by the clip's id. */
+  clipSteps = new Map();
+  #ids = 0;
+  id(kind) { return `${this.name}${kind}${this.#ids += 1}`; }
 
   above = above;
 
@@ -43,7 +55,7 @@ export class SlideDrawing extends SlideObjects {
     return this.styles.add('Dash_', (name) => element('draw:stroke-dash', { 'draw:name': name, ...values }), JSON.stringify(values), true);
   }
 
-  graphic(properties, extra, family = 'graphic') { return this.styles.style(family === 'graphic' ? 'gr' : 'pr', family, { graphic: { ...NO_PADDING, ...properties } }, extra); }
+  graphic(properties, extra, family = 'graphic') { return this.styles.style(family === 'graphic' ? 'gr' : 'pr', family, { graphic: { ...NO_PADDING, 'style:protect': PROTECT.get(this.lock), ...properties } }, extra); }
 
   // ── Outlines ───────────────────────────────────────────────────────────────────────────────────────
   straightLine({ x1, y1, x2, y2, paint }) {
@@ -71,8 +83,43 @@ export class SlideDrawing extends SlideObjects {
   group(alt, objects) { return element('draw:g', {}, (alt ? element('svg:title', {}, escapeXml(alt)) : '') + objects.join('')); }
   linked(target, objects) { return [element('draw:a', { 'xlink:type': 'simple', 'xlink:href': target }, objects.join(''))]; }
 
+  // ── Clicks, locks and equations ────────────────────────────────────────────────────────────────────
+  within(path, draw) {
+    if (!path) return draw();
+    const was = this.lock, back = () => { this.lock = was; };
+    this.lock = this.lockOf(path);
+    const drawn = draw();
+    if (typeof drawn?.finally === 'function') return drawn.finally(back);
+    back();
+    return drawn;
+  }
+
+  /** Only the outermost objects of a page can wait, so several are one group; a placeholder stands in no group. */
+  arrive(step, effect, objects) {
+    const together = objects.length > 1 && !objects.some((object) => object.includes('presentation:class=')) ? [this.group(undefined, objects)] : objects;
+    return together.map((object) => {
+      const [start, link = '', name, rest] = /^(<draw:a\b[^>]*>)?<([\w:]+)([^>]*)/.exec(object), known = / draw:id="([^"]*)"/.exec(rest)?.[1], id = known ?? this.id('part');
+      this.waits(step, { id, effect });
+      for (const [, clip] of object.matchAll(/ draw:id="(clip\d+)"/g)) this.clipSteps.set(clip, step);
+      return `${link}<${name}${known ? '' : ` xml:id="${id}" draw:id="${id}"`}${rest}${object.slice(start.length)}`;
+    });
+  }
+  waits(step, target) { (this.steps[step - 1] ??= []).push(target); }
+
+  async equation(node) {
+    const found = this.equationOf(node.parent?.attributes?.['data-opf-path'], node.attributes['aria-label']);
+    if (!found) return undefined;
+    const box = commandsBox(transformCommands(outlineOf(node).commands, node.matrix)), still = await this.picture.still([node], box);
+    const size = Number(node.parent.attributes['data-opf-font-size'] ?? 0) || Math.abs(node.matrix[3]) || 24, folder = `Object ${this.objects.length + 1}`;
+    this.objects.push({ folder, type: FORMULA_TYPE, ...formulaXml(found, { size: size * 0.75, color: color(node.style.fill) }), still });
+    return element('draw:frame', { 'draw:style-name': this.graphic(PLAIN), ...place(box) },
+      element('draw:object', { 'xlink:href': `./${folder}`, ...LINK }) + element('draw:image', { 'xlink:href': `./ObjectReplacements/${folder}`, ...LINK }) + element('svg:title', {}, escapeXml(node.attributes['aria-label'])));
+  }
+
+  sentence(objects, path) { return [element('draw:g', { 'draw:name': /^slides\.\d+\.title$/.test(path) ? 'Title' : undefined }, objects.join(''))]; }
+
   // ── Text ───────────────────────────────────────────────────────────────────────────────────────────
-  words({ paragraphs }) { return paragraphs.map((paragraph) => paragraphXml(paragraph, { styles: this.styles, link: this.link, indent: paragraph.indent })).join(''); }
+  words({ paragraphs, oneLine }) { return paragraphs.map((paragraph) => paragraphXml(paragraph, { styles: this.styles, link: this.link, indent: paragraph.indent, edges: oneLine })).join(''); }
   textFrame(text) { return this.frame({ ...text, xml: this.words(text) }); }
 
   /** A text frame. `presentation` makes it the slide's title, subtitle or outline, which LibreOffice takes only with a style of that family. */
@@ -82,7 +129,12 @@ export class SlideDrawing extends SlideObjects {
   }
 
   listFrame({ box, matrix, presentation, entries, looks, rtl }) {
-    const written = (entry) => entry.paragraphs.map((paragraph) => paragraphXml(paragraph, { styles: this.styles, link: this.link, align: rtl ? 'end' : undefined })).join('');
+    // Entries that wait for a click are paragraphs that do, so that the list stays one frame.
+    const written = (entry) => entry.paragraphs.map((paragraph) => {
+      const id = entry.wait && this.id('entry');
+      if (id) this.waits(entry.wait.step, { id, effect: entry.wait.effect, words: true });
+      return paragraphXml(paragraph, { styles: this.styles, link: this.link, align: rtl ? 'end' : undefined, id });
+    }).join('');
     if (!looks) return this.frame({ xml: entries.map(written).join(''), box, matrix, presentation });
     const style = this.styles.add('L', (name) => element('text:list-style', { 'style:name': name }, looks.map((look, i) => this.listLevel(look, i + 1)).join('')), JSON.stringify(looks));
     return this.frame({ xml: nestedList(entries, style, written), box, matrix, presentation });
