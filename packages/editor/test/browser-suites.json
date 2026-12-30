@@ -394,6 +394,10 @@
           "command": "node test/comments-panel-browser.mjs"
         },
         {
+          "id": "browser:models",
+          "command": "node test/models-browser.mjs"
+          },
+          {
           "id": "browser:automation-panel",
           "command": "node test/automation-panel-browser.mjs"
         },

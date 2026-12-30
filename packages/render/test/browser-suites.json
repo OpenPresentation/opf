@@ -29,6 +29,10 @@
           "command": "pnpm run test:playback-browser"
         },
         {
+          "id": "browser:models-browser",
+          "command": "pnpm run test:models-browser"
+        },
+        {
           "id": "browser:reveals-browser",
           "command": "pnpm run test:reveals-browser"
         },

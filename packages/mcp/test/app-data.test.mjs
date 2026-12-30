@@ -62,9 +62,9 @@ test("each rewrite stops unless its module has exactly one such value", () => {
 	assert.throws(() => packGalleryModule("export const a = 1;\n"), /found 0/);
 	const line = 'const data = JSON.parse("{\\"a\\":1}");';
 	assert.throws(() => packGalleryModule(`${line}\n${line}\n`), /found 2/);
-	assert.match(packGalleryModule(`${line}\nexport { data };\n`), /^const data = unpackJson\("[A-Za-z0-9+/]+=*"\);$/m);
+	assert.match(packGalleryModule(`${line}\nexport { data };\n`), /^const data = unpackJson\("[^"'<\\]+"\);$/m);
 	assert.throws(() => packFontManifestModule("export const BUNDLED_FONT_MANIFEST={};\n"), /found 0/);
-	assert.match(packFontManifestModule('export const BUNDLED_FONT_MANIFEST=freeze({\n  "a": 1\n});\n'), /^export const BUNDLED_FONT_MANIFEST=freeze\(unpackJson\("[A-Za-z0-9+/]+=*"\)\);$/m);
+	assert.match(packFontManifestModule('export const BUNDLED_FONT_MANIFEST=freeze({\n  "a": 1\n});\n'), /^export const BUNDLED_FONT_MANIFEST=freeze\(unpackJson\("[^"'<\\]+"\)\);$/m);
 });
 
 test("the viewer's fontkit reads TrueType without the WOFF readers and their Brotli decoder", async () => {

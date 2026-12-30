@@ -13,7 +13,7 @@
 //
 // CT_StockChart has no c:grouping, c:varyColors or c:marker, and CT_UpDownBars has no per-point fill, so a stock chart takes no highlight:
 // core drops it with chart-option-adapted, and neither engine mutes a period. The preview draws the same candles.
-import {CHART_STOCK_GAP_WIDTH, CHART_STOCK_WICK_WIDTH} from '@openpresentation/opf/composition';
+import {CHART_STOCK_CLOSE_WIDTH, CHART_STOCK_GAP_WIDTH, CHART_STOCK_WICK_WIDTH} from '@openpresentation/opf/composition';
 
 const EMU_PER_POINT = 12700;
 const SERIES_PROPERTIES = '<c:spPr><a:ln w="19050" cap="rnd"><a:noFill/><a:round/></a:ln><a:effectLst/></c:spPr>';
@@ -43,14 +43,16 @@ function inkless(ser) {
  */
 export function applyStockConstruct(xml, colors) {
   return xml.replace(/<c:lineChart>([\s\S]*?)<\/c:lineChart>/, (_, body) => {
-    const series = [...body.matchAll(/<c:ser>[\s\S]*?<\/c:ser>/g)].map(([ser]) => inkless(ser));
+    const series = [...body.matchAll(/<c:ser>[\s\S]*?<\/c:ser>/g)].map(([ser]) => inkless(ser)), opened = series.length > 3;
+    // OPF 0.41: without an opening price there is no body; the close is a dash across the bar (the marker of the last series).
+    if (!opened) series[2] = series[2].replace(NO_MARKER, `<c:marker><c:symbol val="dash"/><c:size val="${CHART_STOCK_CLOSE_WIDTH}"/><c:spPr><a:solidFill>${colors.wick}</a:solidFill><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr></c:marker>`);
     // The group's own c:dLbls follows its last series.
     const last = body.lastIndexOf('</c:ser>');
     const labels = /<c:dLbls>[\s\S]*?<\/c:dLbls>/.exec(last < 0 ? body : body.slice(last))?.[0] ?? '';
     const axes = [...body.matchAll(/<c:axId val="[^"]*"\/>/g)].map(([axis]) => axis).join('');
     const wick = `<c:hiLowLines><c:spPr><a:ln w="${Math.round(CHART_STOCK_WICK_WIDTH * EMU_PER_POINT)}" cap="flat" cmpd="sng" algn="ctr"><a:solidFill>${colors.wick}</a:solidFill><a:round/></a:ln><a:effectLst/></c:spPr></c:hiLowLines>`;
     const bar = (tag, fill) => `<c:${tag}><c:spPr><a:solidFill>${fill}</a:solidFill><a:ln><a:noFill/></a:ln><a:effectLst/></c:spPr></c:${tag}>`;
-    const bars = `<c:upDownBars><c:gapWidth val="${CHART_STOCK_GAP_WIDTH}"/>${bar('upBars', colors.up)}${bar('downBars', colors.down)}</c:upDownBars>`;
+    const bars = !opened ? '' : `<c:upDownBars><c:gapWidth val="${CHART_STOCK_GAP_WIDTH}"/>${bar('upBars', colors.up)}${bar('downBars', colors.down)}</c:upDownBars>`;
     return `<c:stockChart>${series.join('')}${labels}${wick}${bars}${axes}</c:stockChart>`;
   });
 }

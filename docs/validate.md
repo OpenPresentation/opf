@@ -266,7 +266,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/dataset-field-unknown`](#opfdataset-field-unknown) | Format | error | structure | A table asks a dataset for a column it does not have. |
 | [`opf/data-column-duplicate`](#opfdata-column-duplicate) | Format | error | structure | A dataset or table has two columns with the same name. |
 | [`opf/chart-mapping-unknown-column`](#opfchart-mapping-unknown-column) | Format | error | structure | A chart mapping names a column the data does not have. |
-| [`opf/chart-stock-series`](#opfchart-stock-series) | Format | error | structure | A stock chart has fewer than four value columns. |
+| [`opf/chart-stock-series`](#opfchart-stock-series) | Format | error | structure | A stock chart has fewer than three value columns. |
 | [`opf/chart-reference-axis-unavailable`](#opfchart-reference-axis-unavailable) | Format | error | structure | A reference names a value axis the chart does not have. |
 | [`opf/chart-reference-unsupported-type`](#opfchart-reference-unsupported-type) | Format | error | structure | A chart has reference lines but its type has no single value axis to draw them on. |
 | [`opf/number-format-invalid`](#opfnumber-format-invalid) | Format | error | structure | A number format cannot be read. |
@@ -362,6 +362,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/variable-overflow`](#opfvariable-overflow) | Layout | warning | composition | A variable's value is longer than the room its declaration allows. |
 | [`opf/embed-credentials`](#opfembed-credentials) | Content | warning | structure | An embed address carries what looks like a credential. |
 | [`opf/video-data-uri`](#opfvideo-data-uri) | Content | warning | structure | A clip is written into the document as a data URI. |
+| [`opf/model-file-type`](#opfmodel-file-type) | Content | warning | structure | A 3D model is not a .glb file. |
 | [`opf/run-weight-bold`](#opfrun-weight-bold) | Content | warning | structure | A run's bold and fontWeight disagree. |
 | [`opf/text-option-ignored`](#opftext-option-ignored) | Content | warning | structure | A text option has nothing to act on. |
 | [`opf/header-footer-size-raised`](#opfheader-footer-size-raised) | Content | warning | structure | The header's or footer's size is under the readability floor. |
@@ -660,9 +661,9 @@ Default severity: **error**. Cost: structure. A chart mapping names a column the
 
 ### `opf/chart-stock-series`
 
-Default severity: **error**. Cost: structure. A stock chart has fewer than four value columns.
+Default severity: **error**. Cost: structure. A stock chart has fewer than three value columns.
 
-**Why.** A stock chart draws one candlestick per period from four value columns, open, high, low and close in that order; with fewer, no candlestick can be drawn.
+**Why.** A stock chart draws each period from four value columns, open, high, low and close in that order, or from three, high, low and close; with fewer there is no range to draw.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -1490,6 +1491,16 @@ Default severity: **warning**. Cost: structure. A clip is written into the docum
 **Why.** A clip in the document makes it large and slow to open, compare and send, so no engine plays it: the slide shows its `preview`. Keep the clip as a file beside the document or at an https address.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/model-file-type`
+
+Default severity: **warning**. Cost: structure. A 3D model is not a .glb file.
+
+**Why.** Engines read binary glTF (`.glb`) and no other 3D file, so the slide shows a placeholder, or the `preview`, in its place. Most 3D programs export `.glb`.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+**Approximations.** Reads the ending of the address only; the file is not opened.
 
 ### `opf/run-weight-bold`
 

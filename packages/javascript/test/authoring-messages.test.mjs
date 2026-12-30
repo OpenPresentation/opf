@@ -55,5 +55,5 @@ test('an option on the wrong kind of content says where it belongs',()=>{
  assert.match(help('/slides/0/blocks/0/shadow'),/a setting of a shape: write it inside "shape"/);
  assert.match(help('/slides/0/blocks/1/alt'),/a setting of a shape or a picture/);
  assert.match(help('/slides/0/blocks/1/fit'),/a setting of a picture: write it inside "image"/);
- const caption=errors(deck({text:'Short',caption:'Not here'}));assert.match(caption.find(f=>f.path==='/slides/0/caption').help,/image, chart, table, video, views, embed or diagram/);
+ const caption=errors(deck({text:'Short',caption:'Not here'}));assert.match(caption.find(f=>f.path==='/slides/0/caption').help,/image, chart, table, video, views, embed, model or diagram/);
 });

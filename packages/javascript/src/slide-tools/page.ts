@@ -3,8 +3,9 @@
 import { type Obj, type Run, isRecord, own, plainOf, runText, runsOf } from "../convert/shared.js";
 import { codeSpan, escapeInline, escapeLineStart } from "../markdown/inline.js";
 import { mathBox } from "../math-layout.js";
+import { type RevealPlace, type SlideReveal, revealPlace } from "../reveals.js";
 import { cssColor, isDark } from "./css.js";
-import { type Box, type DrawnLine, type Panel, around, bottom, boundsOf, cutSvg, drawnRun, linesOf, panelAt, panelOf, pathOf, right, smallCaps, within } from "./drawn.js";
+import { type Box, type DrawnLine, type Panel, around, bottom, boundsOf, cutSvg, drawnRun, layerOf, waitsIn, linesOf, panelAt, panelOf, pathOf, right, smallCaps, within } from "./drawn.js";
 import { type HtmlElement, elementsOf, isElement } from "./html.js";
 
 export type Css = Record<string, string>;
@@ -23,6 +24,19 @@ export interface Page {
   order: string[];
   /** Payloads by the address of the picture that stands for them. */
   pictures: Map<string, Obj>;
+  /** The click of each part that waits for one, in the page's order. */
+  waits: number[];
+}
+/** How a tool shows the parts of a slide one click at a time. */
+export interface Steps {
+  /** Content that comes with a click. */
+  wrap(content: string, place: RevealPlace): string;
+  /** A Markdown list whose points come one click after another; the first comes with the click `first`. */
+  list?(content: string, first: number): string;
+  /** The attributes of a point of an HTML list. */
+  point?(place: RevealPlace): string;
+  /** The tool takes a list marker for a point that waits. */
+  markers?: boolean;
 }
 export interface Part { text: string; zone: string; number: boolean; /** The words with their placeholders, where a number stands among them. */ pattern?: string }
 export interface PageHost {
@@ -47,6 +61,9 @@ export interface PageHost {
   frames: boolean;
   /** A mermaid diagram the tool draws itself. */
   mermaid?: boolean;
+  /** The clicks of the slide, where the tool can show them. */
+  reveal?: SlideReveal;
+  steps?: Steps;
   ink(color: string): string;
   lost(what: string, path: string): void;
 }
@@ -58,7 +75,7 @@ const attribute = (text: string): string => escapeHtml(text).replaceAll('"', "&q
 export const fontStack = (family: string): string => family.split(",").map((name) => name.trim().replace(/["'\\]/g, "")).filter(Boolean).map((name) => (/^(?:sans-serif|serif|monospace|system-ui|cursive)$/.test(name) ? name : `"${name}"`)).join(", ");
 
 interface Cell { box: Box; item?: Item; cells?: Cell[]; way: "item" | "column" | "row" | "free"; panel?: Panel; loose?: boolean }
-interface Item extends PageItem { lines: DrawnLine[]; ink: Box; drawing?: string; spill?: Box }
+interface Item extends PageItem { lines: DrawnLine[]; ink: Box; drawing?: string; layers?: { address: string; place: RevealPlace }[]; spill?: Box }
 
 export function pageOf(host: PageHost): Page {
   return new Writer(host).page();
@@ -70,6 +87,9 @@ class Writer {
   private readonly pictures = new Map<string, Obj>();
   private readonly prefix: string;
   private names = 0;
+  private readonly waits: number[] = [];
+  /** The click that the part being written already waits for. */
+  private now = 0;
   private readonly equations = new Map<Item, number>();
   private kinds = new Map<string, number>();
   constructor(private readonly host: PageHost) {
@@ -92,7 +112,7 @@ class Writer {
       for (const cell of tree.way === "column" ? tree.cells! : [tree]) parts.push(this.cell(cell, inner, at));
     } else this.rule("&", { padding: "0" });
     const furniture = (kind: string): Part[] => host.furniture.filter((part) => part.kind === kind && part.type === "text" && String(part.text ?? "").trim()).map((part) => ({ text: String(part.text), zone: String(part.zone), number: /slide\.number/.test(String(part.source ?? "")), ...(/slide\.number/.test(String(part.source ?? "")) && !/\{\{(?!\s*(?:slide\.number|deck\.slideCount)\s*\}\})/.test(String(part.source)) ? { pattern: String(part.source) } : {}) }));
-    return { body: parts.join("\n\n"), css: this.css, color, ...(ground ? { ground } : {}), header: furniture("header"), footer: furniture("footer"), order: this.order, pictures: this.pictures };
+    return { body: parts.join("\n\n"), css: this.css, color, ...(ground ? { ground } : {}), header: furniture("header"), footer: furniture("footer"), order: this.order, pictures: this.pictures, waits: this.waits };
   }
 
   private rule(selector: string, css: Record<string, string | undefined>): void {
@@ -127,7 +147,7 @@ class Writer {
       // The shapes of an arranged list and the marks of an icon reach beyond the words.
       const parts = this.partsOf(item, this.host.root).filter((node) => [node, ...elementsOf(node)].some((inner) => inner.attrs["data-opf-arrangement"] !== undefined || inner.attrs["data-opf-arrangement-path"] !== undefined)).flatMap((node) => boundsOf(node) ?? []), stroke = item.field === "shape" ? (item.payload.stroke as Obj | undefined) : undefined, edge = item.field === "image" ? (Number((item.image?.stroke as Obj | undefined)?.width) || 0) / 2 : isRecord(stroke) ? (Number(stroke.width) || 1) / 2 + (stroke.sketch === undefined ? 0 : 4) : 0, box = item.field === "list" || item.field === "bullets" ? this.onSlide(around([item.box, ...parts])) : item.field === "shape" || edge ? this.reach(item, edge) : item.box;
       const spill = item.field === "shape" ? this.spill(item, box) : box;
-      return { ...item, box, lines, ink: box, drawing: this.picture({ ...item, box: spill }), ...(spill === box ? {} : { spill }) };
+      return { ...item, box, lines, ink: box, ...this.drawn({ ...item, box: spill }), ...(spill === box ? {} : { spill }) };
     }
     if (shown && !words.length && item.field !== "table") return undefined;
     if (item.field === "image") {
@@ -136,6 +156,11 @@ class Writer {
     }
     const box = ["table", "code"].includes(item.field) ? around(nodes.flatMap((node) => [node, ...elementsOf(node)]).flatMap((node) => panelOf(node)?.box ?? []).concat(words.length ? [ink] : [item.box])) : shown ? ink : item.box;
     return { ...item, lines, ink: box };
+  }
+
+  private drawn(item: PageItem): { drawing: string; layers?: { address: string; place: RevealPlace }[] } {
+    const parts = this.layered(item);
+    return parts ? { drawing: parts.base, layers: parts.layers } : { drawing: this.picture(item) };
   }
 
   /** How wide each line of the block is, by its baseline. A layout without places lists them in their order. */
@@ -149,7 +174,8 @@ class Writer {
   /** Blocks whose look only a drawing keeps. */
   private drawnOnly(item: PageItem, nodes: readonly HtmlElement[]): boolean {
     const { field, payload } = item;
-    if (["chart", "timeline", "shape"].includes(field)) return true;
+    // An equation that stands alone (one among words is set in its line).
+    if (["chart", "timeline", "shape", "model"].includes(field) || texOf(item) !== undefined) return true;
     if (field === "diagram") return !(this.host.mermaid && mermaidOf(payload.diagram));
     if (field === "embed") return !this.host.frames;
     if (field === "video") return this.source(payload.video) === undefined;
@@ -169,6 +195,35 @@ class Writer {
   private picture(item: PageItem): string {
     const root = this.host.outlined();
     return this.host.media(cutSvg(root, this.partsOf(item, root), item.box), item.field);
+  }
+
+  /** The pictures of a drawing that comes in parts: what is there first, and one for each later click. */
+  private layered(item: PageItem): { base: string; layers: { address: string; place: RevealPlace }[] } | undefined {
+    if (!this.host.reveal) return undefined;
+    const root = this.host.outlined(), nodes = this.partsOf(item, root), first = revealPlace(this.host.reveal, item.path)?.step ?? 0, waits = waitsIn(nodes).filter((place) => place.step > first);
+    if (!waits.length) return undefined;
+    const cut = (keeps: (step: number) => boolean) => this.host.media(cutSvg(root, nodes.flatMap((node) => layerOf(node, keeps) ?? []), item.box), item.field);
+    return { base: cut((step) => step <= first), layers: waits.map((place) => ({ address: cut((step) => step === place.step), place })) };
+  }
+
+  /** The click a cell comes with, unless what stands around it already waits for it. */
+  private arrival(cell: Cell): RevealPlace | undefined {
+    const { reveal, steps } = this.host, items = itemsIn(cell);
+    if (!reveal || !steps || !items.length) return undefined;
+    let path = items[0]!.path;
+    for (const item of items.slice(1)) while (!within(item.path, path)) path = path.split(".").slice(0, -1).join(".");
+    const place = revealPlace(reveal, path);
+    // The points of a list alone wait by themselves.
+    if (!place || place.step === this.now || (cell.way === "item" && items[0]!.drawing === undefined && this.points(items[0]!)?.[0]?.step === place.step)) return undefined;
+    return place;
+  }
+
+  /** The click of each top point of a list that comes in points. */
+  private points(item: Item): (RevealPlace | undefined)[] | undefined {
+    const list = item.payload.list ?? item.payload.bullets;
+    if (!this.host.reveal || !this.host.steps || !Array.isArray(list)) return undefined;
+    const around = revealPlace(this.host.reveal, item.path), places = list.flatMap((entry, index) => ((isRecord(entry) ? Number(entry.level) || 0 : 0) === 0 ? [revealPlace(this.host.reveal!, `${item.path}.${index}`)] : []));
+    return places.some((place) => place && place.step !== around?.step) ? places : undefined;
   }
 
   /** The room of a shape with its outline, what stands out of its frame (the tail of a callout) and its turn. */
@@ -317,9 +372,20 @@ class Writer {
   }
 
   private cell(cell: Cell, inside: Box, at: { y: number }): string {
+    const place = this.arrival(cell), before = this.now;
+    if (!place) return this.settled(cell, inside, at);
+    this.waits.push(place.step);
+    this.now = place.step;
+    const content = this.settled(cell, inside, at);
+    this.now = before;
+    // A part that stands in a place of its own has no room around it that could be uncovered.
+    return this.host.steps!.wrap(content, cell.loose && place.effect === "wipe" ? { ...place, effect: "fade" } : place);
+  }
+
+  private settled(cell: Cell, inside: Box, at: { y: number }): string {
     const { host } = this;
     if (cell.way === "item") {
-      const item = cell.item!, tag = tagOf(item), alone = !cell.loose && (this.kinds.get(tag) === 1 || tag === "h1" || tag === "h2") && !(tag === "img" && this.kinds.has("p"));
+      const item = cell.item!, tag = tagOf(item), alone = !cell.loose && !item.layers && (this.kinds.get(tag) === 1 || tag === "h1" || tag === "h2") && !(tag === "img" && this.kinds.has("p"));
       const place = cell.loose ? { position: "absolute", left: px(cell.box.x), top: px(cell.box.y), margin: "0" } : this.place(cell.box, inside, at);
       if (alone) return this.item(item, "", place);
       const name = this.name("part");
@@ -378,6 +444,8 @@ class Writer {
     }
     const block = item.path.slice(this.prefix.length).replace(/\.[A-Za-z]+$/, "");
     this.order.push(block);
+    const tex = texOf(item);
+    if (tex !== undefined && item.drawing !== undefined) return this.image(item, scope, place, item.drawing, mathBox(tex, true).words, { math: tex });
     if (item.drawing !== undefined) return this.image(item, scope, place, item.drawing, altOf(payload[field] ?? payload, item), payload);
     switch (field) {
       case "list": case "bullets": return this.list(item, scope, place);
@@ -485,20 +553,23 @@ class Writer {
       }
       this.rule(`${scope}li small + br, ${scope}li br:has(+ small)`, { display: "none" });
     }
-    const counters: number[] = [], out: string[] = [], html: string[] = [];
-    let depth = 0;
+    const counters: number[] = [], out: string[] = [], html: string[] = [], points = this.points(item), waiting = points?.flatMap((place, index) => (place ? [{ place, index }] : [])) ?? [], marks = points && host.steps!.markers ? ["*", ")"] : ["-", "."];
+    let depth = 0, top = -1;
+    this.waits.push(...waiting.map(({ place }) => place.step));
     list.forEach((entry, index) => {
       const level = Math.min(levels[index]!, depth + 1), words = this.words(isRecord(entry) ? (entry.text ?? "") : entry, item, "<br>"), description = isRecord(entry) && entry.description !== undefined ? `<br><small>${this.words(entry.description, item, "<br>")}</small>` : "";
       counters.length = level + 1;
       counters[level] = (counters[level] ?? 0) + 1;
+      if (level === 0) top++;
+      const waits = level === 0 ? points?.[top] : undefined, [bullet, dot] = level === 0 ? marks : ["-", "."];
       const kind = level === 0 ? tag : ordered(level) ? "ol" : "ul", start = level === 0 && isRecord(numbering) && Number(numbering.start) > 0 ? Number(numbering.start) - 1 : 0;
-      out.push(`${"   ".repeat(level)}${kind === "ol" ? `${counters[level]! + start}.` : "-"} ${escapeLineStart(words)}${description}`);
+      out.push(`${"   ".repeat(level)}${kind === "ol" ? `${counters[level]! + start}${dot}` : bullet} ${escapeLineStart(words)}${description}`);
       while (depth < level) { html.push(`<${kind}>`); depth++; }
       while (depth > level) { html.push("</li>", ordered(depth) ? "</ol>" : "</ul>"); depth--; }
       if (counters[level]! > 1) html.push("</li>");
-      html.push(`<li>${words}${description}`);
+      html.push(`<li${waits && host.steps!.point ? host.steps!.point(waits) : ""}>${words}${description}`);
     });
-    if (host.markdown) return out.join("\n");
+    if (host.markdown) return waiting.length && host.steps!.list ? host.steps!.list(out.join("\n"), waiting[0]!.place.step - waiting[0]!.index) : out.join("\n");
     while (depth > 0) { html.push("</li>", ordered(depth) ? "</ol>" : "</ul>"); depth--; }
     const start = isRecord(numbering) && Number(numbering.start) > 1 ? ` start="${Number(numbering.start)}"` : "";
     return `<${tag}${tag === "ol" ? start : ""}>${html.join("")}</li></${tag}>`;
@@ -610,10 +681,13 @@ class Writer {
     }
     this.rule(`${scope}img`, { display: "block", ...shifted, width: px(box.width), height: px(box.height), "max-width": "none", "max-height": "none", border: "0", "box-shadow": "none", background: "transparent", "object-fit": kept ? "fill" : shape?.fit === "contain" || (!shape?.fit && shown && / meet$/.test(ratio)) ? "contain" : shape?.fit === "stretch" || ratio === "none" ? "fill" : "cover", "object-position": focus ? `${Math.round(focus.x * 100)}% ${Math.round(focus.y * 100)}%` : "50% 50%", "border-radius": round, ...(isRecord(value) && typeof value.opacity === "number" && !kept ? { opacity: String(value.opacity) } : {}) });
     if (kept) this.pictures.set(src, kept);
+    if (item.layers && place.position !== "absolute" && this.css.get(scope.trim())?.position !== "absolute") this.rule(scope.trim(), { position: "relative" });
+    if (item.layers) this.rule(`${scope}.opf-layer img`, { position: "absolute", left: "0", top: "0", margin: "0" });
+    const later = (item.layers ?? []).map(({ address, place }) => { this.waits.push(place.step); return `\n${this.host.steps!.wrap(`<div class="opf-layer"><img src="${attribute(address)}" alt=""></div>`, place)}`; }).join("");
     const words = alt.replace(/\s+/g, " ").trim(), link = isRecord(value) && typeof value.link === "string" ? this.host.link(value.link) : undefined;
-    if (!this.host.markdown) return `${link ? `<a href="${attribute(link)}">` : ""}<img src="${attribute(src)}" alt="${attribute(words)}">${link ? "</a>" : ""}`;
+    if (!this.host.markdown) return `${link ? `<a href="${attribute(link)}">` : ""}<img src="${attribute(src)}" alt="${attribute(words)}">${link ? "</a>" : ""}${later}`;
     const picture = `![${escapeInline(words).replace(/\b(bg|fit|cover|contain|left|right|auto|vertical|blur|brightness|contrast|drop-shadow|grayscale|hue-rotate|invert|opacity|saturate|sepia|w|h|width|height)\b(?=[\s:]|$)/gi, "$1\u200b")}](${/[\s()]/.test(src) ? `<${src}>` : src})`;
-    return link ? `[${picture}](${link})` : picture;
+    return `${link ? `[${picture}](${link})` : picture}${later ? `\n${later}` : ""}`;
   }
 
   private video(item: Item, scope: string, place: Css): string {
@@ -778,12 +852,15 @@ function sideOf(item: Item): string {
   const lines = rowsOf(item.lines.filter((line) => !line.marker && line.width !== undefined && line.anchor === "start")).map((row) => { const x = Math.min(...row.lines.map((line) => line.x)); return { before: x - item.box.x, after: right(item.box) - x - row.width }; }), short = lines.sort((a, b) => b.before - a.before)[0];
   return !short || short.before < 3 ? "left" : Math.abs(short.after) < 4 ? "right" : Math.abs(short.after - short.before) < 6 ? "center" : "left";
 }
+/** The LaTeX of an equation that is a block of its own. */
+const texOf = (item: PageItem): string | undefined => { const [run] = item.path.endsWith(".math") && Array.isArray(item.payload.text) ? (item.payload.text as Obj[]) : []; return isRecord(run) && typeof run.math === "string" ? run.math : undefined; };
 function altOf(value: unknown, item: Item): string {
   const named = isRecord(value) ? (value.alt ?? value.title ?? value.name) : undefined;
   const text = named === undefined ? item.lines.map((line) => line.text.trim()).filter(Boolean).slice(0, 24).join(", ") : plainOf(named);
   return text.slice(0, 300) || item.field;
 }
 /** The block a payload stands in; the payload itself where a slide has it without blocks. */
+const itemsIn = (cell: Cell): Item[] => (cell.item ? [cell.item] : (cell.cells ?? []).flatMap(itemsIn));
 const blockOf = (path: string): string => (/\.blocks\.\d+\.[A-Za-z]+$/.test(path) ? path.replace(/\.[A-Za-z]+$/, "") : path);
 const drawable = (root: HtmlElement): HtmlElement[] => root.children.filter((node): node is HtmlElement => isElement(node) && !["defs", "style", "title", "desc"].includes(node.name));
 const holds = (a: Box, b: Box): boolean => a.x <= b.x + 1 && a.y <= b.y + 1 && right(a) >= right(b) - 1 && bottom(a) >= bottom(b) - 1;

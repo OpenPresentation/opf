@@ -25,7 +25,7 @@ test('the example validates, and a mistake in any new field does not', () => {
   const views = (own) => own.slides[0].views, clip = (own) => views(own)[0].video;
   for (const [name, edit] of Object.entries({
     'one view': (own) => { views(own).length = 1; }, 'no label': (own) => { delete views(own)[0].label; }, 'two kinds in a view': (own) => { views(own)[0].image = 'asset:camera'; },
-    'zero speed': (own) => { clip(own).speed = 0; }, 'unknown clip key': (own) => { clip(own).autoplay = true; }, 'unknown transition': (own) => { own.design.transition = 'morph'; },
+    'zero speed': (own) => { clip(own).speed = 0; }, 'unknown clip key': (own) => { clip(own).autoplay = true; }, 'unknown transition': (own) => { own.design.transition = 'dissolve'; },
     'negative hold': (own) => { own.slides[0].design.advance.hold = -1; }, 'null advance': (own) => { own.design.advance = null; }, 'views beside an image': (own) => { own.slides[0] = { title: 'T', blocks: [{ views: views(own), image: 'asset:camera' }] }; },
   })) assert.notDeepEqual(rules(change(edit)), [], name);
   assert.deepEqual(rules(change((own) => { views(own)[1].label = '3D'; })), ['opf/view-label-duplicate']);

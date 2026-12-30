@@ -92,7 +92,7 @@ export function createImageResolver(root: string | undefined, reporter: Reporter
 			await Promise.all(Array.from({ length: Math.min(REMOTE_LIMITS.parallel, wanted.length) }, worker));
 		},
 		/** opf#1865: a clip's file for PowerPoint, from beside the deck or a web address, under the same rules as the pictures. */
-		clip: async (source: string, { offline = false, signal, remote = {} }: { offline?: boolean; signal?: AbortSignal; remote?: Partial<RemoteOptions> } = {}): Promise<Uint8Array | null> => {
+		clip: async (source: string, { offline = false, what = "clip", signal, remote = {} }: { offline?: boolean; what?: string; signal?: AbortSignal; remote?: Partial<RemoteOptions> } = {}): Promise<Uint8Array | null> => {
 			if (/^https:/i.test(source)) {
 				if (offline) return null;
 				const time = AbortSignal.timeout(REMOTE_LIMITS.seconds * 1000);
@@ -103,11 +103,11 @@ export function createImageResolver(root: string | undefined, reporter: Reporter
 			try {
 				real = realpathSync(path.resolve(base, source));
 			} catch {
-				throw new AssetError(`The clip "${shown(source)}" was not found under ${base}.`, { path: source });
+				throw new AssetError(`The ${what} "${shown(source)}" was not found under ${base}.`, { path: source });
 			}
 			const relative = path.relative(base, real), info = statSync(real);
-			if (relative.startsWith("..") || path.isAbsolute(relative)) throw new AssetError(`The clip "${shown(source)}" is outside the asset directory ${base}.`, { path: source });
-			if (!info.isFile() || info.size > REMOTE_LIMITS.video) throw new AssetError(`The clip "${shown(source)}" is larger than ${REMOTE_LIMITS.video / 1024 / 1024} MB.`, { path: source });
+			if (relative.startsWith("..") || path.isAbsolute(relative)) throw new AssetError(`The ${what} "${shown(source)}" is outside the asset directory ${base}.`, { path: source });
+			if (!info.isFile() || info.size > REMOTE_LIMITS.video) throw new AssetError(`The ${what} "${shown(source)}" is larger than ${REMOTE_LIMITS.video / 1024 / 1024} MB.`, { path: source });
 			return new Uint8Array(readFileSync(real));
 		},
 	};

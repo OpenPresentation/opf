@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.40.1 (2026-12-30)
+
+No package changes; released with the set.
+
 ## 0.40.0 (2026-12-30)
 
 - Equations ([#509](https://github.com/OpenPresentation/opf/issues/509)): `"math": "c = \\frac{1}{50}"` puts an equation in LaTeX on a slide or block, and `{ "math": "c = 0.02" }` among the runs of a text puts one in the line ([docs/math.md](https://github.com/OpenPresentation/opf/blob/main/docs/math.md)).

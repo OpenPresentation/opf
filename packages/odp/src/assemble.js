@@ -7,6 +7,7 @@ import { withChartParts } from './chart-parts.js';
 import { readableDocument, renameRecordKeys, validate } from '@openpresentation/opf';
 import { PRESET_SHAPES } from '@openpresentation/opf/shape-geometry';
 import { arrangement } from './arrange.js';
+import { applyReveals } from './reveals.js';
 
 const CANONICAL_SCHEMA = 'https://openpresentation.org/schema/opf/v1';
 /** The presets a shape can have, by DrawingML's names, which the readers use; `deckFrom` writes the names of the format at the end. */
@@ -19,6 +20,7 @@ const FURNITURE_CLASSES = new Set(['page-number', 'header', 'footer', 'date-time
 const RUN_KEYS = ['bold', 'italic', 'underline', 'strikethrough', 'color', 'fontSize', 'fontFamily', 'superscript', 'subscript'];
 /** One read run as an OPF TextRun: only what is set, offs left out (the default). */
 function textRun(run) {
+  if (run.math) return { math: run.math };
   const out = { text: run.text };
   for (const key of RUN_KEYS) {
     const value = run.format[key];
@@ -28,7 +30,7 @@ function textRun(run) {
   if (run.link && /^(https?:|mailto:)/i.test(run.link)) out.link = run.link;
   return out;
 }
-const plain = (runs) => runs.every((run) => Object.keys(run).length === 1);
+const plain = (runs) => runs.every((run) => Object.keys(run).length === 1 && run.text !== undefined);
 /** Runs as OPF text: a string when nothing is formatted, else TextRun[]. */
 const textValue = (runs) => (plain(runs) ? runs.map((run) => run.text).join('') : runs);
 const paragraphText = (paragraph) => paragraph.runs.map((run) => run.text).join('');
@@ -48,7 +50,7 @@ function joinParagraphs(paragraphs, aligns, textAlign = 'center') {
   const merged = [];
   for (const run of runs) {
     const last = merged[merged.length - 1];
-    if (last && Object.keys(last).length === 1 && Object.keys(run).length === 1) last.text += run.text;
+    if (last && plain([last, run])) last.text += run.text;
     else merged.push({ ...run });
   }
   return textValue(merged);
@@ -89,7 +91,7 @@ function chartType(chart, kind = chart.kind) {
   const stack = (base) => (chart.percentage ? `100pct-stacked-${base}` : chart.stacked ? `stacked-${base}` : base);
   switch (kind) {
     case 'bar': return stack(chart.horizontal ? 'bar' : 'column');
-    case 'line': return chart.percentage || chart.stacked ? (chart.markers ? 'stacked-line-with-markers' : 'stacked-line') : chart.markers ? 'line-with-markers' : 'line';
+    case 'line': return chart.percentage ? (chart.markers ? '100pct-stacked-line-with-markers' : '100pct-stacked-line') : chart.stacked ? (chart.markers ? 'stacked-line-with-markers' : 'stacked-line') : chart.markers ? 'line-with-markers' : 'line';
     case 'area': return stack('area');
     case 'pie': return 'pie';
     case 'doughnut': return 'doughnut';
@@ -473,7 +475,7 @@ function diagramOf(read, { size, slideNumber, diagnose, format }) {
   }
   // Which items stay with the content is known only now.
   const layer = layerOf(read.items, placed), order = new Map(read.items.map((item, i) => [item, i]));
-  return { entries: entries.map((entry, i) => ({ entry: layer(entry, sources[i]), at: order.get(sources[i]) })).sort((a, b) => a.at - b.at).map(({ entry }) => entry), placed };
+  return { entries: entries.map((entry, i) => ({ entry: layer(entry, sources[i]), source: sources[i], at: order.get(sources[i]) })).sort((a, b) => a.at - b.at), placed };
 }
 
 /** Reading order: top to bottom, then left to right, by each item's box (an item with none keeps its place). */
@@ -491,7 +493,7 @@ function readingOrder(items) {
 function slideOf(source, { size, diagnose, slideNumber, looks, format }) {
   const parts = withChartParts(source.items), read = { ...source, items: parts.items, beside: parts.beside };
   const slide = {};
-  const blocks = [], shapes = [], frames = [];
+  const blocks = [], shapes = [], frames = [], made = new Map();
   const frame = (name, item) => frames.push({ name, box: item.box, anchor: item.look?.anchor ?? 'top', align: item.paragraphs && mostCommon(item.paragraphs.map((paragraph) => paragraphAlign(paragraph, item))) });
   const diagram = read.items.some((item) => item.kind === 'line') || isDrawing(read, size) ? diagramOf(read, { size, slideNumber, diagnose, format }) : undefined;
   for (const item of readingOrder(read.items)) {
@@ -500,13 +502,15 @@ function slideOf(source, { size, diagnose, slideNumber, looks, format }) {
     if (item.kind === 'text') {
       if (FURNITURE_CLASSES.has(item.cls)) continue;
       const text = item.paragraphs.map(paragraphText).join(' ').replace(/\s+/g, ' ').trim();
-      if (TITLE_CLASSES.has(item.cls) && text && slide.title === undefined) { slide.title = text; looks.title = titleLook(item, size); frame('title', item); continue; }
+      if (TITLE_CLASSES.has(item.cls) && text && slide.title === undefined) { slide.title = item.paragraphs.some(({ runs }) => runs.some(({ math }) => math)) ? joinParagraphs(item.paragraphs) : text; looks.title = titleLook(item, size); frame('title', item); continue; }
       if (SUBTITLE_CLASSES.has(item.cls) && text && slide.subtitle === undefined) { slide.subtitle = text; looks.subtitle = titleLook(item, size); frame('subtitle', item); continue; }
       const block = textBlock(item.paragraphs);
       if (block) blocks.push(block);
     } else if (item.kind === 'table') {
       const block = tableBlock(item);
       if (block) blocks.push(block);
+    } else if (item.kind === 'math') {
+      blocks.push({ type: 'math', math: item.tex });
     } else if (item.kind === 'video') {
       blocks.push({ type: 'video', video: item.alt ? { src: item.src, alt: item.alt } : item.src });
     } else if (item.kind === 'image') {
@@ -523,22 +527,22 @@ function slideOf(source, { size, diagnose, slideNumber, looks, format }) {
       const block = textBlock(item.paragraphs);
       if (block) blocks.push(block);
     }
-    if (blocks.length > before) frame(`body-${blocks.length}`, item);
+    if (blocks.length > before) { frame(`body-${blocks.length}`, item); made.set(blocks.at(-1), [item]); }
   }
   // Shapes stack in document order, as the package does: later entries on top.
   const layer = layerOf(read.items, new Set(read.items.filter((item) => item.kind === 'shape' || item.kind === 'line')));
-  if (diagram) shapes.push(...diagram.entries);
+  if (diagram) for (const { entry, source: item } of diagram.entries) { shapes.push(entry); made.set(entry, [item]); }
   else for (const item of read.items) {
     if (item.kind !== 'shape' || (item.custom && !item.path) || !(item.fill || item.stroke)) continue;
     const shape = overlayShape(item, size);
-    if (shape) shapes.push(layer(shape, item));
+    if (shape) { shapes.push(layer(shape, item)); made.set(shapes.at(-1), [item]); }
   }
   // Lists one line to a shape (as decks exported line by line are) are one list: adjacent list blocks of the same
   // numbering join.
   const joined = [];
   for (const block of blocks) {
     const last = joined[joined.length - 1];
-    if (block.type === 'list' && last?.type === 'list' && last.numbering === block.numbering) last.list.push(...block.list);
+    if (block.type === 'list' && last?.type === 'list' && last.numbering === block.numbering) { last.list.push(...block.list); made.get(last).push(...made.get(block)); }
     else joined.push(block);
   }
   const record = joined.length === blocks.length ? arrangement(frames, size, { keep: (Boolean(diagram) || parts.taken) && joined.length > 0 }) : undefined;
@@ -559,9 +563,49 @@ function slideOf(source, { size, diagnose, slideNumber, looks, format }) {
   }
   Object.assign(design, read.playback);
   if (Object.keys(design).length) slide.design = design;
+  const whole = lockSlide(slide, joined, made, read.items.filter((item) => !FURNITURE_CLASSES.has(item.cls) && (item.kind !== 'text' || hasWords(item))));
+  if (read.animations) {
+    const placed = joined.map((block) => ({ block, parts: made.get(block).flatMap((item) => [{ ids: item.ids ?? [] }, ...(item.paragraphs ?? []).map(({ id }) => ({ ids: id ? [id] : [] }))]) }));
+    if (applyReveals(slide, read.animations, placed, slide.design?.advance?.after !== undefined)) diagnose({ code: 'animation-adapted', slide: slideNumber, message: `Slide ${slideNumber}: OPF shows the blocks and points of a slide one click at a time with a fade, a wipe or no effect. Its other animations were changed to the nearest of these, or left out.` });
+  }
   if (read.notes) slide.notes = read.notes;
   if (read.hidden) slide.hidden = true;
-  return slide;
+  return { slide, whole, comments: (read.comments ?? []).map(({ comment, x, y }) => ({ comment, block: blockAt([...joined, ...shapes], made, x, y) })) };
+}
+
+/** Locks the blocks whose objects are all locked. Returns the lock that every object of the slide has, which is then the slide's own. */
+function lockSlide(slide, blocks, made, items) {
+  const shared = (list) => (list.length && list.every(({ locked }) => locked) ? (list.every(({ locked }) => locked === true) ? true : 'design') : undefined), whole = shared(items);
+  if (whole) { slide.locked = whole; return whole; }
+  for (const block of blocks) { const lock = shared(made.get(block)); if (lock) block.locked = lock; }
+  return undefined;
+}
+
+/** The block a comment's marker (in points) stands on: the smallest one that holds it. A marker at the slide's own corner is about the slide. */
+function blockAt(blocks, made, x, y) {
+  if (x === undefined || y === undefined) return undefined;
+  let found, least = Infinity;
+  for (const block of blocks) for (const { box } of made.get(block)) {
+    if (!box || x < box.x - 4 || x > box.x + box.width + 4 || y < box.y - 4 || y > box.y + box.height + 4 || box.width * box.height >= least) continue;
+    found = block;
+    least = box.width * box.height;
+  }
+  return found;
+}
+
+/** The deck's `comments`. A block or slide that gets one and has no id is given one. */
+function commentsOf(slides, found) {
+  const taken = new Set(slides.flatMap((slide) => [slide, ...(slide.blocks ?? []), ...(slide.shapes ?? [])]).map(({ id }) => id).filter(Boolean));
+  const idFor = (node, name) => {
+    if (node.id === undefined) {
+      let number = 1;
+      while (taken.has(`${name}-${number}`)) number += 1;
+      node.id = `${name}-${number}`;
+      taken.add(node.id);
+    }
+    return node.id;
+  };
+  return found.flatMap((comments, i) => comments.map(({ comment, block }) => ({ ...(block ? { block: idFor(block, block.type ?? 'shape') } : { slide: idFor(slides[i], 'slide') }), ...comment })));
 }
 
 /**
@@ -597,9 +641,16 @@ function deckLook(read, slides, looks) {
  */
 export function deckFrom(read, { format, onDiagnostic, fail }) {
   const diagnose = ({ code, ...rest }) => onDiagnostic?.({ code: `${format}-${code}`, ...rest });
-  const looks = read.slides.map(() => ({})), slides = read.slides.map((slide, i) => slideOf(slide, { size: read.size, diagnose, slideNumber: i + 1, looks: looks[i], format }));
+  const looks = read.slides.map(() => ({})), found = read.slides.map((slide, i) => slideOf(slide, { size: read.size, diagnose, slideNumber: i + 1, looks: looks[i], format })), slides = found.map(({ slide }) => slide);
   if (!slides.length) fail(`invalid-${format}`, `${format.toUpperCase()} has no slides.`);
   const doc = { $schema: CANONICAL_SCHEMA, name: read.meta.title ?? slides.find((slide) => typeof slide.title === 'string')?.title ?? 'Imported presentation', slides };
+  // Every slide locked the same way is a locked deck.
+  if (found[0].whole && found.every(({ whole }) => whole === found[0].whole)) {
+    doc.locked = found[0].whole;
+    for (const slide of slides) delete slide.locked;
+  }
+  const comments = commentsOf(slides, found.map((entry) => entry.comments));
+  if (comments.length) doc.comments = comments;
   if (read.meta.description) doc.description = read.meta.description;
   if (read.meta.author) doc.author = read.meta.author;
   if (read.meta.language && /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(read.meta.language)) doc.language = read.meta.language;

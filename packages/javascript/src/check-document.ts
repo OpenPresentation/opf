@@ -409,7 +409,7 @@ const HELP: Record<string, string> = {
 	'chart-bands-unsupported': 'Use a bar, column, line, area or bullet chart for bands, or remove the bands.',
 	'metric-gauge-range': "Write the gauge's max above its min, and keep the value, the target and each band's to between them. A value outside the range still prints its real number; its arc stops at the end.",
 	'metric-gauge-value': 'Give the metric a number value (a number, or a data link that computes one), or remove the gauge.',
-	'chart-stock-series': 'Give the stock chart four value columns, open, high, low and close in that order (or name them in mapping.series), or choose another chart type.',
+	'chart-stock-series': 'Give the stock chart four value columns, open, high, low and close, or three, high, low and close, in that order (or name them in mapping.series), or choose another chart type.',
 	'chart-map-unknown-place': 'Name a region of the map the chart draws: a US state or its postal code, or a country or its ISO 3166-1 alpha-2 code. A row whose place is not on the map is not drawn.',
 	'chart-series-dropped': 'The chart type plots one series. Use a chart type that plots every series (column, bar, line), or one chart per series.',
 	'chart-highlight-adapted': 'The highlight is adapted by every engine. Name a series or category the chart type can emphasize, or remove the entry.',
@@ -453,7 +453,7 @@ function semanticHelp(issue: ValidationIssue): string {
 	if (params.code === 'run-align-ignored' && params.container === 'table cell') return 'Align a table cell with style.align on the cell (or on its column); a run\'s align does not apply in a table.';
 	if (params.code === 'run-align-ignored') return 'Remove the run\'s "align", or move the text into the text of a text block, a shape block or an overlay shape; a quote takes "align" on the quote block itself.';
 	if (params.code === 'run-align-conflict') return 'Set "align" on the first run of the paragraph, or put a line break (\\n) before the run so it starts a paragraph of its own.';
-	if (params.code === 'caption-unsupported-payload') return 'Put the caption on the image, chart, table, video, views, embed or diagram it describes, or write it as a text block of its own.';
+	if (params.code === 'caption-unsupported-payload') return 'Put the caption on the image, chart, table, video, views, embed, model or diagram it describes, or write it as a text block of its own.';
 	if (Array.isArray(params.incompatible) && params.incompatible.includes('bullets') && params.type === 'list') return 'For a list, write the entries under "list". To keep "bullets" (talking points, which belong to a text payload), remove "type" or write "type": "text".';
 	return 'Resolve the reported structural conflict while preserving every content field. Preview the result after editing.';
 }

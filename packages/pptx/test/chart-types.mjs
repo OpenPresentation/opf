@@ -60,6 +60,8 @@ const expected = {
   'line-with-markers': {element: 'lineChart', grouping: 'standard', symbol: 'circle'},
   'stacked-line': {element: 'lineChart', grouping: 'stacked', symbol: 'none'},
   'stacked-line-with-markers': {element: 'lineChart', grouping: 'stacked', symbol: 'circle'},
+  '100pct-stacked-line': {element: 'lineChart', grouping: 'percentStacked', symbol: 'none', valFormat: '0%'},
+  '100pct-stacked-line-with-markers': {element: 'lineChart', grouping: 'percentStacked', symbol: 'circle', valFormat: '0%'},
   area: {element: 'areaChart', grouping: 'standard'},
   'stacked-area': {element: 'areaChart', grouping: 'stacked'},
   '100pct-stacked-area': {element: 'areaChart', grouping: 'percentStacked', valFormat: '0%'},

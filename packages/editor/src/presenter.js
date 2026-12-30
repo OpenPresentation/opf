@@ -169,6 +169,7 @@ export function createPresenter(container, options = {}) {
             document: deck, index, fonts: options.fonts, renderOptions: { ...renderOptions, text: "system", trace: false }, date: options.renderOptions?.date,
             continuation: options.continuation !== false, baseUrl: options.baseUrl ?? doc.baseURI, includeHidden,
             ...(typeof options.embeds === "function" ? { embeds: options.embeds } : {}),
+            ...(typeof options.models === "function" ? { models: options.models } : {}),
             names: { slide: "opf-presenter-slide", message: "opf-presenter-message", counterText: "opf-presenter-counter", exit: "opf-presenter-close", live: "opf-presenter-live" },
             text: { exit: labels.exit, exitTitle: labels.exitTitle, position: (position, count, page, pages) => `${labels.position(position, count)}${pages > 1 ? labels.page(page, pages) : ""}` },
             onclose: () => { if (show) stop(); },

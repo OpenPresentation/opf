@@ -620,9 +620,9 @@ function horizontalStackPlot(chart: Record<string, unknown>, data: ResolvedChart
   const side = namesRow || header?.legend || extra.legend === false ? 0 : Math.min(span * 0.45, fontPx * 1.0 + Math.max(0, ...data.columns.slice(1).map(name => width(label(name)))) + fontPx * 0.5) + pad;
   let x = box.x + start + pad + gutter + pad / 2, plotWidth = Math.max(1, box.x + box.width - pad - side - x - fontPx - (extra.labelRoom ?? 0));
   const format = typeof data.formats[1] === 'string' && data.formats[1] !== '' && !numberFormatError(data.formats[1]) ? data.formats[1] : undefined;
-  // opf#2083: an axis that groups its thousands too: PowerPoint moves the plot to keep a wide last label inside the chart.
+  // opf#2083: an axis that groups its thousands too, and one in powers of ten: PowerPoint moves the plot to keep a wide last label inside the chart.
   const grouped = format === undefined && groupsAxisTicks(axis) ? {language: geometry.language} : undefined;
-  if (!hidden && (format !== undefined || grouped) && !typeOf(chart).startsWith('100pct')) {
+  if (!hidden && (format !== undefined || grouped || axis.log) && !typeOf(chart).startsWith('100pct')) {
     const first = width(tickLabel(axis.min, false, format, grouped, geometry.language)) / 2, endTick = axisScale.ticks.at(-1)!;
     const lastHalf = width(tickLabel(endTick, false, format, grouped, geometry.language)) / 2, right = box.x + box.width - pad;
     const nextX = Math.max(x, box.x + pad + first);

@@ -65,7 +65,7 @@ export function placeQuadrants(chart: unknown, axes: {category?: ChartValueAxis;
   if (!quadrants || !axes.category) return undefined;
   const plot = {x: box.x + inset.left, y: box.y + inset.top, width: box.width - inset.left - inset.right, height: box.height - inset.top - inset.bottom};
   if (!(plot.width > 1 && plot.height > 1)) return undefined;
-  const middle = (axis: ChartValueAxis) => (axis.min + axis.max) / 2, x = quadrants.x ?? middle(axes.category), y = quadrants.y ?? middle(axes.value);
+  const middle = (axis: ChartValueAxis) => axis.log ? Math.sqrt(axis.min * axis.max) : (axis.min + axis.max) / 2, x = quadrants.x ?? middle(axes.category), y = quadrants.y ?? middle(axes.value);
   const px = plot.x + chartAxisFraction(x, axes.category) * plot.width, py = plot.y + chartAxisFraction(y, axes.value, true) * plot.height;
   const {scale} = geometry, fontSize = chartTextSize({width: box.width, height: box.height, scale, minFontSizePx: geometry.minFontSizePx}) * scale;
   const pad = fontSize * 0.6, height = fontSize * 1.5, measure = geometry.measureBold ?? geometry.measure;

@@ -1572,7 +1572,7 @@ export class OPFCompositionError extends Error {
   }
 }
 // SH-02: `shape` and `path` make a shape block (isShapeBlock); on an image block `shape` is the frame's mask, never a leaf of its own.
-const fields = ["text", "list", "bullets", "image", "video", "embed", "chart", "table", "code", "metric", "quote", "timeline", "diagram", "shape", "path"];
+const fields = ["text", "list", "bullets", "image", "video", "embed", "model", "chart", "table", "code", "metric", "quote", "timeline", "diagram", "shape", "path"];
 const leafFields = (host: Record<string, any>) => fields.filter(field => host[field] !== undefined && field !== 'shape' && field !== 'path');
 const headings = new Set(["title", "subtitle", "tag"]);
 const rows = ["top", "middle", "bottom"];
@@ -8027,7 +8027,7 @@ function scrimTexts(options: ComposeSlideOptions, result: SlideComposition, role
     if (onPanel(item.box) || onBackdrop(result.direction === 'rtl' ? item.box : textInkBox(item, options.textMeasurement)) && (!item.caption || onBackdrop(item.caption.box))) continue;
     if (item.caption) body.push(item.caption.box);
     if (item.text && !item.frameBox && !item.emphasis) line = Math.max(line, item.text.lineHeight);
-    if (item.frameBox || item.emphasis || item.codeLayout || ['image', 'video', 'embed', 'code', 'table', 'diagram'].includes(item.field)) continue;
+    if (item.frameBox || item.emphasis || item.codeLayout || ['image', 'video', 'embed', 'model', 'code', 'table', 'diagram'].includes(item.field)) continue;
     body.push(result.direction === 'rtl' ? item.box : textInkBox(item, options.textMeasurement));
     if (item.quoteLayout || item.metricLayout || item.timelineLayout) muted = true;
     if (item.metricLayout || item.timelineLayout) accent = true;
@@ -9064,7 +9064,7 @@ function automaticTracks(input: unknown, options: ComposeSlideOptions, base: Sli
   const before = quality(base), floor = snapFontSizeUp(minFontPx(base.composition) * scale);
   const attempt = (flag: symbol, value: unknown) => composeVariant(input, { ...options, [flag]: value } as ComposeSlideOptions, before, floor);
   const physical = (edge: ImageEdge): ImageEdge => base.direction === 'rtl' && (edge === 'left' || edge === 'right') ? (edge === 'left' ? 'right' : 'left') : edge;
-  if (pictures.length === 1 && !leaf('video').length && !leaf('embed').length) {
+  if (pictures.length === 1 && !leaf('video').length && !leaf('embed').length && !leaf('model').length) {
     const index = pictures[0]!, host = blockSettings(blocks[index]), fit = (IMAGE_FITS as readonly unknown[]).includes(host.fit) ? host.fit : base.design.imageFit;
     // FR-21: a sized picture keeps its size in its cell; it takes no track. DD-47: one on the emphasis surface takes none either; one on a
     // card or a SurfaceStyle of its own takes the track unbled (trackSurface).
@@ -9098,7 +9098,7 @@ function automaticTracks(input: unknown, options: ComposeSlideOptions, base: Sli
     }
     return { ...best.result, items, track: { kind: 'picture', edge: physical(edge), size: best.size, path: blockPath } };
   }
-  if (pictures.length || leaf('video').length || leaf('embed').length || charts.length !== 1) return base;
+  if (pictures.length || leaf('video').length || leaf('embed').length || leaf('model').length || charts.length !== 1) return base;
   // opf#1412 (A3): a slide that asks for its blocks in a column (a row on a portrait canvas) keeps them so: the chart's track would set
   // the chart beside the others.
   if (own.mode === (landscape ? 'column' : 'row')) return base;
@@ -11970,7 +11970,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       placeNode(node, { ...cell, y: cell.y + (cell.height - need) / 2, height: need }, settings);
       return;
     }
-    if (node.field === 'image' || node.field === 'video' || node.field === 'embed' || node.field === 'diagram' || node.field === 'shape') placeNode(node, cell, settings, hasCards, undefined, undefined, 'middle');
+    if (node.field === 'image' || node.field === 'video' || node.field === 'embed' || node.field === 'model' || node.field === 'diagram' || node.field === 'shape') placeNode(node, cell, settings, hasCards, undefined, undefined, 'middle');
     else if (node.field === 'chart') {
       const height = modeFor(settings) === 'auto' && inner.height > chartMaxHeight(node, inner.width) ? chartMaxHeight(node, inner.width) : inner.height;
       placeNode(node, { ...inner, y: inner.y + (inner.height - height) / 2, height }, settings, false);
@@ -12006,7 +12006,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   /** FR-15: what a block is, in the words of a finding: "a table", "a chart", "a group". */
   const blockNoun = (node: { field?: string; children?: unknown }): string => {
     if (node.children) return 'a group';
-    const nouns: Record<string, string> = { image: 'a picture', shape: 'a shape', text: 'text', list: 'a list', bullets: 'a list', table: 'a table', chart: 'a chart', metric: 'a metric', quote: 'a quote', code: 'code', timeline: 'a timeline', diagram: 'a diagram', embed: 'an embed' };
+    const nouns: Record<string, string> = { image: 'a picture', shape: 'a shape', text: 'text', list: 'a list', bullets: 'a list', table: 'a table', chart: 'a chart', metric: 'a metric', quote: 'a quote', code: 'code', timeline: 'a timeline', diagram: 'a diagram', embed: 'an embed', model: 'a 3D model' };
     return nouns[node.field ?? ''] ?? `a ${node.field ?? 'block'}`;
   };
   const texty = (node: { field?: string; children?: unknown }): boolean => !node.children && ['text', 'list', 'bullets', 'quote', 'code'].includes(node.field ?? '');
@@ -12465,7 +12465,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // of pictures and videos only keeps one cell width, as LH-47 keeps a gallery's. opf#1412 (A7): so does a `grid` whose columns the
     // engine chose.
     if (!paragraphs && !lead && (mode === 'auto' || (mode === 'grid' && settings.columns === undefined)) && !hasRegions && count === nodes.length && cols > 1 && count % cols !== 0 && !settings.weights?.length && ruleOn('short-row')
-      && !nodes.every(node => !node.children && (node.field === 'image' || node.field === 'video' || node.field === 'embed')) && !team) {
+      && !nodes.every(node => !node.children && (node.field === 'image' || node.field === 'video' || node.field === 'embed' || node.field === 'model')) && !team) {
       const first = count - count % cols, short = count - first, cell = (area.width - grid.gap * (short - 1)) / short;
       for (let k = 0; k < short; k++) grid.boxes[first + k] = { ...grid.boxes[first + k]!, x: area.x + k * (cell + grid.gap), width: cell };
       fire('short-row');
@@ -13001,7 +13001,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   /** LG1: the names drawn as wordmark tiles among logos; their text is centered in the tile. */
   const wordmarks = new WeakSet<Pending>();
   const reserveCaptions = (units: Pending[], boxes: LayoutBox[], cards: boolean): void => {
-    const media = (unit: Pending) => !unit.children && (unit.field === 'image' || unit.field === 'video' || unit.field === 'embed');
+    const media = (unit: Pending) => !unit.children && (unit.field === 'image' || unit.field === 'video' || unit.field === 'embed' || unit.field === 'model');
     const rows = new Map<string, number[]>();
     units.forEach((unit, index) => { const box = boxes[index]; if (media(unit) && box) { const key = `${Math.round(box.y)}:${Math.round(box.height)}`; rows.set(key, [...rows.get(key) ?? [], index]); } });
     for (const row of rows.values()) {
@@ -14611,7 +14611,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // OPF 0.38.2: whether a grid arranges its blocks as in a cell wider than tall. On a slide taller than it is wide every cell counts as
     // tall, even the short one a centered region gets, so two or three figures stack at the slide's width instead of standing in columns
     // too narrow for them. Pictures and videos, which scale to any cell, still go by the cell.
-    const wideCell = (units: Pending[], cell: LayoutBox) => cell.width >= cell.height && (height <= width || units.every(unit => !unit.children && (unit.field === 'image' || unit.field === 'video' || unit.field === 'embed')));
+    const wideCell = (units: Pending[], cell: LayoutBox) => cell.width >= cell.height && (height <= width || units.every(unit => !unit.children && (unit.field === 'image' || unit.field === 'video' || unit.field === 'embed' || unit.field === 'model')));
     const rowSplitsWord = (units: Pending[], width: number): boolean => units.some(unit => !unit.children && ['text', 'list', 'bullets'].includes(unit.field)
       && (contentText(unit.field, unit.value) ?? '').split(WORD_GAP).some(word => word !== '' && !UNSPACED_SCRIPT.test(word) && textWidthMeasurer(resolveTextStyle({ ...styleFor(unit.field, unit.path), fontWeight: 700 }, options.textMeasurement), options.textMeasurement)(word, Math.max(PROSE_NOMINAL_SIZE * scale, proseMeasure(unit, width).size)) > width));
     const arrangementOf = (region: LayoutRegion, units: Pending[], cell: LayoutBox): 'grid' | 'row' | 'column' => {
@@ -14656,7 +14656,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // LH-47: the cells of a short last row stretch to the full width, except in a grid of pictures and videos, whose cells keep
     // one size (one aspect) and center.
     // LH-132: a team's short last row keeps its cards at one width, so every portrait has one size.
-    const stretchesLastRow = (units: Pending[]) => !units.every(unit => !unit.children && (unit.field === 'image' || unit.field === 'video' || unit.field === 'embed')) && !units.every(unit => personParts.has(unit.path));
+    const stretchesLastRow = (units: Pending[]) => !units.every(unit => !unit.children && (unit.field === 'image' || unit.field === 'video' || unit.field === 'embed' || unit.field === 'model')) && !units.every(unit => personParts.has(unit.path));
     // LH-82: blocks of another kind taken out of a grid sit in one row under it, or stacked when that is shorter, and ask for at
     // most MOVED_SHARE of the content box (down to their height at the floor), so the grid keeps about 60-65% of the body.
     const MOVED_SHARE = .3;
@@ -18014,6 +18014,7 @@ export function resolveCanvasDimensions(input: unknown): { width: number; height
   return { width, height };
 }
 // RR-92: the value axis (scale, intervals and the axis of a category chart), shared by the preview and the PPTX export.
+export {CHART_TRENDLINE_WIDTH,chartTrendlinePoints,chartTrendlines,type ChartTrendline,type ChartTrendlineType} from './chart-trendlines.js';
 export {chartAxisFraction,chartAxisScale,limitedScale,niceScale,maxIntervalsFor,stackCategoryValues,waterfallSteps,CHART_AXIS_MAX_OVERSHOOT,CHART_LABELED_ZERO_SHARE,chartValueAxis,chartComboAxes,shareSiblingChartAxes,chartTextSize,chartIntervalsFor,CHART_TEXT_PX,CHART_TEXT_FLOOR_PX,CHART_MIN_TICK_SPACING_PX,CHART_MAX_INTERVALS} from './chart-axis.js';
 export type {ChartScale,ChartValueAxis,ChartAxisGeometry,WaterfallStep} from './chart-axis.js';
 export {CHART_AXIS_NAMES,chartAxisLimits,chartAxisTitle,chartSeriesEntries,withAxisTitles,withComboSeries} from './chart-series.js';
@@ -18047,13 +18048,13 @@ export {CHART_CONNECTED_MARKER_SIZE,chartBubbleRadii,CHART_BUBBLE_SCALE,CHART_BU
 export {CHART_ERROR_BAR_TYPES,CHART_OFFSET_TYPES,CHART_ERROR_BAR_WIDTH,CHART_ERROR_BAR_CAP,CHART_ERROR_BAR_MUTED_LUMINANCE,chartErrorBarsSupported,chartOffsetSupported,chartErrorAmount,chartErrorAmountColumn,chartErrorAmountIsZero,chartErrorBarLengths,chartErrorBarAxis,chartErrorBarStroke,chartErrorBarExtents,chartErrorBarColor} from './chart-error-bars.js';
 export {chartBoxLabels,chartBoxStatistics,type ChartBoxLabel,type ChartBoxStatistics,type ChartLayerBoxLabels} from './chart-box.js';
 export {chartSunburstLabels,chartSunburstLabelRotation,type ChartLayerSunburst,type ChartSunburstLabel} from './chart-sunburst-labels.js';
-export {chartSunburstHole,CHART_SUNBURST_TINT_STEP,CHART_SUNBURST_TINT_MAX,CHART_STOCK_GAP_WIDTH,CHART_STOCK_WICK_WIDTH,chartSunburstPlan,chartSunburstHighlight,chartSunburstTint,chartSunburstColors} from './chart-sunburst.js';
+export {chartSunburstHole,CHART_SUNBURST_TINT_STEP,CHART_SUNBURST_TINT_MAX,CHART_STOCK_GAP_WIDTH,CHART_STOCK_WICK_WIDTH,CHART_STOCK_CLOSE_WIDTH,chartSunburstPlan,chartSunburstHighlight,chartSunburstTint,chartSunburstColors} from './chart-sunburst.js';
 export type {ChartSunburstNode,ChartSunburstPlan} from './chart-sunburst.js';
 export type {ChartErrorAmount,ChartErrorBarAxis,ChartErrorBarStroke,ResolvedChartErrorBars} from './chart-error-bars.js';
 export type {ChartNumericAxes} from './chart-numeric-axes.js';
 export {chartHistogram,histogramBins,paretoPlan,scottBinCount,histogramEdgeDecimals,histogramEdgeFormat,histogramEdgeText,HISTOGRAM_LABEL_SLOT,HISTOGRAM_MIN_BINS} from './chart-histogram.js';
 export type {ChartLayerHistogram,HistogramBin} from './chart-histogram.js';
-export {CHART_AXIS_LINE_WIDTH,CHART_MARKER_SIZE,CHART_SERIES_LINE_WIDTH,CHART_SERIES_OUTLINE_WIDTH,chartAxisFontPx,chartAxisStyle,chartSeriesColors,chartSeriesRole,chartSeriesStyles,chartTakesStyle,type ChartAxisStyle,type ChartLineStyle,type ChartSeriesRole,type ChartSeriesStyle} from './chart-style.js';
+export {chartAxisLogged,chartTakesTrendline,CHART_AXIS_LINE_WIDTH,CHART_MARKER_SIZE,CHART_SERIES_LINE_WIDTH,CHART_SERIES_OUTLINE_WIDTH,chartAxisFontPx,chartAxisStyle,chartSeriesColors,chartSeriesRole,chartSeriesStyles,chartTakesStyle,type ChartAxisStyle,type ChartLineStyle,type ChartSeriesRole,type ChartSeriesStyle} from './chart-style.js';
 export {CHART_BAR_GAP_WIDTH,CHART_BAR_MAX_GAP_WIDTH,CHART_DOUGHNUT_HOLE,CHART_PULLED_SLICE,chartBarCorner,chartBarGapWidth,chartBarGrouping,chartBarRadius,chartLabelFontPx,chartSliceForm,chartSliceRadius,type ChartSliceForm} from './chart-form.js';
 export {CHART_FILLED_RADAR_OPACITY,chartLayer,chartHeader,chartHeaderCaption,chartRingLabels,smallChart,chartLayerDataLabels,SMALL_CHART_MAX_SERIES,SMALL_CHART_MAX_POINTS,CHART_HEADER_MAX_LEGEND,CHART_HEADER_LEGEND_ROWS,chartValueAxisHidden,chartBarGeometry,chartBarSeriesOffset} from './chart-layer.js';
 export {chartRadarLayout,RADAR_BOTTOM_LEGEND_GAIN} from './chart-radar.js';

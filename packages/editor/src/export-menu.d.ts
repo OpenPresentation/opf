@@ -34,6 +34,8 @@ export interface ExportPptxOptions {
   pictureLuminance?: (src: string) => import("@openpresentation/opf/composition").PictureLuminance | undefined;
   /** opf#1777: the sizes of the pictures the host's `imageResolver` returns. Pass it to `toPptx` as `pictureSizes`, so they are placed as in the preview. Absent without a resolver. */
   pictureSizes?: import("@openpresentation/opf/composition").PictureSizes;
+  /** The deck's 3D models, when the host shows them (the workspace's `models`). Pass it to `toPptx` as `models`. */
+  models?: ToSvgOptions["models"];
 }
 export type ExportPptxResult = Uint8Array | ArrayBuffer | Blob | { bytes: Uint8Array | ArrayBuffer | Blob; fileName?: string; warnings?: ExportNote[] };
 

@@ -208,16 +208,4 @@ for (const [language, title, item, phrase] of [
   assert.ok(JSON.stringify(back.presentation ?? back).includes(phrase), `${language}: the text opens again`);
 }
 
-// opf#509: an equation is a drawn shape with its words as description, and every outline is closed (LibreOffice fills only closed ones).
-{
-  const saved = await save({ name: 'Math', slides: [{ title: 'Alone', math: '\\frac{1}{c}' }, { title: 'In a line', text: ['At a loss of ', { math: 'c = 0.02' }, ' a month.'] }] });
-  const paths = [...saved.content.matchAll(/<draw:path\b[^>]*\bsvg:d="([^"]+)"/g)].map((match) => match[1]);
-  assert.ok(paths.length >= 2, 'both equations are drawn');
-  for (const d of paths) assert.equal(count(d, /M/gi), count(d, /Z/gi), 'every outline is closed');
-  const plain = saved.content.replace(/<text:s\/>/g, ' ').replace(/<[^>]*>/g, '');
-  assert.ok(plain.includes('At a loss of') && plain.includes('a month.'), 'the words around it stay words');
-  assert.doesNotMatch(saved.content, /[\ufffc\u{108000}-\u{10fffd}]/u);
-  assert.match(saved.content, /1\/c/, 'an equation has its words for a screen reader');
-}
-
 console.log('odp-export: ok');

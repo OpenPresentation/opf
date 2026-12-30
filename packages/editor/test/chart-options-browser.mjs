@@ -108,6 +108,9 @@ try {
   await step('category axis title', async () => { await field('Category axis title').fill('Quarter'); await field('Category axis title').press('Enter'); }, current => chartOf(current).axes?.category?.title === 'Quarter');
   await step('value axis title', async () => { await field('Value axis title').fill('Revenue ($M)'); await field('Value axis title').blur(); }, current => chartOf(current).axes?.value?.title === 'Revenue ($M)');
   await step('value axis end', async () => { await field('Value axis from, to maximum').fill('50'); await field('Value axis from, to maximum').blur(); }, current => chartOf(current).axes?.value?.max === 50);
+  // OPF 0.41: powers of ten and a trendline. In powers of ten the distance between two numbers is not a choice.
+  await step('value axis in powers of ten', () => field('Value axis in powers of ten').check(), current => chartOf(current).axes?.value?.scale === 'log');
+  await step('trendline', () => field('Trendline of the series').selectOption('linear'), current => chartOf(current).series?.[0]?.trendline === 'linear');
   await step('legend position', () => field('Legend').selectOption('bottom'), current => chartOf(current).legend === 'bottom');
   await step('legend off', () => field('Legend').selectOption('none'), current => chartOf(current).legend === 'none');
   await step('data labels on', () => field('Data labels').check(), current => chartOf(current).dataLabels === 'all');

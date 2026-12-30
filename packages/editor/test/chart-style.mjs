@@ -32,10 +32,17 @@ assert.deepEqual(at(0).series, [{ name: "Actual", stroke: { width: 4 }, forecast
 refuses(0, { series: [{ name: "Nobody", curve: "smooth" }] }, /not a series/);
 refuses(0, { series: "Plan" }, /list/);
 const read = readChartOptions(at(1), editor.presentation);
-assert.deepEqual([read.fields.axes, read.fields.series, read.forms], [{ category: true, value: true, secondary: true, categoryStep: false }, true, { Plan: "bar", Actual: "line" }]);
+assert.deepEqual([read.fields.axes, read.fields.series, read.forms], [{ category: true, value: true, secondary: true, categoryStep: false, log: { value: false, category: false } }, true, { Plan: "bar", Actual: "line" }]);
 const pie = readChartOptions(at(2), editor.presentation);
 assert.deepEqual([pie.fields.axes.value, pie.fields.series, pie.forms, pie.state.axes, pie.state.series], [false, false, undefined, {}, []]);
 assert.equal(prepareChartOptions(editor.presentation, path(2), { axes: { value: { step: 1 } }, series: [{ name: "B", opacity: 0.5 }] }).changed, false, "a pie has neither");
+// OPF 0.41: an axis in powers of ten and a trendline, offered where the chart takes them.
+set(0, { axes: { value: { scale: "log" } }, series: [{ name: "Actual", trendline: "linear" }] });
+assert.deepEqual([at(0).axes.value.scale, at(0).series.find(entry => entry.name === "Actual").trendline], ["log", "linear"]);
+const line = readChartOptions(at(0), editor.presentation);
+assert.deepEqual([line.fields.axes.log, line.fields.trendline, pie.fields.axes.log, pie.fields.trendline], [{ value: true, category: false }, true, { value: false, category: false }, false]);
+set(0, { axes: { value: { scale: null } }, series: [{ name: "Actual", trendline: null }] });
+assert.equal(at(0).series.some(entry => "trendline" in entry), false);
 set(0, { axes: null, series: null });
 assert.deepEqual([at(0).axes, at(0).series], [undefined, undefined]);
 console.log("Chart style options passed: axes, series, merging, removal, checks, undo, and only on the types that take them.");

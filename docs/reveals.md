@@ -63,13 +63,17 @@ A block can set its own click with `step`. Blocks with the same `step` come toge
 | PowerPoint | PowerPoint's own animations, on the same clicks. You can change them there |
 | Video, and slides that move on by themselves | The parts share the slide's time evenly. A slide that waits for its clip shows the clip at once |
 | PDF, pictures, thumbnails, `<opf-deck>`, print | The finished slide |
-| LibreOffice (`.odp`), Marp, Slidev, reveal.js | The finished slide. The three Markdown and web tools keep `reveal` in the file as data |
+| LibreOffice (`.odp`) | LibreOffice's own animations, on the same clicks. A chart that arrives by parts is saved as shapes |
+| Slidev, reveal.js | The tool's own clicks (`v-click`, `fragment`) |
+| Marp | Marp's own fragments, which appear without a fade. A slide whose order Marp cannot show is there at once, and `marp/reveal-at-once` says so |
 
 [What each file format keeps](export-formats.md) has the same for equations, comments and locks.
 
-## Back from PowerPoint
+## Back from PowerPoint and other programs
 
 Opening a PowerPoint file reads its entrance animations as `reveal`, also from files that OPF did not write. A deck that OPF saved gives back what you wrote, unless someone changed the animations in between.
+
+The same goes for LibreOffice files, and for the clicks in decks written by hand for Marp (`*` and `1)` lists), Slidev (`v-click`, `v-clicks`, `v-after`) and reveal.js (`fragment`).
 
 OPF has three effects. Fly In, Zoom and the others become the nearest one, and the import says so (`animation-adapted`). Emphasis, exit and motion path animations are left out.
 

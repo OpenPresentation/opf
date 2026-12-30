@@ -237,6 +237,7 @@ grid, while the window, the PDF and a saved or copied picture draw it right (sam
   `pnpm native keynote --from-run <out>/run --release <version> --write-summary`. Its `opf` is the release's version with the
   candidate's commit. With `--release` the run must exit 0. The command never replaces an existing summary unless
   `--force-summary` is given; without it the command says which file it would have replaced and exits with 2.
+  Run it in a checkout of the candidate commit, the one that made the run; at any other commit it stops with exit 2.
 - Commit the summary in a small pull request after the release, together with the updated known records: set `lastSeen` (the application's version and the release) on
   every record the run reported, and retire the records that are gone. No tool updates `lastSeen`; it is edited by hand.
 - Pictures, sheets, saved decks and logs go to an evidence branch (`codex/evidence-<slug>`), are attached to the issue, or stay
@@ -260,7 +261,7 @@ files, slides and modeled minutes. The report is not committed.
 3. **Earned place.** Every corpus deck shows a schema location, script or variant no other deck shows, or a known record or a
    feature names it. The exceptions are in `core/coverage/dominated-decks.json`, each with a reason.
 4. **Time budget.** Modeled seconds = 4.15 x files + 0.86 x slides (fitted on 584 Keynote opens); the model and the budgets per
-   application and tier (smoke 6, release 25, full 90 minutes) are in `core/coverage/budgets.json`.
+   application and tier (smoke 6.5, release 25, full 90 minutes) are in `core/coverage/budgets.json`.
 
 To add a deck, give it something no corpus deck shows, or a feature with `targets`. To add a schema key or value, put it on a
 slide of a `coverage-*` deck. When a tier goes over its budget, move decks to a later tier or merge decks that show the same

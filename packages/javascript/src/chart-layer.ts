@@ -208,6 +208,8 @@ const CATEGORY_SPECS: Readonly<Record<string, CategorySpec>> = {
   'line-with-markers': {kind: 'line', clustered: true, markers: true},
   'stacked-line': {kind: 'line', clustered: false, markers: false},
   'stacked-line-with-markers': {kind: 'line', clustered: false, markers: true},
+  '100pct-stacked-line': {kind: 'line', clustered: false, markers: false},
+  '100pct-stacked-line-with-markers': {kind: 'line', clustered: false, markers: true},
   area: {kind: 'area', clustered: true},
   'stacked-area': {kind: 'area', clustered: false},
   '100pct-stacked-area': {kind: 'area', clustered: false},

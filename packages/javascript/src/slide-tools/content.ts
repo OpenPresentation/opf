@@ -5,12 +5,13 @@ import { matchBracket, mathSpan, readDestination, unescapeInline } from "../mark
 import { parseInline } from "../markdown/inline.js";
 import { fenceClose, fenceStart, parseForeignBlocks } from "../markdown/parse.js";
 import { type Ctx, type Line, type Range, lineRange } from "../markdown/support.js";
+import { type Arrival, type Clicks, arrivalOf, pointsReveal, settleReveals, stepAt, withoutArrival } from "./clicks.js";
 import { cssColor, declarationsOf } from "./css.js";
 import { type HtmlElement, type HtmlNode, HtmlTree, decodeEntities, isElement, isRun, outerHtml, tagEnd, textOf } from "./html.js";
 
 type Text = string | Run[];
 export type Item =
-  | { kind: "heading"; level: number; value: Text; range: Range }
+  | { kind: "heading"; level: number; value: Text; range: Range; wait?: Arrival }
   | { kind: "block"; payload: Obj; range: Range; parts?: Range[] }
   | { kind: "columns"; columns: Item[][]; tracks: number; range: Range }
   | { kind: "slot"; name: string; range: Range };
@@ -36,6 +37,17 @@ export interface ContentHost {
   notes?(text: string): void;
   /** A short line over the title. */
   tag?(text: string): void;
+  /** The clicks of the slide so far. */
+  clicks?: Clicks;
+}
+const clicksOf = (host: ContentHost): Clicks => (host.clicks ??= { last: 0 });
+/** The items come with a click, but for what comes later by itself. */
+function waitFor(items: readonly Item[], wait: Arrival): void {
+  for (const item of items) {
+    if (item.kind === "heading") item.wait ??= wait;
+    else if (item.kind === "block") item.payload.reveal ??= { ...wait };
+    else if (item.kind === "columns") for (const column of item.columns) waitFor(column, wait);
+  }
 }
 
 const BLANK = /^[ \t]*$/;
@@ -133,7 +145,12 @@ function markdownItems(host: ContentHost, source: readonly Line[], references: R
   const items: Item[] = [], { ctx } = host;
   let run: Line[] = [], after: Item[] = [];
   const flush = () => {
-    if (run.some((line) => !BLANK.test(line.text))) for (const block of parseForeignBlocks(ctx, run, host.path)) items.push({ kind: "block", ...block, payload: withLinks(block.payload, host) });
+    if (run.some((line) => !BLANK.test(line.text))) for (const block of parseForeignBlocks(ctx, run, host.path)) {
+      const payload = withLinks(block.payload, host), first = host.tool === "marp" && Array.isArray(payload.list) ? run.find((line) => line.end > block.range.start && !BLANK.test(line.text)) : undefined;
+      // Marp shows the points of a list one at a time when it is written with `*` or `1)`.
+      if (first && /^ {0,3}(?:\*|\d+\))[ \t]/.test(first.text)) pointsWait(payload, clicksOf(host), clicksOf(host).last + 1);
+      items.push({ kind: "block", ...block, payload });
+    }
     items.push(...after);
     run = [];
     after = [];
@@ -366,6 +383,13 @@ function tidy(runs: Run[]): Text {
 const empty = (value: Text) => plainOf(value).trim() === "";
 const boldText = (value: Text): Run[] => runsOf(value).map((run) => (typeof run === "string" ? { text: run, bold: true } : run.math !== undefined ? run : { ...run, bold: true }));
 
+/** The points of the list come one at a time from the click `from`. */
+function pointsWait(payload: Obj, clicks: Clicks, from: number): void {
+  const count = (payload.list as unknown[]).filter((entry) => !(isRecord(entry) && Number(entry.level) > 0)).length;
+  payload.reveal = { by: "items", step: from };
+  clicks.last = Math.max(clicks.last, from + count - 1);
+}
+
 function listOf(element: HtmlElement, host: ContentHost): Obj {
   const list: (Text | Obj)[] = [], ordered: boolean[] = [];
   const visit = (node: HtmlElement, level: number): void => {
@@ -475,12 +499,26 @@ const hasBlock = (element: HtmlElement): boolean => element.children.some((child
 
 function elementItems(node: HtmlElement, host: ContentHost, references: ReadonlyMap<string, string>): Item[] {
   const { name, attrs, range } = node, block = (payload: Obj): Item[] => [{ kind: "block", payload, range }];
+  const wait = arrivalOf(node, host.tool, clicksOf(host));
+  if (wait) {
+    const items = elementItems(/^v-?(?:click|after)$/i.test(name) ? { ...node, name: "div" } : withoutArrival(node), host, references);
+    waitFor(items, wait);
+    return items;
+  }
+  if (host.tool === "slidev" && /^v-?clicks$/i.test(name)) {
+    const clicks = clicksOf(host), from = stepAt(attrs.at, clicks), items = itemsOf(node, host, references), [only] = items;
+    if (items.length === 1 && only?.kind === "block" && Array.isArray(only.payload.list)) pointsWait(only.payload, clicks, from);
+    else items.forEach((item, index) => { waitFor([item], { step: from + index }); clicks.last = Math.max(clicks.last, from + index); });
+    return items;
+  }
   if (attrs["data-opf"]) {
     const payload = readPayload(attrs["data-opf"]);
     if (payload) return block(payload);
   }
   // The header and footer that OPF writes on each slide come back with the deck.
   if ((name === "header" || name === "footer") && attrs.class === "opf") return [];
+  // A part of a drawing that comes with a later click belongs to the drawing before it.
+  if (name === "div" && attrs.class === "opf-layer") return [];
   if (name === "div" && attrs.class === "metric") return block({ metric: metricOf(node) });
   if (name === "div" && attrs.class === "tag") { const tag = textOf(node).trim(); if (tag) host.tag?.(tag); return []; }
   if (/^h[1-6]$/.test(name)) {
@@ -499,7 +537,8 @@ function elementItems(node: HtmlElement, host: ContentHost, references: Readonly
     case "ul":
     case "ol": {
       if (node.children.some((child) => isRun(child) && child.lines.some((line) => !BLANK.test(line.text)))) return itemsOf(node, host, references);
-      const payload = listOf(node, host);
+      const payload = listOf(node, host), reveal = pointsReveal(node.children.flatMap((child) => (isElement(child) && child.name === "li" ? [arrivalOf(child, host.tool, clicksOf(host))] : [])));
+      if (reveal && payload.list.length) payload.reveal = reveal;
       return [...(payload.list.length ? block(payload) : []), ...picturesIn(node, host)];
     }
     case "table": {
@@ -619,7 +658,7 @@ export function readPayload(text: string): Obj | undefined {
 export function blocksOf(items: readonly Item[]): { payload: Obj; range: Range; parts?: Range[] }[] {
   return items.flatMap((item) => {
     if (item.kind === "slot") return [];
-    if (item.kind === "heading") return [{ payload: { text: boldText(item.value) }, range: item.range }];
+    if (item.kind === "heading") return [{ payload: { text: boldText(item.value), ...(item.wait ? { reveal: { ...item.wait } } : {}) }, range: item.range }];
     if (item.kind === "block") return [{ payload: item.payload, range: item.range, ...(item.parts ? { parts: item.parts } : {}) }];
     return [{ payload: { type: "group", blocks: columnBlocks(item.columns), composition: compositionOf(item) }, range: item.range }];
   });
@@ -657,6 +696,7 @@ export function placeContent(slide: Obj, items: readonly Item[], ctx: Ctx, path:
     if (blocks.length > 1) {
       slide.composition = compositionOf(only);
       slide.blocks = blocks;
+      settleReveals(slide);
       ctx.ranges.set(`${path}/blocks`, only.range);
       return;
     }
@@ -664,11 +704,12 @@ export function placeContent(slide: Obj, items: readonly Item[], ctx: Ctx, path:
   const blocks = blocksOf(items);
   if (!blocks.length) return;
   const sole = blocks.length === 1 && !slide.blocks ? blocks[0]! : undefined;
-  if (sole && !own(sole.payload, "type") && !own(sole.payload, "id") && Object.keys(sole.payload).every((key) => key === "numbering" || ROOTS.has(key))) {
+  if (sole && !own(sole.payload, "type") && !own(sole.payload, "id") && Object.keys(sole.payload).every((key) => key === "numbering" || key === "reveal" || ROOTS.has(key))) {
     Object.assign(slide, clone(sole.payload));
+    settleReveals(slide);
     for (const key of Object.keys(sole.payload)) {
       ctx.ranges.set(`${path}/${key}`, sole.range);
-      for (const [index, part] of (key === "numbering" ? [] : (sole.parts ?? [])).entries()) ctx.ranges.set(`${path}/${key}/${index}`, part);
+      for (const [index, part] of (key === "numbering" || key === "reveal" ? [] : (sole.parts ?? [])).entries()) ctx.ranges.set(`${path}/${key}/${index}`, part);
     }
     return;
   }
@@ -678,8 +719,9 @@ export function placeContent(slide: Obj, items: readonly Item[], ctx: Ctx, path:
     ctx.ranges.set(`${path}/blocks/${list.length}`, range);
     list.push(payload);
   }
+  settleReveals(slide);
 }
-const ROOTS = new Set(["text", "list", "image", "video", "embed", "chart", "table", "code", "metric", "quote", "timeline", "diagram", "math"]);
+const ROOTS = new Set(["text", "list", "image", "video", "embed", "model", "chart", "table", "code", "metric", "quote", "timeline", "diagram", "math"]);
 
 /** An opening slide that holds only a title and a line or two reads as title, subtitle and text. */
 export function openers(slide: Obj, items: { kind: string; payload?: Obj }[], opener: boolean): void {

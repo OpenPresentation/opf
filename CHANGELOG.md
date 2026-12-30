@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## 0.40.1 (2026-12-30)
+
+- Formulas: a number or text variable can say how it is worked out instead of holding a value, such as `"formula": "{{saved}} / {{stores}}"` ([docs](https://github.com/OpenPresentation/opf/blob/main/docs/templates-and-variables.md#formulas)). It follows whenever a value it reads changes, in the preview, every export and `opf refresh`.
+- Math with `+ - * /` and brackets, `round` and `abs`.
+- Totals over a column of a table or chart: `sum('regions', 'Saved')`, `average`, `min`, `max` and `count`.
+- Words that follow a number: `if({{growth}} < 0, 'down', 'up')`.
+- New rules: `opf/variable-formula` (error: it can never be right) and `opf/variable-formula-result` (warning: no answer with these values, or cells left out).
+- A deck with a formula needs this version or later: 0.40.0 does not know the key and refuses the file.
+- Amharic text that separates its words with the wordspace "፡" now breaks after the wordspace. Lines no longer break inside a word that fits, and no line starts with a "፡" or another Ethiopic mark. (#1975)
+- A goal line on horizontal bars stands at its value in PowerPoint when the last axis label is wide, such as 100,000. PowerPoint moved the plot to fit that label and the line stayed behind, 8 points off. The plot now leaves room for it, so the bars of such a chart are about 2% shorter. (#2083)
+- In a theme whose cards have no frame (Swiss, Minimal), text on an emphasis tile or a filled surface keeps the standard margin. It started at the very edge.
+- Text typed into a numbered badge in PowerPoint, Keynote or LibreOffice is kept when the file is read back: the badge stays on the slide as a shape with that text. It was lost without a word. For a label beside a chart (the names of a stacked chart, a ring's value list), which OPF draws from the chart's data, the import now says that the change is not kept (`chart-label-retyped`).
+- Text on a see-through background color, gradient or pattern reads again. On a slide with a dark variant the background now lies on the variant's dark color, in the preview and in PowerPoint; without a variant the text takes the color that reads on the pale result. (#2065)
+- Text on a wave (`textCurve: "wave"`) is as tall in PowerPoint as in the preview. PowerPoint stretches the letters themselves to the frame of the effect, so the frame now follows the letters; the wave is a little flatter. (#2038)
+
 ## 0.40.0 (2026-12-30)
 
 - Comments ([#1297](https://github.com/OpenPresentation/opf/issues/1297)): a deck carries the review notes of the people who work on it, in one top-level `comments` list ([docs/comments.md](https://github.com/OpenPresentation/opf/blob/main/docs/comments.md)).

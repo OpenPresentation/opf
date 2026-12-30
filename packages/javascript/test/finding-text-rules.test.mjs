@@ -23,7 +23,7 @@ const GOLDEN = {
   "reference-id-duplicate": ["Two references use the id `a` (references 1 and 2).", "give the later one another id (for example `a-2`); runs cite references by id."],
   "cite-unknown-reference": ["`cite: \"smth\"` names a reference that does not exist.", "did you mean `smith`? Or add a reference with the id `smth` under `references`."],
   "cite-unsupported-location": ["`cite` and `footnote` are drawn only in titles, text, bullets, list items and quotes, not in table cells.", "move the cited run into a text block, or remove the citation here."],
-  "caption-unsupported-payload": ["A `caption` belongs to one image, chart, table, video, views, embed or diagram; this block is text.", "put the `caption` on the image, chart, table, video, views, embed or diagram it describes, or remove it."],
+  "caption-unsupported-payload": ["A `caption` belongs to one image, chart, table, video, views, embed, model or diagram; this block is text.", "put the `caption` on the image, chart, table, video, views, embed, model or diagram it describes, or remove it."],
   "image-option-unsupported-payload": ["A block is a picture or a shape, and this block has both `image` and `shape`.", "to cut the picture to the shape, write `shape` inside `image`; for a shape, remove `image`."],
   "text-option-unsupported-payload": ["`lineHeight` only applies to text; this block is a list.", "remove `lineHeight`, or move it onto a block with `text`."],
   "align-unsupported-payload": ["`align` only applies to a text, quote, metric, shape or group block; this block is a list.", "remove `align`: a list keeps its bullets at the start edge. To center a few short lines, write them as one-line text blocks in a group with `align`."],
@@ -41,7 +41,7 @@ const GOLDEN = {
   "dataset-field-unknown": ["`regon` is not a column of `sales`. Columns: region, revenue.", "did you mean `region`?"],
   "data-column-duplicate": ["Two columns are named `region`. Series and mappings address columns by name.", "rename the second one (for example `region-2`)."],
   "chart-mapping-unknown-column": ["The chart mapping names column `Profit`, which the data does not have. Columns: Q, R, S.", "pick one of `Q`, `R` or `S`."],
-  "chart-stock-series": ["A stock chart needs four value columns, open, high, low and close in that order, so no candlestick is drawn.", "add the missing columns, or name the four in `mapping.series`."],
+  "chart-stock-series": ["A stock chart needs an open, high, low and close column, or a high, low and close column, in that order, so no price is drawn.", "add the missing columns, or name them in `mapping.series`."],
   "number-format-invalid": ["`%` is not a number format OPF can read. It needs a numeric part of '#' and '0' characters.", "write a format such as `0.0`, `#,##0`, `0%` or `$#,##0.00`."],
   "variable-unknown-builtin": ["`{{deck.nmae}}` is not a built-in variable.", "did you mean `deck.name`?"],
   "chart-highlight-unknown-name-series": ["`highlight: \"Foo\"` matches no series. Available: Q, Rev.", "pick one of `Q` or `Rev`."],
@@ -127,11 +127,11 @@ const firstOf = (name) => {
 	return { finding: hand.finding, document: hand.document };
 };
 
-test('every case of the corpus triggers its rule, and every one of the 169 rules has a case', () => {
+test('every case of the corpus triggers its rule, and every one of the 170 rules has a case', () => {
 	for (const testCase of CASES) assert.ok(casesFindings(testCase).length > 0, `${testCase.name} does not trigger ${testCase.rule}`);
 	const covered = new Set(describeAll().map((entry) => entry.rule));
 	assert.deepEqual(RULE_IDS.filter((id) => !covered.has(id)), []);
-	assert.equal(RULE_IDS.length, 169);
+	assert.equal(RULE_IDS.length, 170);
 });
 
 test('the text tables have an entry for every rule of the registry and none for a rule that does not exist', () => {

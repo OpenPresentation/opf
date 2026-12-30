@@ -3,6 +3,7 @@ import { loadFontFiles } from './font-files.js';
 import { FontEmbedder, FontLibrary, nominalAdvance } from "./pdf-fonts.js";
 import { actualTextFor, attributeClusters, layoutText } from "./pdf-text.js";
 import { IDENTITY, viewBoxTransform, applyPoint, applyStyleSheets, attributesOf, inheritStyle, invert, multiply, parseColor, parseFontWeight, parseLength, parseNumberList, parsePath, parseTransform, pathBounds, ROOT_STYLE, shapeToPath, transformPath } from "./pdf-style.js";
+import { addComments } from "./pdf-comments.js";
 import { PdfFile, asciiString, name, num, ref, sha256, hex, textString, utf16Hex, utf8Encoder } from "./pdf-writer.js";
 import { isElement, parseXml, serialize, escapeAttribute } from "./pdf-xml.js";
 
@@ -1063,6 +1064,7 @@ class Converter {
         file.set(annotation.object, `/Type/Annot/Subtype/Link/Rect[${annotation.rect.map((value) => num(value, 3)).join(" ")}]/Border[0 0 0]/F 4/A${annotation.target ? `<</S/GoTo/D[${ref(annotation.target.object)} /XYZ 0 ${num(annotation.target.height)} null]>>` : `<</S/URI/URI${asciiString(annotation.uri)}>>`}/P ${ref(page.object)}${struct}`);
         return ref(annotation.object);
       });
+      annotations.push(...addComments(file, page, this.options.comments?.[page.index] ?? []));
       const structParents = tagged && page.mcids.length ? `/StructParents ${structure.pageKey(page)}` : "";
       file.set(page.object,
         `/Type/Page/Parent ${ref(pagesObject)}/MediaBox[0 0 ${num(page.width)} ${num(page.height)}]/Resources<<${page.content.resources()}>>/Contents ${ref(contents)}` +

@@ -114,8 +114,8 @@ const captionUnsupportedPayload: RuleText = (finding) => {
   const kind = type ?? (/a group cannot carry one/.test(finding.message) ? "group" : undefined);
   const is = kind ? kindPhrase(kind) : "not one of those";
   return {
-    message: `A ${code("caption")} belongs to one image, chart, table, video, views, embed or diagram; this block is ${is}.`,
-    next: `put the ${code("caption")} on the image, chart, table, video, views, embed or diagram it describes, or remove it.`,
+    message: `A ${code("caption")} belongs to one image, chart, table, video, views, embed, model or diagram; this block is ${is}.`,
+    next: `put the ${code("caption")} on the image, chart, table, video, views, embed, model or diagram it describes, or remove it.`,
   };
 };
 
@@ -370,8 +370,8 @@ const chartMappingUnknownColumn: RuleText = (finding) => {
 };
 
 const chartStockSeries: RuleText = (finding) => finding.message.startsWith("a stock chart needs four value columns") ? {
-  message: "A stock chart needs four value columns, open, high, low and close in that order, so no candlestick is drawn.",
-  next: "add the missing columns, or name the four in `mapping.series`.",
+  message: "A stock chart needs an open, high, low and close column, or a high, low and close column, in that order, so no price is drawn.",
+  next: "add the missing columns, or name them in `mapping.series`.",
 } : undefined;
 
 const chartReferenceAxisUnavailable: RuleText = () => ({

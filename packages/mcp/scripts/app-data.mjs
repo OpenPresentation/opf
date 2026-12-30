@@ -10,7 +10,7 @@ import { packedExpression, UNPACK_MODULE } from "./app-packed.mjs";
 // - @openpresentation/opf-render's dist/font-manifest.js: `export const BUNDLED_FONT_MANIFEST=freeze({...})`, the pinned font
 //   packages, written as indented JSON.
 //
-// The viewer build writes each value packed (app-packed.mjs: the base64 of its JSON text compressed with raw DEFLATE, unpacked
+// The viewer build writes each value packed (app-packed.mjs: its JSON text compressed with raw DEFLATE, as text, unpacked
 // by app/unpack.js when the module loads; opf#1516 wrote them as compact expressions, opf#1633 packs them). Nothing else in
 // either module changes but the import of the unpacker, and the packed text must unpack to the same value: the build stops
 // when it does not, or when a module no longer has exactly one such value. Other consumers of both packages are unchanged.

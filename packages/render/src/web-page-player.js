@@ -8,7 +8,7 @@ const data = JSON.parse(document.getElementById("deck").textContent);
 const start = document.getElementById("start"), cover = document.getElementById("cover");
 const addresses = new Map();
 
-/** The address of a clip or its captions: a file in the page becomes a blob, which a browser plays and seeks better than a data URI. */
+/** The address of a clip, its captions or a 3D model: a file in the page becomes a blob, which a browser plays and seeks better than a data URI. */
 function address(source) {
   const file = Object.hasOwn(data.media, source) ? data.media[source] : undefined;
   if (file === undefined || !file.startsWith("data:")) return file === undefined ? undefined : new URL(file, document.baseURI).href;
@@ -49,7 +49,7 @@ function showCover() {
   if (node) { sanitizeSvgTree(node); cover.replaceChildren(node); }
 }
 async function begin() {
-  const session = await present(store.document, { store, startSlide: at + 1, returnFocus: start });
+  const session = await present(store.document, { store, startSlide: at + 1, returnFocus: start, ...(globalThis.OPFModels ? { models: () => globalThis.OPFModels } : {}) });
   session.addEventListener("close", ({ detail }) => { at = Math.max(0, sequence.indexOf(detail.index)); showCover(); }, { once: true });
 }
 // The show starts with a click or a key: a browser gives full screen and sound only then.

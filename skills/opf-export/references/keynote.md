@@ -5,7 +5,7 @@ A PPTX opened in Keynote is not drawn like OPF's preview or PowerPoint. The 0.34
 Keynote's exported images carry a Display P3 profile and an alpha channel. A comparison that ignores the profile reads colors as grayer and a gradient as shifted, and one that drops alpha without compositing reads a transparent fill as opaque. The first pass did both, so its "gradients shift" and "saturated fills grayer" rows are not differences and are not listed; no remaining row about color has evidence that survives the correction.
 
 <!-- native-known:keynote:start -->
-These rows were seen in Keynote 15.1.1 and 16.0, opening the PPTX export of OPF 0.34.0 to 0.40.0.
+These rows were seen in Keynote 15.1.1 and 16.0, opening the PPTX export of OPF 0.34.0 to 0.40.1.
 
 | What the deck has | What an author sees in Keynote | What to do |
 | --- | --- | --- |
@@ -23,10 +23,10 @@ These rows were seen in Keynote 15.1.1 and 16.0, opening the PPTX export of OPF 
 | A chart with bands, and a bullet chart | Only one group of the combination chart is kept: the ranges are drawn as stacked segments on each bar (or as stacked areas under a line), the range labels and the bullet target marks are dropped, and the axis is rescaled (a bullet chart's 100% axis runs to 200%); on a line chart with bands the dashed target line and its label are gone | Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart |
 | Reference line | The line is drawn at the right value; its label is not (the legend names it). On one bar chart the label collided with a bar value, because Keynote lays the bars out on the tick marks | Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart |
 | Direct line labels | Dropped | Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart |
-| Stacked lines | Drawn unstacked (values 18 to 55 where the preview stacks to 122) | Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart |
+| Stacked lines | Drawn unstacked (values 18 to 55 where the preview stacks to 122). 100% stacked lines are not drawn at all: only the axes are left | Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart |
 | Elbow connector | Keynote reroutes around the target box; PowerPoint draws the route as the preview does, through the box to its top edge | None measured |
 | Curved connector | Drawn straight | None |
-| Text on a curve (`textCurve`) | Straight text in the middle of the shape; text on a full circle stands upright as one line (PowerPoint draws the curve) | Keep the words readable without the curve, and nothing on top of the middle of the shape |
+| Text on a curve (`textCurve`) | Straight text in the middle of the shape; text on a full circle stands upright as one line, and text on a wave is about 40% smaller (PowerPoint draws the curve) | Keep the words readable without the curve, and nothing on top of the middle of the shape |
 | Overlay picture with a line, cut off by `at.clip` | The cut and the line are right, but the whole picture is squeezed into the part that is left, because Keynote ignores the crop of a picture fill | Leave out the line |
 | Quote beside a portrait | Ran off the right edge, because Helvetica replaces Aptos on a Mac without Office fonts and is wider (PowerPoint fits it) | Install the deck's fonts on the Mac |
 | Link text in a footer, or a video link label | Drawn in the theme's hyperlink color (blue), because Keynote ignores the hyperlink color extension; low contrast on a dark ground | None measured |
@@ -56,7 +56,11 @@ These rows were seen in Keynote 15.1.1 and 16.0, opening the PPTX export of OPF 
 | Icon chart (pictogram) | Large cut-off pieces of the icon in place of the row of icons; the icons can no longer be counted, and a color per row becomes one color | Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart |
 | Forecast points in a chart | Drawn like the measured ones: a solid line where the preview has dashes, a filled column where it has an outline | Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart |
 | Icon beside the words in a table cell | The icon lies on the first letters, because Keynote ignores the margin of a single cell. An icon alone in its cell is right | Export with `--reader keynote`: the words then stay clear of the icon |
-| Fraction inside a line of text or a list | Drawn at full size, larger than in the preview; in a list it runs into the lines above and below | Put an equation with a fraction in a block of its own |
+| Fraction inside a line of text or a list | Drawn at full size, larger than in the preview; in a list it runs into the lines above and below | Export with `--reader keynote` (0.40.1), or put an equation with a fraction in a block of its own |
+| Trendline that runs on past the points (`forward`, `backward`) | The line ends at the first and the last point; the part before and after them is missing | Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart |
+| Trendlines on bars or columns of several series | Each line stands on its own series' bars, half a bar (about 14 points) from the middle of the group, where PowerPoint and the preview draw it | Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart |
+| Slides that move on by themselves (`advance` with a time) | Each time is one slide too early: the time of slide 3 is set on slide 2, and the time of the first slide is lost. PowerPoint keeps the times on their slides | Set the times again in Keynote, or export the deck as a video (`.mp4`) |
+| Length of a slide transition | Some lengths change: a push of 0.6 or 0.8 seconds takes 1 second, a morph of 2 seconds 1.2. The kind of transition is right, and a morph is a Magic Move | Set the length again in Keynote |
 <!-- native-known:keynote:end -->
 
 Pattern fills are not a difference in Keynote 16.0, and it applies the tight letter spacing of the large display text (`spc` -63 to -283). Its navigator, outline and notes page size were not run, and PowerPoint for Mac was not tested.

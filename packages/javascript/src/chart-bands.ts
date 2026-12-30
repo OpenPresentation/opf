@@ -11,7 +11,7 @@ import { SCHEME_COLOR_NAMES, type SchemeColorName } from './table-color-scale-ra
 /** The chart types that draw bands: bar, column, line and area charts (and their stacked forms) and the bullet chart. */
 export const CHART_BAND_TYPES: ReadonlySet<string> = new Set([
   'column', 'stacked-column', '100pct-stacked-column', 'bar', 'stacked-bar', '100pct-stacked-bar',
-  'line', 'line-with-markers', 'stacked-line', 'stacked-line-with-markers', 'area', 'stacked-area', '100pct-stacked-area', 'bullet',
+  'line', 'line-with-markers', 'stacked-line', 'stacked-line-with-markers', '100pct-stacked-line', '100pct-stacked-line-with-markers', 'area', 'stacked-area', '100pct-stacked-area', 'bullet',
 ]);
 
 /**

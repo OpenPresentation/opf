@@ -87,7 +87,7 @@ export interface RenderModule {
 	toSvg(presentation: unknown, slide: number, options?: Record<string, unknown>): string;
 	/** One slide with the places of its parts, and the deck as it is drawn: what a Marp, Slidev or reveal.js deck is written from. */
 	drawSlide?(presentation: unknown, slide: number, options?: Record<string, unknown>): unknown;
-	resolvePresentation?(presentation: unknown, options?: Record<string, unknown>): unknown;
+	resolvePresentation?(presentation: unknown, options?: Record<string, unknown>, select?: { slides?: number[] }): unknown;
 	/** One SVG slide as PNG. */
 	toPng(svg: string, options?: Record<string, unknown>): Promise<Uint8Array>;
 	toPng(svgs: string[], options?: Record<string, unknown>): Promise<Uint8Array[]>;
@@ -95,6 +95,7 @@ export interface RenderModule {
 	toPdf(svgs: string[], options?: Record<string, unknown>): Promise<Uint8Array>;
 	/** LH-145: the luminance sampler of the deck's picture backgrounds (`pictureLuminance`). Absent from releases before LH-145. */
 	measurePictures?(presentation: unknown, options?: Record<string, unknown>): Promise<(src: string) => unknown>;
+	prepareModels?(presentation: unknown, options?: Record<string, unknown>): Promise<unknown>;
 	/** CE-02: reads a WebP picture for the PowerPoint file where the host has no decoder of its own (an edge server). */
 	webpToPng?(bytes: Uint8Array): Uint8Array;
 }

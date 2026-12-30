@@ -440,7 +440,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1298",
       "skill": true,
@@ -475,7 +475,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1298",
       "finding": "LG-02",
@@ -512,7 +512,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": true,
@@ -579,7 +579,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": true,
@@ -610,7 +610,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": true,
@@ -637,7 +637,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1418",
       "skill": true,
@@ -665,7 +665,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -692,7 +692,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -720,7 +720,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": true,
@@ -779,7 +779,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "finding": "QC-02",
@@ -836,7 +836,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1541",
       "skill": true,
@@ -929,7 +929,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -977,7 +977,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -987,7 +987,7 @@
       "id": "kn-stacked-lines",
       "title": "Stacked lines",
       "feature": "charts",
-      "sees": "Drawn unstacked (values 18 to 55 where the preview stacks to 122)",
+      "sees": "Drawn unstacked (values 18 to 55 where the preview stacks to 122). 100% stacked lines are not drawn at all: only the axes are left",
       "workaround": "Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart",
       "workaroundTried": null,
       "whose": "application",
@@ -1000,6 +1000,14 @@
         {
           "deck": "m-charts",
           "slide": 4
+        },
+        {
+          "deck": "coverage-chart-lines",
+          "slide": 1
+        },
+        {
+          "deck": "coverage-chart-lines",
+          "slide": 2
         }
       ],
       "warning": "Stacked Line charts aren't supported and were converted to regular Line chart type.",
@@ -1009,7 +1017,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": true,
@@ -1049,7 +1057,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -1084,7 +1092,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": true,
@@ -1094,7 +1102,7 @@
       "id": "kn-curved-text",
       "title": "Text on a curve (`textCurve`)",
       "feature": "shapes",
-      "sees": "Straight text in the middle of the shape; text on a full circle stands upright as one line (PowerPoint draws the curve)",
+      "sees": "Straight text in the middle of the shape; text on a full circle stands upright as one line, and text on a wave is about 40% smaller (PowerPoint draws the curve)",
       "workaround": "Keep the words readable without the curve, and nothing on top of the middle of the shape",
       "where": [
         {
@@ -1119,7 +1127,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1954",
       "skill": true,
@@ -1174,7 +1182,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": true,
@@ -1255,7 +1263,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -1721,7 +1729,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": true,
@@ -1756,7 +1764,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": true,
@@ -2079,7 +2087,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": true,
@@ -2123,7 +2131,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": true,
@@ -2290,7 +2298,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": true,
@@ -2321,7 +2329,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": true,
@@ -2367,7 +2375,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1298",
       "skill": true,
@@ -2399,7 +2407,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "QC-04",
@@ -2450,7 +2458,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "QC-03",
@@ -2495,7 +2503,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "MX-05",
@@ -2532,7 +2540,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "MX-04",
@@ -2564,7 +2572,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "QC-05",
@@ -2754,7 +2762,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "MX-03",
@@ -2786,7 +2794,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "MX-01",
@@ -3059,7 +3067,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "LY-01",
@@ -3119,7 +3127,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "LY-02",
@@ -3242,7 +3250,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "LG-01",
@@ -3330,7 +3338,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "MX-07",
@@ -3363,7 +3371,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "MX-08",
@@ -3391,7 +3399,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "RT-06",
@@ -3435,7 +3443,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "QT-01",
@@ -3545,7 +3553,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1479",
       "finding": "LY-04",
@@ -3603,7 +3611,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "QC-07",
@@ -3631,7 +3639,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "QC-08",
@@ -3659,7 +3667,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "QC-09",
@@ -3695,7 +3703,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "QC-10",
@@ -3723,7 +3731,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "RT-09",
@@ -3821,7 +3829,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "LY-06",
@@ -3883,7 +3891,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "QS-01",
@@ -3971,7 +3979,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "QS-02",
@@ -3999,7 +4007,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "QS-03",
@@ -4027,7 +4035,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "QS-04",
@@ -4055,7 +4063,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "QS-05",
@@ -4083,7 +4091,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "QS-06",
@@ -4111,7 +4119,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "QS-07",
@@ -4143,7 +4151,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "QS-08",
@@ -4172,7 +4180,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "LG-04",
@@ -4200,7 +4208,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "RT-08",
@@ -4225,7 +4233,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -4249,7 +4257,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "skill": false,
       "status": "open",
@@ -4259,7 +4267,7 @@
     {
       "id": "kn-stock-as-lines",
       "title": "Stock chart imported as lines",
-      "sees": "Keynote changes the native stock chart into four line series. The high-low lines and candle bodies are lost.",
+      "sees": "Keynote changes the native stock chart into four line series. The high-low lines and candle bodies are lost. One without an opening price becomes three.",
       "feature": "charts",
       "grade": "wrong",
       "where": [
@@ -4274,6 +4282,10 @@
         {
           "deck": "example-884288c2b7be90baf8766e3d",
           "slide": 2
+        },
+        {
+          "deck": "coverage-chart-lines",
+          "slide": 3
         }
       ],
       "workaround": "Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart",
@@ -4286,7 +4298,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "skill": false,
       "status": "open",
@@ -4326,7 +4338,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "skill": false,
       "status": "open"
@@ -4357,7 +4369,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "skill": false,
       "status": "open"
@@ -4395,7 +4407,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "note": "The file places bars between the tick marks (crossBetween \"between\"). Slide 29 had the usual spacing in OPF 0.38.0, before the export wrote a label entry for each bar.",
@@ -4419,6 +4431,10 @@
         {
           "deck": "coverage-charts",
           "slide": 29
+        },
+        {
+          "deck": "coverage-chart-lines",
+          "slide": 4
         }
       ],
       "firstSeen": {
@@ -4427,7 +4443,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "note": "The file writes the step (majorUnit) and the maximum. The values are drawn at the right place.",
@@ -4504,7 +4520,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -4541,7 +4557,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -4569,7 +4585,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -4596,7 +4612,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "EX-01",
@@ -4629,7 +4645,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "EX-02",
@@ -4662,7 +4678,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "EX-03",
@@ -4752,7 +4768,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "finding": "EX-10",
@@ -4785,7 +4801,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -4812,7 +4828,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": true,
@@ -4844,7 +4860,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -4872,7 +4888,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": true,
@@ -4883,8 +4899,8 @@
       "title": "Ring chart with one slice pulled out",
       "feature": "charts",
       "sees": "The whole ring is about an eighth smaller. The slices, colors and gap are right",
-      "workaround": null,
-      "workaroundTried": null,
+      "workaround": "Export with `--reader keynote` (0.40.1)",
+      "workaroundTried": true,
       "whose": "application",
       "grade": "small",
       "where": [
@@ -4899,12 +4915,12 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
       "status": "open",
-      "note": "The same with `--reader keynote`, which leaves this chart live."
+      "note": "With `--reader keynote` Keynote shows a picture of the chart as OPF draws it, seen in Keynote 16.0 on 2026-12-30. PowerPoint keeps the live chart."
     },
     {
       "id": "kn-label-box",
@@ -4931,7 +4947,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": true,
@@ -4966,7 +4982,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": true,
@@ -4977,8 +4993,8 @@
       "title": "Axis line with its own color and width",
       "feature": "charts",
       "sees": "A thin gray line, whatever the color and width are",
-      "workaround": null,
-      "workaroundTried": null,
+      "workaround": "Export with `--reader keynote` (0.40.1)",
+      "workaroundTried": true,
       "whose": "application",
       "grade": "small",
       "where": [
@@ -4993,12 +5009,12 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
       "status": "open",
-      "note": "The same with `--reader keynote`, which leaves this chart live."
+      "note": "With `--reader keynote` Keynote shows a picture of the chart as OPF draws it, seen in Keynote 16.0 on 2026-12-30. PowerPoint keeps the live chart."
     },
     {
       "id": "kn-forecast-points",
@@ -5025,7 +5041,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": true,
@@ -5052,7 +5068,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": true,
@@ -5063,7 +5079,7 @@
       "title": "Fraction inside a line of text or a list",
       "feature": "text",
       "sees": "Drawn at full size, larger than in the preview; in a list it runs into the lines above and below",
-      "workaround": "Put an equation with a fraction in a block of its own",
+      "workaround": "Export with `--reader keynote` (0.40.1), or put an equation with a fraction in a block of its own",
       "workaroundTried": true,
       "whose": "application",
       "grade": "wrong",
@@ -5083,12 +5099,151 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#2042",
       "skill": true,
       "status": "open",
-      "note": "On coverage-text 43 the fraction is only larger; on 44 it touches the lines around it, in the normal file and with `--reader keynote`. The file is valid and the drawing is Keynote's, but the export could leave more room or write a smaller fraction: opf#2042."
+      "note": "In the normal file the fraction on coverage-text 43 is only larger, and on 44 it touches the lines around it. With `--reader keynote` a line with a fraction is a picture since 0.40.1 (opf#2042), and both slides are right."
+    },
+    {
+      "id": "kn-trendline-forecast",
+      "title": "Trendline that runs on past the points (`forward`, `backward`)",
+      "feature": "charts",
+      "sees": "The line ends at the first and the last point; the part before and after them is missing",
+      "workaround": "Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart",
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "coverage-chart-lines",
+          "slide": 11
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": true,
+      "status": "open",
+      "note": "The other trendlines (linear, curves, moving average) are drawn and look right."
+    },
+    {
+      "id": "kn-trendline-grouped",
+      "title": "Trendlines on bars or columns of several series",
+      "feature": "charts",
+      "sees": "Each line stands on its own series' bars, half a bar (about 14 points) from the middle of the group, where PowerPoint and the preview draw it",
+      "workaround": "Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart",
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-chart-lines",
+          "slide": 12
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": true,
+      "status": "open"
+    },
+    {
+      "id": "kn-advance-early",
+      "title": "Slides that move on by themselves (`advance` with a time)",
+      "feature": "furniture",
+      "sees": "Each time is one slide too early: the time of slide 3 is set on slide 2, and the time of the first slide is lost. PowerPoint keeps the times on their slides",
+      "workaround": "Set the times again in Keynote, or export the deck as a video (`.mp4`)",
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "coverage-playback",
+          "slide": 1
+        },
+        {
+          "deck": "coverage-playback",
+          "slide": 3
+        },
+        {
+          "deck": "coverage-playback",
+          "slide": 5
+        },
+        {
+          "deck": "coverage-playback",
+          "slide": 9
+        },
+        {
+          "deck": "coverage-playback",
+          "slide": 20
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": true,
+      "status": "open",
+      "note": "Read from Keynote's transition settings and from the PPTX it writes, not from a played show. The normal file and the one of `--reader keynote` are alike."
+    },
+    {
+      "id": "kn-transition-length",
+      "title": "Length of a slide transition",
+      "feature": "furniture",
+      "sees": "Some lengths change: a push of 0.6 or 0.8 seconds takes 1 second, a morph of 2 seconds 1.2. The kind of transition is right, and a morph is a Magic Move",
+      "workaround": "Set the length again in Keynote",
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-playback",
+          "slide": 2
+        },
+        {
+          "deck": "coverage-playback",
+          "slide": 6
+        },
+        {
+          "deck": "coverage-playback",
+          "slide": 7
+        },
+        {
+          "deck": "coverage-playback",
+          "slide": 23
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": true,
+      "status": "open",
+      "note": "After a save as .key and an export to PowerPoint the morph is still a morph."
     }
   ]
 }

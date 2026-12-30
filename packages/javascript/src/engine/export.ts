@@ -18,6 +18,7 @@ import { deckNames } from "../variables.js";
 import { type SlideSelection, parseSlideSelection } from "../slide-selection.js";
 import { deckStemOr, padNumber } from "./names.js";
 import { type Diagnostic, type Drawing, type FontsHandle, ODP_PACKAGE, type OdpModule, PPTX_PACKAGE, type Peer, type PptxModule, RENDER_PACKAGE, missingPeerFrom, requirePptxOptions, templateFunction } from "./peers.js";
+import { omittedComments, pageComments } from "./page-comments.js";
 import { type Reporter, reportThrown } from "./reporter.js";
 import { type SlideToolFormat, isSlideTool } from "./slide-tool-names.js";
 import { createZip } from "./zip.js";
@@ -28,6 +29,10 @@ export const EXPORT_FORMATS: readonly ExportFormat[] = ["svg", "png", "pdf", "pp
 export const isPowerPoint = (format: string): format is "pptx" | "potx" => format === "pptx" || format === "potx";
 /** The presentation files: the whole deck in the form its own program edits, hidden slides included. A Marp, Slidev or reveal.js deck has files beside it. */
 export const isPresentationFile = (format: string): format is "pptx" | "potx" | "odp" | SlideToolFormat => isPowerPoint(format) || format === "odp" || isSlideTool(format);
+/** The outputs that take the deck's review comments, for messages and for the check of the `comments` option. */
+export const COMMENT_FORMATS = "pptx, odp, pdf (not raster) and potx with its slides kept";
+export const takesComments = (format: string, options: { raster?: unknown; templateSlides?: unknown }): boolean =>
+	format === "pptx" || format === "odp" || (format === "pdf" && !options.raster) || (format === "potx" && options.templateSlides === "keep");
 /** How an SVG carries its text (RR-74): the faces the slide uses embedded (`fonts`, the default), none (`system`) or glyph outlines (`paths`). */
 export type ExportText = "fonts" | "system" | "paths";
 export const EXPORT_TEXT: readonly ExportText[] = ["fonts", "system", "paths"];
@@ -127,9 +132,9 @@ export interface ExportOptions {
 	/** `potx`: what becomes of the deck's slides. `none` (the default) leaves them out and opens on an empty title slide; `keep` keeps them in the template. */
 	templateSlides?: "none" | "keep";
 	/**
-	 * `pptx`: write the deck's `comments` as PowerPoint comments, with their replies and resolved marks. Off by default, because a file
-	 * that leaves the team should carry no review notes: the export then says how many it left out (`comments-omitted`). No other format
-	 * has them.
+	 * `pptx`, `potx` with `templateSlides: "keep"`, `odp` and `pdf` (not `raster`): write the deck's `comments` as the comments of
+	 * PowerPoint or LibreOffice, or as notes in the PDF, with their replies and resolved marks. Off by default, because a file that leaves
+	 * the team should carry no review notes: the export then says how many it left out (`comments-omitted`). No other format has them.
 	 */
 	comments?: boolean;
 	/**
@@ -323,7 +328,7 @@ export function resolveExportOptions(options: ExportOptions): ResolvedExportOpti
 	if (embedFonts !== undefined && !isPowerPoint(format) && !isSlideTool(format)) throw invalid("embedFonts applies to formats pptx, potx, marp, slidev and reveal.");
 	if (options.revealPath !== undefined && (format !== "reveal" || typeof options.revealPath !== "string" || !options.revealPath)) throw invalid("revealPath applies to format reveal: the folder or address where reveal.js is.");
 	if (options.comments !== undefined && typeof options.comments !== "boolean") throw invalid("comments must be true or false.");
-	if (options.comments && format !== "pptx") throw invalid("comments applies to format pptx: no other format has the deck's comments.");
+	if (options.comments && !takesComments(format, options)) throw invalid(`comments applies to ${COMMENT_FORMATS}: no other output has the deck's comments.`);
 	if (as !== undefined && format !== "pptx") throw invalid("as applies to format pptx.");
 	if (templateSlides !== undefined && format !== "potx") throw invalid("templateSlides applies to format potx.");
 	// A pictures-only PPTX has no text, fonts, charts or source records: the options that shape them do not apply.
@@ -543,6 +548,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 	if(deck!==presentation && handle.registry?.fontNames)await handle.ensure?.(deck,{renderOptions:{catalogs,...(date?{date}:{})}});
 	// LH-145: the picture backgrounds are measured once, after pagination (which copies a slide's design), and both engines get the same sampler.
 	const pictureLuminance = options.measurePictures === false ? undefined : await measurePictureBackgrounds(renderer, deck, resolver, catalogs, reporter);
+	const models = await readModels(renderer, deck, resolver, options.offline === true, reporter);
 	const slideCount = (deck as { slides?: unknown[] }).slides?.length ?? 0;
 	// Per-slide output and PDF skip hidden slides (the presenter's sequence) unless includeHidden; slides named with `slides`
 	// are exactly the slides written, hidden or not. The slide numbers in file names stay the document's own.
@@ -577,7 +583,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 			const pictureText = await pictureTextFamily(deck, handle, catalogs);
 			// LH-20: a pictures-only PPTX draws each slide as the PNG preview draws it: the same renderer, fonts, image resolver and date.
 			const slideRasterizer = async (picture: unknown, slide: number, size: { scale: number }) => {
-				const svg = renderer.render.module.toSvg(picture, slide, { fonts: { textMeasurement: handle.textMeasurement, embeddedFonts: [] }, imageResolver: resolver.forSvg, onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic), catalogs, ...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size, ...(date ? { date } : {}) });
+				const svg = renderer.render.module.toSvg(picture, slide, { fonts: { textMeasurement: handle.textMeasurement, embeddedFonts: [] }, imageResolver: resolver.forSvg, onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic), catalogs, ...(pictureLuminance ? { pictureLuminance } : {}), ...(models ? { models } : {}), pictureSizes: resolver.size, ...(date ? { date } : {}) });
 				return new Uint8Array(await renderer.render.module.toPng(svg, { fonts: handle, scale: size.scale, ...pictureText }));
 			};
 			const bytes = await (format === "potx" ? templateFunction(pptx as NonNullable<typeof pptx>, "toPotx") : module.toPptx)(deck, {
@@ -590,7 +596,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 				svgRasterizer: Object.assign(async (svg: string, size: { scale: number; text: boolean }) => new Uint8Array(await renderer.render.module.toPng(svg, { scale: size.scale, background: "rgba(0, 0, 0, 0)", fonts: size.text ? handle : NO_FONTS, ...pictureText })), renderer.render.module.webpToPng ? { webpToPng: renderer.render.module.webpToPng } : {}),
 				onDiagnostic: (diagnostic: Diagnostic) => reporter.add("pptx", diagnostic),
 				catalogs,
-				...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size,
+				...(pictureLuminance ? { pictureLuminance } : {}), ...(models ? { models } : {}), pictureSizes: resolver.size,
 				// opf-pptx still names its option `chartex` and its picture choice `fallback`.
 				...(options.charts ? { chartex: options.charts === "picture" ? "fallback" : options.charts } : {}),
 				...(options.diagrams ? { diagrams: options.diagrams } : {}),
@@ -635,8 +641,9 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 				// The parts of a slide that OpenDocument has no object for are drawn by the renderer the preview uses.
 				rasterize: async (svg: string) => new Uint8Array(await renderer.render.module.toPng(svg, { scale: 2, background: "rgba(0, 0, 0, 0)", fonts: handle })),
 				onDiagnostic: (diagnostic: Diagnostic) => reporter.add("odp", diagnostic),
+				...(options.comments ? { comments: true } : {}),
 				catalogs,
-				...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size,
+				...(pictureLuminance ? { pictureLuminance } : {}), ...(models ? { models } : {}), pictureSizes: resolver.size,
 				...(date ? { date } : {}),
 			});
 			return run({ files: [{ name: `${stem}.odp`, type: MEDIA.odp, bytes }], skippedHidden: [] });
@@ -645,7 +652,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 		if (isSlideTool(format)) {
 			const files = await (await import("./slide-tools.js")).writeSlideTool(deck, {
 				format, stem, renderer, reporter,
-				drawing: { fonts: handle, imageResolver: resolver.forSvg, onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic), catalogs, ...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size, ...(date ? { date } : {}) },
+				drawing: { fonts: handle, imageResolver: resolver.forSvg, onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic), catalogs, ...(pictureLuminance ? { pictureLuminance } : {}), ...(models ? { models } : {}), pictureSizes: resolver.size, ...(date ? { date } : {}) },
 				clip: (source: string) => resolver.clip(source, { offline: options.offline }),
 				embedFonts: options.embedFonts !== "none",
 				...(options.revealPath === undefined ? {} : { revealPath: options.revealPath }),
@@ -654,12 +661,14 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 		}
 
 		if (format === "html" || format === "mp4") {
+			const unwritten = omittedComments(presentation, format);
+			if (unwritten) reporter.add(format, unwritten);
 			const shared = {
 				// The page splits an overfull slide itself, into steps of that slide; a deck that was paginated is drawn as it is.
 				presentation: options.paginate === true ? deck : presentation, continuation: options.paginate !== true && options.paginate !== false,
 				stem, catalogs, ...(date ? { date } : {}),
 				fonts: { textMeasurement: handle.textMeasurement, embeddedFonts: embeddedFor(handle), subsets: handle.subsets },
-				renderOptions: { imageResolver: resolver.forSvg, ...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size, onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic) },
+				renderOptions: { imageResolver: resolver.forSvg, ...(pictureLuminance ? { pictureLuminance } : {}), ...(models ? { models } : {}), pictureSizes: resolver.size, onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic) },
 				clip: (source: string) => resolver.clip(source, { offline: options.offline === true }),
 				report: (diagnostic: Diagnostic) => reporter.add(format, diagnostic),
 			};
@@ -677,7 +686,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 			imageResolver: resolver.forSvg,
 			onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic),
 			catalogs,
-			...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size,
+			...(pictureLuminance ? { pictureLuminance } : {}), ...(models ? { models } : {}), pictureSizes: resolver.size,
 			...(date ? { date } : {}),
 		};
 		const svgs: { slide: number; id: string | undefined; svg: string }[] = [];
@@ -692,14 +701,19 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 		if (format === "pdf") {
 			const mode = options.raster ? "raster" : "vector";
 			const title = deckNames(deck).name;
+			const notes = options.comments ? pageComments(deck, selected, renderer, svgOptions) : undefined;
+			const left = omittedComments(deck, format, notes?.left);
+			if (left) reporter.add("pdf", left);
 			const bytes = await renderer.render.module.toPdf(
 				svgs.map((item) => item.svg),
-				{ fonts: handle, scale, ...(await pictureTextFamily(deck, handle, catalogs)), ...(options.raster ? { raster: true } : {}), ...(mode === "vector" && title ? { metadata: { title } } : {}), onDiagnostic: (diagnostic: Diagnostic) => reporter.add("pdf", diagnostic) },
+				{ fonts: handle, scale, ...(await pictureTextFamily(deck, handle, catalogs)), ...(notes?.comments.some((page) => page.length) ? { comments: notes.comments } : {}), ...(options.raster ? { raster: true } : {}), ...(mode === "vector" && title ? { metadata: { title } } : {}), onDiagnostic: (diagnostic: Diagnostic) => reporter.add("pdf", diagnostic) },
 			);
 			return run({ files: [{ name: `${stem}.pdf`, type: MEDIA.pdf, bytes, pages: svgs.length, slides: selected }], pdf: { mode } });
 		}
 
 		// svg or png: one file per slide, or one zip.
+		const unwritten = omittedComments(deck, format);
+		if (unwritten) reporter.add("render", unwritten);
 		const items: ExportFile[] = [];
 		// All slides in one call, so the renderer draws several at a time.
 		const pngs = format === "png" ? await renderer.render.module.toPng(svgs.map((item) => item.svg), { fonts: handle, scale, ...(await pictureTextFamily(deck, handle, catalogs)) }) : [];
@@ -739,6 +753,19 @@ async function measurePictureBackgrounds(renderer: Drawing, deck: unknown, resol
 		return sampler.measured ? sampler : undefined;
 	} catch (error) {
 		reporter.add("render", { code: "picture-not-measured", path: "", message: `The pictures could not be measured, so every scrim is sized for any picture: ${error instanceof Error ? error.message : String(error)}` }, "info");
+		return undefined;
+	}
+}
+
+/** The deck's 3D models, read for the still pictures (and the PowerPoint models) of every drawing; undefined for a deck without one. */
+async function readModels(renderer: Drawing, deck: unknown, resolver: DrawEnvironment["resolver"], offline: boolean, reporter: Reporter): Promise<unknown> {
+	const prepare = renderer.render.module.prepareModels;
+	if (typeof prepare !== "function") return undefined;
+	try { return await prepare.call(renderer.render.module, deck, { read: (source: string) => resolver.clip(source, { offline, what: "3D model" }) }); }
+	catch (error) {
+		const missing = missingPeerFrom(error);
+		if (missing) throw missing;
+		reporter.add("render", { code: "model-not-drawn", path: "", message: `The 3D models could not be read: ${error instanceof Error ? error.message : String(error)}` });
 		return undefined;
 	}
 }

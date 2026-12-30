@@ -650,7 +650,10 @@ describe("the bundled sources", () => {
 		// 0.40: the format changes, themes that build on others, drawings, the table options, the list diagrams and the overlay shape options
 		// document new parts of the format; the tree measures 1,858,950 exact bytes, over 1,849,000; back to 3% above, rounded up to
 		// 1,000 bytes: 1,915,000.
-		assert.ok(bytes < 1_915_000, `${bytes} bytes of documentation`);
+		// 2026-12-30 (0.41.0): trendlines, axes in powers of ten, smooth scatter lines, 100% stacked lines, stock charts without an opening price,
+		// Morph and the built-in table styles document new parts of the format; the tree measures 1,915,478 exact bytes, over 1,915,000; back
+		// to 3% above, rounded up to 1,000 bytes: 1,973,000.
+		assert.ok(bytes < 1_973_000, `${bytes} bytes of documentation`);
 	});
 });
 

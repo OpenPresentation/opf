@@ -1,5 +1,5 @@
 // The viewer's packed tables (scripts/app-packed.mjs, opf#1633): core's generated tables, the gallery's records and the
-// renderer's font manifest are written in the viewer as packed JSON (raw DEFLATE, base64) and unpacked by app/unpack.js when
+// renderer's font manifest are written in the viewer as packed JSON (raw DEFLATE, as text) and unpacked by app/unpack.js when
 // their modules load. Each public value the viewer reads is the same as the shipped package's: deeply and strictly equal, frozen
 // the same way, and sharing what it shared (schemas.presentation is presentation); only the packed statements change.
 import assert from "node:assert/strict";
@@ -9,12 +9,11 @@ import path from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
-import { deflateRawSync } from "node:zlib";
 import { loadFonts } from "@openpresentation/opf-render/fonts-node";
 import { build } from "esbuild";
 import { unpackBytes, unpackJson } from "../app/unpack.js";
 import { compactDataPlugin } from "../scripts/app-data.mjs";
-import { assertJsonTree, PACKED_SECTIONS, PACKED_TEXT_SECTIONS, packCoreModule, packCoreTexts, packedDataPlugin, packedExpression } from "../scripts/app-packed.mjs";
+import { assertJsonTree, PACKED_SECTIONS, PACKED_TEXT_SECTIONS, PACKED_VALIDATORS, packCoreModule, packCoreTexts, packedDataPlugin, packedExpression, packedText, packValidatorTexts } from "../scripts/app-packed.mjs";
 
 const here = fileURLToPath(new URL("..", import.meta.url));
 const scratch = await mkdtemp(path.join(tmpdir(), "opf-app-packed-"));
@@ -28,7 +27,7 @@ export * as symbols from "@openpresentation/opf/symbol-font-encodings";
 export * as geometry from "@openpresentation/opf/shape-geometry";
 export * as composition from "@openpresentation/opf/composition";
 export * as gallery from "@openpresentation/gallery";
-export { validationRules } from "@openpresentation/opf";
+export { validate, validationRules } from "@openpresentation/opf";
 export { BUNDLED_FONT_MANIFEST } from "@openpresentation/opf-render/fonts-node";
 `;
 
@@ -63,7 +62,7 @@ const frozenTree = (value) => (value === null || typeof value !== "object" ? nul
 const dataExports = (namespace) => Object.entries(namespace).filter(([, value]) => typeof value !== "function");
 
 test("every table is packed once and the bundle carries no copy of it", () => {
-	assert.deepEqual(packed.counts, Object.fromEntries([...PACKED_SECTIONS, ...PACKED_TEXT_SECTIONS].map((name) => [name, 1])));
+	assert.deepEqual(packed.counts, Object.fromEntries([...PACKED_SECTIONS, ...PACKED_TEXT_SECTIONS, PACKED_VALIDATORS].map((name) => [name, 1])));
 	assert.deepEqual(packed.data, { gallery: 1, "font manifest": 1, fontkit: 1, "Indic shaper": 1, "Myanmar shaper": 1, "universal shaper": 1 });
 	assert.ok(packed.text.length < plain.text.length - 500_000, "the packed bundle is smaller");
 	// A string of each table appears in the plain bundle and not in the packed one.
@@ -131,11 +130,25 @@ test("only the long texts of a text section move, and never a property name", ()
 	assert.throws(() => packCoreTexts("// src/validation-rule-info.ts\nvar a = 1;\n"), /no text to pack/);
 });
 
+test("the precompiled validators report the same errors, and only their long texts move", async () => {
+	const long = "must be equal to one of the allowed values";
+	const { code, packed: names } = packValidatorTexts(`var v={"${long}":1};function f(){return"${long}"}var m="${PACKED_VALIDATORS}",g=["${long}"];`);
+	assert.deepEqual(names, [PACKED_VALIDATORS]);
+	assert.ok(code.endsWith(`var v={"${long}":1};function f(){return packedMessages[0]}var m="${PACKED_VALIDATORS}",g=[packedMessages[0]];`), code);
+	assert.deepEqual(packValidatorTexts(`var a="${long}";`).packed, []);
+	assert.throws(() => packValidatorTexts(`var m="${PACKED_VALIDATORS}";`), /no text to pack/);
+	const wrong = { slides: [{ title: 1, blocks: [{ type: "chart", chart: { type: "none" } }, { type: "list", list: 3 }], design: { background: 4 } }], unknown: true };
+	const report = packed.module.validate(wrong);
+	assert.equal(report.ok ?? report.valid, false);
+	assert.deepEqual(report, plain.module.validate(wrong));
+});
+
 test("packedExpression accepts only a tree of plain JSON values, and unpacks to the same value", () => {
 	const value = { a: [1, -2.5, "x", null, true, { "": "é 日本語 🙂" }], b: {} };
 	const expression = packedExpression(value, "a test value");
-	const [, base64] = /^unpackJson\("([A-Za-z0-9+/=]+)"\)$/.exec(expression);
-	assert.ok(isDeepStrictEqual(unpackJson(base64), value));
+	const [, text] = /^unpackJson\("([ -~]+)"\)$/.exec(expression);
+	assert.ok(!/["'<\\]/.test(text), "every character costs one byte in the frame");
+	assert.ok(isDeepStrictEqual(unpackJson(text), value));
 	const shared = { x: 1 };
 	for (const [bad, message] of [
 		[{ a: Object.freeze({}) }, /frozen/],
@@ -174,11 +187,11 @@ test("packCoreModule packs the tables at a section's start and leaves everything
 	assert.equal(lines[0], 'import { unpackJson } from "opf-app:unpack";');
 	const declaration = lines.find((line) => line.startsWith("var { one, two } = unpackJson("));
 	assert.ok(declaration);
-	const [, base64] = /unpackJson\("([^"]+)"\)/.exec(declaration);
-	assert.deepEqual(unpackJson(base64), { one: { $id: "one", list: [1, -2, "three"] }, two: { rows: [{ k: "x" }, { k: "x" }] } });
+	const [, text] = /unpackJson\("([^"]+)"\)/.exec(declaration);
+	assert.deepEqual(unpackJson(text), { one: { $id: "one", list: [1, -2, "three"] }, two: { rows: [{ k: "x" }, { k: "x" }] } });
 	// Everything but the import and the two tables is unchanged: the code is the source with the tables' span replaced.
 	const span = source.slice(source.indexOf("var one = "), source.indexOf("\nvar schemas = "));
-	assert.equal(code, `import { unpackJson } from "opf-app:unpack";\n${source.replace(span, declaration)}`);
+	assert.equal(code, `import { unpackJson } from "opf-app:unpack";\n${source.replace(span, () => declaration)}`);
 	// A section that is not asked for, or a chunk without one, is not touched.
 	assert.deepEqual(packCoreModule(source, ["font-policy"]), { code: source, packed: [] });
 	// A table naming an outer binding, a call or a frozen value is not a table, and a section with none at its start stops the build.
@@ -192,14 +205,14 @@ test("the served viewer carries the unpacker and its packed tables", async () =>
 	const html = await readFile(new URL("../app-dist/deck-app.html", import.meta.url), "utf8");
 	// One string of each table: the schemas' $comment, the font policy, the symbol encodings, a timeline status word of the engine data's languages.
 	for (const sample of ["The v1 in the $id is", "proprietary (Unity Progress/Monotype", "Reversible, version-specific code-to-Unicode", "Abgeschlossen"]) assert.ok(!html.includes(sample), sample);
-	assert.match(html, /\(['"][A-Za-z0-9+/]{1000,}={0,2}['"]\)/, "a packed table is in the script");
+	assert.match(html, /\('[^"'<\\]{1000,}'\)/, "a packed table is in the script");
 });
 
 test("the startup font is packed, and the served viewer unpacks the same file", async () => {
 	const office = await loadFonts({ pack: "office" });
 	const face = office.registry.embeddedFonts.find((entry) => entry.family === "Roboto" && entry.weight === 400 && !entry.italic);
 	const plain = face.dataUrl.slice(face.dataUrl.indexOf(",") + 1);
-	const packed = deflateRawSync(Buffer.from(plain, "base64"), { level: 9 }).toString("base64");
+	const packed = packedText(Buffer.from(plain, "base64"));
 	assert.ok(packed.length < plain.length - 80_000, "the packed font is smaller");
 	const bytes = unpackBytes(packed);
 	assert.equal(Buffer.from(bytes).toString("base64"), plain);

@@ -14,11 +14,15 @@ export function toSlidev(presentation: Presentation | Record<string, unknown>, o
 
 const tool = (name: string): Tool => ({
   name: "slidev", markdown: true, frames: true, mermaid: false, folder: `public/${name}`, address: `/${name}`, hides: true,
+  steps: {
+    wrap: (content, { step, effect }) => `<div v-click${effect === "appear" ? ".none" : ""}="${step}"${effect === "wipe" ? ' class="wipe"' : ""}>\n\n${content}\n\n</div>`,
+    list: (content, first) => `<v-clicks at="${first}">\n\n${content}\n\n</v-clicks>`,
+  },
   slideLink: (number) => `/${number}`,
   read: (text) => fromSlidev(text, { validate: false }),
   write,
 });
-const TRANSITIONS: Record<string, string> = { fade: "fade", push: "slide-left", wipe: "slide-left", cover: "slide-left" };
+const TRANSITIONS: Record<string, string> = { fade: "fade", morph: "fade", push: "slide-left", wipe: "slide-left", cover: "slide-left" };
 /** Slidev reads `{{ }}` as code of its own. */
 const plain = (text: string): string => text.replaceAll("{{", "{\u200b{");
 
@@ -45,6 +49,7 @@ function write(deck: Composed, kept: { deck: Obj; slides: (Obj | undefined)[] })
     ".opf footer.opf, .opf header.opf { position: absolute; left: 0; top: 0; width: 0; height: 0; padding: 0; overflow: visible; white-space: nowrap; }",
     ".opf .slidev-code-wrapper { margin: 0 !important; }",
     ".opf .slidev-code-block-title { display: none; }",
+    ...(slides.some(({ page }) => page.body.includes(' class="wipe">')) ? [`.opf .wipe { clip-path: inset(-8px); transition: clip-path 0.5s; }`, `.opf .wipe.slidev-vclick-hidden { opacity: 1 !important; clip-path: inset(0 ${deck.rtl ? "0 0 100%" : "100% 0 0"}); }`] : []),
     sheet(coded(deck.shared), ".opf"),
     ...deck.own.map((rules, index) => sheet(coded(rules), `.opf.slide${index + 1}`)),
   ].filter(Boolean).join("\n");

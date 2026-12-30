@@ -245,6 +245,8 @@ const KEPT: Readonly<Record<string, ChartOptionTarget>> = {
   'line-with-markers': {kind: 'line'},
   'stacked-line': {kind: 'line', stacked: true},
   'stacked-line-with-markers': {kind: 'line', stacked: true},
+  '100pct-stacked-line': {kind: 'line', stacked: true, percent: true},
+  '100pct-stacked-line-with-markers': {kind: 'line', stacked: true, percent: true},
   area: {kind: 'area'},
   'stacked-area': {kind: 'area', stacked: true},
   '100pct-stacked-area': {kind: 'area', stacked: true, percent: true},

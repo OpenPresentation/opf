@@ -9,6 +9,7 @@ import {REVEAL_DURATION, stepTimes} from '@openpresentation/opf';
 
 const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const P14 = 'http://schemas.microsoft.com/office/powerpoint/2010/main';
+const P159 = 'http://schemas.microsoft.com/office/powerpoint/2015/09/main';
 const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006';
 const escape = text => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const u32 = (bytes, at) => ((bytes[at] << 24) | (bytes[at + 1] << 16) | (bytes[at + 2] << 8) | bytes[at + 3]) >>> 0;
@@ -50,51 +51,76 @@ export function mp4Size(bytes) {
   return undefined;
 }
 
+/** How long the camera takes from one slide's model to the next, in milliseconds, as the web presenter's. */
+const MORPH_LENGTH = 1400;
+/** A deck's own fade under the Morph of a 3D model. */
+const OWN_FADE = '<p:fade thruBlk="0"/>';
+
 const TRANSITIONS = {fade: () => '<p:fade/>', push: dir => `<p:push dir="${dir}"/>`, wipe: dir => `<p:wipe dir="${dir}"/>`, cover: dir => `<p:cover dir="${dir}"/>`};
 
 /**
  * The slide's `p:transition`, or '' when it has neither a transition nor a time. `advance` is `{on, milliseconds}` and `transition`
  * `{type, duration}`. A length in milliseconds is a PowerPoint 2010 attribute, so older readers get the nearest named speed.
  */
-export function transitionXml({advance, transition, rtl = false}) {
-  const milliseconds = advance?.on === 'click' ? undefined : advance?.milliseconds, draw = TRANSITIONS[transition?.type];
+export function transitionXml({advance, transition, rtl = false, morph = false}) {
+  const milliseconds = advance?.on === 'click' ? undefined : advance?.milliseconds, draw = TRANSITIONS[transition?.type === 'morph' ? 'fade' : transition?.type];
   const timed = Number.isFinite(milliseconds);
-  if (!draw && !timed) return '';
+  if (!draw && !timed && !morph) return '';
   const attributes = `${timed && advance.on === 'time' ? ' advClick="0"' : ''}${timed ? ` advTm="${Math.max(0, Math.round(milliseconds))}"` : ''}`;
+  if (morph && transition?.type !== 'morph') {
+    // The slide shows the 3D model of the one before it: Morph moves the camera. The deck's own transition is the fallback. A fade there names
+    // its default (`thruBlk`), so import can tell it from the plain fade beside a Morph that the deck itself asks for.
+    const length = draw ? Math.round(transition.duration * 1000) : MORPH_LENGTH, speed = length <= 500 ? 'fast' : length <= 1000 ? 'med' : 'slow';
+    return `<mc:AlternateContent xmlns:mc="${MC}"><mc:Choice xmlns:p159="${P159}" Requires="p159"><p:transition xmlns:p14="${P14}" spd="${speed}" p14:dur="${length}"${attributes}><p159:morph option="byObject"/></p:transition></mc:Choice><mc:Fallback><p:transition spd="${speed}"${attributes}${draw ? `>${transition.type === 'fade' ? OWN_FADE : draw(rtl ? 'r' : 'l')}</p:transition>` : '/>'}</mc:Fallback></mc:AlternateContent>`;
+  }
   if (!draw) return `<p:transition${attributes}/>`;
   const length = Math.round(transition.duration * 1000), speed = length <= 500 ? 'fast' : length <= 1000 ? 'med' : 'slow', body = draw(rtl ? 'r' : 'l');
+  // PowerPoint 2019 and later play a Morph; the others the fade beside it.
+  if (transition.type === 'morph') return `<mc:AlternateContent xmlns:mc="${MC}"><mc:Choice xmlns:p159="${P159}" Requires="p159"><p:transition spd="${speed}" xmlns:p14="${P14}" p14:dur="${length}"${attributes}><p159:morph option="byObject"/></p:transition></mc:Choice><mc:Fallback><p:transition spd="${speed}"${attributes}>${body}</p:transition></mc:Fallback></mc:AlternateContent>`;
   return `<mc:AlternateContent xmlns:mc="${MC}"><mc:Choice xmlns:p14="${P14}" Requires="p14"><p:transition spd="${speed}" p14:dur="${length}"${attributes}>${body}</p:transition></mc:Choice><mc:Fallback><p:transition spd="${speed}"${attributes}>${body}</p:transition></mc:Fallback></mc:AlternateContent>`;
 }
 
 /**
  * The slide's `p:timing`: each clip is a media node, and one that plays by itself starts with the slide, or with the click that shows it.
- * `steps` is what each click shows (reveals.js). On a slide that moves by itself they come one after another, sharing its time.
+ * `steps` is what each click shows (reveals.js); on a slide that moves by itself they come one after another, sharing its time. A 3D model
+ * that comes apart (`{shape, milliseconds, animation, click, labels}`) plays that animation of its file, by itself or on a click, and then its
+ * labels appear.
  */
-export function timingXml(clips, {steps = [], advance, rtl = false} = {}) {
-  if (!clips.length && !steps.length) return '';
+export function timingXml(clips, models = [], {steps = [], advance, rtl = false} = {}) {
+  if (!clips.length && !models.length && !steps.length) return '';
   let id = 2;
   const next = () => (id += 1), target = clip => `<p:tgtEl><p:spTgt spid="${clip.shape}"/></p:tgtEl>`, at = delay => `<p:stCondLst><p:cond delay="${delay}"/></p:stCondLst>`, now = at(0);
   const stepOf = clip => steps.findIndex(({targets}) => targets.some(({object}) => object.id === clip.shape));
   const play = (clip, node, delay = 0) => `<p:par><p:cTn id="${next()}" presetID="1" presetClass="mediacall" presetSubtype="0" fill="hold" nodeType="${node}">${at(delay)}<p:childTnLst><p:cmd type="call" cmd="playFrom(0.0)"><p:cBhvr><p:cTn id="${next()}" dur="${Math.max(1, Math.round(clip.seconds * 1000))}" fill="hold"/>${target(clip)}</p:cBhvr></p:cmd></p:childTnLst></p:cTn></p:par>`;
   const own = clips.filter(clip => clip.play !== 'click'), total = advance?.on === 'click' ? undefined : advance?.milliseconds, timed = steps.length > 0 && Number.isFinite(total);
   const times = timed ? stepTimes(total - (advance.hold ?? 0), steps.length, advance.hold === undefined ? 0 : stepOf(clips[0]) + 1) : [];
-  const group = (condition, body) => `<p:par><p:cTn id="${next()}" fill="hold">${condition}<p:childTnLst><p:par><p:cTn id="${next()}" fill="hold">${now}<p:childTnLst>${body()}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>`;
+  // One start or click: what plays together, and what follows it.
+  const group = (condition, ...stages) => `<p:par><p:cTn id="${next()}" fill="hold">${condition}<p:childTnLst>${stages.map(({delay = 0, draw}) => `<p:par><p:cTn id="${next()}" fill="hold">${at(delay)}<p:childTnLst>${draw()}</p:childTnLst></p:cTn></p:par>`).join('')}</p:childTnLst></p:cTn></p:par>`;
+  const apart = (model, node, delay = 0) => `<p:par><p:cTn id="${next()}" presetID="100" presetClass="emph" presetSubtype="${model.animation + 1}" fill="hold" nodeType="${node}">${at(delay)}<p:childTnLst><p:anim calcmode="lin" valueType="num"><p:cBhvr><p:cTn id="${next()}" dur="${model.milliseconds}" fill="hold"/>${target(model)}<p:attrNameLst><p:attrName>embedded${model.animation + 1}</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst><p:tav tm="0"><p:val><p:fltVal val="0"/></p:val></p:tav><p:tav tm="100000"><p:val><p:fltVal val="1"/></p:val></p:tav></p:tavLst></p:anim></p:childTnLst></p:cTn></p:par>`;
+  const appear = (shape, index) => `<p:par><p:cTn id="${next()}" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" grpId="0" nodeType="${index ? 'withEffect' : 'afterEffect'}">${now}<p:childTnLst><p:set><p:cBhvr><p:cTn id="${next()}" dur="1" fill="hold">${now}</p:cTn>${target({shape})}<p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set><p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="${next()}" dur="400"/>${target({shape})}</p:cBhvr></p:animEffect></p:childTnLst></p:cTn></p:par>`;
+  // A model comes apart, and its labels appear once the parts stand still. Labels that a click shows with their block are not shown again.
+  const shown = new Set(steps.flatMap(({targets}) => targets.map(({object}) => object.id))), labelsOf = moved => moved.flatMap(model => model.labels).filter(label => !shown.has(label));
+  const following = moved => { const labels = labelsOf(moved); return labels.length ? [{delay: Math.max(...moved.map(model => model.milliseconds)), draw: () => labels.map(appear).join('')}] : []; };
+  const selves = models.filter(model => !model.click), beginning = selves.filter(model => stepOf(model) < 0);
   const length = REVEAL_DURATION * 1000;
   const arrive = (index, first, delay = 0) => [
     ...steps[index].targets.map((entry, place) => entranceXml(entry, {next, rtl, delay, length, node: place || !first ? 'withEffect' : first})),
     ...own.filter(clip => stepOf(clip) === index).map(clip => play(clip, 'withEffect', delay)),
+    ...selves.filter(model => stepOf(model) === index).map(model => apart(model, 'withEffect', delay)),
   ];
   const starting = own.filter(clip => stepOf(clip) < 0), groups = [];
   // What starts with the slide, and on a slide that moves by itself every step at its time.
-  if (starting.length || timed) groups.push(group('<p:stCondLst><p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst>', () => [
+  if (starting.length || beginning.length || timed) groups.push(group('<p:stCondLst><p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst>', {draw: () => [
     ...starting.map((clip, index) => play(clip, index ? 'withEffect' : 'afterEffect')),
-    ...times.flatMap((time, index) => arrive(index, index || starting.length ? undefined : 'afterEffect', time)),
-  ].join('')));
-  if (!timed) steps.forEach((_, index) => groups.push(group(at('indefinite'), () => arrive(index, 'clickEffect').join(''))));
+    ...beginning.map((model, index) => apart(model, index || starting.length ? 'withEffect' : 'afterEffect')),
+    ...times.flatMap((time, index) => arrive(index, index || starting.length || beginning.length ? undefined : 'afterEffect', time)),
+  ].join('')}, ...following(beginning)));
+  if (!timed) steps.forEach((_, index) => groups.push(group(at('indefinite'), {draw: () => arrive(index, 'clickEffect').join('')})));
+  for (const model of models.filter(entry => entry.click)) groups.push(group(at('indefinite'), {draw: () => apart(model, 'clickEffect')}, ...following([model])));
   const main = groups.length
     ? `<p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>${groups.join('')}</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq>` : '';
   const media = clips.map(clip => `<p:video><p:cMediaNode vol="80000"${clip.muted ? ' mute="1"' : ''}><p:cTn id="${next()}"${clip.loop ? ' repeatCount="indefinite"' : ''} fill="hold" display="0">${at('indefinite')}</p:cTn>${target(clip)}</p:cMediaNode></p:video>`).join('');
-  return `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst>${main}${media}</p:childTnLst></p:cTn></p:par></p:tnLst>${buildsXml(steps)}</p:timing>`;
+  return `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst>${main}${media}</p:childTnLst></p:cTn></p:par></p:tnLst>${buildsXml(steps, labelsOf(models))}</p:timing>`;
 }
 
 // In `full` provenance the picture of a clip carries OPF_CLIP_V1: {v, path, video (the authored value), assets? (the registry entries it names),
@@ -153,11 +179,14 @@ export function importClips({pictures, registry = {}, relationships, entries, sl
  * The `design.advance` and `design.transition` a slide's XML states, or undefined for what it does not state or OPF does not have. `changed`
  * names a transition OPF does not have (opf#2059): the slide takes the one the file gives older programs when OPF has that, else none.
  */
-export function readPlayback(xml) {
+export function readPlayback(source) {
+  // The Morph the export writes between two slides with one 3D model: the deck's own transition is in its fallback, and its length in the Morph.
+  const morph = source.includes('name="!!3D model ') && !/<mc:Fallback\b[^>]*>\s*<p:transition\b[^>]*>\s*<p:fade\s*\/>/.test(source) && /<mc:Choice\b[^>]*>\s*<p:transition\b[^>]*>\s*<p159:morph\b/.exec(source), span = morph && /\bp14:dur="(\d+)"/.exec(morph[0])?.[1];
+  const xml = morph ? source.slice(0, morph.index) + source.slice(source.indexOf('<mc:Fallback', morph.index)).replace(/<p:transition\b/, `<p:transition${span ? ` p14:dur="${span}"` : ''}`) : source;
   const element = /<p:transition\b([^>]*?)(?:\/>|>([\s\S]*?)<\/p:transition>)/.exec(xml);
   if (!element) return {};
   const [, attributes, body = ''] = element, attribute = name => new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(attributes)?.[1];
-  const named = /<(?:\w+:)?(\w+)\b/.exec(body)?.[1], own = /<p:(fade|push|wipe|cover)\b/, second = /<mc:Fallback\b[^>]*>\s*<p:transition\b[^>]*>([\s\S]*?)<\/p:transition>/.exec(xml)?.[1];
+  const named = /<(?:\w+:)?(\w+)\b/.exec(body)?.[1], own = /<p(?:159)?:(fade|push|wipe|cover|morph)\b/, second = /<mc:Fallback\b[^>]*>\s*<p:transition\b[^>]*>([\s\S]*?)<\/p:transition>/.exec(xml)?.[1];
   // A plain cut is what a slide without a transition does.
   const type = (own.exec(body) ?? own.exec(second ?? ''))?.[1], changed = named !== undefined && named !== type && !(named === 'cut' && !/thruBlk="(?:1|true)"/.test(body)) ? named : undefined;
   const time = Number(attribute('advTm')), length = Number(attribute('p14:dur')) || {fast: 500, med: 750, slow: 1000}[attribute('spd') ?? 'fast'];
@@ -170,9 +199,10 @@ export function readPlayback(xml) {
 
 /**
  * Write the playback of every slide into the package. `clips` maps a picture's shape name to `{bytes, seconds, play, loop, muted, trim}` and
- * `slides` holds each slide's `{advance, transition}` in order, `reveals` what each click shows (`animatedSteps`). Equal files share one media part.
+ * `slides` holds each slide's `{advance, transition, morph}` in order. `models` maps a picture's shape name to `{milliseconds, animation, click, labels}`,
+ * a 3D model that comes apart and the names of its labels' shapes, `reveals` what each click shows (`animatedSteps`). Equal files share one media part.
  */
-export function writePlayback(entries, {clips = new Map(), slides = [], reveals = [], rtl = false} = {}) {
+export function writePlayback(entries, {clips = new Map(), models = new Map(), slides = [], reveals = [], rtl = false} = {}) {
   const media = new Map();
   const partOf = bytes => {
     const known = media.get(bytes);
@@ -201,7 +231,9 @@ export function writePlayback(entries, {clips = new Map(), slides = [], reveals 
       const linked = picture.replace(/<p:cNvPr\b[^>]*?(?:\/>|>([\s\S]*?)<\/p:cNvPr>)/, (_all, inner = '') => `${plain}><a:hlinkClick r:id="" action="ppaction://media"/>${inner.replace(/<a:hlinkClick\b[^>]*?(?:\/>|>[\s\S]*?<\/a:hlinkClick>)/, '')}</p:cNvPr>`);
       return linked.replace(/<p:nvPr\s*\/>|<p:nvPr>([\s\S]*?)<\/p:nvPr>/, (_all, inner = '') => `<p:nvPr>${file}${inner}${extension}</p:nvPr>`);
     });
-    const added = transitionXml({...playback, rtl}) + timingXml(timed, {steps: reveals[index], advance: playback.advance, rtl});
+    const shapeOf = name => { const head = [...xml.matchAll(/<p:cNvPr\b[^>]*>/g)].map(([tag]) => tag).find(tag => tag.includes(` name="${escape(name)}"`)); return head && /\bid="(\d+)"/.exec(head)?.[1]; };
+    const moved = [...models].flatMap(([name, model]) => { const shape = shapeOf(name); return shape ? [{...model, shape, labels: model.labels.map(shapeOf).filter(Boolean)}] : []; });
+    const added = transitionXml({...playback, rtl}) + timingXml(timed, moved, {steps: reveals[index], advance: playback.advance, rtl});
     if (added) {
       // CT_Slide: cSld, clrMapOvr, transition, timing, extLst.
       const at = [/<\/p:clrMapOvr>|<p:clrMapOvr\s*\/>/, /<\/p:cSld>/].map(pattern => pattern.exec(xml)).find(Boolean);

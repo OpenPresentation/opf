@@ -185,8 +185,9 @@ A flag applies only when its format is involved; anywhere else it is a usage err
 | pdf, png, svg, pptx, potx, odp | `--paginate` or `--keep-slides`, `--date YYYY-MM-DD`, `--fonts <dir>` (repeatable), `--asset-dir <dir>` |
 | png, raster pdf, pptx `--as images` | `--scale 0.1-8` (1 draws the 1280 x 720 reference slide at 1280 x 720 pixels; the pictures of `--as images` default to 2) |
 | pdf | `--raster` (each page a picture instead of selectable vector text) |
+| pptx, odp, pdf, potx with `--template-slides keep` | `--comments` |
 | svg | `--text fonts\|system\|paths` (embed the faces the slide uses, none, or draw glyph outlines) |
-| pptx | `--charts auto\|native\|picture`, `--diagrams shapes\|picture`, `--images compatible\|preserve`, `--provenance full\|references-only\|none`, `--body-text measured\|native`, `--slide-numbers static\|live`, `--typefaces selected\|safe`, `--embed-fonts open\|none`, `--comments`, `--reader powerpoint\|keynote`, `--as native\|images` |
+| pptx | `--charts auto\|native\|picture`, `--diagrams shapes\|picture`, `--images compatible\|preserve`, `--provenance full\|references-only\|none`, `--body-text measured\|native`, `--slide-numbers static\|live`, `--typefaces selected\|safe`, `--embed-fonts open\|none`, `--reader powerpoint\|keynote`, `--as native\|images` |
 
 A `.pptx` or `.odp` input is imported, checked and then written or drawn; `findings` holds both steps (`import/` rules from the importer).
 Per-slide images and the PDF skip slides marked `hidden: true` unless `--include-hidden`; slides named with `--slides` are always
@@ -227,7 +228,7 @@ For a file that will be read in Keynote, `--reader keynote` sets `--typefaces sa
 
 For a file that will be opened in LibreOffice, `--charts picture` writes the chartex types (treemap, waterfall, funnel, box and whisker, ...) as clustered column charts, which LibreOffice draws; with the default `auto` it shows them as unsupported ([LibreOffice interoperability](libreoffice.md#charts)).
 
-A deck's [review comments](comments.md) stay out of every export, and a PPTX export says how many it left out (`comments-omitted`). `--comments` writes them as PowerPoint comments, for a file that goes to reviewers.
+A deck's [review comments](comments.md) stay out of every export, which says how many it left out (`comments-omitted`). `--comments` writes them into a PowerPoint, LibreOffice or PDF file that goes to reviewers.
 
 `--as images` is a fidelity fallback: each slide becomes one full-bleed PNG picture, drawn by the same renderer and fonts as the PNG preview (at `--scale`, default 2, which gives 2560 x 1440 for a 16:9 slide). The speaker notes, hidden slides and sections are kept, and each picture's alternative text is the slide's text, so screen readers can read it. The file looks the same in every viewer and needs no fonts, but nothing in it is editable text, and an import gives picture slides, not the deck. The options that shape text, charts and records (`--typefaces`, `--embed-fonts`, `--reader`, `--body-text`, `--charts`, `--diagrams`, `--images`, `--provenance`, `--slide-numbers`) do not apply to it (exit 2).
 

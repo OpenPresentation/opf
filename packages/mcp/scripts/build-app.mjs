@@ -11,13 +11,12 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { deflateRawSync } from "node:zlib";
 import { build } from "esbuild";
 import { unpackBytes } from "../app/unpack.js";
 import { assertAppResourceFrame } from "./app-resource-frame.mjs";
 import { minifyAppCss } from "./app-css.mjs";
 import { compactDataPlugin } from "./app-data.mjs";
-import { packedDataPlugin, packedJson } from "./app-packed.mjs";
+import { packedDataPlugin, packedJson, packedText } from "./app-packed.mjs";
 import { assertSameProgram, cheaperQuotes } from "./app-quotes.mjs";
 
 const require = createRequire(import.meta.url);
@@ -44,7 +43,7 @@ for (const face of office.registry.embeddedFonts) {
 	const file = Buffer.from(face.dataUrl.slice(face.dataUrl.indexOf(",") + 1), "base64");
 	if (isStartup(face)) {
 		// In the page as raw DEFLATE, about 40% smaller; the view inflates it with this same function (app/fonts.ts).
-		const data = deflateRawSync(file, { level: 9 }).toString("base64");
+		const data = packedText(file);
 		if (!file.equals(unpackBytes(data))) throw new Error("build-app: the startup font does not unpack to the file it was packed from.");
 		fonts.startup.push({ family: face.family, weight: face.weight, italic: Boolean(face.italic), license: face.license, data });
 	} else fonts.extra.push({ family: face.family, weight: face.weight, italic: Boolean(face.italic), license: licenseIndex(face.license), sha256: createHash("sha256").update(file).digest("hex"), file: embeddedFontFile(face) });
@@ -80,6 +79,19 @@ const noFontSubsetter = {
 	},
 };
 
+// The view draws a 3D model as its sign, since it asks for no models (the workspace's `models` option), so the code that draws a model's still
+// picture is left out. The build stops when the module was not met.
+let modelDrawers = 0;
+const noModelDrawer = {
+	name: "no-model-drawer",
+	setup(context) {
+		context.onLoad({ filter: /[\\/]render[\\/]dist[\\/]export-browser-models\.js$/ }, () => {
+			modelDrawers += 1;
+			return { contents: 'export const prepareModels = () => { throw new Error("The deck view draws no 3D models."); };\n', loader: "js" };
+		});
+	},
+};
+
 // opf#509: the outlines of the equation font stay with the server until a deck holds an equation (app/math.ts). The engine reads them from
 // a global, and the renderer waits for them before it starts the engine. The build stops when either text was not met once.
 let mathModules = 0;
@@ -105,7 +117,7 @@ const packedSections = {};
 
 const profile = process.env.OPF_MCP_APP_PROFILE;
 const bundle = await build({
-	plugins: [zodEnglishOnly, noFontSubsetter, mathFromServer, compactDataPlugin(dataModules), packedDataPlugin(packedSections)],
+	plugins: [zodEnglishOnly, noFontSubsetter, noModelDrawer, mathFromServer, compactDataPlugin(dataModules), packedDataPlugin(packedSections)],
 	metafile: true,
 	// A path, not URL.pathname, which on Windows is "/C:/..." and does not resolve.
 	entryPoints: [fileURLToPath(new URL("app/main.ts", here))],
@@ -128,6 +140,7 @@ const bundle = await build({
 for (const [name, count] of Object.entries(packedSections)) if (count !== 1) throw new Error(`build-app: core's ${name} tables were packed ${count} times, not once; review app-packed.mjs.`);
 for (const [name, count] of Object.entries(dataModules)) if (count !== 1) throw new Error(`build-app: the ${name} module was rewritten ${count} times, not once; review app-data.mjs.`);
 if (fontSubsetters !== 1) throw new Error(`build-app: the renderer's font subsetter (font-subset.js) was replaced ${fontSubsetters} times, not once; review the rule.`);
+if (modelDrawers !== 1) throw new Error(`build-app: the drawer of 3D models (export-browser-models.js) was replaced ${modelDrawers} times, not once; review the rule.`);
 if (mathModules !== 2) throw new Error(`build-app: ${mathModules} of the renderer's two equation modules were in the bundle; review the rule.`);
 if (zodLocaleIndexes === 0) throw new Error("build-app: zod's locale index (zod/v4/locales/index.js) was not in the bundle, so the English-only rule no longer applies. Review the rule.");
 const otherLocales = Object.keys(bundle.metafile.inputs).filter((input) => /[\\/]zod[\\/]v4[\\/]locales[\\/](?!en\.js$|index\.js$)[^\\/]+$/.test(input));

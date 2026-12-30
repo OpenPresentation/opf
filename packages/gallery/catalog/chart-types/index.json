@@ -3,7 +3,7 @@
   "kind": "chart-types",
   "version": "1",
   "description": "Catalog of chart types available in the pptx.gallery catalog, reduced to the chart types OPF supports natively in its preview and PPTX export, plus the column-and-line combo. Each entry is a lightweight summary; full chart-type records live in the per-id JSON files alongside this index.",
-  "contentSha256": "01a0d2674ec37c494b424f854ee18daa11cfea84cee3611cbcfb772b3a642653",
+  "contentSha256": "1f716782d019820565fddca9d34ca2a9971438d598afcbf5dc905306f49dff4b",
   "records": [
     {
       "id": "100pct-stacked-area",
@@ -22,6 +22,18 @@
       "name": "100% Stacked Column",
       "group": "Column",
       "file": "100pct-stacked-column.json"
+    },
+    {
+      "id": "100pct-stacked-line",
+      "name": "100% Stacked Line",
+      "group": "Line",
+      "file": "100pct-stacked-line.json"
+    },
+    {
+      "id": "100pct-stacked-line-with-markers",
+      "name": "100% Stacked Line with Markers",
+      "group": "Line",
+      "file": "100pct-stacked-line-with-markers.json"
     },
     {
       "id": "area",

@@ -2,12 +2,13 @@
 // most slides share, and what opening the file again gives back. Internal module.
 import { type Obj, clone, isRecord, own, report, same } from "../convert/shared.js";
 import { slideTransition } from "../playback.js";
+import { slideReveal } from "../reveals.js";
 import type { Presentation } from "../types.js";
 import { validate } from "../validator.js";
 import type { HtmlElement } from "./html.js";
-import { linesOf, readDrawing, within } from "./drawn.js";
+import { linesOf, readDrawing, unwrapped, within } from "./drawn.js";
 import { keep } from "./kept.js";
-import { type Css, type Page, type PageItem, type Part, fontStack, pageOf } from "./page.js";
+import { type Css, type Page, type PageItem, type Part, type Steps, fontStack, pageOf } from "./page.js";
 import type { FromSlideToolResult } from "./read.js";
 
 /** The parts of `@openpresentation/opf-render` that draw the slides. */
@@ -40,6 +41,8 @@ export interface ToSlideToolResult {
   lossless: boolean;
   /** What opening the text again does not give back, as paths of the deck. */
   loss: string[];
+  /** The slides, as paths of the deck, whose `reveal` the tool cannot show click by click: they show everything at once. */
+  atOnce: string[];
 }
 
 const EXTENSIONS: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp", "image/svg+xml": "svg", "image/avif": "avif", "image/bmp": "bmp", "video/mp4": "mp4", "video/webm": "webm", "video/ogg": "ogv", "video/quicktime": "mov", "font/ttf": "ttf", "font/otf": "otf", "font/woff2": "woff2", "font/woff": "woff" };
@@ -67,6 +70,10 @@ export interface Tool {
   address: string;
   /** Slides the tool cannot hide are left out. */
   hides: boolean;
+  /** How the tool shows the parts of a slide one click at a time. */
+  steps: Steps;
+  /** Whether it can show these clicks: `waits` has the click of each part that waits, in the page's order. */
+  plays?(waits: readonly number[]): boolean;
   slideLink(number: number, id: string | undefined): string;
   read(text: string): FromSlideToolResult;
   /** The whole file. `kept` holds what each slide and the deck keep beside the page. */
@@ -99,7 +106,7 @@ export function compose(input: Presentation | Record<string, unknown>, options: 
   const checked = validate(input, { only: ["format"] });
   if (!checked.valid) throw new TypeError(`${caller} needs a valid OPF deck: ${checked.findings.find((found) => found.severity === "error")?.message ?? "it does not validate"}`);
   const { renderer, drawing = {} } = options, resolved = renderer.resolvePresentation(input, drawing).presentation as Obj;
-  const files = new Map<string, SlideToolFile>(), byContent = new Map<string, string>(), counts = new Map<string, number>(), inks = new Set<string>(), loss = new Set<string>();
+  const files = new Map<string, SlideToolFile>(), byContent = new Map<string, string>(), counts = new Map<string, number>(), inks = new Set<string>(), loss = new Set<string>(), atOnce: string[] = [];
   const add = (bytes: Uint8Array, type: string, kind: string, key: string): string => {
     const known = byContent.get(key);
     if (known) return known;
@@ -134,23 +141,30 @@ export function compose(input: Presentation | Record<string, unknown>, options: 
   };
   let width = 1280, height = 720, rtl = false;
   const slides = written.map(({ slide, index }, at): ComposedSlide => {
-    const draw = (text: "system" | "paths") => renderer.drawSlide(input, index + 1, { ...drawing, trace: true, text });
-    const { svg, geometry } = draw("system"), root = readDrawing(svg);
+    const reveal = slideReveal(resolved, index), clicks = reveal.steps.length > 0;
+    const draw = (text: "system" | "paths") => renderer.drawSlide(input, index + 1, { ...drawing, trace: true, text, ...(clicks ? { reveals: true } : {}) }), read = (svg: string) => (clicks ? unwrapped(readDrawing(svg)) : readDrawing(svg));
+    const { svg, geometry } = draw("system"), root = read(svg);
     width = Number(geometry.width);
     height = Number(geometry.height);
     rtl = geometry.direction === "rtl" || root.attrs.direction === "rtl";
     let outlined: HtmlElement | undefined;
     const template = (path: unknown): unknown => { const steps = String(path).split("."); const at = (from: unknown) => steps.reduce<unknown>((value, step) => (isRecord(value) ? value[step] : undefined), from); return at(slide) ?? at(source); };
     const furniture = ((isRecord(geometry.furniture) ? geometry.furniture.parts : undefined) ?? []) as Obj[];
-    const page = pageOf({
+    const pageWith = (played: boolean) => pageOf({
+      ...(played ? { reveal, steps: tool.steps } : {}),
       markdown: tool.markdown, index, slide, width, height, rtl, root, link, media, asset, frames: tool.frames, mermaid: tool.mermaid,
       items: geometry.items as PageItem[],
       furniture: furniture.map((part) => ({ ...part, source: template(part.sourcePath ?? part.path) })),
       // Words inside a picture are outlines when the fonts are at hand: a picture cannot use the page's fonts.
-      outlined: () => { if (!outlined) { try { outlined = isRecord(drawing.fonts) && drawing.fonts.outlines ? readDrawing(draw("paths").svg) : root; } catch { outlined = root; } } return outlined; },
+      outlined: () => { if (!outlined) { try { outlined = isRecord(drawing.fonts) && drawing.fonts.outlines ? read(draw("paths").svg) : root; } catch { outlined = root; } } return outlined; },
       ink: (color) => { inks.add(color); return `ink-${color.slice(1).toLowerCase()}`; },
       lost: (_what, path) => loss.add(path),
     });
+    let page = pageWith(clicks);
+    if (clicks && (tool.plays?.(page.waits) === false || new Set(page.waits).size < reveal.steps.length)) {
+      atOnce.push(`slides.${index}`);
+      page = pageWith(false);
+    }
     if (furniture.length) { const words = linesOf(root); for (const part of furniture) furnitureRule(page, part, words.find((line) => within(line.path, String(part.path)))?.fill, rtl); }
     return { page, slide, number: at + 1, transition: slideTransition(resolved, index, drawing).type, first: at === 0 };
   });
@@ -170,7 +184,7 @@ export function compose(input: Presentation | Record<string, unknown>, options: 
   const { text, files: extra = [] } = tool.write(composed, { deck, slides: kept }), again = tool.read(text).presentation as Obj;
   for (const [index, { slide }] of slides.entries()) if (!same(slide, (again.slides as Obj[])[written[index]!.index])) loss.add(`slides.${sources.indexOf(slide)}`);
   for (const key of new Set([...Object.keys(source), ...Object.keys(again)])) if (key !== "slides" && key !== "$schema" && !same(source[key], again[key])) loss.add(key);
-  return { text, files: [...files.values(), ...extra], ...report([...loss]) };
+  return { text, files: [...files.values(), ...extra], ...report([...loss]), atOnce };
 }
 
 /** An address of the page as the deck names the file. */

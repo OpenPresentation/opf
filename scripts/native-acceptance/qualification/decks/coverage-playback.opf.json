@@ -428,6 +428,151 @@
           "after": 6
         }
       }
+    },
+    {
+      "title": "The ship is far out",
+      "blocks": [
+        {
+          "metric": {
+            "value": "12 km",
+            "label": "To the quay"
+          }
+        },
+        {
+          "text": "The pilot boards by boat."
+        }
+      ],
+      "shapes": [
+        {
+          "shape": {
+            "name": "ellipse",
+            "fill": "accent2"
+          },
+          "x": 0.85,
+          "y": 0.08,
+          "width": 0.06,
+          "height": 0.1
+        }
+      ]
+    },
+    {
+      "title": "The ship is near",
+      "blocks": [
+        {
+          "text": "The pilot boards by boat."
+        },
+        {
+          "list": [
+            "Slow down",
+            "Turn"
+          ]
+        },
+        {
+          "metric": {
+            "value": "2 km",
+            "label": "To the quay"
+          }
+        }
+      ],
+      "shapes": [
+        {
+          "shape": {
+            "name": "ellipse",
+            "fill": "accent2"
+          },
+          "x": 0.05,
+          "y": 0.7,
+          "width": 0.15,
+          "height": 0.25
+        }
+      ],
+      "design": {
+        "transition": "morph"
+      }
+    },
+    {
+      "title": "The ship is moored",
+      "blocks": [
+        {
+          "metric": {
+            "value": "0 km",
+            "label": "To the quay"
+          }
+        }
+      ],
+      "shapes": [
+        {
+          "shape": {
+            "name": "ellipse",
+            "fill": "accent2"
+          },
+          "x": 0.4,
+          "y": 0.6,
+          "width": 0.2,
+          "height": 0.35
+        }
+      ],
+      "design": {
+        "transition": {
+          "type": "morph",
+          "duration": 2
+        }
+      }
+    },
+    {
+      "title": "A 3D model",
+      "model": "./assets/device.glb"
+    },
+    {
+      "title": "The same model, closer to its lid",
+      "model": {
+        "src": "./assets/device.glb",
+        "alt": "The lid of the device",
+        "view": {
+          "turn": 60,
+          "tilt": 20,
+          "zoom": 2,
+          "at": "Lid"
+        },
+        "labels": {
+          "Lid": "Steel lid"
+        },
+        "spin": true
+      }
+    },
+    {
+      "type": "model",
+      "title": "Taken apart on a click",
+      "model": {
+        "src": "./assets/device.glb",
+        "alt": "The device in its parts",
+        "labels": {
+          "Battery": "20-hour battery",
+          "Case": "Case"
+        },
+        "apart": "click"
+      }
+    },
+    {
+      "title": "Taken apart when the slide starts",
+      "blocks": [
+        {
+          "type": "model",
+          "model": {
+            "src": "./assets/device.glb",
+            "alt": "The device in its parts",
+            "view": {
+              "turn": -40,
+              "tilt": 10
+            },
+            "apart": "auto",
+            "preview": "asset:still"
+          }
+        },
+        {
+          "text": "The parts move away from each other."
+        }
+      ]
     }
   ],
   "assets": {

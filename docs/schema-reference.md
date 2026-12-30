@@ -665,6 +665,29 @@ _No named properties._
 _No named properties._
 
 
+### ModelPayload
+
+- Type: `oneOf:string / object`
+- Required fields: none
+- Purpose: A 3D model from a GLB file. A string is shorthand for { "src": value }. In a web presenter whose host shows models live, a viewer turns it by dragging; PowerPoint gets a real 3D model, and PDF, PNG and thumbnails a still picture from the same side. When two slides in a row show the same 'src' from different views, the camera moves from one to the other. A part is a named object of the file: part names are matched without regard to case, and an ending 'part' or 'bone' in the file's name may be...
+
+_No named properties._
+
+
+### ModelView
+
+- Type: `object`
+- Required fields: none
+- Purpose: Where the camera stands. The whole model fits its frame from every side at zoom 1.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `turn` | no | `number` | Degrees the camera goes around the model, to its own right: 0 is the front (the file's +Z side), 90 its right side (+X). Absent: 30. |
+| `tilt` | no | `number` | Degrees the camera stands above the model; a negative number looks from below. Absent: 15. |
+| `zoom` | no | `number` | How close the camera is: 2 shows the model twice as large. Absent: 1. |
+| `at` | no | `string` | The part the camera looks at, by its name in the file. Absent: the middle of the model. |
+
+
 ### VideoPayload
 
 - Type: `oneOf:string / object`
@@ -1236,7 +1259,7 @@ _No named properties._
 | --- | --- | --- | --- |
 | `id` | no | `string` | Optional stable identifier for the slide within the document. Use when another system needs to reference a slide across edits, comments, generation state, exports, or narrative tooling. Slide order is defined by the s... |
 | `language` | no | `oneOf:ref:LanguageTag / ref:Language` | Language of this slide, overriding the presentation language. Accepts the same BCP-47 tag or inline Language object as the presentation. Omission inherits the deck language. Direction, script fonts, quotation marks, l... |
-| `type` | no | `enum:text \| list \| image \| chart \| table \| video \| views \| embed \| code \| metric \| quote \| timeline \| diagram \| math` | Optional full-slide content kind. When omitted, engines infer the kind from root payload fields. |
+| `type` | no | `enum:text \| list \| image \| chart \| table \| video \| views \| embed \| model \| code \| metric \| quote \| timeline \| diagram \| math` | Optional full-slide content kind. When omitted, engines infer the kind from root payload fields. |
 | `beat` | no | `oneOf:string / array<string>` | Optional reference to one or more beats of the deck's narrative (each value is the id of a beat in the narrative record that the root 'narrative' resolves to). A single string declares the slide's primary beat; an arr... |
 | `layout` | no | `ref:CatalogReference` | Optional layout: a layouts reference, a bare id ('pillars') or 'name:id' ('acme:hero'). When omitted, the slide is composed with no layout record: engines arrange title, subtitle, tag and content automatically, a slid... |
 | `title` | no | `oneOf:string / array<ref:TextRun>` | Slide-level title content. A v2 layout renders this in its title heading area, or an implicit heading row when that area is absent. Use a string for plain text or TextRun[] for inline rich text (a colored word, bold,... |
@@ -1251,6 +1274,7 @@ _No named properties._
 | `video` | no | `ref:VideoPayload` | Full-slide clip. Presence of this field infers type 'video'. Where it is not played, engines draw its 'preview', or a placeholder (a play badge with the clip's title or source as its caption) without one. See VideoPay... |
 | `views` | no | `ref:Views` | Views that share this frame, such as a moving 3D view and a diagram; the viewer switches between them. Presence of this field infers type 'views'. See Views. |
 | `embed` | no | `ref:EmbedPayload` | Full-slide embed: a live web page. Presence of this field infers type 'embed'. A web presenter whose host allows the page shows it live; every other output (PDF, PNG, PowerPoint, print, thumbnails) shows a picture of... |
+| `model` | no | `ref:ModelPayload` | Full-slide 3D model. Presence of this field infers type 'model'. Where it is not shown live, engines draw a still picture of it. See ModelPayload. |
 | `chart` | no | `ref:Chart` | Full-slide chart payload. Presence of this field infers type 'chart'. |
 | `table` | no | `ref:Table` | Full-slide table payload. Presence of this field infers type 'table'. |
 | `code` | no | `oneOf:string / ref:Code` | Full-slide code payload. A string is shorthand for { "source": value }; object form carries optional syntax language and filename metadata. |
@@ -1259,7 +1283,7 @@ _No named properties._
 | `timeline` | no | `ref:Timeline` | Full-slide timeline payload. An array is shorthand for { "events": value }; object form carries optional name and description metadata. Presence of this field infers type 'timeline'. |
 | `diagram` | no | `oneOf:string / ref:Diagram` | Full-slide diagram payload: Mermaid, Graphviz DOT or PlantUML source drawn in the deck's fonts and colors. A string is shorthand for { "source": value }; object form carries the source syntax and a text alternative. P... |
 | `math` | no | `ref:Equation` | Full-slide equation, written in LaTeX. Presence of this field infers type 'math'. |
-| `caption` | no | `ref:Caption` | Caption for the slide's root image, chart, table, video, views, embed or diagram payload. Valid only when the slide root holds exactly one of those payloads. |
+| `caption` | no | `ref:Caption` | Caption for the slide's root image, chart, table, video, views, embed, model or diagram payload. Valid only when the slide root holds exactly one of those payloads. |
 | `blocks` | no | `array<ref:ContentPayload>` | Layout-agnostic content blocks rendered together as a composed payload when exact placement is unspecified. At slide root, multiple content payload kinds with no explicit type, blocks, or regions are accepted as short... |
 | `shapes` | no | `array<ref:OverlayShape>` | Shapes and connectors drawn over the composed slide, above its content and furniture, in array order (later entries on top). They never move content. An entry with connector is a connector between two blocks or overla... |
 | `design` | no | `ref:SlideDesign` | Slide-level design applied on top of the deck-wide design. |
@@ -1346,7 +1370,7 @@ _No named properties._
 
 ### ContentPayload
 
-- Type: `allOf:schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema`
+- Type: `allOf:schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema`
 - Required fields: none
 - Purpose: A content leaf or recursively composed group. A group contains blocks and optional composition; it cannot mix blocks with leaf payload fields. Groups may nest up to 32 levels.
 
@@ -1355,7 +1379,7 @@ _No named properties._
 | `id` | no | `string` | Optional stable identifier for this payload, unique among slide and payload ids in the document. Use when another system needs to address the payload across edits patch-style agent edits, comments, review state, or ge... |
 | `extensions` | no | `object` | Custom data passthrough for agent workflows at payload scope; ignored by the engine but preserved across read/write round-trips. |
 | `region` | no | `string` | Where a root block (slides.N.blocks.I) goes. On a slide with a layout: a region of that layout, by name. The block goes to that region when the region exists, accepts the block's kind and has room; otherwise the pin i... |
-| `type` | no | `enum:text \| list \| image \| chart \| table \| video \| views \| embed \| code \| metric \| quote \| timeline \| diagram \| math \| shape \| group` | Optional content kind. When omitted, engines infer the kind from the fields present: a block with 'shape' is a shape block. |
+| `type` | no | `enum:text \| list \| image \| chart \| table \| video \| views \| embed \| model \| code \| metric \| quote \| timeline \| diagram \| math \| shape \| group` | Optional content kind. When omitted, engines infer the kind from the fields present: a block with 'shape' is a shape block. |
 | `text` | no | `oneOf:string / array<ref:TextRun>` | Text payload. Use a string for plain text or TextRun[] for inline rich text. TextRun items may be plain strings or formatted run objects. |
 | `list` | no | `array<ref:ListItem>` | Structured list payload (type 'list'). Each item is either a plain string, a TextRun[] rich text sequence, or a ListItem object with optional `description`. List nesting uses item.level rather than nested content payl... |
 | `bullets` | no | `array<ref:BulletItem>` | Prose bullet payload: short talking points, each standing alone. Presence of this field infers type 'text', so it may sit beside `text` in one payload. Entries have no `description`; use `list` for entries with suppor... |
@@ -1372,6 +1396,7 @@ _No named properties._
 | `video` | no | `ref:VideoPayload` | Clip of a video item. Presence of this field infers type 'video'. Where it is not played, engines draw its 'preview', or a placeholder (a play badge with the clip's title or source as its caption) without one. See Vid... |
 | `views` | no | `ref:Views` | Views that share this frame, such as a moving 3D view and a diagram; the viewer switches between them. Presence of this field infers type 'views'. See Views. |
 | `embed` | no | `ref:EmbedPayload` | Embed payload: a live web page. Presence of this field infers type 'embed'. Takes a caption and none of the image options (fit, focus, aspectRatio, recolor, ...): the frame's proportions are EmbedPayload.aspectRatio.... |
+| `model` | no | `ref:ModelPayload` | A 3D model. Presence of this field infers type 'model'. Where it is not shown live, engines draw a still picture of it. Takes a caption and none of the image options. See ModelPayload. |
 | `chart` | no | `ref:Chart` | Chart payload. Presence of this field infers type 'chart'. |
 | `table` | no | `ref:Table` | Table payload. Presence of this field infers type 'table'. |
 | `code` | no | `oneOf:string / ref:Code` | Code payload. A string is shorthand for { "source": value }; object form carries optional syntax language and filename metadata. |
@@ -1380,7 +1405,7 @@ _No named properties._
 | `timeline` | no | `ref:Timeline` | Timeline payload ordered by narrative or chronology. |
 | `diagram` | no | `oneOf:string / ref:Diagram` | Diagram payload: Mermaid source (flowchart, sequence, state, class, ER, mindmap, timeline, journey, C4, architecture and the other built-in Mermaid families), or Graphviz DOT or PlantUML source with 'syntax', drawn in... |
 | `math` | no | `ref:Equation` |  |
-| `caption` | no | `ref:Caption` | Caption for an image, chart, table, video, views, embed or diagram payload, composed inside the block's region (below the media by default). Invalid on other payload kinds and on groups. |
+| `caption` | no | `ref:Caption` | Caption for an image, chart, table, video, views, embed, model or diagram payload, composed inside the block's region (below the media by default). Invalid on other payload kinds and on groups. |
 | `blocks` | no | `array<ref:ContentPayload>` | Ordered children of a group. Each child is a leaf or another group. |
 | `composition` | no | `ref:Composition` | Arrangement within this group. Only minFontSize, maxFontSize and overflow inherit from the parent; strict overflow cannot be weakened. |
 | `fontWeight` | no | `ref:FontWeight` | Blocks that hold text (text, bullets, list, a shape block's text). The weight of the block's text, 100 to 900: every run that sets no fontWeight or bold of its own takes it. Without it the engine's weight for the bloc... |
@@ -1885,7 +1910,7 @@ _No named properties._
 
 - Type: `oneOf:string / array<ref:TextRun> / object`
 - Required fields: none
-- Purpose: A caption for an image, chart, table, video, views, embed or diagram payload. A string or TextRun[] is the caption text placed below the media; object form adds the position and alignment.
+- Purpose: A caption for an image, chart, table, video, views, embed, model or diagram payload. A string or TextRun[] is the caption text placed below the media; object form adds the position and alignment.
 
 _No named properties._
 
@@ -2000,7 +2025,7 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `type` | yes | `enum:100pct-stacked-area \| 100pct-stacked-bar \| 100pct-stacked-column \| area \| bar \| box-and-whisker \| bubble \| bullet \| column \| combo \| doughnut \| filled-radar \| funnel \| histogram \| line \| line-with-markers \| pareto \| pictogram \| pie \| radar \| radar-with-markers \| radial-bar \| scatter \| scatter-straight-lines \| scatter-straight-lines-with-markers \| stacked-area \| stacked-bar \| stacked-column \| stacked-line \| stacked-line-with-markers \| stock \| sunburst \| treemap \| waterfall \| world` | Chart type, an engine vocabulary validated directly (no catalog lookup); each engine maps a type to its own chart model, and labels and picker groups are catalog display metadata. Category charts (column, bar, line, a... |
+| `type` | yes | `enum:100pct-stacked-area \| 100pct-stacked-bar \| 100pct-stacked-column \| 100pct-stacked-line \| 100pct-stacked-line-with-markers \| area \| bar \| box-and-whisker \| bubble \| bullet \| column \| combo \| doughnut \| filled-radar \| funnel \| histogram \| line \| line-with-markers \| pareto \| pictogram \| pie \| radar \| radar-with-markers \| radial-bar \| scatter \| scatter-straight-lines \| scatter-straight-lines-with-markers \| stacked-area \| stacked-bar \| stacked-column \| stacked-line \| stacked-line-with-markers \| stock \| sunburst \| treemap \| waterfall \| world` | Chart type, an engine vocabulary validated directly (no catalog lookup); each engine maps a type to its own chart model, and labels and picker groups are catalog display metadata. Category charts (column, bar, line, a... |
 | `data` | yes | `oneOf:ref:ChartData / ref:DatasetRef` | Chart data. Inline data uses a tabular columns/rows shape; renderers convert rows to chart series internally. A DatasetRef ({ "dataset": "<id>" }) plots a top-level dataset instead. Data from a spreadsheet or file is... |
 | `mapping` | no | `ref:ChartMapping` | Optional column mapping by name: which column is the category, which is the X column of an XY chart, which columns are plotted, in order, and the columns some types read besides their series (a bubble's size, a bullet... |
 | `series` | no | `array<ref:ChartSeries>` | How single series are drawn, one entry per series that needs one: as columns or a line in a combo chart, and their line, fill, markers, forecast part and labels; a series without an entry keeps the chart type's own lo... |
@@ -2139,6 +2164,7 @@ _No named properties._
 | `title` | no | `string` | The title of the axis. Supported on the chart types that have a category/value (or X/Y) axis pair: column, bar, line, area, stock, the XY types, and the histogram, pareto, waterfall and box-and-whisker constructs; the... |
 | `min` | no | `number` | The number the axis starts at, in the data's own unit (0.2 for 20%). Absent: chosen from the data. For the value axes of column, bar, line, area (and their stacked forms), stock, bullet, combo and XY charts, and the c... |
 | `max` | no | `number` | The number the axis ends at, for the same axes and in the same unit as 'min'. Absent: chosen from the data. A 'max' below the highest plotted value is not used, and neither end is when 'min' is not the smaller; each i... |
+| `scale` | no | `enum:linear \| log` | How the numbers of the axis count. "log" counts in powers of ten (1, 10, 100), so equal steps show equal growth and small values stay visible beside large ones. For the value axis of column, bar and line charts (not s... |
 | `gridlines` | no | `anyOf:enum:none \| solid \| dot \| dash \| longDash \| dashDot \| longDashDot \| longDashDotDot \| sysDot \| sysDash \| sysDashDot \| sysDashDotDot / ref:ChartLineStroke` | The lines across the plot at the axis's numbers (between its categories on a category axis). "none" draws none; a dash name such as "dot" is { "dash": "dot" }. Default: thin solid lines on the value axis, none on the... |
 | `labels` | no | `anyOf:const:"none" / object` | The numbers or names along the axis. "none" leaves them out and gives their room to the plot. Default: the chart text size and its quiet text color. |
 | `step` | no | `number` | The distance between two numbers on the axis, in the data's own unit; on a 100% stacked chart in percent. The axis then starts and ends on such a number, unless 'min' or 'max' fixes that end; the numbers count from th... |
@@ -2158,7 +2184,8 @@ _No named properties._
 | `axis` | no | `enum:value \| secondary` | Combo charts only: the value axis a line series is plotted against. 'secondary' is a second axis at the end of the plot (the right; the left in a right-to-left deck) with its own scale; its tick labels use the number... |
 | `stroke` | no | `ref:ChartLineStroke` | The line of a line series, or the outline of its bars, area or bubbles. A color here is the color of a line series in the legend too. Default on a line: the series color, 8/3 reference pixels (2 points), solid; defaul... |
 | `forecastFrom` | no | `string` | The category from which on the values are a forecast. A line is dashed from the point before it, and a column or bar from there on is drawn as an outline. For line and bar series over categories. |
-| `curve` | no | `enum:straight \| smooth` | How a line series joins its points. A smooth curve can rise or fall past the values between two points. |
+| `curve` | no | `enum:straight \| smooth` | How a line series, or the line of a scatter series, joins its points. A smooth curve can rise or fall past the values between two points. |
+| `trendline` | no | `anyOf:enum:linear \| exponential \| logarithmic \| polynomial \| power \| moving-average / object` | A line fitted to the series' values, which shows where they are heading: the name of its type, which is { "type": }, or an object. For series of column, bar, line, area, combo, scatter and bubble charts, not of stacke... |
 | `marker` | no | `anyOf:enum:none \| circle \| square \| diamond / object` | The mark at each point of a line or scatter series: a shape name, which is { "shape": }, or an object. Default: what the chart type draws. |
 | `fill` | no | `anyOf:const:"none" / ref:ColorRef` | The color of the series' bars, area, bubbles or points, over the chart's 'colors'; "none" leaves bars, an area or bubbles as outlines. A line takes its color from 'stroke'. |
 | `opacity` | no | `number` | How solid the series is drawn, from 0 (invisible) to 1. |
@@ -2871,9 +2898,9 @@ _No named properties._
 
 ### Transition
 
-- Type: `oneOf:enum:none | fade | push | wipe | cover / object`
+- Type: `oneOf:enum:none | fade | push | wipe | cover | morph / object`
 - Required fields: none
-- Purpose: How a slide arrives. A string is shorthand for { "type": value }. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's. The first slide has none. A viewer who asks for reduced motion sees a cut on the same schedule.
+- Purpose: How a slide arrives. A string is shorthand for { "type": value }. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's. The first slide has none. 'morph' moves what both slides show (the same content, or the title, chart or table of each) from its old place to its new one and fades the rest; PowerPoint 2019 and later play it as their Morph, older versions and other apps as a fade. A viewer who asks for reduced mo...
 
 _No named properties._
 

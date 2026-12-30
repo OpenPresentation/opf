@@ -54,3 +54,6 @@ export declare function toPdf(source: unknown, options?: BrowserToPdfOptions): P
 export declare function toPdf(deck: unknown, slides: SlideSelection, options?: BrowserToPdfOptions): Promise<Uint8Array>;
 /** Format of an embedded picture and, for a JPEG, its size, component count and EXIF orientation. */
 export declare function sniffImage(bytes: Uint8Array): { format: "png" | "webp" | "gif" | "jpeg" | undefined; width?: number; height?: number; channels?: number; orientation?: number; space?: string };
+
+/** The deck's 3D model files, read before `toSvg` draws them; a canvas reads the pictures on them. */
+export { prepareModels } from "./models.js";

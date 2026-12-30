@@ -9,8 +9,8 @@ import { unpackJson } from "../app/unpack.js";
 const require = createRequire(import.meta.url);
 
 // opf#1633: the viewer's data tables as packed JSON. Core's generated tables (PACKED_SECTIONS) are JavaScript literals in core's
-// dist, which the frame pays for as source text. In the viewer only, each such table is written as the base64 of its JSON text compressed with raw
-// DEFLATE, and the module builds the same value when it loads with fflate's inflateSync (already in the viewer for the PPTX
+// dist, which the frame pays for as source text. In the viewer only, each such table is written as its JSON text compressed with raw DEFLATE, as
+// text (packedText), and the module builds the same value when it loads with fflate's inflateSync (already in the viewer for the PPTX
 // export's zip code) and JSON.parse: no code is generated from a string, so the sandbox's CSP is unaffected.
 //
 // The value must be the same. A table is packed only when its initializer is a literal of JSON values (objects, arrays,
@@ -49,17 +49,33 @@ export function assertJsonTree(value, what) {
 	visit(value, "");
 }
 
-/** The base64 `unpackJson` reads `value` from; throws unless it unpacks to the same value. */
+const DIGITS = Array.from({ length: 95 }, (_, index) => String.fromCharCode(32 + index)).filter((character) => !"\"'<\\".includes(character));
+
+/** The text `unpackBytes` (app/unpack.js) reads `bytes` from: raw DEFLATE, 13 bits in two of 91 characters. */
+export function packedText(bytes) {
+	const packed = deflateRawSync(bytes, { level: 9, memLevel: 9 });
+	let text = "", bits = 0, held = 0;
+	const put = (value) => { text += DIGITS[Math.floor(value / 91)] + DIGITS[value % 91]; };
+	for (const byte of packed) {
+		bits = (bits << 8) | byte;
+		held += 8;
+		if (held >= 13) { held -= 13; put(bits >> held); bits &= (1 << held) - 1; }
+	}
+	if (held) put(bits << (13 - held));
+	return text;
+}
+
+/** The text `unpackJson` reads `value` from; throws unless it unpacks to the same value. */
 export function packedJson(value, what) {
 	assertJsonTree(value, what);
 	const text = JSON.stringify(value);
-	const base64 = deflateRawSync(Buffer.from(text, "utf8"), { level: 9, memLevel: 9 }).toString("base64");
-	const back = unpackJson(base64);
+	const packed = packedText(Buffer.from(text, "utf8"));
+	const back = unpackJson(packed);
 	if (JSON.stringify(back) !== text || !isDeepStrictEqual(back, value)) throw new Error(`app-packed: ${what} does not unpack to the same value.`);
-	return base64;
+	return packed;
 }
 
-/** The expression `unpackJson("<base64>")` for `value`; throws unless it unpacks to the same value. */
+/** The expression `unpackJson("<text>")` for `value`; throws unless it unpacks to the same value. */
 export const packedExpression = (value, what) => `unpackJson("${packedJson(value, what)}")`;
 
 // The literal a packable initializer may be: JSON values only, written as object and array literals.
@@ -160,6 +176,34 @@ export const PACKED_TEXT_SECTIONS = ["validation-rule-info", "check-document", "
 const SOURCE_SECTION = /^\/\/ src\/([\w./-]+)\.ts$/gm;
 const LONG_TEXT = 40;
 
+/** The precompiled validators of core, one minified chunk of dist (packages/javascript/scripts/minify-precompiled.mjs), found by the name it keeps: the viewer packs the messages and paths they report. */
+export const PACKED_VALIDATORS = "opf-precompiled-validators";
+
+/** `body` with its long string literals read from `list`, and those texts, each once. Property names and module specifiers stay. */
+function moveLongTexts(ts, body, list, what) {
+	const file = ts.createSourceFile("texts.js", body, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+	if (file.parseDiagnostics.length) throw new Error(`app-packed: ${what} does not parse on its own; review the packed-data rewrite.`);
+	const places = new Map();
+	let rewritten = "";
+	let from = 0;
+	const visit = (node) => {
+		if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isTaggedTemplateExpression(node)) return;
+		if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+			if (node.text.length < LONG_TEXT || node.parent.name === node || ts.isExpressionStatement(node.parent)) return;
+			if (!places.has(node.text)) places.set(node.text, places.size);
+			// Minified code may put a literal right after a word (`return"..."`).
+			const before = body.slice(from, node.getStart(file));
+			rewritten += `${before}${/[\w$]$/.test(before) ? " " : ""}${list}[${places.get(node.text)}]`;
+			from = node.end;
+			return;
+		}
+		ts.forEachChild(node, visit);
+	};
+	visit(file);
+	if (!places.size) throw new Error(`app-packed: ${what} has no text to pack; review the packed-data rewrite.`);
+	return { code: rewritten + body.slice(from), texts: [...places.keys()] };
+}
+
 /**
  * A core dist chunk whose text sections read their long string literals from one packed list: `"a long text"` becomes `packedTexts0[7]`.
  * Only a literal that is a value moves, never a property name or a module specifier. Returns the code and the names of the sections it packed.
@@ -174,31 +218,25 @@ export function packCoreTexts(source, sections = PACKED_TEXT_SECTIONS) {
 		if (!sections.includes(match[1])) continue;
 		const start = match.index + match[0].length;
 		const body = source.slice(start, starts[index + 1]?.index ?? source.length);
-		const file = ts.createSourceFile("texts.js", body, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
-		if (file.parseDiagnostics.length) throw new Error(`app-packed: the ${match[1]} section does not parse on its own; review the packed-data rewrite.`);
 		const list = `packedTexts${packed.length}`;
 		if (source.includes(list)) throw new Error(`app-packed: ${list} is already a name in core; review the packed-data rewrite.`);
-		const texts = [];
-		let rewritten = "";
-		let from = 0;
-		const visit = (node) => {
-			if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isTaggedTemplateExpression(node)) return;
-			if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
-				if (node.text.length < LONG_TEXT || node.parent.name === node || ts.isExpressionStatement(node.parent)) return;
-				rewritten += `${body.slice(from, node.getStart(file))}${list}[${texts.push(node.text) - 1}]`;
-				from = node.end;
-				return;
-			}
-			ts.forEachChild(node, visit);
-		};
-		visit(file);
-		if (!texts.length) throw new Error(`app-packed: the ${match[1]} section has no text to pack; review the packed-data rewrite.`);
-		code += `${source.slice(at, start)}\nvar ${list} = ${packedExpression(texts, `the texts of ${match[1]}`)};${rewritten}${body.slice(from)}`;
+		const moved = moveLongTexts(ts, body, list, `the ${match[1]} section`);
+		code += `${source.slice(at, start)}\nvar ${list} = ${packedExpression(moved.texts, `the texts of ${match[1]}`)};${moved.code}`;
 		at = start + body.length;
 		packed.push(match[1]);
 	}
 	if (!packed.length) return { code: source, packed };
 	return { code: `import { unpackJson } from "${UNPACK_MODULE}";\n${code}${source.slice(at)}`, packed };
+}
+
+/** The chunk of the precompiled validators with its long texts read from one packed list; any other chunk is returned as it is. */
+export function packValidatorTexts(source) {
+	// The chunk of the validators holds the name as a string; schema-engine-precompiled.js only exports the binding.
+	if (!source.includes(`"${PACKED_VALIDATORS}"`)) return { code: source, packed: [] };
+	const list = "packedMessages";
+	if (source.includes(list)) throw new Error(`app-packed: ${list} is already a name in core; review the packed-data rewrite.`);
+	const { code, texts } = moveLongTexts(require("typescript"), source, list, "the precompiled validators");
+	return { code: `import { unpackJson } from "${UNPACK_MODULE}";\nvar ${list} = ${packedExpression(texts, "the texts of the validators")};\n${code}`, packed: [PACKED_VALIDATORS] };
 }
 
 const CORE_DIST = /[\\/]javascript[\\/]dist[\\/][^\\/]+\.js$/;
@@ -211,14 +249,13 @@ export function packedDataPlugin(counts, sections = PACKED_SECTIONS) {
 	return {
 		name: "packed-data",
 		setup(context) {
-			for (const name of [...sections, ...PACKED_TEXT_SECTIONS]) counts[name] = 0;
+			for (const name of [...sections, ...PACKED_TEXT_SECTIONS, PACKED_VALIDATORS]) counts[name] = 0;
 			context.onResolve({ filter: /^opf-app:unpack$/ }, () => ({ path: UNPACK_FILE }));
 			context.onLoad({ filter: CORE_DIST }, async (args) => {
 				const source = await readFile(args.path, "utf8");
-				const tables = packCoreModule(source, sections);
-				const texts = packCoreTexts(source);
-				if (tables.packed.length && texts.packed.length) throw new Error(`app-packed: ${args.path} holds packed tables and packed texts; review the packed-data rewrite.`);
-				const { code, packed } = tables.packed.length ? tables : texts;
+				const rewrites = [packCoreModule(source, sections), packCoreTexts(source), packValidatorTexts(source)].filter((rewrite) => rewrite.packed.length);
+				if (rewrites.length > 1) throw new Error(`app-packed: ${args.path} holds more than one kind of packed data; review the packed-data rewrite.`);
+				const { code, packed } = rewrites[0] ?? { packed: [] };
 				if (!packed.length) return undefined;
 				for (const name of packed) counts[name] += 1;
 				return { contents: code, loader: "js", resolveDir: dirname(args.path) };

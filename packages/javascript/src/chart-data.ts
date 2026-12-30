@@ -1005,10 +1005,11 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
       ...secondaryLines.map(() => ({ role: 'line' as const, axis: 'secondary' as const })),
     ];
   }
-  // 0.38: a stock chart draws one candlestick per period from four value columns, open, high, low and close in that order.
-  if (record(chart) && chartOptionTarget(chart.type)?.kind === 'stock' && series.length < 4) {
+  // 0.38: a stock chart draws one candlestick per period from four value columns, open, high, low and close in that order. OPF 0.41: or one
+  // bar per period from its low to its high with a tick at the close, from three, high, low and close.
+  if (record(chart) && chartOptionTarget(chart.type)?.kind === 'stock' && series.length < 3) {
     const mapped = Array.isArray(mapping?.series);
-    diagnostics.push({ code: 'chart-stock-series', severity: 'error', path: mapped ? at(mappingPath, 'series') : columnsPath, message: `a stock chart needs four value columns, open, high, low and close in that order; this chart ${mapped ? 'maps' : 'has'} ${series.length}${series.length ? ` (${series.map(index => JSON.stringify(names[index])).join(', ')})` : ''}, so no candlestick is drawn` });
+    diagnostics.push({ code: 'chart-stock-series', severity: 'error', path: mapped ? at(mappingPath, 'series') : columnsPath, message: `a stock chart needs four value columns, open, high, low and close, or three, high, low and close, in that order; this chart ${mapped ? 'maps' : 'has'} ${series.length}${series.length ? ` (${series.map(index => JSON.stringify(names[index])).join(', ')})` : ''}, so no price is drawn` });
   }
   // An explicit reference is never dropped silently: a type without one value axis for every series is an error that names the property.
   if (record(chart) && Array.isArray(chart.referenceLines) && chart.referenceLines.length > 0 && typeof chart.type === 'string' && !CHART_REFERENCE_TYPES.has(chart.type))

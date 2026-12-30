@@ -8,17 +8,20 @@ import {chartAxisLimits, type ChartAxisLimits} from './chart-series.js';
 import { chartNumber, resolveChartData, type ResolvedChartData } from './chart-data.js';
 import { chartDrawPlan } from './chart-fallback.js';
 import {chartBarGrouping} from './chart-form.js';
-import {chartAxisFontPx, chartAxisStyle, chartSteppedAxis} from './chart-style.js';
+import {chartAxisFontPx, chartAxisLogged, chartAxisStyle, chartSteppedAxis} from './chart-style.js';
 import {chartReferences} from './chart-references.js';
 import {chartBandMaximum} from './chart-bands.js';
 import {chartErrorBarExtents} from './chart-error-bars.js';
+import {chartTrendlineExtents} from './chart-trendlines.js';
 
 /** The ticks of an automatic value axis: `ticks` runs from `min` to `max` in steps of `step`. */
 export interface ChartScale {
   min: number;
   max: number;
+  /** On a scale in powers of ten (`log`) the factor between two ticks: 10, or 100 on a long one. */
   step: number;
   ticks: number[];
+  log?: true;
 }
 
 /**
@@ -30,6 +33,8 @@ export interface ChartValueAxis {
   max: number;
   majorUnit: number;
   percent?: true;
+  /** OPF 0.41: a scale in powers of ten (`axes.<axis>.scale: "log"`); `majorUnit` is the factor between two numbers. */
+  log?: true;
 }
 
 /**
@@ -83,9 +88,33 @@ function scaleFrom(min: number, max: number, step: number): ChartScale {
   return { min, max, step, ticks };
 }
 
+const decades = (min: number, max: number): number => Math.log10(max) - Math.log10(min);
+
+/**
+ * OPF 0.41: a value axis in powers of ten: each number is ten times the one before it (a hundred times, or more, where ten would draw more
+ * than `maxIntervals`). It runs from the power of ten at or below the data to the one at or above it, unless `limits` fixes an end above
+ * zero that cuts off no value. Undefined when a value is zero or less, which such a scale has no place for.
+ */
+export function chartLogScale(dataMin: number, dataMax: number, maxIntervals: number, limits: ChartAxisLimits = {}): ChartScale | undefined {
+  if (!(dataMin > 0) || !Number.isFinite(dataMax) || dataMax < dataMin) return undefined;
+  const used = chartLimitsUsed(dataMin, dataMax, limits), low = used.min !== undefined && used.min > 0 ? used.min : undefined;
+  let min = low ?? 10 ** Math.floor(Math.log10(dataMin) + 1e-9), max = used.max ?? 10 ** Math.ceil(Math.log10(dataMax) - 1e-9);
+  if (!(max > min)) max = min * 10;
+  const factor = 10 ** Math.max(1, Math.ceil(decades(min, max) / Math.max(1, Math.floor(maxIntervals)) - 1e-9));
+  min = clean(min); max = clean(max);
+  // The end stands on a number of the axis, unless the author fixed it.
+  if (used.max === undefined) max = clean(min * factor ** Math.ceil(decades(min, max) / Math.log10(factor) - 1e-9));
+  return Number.isFinite(max) && min > 0 ? chartAxisScale({ min, max, majorUnit: factor, log: true }) : undefined;
+}
+
 /** Rebuild bounded native-axis ticks without overflowing an otherwise finite axis span or tick product. */
 export function chartAxisScale(axis: ChartValueAxis | undefined): ChartScale | undefined {
   if (!axis || ![axis.min, axis.max, axis.majorUnit].every(Number.isFinite) || axis.max < axis.min || !(axis.majorUnit > 0)) return undefined;
+  if (axis.log) {
+    if (!(axis.min > 0) || !(axis.max > axis.min) || !(axis.majorUnit > 1)) return undefined;
+    const ticks = Array.from({ length: Math.floor(decades(axis.min, axis.max) / Math.log10(axis.majorUnit) + 1e-9) + 1 }, (_, index) => clean(axis.min * axis.majorUnit ** index));
+    return {min: axis.min, max: axis.max, step: axis.majorUnit, ticks, log: true};
+  }
   const span = axis.max - axis.min;
   const intervals = Number.isFinite(span) ? span / axis.majorUnit : axis.max / axis.majorUnit - axis.min / axis.majorUnit;
   if (!Number.isFinite(intervals) || intervals > 1000) return undefined;
@@ -286,6 +315,8 @@ const CATEGORY_CHARTS: Readonly<Record<string, CategoryChartSpec>> = {
   'line-with-markers': line('standard'),
   'stacked-line': line('stacked'),
   'stacked-line-with-markers': line('stacked'),
+  '100pct-stacked-line': line('percentStacked'),
+  '100pct-stacked-line-with-markers': line('percentStacked'),
   area: area('standard'),
   'stacked-area': area('stacked'),
   '100pct-stacked-area': area('percentStacked'),
@@ -436,7 +467,8 @@ export function chartValueAxis(chart: unknown, resolved: ResolvedChartData, geom
   const targets = id === 'bullet' ? (resolved.target?.values ?? []).filter((value): value is number => value !== null) : [];
   // 0.38: the axis holds the ends of the error bars, so no bar is cut at the plot's edge.
   const errorEnds = chartErrorBarExtents(resolved.errorBars, (bar, row) => chartNumber(resolved.rows[row]?.[bar.series + 1]), 'value');
-  const include = [...geometry.include ?? [], ...chartReferences(chart).filter(ref=>ref.axis==='value').map(ref=>ref.value), ...(bandEnd !== undefined ? [bandEnd] : []), ...targets, ...errorEnds].filter(Number.isFinite);
+  const include = [...geometry.include ?? [], ...chartReferences(chart).filter(ref=>ref.axis==='value').map(ref=>ref.value), ...(bandEnd !== undefined ? [bandEnd] : []), ...targets, ...errorEnds, ...chartTrendlineExtents(chart, resolved).y].filter(Number.isFinite);
+  const logged = chartAxisLogged(chart, 'value') ? chartLogBounds([...extents, ...include]) : undefined;
   const bounds = [...extents, ...anchor, ...include];
   const dataMin = bounds.length ? Math.min(...bounds) : 0;
   const dataMax = bounds.length ? Math.max(...bounds) : 1;
@@ -451,6 +483,8 @@ export function chartValueAxis(chart: unknown, resolved: ResolvedChartData, geom
   const labelPx = chartAxisFontPx(chart, 'value', fontPx, scale) || fontPx;
   const target = chartOptionTarget(authored), limits = target && chartOptionSupport(target).axisLimits.value ? chartAxisLimits(chart, 'value') : {};
   const fitted = limitedScale(dataMin, dataMax, chartIntervalsFor(Math.max(1, length), spec.horizontal ? 4 * labelPx : labelPx * 1.8, scale), limits, { percent, labeled: geometry.labeled === true && spec.kind === 'line' });
+  const log = logged && chartLogScale(logged.min, logged.max, chartIntervalsFor(Math.max(1, length), spec.horizontal ? 4 * labelPx : labelPx * 1.8, scale), limits);
+  if (log) return { min: log.min, max: log.max, majorUnit: log.step, log: true };
   const stepped = chartSteppedAxis(chart, 'value', fitted, dataMin, dataMax, percent);
   if (stepped) return { min: stepped.min, max: stepped.max, majorUnit: stepped.step, ...(percent ? { percent: true as const } : {}) };
   // 0.35.2 (the gap above a column chart's plot): a column chart whose value axis is hidden and whose columns carry their value labels (the
@@ -462,6 +496,11 @@ export function chartValueAxis(chart: unknown, resolved: ResolvedChartData, geom
   // FR-07: a bullet chart's axis ends at the largest of its values, targets and band ends (the last band reaches the end of the row).
   if (!fixedMax && id === 'bullet' && dataMax > 0 && fitted.max > dataMax) return { min: fitted.min, max: dataMax, majorUnit: fitted.step };
   return { min: fitted.min, max: fitted.max, majorUnit: fitted.step, ...(percent ? { percent: true as const } : {}) };
+}
+
+/** The least and the greatest of the values a scale in powers of ten must hold; undefined where one is zero or less. */
+export function chartLogBounds(values: readonly number[]): { min: number; max: number } | undefined {
+  return values.length && values.every(value => value > 0) ? { min: Math.min(...values), max: Math.max(...values) } : undefined;
 }
 
 /** Shared scales for a combo. References affect only their own axis; both engines consume these exact bounds. */
@@ -480,6 +519,7 @@ export function chartComboAxes(chart:unknown,resolved:ResolvedChartData,geometry
       const bars=resolved.combo!.flatMap((entry,index)=>entry.axis===axis&&entry.role==='bar'?[{values:resolved.rows.map(row=>chartNumber(row[index+1]))}]:[]);
       values.push(...stackCategoryValues(bars,resolved.rows.length,'bar','stacked').flat().flatMap(point=>point?[point.to]:[]));
     }
+    values.push(...chartTrendlineExtents(chart,resolved,series=>resolved.combo![series]?.axis===axis).y);
     if(resolved.combo!.some(entry=>entry.axis===axis&&entry.role==='bar'))values.push(0);
     values.push(...refs.filter(ref=>ref.axis===(axis==='primary'?'value':'secondary')).map(ref=>ref.value));
     const name=axis==='primary'?'value':'secondary',low=values.length?Math.min(...values):0,high=values.length?Math.max(...values):1;
@@ -520,7 +560,7 @@ export function shareSiblingChartAxes<T extends SiblingChart>(charts: readonly T
     const spec = Object.hasOwn(CATEGORY_CHARTS, id) ? CATEGORY_CHARTS[id]! : CATEGORY_CHARTS.column!;
     const format = resolved.formats[1];
     const dimension = (resolved.columns[0] ?? '').trim().toLowerCase();
-    const key = JSON.stringify([spec.horizontal, axis.percent === true, dimension, format ?? null, format === undefined ? resolved.columns.slice(1) : null]);
+    const key = JSON.stringify([spec.horizontal, axis.percent === true, axis.log === true, dimension, format ?? null, format === undefined ? resolved.columns.slice(1) : null]);
     sets.set(key, [...sets.get(key) ?? [], item]);
   }
   const out: T[][] = [];
@@ -530,6 +570,10 @@ export function shareSiblingChartAxes<T extends SiblingChart>(charts: readonly T
     const axes = members.map(item => item.chart!.valueAxis!);
     const min = Math.min(...axes.map(axis => axis.min)), max = Math.max(...axes.map(axis => axis.max));
     if (axes.every(axis => axis.min === min && axis.max === max)) continue;
+    if (axes[0]!.log) {
+      for (const item of members) item.chart!.valueAxis = { min, max, majorUnit: Math.max(...axes.map(axis => axis.majorUnit)), log: true };
+      continue;
+    }
     const intervals = Math.max(1, Math.min(...axes.map(axis => {
       const span = axis.max - axis.min;
       return Math.round(Number.isFinite(span) ? span / axis.majorUnit : axis.max / axis.majorUnit - axis.min / axis.majorUnit);
@@ -542,7 +586,12 @@ export function shareSiblingChartAxes<T extends SiblingChart>(charts: readonly T
 }
 
 /** A value's stable fraction of a numeric axis; preview marks and data-point anchors share this arithmetic. */
-export function chartAxisFraction(value: number, axis: {min: number; max: number}, reverse = false): number {
+export function chartAxisFraction(value: number, axis: {min: number; max: number; log?: true}, reverse = false): number {
+  // OPF 0.41: in powers of ten; zero and less, where a bar starts, stand at the foot of the axis.
+  if (axis.log) {
+    const share = value > 0 ? decades(axis.min, value) / decades(axis.min, axis.max) : 0;
+    return reverse ? 1 - share : share;
+  }
   const range = axis.max - axis.min, distance = reverse ? axis.max - value : value - axis.min;
   if (Number.isFinite(range) && Number.isFinite(distance)) return distance / (range || 1);
   const unit = Math.max(Math.abs(axis.min), Math.abs(axis.max));
