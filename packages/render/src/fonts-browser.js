@@ -115,7 +115,7 @@ async function loadRegistry(entries, options = {}, startup = {}) {
   let queue = Promise.resolve();
   // FF-41: the `toSvg` options a document resolves with (`catalogs`, ...). `options.renderOptions` are the defaults; a call's own
   // options (everything but `signal`) are added over them, so a host that passes its canvas options gets the same resolution here.
-  const renderOptionsFor = (callOptions) => { const {signal: _signal,renderOptions,mapFamily,preserveChosenFamilies,measurementRequests,...own}=callOptions??{};return {...options.renderOptions,...own,...renderOptions}; };
+  const renderOptionsFor = (callOptions) => { const {signal: _signal,slide: _slide,renderOptions,mapFamily,preserveChosenFamilies,measurementRequests,...own}=callOptions??{};return {...options.renderOptions,...own,...renderOptions}; };
   const gone = () => new OPFFontError("font-registry-disposed", "The font registry was disposed.");
   const baseUrl = () => {
     if (typeof options.scriptBaseUrl !== "string" || !options.scriptBaseUrl)
@@ -237,7 +237,7 @@ async function loadRegistry(entries, options = {}, startup = {}) {
       const result = queue.then(async () => {
         if (disposed) throw gone();
         callOptions.signal?.throwIfAborted?.();
-        const pending = neededLazy(presentation, callOptions);
+        const pending = neededLazy(presentation, callOptions, callOptions.slide);
         if (!pending.length) return [];
         // The vendored faces need lazyFontsBaseUrl; the host's own faces carry their url. Both are embed "used": not in registry.embeddedFonts.
         const entries = lazyFontEntries({ baseUrl: pending.some((face) => face.package !== "host") ? lazyBaseUrl() : undefined }, pending);
@@ -401,6 +401,7 @@ export async function loadFonts({ faces = [], subsetWasm, shapeWasm, ...options 
      * changes what is needed (a script face can need a vendored one). Cheap when nothing is needed. Besides `signal`, the call
      * takes the `toSvg` options the document resolves with (`catalogs`, ...) over the loader's `renderOptions`. A document that
      * does not resolve rejects with what `toSvg` throws for it. After `dispose()` it rejects with `font-registry-disposed`.
+     * `slide` (an index) loads the vendored faces that slide draws and leaves the other slides and the script faces for the next call.
      */
     async ensure(presentation, callOptions = {}) {
       const measurements=fontMeasurementRequests(callOptions.measurementRequests);
@@ -410,10 +411,10 @@ export async function loadFonts({ faces = [], subsetWasm, shapeWasm, ...options 
       // SH-02: the preset geometry, the first time the deck has a shape (core loads it on demand in a browser).
       await ensureShapes(presentation, { catalogs: callOptions.catalogs ?? options.renderOptions?.catalogs });
       await ensureIcons(presentation, { catalogs: callOptions.catalogs ?? options.renderOptions?.catalogs });
-      const lazy = [], scripts = [];
+      const lazy = [], scripts = [], one = Number.isInteger(callOptions.slide);
       let uncovered = [];
       for (let round = 0; ; round++) {
-        const needLazy = registry.pendingLazyFonts(presentation, callOptions), needScripts = registry.pendingScripts(presentation, callOptions).length > 0;
+        const needLazy = one ? registry.pendingLazySlideFonts(presentation, callOptions, callOptions.slide) : registry.pendingLazyFonts(presentation, callOptions), needScripts = !one && registry.pendingScripts(presentation, callOptions).length > 0;
         if (!needLazy.length && !needScripts) break;
         // Script packages that cannot settle keep the earlier bound of four rounds; a vendored face real metrics still ask for is an error.
         if (!needLazy.length && round >= SCRIPT_ROUNDS) break;
