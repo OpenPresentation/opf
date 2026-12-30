@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 0.40.1 (2026-12-30)
+
+- Formulas: a number or text variable can say how it is worked out instead of holding a value, such as `"formula": "{{saved}} / {{stores}}"` ([docs](https://github.com/OpenPresentation/opf/blob/main/docs/templates-and-variables.md#formulas)). It follows whenever a value it reads changes, in the preview, every export and `opf refresh`.
+- Math with `+ - * /` and brackets, `round` and `abs`.
+- Totals over a column of a table or chart: `sum('regions', 'Saved')`, `average`, `min`, `max` and `count`.
+- Words that follow a number: `if({{growth}} < 0, 'down', 'up')`.
+- New rules: `opf/variable-formula` (error: it can never be right) and `opf/variable-formula-result` (warning: no answer with these values, or cells left out).
+- A deck with a formula needs this version or later: 0.40.0 does not know the key and refuses the file.
+- A deck of more than 20 slides opens sooner in the editor when its fonts load on demand, and the page answers meanwhile. In our test, 100 slides took 2.9 seconds instead of 5.3, and 60 slides 3.1 instead of 4.0. (#2078)
+
+`fonts.ensure(deck, { slide })` in the browser loads the faces one slide draws, ahead of the call for the whole deck.
+- The Effect panel in a host editor opens the shadow or other effect of the selected shape again. It asked to select one.
+- In the Studio's Design panel, the choices of Across, Up and down, Distribute and Tracks no longer run together. (#2077)
+
 ## 0.40.0 (2026-12-30)
 
 - Locks in the editor ([#1434](https://github.com/OpenPresentation/opf/issues/1434)): the editor refuses every edit of a locked slide or block, whichever control, shortcut or pasted source makes it, and switches those controls off with the reason as their tip.
