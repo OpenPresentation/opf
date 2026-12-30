@@ -3,6 +3,7 @@
 // shows the renderer's own SVG; windows of one deck follow each other over a BroadcastChannel (same origin). Hidden
 // slides are skipped. The audience window plays the slides' clips, timers and transitions (opf#1865); the speaker view only follows.
 // No builds and no rich notes (opf#251): notes are plain text.
+import { morphPlan, playMorph } from "./morph.js";
 import { clipStep, revealSteps, showSteps, wordsOf } from "./reveal-steps.js";
 import {
   DeckError, counterText, createCursor, createDeckStore, createSync, createTimer, deckChannelName, formatDuration, localIsoDate, newSurfaceId,
@@ -544,8 +545,10 @@ function mountAudience({ doc, win, container, session, embeds, shell, names = {}
       const side = rtl(view.surface) ? -1 : 1, timing = { duration: duration * 1000, easing: "ease-in-out", fill: "both" };
       // A cover and a push come in over or beside the old slide; the others draw the new slide on top of it.
       parts.frame.insertBefore(old, parts.slide);
-      const enter = { fade: [{ opacity: 0 }, { opacity: 1 }], wipe: [{ clipPath: side > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], push: [{ transform: `translateX(${100 * side}%)` }, { transform: "none" }], cover: [{ transform: `translateX(${100 * side}%)` }, { transform: "none" }] }[type];
-      const animations = [parts.slide.animate(enter, timing)];
+      // A morph moves the parts both slides show; the slide itself stands still.
+      const glide = type === "morph" ? playMorph(morphPlan(old.querySelector("svg"), parts.slide.querySelector("svg")), timing) : [];
+      const enter = { morph: [{ opacity: 1 }, { opacity: 1 }], fade: [{ opacity: 0 }, { opacity: 1 }], wipe: [{ clipPath: side > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], push: [{ transform: `translateX(${100 * side}%)` }, { transform: "none" }], cover: [{ transform: `translateX(${100 * side}%)` }, { transform: "none" }] }[type];
+      const animations = [parts.slide.animate(enter, timing), ...glide];
       if (type === "push") animations.push(old.animate([{ transform: "none" }, { transform: `translateX(${-100 * side}%)` }], timing));
       parts.frame.style.overflow = "hidden";
       let ended = false;

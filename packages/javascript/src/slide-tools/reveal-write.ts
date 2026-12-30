@@ -35,7 +35,7 @@ export function toReveal(presentation: Presentation | Record<string, unknown>, o
 
 /** The attributes of what comes with a click. */
 const fragment = ({ step, effect }: RevealPlace): string => ` class="fragment${effect === "wipe" ? " custom wipe" : effect === "appear" ? " at-once" : ""}" data-fragment-index="${step - 1}"`;
-const TRANSITIONS: Record<string, string> = { fade: "fade", push: "slide", wipe: "slide", cover: "slide" };
+const TRANSITIONS: Record<string, string> = { fade: "fade", morph: "fade", push: "slide", wipe: "slide", cover: "slide" };
 const attribute = (text: string): string => escapeHtml(text).replaceAll('"', "&quot;");
 
 function write(deck: Composed, kept: { deck: Obj; slides: (Obj | undefined)[] }, path: string | undefined): string {

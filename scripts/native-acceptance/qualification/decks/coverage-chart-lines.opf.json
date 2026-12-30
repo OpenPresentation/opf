@@ -1,0 +1,875 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Coverage: shares, powers of ten and trendlines",
+  "description": "Format coverage of the chart options of OPF 0.41: 100 percent stacked lines, stock charts without an opening price, smooth scatter lines, axes in powers of ten and trendlines.",
+  "language": "en-US",
+  "design": {
+    "background": "light1"
+  },
+  "slides": [
+    {
+      "id": "share-lines",
+      "title": "Online takes half of sales",
+      "chart": {
+        "type": "100pct-stacked-line",
+        "data": {
+          "columns": [
+            "Year",
+            "Direct",
+            "Partner",
+            "Online"
+          ],
+          "rows": [
+            [
+              "2022",
+              60,
+              25,
+              15
+            ],
+            [
+              "2023",
+              58,
+              34,
+              28
+            ],
+            [
+              "2024",
+              55,
+              48,
+              57
+            ],
+            [
+              "2025",
+              50,
+              62,
+              98
+            ]
+          ]
+        },
+        "alt": "Share of sales by channel, 2022 to 2025: online grows from 15 to 47 percent."
+      }
+    },
+    {
+      "id": "share-lines-markers",
+      "title": "Shares with markers, one of them smooth",
+      "chart": {
+        "type": "100pct-stacked-line-with-markers",
+        "data": {
+          "columns": [
+            "Year",
+            "Direct",
+            "Partner",
+            "Online"
+          ],
+          "rows": [
+            [
+              "2022",
+              60,
+              25,
+              15
+            ],
+            [
+              "2023",
+              58,
+              34,
+              28
+            ],
+            [
+              "2024",
+              55,
+              48,
+              57
+            ],
+            [
+              "2025",
+              50,
+              62,
+              98
+            ]
+          ]
+        },
+        "legend": "bottom",
+        "series": [
+          {
+            "name": "Direct",
+            "curve": "smooth"
+          }
+        ],
+        "alt": "Share of sales by channel over four years, with markers."
+      }
+    },
+    {
+      "id": "stock-close",
+      "title": "A week without opening prices",
+      "chart": {
+        "type": "stock",
+        "data": {
+          "columns": [
+            "Day",
+            "High",
+            "Low",
+            "Close"
+          ],
+          "rows": [
+            [
+              "Mon",
+              55,
+              11,
+              32
+            ],
+            [
+              "Tue",
+              57,
+              12,
+              35
+            ],
+            [
+              "Wed",
+              57,
+              13,
+              34
+            ],
+            [
+              "Thu",
+              58,
+              11,
+              35
+            ],
+            [
+              "Fri",
+              61,
+              25,
+              49
+            ]
+          ]
+        },
+        "alt": "High, low and close price, Monday to Friday; the close ends at 49."
+      }
+    },
+    {
+      "id": "smooth-scatter",
+      "title": "Two price tests, one smooth",
+      "chart": {
+        "type": "scatter-straight-lines-with-markers",
+        "data": {
+          "columns": [
+            "Test",
+            "Price",
+            "Shop A",
+            "Shop B"
+          ],
+          "rows": [
+            [
+              "1",
+              1,
+              2,
+              4
+            ],
+            [
+              "2",
+              2,
+              9,
+              5
+            ],
+            [
+              "3",
+              3.5,
+              14,
+              9
+            ],
+            [
+              "4",
+              5,
+              11,
+              13
+            ],
+            [
+              "5",
+              7,
+              5,
+              15
+            ]
+          ]
+        },
+        "legend": "bottom",
+        "series": [
+          {
+            "name": "Shop A",
+            "curve": "smooth"
+          }
+        ],
+        "alt": "Sales at five prices in two shops: shop A peaks at 3.50."
+      }
+    },
+    {
+      "id": "log-column",
+      "title": "Four plans of very different size",
+      "chart": {
+        "type": "column",
+        "data": {
+          "columns": [
+            "Plan",
+            "Users"
+          ],
+          "rows": [
+            [
+              "Free",
+              48000
+            ],
+            [
+              "Team",
+              2100
+            ],
+            [
+              "Business",
+              160
+            ],
+            [
+              "Enterprise",
+              7
+            ]
+          ]
+        },
+        "axes": {
+          "value": {
+            "scale": "log"
+          }
+        },
+        "alt": "Users by plan, from 48,000 on Free to 7 on Enterprise."
+      }
+    },
+    {
+      "id": "log-bar",
+      "title": "The same plans as bars, with a goal",
+      "chart": {
+        "type": "bar",
+        "data": {
+          "columns": [
+            "Plan",
+            "Users"
+          ],
+          "rows": [
+            [
+              "Free",
+              48000
+            ],
+            [
+              "Team",
+              2100
+            ],
+            [
+              "Business",
+              160
+            ],
+            [
+              "Enterprise",
+              7
+            ]
+          ]
+        },
+        "axes": {
+          "value": {
+            "scale": "log",
+            "gridlines": "dot"
+          }
+        },
+        "referenceLines": [
+          {
+            "value": 1000,
+            "label": "Goal"
+          }
+        ],
+        "alt": "Users by plan, from 48,000 on Free to 7 on Enterprise, and a goal of 1,000."
+      }
+    },
+    {
+      "id": "log-line",
+      "title": "Users grow tenfold each year",
+      "chart": {
+        "type": "line-with-markers",
+        "data": {
+          "columns": [
+            "Year",
+            "Users"
+          ],
+          "rows": [
+            [
+              "2022",
+              10
+            ],
+            [
+              "2023",
+              100
+            ],
+            [
+              "2024",
+              1000
+            ],
+            [
+              "2025",
+              10000
+            ]
+          ]
+        },
+        "axes": {
+          "value": {
+            "scale": "log"
+          }
+        },
+        "alt": "Users by year: 10, 100, 1,000 and 10,000."
+      }
+    },
+    {
+      "id": "log-scatter",
+      "title": "Income and visits, both in powers of ten",
+      "chart": {
+        "type": "scatter",
+        "data": {
+          "columns": [
+            "Shop",
+            "Income",
+            "Visits"
+          ],
+          "rows": [
+            [
+              "a",
+              500,
+              2
+            ],
+            [
+              "b",
+              3000,
+              30
+            ],
+            [
+              "c",
+              12000,
+              45
+            ],
+            [
+              "d",
+              90000,
+              900
+            ]
+          ]
+        },
+        "axes": {
+          "category": {
+            "scale": "log",
+            "title": "Income"
+          },
+          "value": {
+            "scale": "log",
+            "title": "Visits"
+          }
+        },
+        "alt": "Four shops: visits grow with income."
+      }
+    },
+    {
+      "id": "trend-linear",
+      "title": "Orders are climbing",
+      "chart": {
+        "type": "column",
+        "data": {
+          "columns": [
+            "Month",
+            "Orders"
+          ],
+          "rows": [
+            [
+              "Jan",
+              20
+            ],
+            [
+              "Feb",
+              28
+            ],
+            [
+              "Mar",
+              25
+            ],
+            [
+              "Apr",
+              34
+            ],
+            [
+              "May",
+              31
+            ],
+            [
+              "Jun",
+              45
+            ]
+          ]
+        },
+        "axes": {
+          "value": {
+            "scale": "linear"
+          }
+        },
+        "series": [
+          {
+            "name": "Orders",
+            "trendline": "linear"
+          }
+        ],
+        "alt": "Orders by month, from 20 to 45, with a straight trendline."
+      }
+    },
+    {
+      "id": "trend-lines",
+      "title": "A moving average and a curve",
+      "chart": {
+        "type": "line-with-markers",
+        "data": {
+          "columns": [
+            "Month",
+            "North",
+            "South"
+          ],
+          "rows": [
+            [
+              "Jan",
+              20,
+              60
+            ],
+            [
+              "Feb",
+              28,
+              40
+            ],
+            [
+              "Mar",
+              15,
+              35
+            ],
+            [
+              "Apr",
+              34,
+              50
+            ],
+            [
+              "May",
+              21,
+              72
+            ],
+            [
+              "Jun",
+              45,
+              70
+            ]
+          ]
+        },
+        "legend": "bottom",
+        "series": [
+          {
+            "name": "North",
+            "trendline": {
+              "type": "moving-average",
+              "period": 3
+            }
+          },
+          {
+            "name": "South",
+            "trendline": {
+              "type": "polynomial",
+              "order": 3,
+              "stroke": {
+                "color": "accent2",
+                "width": 4,
+                "dash": "solid"
+              }
+            }
+          }
+        ],
+        "alt": "Two regions by month, each with a trendline."
+      }
+    },
+    {
+      "id": "trend-forward",
+      "title": "Visits, and where they are heading",
+      "chart": {
+        "type": "scatter",
+        "data": {
+          "columns": [
+            "Shop",
+            "Week",
+            "Visits"
+          ],
+          "rows": [
+            [
+              "a",
+              2,
+              2
+            ],
+            [
+              "b",
+              3,
+              4
+            ],
+            [
+              "c",
+              5,
+              7
+            ],
+            [
+              "d",
+              8,
+              30
+            ],
+            [
+              "e",
+              9,
+              33
+            ]
+          ]
+        },
+        "series": [
+          {
+            "name": "Visits",
+            "trendline": {
+              "type": "exponential",
+              "forward": 3,
+              "backward": 1
+            }
+          }
+        ],
+        "alt": "Visits by week for five shops, with a trendline that runs on for three weeks."
+      }
+    },
+    {
+      "id": "trend-bars",
+      "title": "Two kinds of growth on bars",
+      "chart": {
+        "type": "bar",
+        "data": {
+          "columns": [
+            "Month",
+            "North",
+            "South"
+          ],
+          "rows": [
+            [
+              "Jan",
+              20,
+              60
+            ],
+            [
+              "Feb",
+              28,
+              40
+            ],
+            [
+              "Mar",
+              15,
+              35
+            ],
+            [
+              "Apr",
+              34,
+              50
+            ]
+          ]
+        },
+        "legend": "bottom",
+        "series": [
+          {
+            "name": "North",
+            "trendline": "logarithmic"
+          },
+          {
+            "name": "South",
+            "trendline": {
+              "type": "power"
+            }
+          }
+        ],
+        "alt": "Two regions by month, each with a trendline."
+      }
+    },
+    {
+      "id": "trend-short",
+      "title": "Three short forms",
+      "blocks": [
+        {
+          "chart": {
+            "type": "column",
+            "data": {
+              "columns": [
+                "Month",
+                "Orders"
+              ],
+              "rows": [
+                [
+                  "Jan",
+                  20
+                ],
+                [
+                  "Feb",
+                  28
+                ],
+                [
+                  "Mar",
+                  25
+                ],
+                [
+                  "Apr",
+                  34
+                ],
+                [
+                  "May",
+                  31
+                ],
+                [
+                  "Jun",
+                  45
+                ]
+              ]
+            },
+            "alt": "Orders by month with an exponential trendline.",
+            "series": [
+              {
+                "name": "Orders",
+                "trendline": "exponential"
+              }
+            ]
+          }
+        },
+        {
+          "chart": {
+            "type": "area",
+            "data": {
+              "columns": [
+                "Month",
+                "Orders"
+              ],
+              "rows": [
+                [
+                  "Jan",
+                  20
+                ],
+                [
+                  "Feb",
+                  28
+                ],
+                [
+                  "Mar",
+                  25
+                ],
+                [
+                  "Apr",
+                  34
+                ],
+                [
+                  "May",
+                  31
+                ],
+                [
+                  "Jun",
+                  45
+                ]
+              ]
+            },
+            "alt": "Orders by month with a polynomial trendline.",
+            "series": [
+              {
+                "name": "Orders",
+                "trendline": "polynomial"
+              }
+            ]
+          }
+        },
+        {
+          "chart": {
+            "type": "column",
+            "data": {
+              "columns": [
+                "Month",
+                "Orders"
+              ],
+              "rows": [
+                [
+                  "Jan",
+                  20
+                ],
+                [
+                  "Feb",
+                  28
+                ],
+                [
+                  "Mar",
+                  25
+                ],
+                [
+                  "Apr",
+                  34
+                ],
+                [
+                  "May",
+                  31
+                ],
+                [
+                  "Jun",
+                  45
+                ]
+              ]
+            },
+            "alt": "Orders by month with a power trendline.",
+            "series": [
+              {
+                "name": "Orders",
+                "trendline": "power"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "trend-objects",
+      "title": "Three set in full",
+      "blocks": [
+        {
+          "chart": {
+            "type": "line",
+            "data": {
+              "columns": [
+                "Month",
+                "Orders"
+              ],
+              "rows": [
+                [
+                  "Jan",
+                  20
+                ],
+                [
+                  "Feb",
+                  28
+                ],
+                [
+                  "Mar",
+                  25
+                ],
+                [
+                  "Apr",
+                  34
+                ],
+                [
+                  "May",
+                  31
+                ],
+                [
+                  "Jun",
+                  45
+                ]
+              ]
+            },
+            "alt": "Orders by month with a moving average.",
+            "series": [
+              {
+                "name": "Orders",
+                "trendline": "moving-average"
+              }
+            ]
+          }
+        },
+        {
+          "chart": {
+            "type": "line",
+            "data": {
+              "columns": [
+                "Month",
+                "Orders"
+              ],
+              "rows": [
+                [
+                  "Jan",
+                  20
+                ],
+                [
+                  "Feb",
+                  28
+                ],
+                [
+                  "Mar",
+                  25
+                ],
+                [
+                  "Apr",
+                  34
+                ],
+                [
+                  "May",
+                  31
+                ],
+                [
+                  "Jun",
+                  45
+                ]
+              ]
+            },
+            "alt": "Orders by month with a straight trendline.",
+            "series": [
+              {
+                "name": "Orders",
+                "trendline": {
+                  "type": "linear",
+                  "stroke": {
+                    "dash": "dash"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "chart": {
+            "type": "line",
+            "data": {
+              "columns": [
+                "Month",
+                "Orders"
+              ],
+              "rows": [
+                [
+                  "Jan",
+                  20
+                ],
+                [
+                  "Feb",
+                  28
+                ],
+                [
+                  "Mar",
+                  25
+                ],
+                [
+                  "Apr",
+                  34
+                ],
+                [
+                  "May",
+                  31
+                ],
+                [
+                  "Jun",
+                  45
+                ]
+              ]
+            },
+            "alt": "Orders by month with a logarithmic trendline.",
+            "series": [
+              {
+                "name": "Orders",
+                "trendline": {
+                  "type": "logarithmic"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

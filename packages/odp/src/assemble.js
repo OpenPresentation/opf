@@ -91,7 +91,7 @@ function chartType(chart, kind = chart.kind) {
   const stack = (base) => (chart.percentage ? `100pct-stacked-${base}` : chart.stacked ? `stacked-${base}` : base);
   switch (kind) {
     case 'bar': return stack(chart.horizontal ? 'bar' : 'column');
-    case 'line': return chart.percentage || chart.stacked ? (chart.markers ? 'stacked-line-with-markers' : 'stacked-line') : chart.markers ? 'line-with-markers' : 'line';
+    case 'line': return chart.percentage ? (chart.markers ? '100pct-stacked-line-with-markers' : '100pct-stacked-line') : chart.stacked ? (chart.markers ? 'stacked-line-with-markers' : 'stacked-line') : chart.markers ? 'line-with-markers' : 'line';
     case 'area': return stack('area');
     case 'pie': return 'pie';
     case 'doughnut': return 'doughnut';

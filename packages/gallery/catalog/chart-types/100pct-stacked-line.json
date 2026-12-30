@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-chart-type/v1",
+  "id": "100pct-stacked-line",
+  "name": "100% Stacked Line",
+  "mappings": {
+    "openxml": {
+      "element": "lineChart",
+      "grouping": "percentStacked",
+      "composition": "single"
+    }
+  },
+  "group": "Line",
+  "groupSort": 2,
+  "series": 2,
+  "complexity": "simple"
+}

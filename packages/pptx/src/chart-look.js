@@ -15,7 +15,7 @@ import {readColor} from './shape-import.js';
 // (`axes`, the `min` and `max` only; titles are read from the part), and an end changed in PowerPoint returns as the number it now has.
 
 // The looks an axis states: all but its title and its fixed ends.
-const axisLooks = axis => object(axis) ? Object.fromEntries(['gridlines', 'labels', 'step', 'line'].filter(key => axis[key] !== undefined).map(key => [key, axis[key]])) : {};
+const axisLooks = axis => object(axis) ? Object.fromEntries(['gridlines', 'labels', 'step', 'line', 'scale'].filter(key => axis[key] !== undefined).map(key => [key, axis[key]])) : {};
 
 /** The chart keys a data record keeps as stated. */
 export const CHART_LOOK_KEYS = Object.freeze(['colors', 'dataLabels', 'legend', 'axes', 'series', 'quadrants', 'comparisons']);
@@ -58,7 +58,7 @@ const shapeLook = shape => shape === undefined ? null : [fillOf(shape)[0], lineL
 const markerLook = marker => marker === undefined ? null : [marker['c:symbol']?.val ?? null, marker['c:symbol']?.val === 'none' ? null : [marker['c:size']?.val ?? null, shapeLook(marker['c:spPr'])]];
 const textLook = node => { const run = array(node?.['c:txPr']?.['a:p'])[0]?.['a:pPr']?.['a:defRPr']; return [run?.sz ?? null, fillOf(run)[0]]; };
 const axisLook = axis => [axis['c:axPos']?.val ?? null, on(axis['c:delete']), axis['c:majorGridlines'] === undefined ? null : [lineLook(axis['c:majorGridlines']?.['c:spPr']?.['a:ln'])],
-  axis['c:tickLblPos']?.val === 'none' ? null : textLook(axis), lineLook(axis['c:spPr']?.['a:ln']), axis['c:majorUnit']?.val ?? null];
+  axis['c:tickLblPos']?.val === 'none' ? null : textLook(axis), lineLook(axis['c:spPr']?.['a:ln']), axis['c:majorUnit']?.val ?? null, ...(axis['c:scaling']?.['c:logBase'] === undefined ? [] : ['log'])];
 
 // Where PowerPoint draws labels that name no position, which a save may leave out.
 function defaultLabelPosition(name, group) {
@@ -105,7 +105,8 @@ export function readChartLook(xml) {
       // OPF 0.40: the size, color and box of the labels, of the block and of each point that has its own.
       const style = label => { const run = array(label?.['c:txPr']?.['a:p'])[0]?.['a:pPr']?.['a:defRPr']; return [run?.sz ?? null, fillOf(run)[0], fillOf(label?.['c:spPr'])[0]]; };
       looks.push([shapeLook(node?.['c:spPr']), markerLook(node?.['c:marker']), on(node?.['c:smooth']), style(block),
-        array(node?.['c:dPt']).map(point => [String(point?.['c:idx']?.val), shapeLook(point?.['c:spPr']), markerLook(point?.['c:marker'])])]);
+        array(node?.['c:dPt']).map(point => [String(point?.['c:idx']?.val), shapeLook(point?.['c:spPr']), markerLook(point?.['c:marker'])]),
+        ...array(node?.['c:trendline']).map(line => [...['trendlineType', 'order', 'period', 'forward', 'backward'].map(key => line?.[`c:${key}`]?.val ?? null), lineLook(line?.['c:spPr']?.['a:ln'])])]);
       styles.push([style(block), array(block?.['c:dLbl']).filter(point => shown(point)).map(point => [String(point?.['c:idx']?.val), style(point)])]);
     });
     const legend = chart['c:legend'];
@@ -149,7 +150,7 @@ export function validChartLook({options, look}) {
     && ['dataLabels', 'legend', 'axes'].every(key => options[key] === undefined || typeof part[key] === 'string') && (options.axes === undefined || (object(options.axes) && strings(part.ends))) && (options.series === undefined || typeof part.seriesStyle === 'string'));
 }
 
-const SERIES_COLORED = /^(?:column|bar|area|combo|line(?:-with-markers)?|(?:stacked|100pct-stacked)-(?:column|bar|area)|stacked-line(?:-with-markers)?|(?:filled-)?radar(?:-with-markers)?)$/;
+const SERIES_COLORED = /^(?:column|bar|area|combo|line(?:-with-markers)?|(?:stacked|100pct-stacked)-(?:column|bar|area|line)(?:-with-markers)?|(?:filled-)?radar(?:-with-markers)?)$/;
 
 // The colors a changed chart now states, by position: the stated color where the part shows it as exported, the color the part shows
 // where it does not. Undefined when a changed color has no OPF form or the chart's colors do not go by series or by point.

@@ -242,6 +242,8 @@ function scatter({ slide, item, plan, parts, writes }) {
   const down = [], over = [];
   for (let c = 2; c < columns.length; c++) {
     const present = rows.filter((row) => typeof row[1] === 'number' && typeof row[c] === 'number'), line = (parts.series.get(c) ?? []).at(-1), points = line ? pointsOf(line) : undefined;
+    // A smooth line is a curve, which is saved as it is drawn.
+    if (line?.name === 'path') return undefined;
     present.forEach((row, i) => {
       const mark = parts.marks.get(`${rows.indexOf(row)}.${c}`)?.find((entry) => entry.name === 'circle'), at = mark ? [Number(mark.attributes.cx), Number(mark.attributes.cy)] : points?.length === present.length ? points[i] : undefined;
       if (at) { over.push([row[1], at[0]]); down.push([row[c], at[1]]); }

@@ -30,7 +30,7 @@ const near = (a: number, b: number): boolean => Math.abs(a - b) < 0.01;
 const themed = ({ width, height }: Composed): string | undefined => (near(width / height, 16 / 9) || near(width / height, 4 / 3) ? undefined : `opf-${Math.round(width)}x${Math.round(height)}`);
 /** Where the slide number of a page stands, and its look: Marp draws it by itself. */
 const placeOf = (page: Page): Css | undefined => { const kind = (["header", "footer"] as const).find((name) => page[name].some((part) => part.number)); return kind && page.css.get(`${kind} .${page[kind].find((part) => part.number)!.zone}`); };
-const TRANSITIONS: Record<string, string> = { fade: "fade", push: "push", wipe: "wipe", cover: "cover" };
+const TRANSITIONS: Record<string, string> = { fade: "fade", morph: "fade", push: "push", wipe: "wipe", cover: "cover" };
 /** The value most slides share. */
 function common<T>(values: readonly T[]): T | undefined {
   const counts = new Map<string, number>();

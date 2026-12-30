@@ -22,7 +22,7 @@ const tool = (name: string): Tool => ({
   read: (text) => fromSlidev(text, { validate: false }),
   write,
 });
-const TRANSITIONS: Record<string, string> = { fade: "fade", push: "slide-left", wipe: "slide-left", cover: "slide-left" };
+const TRANSITIONS: Record<string, string> = { fade: "fade", morph: "fade", push: "slide-left", wipe: "slide-left", cover: "slide-left" };
 /** Slidev reads `{{ }}` as code of its own. */
 const plain = (text: string): string => text.replaceAll("{{", "{\u200b{");
 
