@@ -5,6 +5,7 @@ import { OPFApiError } from "../api-errors.js";
 export const RENDER_PACKAGE = "@openpresentation/opf-render";
 export const PPTX_PACKAGE = "@openpresentation/opf-pptx";
 export const ODP_PACKAGE = "@openpresentation/opf-odp";
+export const KEYX_PACKAGE = "@openpresentation/opf-keyx";
 /** The first opf-pptx that reads `bodyText` and `slideNumberFields`. An older one would ignore them silently. */
 export const PPTX_TEXT_OPTIONS_FROM = "0.22.0";
 
@@ -137,6 +138,10 @@ export interface PptxModule {
 export interface OdpModule {
 	toOdp(presentation: unknown, options?: Record<string, unknown>): Promise<Uint8Array>;
 	fromOdp(input: Uint8Array, options?: Record<string, unknown>): Promise<Record<string, unknown>>;
+}
+export interface KeyxModule {
+	toKeyx(presentation: unknown, options?: Record<string, unknown>): Promise<Uint8Array>;
+	fromKeyx(input: Uint8Array, options?: Record<string, unknown>): Promise<Record<string, unknown>>;
 }
 export interface Peer<T> {
 	module: T;

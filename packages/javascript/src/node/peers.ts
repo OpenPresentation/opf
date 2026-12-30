@@ -1,4 +1,4 @@
-// opf-render, opf-pptx and opf-odp are optional peer dependencies of core: core stays small (no native image or PDF engines, no
+// opf-render, opf-pptx, opf-odp and opf-keyx are optional peer dependencies of core: core stays small (no native image or PDF engines, no
 // font packs), and an application that only reads, validates or edits a deck never needs them. Core's Node build
 // (and the opf CLI, through it) loads them the first time a call needs them, from core's own install location first (a
 // project dependency, a global CLI install, an npx run with several --package flags) and from the working directory
@@ -8,13 +8,13 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { OPFApiError } from "../api-errors.js";
-import { type Drawing, type FontProfileModule, type FontsNodeModule, ODP_PACKAGE, type OdpModule, PPTX_PACKAGE, type Peer, type PptxModule, RENDER_PACKAGE, type RenderModule } from "../engine/peers.js";
+import { type Drawing, type FontProfileModule, type FontsNodeModule, KEYX_PACKAGE, type KeyxModule, ODP_PACKAGE, type OdpModule, PPTX_PACKAGE, type Peer, type PptxModule, RENDER_PACKAGE, type RenderModule } from "../engine/peers.js";
 import type { VideoModule, WebPageModule } from "./web-page.js";
 
 export * from "../engine/peers.js";
 
 /** Peer ranges. The CLI checks the features it calls rather than the version, so a newer release in range keeps working. */
-export const PEER_RANGES = { [RENDER_PACKAGE]: "^0.40.1", [PPTX_PACKAGE]: "^0.40.1", [ODP_PACKAGE]: "^0.40.1" } as const;
+export const PEER_RANGES = { [RENDER_PACKAGE]: "^0.40.1", [PPTX_PACKAGE]: "^0.40.1", [ODP_PACKAGE]: "^0.40.1", [KEYX_PACKAGE]: "^0.40.1" } as const;
 
 /**
  * What the renderer needs besides itself (RR-63): its converters and every font package are optional peers of opf-render, so a host
@@ -164,6 +164,12 @@ export async function loadOdp(): Promise<Peer<OdpModule>> {
 	const odp = await loadPeer<OdpModule>(ODP_PACKAGE);
 	requireFeature(odp, ["toOdp", "fromOdp"]);
 	return odp;
+}
+
+export async function loadKeyx(): Promise<Peer<KeyxModule>> {
+	const keyx = await loadPeer<KeyxModule>(KEYX_PACKAGE);
+	requireFeature(keyx, ["toKeyx", "fromKeyx"]);
+	return keyx;
 }
 
 /** opf#1971: font profiles and the font report, loaded only when a profile is given or a report is asked for. */

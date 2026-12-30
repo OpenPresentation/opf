@@ -64,7 +64,7 @@ test("MR-11: an imported package is scanned once its package.json exists, and no
   const exists = (file) => present.has(file);
   const base = activeScanTargets(root, exists);
   assert.deepEqual(base, ["spec", "docs", "examples", "README.md", "PRODUCT.md", "packages/javascript"], "today's targets, exactly");
-  assert.deepEqual(importedPackageTargets, ["packages/render", "packages/pptx", "packages/odp", "packages/editor", "packages/gallery"]);
+  assert.deepEqual(importedPackageTargets, ["packages/render", "packages/pptx", "packages/odp", "packages/keyx", "packages/editor", "packages/gallery"]);
   // The generated, untracked gallery snapshot has no package.json and stays out.
   assert.deepEqual(activeScanTargets(root, (file) => file === path.join(root, "packages/gallery/catalog")), base);
   for (const target of importedPackageTargets) present.add(path.join(root, target, "package.json"));

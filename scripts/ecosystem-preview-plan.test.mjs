@@ -3,11 +3,11 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {previewPackages, previewManifest} from './ecosystem-preview-plan.mjs';
 
-test('default preview set is the gallery and the five engines; only explicit CLI mode adds the CLI', () => {
+test('default preview set is the gallery and the six engines; only explicit CLI mode adds the CLI', () => {
   const original = previewPackages();
-  assert.deepEqual(original.map(([name]) => name), ['gallery', 'opf', 'opf-render', 'opf-editor', 'opf-pptx', 'opf-odp']);
-  assert.deepEqual(previewPackages(['--include-cli']).slice(0, 6), original);
-  assert.deepEqual(previewPackages(['--include-cli'])[6], ['cli', 'packages/cli', '0.1.0-preview.11']);
+  assert.deepEqual(original.map(([name]) => name), ['gallery', 'opf', 'opf-render', 'opf-editor', 'opf-pptx', 'opf-odp', 'opf-keyx']);
+  assert.deepEqual(previewPackages(['--include-cli']).slice(0, 7), original);
+  assert.deepEqual(previewPackages(['--include-cli'])[7], ['cli', 'packages/cli', '0.1.0-preview.11']);
   assert.deepEqual(previewPackages(), original, 'calls do not mutate the default');
   for (const args of [['--unknown'], ['--include-cli', '--include-cli'], ['--include-cli=true'], ['--registry']])
     assert.throws(() => previewPackages(args), /Usage/);
@@ -27,7 +27,7 @@ test('CLI and engine stages share exact core and compatible preview peers while 
   assert.equal(stagedCore.dependencies['@openpresentation/gallery'], versions['@openpresentation/gallery']);
   for (const staged of [stagedCore, stagedCli]) assert.ok(!JSON.stringify(staged).includes('workspace:'), 'no workspace: specifier is staged');
   for (const manifest of [stagedCore, stagedCli]) {
-    for (const name of ['@openpresentation/opf-render', '@openpresentation/opf-pptx', '@openpresentation/opf-odp']) {
+    for (const name of ['@openpresentation/opf-render', '@openpresentation/opf-pptx', '@openpresentation/opf-odp', '@openpresentation/opf-keyx']) {
       assert.equal(manifest.peerDependencies[name], `^${versions[name]}`);
       assert.deepEqual(manifest.peerDependenciesMeta[name], before[manifest.name === core.name ? 'core' : 'cli'].peerDependenciesMeta[name]);
     }

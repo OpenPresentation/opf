@@ -16,7 +16,7 @@ import { assetRoot, createImageResolver } from "./assets.js";
 import { defaultCatalogs } from "./catalogs.js";
 import { writeFiles } from "./files.js";
 import { leaseSharedFonts, listFontDirectories, prepareFonts } from "./fonts.js";
-import { type Peer, type PptxModule, type Renderer, loadOdp, loadPptx, loadRenderer, loadVideo, loadWebPage } from "./peers.js";
+import { type Peer, type PptxModule, type Renderer, loadKeyx, loadOdp, loadPptx, loadRenderer, loadVideo, loadWebPage } from "./peers.js";
 import { writeVideo, writeWebPage } from "./web-page.js";
 
 /** Read an input file: `input-not-found` when there is none, `input-unreadable` for any other failure. */
@@ -36,6 +36,7 @@ export const nodeHost: EngineHost = {
 	loadRenderer,
 	loadPptx,
 	loadOdp,
+	loadKeyx,
 	presenters: {
 		html: async () => writeWebPage.bind(undefined, await loadWebPage()),
 		mp4: async () => writeVideo.bind(undefined, await loadVideo()),

@@ -4,6 +4,7 @@
 import { deckFrom, PRESETS } from './assemble.js';
 import { OPFOdpError } from './errors.js';
 import { readOdp } from './read.js';
+import { applyReveals } from './reveals.js';
 
 /**
  * Imports an OpenDocument presentation (.odp, or an .otp template) as an OPF document.
@@ -18,5 +19,5 @@ export async function fromOdp(input, options = {}) {
   }
   const read = readOdp(input, { presets: PRESETS });
   for (const diagnostic of read.diagnostics) options.onDiagnostic?.(diagnostic);
-  return deckFrom(read, { format: 'odp', onDiagnostic: options.onDiagnostic, fail: (code, message, details) => { throw new OPFOdpError(code, message, details); } });
+  return deckFrom(read, { format: 'odp', applyReveals, onDiagnostic: options.onDiagnostic, fail: (code, message, details) => { throw new OPFOdpError(code, message, details); } });
 }
