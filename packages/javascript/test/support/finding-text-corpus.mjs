@@ -89,6 +89,8 @@ export const CASES = [
 	{ name: 'chart-highlight-unknown-name-series', rule: 'opf/chart-highlight-unknown-name', input: deck([{ title: 'T', chart: { type: 'column', highlight: { series: ['Foo'] }, data: { columns: ['Q', 'Rev'], rows: [['Q1', 1]] } } }]) },
 	{ name: 'chart-highlight-unknown-name-category', rule: 'opf/chart-highlight-unknown-name', input: deck([{ title: 'T', chart: { type: 'column', highlight: { categories: ['Q9'] }, data: { columns: ['Q', 'Rev'], rows: [['Q1', 1]] } } }]) },
 	{ name: 'variable-format', rule: 'opf/variable-format', input: { variables: { amount: { type: 'number', value: 1e308, format: '0%' } }, slides: [{ title: 'Value {{amount}}' }] } },
+	{ name: 'variable-formula', rule: 'opf/variable-formula', input: { variables: { each: { type: 'number', formula: '{{saved}} / 2' } }, slides: [{ title: 'Value {{each}}' }] } },
+	{ name: 'variable-formula-result', rule: 'opf/variable-formula-result', input: { variables: { each: { type: 'number', formula: '1 / 0' } }, slides: [{ title: 'Value {{each}}' }] } },
 	{ name: 'variable-unfilled-declared', rule: 'opf/variable-unfilled', input: { ...deck([{ title: 'T', text: 'Hello {{who}}' }]), variables: { who: { type: 'text', label: 'Who' } } } },
 	{ name: 'variable-unfilled-template', rule: 'opf/variable-unfilled', input: { ...deck([{ title: 'T', text: 'Hello {{who}}' }]), template: true, variables: { who: { type: 'text', label: 'Who' } } } },
 	{ name: 'variable-unfilled-token', rule: 'opf/variable-unfilled', input: deck([{ title: 'Hello {{name}}', text: 'x' }]) },

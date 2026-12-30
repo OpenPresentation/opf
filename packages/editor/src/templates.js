@@ -207,7 +207,7 @@ export function listTemplateFields(presentation, values = {}) {
   return listVariables(presentation, values).map((info) => {
     const declaration = declared.get(info.id);
     const supplied = Object.hasOwn(values, info.id) && values[info.id] !== undefined && values[info.id] !== null;
-    const defaultValue = declaration?.value;
+    const defaultValue = declaration?.formula === undefined ? declaration?.value : info.value;
     const value = supplied ? info.value : defaultValue;
     const status = supplied ? "filled" : defaultValue !== undefined ? "default" : info.required ? "unfilled" : "optional";
     return {
@@ -218,6 +218,7 @@ export function listTemplateFields(presentation, values = {}) {
       description: info.description,
       required: info.required,
       format: info.format,
+      ...(declaration?.formula === undefined ? {} : { formula: declaration.formula }),
       example: info.example,
       value,
       defaultValue,

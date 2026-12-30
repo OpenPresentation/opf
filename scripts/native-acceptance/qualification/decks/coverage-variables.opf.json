@@ -1,7 +1,7 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Coverage: variables, citations and footnotes",
-  "description": "RR-105 format coverage: every variable kind with every field, inline tokens with formats, whole-field references, deck-local icons, text runs that cite references and carry footnotes, and references in both text forms.",
+  "description": "RR-105 format coverage: every variable kind with every field, formulas, inline tokens with formats, whole-field references, deck-local icons, text runs that cite references and carry footnotes, and references in both text forms.",
   "language": "en-US",
   "design": {
     "background": "light1"
@@ -106,6 +106,17 @@
         "One",
         "Two"
       ]
+    },
+    "moved": {
+      "type": "number",
+      "formula": "sum('terminals', 'Containers')",
+      "format": "#,##0",
+      "label": "Moved by all terminals"
+    },
+    "direction": {
+      "type": "text",
+      "formula": "if({{moved}} > {{volume}}, 'above', 'at or below')",
+      "label": "Against the figure for the year"
     }
   },
   "references": [
@@ -200,6 +211,19 @@
           ]
         },
         "."
+      ]
+    },
+    {
+      "id": "formulas",
+      "title": "All terminals moved {{moved}}, {{direction}} the figure for the year",
+      "blocks": [
+        {
+          "id": "terminals",
+          "table": {
+            "columns": ["Terminal", { "name": "Containers", "format": "#,##0" }],
+            "rows": [["North", 612000], ["South", 430500], ["River", 262000], ["Total", "var:moved"]]
+          }
+        }
       ]
     }
   ]
