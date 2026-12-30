@@ -60,6 +60,8 @@ export interface ToKeyxOptions {
   imageResolver?: (src: string) => string | undefined;
   /** The bytes of a clip (MP4 or QuickTime) by its address. The clip goes into the file and plays there. Without it, or without the bytes, the slide shows the clip's picture. */
   clipResolver?: (src: string, context: { presentation: unknown; path: string }) => Uint8Array | null | undefined | Promise<Uint8Array | null | undefined>;
+  /** The deck's 3D models, read before the export (`prepareModels` of opf-render): each is saved as its still picture with its labels. */
+  models?: unknown;
   /** Draws a part of a slide that has a blur or a mask as PNG bytes. Omitted: opf-render's `toPng`, and an SVG picture where that cannot run. */
   rasterize?: (svg: string, box: { x: number; y: number; width: number; height: number }) => Uint8Array | undefined | Promise<Uint8Array | undefined>;
   /** `native` (the default): a chart Keynote draws the same way is a chart with its data. `shapes`: every chart is shapes and text. */
