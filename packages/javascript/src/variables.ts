@@ -1222,7 +1222,7 @@ function workOutFormulas(presentation: Record<string, unknown>, declarations: re
     }
     return effective;
   }
-  function valueOf(id: string): number | string {
+  function variableValue(id: string): number | string {
     const { declaration, value } = numberOf(id);
     if (declaration.kind === "number") return value as number;
     if (declaration.kind === "text") return plainText(value);
@@ -1237,7 +1237,7 @@ function workOutFormulas(presentation: Record<string, unknown>, declarations: re
       const variable = named?.[1] ?? named?.[2];
       // The cell that shows this very total is not part of it.
       if (variable === owner.id) continue;
-      const number = variable === undefined ? formulaNumber(cell) : formulaNumber(valueOf(variable));
+      const number = variable === undefined ? formulaNumber(cell) : formulaNumber(variableValue(variable));
       if (number === undefined) left += 1;
       else numbers.push(number);
     }
@@ -1255,7 +1255,7 @@ function workOutFormulas(presentation: Record<string, unknown>, declarations: re
       const formula = parseFormula(declaration.formula as string);
       formulas.set(id, formula);
       for (const name of formulaVariables(formula)) context.formulaUses.add(name);
-      const value = evaluateFormula(formula, { variable: valueOf, column: (table, column) => columnOf(declaration, table, column) });
+      const value = evaluateFormula(formula, { variable: variableValue, column: (table, column) => columnOf(declaration, table, column) });
       if (typeof value !== (kind === "number" ? "number" : "string")) throw new FormulaError(kind === "number" ? `it gives the words '${value}', and '${id}' is a number` : `it gives a number, and '${id}' is a text`);
       set({ status: "filled", value });
       context.diagnostics.push(...variableLimitDiagnostics(declaration, value));
