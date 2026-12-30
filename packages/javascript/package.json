@@ -235,11 +235,15 @@
     "workerd": "1.20261217.1"
   },
   "peerDependencies": {
+    "@openpresentation/opf-keyx": "^0.40.1",
     "@openpresentation/opf-odp": "^0.40.1",
     "@openpresentation/opf-pptx": "^0.40.1",
     "@openpresentation/opf-render": "^0.40.1"
   },
   "peerDependenciesMeta": {
+    "@openpresentation/opf-keyx": {
+      "optional": true
+    },
     "@openpresentation/opf-odp": {
       "optional": true
     },

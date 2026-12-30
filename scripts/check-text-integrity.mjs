@@ -18,7 +18,7 @@ const scanTargets = [
 // MR-11: the packages that join the monorepo (docs/programs/monorepo/README.md section 1). Each is scanned as soon as its
 // package.json exists, which is the imported state; before that the directory is absent (or, for the gallery, a generated,
 // untracked catalog snapshot that is not the package) and there is nothing to scan.
-export const importedPackageTargets = ["packages/render", "packages/pptx", "packages/odp", "packages/editor", "packages/gallery"];
+export const importedPackageTargets = ["packages/render", "packages/pptx", "packages/odp", "packages/keyx", "packages/editor", "packages/gallery"];
 
 export function activeScanTargets(root = repoRoot, exists = existsSync) {
   return [...scanTargets, ...importedPackageTargets.filter((target) => exists(path.join(root, target, "package.json")))];

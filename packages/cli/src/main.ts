@@ -106,7 +106,7 @@ found changes, 2 a usage, read, I/O or install problem.
 
 Commands that write a deck check its format and references first; opf validate is the one checker and covers the rest
 (accessibility, layout, content). Every command registers the pptx.gallery catalog (@openpresentation/gallery).
-PDF, PNG, SVG, HTML, MP4, PPTX and ODP need the optional @openpresentation/opf-render (and opf-pptx, opf-odp); opf doctor says what is installed and
+PDF, PNG, SVG, HTML, MP4, PPTX, ODP and KEYX need the optional @openpresentation/opf-render (and opf-pptx, opf-odp, opf-keyx); opf doctor says what is installed and
 prints the one command that installs the rest. Only opf convert downloads anything: the https pictures and
 clips a deck names (none with --offline). System fonts are never loaded.
 

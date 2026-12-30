@@ -35,9 +35,10 @@ function scaleThrough(pairs) {
  * A chart's description, or undefined when a chart object would not show what is drawn:
  *   `{ kind, box, area, columns, rows, series, axes, under, over, alt }`. `area` is the plot, `box` everything the chart drew,
  *   and `under` and `over` the elements that stay drawn below and above the object. `writes(format)` says whether the
- *   file format can write a number format.
+ *   file format can write a number format. With `ownLines` the program draws no axis or grid line in its color and only a scale of
+ *   whole steps: the lines, and the numbers of any other scale, stay drawn.
  */
-export function readChart(slide, node, item, { presentation, language, writes }) {
+export function readChart(slide, node, item, { presentation, language, writes, ownLines }) {
   const chart = item.payload?.chart, path = node.attributes['data-opf-path'];
   if (!chart || !path || node.matrix.some((value, i) => Math.abs(value - [1, 0, 0, 1, 0, 0][i]) > 1e-6)) return undefined;
   const resolved = resolveChartData(chart, presentation);
@@ -45,7 +46,7 @@ export function readChart(slide, node, item, { presentation, language, writes })
   const plan = lifted(chartDrawPlan(chart, resolved, { language }), resolved.offset), kind = kindOf(plan.type);
   if (!kind) return undefined;
   const parts = sort(slide, node, path, columnMap(chart, plan));
-  const drawn = (kind === 'pie' || kind === 'doughnut' ? round : kind === 'scatter' ? scatter : cartesian)({ slide, item, plan, kind, parts, resolved, writes });
+  const drawn = (kind === 'pie' || kind === 'doughnut' ? round : kind === 'scatter' ? scatter : cartesian)({ slide, item, plan, kind, parts, resolved, writes, ownLines });
   return drawn && { under: [], ...drawn, kind: drawn.kind ?? kind, columns: plan.columns, rows: plan.rows, alt: node.attributes['aria-label'] ?? chart.alt };
 }
 
@@ -80,13 +81,15 @@ const lineOf = ({ attributes: a }) => ({ x1: Number(a.x1), y1: Number(a.y1), x2:
 const pointsOf = (node) => outlineOf(node).commands.filter(([kind]) => kind !== 'Z').map((command) => command.slice(-2));
 
 /** An axis whose numbers the object writes itself, when a format gives each of them as drawn. */
-function valueAxis({ writes, scale, ticks, grid, line, end = false }) {
-  const format = formatOf(ticks.map((tick) => ({ text: tick.text, value: tick.value }))), shown = ticks.length > 0 && writes(format) && ticks.every((tick) => tick.single && tick.lines === 1);
-  return { shown, min: scale.min, max: scale.max, step: scale.majorUnit, end, line, grid, text: shown ? ticks[0] : undefined, format: shown ? format : undefined };
+function valueAxis({ writes, scale, ticks, grid, line, end = false, ownLines }) {
+  const format = formatOf(ticks.map((tick) => ({ text: tick.text, value: tick.value }))), steps = (scale.max - scale.min) / scale.majorUnit;
+  if (ownLines && !near(steps, Math.round(steps), 1e-6)) return { shown: false, min: scale.min, max: scale.max, step: scale.majorUnit, end, uneven: true, format: ticks.length && writes(format) ? format : undefined };
+  const shown = ticks.length > 0 && writes(format) && ticks.every((tick) => tick.single && tick.lines === 1);
+  return { shown, min: scale.min, max: scale.max, step: scale.majorUnit, end, line: ownLines ? undefined : line, grid: ownLines ? undefined : grid, text: shown ? ticks[0] : undefined, format: shown ? format : undefined };
 }
 
 /** Columns, bars, lines and areas, stacked or not, and columns with lines over them. */
-function cartesian({ slide, item, plan, kind, parts, resolved, writes }) {
+function cartesian({ slide, item, plan, kind, parts, resolved, writes, ownLines }) {
   const { rows, columns } = plan, count = rows.length, across = /bar$/.test(plan.type);
   const whole = /^100pct/.test(plan.type), stacked = whole || /stacked/.test(plan.type), axis = item.chart?.valueAxis;
   if (!axis || plan.hasX || count < 1 || columns.length < 2) return undefined;
@@ -167,17 +170,17 @@ function cartesian({ slide, item, plan, kind, parts, resolved, writes }) {
   const grid = flat.length > 2 ? flat.find((line) => line.node.style.stroke === flat[0].node.style.stroke)?.node : undefined, base = flat.find((line) => near(across ? line.x1 : line.y1, map.at(Math.max(axis.min, 0)), 1.5) && line.node.style.stroke !== grid?.style.stroke)?.node ?? (flat.length <= 2 ? flat[0].node : undefined);
   const upright = lines.find((line) => !flat.includes(line))?.node;
   // Where the plot is narrower than the drawn axes, their lines and numbers stay as drawn.
-  const values = valueAxis({ writes, scale: axis, ticks: moved ? [] : ticks, grid: moved ? undefined : grid, line: moved ? undefined : upright, end: across });
+  const values = valueAxis({ writes, scale: axis, ticks: moved ? [] : ticks, grid: moved ? undefined : grid, line: moved ? undefined : upright, end: across, ownLines });
   if (values.shown) ticks.forEach(use);
-  let secondValues;
+  let secondValues, secondTicks = [];
   if (secondMap) {
-    const own = ticksOf(secondAxis, secondMap, across ? (text) => text.y < first : (text) => text.x > last), written = valueAxis({ writes, scale: secondAxis, ticks: moved ? [] : own, end: true });
+    const own = ticksOf(secondAxis, secondMap, across ? (text) => text.y < first : (text) => text.x > last), written = valueAxis({ writes, scale: secondAxis, ticks: moved ? [] : own, end: true, ownLines });
     if (written.shown) own.forEach(use);
-    secondValues = written;
+    secondValues = written; secondTicks = own;
   }
   const names = rows.map((_, row) => parts.categories.get(row)), centerOf = (row) => (bars ? first + band * (row + 0.5) : lineBox.get(row) ?? start + (end - start) * row / Math.max(1, count - 1));
   const named = names.every((text, row) => text && text.lines === 1 && text.single && text.text === String(rows[row][0] ?? '').trim() && (across ? near(text.y, centerOf(row), 5) : near(text.x, centerOf(row), 3) && text.width <= band * 0.92));
-  const categories = { shown: named, text: named ? names[0] : undefined, line: moved ? undefined : base };
+  const categories = { shown: named, text: named ? names[0] : undefined, line: moved || ownLines ? undefined : base };
   if (named) names.forEach(use);
 
   const series = [];
@@ -204,9 +207,9 @@ function cartesian({ slide, item, plan, kind, parts, resolved, writes }) {
     return near(label.y, y, 4) ? (label.x > x ? 'right' : 'left') : 'elsewhere';
   }
   const plotted = new Set([...parts.marks.values()].flat()), seriesNodes = new Set([...parts.series.entries()].map(([, entries]) => entries.at(-1)));
-  const keep = parts.all.filter((child) => !used.has(child) && !plotted.has(child) && !seriesNodes.has(child) && !(child.name === 'line' && parts.lines.includes(child) && !moved));
+  const keep = parts.all.filter((child) => !used.has(child) && !plotted.has(child) && !seriesNodes.has(child) && !(child.name === 'line' && parts.lines.includes(child) && !moved && !ownLines));
   return {
-    box: frameBox(parts, area), area, across, stacked, whole, shape, axes: { categories, values, second: secondValues }, series, bars,
+    box: frameBox(parts, area), area, axisParts: ownLines ? [...parts.lines, ...[...(values.shown ? [] : ticks), ...(secondValues?.shown ? [] : secondTicks)].map((text) => text.node)] : [], across, stacked, whole, shape, axes: { categories, values, second: secondValues }, series, bars,
     ...split(parts.all, keep, new Set([...plotted, ...seriesNodes])),
   };
 }
@@ -236,7 +239,7 @@ function round({ slide, plan, kind, parts }) {
 }
 
 /** Points on two value axes, joined or not. */
-function scatter({ slide, item, plan, parts, writes }) {
+function scatter({ slide, item, plan, parts, writes, ownLines }) {
   const { rows, columns } = plan, scales = item.chart?.layer?.numericAxes;
   if (!plan.hasX || !scales?.value || !scales?.category || columns.length < 3) return undefined;
   const down = [], over = [];
@@ -259,10 +262,11 @@ function scatter({ slide, item, plan, parts, writes }) {
   });
   const lines = parts.lines.map((line) => ({ node: line, ...lineOf(line) })), level = lines.filter((line) => near(line.y1, line.y2, 0.01)), upright = lines.filter((line) => near(line.x1, line.x2, 0.01)), gridOf = (found) => (found.length > 2 ? found[0].node : undefined);
   const bottom = ticksOf(scales.category, xs, (text) => text.y > area.y + area.height, 'x'), side = ticksOf(scales.value, ys, (text) => text.x < area.x, 'y');
-  const xAxis = valueAxis({ writes, scale: scales.category, ticks: bottom, grid: gridOf(upright), line: gridOf(level) }), yAxis = valueAxis({ writes, scale: scales.value, ticks: side, grid: gridOf(level), line: gridOf(upright) });
+  const xAxis = valueAxis({ writes, scale: scales.category, ticks: bottom, grid: gridOf(upright), line: gridOf(level), ownLines }), yAxis = valueAxis({ writes, scale: scales.value, ticks: side, grid: gridOf(level), line: gridOf(upright), ownLines });
   if (xAxis.shown) for (const text of bottom) used.add(text.node);
   if (yAxis.shown) for (const text of side) used.add(text.node);
   const series = columns.slice(2).map((_, i) => ({ column: i + 2, kind: 'scatter', line: (parts.series.get(i + 2) ?? []).at(-1), marks: rows.map((__, row) => parts.marks.get(`${row}.${i + 2}`)?.find((entry) => entry.name === 'circle')) }));
-  const plotted = new Set([...parts.marks.values(), ...parts.series.values()].flat()), keep = parts.all.filter((child) => !used.has(child) && !plotted.has(child) && !parts.lines.includes(child));
-  return { box: frameBox(parts, area), area, series, axes: { categories: xAxis, values: yAxis }, ...split(parts.all, keep, plotted) };
+  const scaleParts = [...(xAxis.uneven ? bottom : []), ...(yAxis.uneven ? side : [])].map((text) => text.node);
+  const plotted = new Set([...parts.marks.values(), ...parts.series.values()].flat()), keep = parts.all.filter((child) => !used.has(child) && !plotted.has(child) && !(parts.lines.includes(child) && !ownLines));
+  return { box: frameBox(parts, area), area, axisParts: ownLines ? [...parts.lines, ...scaleParts] : [], series, axes: { categories: xAxis, values: yAxis }, ...split(parts.all, keep, plotted) };
 }

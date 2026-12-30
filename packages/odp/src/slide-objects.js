@@ -18,8 +18,9 @@ export function turnOf(matrix) {
 }
 /** One slide's drawing. `heavier` is how much wider the program may draw a semibold than OPF does. */
 /** Whether a text is the piece of a line that also holds a drawn equation (opf#509). Another font may be wider, and the piece must not break. */
+const following = (node) => { const all = (node.parent?.children ?? []).filter((child) => child.name !== '#text'); return all[all.findIndex((child) => child.attributes === node.attributes) + 1]; };
 const besideEquation = (node) => (node.parent?.children ?? []).some(isEquation);
-const isEquation = (node) => node.attributes?.['data-opf-segment'] === 'math';
+const isEquation = (node) => node?.attributes?.['data-opf-segment'] === 'math';
 /** The click a drawn group waits for, and how it arrives; undefined for one that is there from the start. */
 export const waitOf = (node) => { const step = Number(node.attributes?.['data-opf-reveal']); return step > 0 ? { step, effect: node.attributes['data-opf-effect'] ?? 'fade' } : undefined; };
 
@@ -60,7 +61,8 @@ export class SlideObjects {
   }
 
   // ── Text ───────────────────────────────────────────────────────────────────────────────────────────
-  /** The text under a node: `{ box, matrix, presentation, paragraphs }`, or undefined when it holds none. */
+  /** The text under a node: `{ box, matrix, presentation, paragraphs }`, or undefined when it holds none. A piece of one line beside an
+   * equation is `oneLine`, and `beforeEquation` when the equation follows it. */
   text(node, { presentation } = {}) {
     if (!hasInk(node)) return undefined;
     const lines = linesOf(node, this.fonts).filter((line) => line.runs.some((run) => run.text.trim()) || line.boundary);
@@ -88,7 +90,7 @@ export class SlideObjects {
       const indent = paragraph.lines[0].anchor === 'start' ? Math.min(...paragraph.lines.map((line) => line.x)) - x : 0;
       if (indent > 8) paragraph.indent = indent;
     }
-    return { box: { x, y: top, width, height: bottom - top }, matrix: unscaled(node.matrix ?? IDENTITY), presentation, paragraphs, ...(lines.length === 1 && besideEquation(node) ? { oneLine: true } : {}) };
+    return { box: { x, y: top, width, height: bottom - top }, matrix: unscaled(node.matrix ?? IDENTITY), presentation, paragraphs, ...(lines.length === 1 && besideEquation(node) ? { oneLine: true, beforeEquation: isEquation(following(node)) } : {}) };
   }
 
   /** The box a text was set in: its own, else the nearest one around it. */
@@ -207,7 +209,7 @@ export class SlideObjects {
       if (chart) {
         const rest = async (children) => { const was = this.grouped; this.grouped = true; const found = await this.children({ ...node, children }); this.grouped = was; return found; };
         const under = await rest(chart.under), over = await rest(chart.over);
-        const objects = [...under, chart.frame, ...over];
+        const objects = [...this.together(under), chart.frame, ...this.together(over)];
         return chart.wait ? this.arrive(chart.wait.step, chart.wait.effect, objects) : objects;
       }
     }
@@ -223,6 +225,9 @@ export class SlideObjects {
     // One item's drawing moves as one object, unless its parts arrive one at a time: only the outermost objects can.
     return item && parts > 1 && !this.grouped && ![...descendants(node)].some(waitOf) ? [this.group(node.attributes['aria-label'], inner)] : inner;
   }
+
+  /** The parts of a chart that stand under or over its object; a format may group them. */
+  together(objects) { return objects; }
 
   /** The objects of a node's children; an outline and the outline of its line are one object, and hold the text over them. */
   async children(node) {

@@ -15,7 +15,7 @@ installed package versions give the same bytes on every operating system.
 | --- | --- |
 | `opf create [output] [--title <text> [--language <tag>] \| --example <slug>]` | The seven-slide starter deck (language `en-US` unless `--language`), or one of core's bundled examples with the image files it names copied into `assets/` (`opf catalog examples` lists them). |
 | `opf validate <file\|dir\|->...` | The one checker: format, references, policy, accessibility, layout, content. Several files, folders and stdin in one run; `--format json\|text\|github`. |
-| `opf convert <input> <output>` | Any change of format: `.json`, `.opf.yaml`, `.opf.md` (and a plain `.md` input), `.pptx`, `.potx`, `.odp`, `.marp.md`, `.slidev.md`, `.reveal.html`, `.pdf`, `.png`, `.svg`, `.html`, `.mp4`, `.zip`, or stdin and stdout. |
+| `opf convert <input> <output>` | Any change of format: `.json`, `.opf.yaml`, `.opf.md` (and a plain `.md` input), `.pptx`, `.potx`, `.odp`, `.keyx`, `.marp.md`, `.slidev.md`, `.reveal.html`, `.pdf`, `.png`, `.svg`, `.html`, `.mp4`, `.zip`, or stdin and stdout. |
 | `opf edit <file> [output] --patch <patch>` | A JSON Patch, applied whole or not at all, the result checked. A change to a [locked](locks.md) part is refused; `--unlock` applies it. |
 | `opf format <file>... [output]` | Canonical key order and layout, in the form the file has. |
 | `opf diff <a> <b>` | What changed between two decks (`--format text\|json\|patch`). |
@@ -63,7 +63,7 @@ column's value (`opf fill t.opf.md clients.csv decks/qbr-{client}.opf.md`); `--c
 | --- | --- |
 | `--format json\|text\|github\|patch` | The report format only: `json` (the default), `text`, `github` (validate's workflow annotations) or `patch` (diff's JSON Patch). |
 | `--from json\|yaml\|md` | The form of a deck input: stdin, and names that say none. Without it, a name ending `.json`, `.opf.yaml`, `.yaml`, `.yml` or `.opf.md` says the form, and text that starts with `{` or `[` is JSON; anything else is a usage error that asks for `--from yaml\|md`. `opf convert` also takes `--from pptx`, and `marp`, `slidev` and `reveal`. |
-| `--to json\|yaml\|md` | The form of a deck output, for stdout and names that say none. `opf convert` also takes `pdf`, `pptx`, `potx`, `odp`, `marp`, `slidev`, `reveal`, `png`, `svg` and `zip`. A `--to` that disagrees with the output's extension is refused. |
+| `--to json\|yaml\|md` | The form of a deck output, for stdout and names that say none. `opf convert` also takes `pdf`, `pptx`, `potx`, `odp`, `keyx`, `marp`, `slidev`, `reveal`, `png`, `svg` and `zip`. A `--to` that disagrees with the output's extension is refused. |
 | `--data-format csv\|tsv\|json` | The form of the data of `opf fill`, `opf refresh` and `opf ingest` (default: the extension, else JSON when it starts with `{` or `[`, else CSV). |
 | `--fail-on error\|warning\|info` | Findings at or above this severity fail the command (exit 1) and nothing is written (default `error`). |
 | `--force` | Replace an existing output. |
@@ -75,7 +75,7 @@ optional renderer/PPTX `^0.26.1`) with core, renderer, PPTX, editor and Gallery 
 required font/converter peers.
 
 Deck forms (JSON, YAML, Markdown) need nothing beyond the CLI. PDF, PNG and SVG need `@openpresentation/opf-render`; PPTX output
-and `.pptx` input also need `@openpresentation/opf-pptx`; `.odp` files (LibreOffice Impress) need `@openpresentation/opf-odp`. All three are **optional peer dependencies** of the CLI and of core (decision
+and `.pptx` input also need `@openpresentation/opf-pptx`; `.odp` files (LibreOffice Impress) need `@openpresentation/opf-odp`, and `.keyx` files (Keynote) `@openpresentation/opf-keyx`. All four are **optional peer dependencies** of the CLI and of core (decision
 RR-27, below), loaded the first time a command needs them, from beside the CLI first and from the working directory second.
 
 `opf doctor` says what this install can write and prints the one command that installs the rest:
@@ -110,6 +110,7 @@ carry that one command for the format asked for. What each output needs beside `
 | `svg` | the deck's font packages only |
 | `pptx`, a `.pptx` input | `@openpresentation/opf-pptx` |
 | `odp`, an `.odp` or `.otp` input | `@openpresentation/opf-odp` |
+| `keyx`, a `.keyx` input | `@openpresentation/opf-keyx` |
 
 ### Fonts for a deck in another script
 
@@ -160,7 +161,7 @@ opf convert deck.opf.md - --to pdf > deck.pdf
 
 | Output | Written as |
 | --- | --- |
-| `.pdf`, `.pptx`, `.potx`, `.odp` | one file |
+| `.pdf`, `.pptx`, `.potx`, `.odp`, `.keyx` | one file |
 | `.html` | one web page that presents the deck from any disk, without a network: slides, fonts, clips and speaker notes are inside it |
 | `.mp4` | a video of the whole deck at the times it sets, with its clips, their sound and captions, and its transitions. A Chrome or Edge that is installed on the computer records it (`OPF_BROWSER` names another one). A slide that waits for a click gets `--click-seconds` (default 5); `--height` and `--fps` set the size and rate (1080 and 30) |
 | `.zip` with `--to html` | an offline package: that page as `index.html`, `deck.opf.json`, the pictures and clips in `media/`, and `inventory.json` with the size and SHA-256 of every file |
@@ -170,7 +171,7 @@ Numbers are padded with zeros to the width of the largest number written: `1`...
 | `.zip` | one archive of the slides, its entries named as the plain `.png` and `.svg` files above (`slides.zip` holds `slides-1.png`, ...; always numbered, and no `{n}` in the archive's own name): PNG, or SVG with `--to svg`. Entries are stored with a fixed timestamp, so the archive is byte-identical everywhere. |
 | `.marp.md`, `.slidev.md`, `.reveal.html` | the deck for that tool, with its pictures, clips and typefaces in files beside it ([how](marp-slidev-reveal.md)) |
 | `.json`, `.opf.yaml`, `.yml`, `.opf.md` | the deck in that form |
-| `-` | stdout, with `--to`: one file (`pdf`, `pptx`, `potx`, `odp`, `zip`, a deck form, or one slide as `png` or `svg`) |
+| `-` | stdout, with `--to`: one file (`pdf`, `pptx`, `potx`, `odp`, `keyx`, `zip`, a deck form, or one slide as `png` or `svg`) |
 
 A flag applies only when its format is involved; anywhere else it is a usage error (exit 2, `option-not-applicable`):
 
@@ -182,16 +183,16 @@ A flag applies only when its format is involved; anywhere else it is a usage err
 | a YAML output | `--schema-comment` (the `# yaml-language-server: $schema=...` line) |
 | a Markdown output | `--drop-unsupported` (leave out what the dialect has no syntax for and list it as loss, instead of embedding it as YAML in a fence) |
 | pdf, png, svg | `--slides 1,3-5` (one-based; `2-` to the end), `--include-hidden` |
-| pdf, png, svg, pptx, potx, odp | `--paginate` or `--keep-slides`, `--date YYYY-MM-DD`, `--fonts <dir>` (repeatable), `--asset-dir <dir>` |
+| pdf, png, svg, pptx, potx, odp, keyx | `--paginate` or `--keep-slides`, `--date YYYY-MM-DD`, `--fonts <dir>` (repeatable), `--asset-dir <dir>` |
 | png, raster pdf, pptx `--as images` | `--scale 0.1-8` (1 draws the 1280 x 720 reference slide at 1280 x 720 pixels; the pictures of `--as images` default to 2) |
 | pdf | `--raster` (each page a picture instead of selectable vector text) |
 | pptx, odp, pdf, potx with `--template-slides keep` | `--comments` |
 | svg | `--text fonts\|system\|paths` (embed the faces the slide uses, none, or draw glyph outlines) |
 | pptx | `--charts auto\|native\|picture`, `--diagrams shapes\|picture`, `--images compatible\|preserve`, `--provenance full\|references-only\|none`, `--body-text measured\|native`, `--slide-numbers static\|live`, `--typefaces selected\|safe`, `--embed-fonts open\|none`, `--reader powerpoint\|keynote`, `--as native\|images` |
 
-A `.pptx` or `.odp` input is imported, checked and then written or drawn; `findings` holds both steps (`import/` rules from the importer).
+A `.pptx`, `.odp` or `.keyx` input is imported, checked and then written or drawn; `findings` holds both steps (`import/` rules from the importer).
 Per-slide images and the PDF skip slides marked `hidden: true` unless `--include-hidden`; slides named with `--slides` are always
-written, and the report lists the slides left out in `skippedHidden`. A PPTX or ODP holds the whole deck and keeps a hidden slide as a hidden slide.
+written, and the report lists the slides left out in `skippedHidden`. A PPTX or ODP holds the whole deck and keeps a hidden slide as a hidden slide; a KEYX shows it, and says so.
 
 **LibreOffice files.** `opf convert deck.opf.json deck.odp` saves slides LibreOffice Impress can edit: text, lists, tables, pictures, shapes, notes,
 transitions, clips and the common charts with their data. What it saves another way is a finding (`odp/chart-drawn-as-shapes`). `opf convert deck.odp deck.opf.json`
@@ -201,6 +202,10 @@ opens one, or an `.otp` template, with its own backgrounds, artwork and fonts. S
 logo and footer, one empty title slide, and nothing of the slides. `opf convert brand.potx deck.opf.json` starts a deck from a template: its
 design, its layouts and a title slide. `--template-slides keep` keeps the slides, either way. `.ppsx` and `.pptm` files open as a `.pptx` does;
 macros stay behind (`import/macros-left-out`). See [opf-pptx](../packages/pptx/README.md#powerpoint-templates-potx-since-0400).
+
+**Keynote files (beta).** `opf convert deck.opf.json deck.keyx` saves a Keynote Interchange Format file, the format Apple documents: Keynote opens it with
+text, lists, tables, pictures, shapes, notes and the common charts to edit. `opf convert talk.keyx talk.opf.json` opens one. A Keynote document (`.key`) cannot be
+opened: export it from Keynote as `.keyx` or `.pptx`. See [opf-keyx](../packages/keyx/README.md).
 
 **Marp, Slidev and reveal.js.** `opf convert deck.opf.json talk.marp.md`, `talk.slidev.md` or `talk.reveal.html` saves a deck for these tools: words as Markdown
 or HTML to edit, charts and diagrams as pictures, and the pictures, clips and typefaces in files beside it. The same names open. A plain `.md` or `.html` takes `--to` or
@@ -282,7 +287,7 @@ Every command that reports prints one envelope:
 
 `input` is `null` when nothing was read and a list when several were (diff, merge, fill). The report is on stdout, or on stderr when
 stdout carries the document. Findings have the [`opf validate`](validate.md) shape (`ruleId`, `severity`, `category`, JSON Pointer
-`path`, `message`, `help`, and `location` when read from text); engine findings carry the prefix `render/`, `pptx/`, `odp/`, `pdf/`,
+`path`, `message`, `help`, and `location` when read from text); engine findings carry the prefix `render/`, `pptx/`, `odp/`, `keyx/`, `pdf/`,
 `fonts/`, `import/` or `cli/`. The lookup commands (`schemas`, `schema`, `catalogs`, `catalog`, `--version`) print the data asked for.
 
 Errors are `{ command, ok: false, code, error, ... }` on stderr. The message states the fix: a missing argument names it and
@@ -352,7 +357,7 @@ keep its comments and says so on stderr, and one that has to put content into an
 
 ## Runtime choices
 
-- **Peers, not bundled.** opf-render, opf-pptx and opf-odp are optional peer dependencies loaded lazily. opf-pptx pulls the native `sharp`
+- **Peers, not bundled.** opf-render, opf-pptx, opf-odp and opf-keyx are optional peer dependencies loaded lazily. opf-pptx pulls the native `sharp`
   engine, opf-render `resvg`, `fontkit` and the font packs (about 135 MB installed); bundling them would make the small CLI
   impossible to install offline or on a locked-down agent host, and validating or editing a deck would pay for it.
 - **JSON reports.** `--format text` gives human-readable output where a command has it; `--format github` gives CI annotations.

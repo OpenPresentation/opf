@@ -5,24 +5,6 @@ import { element, escapeXml, NAMESPACES } from './odf.js';
 
 export const FORMULA_TYPE = 'application/vnd.oasis.opendocument.formula';
 
-/** The equations in a value of the deck, in order: `{ tex, display }`. */
-function equationsIn(value, found = []) {
-  if (Array.isArray(value)) for (const entry of value) equationsIn(entry, found);
-  else if (value && typeof value === 'object') {
-    if (typeof value.math === 'string') found.push({ tex: value.math, display: false });
-    else for (const entry of Object.values(value)) equationsIn(entry, found);
-  }
-  return found;
-}
-
-/** The equation a drawn one stands for: `path` names the value it is in, `label` is what it says in words. */
-export function equationAt(presentation, path, label) {
-  let value = presentation;
-  for (const key of String(path ?? '').split('.')) value = value?.[key];
-  const found = typeof value === 'string' && /\.math$/.test(path) ? [{ tex: value, display: true }] : equationsIn(value);
-  return found.find(({ tex }) => mathToText(parseMath(tex).node) === label) ?? (found.length === 1 ? found[0] : undefined);
-}
-
 /** The formula object's `content.xml` and `settings.xml`: `size` and `color` are how it is drawn when somebody edits it. */
 export function formulaXml({ tex, display }, { size, color }) {
   const [, attributes, body] = /^<math([^>]*)>([\s\S]*)<\/math>$/.exec(mathToMathML(parseMath(tex).node, { display }));

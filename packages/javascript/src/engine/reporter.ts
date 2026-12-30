@@ -1,7 +1,7 @@
 // The findings reporter shared by render, export and import. It extends the `opf validate` report: same fields
 // (`valid`, `schemaValid`, `findings`, `counts`, `checks`, `sha256`, `opfVersion`), same finding shape
 // (`ruleId`, `severity`, `category`, `path` as a JSON Pointer, `scope`, `message`, `help`), so one consumer reads all of them.
-// Renderer, exporter and importer findings are appended with a `render/`, `pptx/`, `odp/`, `pdf/`, `fonts/` or `import/`
+// Renderer, exporter and importer findings are appended with a `render/`, `pptx/`, `odp/`, `keyx/`, `pdf/`, `fonts/` or `import/`
 // rule prefix and the same word as their category. Exit status follows --fail-on: an error always fails, a warning
 // fails under --fail-on warning.
 import type { ExpandedPictures } from "../pictures.js";
@@ -14,7 +14,7 @@ const rank: Record<FindingSeverity, number> = { error: 3, warning: 2, info: 1 };
 /** True when any finding is at or above the level (the `--fail-on` rule). */
 export const reaches = (findings: readonly { severity: FindingSeverity }[], level: FindingSeverity): boolean => findings.some((finding) => rank[finding.severity] >= rank[level]);
 
-export type Source = "render" | "pptx" | "odp" | "pdf" | "html" | "mp4" | "marp" | "slidev" | "reveal" | "fonts" | "import" | "cli";
+export type Source = "render" | "pptx" | "odp" | "keyx" | "pdf" | "html" | "mp4" | "marp" | "slidev" | "reveal" | "fonts" | "import" | "cli";
 
 /** Codes that only note a harmless substitution or a note about what was embedded; everything else a library reports is a warning. */
 const INFO = new Set([
@@ -264,6 +264,13 @@ const HELP: Record<string, string> = {
 	"unsupported-table-style": "The table style the table refers to is missing from the PPTX, so the table imports with only its cells' direct formatting. Review the imported table.",
 	"unsupported-table-direction": "The table's right-to-left layout was not imported; its cells keep their order in the file. Review the imported table.",
 	"unsupported-table-merge": "The merged cells are malformed, so the table imports every cell without merges rather than hide text behind a guessed one. Merge the cells again in OPF if needed.",
+	"keyx-line-skipped": "The Keynote connection line names no place or object at one of its ends, so it was left out. Draw it again in OPF as a connector if it matters.",
+	"keyx-gradient-adapted": "OPF slide backgrounds take linear gradients, so the Keynote slide's round one was imported as a linear one in the same colors. Review the background.",
+	"keyx-clip-skipped": "OPF plays clips from files, not from inside the deck. Save the sound or video out of Keynote beside the deck, and set it as a `video` block.",
+	"keyx-picture-skipped": "The Keynote picture is missing from the file or is in a format OPF does not take (such as PDF, TIFF or HEIC), so it was left out. Save the picture as PNG, JPEG or SVG and add it to the slide.",
+	"keyx-chart-skipped": "The Keynote chart is of a kind OPF cannot draw (such as a bubble chart) or holds no data, so it was left out. Rebuild it in OPF from its data with a chart type OPF has.",
+	"keyx-chart-combo-flattened": "The Keynote chart mixes series types that OPF does not draw together (such as areas and columns), and opf-keyx imported it as one chart type. Review the chart; an OPF combo chart (chart type combo with lineSeries) draws columns and lines together.",
+	"keyx-newer-version": "The file was written by a Keynote newer than this version of opf-keyx knows. Compare the slides, and update opf-keyx.",
 	"odp-line-skipped": "The ODP line was not imported: a dimension line, or a line or connector with no stroke or no position, has no OPF form. Draw it again in OPF as a connector or a line shape if it matters.",
 	"odp-custom-shape-skipped": "The ODP custom shape is drawn from formulas (enhanced geometry) that match no OPF preset, such as a Fontwork or freeform shape, so its outline was left out and only its text was imported. Add a preset or path shape in OPF if the outline matters.",
 	"odp-gradient-adapted": "OPF slide backgrounds take linear gradients, so the ODP slide's round or square one was imported as a linear one in the same colors. Review the background.",

@@ -1,5 +1,5 @@
-// The one export engine: a checked OPF presentation to per-slide SVG and PNG, a PDF, a PPTX or an ODP through the optional peers
-// opf-render, opf-pptx and opf-odp (see peers.ts). `convert` of `@openpresentation/opf` (conversion.ts) and the CLI's
+// The one export engine: a checked OPF presentation to per-slide SVG and PNG, a PDF, a PPTX, an ODP or a KEYX through the optional peers
+// opf-render, opf-pptx, opf-odp and opf-keyx (see peers.ts). `convert` of `@openpresentation/opf` (conversion.ts) and the CLI's
 // `opf convert` run `runExport`: the command adds what is about files and flags (reading
 // the document, the located check, the output, atomic writes, the JSON report, exit codes), the function adds nothing but a check.
 //
@@ -17,18 +17,18 @@ import { resolveFontFamilies } from "../composition.js";
 import { deckNames } from "../variables.js";
 import { type SlideSelection, parseSlideSelection } from "../slide-selection.js";
 import { deckStemOr, padNumber } from "./names.js";
-import { type Diagnostic, type Drawing, type FontsHandle, ODP_PACKAGE, type OdpModule, PPTX_PACKAGE, type Peer, type PptxModule, RENDER_PACKAGE, missingPeerFrom, requirePptxOptions, templateFunction } from "./peers.js";
+import { type Diagnostic, type Drawing, type FontsHandle, KEYX_PACKAGE, type KeyxModule, ODP_PACKAGE, type OdpModule, PPTX_PACKAGE, type Peer, type PptxModule, RENDER_PACKAGE, missingPeerFrom, requirePptxOptions, templateFunction } from "./peers.js";
 import { omittedComments, pageComments } from "./page-comments.js";
 import { type Reporter, reportThrown } from "./reporter.js";
 import { type SlideToolFormat, isSlideTool } from "./slide-tool-names.js";
 import { createZip } from "./zip.js";
 
-export type ExportFormat = "svg" | "png" | "pdf" | "pptx" | "potx" | "odp" | "html" | "mp4" | SlideToolFormat;
-export const EXPORT_FORMATS: readonly ExportFormat[] = ["svg", "png", "pdf", "pptx", "potx", "odp", "html", "mp4", "marp", "slidev", "reveal"];
+export type ExportFormat = "svg" | "png" | "pdf" | "pptx" | "potx" | "odp" | "keyx" | "html" | "mp4" | SlideToolFormat;
+export const EXPORT_FORMATS: readonly ExportFormat[] = ["svg", "png", "pdf", "pptx", "potx", "odp", "keyx", "html", "mp4", "marp", "slidev", "reveal"];
 /** What opf-pptx writes: a presentation, or a template (a deck's design without its slides). */
 export const isPowerPoint = (format: string): format is "pptx" | "potx" => format === "pptx" || format === "potx";
 /** The presentation files: the whole deck in the form its own program edits, hidden slides included. A Marp, Slidev or reveal.js deck has files beside it. */
-export const isPresentationFile = (format: string): format is "pptx" | "potx" | "odp" | SlideToolFormat => isPowerPoint(format) || format === "odp" || isSlideTool(format);
+export const isPresentationFile = (format: string): format is "pptx" | "potx" | "odp" | "keyx" | SlideToolFormat => isPowerPoint(format) || format === "odp" || format === "keyx" || isSlideTool(format);
 /** The outputs that take the deck's review comments, for messages and for the check of the `comments` option. */
 export const COMMENT_FORMATS = "pptx, odp, pdf (not raster) and potx with its slides kept";
 export const takesComments = (format: string, options: { raster?: unknown; templateSlides?: unknown }): boolean =>
@@ -42,7 +42,7 @@ const NO_FONTS = { fontFiles: [], useBundledFonts: false, loadSystemFonts: false
 
 export interface ExportOptions {
 	/**
-	 * What to write. `svg` and `png` give one file per slide (or one zip), `pdf`, `pptx` and `odp` (LibreOffice Impress) one file. `html` (opf#1865) is one web page that presents
+	 * What to write. `svg` and `png` give one file per slide (or one zip), `pdf`, `pptx`, `odp` (LibreOffice Impress) and `keyx` (Keynote, beta) one file. `html` (opf#1865) is one web page that presents
 	 * the deck without a network: its slides, fonts, clips and speaker notes are inside it, and hidden slides stay reachable by a link. `mp4` is a video of the whole
 	 * deck at the times it sets, recorded with a Chrome or Edge that is installed on the computer (`OPF_BROWSER` names another one). `marp`, `slidev` and `reveal` are the deck of that
 	 * slide tool (Markdown, or a web page for reveal.js) with the pictures, clips and fonts it names as further files.
@@ -56,7 +56,7 @@ export interface ExportOptions {
 	fonts?: FontsHandle | string | readonly string[];
 	/** The catalogs the presentation's references resolve in. Omitted: core's default catalog. */
 	catalogs?: readonly Catalog[];
-	/** The slides to write, one-based: a number, numbers or a selection such as `"1,3-5"` (`parseSlideSelection`). Omitted: every slide that is not hidden. Not for `pptx` and `odp`. */
+	/** The slides to write, one-based: a number, numbers or a selection such as `"1,3-5"` (`parseSlideSelection`). Omitted: every slide that is not hidden. Not for `pptx`, `odp` and `keyx`. */
 	slides?: SlideSelection;
 	/** Write hidden slides too (`svg`, `png`, `pdf`). */
 	includeHidden?: boolean;
@@ -231,6 +231,7 @@ export interface ExportContext {
 	renderer?: Drawing;
 	pptx?: Peer<PptxModule>;
 	odp?: Peer<OdpModule>;
+	keyx?: Peer<KeyxModule>;
 	/** Absolute font file paths already listed from the `fonts` folders. */
 	userFonts?: string[];
 	/** Name options as the command line does (`--slides`, `--fonts`, `--asset-dir`) in the messages of errors the engine throws. */
@@ -304,10 +305,10 @@ export function videoOptions(options: Pick<ExportOptions, "clickSeconds" | "fps"
 
 /** The options of a call, checked against each other. Throws `invalid-option` (an OPFApiError) for a value out of range or an option that does not apply to the format. */
 export function resolveExportOptions(options: ExportOptions): ResolvedExportOptions {
-	if (!options || typeof options !== "object") throw invalid("An export needs options with a format: svg, png, pdf, pptx, odp, html, mp4, marp, slidev or reveal.");
+	if (!options || typeof options !== "object") throw invalid("An export needs options with a format: svg, png, pdf, pptx, odp, keyx, html, mp4, marp, slidev or reveal.");
 	checkRenamedOptions(options);
 	const format = oneOf("format", options.format, EXPORT_FORMATS);
-	if (!format) throw invalid("An export needs options.format: svg, png, pdf, pptx, odp, html, mp4, marp, slidev or reveal.");
+	if (!format) throw invalid("An export needs options.format: svg, png, pdf, pptx, odp, keyx, html, mp4, marp, slidev or reveal.");
 	if (options.raster !== undefined && typeof options.raster !== "boolean") throw invalid("raster must be true or false.");
 	if (options.paginate !== undefined && typeof options.paginate !== "boolean" && options.paginate !== "blocks") throw invalid('paginate must be true, false or "blocks".');
 	const charts = oneOf("charts", options.charts, ["auto", "native", "picture"] as const);
@@ -359,7 +360,7 @@ const svgSize = (svg: string) => {
 };
 const pngSize = (bytes: Uint8Array) => (bytes.length > 24 ? { width: new DataView(bytes.buffer, bytes.byteOffset).getUint32(16), height: new DataView(bytes.buffer, bytes.byteOffset).getUint32(20) } : {});
 
-const MEDIA = { svg: "image/svg+xml", png: "image/png", pdf: "application/pdf", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", potx: "application/vnd.openxmlformats-officedocument.presentationml.template", odp: "application/vnd.oasis.opendocument.presentation", zip: "application/zip", html: "text/html", mp4: "video/mp4" } as const;
+const MEDIA = { svg: "image/svg+xml", png: "image/png", pdf: "application/pdf", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", potx: "application/vnd.openxmlformats-officedocument.presentationml.template", odp: "application/vnd.oasis.opendocument.presentation", keyx: "application/zip", zip: "application/zip", html: "text/html", mp4: "video/mp4" } as const;
 
 /**
  * Draw a presentation that has already passed the format and references check (`ctx.reporter` holds that check's findings).
@@ -377,6 +378,7 @@ export async function runExport(presentation: unknown, options: ResolvedExportOp
 	const video = format === "mp4" ? await host.presenters.mp4() : undefined;
 	const pptx = isPowerPoint(format) ? (ctx.pptx ?? (await host.loadPptx())) : undefined;
 	const odp = format === "odp" ? (ctx.odp ?? (await host.loadOdp())) : undefined;
+	const keyx = format === "keyx" ? (ctx.keyx ?? (await host.loadKeyx())) : undefined;
 	const userFonts = options.fonts ? [] : (ctx.userFonts ?? (await host.listFonts(options.fontFolders, ctx.flags ? "--fonts" : "fonts")));
 
 	const resolver = host.images(options.assetDir, reporter, ctx.flags === true);
@@ -404,7 +406,7 @@ export async function runExport(presentation: unknown, options: ResolvedExportOp
 			// What the handle noted for earlier decks, and while it was choosing this deck's faces, is not what this export draws.
 			handle.registry?.clearSubstitutions?.();
 		}
-		const environment: DrawEnvironment = { reporter, catalogs, date, renderer, ...(pptx ? { pptx } : {}), ...(odp ? { odp } : {}), ...(webPage ? { webPage } : {}), ...(video ? { video } : {}), userFonts, resolver };
+		const environment: DrawEnvironment = { reporter, catalogs, date, renderer, ...(pptx ? { pptx } : {}), ...(odp ? { odp } : {}), ...(keyx ? { keyx } : {}), ...(webPage ? { webPage } : {}), ...(video ? { video } : {}), userFonts, resolver };
 		// RR-105, second line of defense: `ensure` prepares every face the deck's real-metrics composition measures (the font
 		// analysis's fixpoint), but the exporters also compose with what the analysis does not see (the PPTX exporter's own
 		// options, real image sizes, the picture sampler). When drawing fails only because one face was not prepared, that face
@@ -465,6 +467,7 @@ interface DrawEnvironment {
 	renderer: Drawing;
 	pptx?: Peer<PptxModule>;
 	odp?: Peer<OdpModule>;
+	keyx?: Peer<KeyxModule>;
 	webPage?: Presenters["html"];
 	video?: Presenters["mp4"];
 	userFonts: string[];
@@ -493,7 +496,7 @@ async function pictureTextFamily(presentation: unknown, handle: FontsHandle, cat
 
 async function drawWith(presentation: unknown, handle: FontsHandle, options: ResolvedExportOptions, ctx: ExportContext, environment: DrawEnvironment): Promise<ExportRun> {
 	const { format, scale } = options;
-	const { reporter, catalogs, date, renderer, pptx, odp, userFonts, resolver } = environment;
+	const { reporter, catalogs, date, renderer, pptx, odp, keyx, userFonts, resolver } = environment;
 	let deck: unknown = presentation;
 	// The report's font summary, and one info finding per substituted family (kept once however often the summary is built).
 	const fontSummary = (): ExportFontSummary => (reportSubstitutions(reporter, handle), {
@@ -632,20 +635,21 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 			return run({ files: [{ name: `${stem}.${format}`, type: MEDIA[format], bytes }], skippedHidden: [] });
 		}
 
-		if (format === "odp") {
-			const bytes = await (odp as NonNullable<typeof odp>).module.toOdp(deck, {
+		if (format === "odp" || format === "keyx") {
+			const save = format === "odp" ? (odp as NonNullable<typeof odp>).module.toOdp : (keyx as NonNullable<typeof keyx>).module.toKeyx;
+			const bytes = await save(deck, {
 				fonts: handle,
 				imageResolver: resolver.forSvg,
 				clipResolver: (source: string) => resolver.clip(source, { offline: options.offline }),
-				// The parts of a slide that OpenDocument has no object for are drawn by the renderer the preview uses.
+				// The parts of a slide that the format has no object for are drawn by the renderer the preview uses.
 				rasterize: async (svg: string) => new Uint8Array(await renderer.render.module.toPng(svg, { scale: 2, background: "rgba(0, 0, 0, 0)", fonts: handle })),
-				onDiagnostic: (diagnostic: Diagnostic) => reporter.add("odp", diagnostic),
+				onDiagnostic: (diagnostic: Diagnostic) => reporter.add(format, diagnostic),
 				...(options.comments ? { comments: true } : {}),
 				catalogs,
 				...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size,
 				...(date ? { date } : {}),
 			});
-			return run({ files: [{ name: `${stem}.odp`, type: MEDIA.odp, bytes }], skippedHidden: [] });
+			return run({ files: [{ name: `${stem}.${format}`, type: MEDIA[format], bytes }], skippedHidden: [] });
 		}
 
 		if (isSlideTool(format)) {
@@ -761,8 +765,9 @@ const failureOf = (error: unknown) => {
 	return { code: typeof failure?.code === "string" ? failure.code : "failed", message: failure?.message ?? String(error) };
 };
 
-export const VERSIONS = (renderer: Drawing, pptx?: Peer<PptxModule>, odp?: Peer<OdpModule>) => ({
+export const VERSIONS = (renderer: Drawing, pptx?: Peer<PptxModule>, odp?: Peer<OdpModule>, keyx?: Peer<KeyxModule>) => ({
 	renderer: { package: RENDER_PACKAGE, version: renderer.render.version },
 	...(pptx ? { pptx: { package: PPTX_PACKAGE, version: pptx.version } } : {}),
 	...(odp ? { odp: { package: ODP_PACKAGE, version: odp.version } } : {}),
+	...(keyx ? { keyx: { package: KEYX_PACKAGE, version: keyx.version } } : {}),
 });

@@ -24,6 +24,7 @@
       "!packages/render",
       "!packages/pptx",
       "!packages/odp",
+      "!packages/keyx",
       "!packages/editor",
       "!**/dist",
       "!**/node_modules"
