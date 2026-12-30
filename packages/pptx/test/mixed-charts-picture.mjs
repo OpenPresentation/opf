@@ -134,6 +134,20 @@ for (const [label, deck, expected] of [['own', own, [2, 3, 4]], ['checked', chec
   assert.deepEqual(await read(forKeynote), await read(live));
 }
 
+// 8. A ring with a slice pulled out, and an axis line of its own: Keynote draws the ring smaller and the line thin and gray. Without them the chart stays live alone.
+{
+  const share = {columns: ['Product', 'Share'], rows: [['Cloud', 46], ['Devices', 27], ['Other', 27]]}, line = value => ({category: {line: value}});
+  const pictures = async chart => {
+    const files = unzipSync(await toPptx({name: 'Form', slides: [{title: 'Form', chart}]}, {fonts, mixedCharts: 'picture', svgRasterizer: () => png}));
+    return Object.keys(files).filter(path => path.includes('opf-chart-picture')).length;
+  };
+  assert.equal(await pictures({type: 'doughnut', data: share, slices: {pulled: ['Cloud']}}), 1);
+  assert.equal(await pictures({type: 'doughnut', data: share, slices: {hole: 0.7}}), 0);
+  assert.equal(await pictures({type: 'column', data: share, axes: line({color: '#17212B', width: 3})}), 1);
+  assert.equal(await pictures({type: 'column', data: share, axes: line('none')}), 0);
+  assert.equal(await pictures({type: 'column', data: share}), 0);
+}
+
 const notes = [];
 const alone = await toPptx(structuredClone(own), {fonts, mixedCharts: 'picture', svgRasterizer: () => { throw new Error('no canvas'); }, onDiagnostic: note => notes.push(note)});
 assert.equal(notes.filter(note => note.code === 'chart-picture-unavailable').length, 3);
