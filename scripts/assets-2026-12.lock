@@ -13,6 +13,7 @@ c9a17862f818599de262904eeea7e67104a4655cf6ceaf0b8ee769334afb9bea  packages/galle
 d2ecd662690d95bf640bfa3117dffc3f53e9fddbe250e72767dc9570d11a3c7a  packages/gallery/scripts/sample-photos/worn-stone-stairs.jpg
 c0e90827a8416ce27204f6e1669823321884a5814b7c44959909b4672a601767  packages/pptx/test/fixtures/older-files/0.37.1.pptx
 0de74ebc5b51b0a11dfb5b63af3e20983b1a7f01bd536f6b02f268c7ebc5be2e  packages/pptx/test/fixtures/older-files/0.39.0.pptx
+e5ad797602713d69f1dc9928868280c06af796dfb30e609248b62d4027694e70  packages/render/wasm/raster.wasm
 586fc3770668f57dd7a539073d15cf78717678b4a0e91160546530a27fd9bf91  scripts/native-acceptance/runs/0.38.0/keynote.json
 f7711ee4a734b10c7a265e0d530dc74a08b2c300bec3f929b130b3c7a3e61309  scripts/native-acceptance/runs/0.38.1/keynote.json
 ae7c13544e3874c3070258f7f07af9565b4c6c848c21daa5e01cc25042d774fc  scripts/native-acceptance/runs/0.38.1/powerpoint.json

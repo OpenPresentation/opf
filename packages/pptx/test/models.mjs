@@ -101,6 +101,7 @@ assert.deepEqual(modelsIn((await back(without.bytes)).deck), modelsIn(views), 't
 // PowerPoint cannot put a model together while the camera moves, so the slide after one in parts has no Morph.
 const together = {...views, slides: [views.slides[2], views.slides[0], views.slides[1]]}, after = await write(together);
 assert.doesNotMatch(slideOf(after.entries, 2), /p159:morph/); assert.match(slideOf(after.entries, 3), /p159:morph/);
+assert.match(slideOf(after.entries, 1), /name="!!3D model 1"/); for (const number of [2, 3]) assert.match(slideOf(after.entries, number), /name="!!3D model 1 2"/, 'the whole model has a new name, so that a Morph of the deck fades it in');
 // Playing the model's own animation is no other animation that import would leave out.
 assert.ok(!whole.codes.includes('animation-adapted'));
 console.log('models: the native model, its moves and the way back are right.');

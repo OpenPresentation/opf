@@ -23,7 +23,7 @@ Ignored local copies use the original paths so existing relative links inside de
 | Renderer fonts and photographs | All 131 original TTFs and 63 JPEGs, plus 24 example copies. The renderer and photo packages keep their manifests, license texts and original bytes. |
 | Integration, package and script fixtures | The frozen 0.37 corpus, selected large measurements, raster images, native saves and regression data. |
 | Published gallery comparison | The 684 gallery snippets from `de1ddff`. Standalone registry checks restore this one input on first use when the workspace install was skipped. |
-| Finished records of December 2026 (second lock) | The native test summaries of releases 0.38.0 to 0.39.1, the PowerPoint files saved by earlier releases, the two video clips of the playback example and the photographs of the gallery previews. |
+| Finished records of December 2026 (second lock) | The native test summaries of releases 0.38.0 to 0.39.1, the PowerPoint files saved by earlier releases, the two video clips of the playback example, the photographs of the gallery previews, and the compiled image engine `packages/render/wasm/raster.wasm` (its sources and digest stay in Git). |
 | Historical render baselines | Previous example and template hashes. The active example and template sets and review notes remain tracked. |
 | Gallery icon sets | The existing generator recreates Lucide, Tabler, Phosphor, Material Symbols and Health Icons from the pinned npm packages. The index, notices and catalog hashes stay tracked. |
 
