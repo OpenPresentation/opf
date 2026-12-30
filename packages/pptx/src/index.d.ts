@@ -162,6 +162,7 @@ export interface ToPptxOptions {
    * rounded bars, several rings, a line over stacked columns, change brackets, or labels in boxes, with a text of their own or left out in part, an area with labels or a gap, an axis with steps below 1, stacked lines, or a stock chart. "live" (default) writes the live chart alone. "picture" also writes a picture of
    * OPF's preview of it, which Keynote shows; PowerPoint keeps showing and editing the live chart. Other apps may show either.
    * A table with icons beside words, or one that runs right to left, gets a second form too: Keynote would put the icons on the words and the table beside the slide.
+   * A text with a fraction inside a line is a picture in Keynote, which would draw the fraction at full size over the next line.
    * A radar of lines has no fill in them, which Keynote would draw.
    * Without a renderer or rasterizer the live chart stands alone (`chart-picture-unavailable`). Any other value throws `invalid-mixed-charts`.
    */

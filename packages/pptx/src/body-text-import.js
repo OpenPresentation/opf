@@ -81,6 +81,9 @@ export const joinNativeParagraphs = paragraphs => value(paragraphs.flatMap((para
   ...(index ? ['\n'] : []), ...(Array.isArray(paragraph.richText) ? paragraph.richText : [paragraph.richText ?? paragraph.text])
 ]));
 
+/** DrawingML's underline and strikethrough styles besides the plain single line (ST_TextUnderlineType, ST_TextStrikeType). */
+const LINE_VARIANTS = /^(?:words|dbl|heavy|(?:dotted|dash|dashLong|dotDash|dotDotDash|wavy)(?:Heavy)?|wavyDbl|dblStrike)$/;
+
 // FA-13: a run language that differs from the deck language comes back as TextRun.language; a run in the design's code family
 // comes back as an inline code run. `extras` is {deckLang, codeFamily} (either may be absent).
 function bodyRunStyle(properties, context, relationships, report, extras = {}) {
@@ -90,8 +93,11 @@ function bodyRunStyle(properties, context, relationships, report, extras = {}) {
     delete supported[key];
   }
   for (const [key, allowed] of [['u', ['none','sng']], ['strike', ['noStrike','sngStrike']]]) if (properties[key] !== undefined && !allowed.includes(properties[key])) {
-    report('unsupported-body-text-style', `The native ${key} variant is not represented by an OPF boolean; current text was retained.`);
-    delete supported[key];
+    // opf#2059: a double, dotted or wavy line is still a line: it comes back as the plain one OPF has.
+    const drawn = LINE_VARIANTS.test(properties[key]);
+    report('unsupported-body-text-style', drawn ? `The native ${key} variant ${properties[key]} was imported as a single plain line, the only one OPF has.`
+      : `The native ${key} variant is not represented by an OPF boolean; current text was retained.`);
+    if (drawn) supported[key] = allowed[1]; else delete supported[key];
   }
   if (properties.sz !== undefined && (!Number.isFinite(Number(properties.sz)) || Number(properties.sz) <= 0)) {
     report('unsupported-body-text-style', 'The native font size is not a positive finite value; current text was retained.');

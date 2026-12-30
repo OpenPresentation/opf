@@ -1054,6 +1054,15 @@
   min-height: 26px;
   padding: 0;
 }
+/* Choices written as words are as wide as their word and go on to a second row in a narrow panel. */
+.opf-studio-segmented.opf-studio-words {
+  display: flex;
+  flex-wrap: wrap;
+}
+.opf-studio-words > .opf-studio-segment {
+  flex: 1 0 auto;
+  padding: 0 6px;
+}
 .opf-studio-design .opf-dc-toolbar {
   margin: 0;
 }

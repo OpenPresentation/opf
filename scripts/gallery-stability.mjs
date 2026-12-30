@@ -51,6 +51,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { tar } from "./archive-tar.mjs";
 import { loadConfig, readFragments } from "./changelog-fragments.mjs";
 import { OTHER_KINDS, VISUAL_KINDS } from "./gallery-stability-fixtures.mjs";
+import { npmPacked, npmViewed } from "./package-manager.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const PACKAGE = "@openpresentation/gallery";
@@ -103,7 +104,7 @@ function run(command, args, options = {}) {
 
 /** The version the `latest` dist-tag of the gallery points at. The highest semver is the wrong answer (5.0.0 stays published). */
 export function latestVersion() {
-  const tags = JSON.parse(run("npm", ["view", PACKAGE, "dist-tags", "--json"]));
+  const tags = npmViewed(run("npm", ["view", PACKAGE, "dist-tags", "--json"]));
   const latest = tags?.latest;
   if (typeof latest !== "string") throw new Error(`${PACKAGE} has no "latest" dist-tag`);
   parseVersion(latest);
@@ -113,8 +114,7 @@ export function latestVersion() {
 /** Downloads `<PACKAGE>@<version>` and returns the unpacked package directory (`<tmp>/package`). */
 export function fetchPublished(version, tmp) {
   parseVersion(version);
-  const out = JSON.parse(run("npm", ["pack", `${PACKAGE}@${version}`, "--json", "--silent"], { cwd: tmp }));
-  const filename = out[0]?.filename;
+  const { filename } = npmPacked(run("npm", ["pack", `${PACKAGE}@${version}`, "--json", "--silent"], { cwd: tmp }));
   if (!filename) throw new Error(`npm pack ${PACKAGE}@${version} returned no tarball`);
   tar(path.join(tmp, path.basename(filename)), "-xzf", ["-C", tmp]);
   return path.join(tmp, "package");

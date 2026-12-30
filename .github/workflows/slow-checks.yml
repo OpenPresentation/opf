@@ -9,8 +9,8 @@ name: Slow checks
 # scripts/published-matrix, the parity harness or the golden corpus). A scheduled red run opens or updates one issue labeled
 # `slow-checks-red`; a green one closes it.
 #
-# The published-matrix driver is the reviewed checkout, with explicit driver/consumer provenance.
-# Its image fixture stays on the published core gitHead; installed packages remain the registry graph.
+# The published-matrix driver and its image fixture come from the published core's gitHead, with explicit driver/consumer provenance:
+# the checkout's driver may use keys and records of an unreleased version (#1266). Installed packages remain the registry graph.
 # The published-matrix and installed-parity scripts install the registry's `latest` dist-tag of each package (scripts/registry-plan.mjs;
 # they test the registry, not this commit). OPF_REGISTRY_TAG selects another tag; the `overrides` input replaces single packages.
 # macOS runs on GitHub's Intel image (macos-15-intel) for now; nightly.yml says why and how to switch back.
@@ -111,7 +111,7 @@ jobs:
           mkdir -p artifacts/published-matrix/out
           node artifacts/published-matrix/consumer/dist/consumer.js | tee artifacts/published-matrix/out/consumer.json
 
-      - name: Prepare the reviewed driver with the published core image fixture
+      - name: Prepare the driver and the image fixture of the published core
         run: |
           ref="$(node -p "require('./artifacts/published-matrix/consumer/installed.json').packages['@openpresentation/opf'].gitHead")"
           git fetch --no-tags --depth=1 origin "$ref"

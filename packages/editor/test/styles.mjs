@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { npmPacked } from "../../../scripts/package-manager.mjs";
 import { buildStyles, layerStyles, splitUnlayered, UNLAYERED_NOTE, UNLAYERED_SELECTOR } from "../scripts/build-styles.mjs";
 
 // RR-98: dist/styles.css is generated from src/styles/*.css (tokens first, then the other files alphabetically), defines the whole
@@ -203,8 +204,8 @@ assert.deepEqual(pkg.exports["./styles.layered.css"], { style: "./dist/styles.la
 assert.ok(existsSync(path.join(root, pkg.exports["./styles.layered.css"].default)));
 assert.equal(fileURLToPath(import.meta.resolve("@openpresentation/opf-editor/styles.layered.css")), layeredPath, "the package resolves its ./styles.layered.css export");
 assert.equal(fileURLToPath(import.meta.resolve("@openpresentation/opf-editor/styles.css")), built, "the package resolves its own ./styles.css export");
-const listed = JSON.parse(execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd: root, encoding: "utf8", shell: process.platform === "win32" }));
-assert.ok(listed[0].files.some((file) => file.path === "dist/styles.css"), "npm pack includes dist/styles.css");
-assert.ok(listed[0].files.some((file) => file.path === "dist/styles.layered.css"), "npm pack includes dist/styles.layered.css");
+const listed = npmPacked(execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd: root, encoding: "utf8", shell: process.platform === "win32" }));
+assert.ok(listed.files.some((file) => file.path === "dist/styles.css"), "npm pack includes dist/styles.css");
+assert.ok(listed.files.some((file) => file.path === "dist/styles.layered.css"), "npm pack includes dist/styles.layered.css");
 
 console.log("editor stylesheet checks passed");

@@ -134,10 +134,12 @@ test('resolveColorRoles: every role is a slot, and the dark background rules',()
   const light=resolveColorRoles(scheme);
   // RR-96: the border is tx1 at 20% over bg1 (scheme-derived, not a fixed slate); variant, map, accents and neutrals are covered in color-variants.test.mjs.
   const { variant, map, accents, neutrals, ...plain } = light;
-  assert.deepEqual(plain,{primary:'#2874A6',secondary:'#1B4F72',accent:'#5499C7',background:'#FAFAFA',surface:'#EEEEEE',surfaceAlt:'#D8D8D8',border:neutrals.border.hex,text:'#101010',textSecondary:'#223344',hyperlink:'#0033CC',followedHyperlink:'#660099',dark:false});
+  assert.deepEqual(plain,{primary:'#2874A6',secondary:'#1B4F72',accent:'#5499C7',background:'#FAFAFA',ground:'#FFFFFF',surface:'#EEEEEE',surfaceAlt:'#D8D8D8',border:neutrals.border.hex,text:'#101010',textSecondary:'#223344',hyperlink:'#0033CC',followedHyperlink:'#660099',dark:false});
   assert.equal(neutrals.border.hex,'#CBCBCB');
   const dark=resolveColorRoles(scheme,{background:'#0B1220'});
   assert.deepEqual([dark.background,dark.surface,dark.text,dark.textSecondary,dark.dark],['#0B1220','#223344','#FAFAFA','#EEEEEE',true]);
+  // opf#2065: a see-through background lies on the page, or on bg1 of a dark variant the design names (not of one its colors imply).
+  assert.deepEqual([dark.ground,resolveColorRoles(scheme,{variant:'dark2'}).ground,resolveColorRoles(scheme,{variant:'light2'}).ground,resolveColorRoles(scheme,{variant:'dark1',implied:true}).ground],['#FFFFFF','#223344','#FFFFFF','#FFFFFF']);
   // OPF 0.40: a scheme sets its slots only, so a role key on it changes nothing.
   const roles={primary:'#111111',secondary:'#222222',accent:'#333333',background:'#0B1220',surface:'#444444',text:'#555555',textSecondary:'#666666'};
   assert.deepEqual(resolveColorRoles({...scheme,...roles}),resolveColorRoles(scheme));
