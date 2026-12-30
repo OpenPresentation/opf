@@ -918,7 +918,7 @@
       "id": "kn-lo-video-placeholder",
       "title": "Video named by a path that is not in the deck",
       "feature": "pictures",
-      "sees": "The frame without the play mark and the file name",
+      "sees": "The frame and the play mark, without the file name",
       "workaround": null,
       "workaroundTried": null,
       "whose": "application",

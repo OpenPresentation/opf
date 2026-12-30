@@ -23,6 +23,8 @@ export interface TemplateField {
   description?: string;
   required: boolean;
   format?: string;
+  /** How the value is worked out from other variables, in place of a value that is filled in. */
+  formula?: string;
   example?: unknown;
   /** The effective value: a supplied value, else the declared one. */
   value?: unknown;

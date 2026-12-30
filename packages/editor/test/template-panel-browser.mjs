@@ -35,6 +35,7 @@ const source = {
     revenue: { type: 'number', format: '$#,##0', example: 1250000 },
     wins: { type: 'list', example: ['Faster onboarding', 'Lower churn'] },
     logo: { type: 'image', required: false },
+    monthly: { type: 'number', format: '$#,##0', formula: '{{revenue}} / 12' },
   },
   slides: [
     { id: 'cover', title: 'Review for {{client}}', subtitle: 'Revenue {{revenue}}' },
@@ -118,6 +119,9 @@ try {
   assert.equal(await dialog.locator('.opf-template-insert-section option[value="slide.number"]').count(), 1, 'the slide-scoped text values still insert');
   assert.equal(await builtins.locator('input,textarea').count(), 0);
   mark('built-in variables listed read-only');
+
+  assert.equal(await dialog.locator('[data-variable=revenue]').count(), 1);
+  assert.equal(await dialog.locator('[data-variable=monthly]').count(), 0, 'a value that is worked out is not asked for');
 
   // The preview shows examples until values are typed, then the values.
   const previewText = () => dialog.locator('.opf-template-preview svg').first().textContent();
