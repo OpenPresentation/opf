@@ -14,6 +14,7 @@
     "ids": 824569,
     "markdown": 878315,
     "marp": 911393,
+    "model-file": 7812,
     "pagination": 827922,
     "patch": 822139,
     "precompiled": 302256,
@@ -94,6 +95,10 @@
     "marp": {
       "minified": 2664848,
       "gzip": 884847
+    },
+    "model-file": {
+      "minified": 16966,
+      "gzip": 7584
     },
     "pagination": {
       "minified": 2432248,

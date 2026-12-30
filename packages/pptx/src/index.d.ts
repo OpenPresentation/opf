@@ -1,5 +1,7 @@
 import type { Catalog, Finding, Fonts, LayoutDiagnostic, UnresolvedReferenceDiagnostic } from "@openpresentation/opf";
 import type { ComposeSlideOptions, PictureLuminance } from "@openpresentation/opf/composition";
+import type { ModelValue } from "@openpresentation/opf";
+import type { ModelCamera, ModelFile } from "@openpresentation/opf/model-file";
 export declare const packageName = "@openpresentation/opf-pptx";
 
 export declare const releaseLane: Readonly<{
@@ -9,6 +11,17 @@ export declare const releaseLane: Readonly<{
   compatibilityPackage: "@openpresentation/opf";
   rendererPackage: "@openpresentation/opf-render";
 }>;
+
+/** The 3D models of a deck as `prepareModels` of `@openpresentation/opf-render` gives them (the `models` option of `toPptx`). */
+export interface PptxModels {
+  bytes(source: string): Uint8Array | undefined;
+  file(source: string): ModelFile | undefined;
+  problem(source: string): { code: string; problem: string } | undefined;
+  still(source: string, value: ModelValue, frame: { width: number; height: number }, options: { slideHeight: number; scale?: number }): { href?: string; camera: ModelCamera; apart: boolean; pins: ({ part: string; x: number; y: number; above: boolean; seen: boolean } | undefined)[]; notes: string[] } | undefined;
+}
+
+/** A 3D model that is not in PowerPoint as the deck writes it, or a label that is not drawn. */
+export interface ModelDiagnostic { code: "model-not-drawn" | "model-adapted" | "model-part-missing" | "model-label-hidden"; path: string; message: string; reason?: string }
 
 export declare const runtimePolicy: Readonly<{
   hostedServiceInCriticalPath: false;
@@ -316,7 +329,7 @@ export interface ToPptxOptions {
    */
   pictureSizes?: ComposeSlideOptions["pictureSizes"];
   /** Layout diagnostics, `media-provenance-omitted` when video data cannot be stored, and, from core's slide context, `unresolved-reference` (once per reference path) when a layout, theme, color-scheme or font-scheme reference resolves nowhere (not embedded in the document's `catalogs` and not in a registered catalog): core's engine defaults are drawn instead, and a slide whose layout resolves nowhere, like one with no layout, composes automatically. Also from core's slide context, `named-color-ignored` when a color scheme's named color holds a value it cannot take (another named color, a variable): it takes its default. None of them refuses the export unless `strictReferences` is set (`named-color-ignored` never does). */
-  onDiagnostic?: (diagnostic: LayoutDiagnostic | UnresolvedReferenceDiagnostic | MediaProvenanceDiagnostic | NativeBodyFallbackDiagnostic | NativeFragmentUnavailableDiagnostic | ChartDataUnplottableDiagnostic | ChartDataAdaptedDiagnostic | ChartMapGeodataDiagnostic | ChartMapShapesUnavailableDiagnostic | FunnelLabelContrastDiagnostic | ChartValueNotNumericDiagnostic | ChartMappingAdaptedDiagnostic | DataProvenanceOmittedDiagnostic | ContentPlaceholderDiagnostic | UnresolvedAssetDiagnostic | SvgSanitizedDiagnostic | ExportLossyDiagnostic | TypefaceReplacedDiagnostic | FontNotEmbeddedDiagnostic | VariableExampleUsedDiagnostic | DiagramShapesUnavailableDiagnostic) => void;
+  onDiagnostic?: (diagnostic: LayoutDiagnostic | UnresolvedReferenceDiagnostic | MediaProvenanceDiagnostic | NativeBodyFallbackDiagnostic | NativeFragmentUnavailableDiagnostic | ChartDataUnplottableDiagnostic | ChartDataAdaptedDiagnostic | ChartMapGeodataDiagnostic | ChartMapShapesUnavailableDiagnostic | FunnelLabelContrastDiagnostic | ChartValueNotNumericDiagnostic | ChartMappingAdaptedDiagnostic | DataProvenanceOmittedDiagnostic | ContentPlaceholderDiagnostic | UnresolvedAssetDiagnostic | SvgSanitizedDiagnostic | ExportLossyDiagnostic | TypefaceReplacedDiagnostic | FontNotEmbeddedDiagnostic | VariableExampleUsedDiagnostic | DiagramShapesUnavailableDiagnostic | ModelDiagnostic) => void;
   baseDir?: string;
   compressionLevel?: number;
   /**
@@ -324,6 +337,11 @@ export interface ToPptxOptions {
    * native PowerPoint video. Nothing, or an error, keeps the placeholder that links to it (`clip-not-embedded`). Without this option no clip is embedded.
    */
   clipResolver?: (src: string, context: { presentation: unknown; path: string }) => Uint8Array | null | undefined | Promise<Uint8Array | null | undefined>;
+  /**
+   * The deck's 3D models, read before the export: `await prepareModels(deck, { read })` of `@openpresentation/opf-render`. Each is a real 3D model in
+   * PowerPoint with its still picture for other programs. Without it a model is its `preview` or a sign with its name (`model-not-drawn`).
+   */
+  models?: PptxModels;
   imageResolver?: (src: string, context: ImageResolverContext) => ImageResolverResult | Promise<ImageResolverResult | null | undefined> | null | undefined;
   /**
    * LH-14: reads an icon's SVG file (an `asset:` reference, a relative path or an HTTPS URL the deck's icons name) for `ensureIcons`;

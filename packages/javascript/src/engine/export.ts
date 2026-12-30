@@ -548,6 +548,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 	if(deck!==presentation && handle.registry?.fontNames)await handle.ensure?.(deck,{renderOptions:{catalogs,...(date?{date}:{})}});
 	// LH-145: the picture backgrounds are measured once, after pagination (which copies a slide's design), and both engines get the same sampler.
 	const pictureLuminance = options.measurePictures === false ? undefined : await measurePictureBackgrounds(renderer, deck, resolver, catalogs, reporter);
+	const models = await readModels(renderer, deck, resolver, options.offline === true, reporter);
 	const slideCount = (deck as { slides?: unknown[] }).slides?.length ?? 0;
 	// Per-slide output and PDF skip hidden slides (the presenter's sequence) unless includeHidden; slides named with `slides`
 	// are exactly the slides written, hidden or not. The slide numbers in file names stay the document's own.
@@ -582,7 +583,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 			const pictureText = await pictureTextFamily(deck, handle, catalogs);
 			// LH-20: a pictures-only PPTX draws each slide as the PNG preview draws it: the same renderer, fonts, image resolver and date.
 			const slideRasterizer = async (picture: unknown, slide: number, size: { scale: number }) => {
-				const svg = renderer.render.module.toSvg(picture, slide, { fonts: { textMeasurement: handle.textMeasurement, embeddedFonts: [] }, imageResolver: resolver.forSvg, onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic), catalogs, ...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size, ...(date ? { date } : {}) });
+				const svg = renderer.render.module.toSvg(picture, slide, { fonts: { textMeasurement: handle.textMeasurement, embeddedFonts: [] }, imageResolver: resolver.forSvg, onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic), catalogs, ...(pictureLuminance ? { pictureLuminance } : {}), ...(models ? { models } : {}), pictureSizes: resolver.size, ...(date ? { date } : {}) });
 				return new Uint8Array(await renderer.render.module.toPng(svg, { fonts: handle, scale: size.scale, ...pictureText }));
 			};
 			const bytes = await (format === "potx" ? templateFunction(pptx as NonNullable<typeof pptx>, "toPotx") : module.toPptx)(deck, {
@@ -595,7 +596,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 				svgRasterizer: Object.assign(async (svg: string, size: { scale: number; text: boolean }) => new Uint8Array(await renderer.render.module.toPng(svg, { scale: size.scale, background: "rgba(0, 0, 0, 0)", fonts: size.text ? handle : NO_FONTS, ...pictureText })), renderer.render.module.webpToPng ? { webpToPng: renderer.render.module.webpToPng } : {}),
 				onDiagnostic: (diagnostic: Diagnostic) => reporter.add("pptx", diagnostic),
 				catalogs,
-				...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size,
+				...(pictureLuminance ? { pictureLuminance } : {}), ...(models ? { models } : {}), pictureSizes: resolver.size,
 				// opf-pptx still names its option `chartex` and its picture choice `fallback`.
 				...(options.charts ? { chartex: options.charts === "picture" ? "fallback" : options.charts } : {}),
 				...(options.diagrams ? { diagrams: options.diagrams } : {}),
@@ -642,7 +643,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 				onDiagnostic: (diagnostic: Diagnostic) => reporter.add("odp", diagnostic),
 				...(options.comments ? { comments: true } : {}),
 				catalogs,
-				...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size,
+				...(pictureLuminance ? { pictureLuminance } : {}), ...(models ? { models } : {}), pictureSizes: resolver.size,
 				...(date ? { date } : {}),
 			});
 			return run({ files: [{ name: `${stem}.odp`, type: MEDIA.odp, bytes }], skippedHidden: [] });
@@ -651,7 +652,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 		if (isSlideTool(format)) {
 			const files = await (await import("./slide-tools.js")).writeSlideTool(deck, {
 				format, stem, renderer, reporter,
-				drawing: { fonts: handle, imageResolver: resolver.forSvg, onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic), catalogs, ...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size, ...(date ? { date } : {}) },
+				drawing: { fonts: handle, imageResolver: resolver.forSvg, onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic), catalogs, ...(pictureLuminance ? { pictureLuminance } : {}), ...(models ? { models } : {}), pictureSizes: resolver.size, ...(date ? { date } : {}) },
 				clip: (source: string) => resolver.clip(source, { offline: options.offline }),
 				embedFonts: options.embedFonts !== "none",
 				...(options.revealPath === undefined ? {} : { revealPath: options.revealPath }),
@@ -667,7 +668,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 				presentation: options.paginate === true ? deck : presentation, continuation: options.paginate !== true && options.paginate !== false,
 				stem, catalogs, ...(date ? { date } : {}),
 				fonts: { textMeasurement: handle.textMeasurement, embeddedFonts: embeddedFor(handle), subsets: handle.subsets },
-				renderOptions: { imageResolver: resolver.forSvg, ...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size, onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic) },
+				renderOptions: { imageResolver: resolver.forSvg, ...(pictureLuminance ? { pictureLuminance } : {}), ...(models ? { models } : {}), pictureSizes: resolver.size, onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic) },
 				clip: (source: string) => resolver.clip(source, { offline: options.offline === true }),
 				report: (diagnostic: Diagnostic) => reporter.add(format, diagnostic),
 			};
@@ -685,7 +686,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 			imageResolver: resolver.forSvg,
 			onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic),
 			catalogs,
-			...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size,
+			...(pictureLuminance ? { pictureLuminance } : {}), ...(models ? { models } : {}), pictureSizes: resolver.size,
 			...(date ? { date } : {}),
 		};
 		const svgs: { slide: number; id: string | undefined; svg: string }[] = [];
@@ -752,6 +753,19 @@ async function measurePictureBackgrounds(renderer: Drawing, deck: unknown, resol
 		return sampler.measured ? sampler : undefined;
 	} catch (error) {
 		reporter.add("render", { code: "picture-not-measured", path: "", message: `The pictures could not be measured, so every scrim is sized for any picture: ${error instanceof Error ? error.message : String(error)}` }, "info");
+		return undefined;
+	}
+}
+
+/** The deck's 3D models, read for the still pictures (and the PowerPoint models) of every drawing; undefined for a deck without one. */
+async function readModels(renderer: Drawing, deck: unknown, resolver: DrawEnvironment["resolver"], offline: boolean, reporter: Reporter): Promise<unknown> {
+	const prepare = renderer.render.module.prepareModels;
+	if (typeof prepare !== "function") return undefined;
+	try { return await prepare.call(renderer.render.module, deck, { read: (source: string) => resolver.clip(source, { offline, what: "3D model" }) }); }
+	catch (error) {
+		const missing = missingPeerFrom(error);
+		if (missing) throw missing;
+		reporter.add("render", { code: "model-not-drawn", path: "", message: `The 3D models could not be read: ${error instanceof Error ? error.message : String(error)}` });
 		return undefined;
 	}
 }

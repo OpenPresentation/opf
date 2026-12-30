@@ -41,6 +41,7 @@ const INFO = new Set([
 	"arrangement-adapted",
 	"prepared-late",
 	"theme-file",
+	"model-adapted",
 ]);
 
 // The help shared by families of opf-pptx export and import findings, so every finding of that package says what the user can do (or that nothing is needed).
@@ -97,6 +98,11 @@ const HELP: Record<string, string> = {
 	"template-layout-simplified": "Compare a slide on this layout with the template. If the arrangement matters, edit the layout's regions under `catalogs.custom.layouts`, or use another layout of the template.",
 	"template-background-lost": "Set `design.background` on the layout to a color, a gradient or a picture if the plain background is not wanted.",
 	"template-slides-left-out": "Nothing needs to change if you only want the design. To keep the template's sample slides, import with `slides: \"keep\"`, or `--template-slides keep` on the command line.",
+	"model-not-drawn": "Keep the model as a .glb file (binary glTF, without compression) beside the deck or at a public https address. A `preview` picture stands for it where the file cannot be read.",
+	"model-adapted": "Nothing needs to change if that is fine. The message names what this output shows differently, or what the model file does not have.",
+	"model-part-missing": "Write the part's name as it is in the model file. The parts are the named objects of the file, which the program that made it lists.",
+	"model-label-hidden": "Turn the model with `view.turn`, take it apart with `apart`, or drop the label. The live model shows the label when the part comes into sight.",
+	"model-provenance-changed": "Check the slide: the model shows as it is in PowerPoint. Set the block's `model` again if it should have its labels and its camera.",
 	"clip-speed-dropped": "Nothing needs to change if normal speed is fine; otherwise change the speed of the clip file itself before the export.",
 	"clip-captions-dropped": "In PowerPoint, select the video and choose Playback, Insert Captions, then the deck's captions file.",
 	"slide-timing-dropped": "Embed the clip the slide waits for, or set `design.advance.after` to a number of seconds.",

@@ -175,7 +175,7 @@ class Writer {
   private drawnOnly(item: PageItem, nodes: readonly HtmlElement[]): boolean {
     const { field, payload } = item;
     // An equation that stands alone (one among words is set in its line).
-    if (["chart", "timeline", "shape"].includes(field) || texOf(item) !== undefined) return true;
+    if (["chart", "timeline", "shape", "model"].includes(field) || texOf(item) !== undefined) return true;
     if (field === "diagram") return !(this.host.mermaid && mermaidOf(payload.diagram));
     if (field === "embed") return !this.host.frames;
     if (field === "video") return this.source(payload.video) === undefined;

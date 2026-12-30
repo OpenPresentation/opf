@@ -102,6 +102,14 @@
       "types": "./dist/live-embeds.d.ts",
       "default": "./dist/live-embeds.js"
     },
+    "./models": {
+      "types": "./dist/models.d.ts",
+      "default": "./dist/models.js"
+    },
+    "./live-models": {
+      "types": "./dist/live-models.d.ts",
+      "default": "./dist/live-models.js"
+    },
     "./element": {
       "types": "./dist/element.d.ts",
       "default": "./dist/element.js"
@@ -179,6 +187,7 @@
     "test:player": "node test/player-unit.mjs",
     "test:player-browser": "node test/player-browser.mjs artifacts/player",
     "test:playback-browser": "node test/playback-browser.mjs",
+    "test:models-browser": "node test/models-browser.mjs",
     "test:reveals-browser": "node test/reveals-browser.mjs",
     "test:video-browser": "node test/video-browser.mjs",
     "test:web-page-browser": "node test/web-page-browser.mjs",
@@ -441,7 +450,8 @@
     "pdfjs-dist": "6.5.438",
     "playwright": "1.66.1",
     "resvg-napi": "0.15.2",
-    "sharp": "0.35.6"
+    "sharp": "0.35.6",
+    "three": "0.186.1"
   },
   "bin": {
     "opf-preview-fonts": "./dist/preview-fonts-cli.js"

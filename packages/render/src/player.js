@@ -11,7 +11,7 @@ import {
 } from "./deck-runtime.js";
 import { loadPreviewFonts } from "./preview-fonts.js";
 import { mountLiveEmbeds } from "./live-embeds.js";
-import { mountLiveClips } from "./live-clips.js";
+import { mountLiveClips, playableUrl } from "./live-clips.js";
 import { createSlideClock } from "./slide-clock.js";
 import { mountSlideTools } from "./slide-tools.js";
 import { clipLength } from "@openpresentation/opf";
@@ -378,7 +378,19 @@ class Surface {
  * `shell`: an element of the host page that is the dialog itself (the editor's presenter): the show is drawn straight into it, under the class
  * names in `names`, and the host keeps the focus, the full screen and the rest of its page. `text` replaces the words of the controls.
  */
-function mountAudience({ doc, win, container, session, embeds, shell, names = {}, text = {} }) {
+/** The bytes of a 3D model a deck names: what the host's stills were drawn from, the deck's own data, or a file a page may load. */
+async function modelBytes(source, store, prepared) {
+  const own = prepared?.bytes(source);
+  if (own) return own;
+  if (/^data:/i.test(source)) return Uint8Array.from(atob(source.slice(source.indexOf(",") + 1)), (char) => char.charCodeAt(0));
+  const url = store.address?.(source) ?? playableUrl(source, store.baseUrl);
+  if (!url) return null;
+  const response = await fetch(url, { credentials: "omit" });
+  if (!response.ok) throw new Error(`The file did not load (${response.status}).`);
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+function mountAudience({ doc, win, container, session, embeds, models, prepared, shell, names = {}, text = {} }) {
   const el = makeElement(doc);
   const host = shell ?? doc.createElement("div");
   if (!shell) host.setAttribute("data-opf-player", "");
@@ -450,21 +462,26 @@ function mountAudience({ doc, win, container, session, embeds, shell, names = {}
       // A blank screen covers the slide and stops what plays on it; the slide itself stays as it is.
       if (key === drawnKey && !change.redraw) { if (change.stepped) view.reveal(surface, change.shows); view.cover(surface); return; }
       let svg;
-      try { svg = store.svg(cursor.index, cursor.page, surface.shown); } catch (error) { settle(); view.live?.destroy(); view.clips?.destroy(); view.clips = undefined; clock.stop(); parts.slide.replaceChildren(); drawnKey = undefined; view.failed(error.message); return; }
+      try { svg = store.svg(cursor.index, cursor.page, surface.shown); } catch (error) { settle(); view.live?.destroy(); view.clips?.destroy(); view.clips = undefined; view.stage?.clear(); clock.stop(); parts.slide.replaceChildren(); drawnKey = undefined; view.failed(error.message); return; }
       parts.message.hidden = true;
       settle();
-      const leaving = drawnKey === undefined ? [] : [parts.slide.firstElementChild, view.clips?.freeze()].filter(Boolean);
+      // A 3D model that the next slide shows too stays on stage; another one leaves with its slide, as a picture.
+      const transition = change.moved && change.forward && drawnKey !== undefined && surface.blank === "none" && !reduced() && cursor.page === 0 ? store.transition(cursor.index) : undefined, moves = transition !== undefined && transition.type !== "none";
+      const carried = view.stage?.carries(svg) === true;
+      const leaving = drawnKey === undefined ? [] : [parts.slide.firstElementChild, view.clips?.freeze(), carried ? undefined : view.stage?.freeze()].filter(Boolean);
       drawnKey = key;
       tools.show(key);
       parts.erase.hidden = !tools.drawn;
       view.live?.destroy();
       view.clips?.destroy();
       clock.stop();
+      if (!carried) view.stage?.clear();
       const { width, height } = drawInto(parts.slide, svg, doc);
       view.afterClip = undefined;
       if (change.moved && view.paused) { view.paused = false; view.holds.delete("paused"); clock.release("paused"); }
       showSteps(parts.slide, revealSteps(svg), cursor.step);
       view.steps = revealSteps(svg);
+      if (carried || !moves) view.showModels();
       view.clips = mountLiveClips({
         host: parts.slide, svg: parts.slide.firstElementChild, baseUrl: store.baseUrl, ...(store.address ? { resolve: store.address } : {}), document: doc, autoplay: false,
         onstate: () => view.showPlayback(), onend: (clip) => view.clipEnded(clip), onerror: (clip, message) => session.report("clip-failed", message, clip.path),
@@ -488,9 +505,8 @@ function mountAudience({ doc, win, container, session, embeds, shell, names = {}
       if (view.drawn || shell) parts.live.textContent = change.viewChanged && !change.moved ? `${shown} view` : label;
       view.drawn = true;
       view.cover(surface);
-      const transition = change.moved && change.forward && leaving.length && surface.blank === "none" && !reduced() ? store.transition(cursor.index) : undefined;
       // Pages of one continued slide follow each other with a cut.
-      if (transition && transition.type !== "none" && cursor.page === 0) view.arrive(transition, leaving, () => view.begin(surface));
+      if (moves && leaving.length) view.arrive(transition, leaving, () => view.begin(surface));
       else view.begin(surface);
       this.renderDigits(surface);
       // The slides on both sides are drawn ahead, so a move shows at once.
@@ -498,6 +514,18 @@ function mountAudience({ doc, win, container, session, embeds, shell, names = {}
         if (session.closed || drawnKey !== key || surface.store !== store) return;
         for (const near of [cursor.peek(1), cursor.peek(-1)]) if (near) try { store.svg(near.index, near.page); } catch { /* shown (and reported) when reached */ }
       }, 20);
+    },
+    /** Bring the slide's 3D models to life over their pictures. The host's module (the `models` option) loads for the first of them. */
+    showModels() {
+      const svg = parts.slide.firstElementChild;
+      if (!models || view.gone || !svg?.querySelector("[data-opf-model]")) return;
+      if (view.stage) { view.stage.show(svg, parts.slide); return; }
+      view.bringing ??= Promise.resolve(models()).then(({ createModelStage }) => {
+        if (view.gone) return;
+        view.stage = createModelStage({ document: doc, read: (source) => modelBytes(source, view.surface.store, prepared?.()), file: (source) => prepared?.()?.file(source), reduced, onerror: (path, message) => session.report("model-failed", message, path) });
+        view.stage.hold(view.holds.size > 0);
+        view.showModels();
+      }).catch((error) => session.report("model-failed", `The 3D models are shown as pictures: ${error?.message ?? error}`));
     },
     showEnds(cursor) {
       parts.prev.setAttribute("aria-disabled", String(cursor.atStart));
@@ -511,6 +539,7 @@ function mountAudience({ doc, win, container, session, embeds, shell, names = {}
       if (shows) parts.live.textContent = wordsOf(arriving.parts);
       view.clips?.place();
       view.live?.place?.();
+      view.stage?.step();
       for (const entry of view.clips?.clips ?? []) {
         const now = shownNow(entry.area);
         if (!now && entry.playing) entry.pause();
@@ -534,8 +563,8 @@ function mountAudience({ doc, win, container, session, embeds, shell, names = {}
     },
     /** Stop, or let go on, everything that runs on the slide, for one reason among several. */
     hold(reason, held) {
-      if (held) { if (!view.holds.size) view.clips?.pause(); view.holds.add(reason); clock.hold(reason); }
-      else if (view.holds.delete(reason)) { clock.release(reason); if (!view.holds.size) view.clips?.resume(); }
+      if (held) { if (!view.holds.size) { view.clips?.pause(); view.stage?.hold(true); } view.holds.add(reason); clock.hold(reason); }
+      else if (view.holds.delete(reason)) { clock.release(reason); if (!view.holds.size) { view.clips?.resume(); view.stage?.hold(false); } }
     },
     holds: new Set(),
     /** The slide arrives over the one that leaves; its clips and clock start when it is there. */
@@ -559,6 +588,7 @@ function mountAudience({ doc, win, container, session, embeds, shell, names = {}
     /** Start the slide: its clips that play by themselves, and its clock. */
     begin(surface) {
       const still = reduced();
+      view.showModels();
       if (!still) for (const entry of view.clips.clips) if (entry.clip.play !== "click" && shownNow(entry.area)) entry.play();
       if (view.holds.size) view.clips.pause();
       view.schedule(surface, still);
@@ -686,6 +716,8 @@ function mountAudience({ doc, win, container, session, embeds, shell, names = {}
       win.cancelAnimationFrame(view.timeFrame);
       thumbs?.disconnect();
       tools.destroy();
+      view.gone = true;
+      view.stage?.destroy();
       view.live?.destroy();
       view.clips?.destroy();
       for (const node of view.previouslyInert) node.inert = false;
@@ -1083,7 +1115,7 @@ async function readSource(source, signal) {
  * Options: `fonts` (the self-hosted font root URL, or a browser fonts handle from `loadFonts`), `renderOptions` (extra `toSvg` options),
  * `startSlide` (1-based), `includeHidden`, `fullscreen` (default true), `presenterView` (open the speaker view too),
  * `role: "presenter"` (this window is the speaker view: for a second tab or window of your page), `channel` (name, or `false`
- * for no sync), `container`, `signal`, `now` (an injectable clock) and `embeds` (FR-08: `(src) => boolean`, which embedded pages
+ * for no sync), `container`, `signal`, `now` (an injectable clock), `models` (what shows 3D models live: `() => import("@openpresentation/opf-render/live-models")`; pictures by default) and `embeds` (FR-08: `(src) => boolean`, which embedded pages
  * are shown live; none by default).
  */
 export async function present(source, options = {}) {
@@ -1099,9 +1131,9 @@ export async function present(source, options = {}) {
   if (role === "audience") { shows.set(doc, session); session.addEventListener("close", () => { if (shows.get(doc) === session) shows.delete(doc); }); }
 
   // Cover the page and ask for full screen before awaiting anything: the click that called us must still count.
-  let view;
+  let view, prepared;
   if (role === "audience") {
-    view = mountAudience({ doc, win, container, session, embeds: options.embeds });
+    view = mountAudience({ doc, win, container, session, embeds: options.embeds, models: options.models, prepared: () => prepared });
     session.audienceHost = view.host;
     view.attach(options.returnFocus ?? doc.activeElement);
     if (options.fullscreen !== false) session.requestFullscreen();
@@ -1119,10 +1151,16 @@ export async function present(source, options = {}) {
     if (typeof fonts === "string") { try { fonts = await loadPreviewFonts(fonts, { signal: abort.signal }); } catch { fonts = undefined; } }
     const date = options.renderOptions?.date ?? localIsoDate();
     const continuation = options.continuation !== false, baseUrl = options.baseUrl ?? sourceUrl(source, doc);
-    store = options.store ?? createDeckStore({ document: deck, fonts, renderOptions: options.renderOptions ?? {}, date, continuation, baseUrl });
+    // The pictures of the deck's 3D models, for the first look, the overview and the speaker view.
+    if (options.models && !options.store && !options.renderOptions?.models && JSON.stringify(deck).includes('"model"')) {
+      try { prepared = await (await options.models()).prepareModels(deck, { read: (source) => modelBytes(source, { baseUrl }) }); } catch (error) { session.report("model-failed", `The 3D models are not drawn: ${error?.message ?? error}`); }
+      abort.signal.throwIfAborted?.();
+    } else prepared = options.renderOptions?.models;
+    const renderOptions = { ...options.renderOptions, ...(prepared ? { models: prepared } : {}) };
+    store = options.store ?? createDeckStore({ document: deck, fonts, renderOptions, date, continuation, baseUrl });
     try { await store.ready(abort.signal); } catch (error) {
       if (!fonts || options.store) throw error;
-      store = createDeckStore({ document: deck, renderOptions: options.renderOptions ?? {}, date, continuation, baseUrl });
+      store = createDeckStore({ document: deck, renderOptions, date, continuation, baseUrl });
     }
     abort.signal.throwIfAborted?.();
     session.name = plainText(deckNames(deck).name) || "Presentation";
@@ -1162,7 +1200,7 @@ export async function present(source, options = {}) {
  * focus, and hands it the key presses (`show.key(event)`); everything on the slide is the slideshow's own. `document` is the deck, `index` the
  * slide to open, `onclose` and `onfullscreen` the exit and the full screen buttons. Returns `{ session, key, replace, dispose }`.
  */
-export function mountShow(shell, { document: deck, index = 0, page = 0, fonts, renderOptions = {}, date, continuation = true, baseUrl, includeHidden, embeds, channel = false, names, text, onclose, onfullscreen }) {
+export function mountShow(shell, { document: deck, index = 0, page = 0, fonts, renderOptions = {}, date, continuation = true, baseUrl, includeHidden, embeds, models, channel = false, names, text, onclose, onfullscreen }) {
   const doc = shell.ownerDocument, win = doc.defaultView;
   const session = new PlayerSession({ doc, win, now: () => Date.now(), abort: undefined });
   session.shell = { onfullscreen };
@@ -1176,7 +1214,7 @@ export function mountShow(shell, { document: deck, index = 0, page = 0, fonts, r
     return cursor;
   };
   const first = store(deck), cursor = cursorOf(first, index, page);
-  const view = mountAudience({ doc, win, container: shell, session, embeds, shell, names, text });
+  const view = mountAudience({ doc, win, container: shell, session, embeds, models, prepared: () => renderOptions.models, shell, names, text });
   Object.assign(session, { name: plainText(deckNames(first.document).name) || "Presentation", duration: Number(first.document.duration), audienceHost: shell });
   session.channelName = channel === false ? "" : (channel ?? deckChannelName(first.document));
   const surface = new Surface({ role: "audience", doc, win, store: first, cursor, session, view, channelName: session.channelName });

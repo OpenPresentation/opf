@@ -17,6 +17,7 @@ The optional payload `type` can make intent explicit, but OPF should usually inf
 | `video` | `video` | A recorded clip: an asset string or an object with `src`, `preview`, `captions`, `play`, `trim`, `speed`, `loop` and `muted`. See [Video](#video-references). |
 | `views` | `views` | Two or more labelled pictures, clips or diagrams that share one frame; the viewer switches between them. See [Views](#views). |
 | `embed` | `embed` | A live web page: an https string or `{ src, title, aspectRatio, preview }`. A web presenter whose host allows the page shows it live; every other output shows a picture of it (the `preview`, else a card) linked to the page. See [Embed](#embed). |
+| `model` | `model` | A 3D model from a `.glb` file: an asset string or an object with `src`, `alt`, `view`, `spin`, `labels`, `apart` and `preview`. The viewer turns it in a web presenter and in PowerPoint; every other output shows a still picture. See [3D model](#3d-model). |
 | `chart` | `chart` | Chart object with `type` and tabular `data`. |
 | `table` | `table` | Table object with optional `columns` and required `rows`. |
 | `code` | `code` | String shorthand or `Code` object with `source`, `language`, `filename`, and `highlight`. |
@@ -107,6 +108,42 @@ An embed takes a `caption` like an image or a video, and sits in a layout region
 **For a host that presents decks.** Nothing is live by default. The editor's presenter (the workspace option `embeds`, or `createPresenter(container, { embeds })`) and the web player (`present(source, { embeds })`) take `embeds(src) => boolean`: return true for the pages you allow, by address, and each such page is shown in an iframe with `sandbox="allow-scripts allow-same-origin allow-popups allow-forms"`, `referrerpolicy="no-referrer"`, `loading="eager"`, the embed's title as its `title` and no `allow` features (camera, microphone and location stay off). A page whose address has the presenting page's own origin is never shown live, whatever `embeds` returns: a sandbox that allows scripts and its own origin does not contain a page of the host's own origin, so it is drawn in the static form. A click on a live frame never changes the slide, the slide keys keep working while the frame does not have focus, and Tab enters a frame only after a click on it. The MCP viewer never shows a live frame, and the deck holds no sandbox policy: which pages are shown live is the host's list, not the author's.
 
 **Choosing one.** Use `embed` for a page people will use during the talk and a picture of it everywhere else; a `video` for a recording (it plays a file, never a page); a link in a text run for a page you only point to. Put the address in `src` and keep secrets out of it: `opf/embed-credentials` warns when it carries a user name and password or a query parameter named like a secret (`key`, `token`, `secret`, `password`, `sig`, `signature`, `auth`), because anyone with the deck can read it.
+
+## 3D model
+
+A `model` is a 3D model from a file. It is a string (the file) or an object:
+
+```json
+{
+  "title": "What is inside",
+  "model": {
+    "src": "./media/speaker.glb",
+    "alt": "A portable speaker, taken apart",
+    "view": { "turn": 36, "tilt": 14 },
+    "labels": { "Battery": "20-hour battery", "Grille": "Steel grille" },
+    "apart": "click"
+  }
+}
+```
+
+- **`src`** is a `.glb` file (binary glTF 2.0): a path relative to the OPF file, an https address or an `asset:` reference. Another 3D file is the warning `opf/model-file-type`. Files with Draco, Meshopt or Basis compression are not read.
+- **`view`** is where the camera stands. `turn` goes around the model (0 is its front, 90 its right side), `tilt` above it, `zoom` 2 shows it twice as large, and `at` names the part it looks at. At zoom 1 the whole model fits its frame from every side.
+- **`labels`** pin a name to a part, by the part's name in the file. The label stays on the part as the model turns.
+- **`apart`** takes the model apart with the animation named `apart` in the file: `"auto"` when the slide starts, `"click"` when the viewer asks. No other animation of the file is played.
+- **`spin`** turns the model slowly until the viewer takes hold of it. It stays still for a viewer who asks for less motion.
+- **`preview`** is a picture to show instead wherever the model is not live.
+
+**The camera moves by itself between slides.** When two slides in a row show the same file from different views, the camera flies from one to the other. Nothing has to be set.
+
+**What each output shows.**
+
+| Output | Shows |
+| --- | --- |
+| Web page (`opf convert deck.opf.json deck.html`), the web player and the editor's presenter with `models` | The live model: drag, pinch or arrow keys turn it, Ctrl and the wheel zoom, and buttons take it apart and reset the view. |
+| PowerPoint | A real 3D model that turns by hand, with Morph between two slides that share it (not after a slide that took it apart: PowerPoint would put it together with a jump) and the labels as shapes. `apart` plays when each part has a bone of its own in the file; otherwise the slide has a picture of the parts. `spin` is not written. Older programs show the still picture. |
+| PDF, PNG, SVG, `.odp`, the editor's canvas and thumbnails | A still picture drawn from the file, from the same side and with the same light. It shows the model taken apart when `apart` is set. A label whose part is out of sight is left out and reported (`model-label-hidden`). |
+
+Without the file, the `preview` or a sign with the model's name stands there (`model-not-drawn`). PowerPoint files come back with the model as it was written, and with what was changed in PowerPoint: the side it is seen from, the words of a label and the description.
 
 ## List versus bullets
 
@@ -418,7 +455,7 @@ Core 0.6.0 adds `layoutTable` from `@openpresentation/opf/composition`. It measu
 
 ## Captions
 
-An `image`, `chart`, `table`, `video`, `embed` or `diagram` payload takes a `caption`: a string, `TextRun[]`, or `{ "text", "position": "below" | "above", "align": "start" | "center" | "end" }` (defaults `below`, `start`). It sits beside the payload field on a block, or on the slide root when the root holds exactly one of those payloads; anywhere else it is a `caption-unsupported-payload` error.
+An `image`, `chart`, `table`, `video`, `embed`, `model` or `diagram` payload takes a `caption`: a string, `TextRun[]`, or `{ "text", "position": "below" | "above", "align": "start" | "center" | "end" }` (defaults `below`, `start`). It sits beside the payload field on a block, or on the slide root when the root holds exactly one of those payloads; anywhere else it is a `caption-unsupported-payload` error.
 
 ```json
 {

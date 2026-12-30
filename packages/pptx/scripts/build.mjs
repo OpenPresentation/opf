@@ -16,6 +16,7 @@ await copyFile(new URL('src/card-provenance.js', root), new URL('card-provenance
 await copyFile(new URL('src/surface-provenance.js', root), new URL('surface-provenance.js', dist));
 await copyFile(new URL('src/embed-provenance.js', root), new URL('embed-provenance.js', dist));
 await copyFile(new URL('src/playback-parts.js', root), new URL('playback-parts.js', dist));
+await copyFile(new URL('src/model-parts.js', root), new URL('model-parts.js', dist));
 await copyFile(new URL('src/comments.js', root), new URL('comments.js', dist));
 await copyFile(new URL('src/locks.js', root), new URL('locks.js', dist));
 await copyFile(new URL('src/morph.js', root), new URL('morph.js', dist));

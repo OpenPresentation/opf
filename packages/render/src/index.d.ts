@@ -1,3 +1,4 @@
+import type { PreparedModels } from "./models.js";
 import type { RenderFonts, ScriptFonts } from "./fonts.js";
 import type { Catalog, Finding, SlideSelection, UnresolvedReferenceDiagnostic } from "@openpresentation/opf";
 export type { SlideSelection } from "@openpresentation/opf";
@@ -137,6 +138,11 @@ export interface ToSvgOptions {
    * the same function to the PPTX export.
    */
   pictureSizes?: PictureSizes;
+  /**
+   * The deck's 3D models, read before the drawing (`await prepareModels(deck, { read })`): each `model` block is drawn as a still picture with
+   * its labels. Without it a model shows its `preview`, or a sign with its name.
+   */
+  models?: PreparedModels;
   strictAssets?: boolean;
   imageResolver?: (src: string | undefined, context: { asset: unknown; path: string }) => string | null | undefined;
   /**
@@ -429,3 +435,6 @@ export declare function toPng(source: string, options?: ToPngOptions): Promise<U
 /** One PDF (RR-73), a page per slide: of a deck drawn with `toSvg` (every slide, or a selection: `toPdf(deck, "2-4")`), or of SVG slides. */
 export declare function toPdf(source: unknown, options?: ToPdfOptions): Promise<Uint8Array>;
 export declare function toPdf(deck: unknown, slides: SlideSelection, options?: ToPdfOptions): Promise<Uint8Array>;
+
+export { prepareModels } from "./models.js";
+export type { ModelPin, ModelStill, PreparedModels, PrepareModelsOptions } from "./models.js";

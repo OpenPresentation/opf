@@ -1,6 +1,7 @@
 import { annotationText } from './annotations.js';
 import { viewsOf } from './playback.js';
 import { embedValue } from './embed.js';
+import { modelValue } from './model.js';
 import { catalogKinds, checkCatalogsOption, type CatalogOptions } from './catalog-refs.js';
 import { imageBackground, resolveCanvasDimensions, resolveFontFamilies } from './composition.js';
 import { resolveDesignRecords } from './design-records.js';
@@ -242,7 +243,7 @@ export interface StatsOptions extends CatalogOptions {
 }
 
 const DEFAULT_WORDS_PER_MINUTE = 130;
-const KIND_ORDER = ['text', 'list', 'bullets', 'quote', 'metric', 'code', 'timeline', 'diagram', 'math', 'chart', 'table', 'image', 'video', 'views', 'embed'] as const;
+const KIND_ORDER = ['text', 'list', 'bullets', 'quote', 'metric', 'code', 'timeline', 'diagram', 'math', 'chart', 'table', 'image', 'video', 'views', 'embed', 'model'] as const;
 const FURNITURE_FIELDS = ['image', 'text', 'socials', 'date'] as const;
 const ZONES = ['start', 'center', 'end'] as const;
 
@@ -505,7 +506,7 @@ function compute(presentation: unknown, options: StatsOptions): PresentationStat
   const datasetUse = new Map<string, number>();
 
   // ---- slides --------------------------------------------------------------------------------
-  const payloadCounts = { text: 0, list: 0, bullets: 0, quote: 0, metric: 0, code: 0, timeline: 0, diagram: 0, math: 0, chart: 0, table: 0, image: 0, video: 0, views: 0, embed: 0, blocks: 0, cells: 0, groups: 0, maxDepth: 0 };
+  const payloadCounts = { text: 0, list: 0, bullets: 0, quote: 0, metric: 0, code: 0, timeline: 0, diagram: 0, math: 0, chart: 0, table: 0, image: 0, video: 0, views: 0, embed: 0, model: 0, blocks: 0, cells: 0, groups: 0, maxDepth: 0 };
   const layouts = new Map<string, number>(), chartTypes = new Map<string, number>(), extensions = new Set<string>();
   const chartData = { inline: 0, dataset: 0, withDatasource: 0 };
   const tableItems: TableFact[] = [];
@@ -562,6 +563,7 @@ function compute(presentation: unknown, options: StatsOptions): PresentationStat
         if (view.kind === 'video') { useAsset(view.value); images.videos++; clipPreview(view.value); }
       }
       if (node.embed !== undefined) { const preview = embedValue(node.embed)?.preview; if (preview !== undefined) useAsset(preview); }
+      if (node.model !== undefined) { useAsset(node.model); const preview = modelValue(node.model)?.preview; if (preview !== undefined) useAsset(preview); }
       if (isRecord(node.chart)) {
         chartTotal++; slideCharts++;
         bump(chartTypes, str(node.chart.type) ?? 'unknown');

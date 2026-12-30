@@ -153,6 +153,8 @@ This intentionally tightens the previous host-dependent `Date` parsing contract.
 
 With `clipResolver(src, context)`, a `video` payload whose MP4 bytes the host supplies exports as a native PowerPoint video that plays from inside the file, with its preview picture, trim, loop and mute. `design.advance` and `design.transition` export as PowerPoint's own slide timing and transitions. A `morph` names the objects two slides share so that PowerPoint pairs them, with a fade beside it for versions before 2019. `opf convert` and `convert` supply the clips of a deck themselves.
 
+With `models` (`await prepareModels(deck, { read })` of `@openpresentation/opf-render`), a `model` payload exports as a real PowerPoint 3D model with its still picture for other programs, Morph between two slides that show the same file, the animation that takes it apart, and its labels as shapes. Import gives the block back with the side, labels and description it now has. `opf convert` and `convert` read the models of a deck themselves.
+
 A clip without bytes (no `clipResolver`, a file that cannot be read, or a YouTube or Vimeo page) exports as editable placeholder shapes, a play badge and a caption. When its resolved source is HTTP(S), these link to the source; a local source remains a captioned reference. This package never downloads a clip itself.
 
 PowerPoint ignores the first click on a slide that has both a clip that starts by itself and a timed advance; the second click moves on, and the time still works. A slide made in PowerPoint does the same (measured in PowerPoint for Windows, build 20625).

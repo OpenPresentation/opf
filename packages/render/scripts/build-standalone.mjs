@@ -29,7 +29,7 @@ function asciiCode(code) {
 }
 
 /** The npm packages whose code is in the bundle, by name, with their directories: the ones esbuild read, and the ones core's own build inlined. */
-async function bundledPackages(metafile, cwd) {
+export async function bundledPackages(metafile, cwd) {
 	const found = new Map();
 	const [output] = Object.values(metafile.outputs);
 	for (const [input, { bytesInOutput }] of Object.entries(output.inputs)) {
@@ -49,7 +49,7 @@ async function bundledPackages(metafile, cwd) {
 }
 
 /** The license text of every bundled package, as one comment for the end of the file. A package without a license file stops the build. */
-async function licenseNotices(packages) {
+export async function licenseNotices(packages) {
 	const notices = [];
 	for (const [name, directory] of packages) {
 		const file = (await readdir(directory)).find((entry) => /^licen[sc]e(\.|$)/i.test(entry));

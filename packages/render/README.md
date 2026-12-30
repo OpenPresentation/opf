@@ -320,6 +320,17 @@ Complex scripts in raster output: resvg draws a HarfBuzz cluster with the advanc
 
 `toVideo(deck, { fonts, mediaResolver, clickSeconds })` from `/video-node` returns the bytes of an MP4 (H.264, with AAC or Opus sound), recorded without a window in a Chrome, Edge or Chromium on the computer (`OPF_BROWSER`, or `browser`, names one). Slides, clips, captions and transitions follow the times the deck sets. A slide that waits for a click needs `clickSeconds`; without it the recording rejects with `slide-length`. In a page, `planVideo(deck)` and `recordVideo(plan)` from `/video` do the same with that browser's own encoders.
 
+**3D models.** `toSvg` draws a `model` from the files that `prepareModels` read, so read them first and pass them on. The same object is the `models` option of `toPptx` and `toOdp`.
+
+```js
+import { prepareModels, toSvg } from "@openpresentation/opf-render";
+
+const models = await prepareModels(deck, { read: (source) => readFile(path.join(folder, source)) });
+const svgs = toSvg(deck, { fonts, models });
+```
+
+`prepareModels` returns undefined for a deck without a model and loads nothing then. In a page, `/export-browser` has the same function. `present(deck, { models: () => import("@openpresentation/opf-render/live-models") })` shows the models live; that module holds a part of three.js (MIT) and loads with the first model.
+
 `opf convert deck.opf.json deck.html`, `deck.mp4` and `deck.zip --to html` use these functions and supply the files.
 
 ## Browser preview and fonts

@@ -30,6 +30,7 @@ import {
   resolveVariables,
   validate,
   assetSource, clipValue,
+  MODEL_LABEL, modelValue, placeModelLabels,
   morphKey,
   revealPlace,
   slideMorph,
@@ -98,6 +99,7 @@ const ROOT_PAYLOAD_FIELDS = [
   "bullets",
   "image",
   "video",
+  "model",
   "embed",
   "chart",
   "table",
@@ -113,6 +115,7 @@ const FIELD_TYPE = Object.freeze({
   bullets: "list",
   image: "image",
   video: "video",
+  model: "model",
   embed: "embed",
   chart: "chart",
   table: "table",
@@ -1497,6 +1500,8 @@ function renderPayload(item, box, bound, options) {
       return renderShapeBlock(item, shapeHelpers(item, bound, options)) + (item.shapeIcon ? iconSvg(item.shapeIcon, options) : "");
     case "video":
       return renderMedia(item, box, bound, options);
+    case "model":
+      return renderModel(item, box, bound, options);
     case "embed":
       return renderEmbed(item, box, bound, options);
     case "code":
@@ -1905,7 +1910,7 @@ function mediaAsset(value, assets) {
 
 function renderMedia(item, box, bound, options) {
   const asset = mediaAsset(item.value, bound.assets);
-  const clip = clipValue(item.value), preview = clipPreview(clip, item, bound, options);
+  const clip = clipValue(item.value), preview = previewSource(clip, item, bound, options);
   // opf#1865: what a presenter needs to play the clip over this drawing. Only a live page gets it: an exported SVG plays nothing.
   const live = options.live === true && clip ? { "data-opf-video": item.path, "data-opf-video-clip": JSON.stringify({ ...clip, src: assetSource({ assets: bound.assets }, clip.src),
     ...(typeof clip.captions === "string" ? { captions: assetSource({ assets: bound.assets }, clip.captions) } : {}), title: asset.title, alt: asset.alt, fill: bound.design.colors.surface }) } : {};
@@ -1957,16 +1962,82 @@ function renderMedia(item, box, bound, options) {
   return tag("g", { ...traceAttrs(options, item.path), ...live }, children.join("\n"));
 }
 
-// The drawable source of a clip's `preview`, or undefined (reported once) so the media placeholder is drawn instead.
-function clipPreview(clip, item, bound, options) {
-  if (clip?.preview === undefined) return undefined;
-  const resolved = resolveImageSource({ value: clip.preview, path: item.path }, bound, options);
+// The drawable source of a clip's or a model's `preview`, or undefined (reported once) so the media placeholder (a model's own still picture) is drawn.
+function previewSource(content, item, bound, options, kind = "video", instead = "the preview draws the video placeholder instead") {
+  if (content?.preview === undefined) return undefined;
+  const resolved = resolveImageSource({ value: content.preview, path: item.path }, bound, options), name = kind === "video" ? "Video" : "3D model";
   if (resolved.drawable) return resolved.source;
   const reason = resolved.missingReference ? "missing-reference" : "unsupported-source";
-  const message = unresolvedImageMessage("Video preview", clip.preview, resolved.missingReference, "the preview draws the video placeholder instead");
+  const message = unresolvedImageMessage(`${name} preview`, content.preview, resolved.missingReference, instead);
   if (options.strictAssets) throw new OPFRenderError("unresolved-asset", message, { path: `${item.path}.preview`, reason });
-  reportDiagnostic({ code: "unresolved-asset", path: `${item.path}.preview`, message, reason, source: clip.preview, assetId: resolved.missingReference, description: clip.title ?? clip.alt ?? "Video", placeholder: "video" }, options);
+  reportDiagnostic({ code: "unresolved-asset", path: `${item.path}.preview`, message, reason, source: content.preview, assetId: resolved.missingReference, description: content.title ?? content.alt ?? name, placeholder: kind }, options);
   return undefined;
+}
+
+// A 3D model: the author's `preview`, or the still picture `options.models` (prepareModels, ./models.js) draws from the file, with the names pinned
+// to its parts as text of the slide. A live page (`options.live`) gets what live-models.js needs to put the turning model over it: the value, the
+// frame, and every label, those out of sight too.
+function renderModel(item, box, bound, options) {
+  const value = modelValue(item.value);
+  if (!value) return "";
+  const live = options.live === true, source = assetSource({ assets: bound.assets }, value.src), asset = mediaAsset(item.value, bound.assets), { width, height } = bound.design.dimensions, scale = Math.min(width, height) / 720;
+  const name = asset.alt ?? asset.title ?? "3D model", trace = traceAttrs(options, item.path);
+  const preview = previewSource(value, item, bound, options, "model", "a still picture of the model is drawn instead");
+  const still = options.models?.still(source, value, box, { slideHeight: height, scale, picture: preview === undefined });
+  if (still && !live) for (const note of still.notes) reportDiagnostic({ code: "model-adapted", path: item.path, message: note, reason: note }, options);
+  const labels = value.labels.length && (preview === undefined || live) ? renderModelLabels(value, still, box, bound, options, item, scale) : "";
+  const href = preview ?? still?.href, picture = [];
+  if (href !== undefined) picture.push(tag("image", { href, x: box.x, y: box.y, width: box.width, height: box.height, preserveAspectRatio: preview === undefined ? "none" : "xMidYMid meet", ...(name === "" ? HIDDEN : { role: "img", "aria-label": name }), ...trace }));
+  else {
+    const problem = options.models?.problem(source) ?? { code: "model-missing", problem: "The drawing was given no 3D files (the `models` option, from prepareModels)." };
+    const message = `The 3D model "${source.startsWith("data:") ? "data:..." : source}" is not drawn; its place shows a sign. ${problem.problem}`;
+    if (options.strictAssets) throw new OPFRenderError("unresolved-asset", message, { path: item.path, reason: problem.code });
+    if (!live) reportDiagnostic({ code: "model-not-drawn", path: item.path, message, reason: problem.code, source: value.src }, options);
+    picture.push(renderModelSign(name, box, bound, options, item, scale));
+  }
+  if (!live) return picture.join("\n") + labels;
+  const data = { ...value, src: source, slideHeight: height, scale, name };
+  return tag("g", { "data-opf-model": item.path, "data-opf-model-value": JSON.stringify(data) }, [
+    tag("g", { "data-opf-model-still": "true" }, picture.join("\n")),
+    tag("g", { "data-opf-model-labels": "true" }, labels),
+    tag("rect", { ...HIDDEN, "data-opf-model-area": "true", x: box.x, y: box.y, width: box.width, height: box.height, fill: "none", "pointer-events": "all" }),
+  ].join("\n"));
+}
+
+// The names of a model's parts: a line from the part to a card with the text. A part out of sight has none in a still picture (reported).
+function renderModelLabels(value, still, box, bound, options, item, scale) {
+  const live = options.live === true, size = MODEL_LABEL.fontSize * scale, { colors, roles } = bound.design;
+  const style = resolveTextStyle({ fontFamily: bound.design.fonts.body, fontWeight: 600, path: item.path }, options.textMeasurement), measure = textWidthMeasurer(style, options.textMeasurement);
+  const wanted = value.labels.flatMap((label, index) => {
+    const pin = still?.pins[index], path = `${item.path}.labels.${label.part}`;
+    if (!live && !pin) { reportDiagnostic({ code: "model-part-missing", path, message: `The model has no part named '${label.part}', so its label '${label.text}' is not drawn.`, reason: "missing" }, options); return []; }
+    if (!live && !pin.seen) { reportDiagnostic({ code: "model-label-hidden", path, message: `The part '${label.part}' is behind others from this side, so its label '${label.text}' is not drawn in the still picture. Turn the model, take it apart, or drop the label.`, reason: "hidden" }, options); return []; }
+    return [{ ...label, path, shown: Boolean(pin?.seen), above: pin?.above ?? index % 2 === 0, x: box.x + (pin?.x ?? box.width / 2), y: box.y + (pin?.y ?? box.height / 2), textWidth: Math.min(measure(label.text, size), box.width * 0.8) }];
+  });
+  // Only labels in sight push each other aside.
+  const shown = wanted.filter((label) => label.shown), places = new Map(placeModelLabels(shown, box, scale).map((place, index) => [shown[index], place]));
+  const card = roles.neutrals.card.hex, line = colors.mutedText, n = stableNumber;
+  return wanted.map((label) => {
+    const place = places.get(label) ?? placeModelLabels([label], box, scale)[0];
+    const parts = [
+      tag("line", { ...HIDDEN, x1: n(place.line.x1), y1: n(place.line.y1), x2: n(place.line.x2), y2: n(place.line.y2), stroke: line, "stroke-width": n(1.5 * scale) }),
+      tag("circle", { ...HIDDEN, cx: n(place.line.x2), cy: n(place.line.y2), r: n(MODEL_LABEL.dot * scale), fill: line, stroke: card, "stroke-width": n(1.5 * scale) }),
+      tag("rect", { ...HIDDEN, x: n(place.x), y: n(place.y), width: n(place.width), height: n(place.height), rx: n(place.height / 2), fill: card, stroke: roles.neutrals.cardBorder.hex, "stroke-width": n(scale) }),
+      renderTextBox(label.text, { x: place.x + MODEL_LABEL.padding * scale, y: place.y, width: place.width - MODEL_LABEL.padding * 2 * scale + 1, height: place.height }, bound, { path: label.path, fontSize: MODEL_LABEL.fontSize, fontFamily: bound.design.fonts.body, fontWeight: 600, fill: textColorForFill(card, colors.text), options, align: "center", verticalAlign: "middle" }),
+    ];
+    return live ? tag("g", { "data-opf-model-label": label.part, "data-width": n(place.width), ...(label.shown ? {} : { visibility: "hidden" }) }, parts.join("\n")) : parts.join("\n");
+  }).join("\n");
+}
+
+// What stands in a model's place when it cannot be drawn: a cube and the model's name.
+function renderModelSign(name, box, bound, options, item, scale) {
+  const { colors, roles } = bound.design, r = Math.min(40 * scale, box.width / 5, box.height / 5), x = box.x + box.width / 2, y = box.y + box.height / 2 - r * 0.5, w = r * 0.866, n = stableNumber;
+  const side = (points) => `M ${points.map(([a, b]) => `${n(x + a)} ${n(y + b)}`).join(" L ")} Z`;
+  return tag("g", { role: "img", "aria-label": name || "3D model" }, [
+    tag("rect", { ...HIDDEN, x: box.x, y: box.y, width: box.width, height: box.height, fill: colors.surface, stroke: colors.border, "stroke-width": 1, ...traceAttrs(options, item.path) }),
+    tag("path", { ...HIDDEN, d: [side([[0, -r], [w, -r / 2], [0, 0], [-w, -r / 2]]), side([[-w, -r / 2], [0, 0], [0, r], [-w, r / 2]]), side([[w, -r / 2], [w, r / 2], [0, r], [0, 0]])].join(" "), fill: "none", stroke: colors.primary, "stroke-width": n(2.5 * scale), "stroke-linejoin": "round" }),
+    renderTextBox(name || "3D model", { x: box.x + box.width * 0.05, y: y + r + 16 * scale, width: box.width * 0.9, height: Math.max(1, box.y + box.height - (y + r + 16 * scale)) }, bound, { path: item.path, fontSize: 18, fontFamily: bound.design.fonts.body, fontWeight: 600, fill: textColorForFill(colors.surface, colors.mutedText), options, align: "center" }),
+  ].join("\n"));
 }
 
 // FR-08: an embed is drawn as its static form, wherever the page is not shown live: the `preview` picture whole (contain) on the scheme's

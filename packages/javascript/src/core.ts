@@ -195,6 +195,9 @@ export { collectSlideLinks, rewriteSlideLinks, slideLink, slideLinkId } from './
 // FR-08: the embed content kind's shared readings, and the one test for a credential in a web address.
 export { EMBED_DEFAULT_ASPECT, embedAspect, embedSite, embedTitle, embedValue } from './embed.js';
 export type { EmbedValue } from './embed.js';
+// The 3D model content kind's shared readings; the file itself is read by the `./model-file` entry.
+export { MODEL_DEFAULT_VIEW, MODEL_LABEL, modelValue, placeModelLabels } from './model.js';
+export type { ModelLabelInput, ModelLabelPlace, ModelValue, ModelViewValue } from './model.js';
 // opf#1865: views, clips and slide timing, read the same way by every engine.
 export { MATH_MAX_LENGTH, mathToMathML, mathToText, parseMath } from './math.js';
 export type { MathIssue, MathNode, ParsedMath } from './math.js';

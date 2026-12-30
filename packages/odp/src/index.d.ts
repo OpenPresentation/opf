@@ -77,6 +77,8 @@ export interface ToOdpOptions {
   date?: string;
   /** The sampler `measurePictures` of opf-render returns, so that a picture background gets the scrim its own colors need. */
   pictureLuminance?: (src: string) => unknown;
+  /** The deck's 3D models, read before the export (`prepareModels` of opf-render): each is saved as its still picture with its labels. */
+  models?: unknown;
   /** The size of a picture by its address, for layouts that follow it. */
   pictureSizes?: (src: string) => { width: number; height: number } | undefined;
   /** Refuse a picture that cannot be read, instead of drawing its placeholder. */

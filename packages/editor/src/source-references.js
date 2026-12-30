@@ -13,7 +13,7 @@ import { listBuiltinVariables } from "@openpresentation/opf";
  * names whose description contains one of the phrases. `item`: the field is a list (or a string or a list) and every entry is a reference.
  */
 export const REFERENCE_RULES = Object.freeze([
-  { kind: "asset", definitions: ["Asset", "LogoSource", "ImageSource", "PlainImage", "Picture", "OverlayImage", "SurfaceImage", "BackgroundImage", "ImagePayload", "VideoPayload"], keys: ["src", "logo", "watermark"], phrases: ["asset:<id>", "or Asset"] },
+  { kind: "asset", definitions: ["Asset", "LogoSource", "ImageSource", "PlainImage", "Picture", "OverlayImage", "SurfaceImage", "BackgroundImage", "ImagePayload", "VideoPayload", "ModelPayload"], keys: ["src", "logo", "watermark"], phrases: ["asset:<id>", "or Asset"] },
   { kind: "dataset", definitions: ["DatasetId"], keys: [], phrases: [] },
   // FR-04: a string `datasource` of a dataset or of inline chart data is the id of an entry of the root `datasources`.
   { kind: "datasource", definitions: ["DataSourceId", "DataSourceChoice"], keys: [], phrases: [] },
@@ -214,7 +214,7 @@ export function flatRegions(record) {
 }
 
 // The slide key that holds content of a kind a region accepts.
-const PAYLOAD_KEYS = { text: "text", list: "list", image: "image", video: "video", chart: "chart", table: "table", quote: "quote", code: "code", diagram: "diagram", metric: "metric", timeline: "timeline" };
+const PAYLOAD_KEYS = { text: "text", list: "list", image: "image", video: "video", model: "model", chart: "chart", table: "table", quote: "quote", code: "code", diagram: "diagram", metric: "metric", timeline: "timeline" };
 
 /**
  * The slide keys a layout's regions call for, in region order: a region named like a slide key (`title`, `list`) calls for that key; any other region

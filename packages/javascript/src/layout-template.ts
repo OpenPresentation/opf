@@ -11,14 +11,14 @@ import {isArrangement,isRegionArrangement,isSequenceArrangement,type Arrangement
  */
 
 /** The content kinds a region can accept: the body content kinds and `group` for a content group. */
-export const REGION_KINDS = ['text', 'list', 'image', 'video', 'embed', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'shape', 'group'] as const;
+export const REGION_KINDS = ['text', 'list', 'image', 'video', 'embed', 'model', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'shape', 'group'] as const;
 export type RegionKind = typeof REGION_KINDS[number];
 /**
  * A kind a region accepts because it accepts another (FR-08): an embed sits where a video would, so a region that lists `video` takes an embed
  * and no layout record has to list `embed`. Everything that asks "does this region take this kind" reads this one table (`kindAccepted`).
  * A record may still list the implied kind itself; no default layout does.
  */
-export const IMPLIED_REGION_KINDS: Readonly<Record<string, RegionKind>> = Object.freeze({ embed: 'video' });
+export const IMPLIED_REGION_KINDS: Readonly<Record<string, RegionKind>> = Object.freeze({ embed: 'video', model: 'video' });
 /** Whether a region that lists `accepts` takes content of `kind`: it lists the kind, or the kind it is implied by (`IMPLIED_REGION_KINDS`). */
 export function kindAccepted(accepts: readonly string[], kind: string): boolean {
   const implied = IMPLIED_REGION_KINDS[kind];
@@ -571,7 +571,7 @@ export function titleBesideTemplate(plan: LayoutTemplate, share: number = TITLE_
 }
 
 /** The kinds that fill the cell they get; every other kind has a height of its own. */
-export const FILLING_KINDS: ReadonlySet<string> = new Set(['image', 'video', 'embed', 'chart', 'diagram', 'shape', 'group']);
+export const FILLING_KINDS: ReadonlySet<string> = new Set(['image', 'video', 'embed', 'model', 'chart', 'diagram', 'shape', 'group']);
 
 /**
  * OPF 0.38.2: the record as a slide taller than it is wide composes it. What a record sets side by side (a split of `direction: "row"`, a

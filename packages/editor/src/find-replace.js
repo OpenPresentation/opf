@@ -127,6 +127,10 @@ function payloadFields(fields, state, base, payload, prefix = "") {
   }
   if (isObject(payload.image)) field(fields, state, at("image", "alt"), payload.image.alt, `${prefix}Image alt text`, "alt");
   if (isObject(payload.video)) field(fields, state, at("video", "alt"), payload.video.alt, `${prefix}Video alt text`, "alt");
+  if (isObject(payload.model)) {
+    field(fields, state, at("model", "alt"), payload.model.alt, `${prefix}3D model alt text`, "alt");
+    for (const [part, text] of Object.entries(isObject(payload.model.labels) ? payload.model.labels : {})) field(fields, state, at("model", "labels", part), text, `${prefix}3D model label ${part}`);
+  }
   if (Array.isArray(payload.views)) payload.views.forEach((view, index) => {
     if (!isObject(view)) return;
     field(fields, state, at("views", String(index), "label"), view.label, `${prefix}View ${index + 1} label`);

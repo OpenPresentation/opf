@@ -75,3 +75,6 @@ export declare function svgRasterizer(options: { rasterizer: Rasterizer; fonts?:
 
 /** `measurePictures` with the pictures read by the rasterizer. */
 export declare function measurePictures(deck: unknown, options: MeasurePicturesOptions & { rasterizer: Rasterizer }): Promise<PictureSampler>;
+
+/** The deck's 3D model files, read before `toSvg` draws them, with the pictures on them read by the rasterizer. */
+export declare function prepareModels(deck: unknown, options: import("./models.js").PrepareModelsOptions & { rasterizer: Rasterizer }): Promise<import("./models.js").PreparedModels | undefined>;

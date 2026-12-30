@@ -3,7 +3,7 @@ import { parsePointer } from "@openpresentation/opf/patch";
 
 /** The kinds of content a slide or block can hold, with the words a person uses for them. */
 const CONTENT = {
-  text: "text", list: "list", bullets: "bullets", image: "picture", video: "video", audio: "audio", icon: "icon", views: "views", embed: "embed", chart: "chart",
+  text: "text", list: "list", bullets: "bullets", image: "picture", video: "video", audio: "audio", icon: "icon", views: "views", embed: "embed", model: "3D model", chart: "chart",
   table: "table", code: "code", metric: "metric", quote: "quote", timeline: "timeline", diagram: "diagram", shape: "shape", math: "equation", blocks: "group",
 };
 export const CONTENT_KEYS = new Set(Object.keys(CONTENT));

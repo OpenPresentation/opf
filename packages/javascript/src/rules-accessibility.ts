@@ -344,7 +344,7 @@ function collectSamples(context: RuleSlide): TextSample[] {
 			else if (chartBackdropSample) samples.push(...chartTextSamples(context, item, chartBackdropSample, scale, emphasis));
 			continue;
 		}
-		if (['image', 'video', 'embed', 'code'].includes(item.field) || item.type === 'image' || item.type === 'video' || item.type === 'embed' || item.type === 'code') continue;
+		if (['image', 'video', 'embed', 'model', 'code'].includes(item.field) || item.type === 'image' || item.type === 'video' || item.type === 'embed' || item.type === 'model' || item.type === 'code') continue;
 		// DD-26: one list of backdrop sources (see BackdropSource); an unmeasurable backdrop (a picture panel) drops the item's samples.
 		// FR-14: an item on an authored surface is judged on the surface's fill or, with none, on what is behind it (its frameBox is the
 		// surface's own frame, not a card).
@@ -632,7 +632,7 @@ const GENERIC_ALT = /^(image|picture|photo|photograph|graphic|img|icon|figure|sc
 const FILE_ALT = /(\.(png|jpe?g|gif|svg|webp|bmp|tiff?|heic|avif)$)|^(img|dsc|image|screenshot|screen shot|photo|pic)[ _-]?\d+/i;
 const GENERIC_CHART_ALT = /^((a|an|the)\s+)?([a-z-]+\s+){0,2}(chart|graph|plot|diagram|figure)$/i;
 const kindLabel = (kind: string) =>
-	({ chart: 'Chart', image: 'Image', video: 'Video', furniture: 'Header/footer image', speaker: 'Speaker photo', 'quote-photo': 'Quote photo', 'quote-logo': 'Quote logo', organization: 'Organization logo' })[kind] ?? 'Picture';
+	({ chart: 'Chart', image: 'Image', video: 'Video', model: '3D model', furniture: 'Header/footer image', speaker: 'Speaker photo', 'quote-photo': 'Quote photo', 'quote-logo': 'Quote logo', organization: 'Organization logo' })[kind] ?? 'Picture';
 
 function altFixes(path: string, value: unknown): FindingFix[] {
 	const decorative: FindingFix =
