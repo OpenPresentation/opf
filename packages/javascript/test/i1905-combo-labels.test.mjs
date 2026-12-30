@@ -41,3 +41,11 @@ test('gaps and unlabeled marks have no place', () => {
   assert.equal(columns[0][1], null);
   assert.equal(lines[0][0], null);
 });
+
+test('#2092: a reference line through a line label moves it to another side; the columns keep theirs', () => {
+  const at = value => floor - value * unit, reference = value => [{ x1: 0, x2: 600, y1: at(value), y2: at(value), pad: 1 }];
+  const free = plan([[5, 6, 7]], [[20, 20, 20]]), met = plan([[5, 6, 7]], [[20, 20, 20]], { references: reference(21.8) });
+  assert.ok(free.lines[0].every(label => label.position === 'above'));
+  assert.ok(met.lines[0].every(label => label.position === 'below' && !label.plate));
+  assert.deepEqual(met.columns, free.columns);
+});

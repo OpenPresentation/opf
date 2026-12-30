@@ -169,7 +169,7 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Revenue", chart: {...CHART, referenceLines: [{value: 20, axis: "value"}]} },
   ),
   "opf/chart-reference-unsupported-type": ex(
-    "Remove `referenceLines`, or change the chart to a type with one value axis for every series: column, bar, line, line-with-markers, area or combo.",
+    "Remove `referenceLines`, or change the chart to a type with one value axis for every series: a column, bar, line or area chart (stacked and 100% stacked ones too) or a combo chart.",
     { title: "Share", chart: { type: "pie", data: { columns: ["Region", "Share"], rows: [["North", 60], ["South", 40]] }, referenceLines: [{ value: 50 }] } },
     { title: "Share", chart: { type: "column", data: { columns: ["Region", "Share"], rows: [["North", 60], ["South", 40]] }, referenceLines: [{ value: 50 }] } },
   ),

@@ -1014,6 +1014,15 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
   // An explicit reference is never dropped silently: a type without one value axis for every series is an error that names the property.
   if (record(chart) && Array.isArray(chart.referenceLines) && chart.referenceLines.length > 0 && typeof chart.type === 'string' && !CHART_REFERENCE_TYPES.has(chart.type))
     diagnostics.push({code:'chart-reference-unsupported-type',severity:'error',path:at(base,'referenceLines'),message:`referenceLines needs a chart with one value axis for every series (${[...CHART_REFERENCE_TYPES].join(', ')}); a '${chart.type}' chart has none. Remove referenceLines or change the chart type.`});
+  // opf#1276: the axis of a 100% stacked chart always ends at 100% (and at -100% where a value is negative), so a line past it has no place.
+  if (record(chart) && Array.isArray(chart.referenceLines) && typeof chart.type === 'string' && chart.type.startsWith('100pct') && CHART_REFERENCE_TYPES.has(chart.type)) {
+    const least = rows.some(row => Array.isArray(row) && series.some(column => (chartNumber(row[selected ? selected[column]! : column]) ?? 0) < 0)) ? -1 : 0;
+    chart.referenceLines.forEach((entry, index) => {
+      if (!record(entry) || typeof entry.value !== 'number' || !Number.isFinite(entry.value) || entry.value <= 1 && entry.value >= least) return;
+      const share = entry.value > 1 && entry.value <= 100 ? `; for ${entry.value}% write ${Number((entry.value / 100).toPrecision(12))}` : '';
+      diagnostics.push({code: 'chart-option-adapted', severity: 'warning', path: at(base, 'referenceLines', index, 'value'), message: `the axis of a '${chart.type}' chart shows shares from ${least === 0 ? '0' : '-1 (-100%)'} to 1 (100%), so a reference line at ${entry.value} is not drawn${share}`});
+    });
+  }
   if (record(chart) && Array.isArray(chart.referenceLines)) chart.referenceLines.forEach((entry, index) => {
     if (record(entry) && entry.axis === 'secondary' && !combo?.some(series => series.axis === 'secondary')) diagnostics.push({code:'chart-reference-axis-unavailable',severity:'error',path:at(base,'referenceLines',index,'axis'),message:'A secondary reference requires a combo chart with a plotted line series on its secondary value axis.'});
   });

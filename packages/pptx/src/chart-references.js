@@ -71,7 +71,7 @@ export function assertReferenceExportBudget(series, lines, { key = 'OPF chart', 
   const ownership = { v: 1, key, helpers: [], overlays: [] };
   for (const line of lines) {
     const id = key + ':' + line.index;
-    if (line.native) ownership.helpers.push({ id, index: line.index, ...authoredBudgetRecord(line), ...(line.label !== undefined ? { labelAt: line.endpoint, labelPosition: line.labelPosition, ...(line.labelShift ? { labelShift: -0.0000001 } : {}) } : {}) });
+    if (line.native) ownership.helpers.push({ id, index: line.index, ...authoredBudgetRecord(line), ...(line.label !== undefined ? { labelAt: line.endpoint, labelPosition: line.labelPosition, ...(line.labelShift ? { labelShift: -0.0000001 } : {}), ...(line.labelShiftX ? { labelShiftX: -0.0000001 } : {}) } : {}) });
     else ownership.overlays.push({ id, index: line.index, value: line.value, axis: line.axis, labelPosition: line.labelPosition, ...(multiAxisOverlays ? {axisIds: {category: 4294967295, value: 4294967295}} : {}), ...authoredBudgetRecord(line), binding: '0000000000000000' });
   }
   // The structural record uses UTF-8 uppercase hex; the binding placeholder has the exact fixed serialized width.
@@ -168,7 +168,8 @@ export function applyReferenceSeries(xml, info, binding) {
     ordered = ['value', 'secondary'].flatMap((a) => refs.filter((l) => l.axis === a));
   let ordinal = 0;
   const helpers = [];
-  let out = applyComboConstruct(xml).replace(/<c:ser>[\s\S]*?<\/c:ser>/g, (ser) => {
+  // A chart whose references all lie over it keeps its own groups: the grouping of a stacked line chart is its own.
+  let out = (refs.length ? applyComboConstruct(xml) : xml).replace(/<c:ser>[\s\S]*?<\/c:ser>/g, (ser) => {
     const index = ordinal++ - info.primaryCount;
     // FR-07: a chart's band series follow its helpers (src/chart-bands.js rewrites them afterwards).
     if (index < 0) return info.bandCount ? ser : plateLabels(ser, info.surface, info.platedLabels?.[index + info.primaryCount]);
@@ -182,8 +183,10 @@ export function applyReferenceSeries(xml, info, binding) {
       alpha = color.length === 8 ? `<a:alpha val="${Math.round((parseInt(color.slice(6), 16) / 255) * 100000)}"/>` : '';
     // opf#1931: a name moved past the value labels in its way is offset from its place on the line, as a fraction of the chart's height.
     const shift = line.label !== undefined && line.labelShift && info.height ? Math.round(((line.labelSide === 'below' ? 1 : -1) * line.labelShift / info.height) * 1e6) / 1e6 : 0;
+    // opf#1276: on an area that runs edge to edge the name moves from the edge into the plot, as a fraction of the chart's width.
+    const inwards = line.label !== undefined && line.labelShiftX && info.width ? Math.round((line.labelShiftX / info.width) * 1e6) / 1e6 : 0;
     // RR-105: core may move a label to the other end of its line (off the marks); the record keeps the authored end for the import.
-    helpers.push({ id, index: line.index, ...authoredRecord(line, color), ...(line.label !== undefined ? { labelAt: line.endpoint, labelPosition: line.labelPosition, ...(shift ? { labelShift: shift } : {}) } : {}) });
+    helpers.push({ id, index: line.index, ...authoredRecord(line, color), ...(line.label !== undefined ? { labelAt: line.endpoint, labelPosition: line.labelPosition, ...(shift ? { labelShift: shift } : {}), ...(inwards ? { labelShiftX: inwards } : {}) } : {}) });
     const paint = `<c:spPr><a:ln w="${Math.round(line.strokeWidth * 9525)}" cap="flat"><a:solidFill><a:srgbClr val="${hex}">${alpha}</a:srgbClr></a:solidFill><a:prstDash val="${PRESET_DASH_VALUES[line.stroke.dash] ?? 'dash'}"/></a:ln></c:spPr>`;
     // span 'plot': the helper itself is not painted; a linear trendline over its constant values, half a category longer at each end, is
     // the line. A line series reaches the category middles only, and a second dashed line over it would not keep one dash pattern.
@@ -198,7 +201,7 @@ export function applyReferenceSeries(xml, info, binding) {
     const label =
       line.label === undefined
         ? ''
-        : `<c:dLbl><c:idx val="${line.endpoint}"/>${shift ? `<c:layout><c:manualLayout><c:x val="0"/><c:y val="${shift}"/></c:manualLayout></c:layout>` : ''}<c:tx>${nativeLabelXml(line.label, info, binding?.lang)}</c:tx>${line.labelPlate && info.surface ? `<c:spPr><a:solidFill><a:srgbClr val="${info.surface}"/></a:solidFill></c:spPr>` : ""}<c:dLblPos val="${line.labelSide === 'below' ? 'b' : 't'}"/><c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbl>`;
+        : `<c:dLbl><c:idx val="${line.endpoint}"/>${shift || inwards ? `<c:layout><c:manualLayout><c:x val="${inwards}"/><c:y val="${shift}"/></c:manualLayout></c:layout>` : ''}<c:tx>${nativeLabelXml(line.label, info, binding?.lang)}</c:tx>${line.labelPlate && info.surface ? `<c:spPr><a:solidFill><a:srgbClr val="${info.surface}"/></a:solidFill></c:spPr>` : ""}<c:dLblPos val="${line.labelSide === 'below' ? 'b' : 't'}"/><c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbl>`;
     // CT_DLbls: the c:dLbl entries, then either c:delete or the show flags, never both. A labeled helper shows only its one point's text;
     // an unlabeled one deletes its labels. Every show flag is written: CT_Boolean defaults to true, so PowerPoint reads an absent
     // c:showPercent or c:showBubbleSize as on, and Keynote refuses a line series that shows percentages or bubble sizes.
@@ -456,7 +459,7 @@ export function readNativeReferences(xml, { scale = 1, colors = {}, report, pars
       label = labels[0],
       idx = Number(label?.['c:idx']?.val),
       side = label?.['c:dLblPos']?.val;
-    const unsupportedLabels = unsupportedReferenceLabels(e?.ser?.['c:dLbls'], e?.kind, h.labelShift);
+    const unsupportedLabels = unsupportedReferenceLabels(e?.ser?.['c:dLbls'], e?.kind, h.labelShift, h.labelShiftX);
     const valid =
       matches.length === 1 &&
       uniqueIndexes &&
@@ -1081,9 +1084,9 @@ function currentLabelText(nodes) {
 }
 
 // `shift`: the offset the export gave the name itself (opf#1931), which is no placement of the user's.
-function unsupportedReferenceLabels(node, kind, shift) {
-  const ownShift = (layout) => typeof shift === 'number' && Object.keys(layout).every((key) => ['c:x', 'c:y', 'c:xMode', 'c:yMode'].includes(key)) && [layout['c:xMode'], layout['c:yMode']].every((mode) => mode === undefined || mode.val === 'factor') &&
-    Math.abs(Number(layout['c:x']?.val ?? 0)) < 0.002 && Math.abs(Number(layout['c:y']?.val ?? 0) - shift) < 0.002;
+function unsupportedReferenceLabels(node, kind, shift, inwards) {
+  const ownShift = (layout) => (typeof shift === 'number' || typeof inwards === 'number') && Object.keys(layout).every((key) => ['c:x', 'c:y', 'c:xMode', 'c:yMode'].includes(key)) && [layout['c:xMode'], layout['c:yMode']].every((mode) => mode === undefined || mode.val === 'factor') &&
+    Math.abs(Number(layout['c:x']?.val ?? 0) - (inwards ?? 0)) < 0.002 && Math.abs(Number(layout['c:y']?.val ?? 0) - (shift ?? 0)) < 0.002;
   const on = (n) => ['1', 1, true, 'true'].includes(n?.val);
   if (on(node?.['c:delete'])) return false;
   // PowerPoint adds percent/bubble defaults when saving explicit line labels; neither applies to a line series.

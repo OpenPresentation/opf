@@ -131,6 +131,7 @@ export function pointLabelText(info, series, row) {
 /**
  * Write the point labels of a bubble or connected scatter (`info`: {labels (core's resolved dataLabels), names, values (per Y series,
  * by row), formats (OPF formats per Y series), language, labelColor (hex), size, font, plan (the highlight plan or undefined),
+ * moved (core's own places for labels off a line, with `surface` for a fill; the series' block then states the usual position),
  * labeled (`dataLabels.marks`: core's chartLabelMarks, `labeled[series][row]`; absent: every point), sizes (a bubble's sizes by row: a point without one is not drawn)}). Each labeled point gets its
  * text; the chart group's own label settings show nothing, so a point added in PowerPoint stays unlabeled.
  */
@@ -150,15 +151,19 @@ export function applyPointNameLabels(xml, info) {
         return [row];
       });
       const points = rows.map(row => {
+        // opf#2092: core's place for a label no author placed, off the lines the chart draws.
+        const moved = info.moved?.[series]?.[row], at = moved ? DLBL_POS[moved.position] : position;
+        const layout = moved?.shift || moved?.drop ? `<c:layout><c:manualLayout><c:x val="${moved.shift}"/><c:y val="${moved.drop}"/></c:manualLayout></c:layout>` : '';
+        const box = moved?.plate ? NO_LINE.replace('<a:noFill/>', `<a:solidFill><a:srgbClr val="${info.surface}"/></a:solidFill>`) : NO_LINE;
         // A highlighted point's name is in its highlight color, as the chart designer labels the points its story is about.
         const paint = highlighted(series, row) ? info.plan.markColor(series, row).xml : `<a:srgbClr val="${info.labelColor}"/>`;
         const face = escapeXml(info.font), run = `sz="${info.size}" b="0" i="0" u="none" strike="noStrike"`;
         const fonts = `<a:solidFill>${paint}</a:solidFill><a:latin typeface="${face}"/><a:ea typeface="${face}"/><a:cs typeface="${face}"/>`;
         const text = `<c:tx><c:rich><a:bodyPr wrap="none"/><a:lstStyle/><a:p><a:pPr><a:defRPr ${run}>${fonts}</a:defRPr></a:pPr><a:r><a:rPr lang="en-US" ${run}>${fonts}</a:rPr><a:t>${escapeXml(pointLabelText(info, series, row))}</a:t></a:r></a:p></c:rich></c:tx>`;
-        return `<c:dLbl><c:idx val="${row}"/>${text}${NO_LINE}${textProperties(paint, info.size, info.font)}${position ? `<c:dLblPos val="${position}"/>` : ''}` +
+        return `<c:dLbl><c:idx val="${row}"/>${layout}${text}${box}${textProperties(paint, info.size, info.font)}${at ? `<c:dLblPos val="${at}"/>` : ''}` +
           '<c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="1"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/></c:dLbl>';
       }).join('');
-      const block = `<c:dLbls>${points}${NO_LINE}${textProperties(`<a:srgbClr val="${info.labelColor}"/>`, info.size, info.font)}${HIDDEN}</c:dLbls>`;
+      const block = `<c:dLbls>${points}${NO_LINE}${textProperties(`<a:srgbClr val="${info.labelColor}"/>`, info.size, info.font)}${position && info.moved?.[series]?.some(Boolean) ? `<c:dLblPos val="${position}"/>` : ''}${HIDDEN}</c:dLbls>`;
       const without = ser.replace(/<c:dLbls>[\s\S]*?<\/c:dLbls>/, '');
       // CT_ScatterSer and CT_BubbleSer: ... c:marker, c:dPt*, c:dLbls, c:trendline*, c:errBars*, c:xVal ...
       return without.replace(/<c:trendline>|<c:errBars>|<c:xVal>/, head => `${block}${head}`);

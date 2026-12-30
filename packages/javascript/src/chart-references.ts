@@ -1,11 +1,11 @@
 // Explicit chart references. Document properties alone determine values, axes, styles and placement.
-import {chartAxisFraction, chartTextSize, stackCategoryValues, type ChartValueAxis} from './chart-axis.js';
+import {chartAxisFraction, chartCategorySpec, chartTextSize, stackCategoryValues, type ChartValueAxis} from './chart-axis.js';
 import {chartBarGapWidth,chartBarGrouping,chartLabelFontPx} from './chart-form.js';
 import {chartNumber,formatDataNumber,type ResolvedChartData} from './chart-data.js';
-import {chartBarGeometry,chartBarSeriesOffset,chartLayerDataLabels,type ChartLayer} from './chart-layer.js';
+import {chartBarGeometry,chartBarSeriesOffset,chartLayerDataLabels,columnValueLabel,type ChartLayer} from './chart-layer.js';
 import {chartLabelMarks,chartLabelText,chartOptionTarget,formatChartLabelNumber,resolveChartOptions} from './chart-options.js';
 import type {ChartPlotGeometry} from './chart-plot.js';
-import {CHART_REFERENCE_DASHES, CHART_REFERENCE_TYPES, type ChartReferenceDash} from './chart-reference-types.js';
+import {CHART_REFERENCE_DASHES, CHART_REFERENCE_TYPES, chartReferencesOverlaid, type ChartReferenceDash} from './chart-reference-types.js';
 
 export {CHART_REFERENCE_TYPES, type ChartReferenceDash};
 export interface ChartReference {
@@ -34,9 +34,13 @@ export interface ChartReferenceLine extends ChartReference {
   labelPlate?: boolean;
   /** opf#1931: how far the label was moved away from its line, past the value labels that take its places, in slide pixels. */
   labelShift?: number;
+  /** opf#1276: how far the label was moved inwards from the edge of the plot, on an area that runs edge to edge, in slide pixels (rightwards positive). */
+  labelShiftX?: number;
 }
 export interface ChartReferenceDiagnostic {index: number; code: 'chart-reference-label-overflow' | 'chart-reference-label-collision'; message: string}
 export interface ChartLayerReferences {lines: ChartReferenceLine[]; diagnostics: ChartReferenceDiagnostic[]}
+/** How finely a stacked band between two categories is measured. */
+const AREA_PARTS=12;
 const record=(v: unknown): v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
 /** Read only explicit properties; never parse text, suppress duplicates or impose a line cap. */
 export function chartReferences(chart: unknown): ChartReference[] {
@@ -83,27 +87,34 @@ export function placeReferences(refs:readonly ChartReference[],data:ResolvedChar
   if(!data.ok||!refs.length)return undefined;
   const plot={x:box.x+inset.left,y:box.y+inset.top,width:box.width-inset.left-inset.right,height:box.height-inset.top-inset.bottom};
   if(!(plot.width>1&&plot.height>1))return undefined;
-  const horizontal=geometry.horizontal===true,rtl=geometry.direction==='rtl',count=data.rows.length,native=!horizontal&&count>=2;
+  const horizontal=geometry.horizontal===true,rtl=geometry.direction==='rtl',count=data.rows.length,native=!horizontal&&count>=2&&!chartReferencesOverlaid(geometry.chartType);
+  // opf#1276: the marks of a stacked chart stand on the running total, those of a 100% chart on the running share.
+  const spec=data.combo?undefined:chartCategorySpec(geometry.chartType??'line'),stacked=spec!==undefined&&(spec.grouping==='stacked'||spec.grouping==='percentStacked');
+  const edge=geometry.layer?.stack?.edge===true&&count>=2;
+  const centerOf=(index:number)=>{const slot=rtl?count-1-index:index;return edge?plot.x+slot*plot.width/(count-1):plot.x+(slot+.5)*plot.width/count;};
+  const seriesValues=data.columns.slice(1).map((_,series)=>({values:data.rows.map(row=>chartNumber(row[series+1]))}));
+  let running:ReturnType<typeof stackCategoryValues>|undefined;
+  if(stacked)try{running=stackCategoryValues(seriesValues,count,spec!.kind,spec!.grouping,'chart',data.offset?.values);}catch{return undefined;}
   const font=chartTextSize({...box,scale:geometry.scale,minFontSizePx:geometry.minFontSizePx})*geometry.scale,lineHeight=font*1.5,gap=font*0.1;
   // opf#1915: the ink of the value labels, which a reference's name stays off where another of its places is free.
-  const labelOf=geometry.chart===undefined?undefined:valueLabels(geometry.chart,data,geometry.layer,['column','bar'].includes(geometry.chartType??'')?'bar':'line',geometry.language);
+  const labelOf=geometry.chart===undefined?undefined:valueLabels(geometry.chart,data,geometry.layer,spec?.kind==='bar'?'bar':'line',geometry.language);
   // OPF 0.40: the labels may have a size of their own.
   const labelFont=chartLabelFontPx(geometry.chart,geometry.scale)??font,labelLine=labelFont*1.5;
-  const values:Box[]=[];
+  const values:Box[]=[],boxes:Box[]=[];
   const valueInk=(text:string,x:number,y:number)=>{const width=geometry.measure(text,labelFont);values.push({x:x-width/2,y:y-labelFont*0.45,width,height:labelFont*0.9});};
   // A label can use either adjacent side. Test actual ordinary line/marker ink as well as earlier labels.
   const segments:{x1:number;y1:number;x2:number;y2:number;pad:number}[]=[];
-  if(!horizontal&&(data.combo||geometry.chartType===undefined||['line','line-with-markers','area'].includes(geometry.chartType))){
+  if(!horizontal&&(data.combo||spec?.kind==='line'||spec?.kind==='area')){
     data.columns.slice(1).forEach((_,series)=>{
       const role=data.combo?.[series];if(role&&role.role!=='line')return;
       const axis=role?.axis==='secondary'?axes.secondary:axes.value;if(!axis)return;
       let previous:{x:number;y:number}|undefined;
       data.rows.forEach((row,index)=>{
-        const value=chartNumber(row[series+1]);if(value===null){previous=undefined;return;}
-        const point={x:plot.x+((rtl?count-1-index:index)+.5)*plot.width/count,y:plot.y+chartAxisFraction(value,axis,true)*plot.height};
+        const cell=chartNumber(row[series+1]),value=running?running[series]![index]?.to??null:cell;if(value===null){previous=undefined;return;}
+        const point={x:centerOf(index),y:plot.y+chartAxisFraction(value,axis,true)*plot.height};
         if(previous)segments.push({x1:previous.x,y1:previous.y,x2:point.x,y2:point.y,pad:4/3*geometry.scale});
-        if(role||geometry.chartType==='line-with-markers')segments.push({x1:point.x,y1:point.y,x2:point.x,y2:point.y,pad:4*geometry.scale});
-        const label=['line','line-with-markers'].includes(geometry.chartType??'')?labelOf?.(series,index):undefined;
+        if(role||/^(?:line|stacked-line|100pct-stacked-line)-with-markers$/.test(geometry.chartType??''))segments.push({x1:point.x,y1:point.y,x2:point.x,y2:point.y,pad:4*geometry.scale});
+        const label=spec?.kind==='line'?labelOf?.(series,index):undefined;
         if(label){
           const width=geometry.measure(label.text,labelFont)+labelFont*0.5,away=4*geometry.scale+labelFont*0.25,side=label.position;
           valueInk(label.text,point.x+(side==='right'?1:side==='left'?-1:0)*(away+width/2),point.y+(side==='above'?-1:side==='below'?1:0)*(away+labelLine/2));
@@ -115,12 +126,12 @@ export function placeReferences(refs:readonly ChartReference[],data:ResolvedChar
   // RR-105: the marks a label must not sit on: each bar of a column, bar or combo chart (core's bar geometry, as both engines draw it) and
   // each point of an area as the column from the axis to its value (the outline is in `segments`).
   const marks:Box[]=[];
-  const barSeries=data.columns.slice(1).flatMap((_,series)=>data.combo?(data.combo[series]?.role==='bar'?[series]:[]):['column','bar'].includes(geometry.chartType??'')?[series]:[]);
+  const barSeries=data.columns.slice(1).flatMap((_,series)=>data.combo?(data.combo[series]?.role==='bar'?[series]:[]):spec?.kind==='bar'?[series]:[]);
   if(barSeries.length){
-    const grouping=chartBarGrouping(geometry.chart,'clustered');
+    const grouping=chartBarGrouping(geometry.chart,spec?.grouping??'clustered');
     const axis=axes.value,band=(horizontal?plot.height:plot.width)/count,bar=chartBarGeometry(band,barSeries.length,grouping,chartBarGapWidth(geometry.chart,barSeries.length,grouping));
     const at=(value:number)=>horizontal?plot.x+chartAxisFraction(value,axis)*plot.width:plot.y+chartAxisFraction(value,axis,true)*plot.height;
-    const stacks=stackCategoryValues(barSeries.map(series=>({values:data.rows.map(row=>chartNumber(row[series+1]))})),count,'bar',grouping);
+    const stacks=running??stackCategoryValues(barSeries.map(series=>seriesValues[series]!),count,'bar',grouping);
     barSeries.forEach((series,j)=>{data.rows.forEach((_row,index)=>{
       const point=stacks[j]![index];if(!point)return;
       const value=point.to,from=at(Math.min(axis.max,Math.max(axis.min,point.from)));
@@ -135,13 +146,33 @@ export function placeReferences(refs:readonly ChartReference[],data:ResolvedChar
       }
     });});
   }
-  if(!horizontal&&!data.combo&&geometry.chartType==='area'){
-    const axis=axes.value,base=plot.y+chartAxisFraction(Math.min(axis.max,Math.max(axis.min,0)),axis,true)*plot.height;
-    data.columns.slice(1).forEach((_,series)=>{data.rows.forEach((row,index)=>{
-      const value=chartNumber(row[series+1]);if(value===null)return;
-      const x=plot.x+((rtl?count-1-index:index)+.5)*plot.width/count,y=plot.y+chartAxisFraction(Math.min(axis.max,Math.max(axis.min,value)),axis,true)*plot.height;
+  if(!horizontal&&spec?.kind==='area'){
+    const axis=axes.value,at=(value:number)=>plot.y+chartAxisFraction(Math.min(axis.max,Math.max(axis.min,value)),axis,true)*plot.height;
+    seriesValues.forEach((entry,series)=>{entry.values.forEach((cell,index)=>{
+      const point=running?running[series]![index]:cell===null?null:{from:0,to:cell};if(!point)return;
+      const y=at(point.to),base=at(point.from),x=centerOf(index);
       marks.push({x,y:Math.min(y,base),width:0.01,height:Math.abs(base-y)});
+      // A stacked band has something under and over it all the way to the next category, so a name between two categories stands on it too.
+      const after=running?.[series]?.[index+1];
+      if(after)for(let part=1;part<AREA_PARTS;part++){
+        const t=part/AREA_PARTS,over=y+(at(after.to)-y)*t,under=base+(at(after.from)-base)*t;
+        marks.push({x:x+(centerOf(index+1)-x)*t,y:Math.min(over,under),width:0.01,height:Math.abs(under-over)});
+      }
+      const label=stacked&&cell!==null?labelOf?.(series,index):undefined;
+      if(label)valueInk(label.text,x,(y+base)/2);
     });});
+  }
+  // opf#1276: the values of a stacked chart's segments, which stand inside them, and those at the ends of an area; its series names too.
+  if(geometry.layer?.stack&&!labelOf&&data.ok){
+    const {values:shown,ends,names}=geometry.layer.stack;
+    seriesValues.forEach((entry,series)=>{entry.values.forEach((cell,index)=>{
+      const point=running?.[series]?.[index];if(cell===null||!point||!shown[series]?.[index])return;
+      const at=(value:number)=>chartAxisFraction(Math.min(axes.value.max,Math.max(axes.value.min,value)),axes.value,!horizontal),middle=(at(point.from)+at(point.to))/2;
+      const text=columnValueLabel(data,series+1,cell,geometry.language);
+      if(horizontal)valueInk(text,plot.x+middle*plot.width,plot.y+(index+.5)*plot.height/count);else valueInk(text,centerOf(index),plot.y+middle*plot.height);
+    });});
+    for(const end of ends??[])values.push({x:end.box.x,y:end.box.y+end.box.height/2-labelFont*0.45,width:end.box.width,height:labelFont*0.9});
+    boxes.push(...(names?.entries??[]).map(entry=>entry.box));
   }
   const crosses=(segment:typeof segments[number],label:Box):boolean=>{
     const dx=segment.x2-segment.x1,dy=segment.y2-segment.y1,pad=segment.pad;
@@ -155,12 +186,15 @@ export function placeReferences(refs:readonly ChartReference[],data:ResolvedChar
     }
     return true;
   };
-  const boxes:Box[]=[],diagnostics:ChartReferenceDiagnostic[]=[],lines:ChartReferenceLine[]=[];
+  const diagnostics:ChartReferenceDiagnostic[]=[],lines:ChartReferenceLine[]=[];
   refs.forEach((ref,index)=>{
     const axis=ref.axis==='secondary'?axes.secondary:axes.value;
     if(!axis||!(axis.max>axis.min))return;
+    // opf#1276: the axis of a 100% chart ends at 100%, whatever a reference says: one past it has no place (chart-data.ts reports it).
+    if(spec?.grouping==='percentStacked'&&(ref.value>axis.max||ref.value<axis.min))return;
     const f=chartAxisFraction(ref.value,axis,!horizontal),position=horizontal?plot.x+f*plot.width:plot.y+f*plot.height;
-    const a=native?plot.x+plot.width/(2*count):plot.x,b=native?plot.x+plot.width*(1-1/(2*count)):plot.x+plot.width;
+    // An overlay on a line chart of two or more categories reaches as far as the native line of the other charts would.
+    const reach=!horizontal&&count>=2&&!edge?plot.width/(2*count):0,a=plot.x+reach,b=plot.x+plot.width-reach;
     // The label keeps its category (the native helper's data label), whatever the line's reach.
     const [from,to]=ref.span==='plot'?[plot.x,plot.x+plot.width]:[a,b];
     const endpointOf=(end:'start'|'end')=>end==='start'?0:Math.max(0,count-1);
@@ -173,13 +207,16 @@ export function placeReferences(refs:readonly ChartReference[],data:ResolvedChar
       // and where a place allows it, off the value labels too.
       const place=(end:'start'|'end',other:boolean)=>{
         const startSide=(end==='start')!==rtl,endpointX=startSide?a:b,endpointY=end==='start'?plot.y:plot.y+plot.height;
-        const labelX=native?endpointX-width/2:startSide?endpointX:endpointX-width;
+        const labelX=native&&!edge?endpointX-width/2:startSide?endpointX:endpointX-width;
         const first:Box=horizontal?{x:position+clearance,y:end==='start'?endpointY:endpointY-height,width,height}:{x:labelX,y:position-clearance-height,width,height};
         const spot:Box=!other?first:horizontal?{...first,x:position-clearance-width}:{...first,y:position+clearance};
         return {end,box:spot,side:(horizontal?(other?'left':'right'):(other?'below':'above')) as NonNullable<ChartReferenceLine['labelSide']>,align:(!horizontal&&!native?(startSide?'left':'right'):'center') as NonNullable<ChartReferenceLine['labelAlign']>};
       };
       const otherEnd=ref.labelPosition==='start'?'end':'start';
       const candidates=[place(ref.labelPosition,false),place(ref.labelPosition,true),place(otherEnd,false),place(otherEnd,true)];
+      // opf#1276: the bars of a 100% chart reach across the whole plot, so a name has room between two bars, the ones at its own end first.
+      const between=horizontal&&stacked?Array.from({length:count-1},(_,gapIndex)=>ref.labelPosition==='start'?gapIndex+1:count-1-gapIndex)
+        .flatMap(row=>candidates.slice(0,2).map(candidate=>({...candidate,box:{...candidate.box,y:plot.y+row*plot.height/count-height/2}}))):[];
       // opf#1862: beside a bar chart's line the letters count, not the space above and below them in their line: the gap between two bars holds
       // a label whose line is a little taller than the gap.
       const spare=horizontal?Math.max(0,lineHeight-font*1.25)/2:0;
@@ -198,12 +235,14 @@ export function placeReferences(refs:readonly ChartReference[],data:ResolvedChar
         const shift=Math.abs(horizontal?moved.x-candidate.box.x:moved.y-candidate.box.y);
         return shift>0&&shift<=lineHeight*2+(horizontal?width:0)?[{...candidate,box:moved,shift}]:[];
       });
-      const chosen:typeof candidates[number]&{shift?:number}=candidates.find(candidate=>clear(candidate.box))??past.find(candidate=>clear(candidate.box))??candidates.find(candidate=>fits(candidate.box))??candidates[0]!,labelBox=chosen.box;
-      line.labelBox=labelBox;line.labelSide=chosen.side;line.labelAlign=chosen.align;line.endpoint=endpointOf(chosen.end);if(chosen.shift)line.labelShift=chosen.shift;boxes.push(labelBox);
+      const chosen:typeof candidates[number]&{shift?:number}=candidates.find(candidate=>clear(candidate.box))??past.find(candidate=>clear(candidate.box))??candidates.find(candidate=>fits(candidate.box))??between.find(candidate=>clear(candidate.box))??candidates[0]!,labelBox=chosen.box;
+      line.labelBox=labelBox;line.labelSide=chosen.side;line.labelAlign=chosen.align;line.endpoint=endpointOf(chosen.end);if(chosen.shift)line.labelShift=chosen.shift;
+      if(native&&edge)line.labelShiftX=((chosen.end==='start')!==rtl?1:-1)*width/2;boxes.push(labelBox);
+      // opf#1276: the marks of a 100% chart fill the whole plot, so its name on a plate is no finding.
       // A label that has to stay on a bar or an area stands on a plate of the chart's surface, so it reads against what is behind it.
-      if(onMark(labelBox))line.labelPlate=true;
+      if(onMark(labelBox)){line.labelPlate=true;if(!native&&!horizontal&&count>=2)line.labelAlign='center';}
       if(!inside(labelBox,box))diagnostics.push({index,code:'chart-reference-label-overflow',message:'The explicit reference label extends beyond its chart; enlarge the chart or use a shorter label. Its value and text are retained.'});
-      if(boxes.slice(0,-1).some(other=>overlap(labelBox,other))||segments.some(segment=>crosses(segment,labelBox))||onMark(labelBox))diagnostics.push({index,code:'chart-reference-label-collision',message:'The explicit reference label collides with another label, a data line or a mark at both ends of its line, above and below; its preferred position, text and value are retained, and it stands on a plate of the chart background.'});
+      if(boxes.slice(0,-1).some(other=>overlap(labelBox,other))||segments.some(segment=>crosses(segment,labelBox))||onMark(labelBox)&&spec?.grouping!=='percentStacked')diagnostics.push({index,code:'chart-reference-label-collision',message:'The explicit reference label collides with another label, a data line or a mark at both ends of its line, above and below; its preferred position, text and value are retained, and it stands on a plate of the chart background.'});
     }
     lines.push(line);
   });

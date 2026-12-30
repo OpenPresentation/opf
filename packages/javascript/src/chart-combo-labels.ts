@@ -6,6 +6,8 @@
 // edges. Where no side is clear the label stands on a plate of the chart's surface. The preview draws this plan and the PPTX export writes it
 // as each label's own position.
 
+import {chartStrokeMeets, type ChartStroke} from './chart-label-places.js';
+
 /** A column label's place, by the names of `dataLabels.position`. */
 export type ChartComboColumnPosition = 'outside-end' | 'inside-end' | 'center' | 'inside-base';
 /** A line label's place beside its point. */
@@ -28,6 +30,10 @@ export interface ChartComboLabelsInput {
   lineHeight: number;
   /** The radius of a line's markers. */
   marker: number;
+  /** opf#2092: the other lines over the plot, the trendlines, which no label may stand under. */
+  strokes?: readonly ChartStroke[];
+  /** The reference lines, which the labels of the line series keep off too. */
+  references?: readonly ChartStroke[];
   /** The upper and lower ends of the room the labels have. */
   top: number;
   bottom: number;
@@ -70,12 +76,15 @@ export function chartComboLabels(input: ChartComboLabelsInput): ChartComboLabels
     const next = points[i + 1];
     return point && next ? [point.x <= next.x ? [point, next] as const : [next, point] as const] : [];
   }));
-  const crossed = (box: Rect) => markers.some(mark => meets(box, mark)) || strokes.some(([from, to]) => {
+  const crossed = (box: Rect) => markers.some(mark => meets(box, mark)) || (input.strokes ?? []).some(stroke => chartStrokeMeets(stroke, box)) || strokes.some(([from, to]) => {
     const left = Math.max(box.left, from.x), right = Math.min(box.right, to.x);
     if (left >= right) return false;
     const at = (x: number) => from.y + (to.y - from.y) * (x - from.x) / (to.x - from.x), a = at(left), b = at(right);
     return Math.min(a, b) < box.bottom && Math.max(a, b) > box.top;
   });
+
+  // (A column's label at a reference line keeps its place, and the line stops beside it.)
+  const referred = (box: Rect) => (input.references ?? []).some(stroke => chartStrokeMeets(stroke, box));
 
   const columnInk = (column: ChartComboColumn, position: ChartComboColumnPosition) => {
     const up = column.end <= column.base ? -1 : 1, half = lineHeight / 2;
@@ -102,7 +111,7 @@ export function chartComboLabels(input: ChartComboLabelsInput): ChartComboLabels
       const free = (box: Rect) => box.top >= input.top && box.bottom <= input.bottom && !taken.some(other => meets(box, other));
       for (const [rank, position] of POINT_POSITIONS.entries()) {
         const box = boxOf(position), touched = bars.filter(bar => meets(box, bar.box)), ground = touched.length === 1 && within(box, touched[0]!.box) ? touched[0]! : null;
-        if (!free(box) || crossed(box) || touched.length > 0 && !ground) continue;
+        if (!free(box) || crossed(box) || referred(box) || touched.length > 0 && !ground) continue;
         taken.push(box);
         cost += rank;
         return {position, ground: ground ? {series: ground.series, point: ground.point} : null, plate: false};

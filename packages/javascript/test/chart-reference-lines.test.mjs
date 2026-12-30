@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {chartReferences,placeReferences,chartValueAxis,chartComboAxes,chartAxisScale,composeSlide,resolveChartData} from '../dist/composition.js';
+import {CHART_REFERENCE_TYPES,chartReferences,placeReferences,chartValueAxis,chartComboAxes,chartAxisScale,composeSlide,resolveChartData} from '../dist/composition.js';
 import {check,errorsOf,warningsOf} from './support/validation.mjs';
 const data={columns:['Quarter','Actual'],rows:[['Q1',10],['Q2',20],['Q3',30]]};
 const chart=(extra={})=>({type:'line',data,...extra});
@@ -9,16 +9,15 @@ const geometry={width:900,height:500,scale:1};
 const box={x:100,y:50,width:900,height:500},inset={left:80,top:50,right:40,bottom:60};
 const measure=(text,size)=>text.length*size*0.5;
 const place=(c,opts={})=>{const d=resolveChartData(c);return placeReferences(chartReferences(c),d,{value:chartValueAxis(c,d,geometry),...opts.axes},box,inset,{scale:1,measure,...opts});};
-test('schema: six types, optional empty array, finite values, labels, styles and located axis errors',()=>{
+test('schema: supported types, optional empty array, finite values, labels, styles and located axis errors',()=>{
  for(const type of ['column','bar','line','line-with-markers','area','combo'])assert.deepEqual(errorsOf(check(deck(chart({type,referenceLines:[{value:25,label:'Target',stroke:{color:{color:'accent1',lighten:0.2},width:64,dash:'dot'}}]})))),[],type);
  for(const referenceLines of [undefined,[]])assert.deepEqual(errorsOf(check(deck(chart({type:'pie',referenceLines})))),[]);
  for(const referenceLines of [[{value:'25'}],[{value:NaN}],[{value:Infinity}],[{}],[{value:25,label:''}],[{value:25,label:'  '}],[{value:25,labelPosition:'start'}],[{value:25,label:{position:'start'}}],[{value:25,label:{text:' ',position:'start'}}],[{value:25,label:{text:'A',position:'middle'}}],[{value:25,stroke:{width:-1}}],[{value:25,stroke:{width:65}}],[{value:25,stroke:{dash:'dashed'}}],[{value:25,axis:'primary'}]])assert.ok(errorsOf(check(deck(chart({referenceLines})))).length,JSON.stringify(referenceLines));
- // An unsupported type is one located error that names the property and the six types that can draw it, never a silent drop.
- // The stacked and 100% stacked types are among the unsupported ones.
- for(const type of ['pie','stacked-column','stacked-bar','stacked-line','stacked-line-with-markers','stacked-area','100pct-stacked-column','scatter','histogram','radar']){
+ // An unsupported type is one located error that names the property and the types that can draw it, never a silent drop.
+ for(const type of ['pie','doughnut','scatter','bubble','histogram','radar']){
   const found=errorsOf(check(deck(chart({type,referenceLines:[{value:25}]}))));
   assert.equal(found.length,1,type+JSON.stringify(found));assert.equal(found[0].ruleId,'opf/chart-reference-unsupported-type');assert.equal(found[0].path,'/slides/0/chart/referenceLines');
-  assert.match(found[0].message,new RegExp(`a '${type}' chart has none`));assert.ok(found[0].message.includes('(column, bar, line, line-with-markers, area, combo);'),found[0].message);
+  assert.match(found[0].message,new RegExp(`a '${type}' chart has none`));assert.ok(found[0].message.includes(`(${[...CHART_REFERENCE_TYPES].join(', ')});`),found[0].message);
  }
  // The schema no longer restricts type: an unsupported type is not also a schema enum error at /type.
  assert.ok(!errorsOf(check(deck(chart({type:'pie',referenceLines:[{value:25}]})))).some(f=>f.ruleId==='opf/schema'),'no schema error');

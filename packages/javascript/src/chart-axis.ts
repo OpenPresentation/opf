@@ -326,6 +326,9 @@ const CATEGORY_CHARTS: Readonly<Record<string, CategoryChartSpec>> = {
   stock: line('standard'),
 };
 
+/** How a category chart type draws and stacks its series, or undefined for another type. */
+export const chartCategorySpec = (type: string): Readonly<CategoryChartSpec> | undefined => Object.hasOwn(CATEGORY_CHARTS, type) ? CATEGORY_CHARTS[type] : undefined;
+
 /**
  * Plotted extents per series point. Bars stack positive and negative values separately; lines and areas accumulate the signed sum.
  * 100% groupings divide by the category's sum of absolute values first. Throws a RangeError when a total leaves the finite range.

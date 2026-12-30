@@ -117,7 +117,7 @@ import { rasterMetadata, pictureTransform, normalizeImageOrientation } from './i
 import {
   backgroundSettings, isPlacedPicture, resolveDecoration, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, documentIcons, hasMath, mathEngine, ensureDiagrams, ensureIcons, expandPictures, parseIconReference, resolveIcon, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, funnelLabelContrastDiagnostic, funnelStepColors, chartHighlightAuthored, chartHighlightScheme, chartLabelMarks, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers,
   ENGINE_DEFAULT_FONT_SCHEME, arrangementText, bindNoBreak, unbindNoBreak, defaultSlideBackground, fitImage, fitText, intrinsicImageAspect, itemAlignment, pictureOverlay, layoutTable, layoutWatermark, metricPillFill, metricSentimentColors, metricTrendMark, metricValueColor, metricGaugeDrawing, resolveCanvasDimensions, resolveColorRoles, resolveFontFamilies,
-  chartCircleSquare, chartNumberLanguage, chartPlotInset, chartRadarPlotInset, chartXyPlotInset, chartAreaLabels, chartAreaLabelSpans, chartBarGeometry, chartBarSeriesOffset, chartComboLabels, chartLabelText, columnValueLabel, stackCategoryValues, chartBubbleExportScale, chartBubbleRadii, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineBlockShape, timelineMarkerShapes, timelineTextColor, tokenizeCode, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, chartTextBackdrop, slideChartBackdrop,
+  chartCircleSquare, chartNumberLanguage, chartPlotInset, chartRadarPlotInset, chartXyPlotInset, chartAreaLabels, chartAreaLabelSpans, chartBarGeometry, chartBarSeriesOffset, chartComboLabels, chartLabelPlaces, chartTrendStrokes, chartLabelText, columnValueLabel, stackCategoryValues, chartBubbleExportScale, chartBubbleRadii, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineBlockShape, timelineMarkerShapes, timelineTextColor, tokenizeCode, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, chartTextBackdrop, slideChartBackdrop,
   timelineStatusWordsFor,
   tableGap, tableCellFill,
   colorContrast, metricGaugeTrackFill, pictogramIconShare, CHART_PULLED_SLICE, CHART_SERIES_OUTLINE_WIDTH, chartAxisFontPx, chartAxisStyle, chartSeriesColors, chartSeriesStyles, chartTakesStyle, chartBarCorner, chartBarGapWidth, chartBarGrouping, chartBarRadius, chartLabelFontPx, chartSliceForm, chartSliceRadius, formatChartLabelPercent,
@@ -5612,12 +5612,13 @@ function areaLabels(chart, chartData, {content, separator}, plot, region, edge, 
 
 // opf#1905: the place of each value label of a combo chart (core chartComboLabels) on the plot the export writes, per series in chart order:
 // its position, the color of the column it lies on (`on`) and the plate behind it. As the preview draws them.
-function comboLabels(chart, chartData, {content, separator}, plot, region, {valueAxis, secondaryValueAxis}, textSize, {scale, fill, surface, context, options, presentation}) {
+function comboLabels(chart, chartData, {content, separator}, plot, region, {valueAxis, secondaryValueAxis}, textSize, {scale, fill, surface, references, context, options, presentation}) {
   const data = resolveChartData(isDatasetRef(chart?.data) ? inlineChartData(chart, presentation) : chart, presentation);
   if (!data.ok || !valueAxis) return undefined;
   const width = plot.w * region.w * 96, height = plot.h * region.h * 96, fontPx = chartLabelFontPx(chart, scale) ?? textSize / 75, lineHeight = fontPx * 1.5, count = data.rows.length, first = data.columns.length - chartData.series.length;
   const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
   const language = chartNumberLanguage(chart, typeof presentation?.language === 'string' ? presentation.language : presentation?.language?.bcp47);
+  const origin = {x: (region.x + plot.x * region.w) * 96, y: (region.y + plot.y * region.h) * 96};
   const rtl = context.direction === 'rtl', band = width / Math.max(1, count), left = row => (rtl ? count - 1 - row : row) * band;
   const at = (value, axis) => chartAxisFraction(value, axis, true) * height;
   const indexes = role => chartData.series.flatMap((_, index) => chartData.combo[index].role === role ? [index] : []);
@@ -5631,6 +5632,12 @@ function comboLabels(chart, chartData, {content, separator}, plot, region, {valu
     columns: bars.map((index, j) => points(index, (value, row, label) => ({x: left(row) + geometry.offset + chartBarSeriesOffset(geometry, j, bars.length, rtl) + geometry.width / 2, width: geometry.width, end: at(stacks[j][row].to, valueAxis), base: at(clamp(stacks[j][row].from), valueAxis), label}))),
     lines: lines.map(index => points(index, (value, row, label) => ({x: left(row) + band / 2, y: at(value, chartData.combo[index].axis === 'secondary' ? secondaryValueAxis ?? valueAxis : valueAxis), label}))),
     stacked: grouping === 'stacked', fontPx, lineHeight, marker: 4 * scale, top: -lineHeight, bottom: height,
+    // opf#2092: the trendlines, in the plot's own coordinates.
+    strokes: chartTrendStrokes(chart, data, (index, x, y) => {
+      const axis = chartData.combo[index]?.role === 'line' && chartData.combo[index].axis === 'secondary' ? secondaryValueAxis ?? valueAxis : valueAxis;
+      return [(rtl ? count - x + 0.5 : x - 0.5) * band, at(Math.min(axis.max, Math.max(axis.min, y)), axis)];
+    }, scale),
+    references: references.filter(line => line.strokeWidth > 0).map(line => ({x1: line.x1 - origin.x, x2: line.x2 - origin.x, y1: line.y1 - origin.y, y2: line.y2 - origin.y, pad: line.strokeWidth / 2})),
   });
   return chartData.series.map((_, index) => {
     const bar = bars.indexOf(index);
@@ -5639,9 +5646,35 @@ function comboLabels(chart, chartData, {content, separator}, plot, region, {valu
   });
 }
 
+// opf#2092: the places core gives the value labels no author placed, off the lines the chart draws (core chartLabelPlaces, as the preview draws
+// them), `[series][row]`: a position and a move from it as fractions of the chart's width and height, or null for a label at its usual place.
+function movedLabels(chart, chartData, labels, plot, region, {layer, valueAxis}, textSize, {scale, labeled, context, options, presentation}) {
+  const data = resolveChartData(isDatasetRef(chart?.data) ? inlineChartData(chart, presentation) : chart, presentation), xy = chartData.spec.family === 'xy';
+  const value = xy ? layer?.numericAxes?.value : valueAxis;
+  if (!data.ok || !value || plot?.target !== 'inner') return undefined;
+  const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
+  const language = chartNumberLanguage(chart, typeof presentation?.language === 'string' ? presentation.language : presentation?.language?.bcp47);
+  const first = data.columns.length === 1 ? 0 : data.hasX ? 2 : 1, names = data.columns.slice(first), styles = chartSeriesStyles(chart, names.map(name => String(name ?? '')), data.rows.map(row => row[0]));
+  const fontPx = textSize / 75, labelPx = series => { const own = styles?.[series]?.dataLabels?.fontSize; return own === undefined ? chartLabelFontPx(chart, scale) ?? fontPx : own * 4 / 3 * scale; };
+  const named = !xy || chartData.xy;
+  const frame = {x: region.x * 96, y: region.y * 96, width: region.w * 96, height: region.h * 96};
+  const places = chartLabelPlaces({
+    chart, data, ...(layer ? {layer} : {}), value, ...(xy ? {category: layer.numericAxes.category} : {}), position: labels.position ?? 'center', labelPx, fontPx, scale, frame,
+    plot: {x: frame.x + plot.x * frame.width, y: frame.y + plot.y * frame.height, width: plot.w * frame.width, height: plot.h * frame.height}, direction: context.direction === 'rtl' ? 'rtl' : 'ltr',
+    width: (series, row) => {
+      const amount = chartNumber(data.rows[row][first + series]);
+      if (amount === null || layer?.stack?.values?.[series]?.[row] === false || labeled && labeled[series]?.[row] !== true) return 0;
+      const category = named ? String(data.rows[row][0] ?? '') : data.hasX ? columnValueLabel(data, 1, chartNumber(data.rows[row][1]), language) : String(row + 1);
+      return measure(chartLabelText({category: first ? category : '', value: columnValueLabel(data, first + series, amount, language)}, labels.content, labels.separator), labelPx(series));
+    },
+  });
+  const part = (amount, size) => amount ? Number((amount / size).toFixed(5)) : 0;
+  return places?.map(list => list.map(place => place && {position: place.position, shift: part(place.dx, frame.width), drop: part(place.dy, frame.height), ...(place.plate ? {plate: true} : {})}));
+}
+
 // The value labels a native reference line runs through, per series: a function from a label's position (c:dLblPos) to the points whose label
 // needs a plate (`row`), or a move off the line as a fraction of the chart's height (`lift`), by the rectangle the preview gives the label (render drawPointLabel and drawBarLabel).
-function crossedLabels(chart, chartData, labels, lines, plot, region, axes, textSize, {scale, context, options, presentation}) {
+function crossedLabels(chart, chartData, labels, lines, plot, region, axes, textSize, {scale, moved, context, options, presentation}) {
   const data = resolveChartData(isDatasetRef(chart?.data) ? inlineChartData(chart, presentation) : chart, presentation);
   if (!data.ok || !axes?.valueAxis || plot?.target !== 'inner') return undefined;
   const count = data.rows.length, first = data.columns.length - chartData.series.length, fontPx = chartLabelFontPx(chart, scale) ?? textSize / 75;
@@ -5658,7 +5691,8 @@ function crossedLabels(chart, chartData, labels, lines, plot, region, axes, text
     if (!axis) return [];
     return Array.from({length: count}, (_, row) => row).flatMap(row => {
       const value = entry.values[row];
-      if (typeof value !== 'number') return [];
+      // A label core moved stands clear of the lines already (movedLabels).
+      if (typeof value !== 'number' || moved?.[j]?.[row]?.shift || moved?.[j]?.[row]?.drop) return [];
       const end = roles[j] === 'bar' ? stacks[bars.indexOf(j)][row].to : value;
       const text = chartLabelText({category: String(data.rows[row][0] ?? ''), value: columnValueLabel(data, first + j, value, language)}, labels?.content ?? ['value'], labels?.separator ?? ', ');
       const width = measure(text, fontPx) + fontPx * 0.5, slot = (rtl ? count - 1 - row : row) * band + box.x;
@@ -6176,7 +6210,11 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   if (Object.keys(layerXml.layout).length) context.chartHeadings.get(objectName).layerLayout = layerXml.layout;
   if (chartData.type === 'area' && chartOptions.dataLabels && layerXml.layout.plot?.target === 'inner') context.chartHeadings.get(objectName).areaLabels = areaLabels(chart, chartData, chartOptions.dataLabels, layerXml.layout.plot, region, layer?.stack?.edge === true, chartLayout?.valueAxis, textSize, {context, options, presentation});
   if (chartData.combo?.length === chartData.series.length && !chartData.paretoCombo && chartOptions.dataLabels?.placed && layerXml.layout.plot?.target === 'inner') context.chartHeadings.get(objectName).comboLabels = comboLabels(chart, chartData, chartOptions.dataLabels, layerXml.layout.plot, region, chartLayout ?? {}, textSize, {
-    scale, fill: (index, row) => normalizeHex(highlight?.pointFills(index)?.[row] ?? palette[index % palette.length]).slice(0, 6), surface: normalizeHex(panelFill).slice(0, 6), context, options, presentation});
+    scale, fill: (index, row) => normalizeHex(highlight?.pointFills(index)?.[row] ?? palette[index % palette.length]).slice(0, 6), surface: normalizeHex(panelFill).slice(0, 6), references: layer?.references?.lines ?? [], context, options, presentation});
+  if (chartOptions.dataLabels && !circular && !chartData.combo && !chartData.chartex && ['bar', 'line', 'area', 'scatter'].includes(chartData.type)) {
+    const moved = movedLabels(chart, chartData, chartOptions.dataLabels, layerXml.layout.plot, region, chartLayout ?? {}, textSize, {scale, labeled: context.chartHeadings.get(objectName).labeled, context, options, presentation});
+    if (moved) Object.assign(context.chartHeadings.get(objectName), {movedLabels: moved, labelSurface: normalizeHex(panelFill).slice(0, 6)});
+  }
   // OPF 0.40: the form of bars and slices, and the labels' own size, color and box (src/chart-form.js).
   const heading = context.chartHeadings.get(objectName), chartRef = (value, contrast) => value === undefined ? undefined : resolveExportColor(value, {...textColorContext(context), roles: context.roles, namedColorContrast: undefined, ...contrast}).slice(0, 6);
   // A named color keeps 4.5:1 as text, on the panel or on the box behind the label; as the box it is drawn as it is.
@@ -6368,9 +6406,9 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   }
   const referenceLines=layer?.references?.lines??[];
   if (context.mixedCharts === 'picture') context.classicCharts.set(objectName, {path, frame: region, mixed: Boolean(bands || targetSeries || referenceLines.length)});
-  if(referenceLines.some(l=>!l.native))options.onDiagnostic?.({code:'chart-reference-overlay',path,message:'Horizontal bars and singleton categories use explicit full-plot line/text overlays. These editable shapes do not follow independent chart moves or data/axis edits; edited or uncertain bindings import as visible ordinary shapes.'});
-  const platedLabels = referenceLines.some(line => line.native && line.strokeWidth > 0) && !bands ? crossedLabels(chart, chartData, chartOptions.dataLabels, referenceLines, layerXml.layout.plot, region, chartLayout, textSize, {scale, context, options, presentation}) : undefined;
-  const refInfo=referenceLines.length?{key:objectName,height:region.h*96,lines:referenceLines,primaryCount:chartData.series.length,...(platedLabels?{platedLabels}:{}),...(bands?{bandCount:bands.series.length}:{}),color:labelColor,labelColor:markLabelColor,surface:normalizeHex(panelFill).slice(0,6),font:context.fonts.body,context:{...context},textSize,hidden:[]}:undefined;
+  if(referenceLines.some(l=>!l.native))options.onDiagnostic?.({code:'chart-reference-overlay',path,message:'Horizontal bars, stacked lines, 100% stacked charts and charts with one category use explicit line/text overlays. These editable shapes do not follow independent chart moves or data/axis edits; edited or uncertain bindings import as visible ordinary shapes.'});
+  const platedLabels = referenceLines.some(line => line.native && line.strokeWidth > 0) && !bands ? crossedLabels(chart, chartData, chartOptions.dataLabels, referenceLines, layerXml.layout.plot, region, chartLayout, textSize, {scale, moved: context.chartHeadings.get(objectName).movedLabels, context, options, presentation}) : undefined;
+  const refInfo=referenceLines.length?{key:objectName,width:region.w*96,height:region.h*96,lines:referenceLines,primaryCount:chartData.series.length,...(platedLabels?{platedLabels}:{}),...(bands?{bandCount:bands.series.length}:{}),color:labelColor,labelColor:markLabelColor,surface:normalizeHex(panelFill).slice(0,6),font:context.fonts.body,context:{...context},textSize,hidden:[]}:undefined;
   if(refInfo&&!referenceLines.some(l=>l.native))assertReferenceExportBudget(chartData.series,referenceLines,{key:objectName,path:path+'.referenceLines',multiAxisOverlays:chartData.combo?.some(entry=>entry.axis==='secondary')??false});
   if(refInfo)context.chartHeadings.get(objectName).references=refInfo;
   const comboArgs=chartData.combo?.length&&chartData.combo.length===chartData.series.length?comboChart(chartData,chartOptionsXml,{palette,chartOptions,labelColor,font:context.fonts.body,textSize,grouping:chartBarGrouping(chart,'clustered')}):undefined;
@@ -6386,18 +6424,6 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   const addOverlays = phase => addChartOverlays(slide, chart, layer, phase, {name: objectName, font: context.fonts.body, groups: context.chartOverlayGroups, ofPart,
     grid: {x: chartOptionsXml.catGridLine?.style !== 'none', y: chartOptionsXml.valGridLine?.style !== 'none'},
     paint: {text: markLabelColor, strong: row => highlight?.marks.categories[row] === true, surface: panelFill.slice(0, 7), varied: context.chartTextBackdrop !== undefined, accent: palette[0], onAccent: normalizeHex(textColorForFill(`#${normalizeHex(palette[0]).slice(0, 6)}`, `#${markLabelColor}`, labelBackground))}});
-  if(referenceLines.some(l=>l.native)){
-    addOverlays('under');
-    // LH-110: an absent option is left out, not written as undefined: the package writer spreads the first type's options over the chart's for
-    // the axes, so barDir undefined on a line chart replaced the chart's 'col' and laid the axes out as for a horizontal bar (category
-    // axis left, value axis bottom), which Keynote refuses to open.
-    const base=comboArgs?.[0]??[{type:chartData.type,data:chartData.series,options:Object.fromEntries(Object.entries({lineDataSymbol:chartOptionsXml.lineDataSymbol,barDir:chartData.barDir,barGrouping:chartData.barGrouping}).filter(([,value])=>value!==undefined))}];
-    slide.addChart(bandTypes(referenceChartTypes(base,chartData.series,referenceLines,{key:objectName,path:path+'.referenceLines',reserved:[chartData.heading]})),bandOptions(comboArgs?.[1]??chartOptionsXml));
-    addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});
-    addOverlays('over');
-    return;
-  }
-  if(comboArgs){slide.addChart(...comboArgs);addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});return;}
   // LH-108 to LH-110: the period band under the chart frame, then the chart, then its reference lines, value list and stacked names over it.
   const marks = layer && (layer.references || layer.valueList || layer.doughnut || layer.stack?.names || layer.stack?.ends) ? {chart: objectName, font: context.fonts.body, size: textSize / 100, scale, rtl: context.direction === 'rtl', tags: context.chartMarkTags, ofPart,
     paint: {text: markLabelColor, chartText: labelColor, grid: gridColor, surface: panelFill.slice(0, 7),
@@ -6406,6 +6432,21 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
       // LH-125: the text over a series' fill (an area's end values), and the focused slice's value in a doughnut's hole in its color made legible.
       onSeries: index => normalizeHex(textColorForFill(`#${(highlight ? highlight.seriesFills : palette)[index % (highlight ? highlight.seriesFills : palette).length]}`, `#${markLabelColor}`, labelBackground)),
       hole: row => normalizeHex(chartSeriesLabelColor(panelFill, `#${(highlight?.pointFills(0) ?? palette)[row % (highlight?.pointFills(0) ?? palette).length]}`))}} : undefined;
+  if(referenceLines.some(l=>l.native)){
+    // opf#1276: a stacked chart with references keeps its series names and end values.
+    if (marks) addChartMarks(slide, layer, 'under', marks);
+    addOverlays('under');
+    // LH-110: an absent option is left out, not written as undefined: the package writer spreads the first type's options over the chart's for
+    // the axes, so barDir undefined on a line chart replaced the chart's 'col' and laid the axes out as for a horizontal bar (category
+    // axis left, value axis bottom), which Keynote refuses to open.
+    const base=comboArgs?.[0]??[{type:chartData.type,data:chartData.series,options:Object.fromEntries(Object.entries({lineDataSymbol:chartOptionsXml.lineDataSymbol,barDir:chartData.barDir,barGrouping:chartData.barGrouping}).filter(([,value])=>value!==undefined))}];
+    slide.addChart(bandTypes(referenceChartTypes(base,chartData.series,referenceLines,{key:objectName,path:path+'.referenceLines',reserved:[chartData.heading]})),bandOptions(comboArgs?.[1]??chartOptionsXml));
+    if (marks) addChartMarks(slide, layer, 'over', marks);
+    addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});
+    addOverlays('over');
+    return;
+  }
+  if(comboArgs){slide.addChart(...comboArgs);addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});return;}
   if (marks) addChartMarks(slide, layer, 'under', marks);
   addOverlays('under');
   if (bands || targetSeries) slide.addChart(bandTypes([{type: chartData.type, data: targetSeries ? [...chartData.series, targetSeries] : chartData.series, options: Object.fromEntries(Object.entries({barDir: chartData.barDir, barGrouping: chartData.barGrouping, lineDataSymbol: chartOptionsXml.lineDataSymbol}).filter(([, value]) => value !== undefined))}]), bandOptions(chartOptionsXml));
@@ -9010,8 +9051,8 @@ async function normalizePptxZip(entries, context) {
       const ringed=optionKind==='pie'&&/<c:doughnutChart>/.test(decodeText(entries[chartPart]));
       // 0.38: a bubble chart's or connected scatter's labels name their points (src/chart-xy.js); every other chart keeps applyDataLabels.
       const {xy}=context.chartHeadings.get(name);
-      if(xy&&chartOptions?.dataLabels)entries[chartPart]=encodeText(applyPointNameLabels(decodeText(entries[chartPart]),{...xy,labels:chartOptions.dataLabels,labelColor:markLabelColor,size:textSize,font:context.chartFonts.get(name)?.body??'Arial',plan:highlight,labeled:context.chartHeadings.get(name).labeled,...(spec?.bubble?{sizes:xy.sizes}:{})}));
-      else if(chartOptions?.dataLabels)entries[chartPart]=encodeText(applyDataLabels(decodeText(entries[chartPart]),{ringPlaces,areaLabels:context.chartHeadings.get(name).areaLabels,comboLabels:context.chartHeadings.get(name).comboLabels,resolved:ringed?{...chartOptions,dataLabels:{...chartOptions.dataLabels,position:null}}:chartOptions,kind:ringed?'doughnut':optionKind,palette:context.chartHeadings.get(name).seenFills??context.chartPalettes.get(name),labelColor:markLabelColor,background:labelBackground,font:context.chartFonts.get(name)?.body??'Arial',textSize,pointCount,highlight:context.chartHeadings.get(name).seenPoints?{pointFills:context.chartHeadings.get(name).seenPoints}:highlight}));
+      if(xy&&chartOptions?.dataLabels)entries[chartPart]=encodeText(applyPointNameLabels(decodeText(entries[chartPart]),{...xy,labels:chartOptions.dataLabels,labelColor:markLabelColor,size:textSize,font:context.chartFonts.get(name)?.body??'Arial',plan:highlight,labeled:context.chartHeadings.get(name).labeled,moved:context.chartHeadings.get(name).movedLabels,surface:context.chartHeadings.get(name).labelSurface,...(spec?.bubble?{sizes:xy.sizes}:{})}));
+      else if(chartOptions?.dataLabels)entries[chartPart]=encodeText(applyDataLabels(decodeText(entries[chartPart]),{ringPlaces,areaLabels:context.chartHeadings.get(name).areaLabels,comboLabels:context.chartHeadings.get(name).comboLabels,moved:context.chartHeadings.get(name).movedLabels,surface:context.chartHeadings.get(name).labelSurface,resolved:ringed?{...chartOptions,dataLabels:{...chartOptions.dataLabels,position:null}}:chartOptions,kind:ringed?'doughnut':optionKind,palette:context.chartHeadings.get(name).seenFills??context.chartPalettes.get(name),labelColor:markLabelColor,background:labelBackground,font:context.chartFonts.get(name)?.body??'Arial',textSize,pointCount,highlight:context.chartHeadings.get(name).seenPoints?{pointFills:context.chartHeadings.get(name).seenPoints}:highlight}));
       // 0.38: a plain scatter's dataLabels.marks 'highlighted': the labels of the points the highlight does not name are deleted (src/chart-xy.js).
       if(!xy&&chartOptions?.dataLabels&&context.chartHeadings.get(name).labeled)entries[chartPart]=encodeText(deleteUnmarkedLabels(decodeText(entries[chartPart]),{labeled:context.chartHeadings.get(name).labeled,points:pointCount}));
       // LH-109: the segment values that do not fit their segments are hidden, point by point.

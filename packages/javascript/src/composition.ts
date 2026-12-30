@@ -32,8 +32,9 @@ import {alignBarRows,besideEachOther,horizontalBarType,sameKeys,tableRowKeys} fr
 import {chartEndLabels,chartSliceLabels,refreshEndLabels} from './chart-direct-labels.js';
 import {resolveTableColorScale,type TableColorScaleColors} from './table-color-scale.js';
 import {chartSlideFocus,slideFocusSources,tableHighlightColumns,tableHighlightRows,tableSlideFocus,type FocusSource} from './chart-focus.js';
-import {chartDoughnut,restackForRows,chartStack,chartReferences,chartValueList,chartWaterfall,horizontalBarPlot,placeReferences,refreshChartMarks} from './chart-marks.js';
+import {chartDoughnut,restackForRows,chartStack,chartReferences,chartValueList,chartWaterfall,horizontalBarPlot,placeReferences,clearStackEnds, refreshChartMarks} from './chart-marks.js';
 import {chartReferenceSources} from './chart-references.js';
+import {chartIsHorizontal} from './chart-reference-types.js';
 import {chartHistogram} from './chart-histogram.js';
 import {chartBoxLabels} from './chart-box.js';
 import {chartSunburstLabels} from './chart-sunburst-labels.js';
@@ -12699,10 +12700,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const data = drawn.data;
       const plotGeometry = {scale, minFontSizePx: minFontPx(settings), measure: (text: string, size: number) => measure(text, size, 400), direction: rtl ? 'rtl' as const : 'ltr' as const, ...(language !== undefined ? {language} : {})};
       const secondaryValueAxis=chartComboAxes(drawn.chart,data,{width:box.width,height:Math.max(1,box.height-(layer?.header?.height??0)),scale,minFontSizePx:minFontPx(settings),language})?.secondary;
-      const plot = layer?.plot ?? (typeof (drawn.chart as {type?:unknown})?.type==='string'&&(drawn.chart as {type:string}).type==='bar' ? horizontalBarPlot(drawn.chart,data,layer,valueAxis,box,plotGeometry) ?? chartPlotInset(drawn.chart,data,{valueAxis,...(layer?{layer}:{})},{...plotGeometry,box}) : chartPlotInset(drawn.chart, data, {valueAxis,...(secondaryValueAxis?{secondaryValueAxis}:{}), ...(layer ? {layer} : {})}, {...plotGeometry, box}));
-      const placed = plot ? placeReferences(references, data, {value:valueAxis,...(secondaryValueAxis?{secondary:secondaryValueAxis}:{})}, box, plot, {...plotGeometry,horizontal:(drawn.chart as {type?:unknown})?.type==='bar',chartType:(drawn.chart as {type?:string})?.type,chart:drawn.chart,...(layer?{layer}:{})}) : undefined;
+      const plot = layer?.plot ?? (chartIsHorizontal(drawn.chart) ? horizontalBarPlot(drawn.chart,data,layer,valueAxis,box,plotGeometry) ?? chartPlotInset(drawn.chart,data,{valueAxis,...(layer?{layer}:{})},{...plotGeometry,box}) : chartPlotInset(drawn.chart, data, {valueAxis,...(secondaryValueAxis?{secondaryValueAxis}:{}), ...(layer ? {layer} : {})}, {...plotGeometry, box}));
+      const placed = plot ? placeReferences(references, data, {value:valueAxis,...(secondaryValueAxis?{secondary:secondaryValueAxis}:{})}, box, plot, {...plotGeometry,horizontal:chartIsHorizontal(drawn.chart),chartType:(drawn.chart as {type?:string})?.type,chart:drawn.chart,...(layer?{layer}:{})}) : undefined;
       if (placed && plot) {
-        layer = {...layer, plot, references: placed};
+        layer = clearStackEnds(drawn.chart, data, {...layer, plot, references: placed}, valueAxis, box, plotGeometry);
       }
     };
     // LH-105: direct labels instead of a legend: the series names at the line ends, the category names on the slices (chart-direct-labels.ts).
@@ -18042,6 +18043,7 @@ export type {ChartPlotGeometry,SiblingPlotChart} from './chart-plot.js';
 export {chartNumericAxes} from './chart-numeric-axes.js';
 export {chartAreaLabels,chartAreaLabelSpans} from './chart-area-labels.js';
 export {chartComboLabels,type ChartComboLabels,type ChartComboLabelsInput} from './chart-combo-labels.js';
+export {chartLabelPlaces,chartTrendStrokes,type ChartLabelPlace,type ChartLabelPlacesInput,type ChartStroke} from './chart-label-places.js';
 export {columnValueLabel} from './chart-layer.js';
 export type {ChartAreaLabel,ChartAreaLabelSpan} from './chart-area-labels.js';
 export {CHART_CONNECTED_MARKER_SIZE,chartBubbleRadii,CHART_BUBBLE_SCALE,CHART_BUBBLE_OPACITY,CHART_BUBBLE_MUTED_OPACITY,CHART_BUBBLE_MAX_SHARE,chartBubbleExportScale} from './chart-bubble.js';

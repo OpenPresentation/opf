@@ -759,20 +759,53 @@ export function restackForRows(chart: unknown, data: ResolvedChartData, layer: C
   if (!layer.stack || !axis || !stackCandidate(chart, data) || !isHorizontal(chart)) {
     const {plot: _shared, references: _references, ...rest} = layer;
     const plot = {left: rows.left, right: rows.right, top: rows.top, bottom: box.height - rows.bottom};
-    const references = axis && layer.references ? placeReferences(chartReferences(chart), data, {value: axis}, box, plot, {...geometry, horizontal: true, chartType:'bar', chart, layer}) : undefined;
+    const references = axis && layer.references ? placeReferences(chartReferences(chart), data, {value: axis}, box, plot, {...geometry, horizontal: true, chartType:typeOf(chart), chart, layer}) : undefined;
     return {...rest, rows, ...(references ? {plot, references} : {})};
   }
   const {plot: _plot, header: _header, stack, ...rest} = layer;
   const header = stack.legend ?? layer.header;
   const plot: Box = {x: box.x + rows.left, y: box.y + rows.top, width: box.width - rows.left - rows.right, height: rows.bottom - rows.top};
   const marks = plot.width > 1 && plot.height > 1 ? stackMarks(chart, data, axis, plot, {...geometry, box}) : undefined;
-  return {...rest, ...(header ? {header} : {}), rows, stack: {values: marks?.values ?? stack.values.map(row => row.map(() => false))}};
+  const {references: authored, ...kept} = rest, inset = {left: rows.left, right: rows.right, top: rows.top, bottom: box.height - rows.bottom};
+  const next: ChartLayer = {...kept, ...(header ? {header} : {}), rows, stack: {values: marks?.values ?? stack.values.map(row => row.map(() => false))}};
+  const references = authored ? placeReferences(chartReferences(chart), data, {value: axis}, box, inset, {...geometry, horizontal: true, chartType: typeOf(chart), chart, layer: next}) : undefined;
+  return references ? {...next, plot: inset, references} : next;
+}
+
+/**
+ * opf#1276: the end values of an edge-to-edge area that a reference line would run through, moved up or down inside their band, off the line. One
+ * whose band has no room beside the line keeps its place.
+ */
+export function clearStackEnds(chart: unknown, data: ResolvedChartData, layer: ChartLayer, axis: ChartValueAxis, box: Box, geometry: {scale: number; minFontSizePx?: number; direction?: 'ltr' | 'rtl'}): ChartLayer {
+  const ends = layer.stack?.ends, lines = layer.references?.lines.filter(line => line.strokeWidth > 0);
+  if (!ends?.length || !lines?.length || !layer.plot || !record(chart)) return layer;
+  const shape = segments(chart, data, axis, plotOf(box, layer.plot), true), {fontPx} = metrics(box, geometry.scale, geometry.minFontSizePx);
+  if (!shape) return layer;
+  const half = fontPx * 0.45, rtl = geometry.direction === 'rtl';
+  let moved = false;
+  const next = ends.map(end => {
+    const center = end.box.y + end.box.height / 2, point = shape.stacks[end.series]![end.row], neighbor = shape.stacks[end.series]![end.row === 0 ? 1 : end.row - 1];
+    const met = (y: number) => lines.some(line => Math.abs(line.y1 - y) < half + line.strokeWidth / 2);
+    if (!point || !neighbor || !met(center)) return end;
+    // The band over the whole width of the value, from the edge to its inner end.
+    const edgeX = shape.pointX(end.row, rtl), t = Math.max(Math.abs(end.box.x - edgeX), Math.abs(end.box.x + end.box.width - edgeX)) / shape.band;
+    const at = (a: number, b: number) => [shape.at(a), shape.at(a) + (shape.at(b) - shape.at(a)) * t] as const;
+    const upper = at(point.to, neighbor.to), lower = at(point.from, neighbor.from);
+    const top = Math.min(Math.max(...upper), Math.max(...lower)) + half, bottom = Math.max(Math.min(...upper), Math.min(...lower)) - half;
+    const places = lines.flatMap(line => [line.y1 - half - line.strokeWidth / 2, line.y1 + half + line.strokeWidth / 2]).map(y => y < center ? y - fontPx * 0.05 : y + fontPx * 0.05)
+      .filter(y => y >= top && y <= bottom && !met(y)).sort((a, b) => Math.abs(a - center) - Math.abs(b - center));
+    if (!places.length) return end;
+    moved = true;
+    return {...end, box: {...end.box, y: places[0]! - end.box.height / 2}};
+  });
+  return moved ? {...layer, stack: {...layer.stack!, ends: next}} : layer;
 }
 
 // Explicit reference geometry lives in chart-references.ts.
 export {chartReferences,placeReferences} from './chart-references.js';
 export type {ChartReferenceLine,ChartLayerReferences} from './chart-references.js';
 import {chartReferences,placeReferences,stableNameWidths} from './chart-references.js';
+import {chartIsHorizontal} from './chart-reference-types.js';
 /** A composed chart item, as composition hands it to {@link refreshChartMarks}. */
 interface ComposedChartItem { value: unknown; box: Box; chart?: {valueAxis?: ChartValueAxis; secondaryValueAxis?:ChartValueAxis; layer?: ChartLayer} }
 
@@ -825,8 +858,8 @@ export function refreshChartMarks(items: readonly ComposedChartItem[], geometryF
       if (marks) next = {...next, stack: {...next.stack!, ...(marks.ends.length ? {ends: marks.ends} : {ends: undefined})}};
     }
     if (layer.references) {
-      const references = placeReferences(chartReferences(item.value), data, {value: axis, ...(item.chart?.secondaryValueAxis ? {secondary:item.chart.secondaryValueAxis} : {})}, item.box, layer.plot, {...geometry,horizontal:typeOf(item.value)==='bar',chartType:typeOf(item.value),chart:item.value,layer:next});
-      if (references) next = {...next, references};
+      const references = placeReferences(chartReferences(item.value), data, {value: axis, ...(item.chart?.secondaryValueAxis ? {secondary:item.chart.secondaryValueAxis} : {})}, item.box, layer.plot, {...geometry,horizontal:chartIsHorizontal(item.value),chartType:typeOf(item.value),chart:item.value,layer:next});
+      if (references) next = clearStackEnds(item.value, data, {...next, references}, axis, item.box, geometry);
     }
     item.chart!.layer = next;
   }
