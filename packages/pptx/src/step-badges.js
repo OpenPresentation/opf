@@ -18,6 +18,7 @@ import {XMLParser} from './xml.js';
 import {readableSchemeColor} from '@openpresentation/opf/composition';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 import {autoNumScheme} from './numbered-list.js';
+import {isListNumber, wasRetyped} from './generated-text.js';
 
 const STEPS_TAG = 'OPF_STEPS_V1', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/tags';
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false});
@@ -120,11 +121,12 @@ export function attachStepTags(entries, tags) {
 
 /**
  * Import: the shapes of a slide that carry a valid OPF_STEPS_V1 tag (consumed: the layout's drawing, not content) and the list numbers
- * their badges drew, by list path and entry index.
+ * their badges drew, by list path and entry index. A shape someone typed other words into is `retyped`, not consumed: its text is
+ * content. `textOf(index)` is the current text of a shape.
  */
-export function importStepShapes(shapes, relationships, entries) {
-  const consumed = new Set(), numbers = new Map();
-  for (const shape of shapes) {
+export function importStepShapes(shapes, relationships, entries, textOf = () => '') {
+  const consumed = new Set(), retyped = new Set(), numbers = new Map();
+  for (const [index, shape] of shapes.entries()) {
     for (const link of array(shape['p:nvSpPr']?.['p:nvPr']?.['p:custDataLst']?.['p:tags'])) {
       const rel = relationships.get(link['r:id']);
       if (rel?.type !== REL || rel.targetMode === 'External' || !entries[rel.path]) continue;
@@ -133,7 +135,10 @@ export function importStepShapes(shapes, relationships, entries) {
           if (String(tag.name ?? '').toUpperCase() !== STEPS_TAG) continue;
           const record = decodeTextTag(tag.val);
           if (record?.v !== 1 || typeof record.path !== 'string' || typeof record.role !== 'string') continue;
-          consumed.add(shape);
+          const text = textOf(index);
+          // The label is on the tag since 0.38.1; a badge written before holds a list number.
+          if (record.label === undefined && ['badge', 'numeral'].includes(record.role) ? !isListNumber(text) : wasRetyped(text, record.label)) retyped.add(shape);
+          else consumed.add(shape);
           const list = record.list, number = list?.number;
           if (typeof list?.path === 'string' && Number.isInteger(list.index) && list.index >= 0 && Number.isInteger(number?.value) && number.value >= 1 && typeof number.style === 'string' && typeof number.suffix === 'string') {
             if (!numbers.has(list.path)) numbers.set(list.path, new Map());
@@ -143,7 +148,7 @@ export function importStepShapes(shapes, relationships, entries) {
       } catch { /* an unreadable tag leaves the shape as ordinary content */ }
     }
   }
-  return {consumed, numbers};
+  return {consumed, retyped, numbers};
 }
 
 /**
