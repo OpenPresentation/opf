@@ -712,6 +712,8 @@ export interface ResolvedColorRoles {
   accent: string;
   /** The slide background: the resolved single-color background of the slide, else the variant's bg1 (light1 by default; see {@link defaultSlideBackground}). */
   background: string;
+  /** opf#2065: what a see-through background lies on: the page's white, or bg1 of a dark variant the design names, whose light text needs it. */
+  ground: string;
   /** bg2 of the variant (light2 on a light slide, light1 on a light2 one, dark2 on a dark one). */
   surface: string;
   /** The alternate surface of banded table rows: {@link surfaceAltColor} of `surface` and `text`, always distinguishable from `surface`. */
@@ -745,6 +747,8 @@ export interface ResolveColorRolesOptions {
   variant?: ColorVariantInput;
   /** `dark` or `light` for a picture or gradient background that names its appearance: it chooses dark1 or light1 when there is no `variant`. */
   appearance?: 'dark' | 'light';
+  /** The `variant` is only what a gradient's or picture's colors imply, not one the design names: a see-through background then lies on white (`ground`). */
+  implied?: boolean;
 }
 
 /**
@@ -780,6 +784,7 @@ export function resolveColorRoles(colorScheme: Record<string, unknown>, options:
     secondary: accents[1]!,
     accent: accents[2]!,
     background,
+    ground: explicit && dark && !options.implied ? normalizeHexColor(bg1) ?? '#FFFFFF' : '#FFFFFF',
     surface,
     surfaceAlt: surfaceAltColor(surface, text),
     border: neutrals.border.hex,

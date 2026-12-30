@@ -3683,14 +3683,19 @@ function slideBackgroundFill(definition, slideContext, mix) {
   const write = named => nativeBackgroundFill(definition, {width: slideContext.dimensions.widthInches, height: slideContext.dimensions.heightInches},
     slideContext.colors.background, slideContext.colors.text, (reference, hex) => named ? schemeColorValue(reference, hex, slideContext) : undefined,
     reference => resolveBackgroundColorRef(reference, slideContext.colorScheme, slideContext.variables));
-  const fill = schemeBackgroundFill(definition, slideContext) ?? write(true);
-  return mix && fill?.includes('<a:alpha ') ? opaqueBackgroundFill(write(false)) : fill;
+  // The slide's background color is a see-through one already laid on its ground, so the color itself is looked up.
+  const fill = ((definition?.opacity ?? 1) < 1 ? undefined : schemeBackgroundFill(definition, slideContext)) ?? write(true);
+  // opf#2065: PowerPoint lays a see-through background on white. On a slide that names a dark variant it lies on the variant's color, so the
+  // finished color is written.
+  const ground = slideContext.roles?.ground ?? '#FFFFFF';
+  return (mix || ground.toUpperCase() !== '#FFFFFF') && fill?.includes('<a:alpha ') ? opaqueBackgroundFill(write(false), ground) : fill;
 }
 
 function masterBackground(context) {
   const deck = {...context, schemeOverride: false}, definition = deck.backgroundDefinition;
   const text = defaultTextSchemeValues(deck).text ?? normalizeHex(context.colors.text);
   if (definition?.type === 'image') return {fill: undefined, image: true, text};
+  if (definition?.type === 'solid' && (definition.opacity ?? 1) < 1 && !String(definition.color).startsWith('#')) return null;
   const value = schemeBackgroundValue(definition, deck);
   if (value === 'bg1' || definition === undefined) return null;
   if (value) {
@@ -8708,7 +8713,7 @@ function slideChartPaint(geometry, slideContext) {
   const background = slideContext.backgroundDefinition;
   if (!isPlainObject(background)) return undefined;
   const resolve = (entry, fallback) => `#${normalizeHex(resolveBackgroundColorRef(entry, slideContext.colorScheme, slideContext.variables) ?? fallback, normalizeHex(fallback)).slice(0, 6)}`;
-  const under = slideContext.roles?.background ?? `#${normalizeHex(slideContext.colors.background)}`, opacity = background.opacity ?? 1;
+  const under = slideContext.roles?.ground ?? `#${normalizeHex(slideContext.colors.background)}`, opacity = background.opacity ?? 1;
   if (background.type === 'gradient') {
     const stops = Array.isArray(background.gradient?.stops) ? background.gradient.stops : [];
     return {kind: 'gradient', stops: stops.map((stop, index) => ({color: resolve(stop.color, `#${normalizeHex(slideContext.colors.background)}`), position: stop.position ?? index / Math.max(1, stops.length - 1)})), opacity, under};
