@@ -3692,7 +3692,7 @@ function paintXml(paint, context) {
 // fill of the media a slide of the deck embeds (`image`, completed at packaging by masterPictureBackground). The layouts then inherit the
 // master's background; a layout variant (LH-01) writes its own bg1 background after this pass and stays per layout.
 // opf#1418: with backgroundOpacity "mixed" a see-through background is written as the color it shows on white.
-function slideBackgroundFill(definition, slideContext, mix) {
+function slideBackgroundFill(definition, slideContext, mix, fixed) {
   if (definition === undefined) return null;
   const write = named => nativeBackgroundFill(definition, {width: slideContext.dimensions.widthInches, height: slideContext.dimensions.heightInches},
     slideContext.colors.background, slideContext.colors.text, (reference, hex) => named ? schemeColorValue(reference, hex, slideContext) : undefined,
@@ -3702,7 +3702,11 @@ function slideBackgroundFill(definition, slideContext, mix) {
   // opf#2065: PowerPoint lays a see-through background on white. On a slide that names a dark variant it lies on the variant's color, so the
   // finished color is written.
   const ground = slideContext.roles?.ground ?? '#FFFFFF';
-  return (mix || ground.toUpperCase() !== '#FFFFFF') && fill?.includes('<a:alpha ') ? opaqueBackgroundFill(write(false), ground) : fill;
+  if (!(mix || ground.toUpperCase() !== '#FFFFFF') || !fill?.includes('<a:alpha ')) return fill;
+  const finished = opaqueBackgroundFill(write(false), ground);
+  // A mix is no theme color: it stays the color it is, whatever scheme color it comes near.
+  for (const [, hex] of finished.matchAll(/<a:srgbClr val="([\dA-F]{6})"/gi)) fixed?.add(hex.toUpperCase());
+  return finished;
 }
 
 function masterBackground(context) {
@@ -3912,7 +3916,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   // effective design or theme background definition.
   const backgroundDefinition = geometry.backgroundImage ? undefined : slideContext.backgroundDefinition;
   const backgroundPath = `${opfSlide.design?.background !== undefined ? `slides.${slideIndex}.` : ''}design.background`;
-  const backgroundFill = slideBackgroundFill(backgroundDefinition, slideContext, context.mixBackgrounds);
+  const backgroundFill = slideBackgroundFill(backgroundDefinition, slideContext, context.mixBackgrounds, context.slideSchemeColors[slideIndex]?.fixed);
   if (backgroundFill) context.backgroundFills.set(`ppt/slides/slide${slideIndex + 1}.xml`, backgroundFill);
   if (backgroundDefinition?.type === 'pattern' && !nativePatternPreset(backgroundDefinition.pattern?.preset)) {
     options.onDiagnostic?.({code: 'unsupported-pattern', path: `${backgroundPath}.pattern.preset`, message: `Pattern ${backgroundDefinition.pattern?.preset} has no DrawingML preset; only its background color was exported.`});
@@ -4378,6 +4382,8 @@ function exportSlideContext(presentation, slideIndex, baseContext, options) {
   slideContext.mutedColor = text.muted ?? resolved.colors.mutedText;
   // SH-02: the slide's lighter and darker ColorRefs are written as their base with a:lumMod and a:lumOff.
   const slideTable = addTransformedColors(schemeColorTable(slideContext), reference => exportColor(reference, slideContext, slideContext.colors?.text), slide, effective.design?.background);
+  // opf#2065: the color a see-through background shows is a mix, no theme color.
+  if (['solid', 'pattern'].includes(resolved.backgroundDefinition?.type) && (resolved.backgroundDefinition.opacity ?? 1) < 1) slideTable.delete(normalizeHex(resolved.roles.background).toUpperCase());
   // DD-31: with the slide's color map, which a chartex part applies itself (writeChartexSchemeColors).
   // The context is resolved more than once per slide; what drawing the slide added (its trend and code colors) stays.
   const earlier = baseContext.slideSchemeColors[slideIndex];
@@ -5354,7 +5360,7 @@ function useFallbackBackground(slide, presentation, background, slideIndex, slid
   const fallback = {...slideContext, backgroundDefinition: resolved.backgroundDefinition, colors: resolved.colors, roles: resolved.roles, colorScheme: resolved.colorScheme, variables: resolved.variables};
   slide.background = {color: resolved.colors.background};
   const definition = resolved.backgroundDefinition;
-  const fill = slideBackgroundFill(definition, fallback, context.mixBackgrounds);
+  const fill = slideBackgroundFill(definition, fallback, context.mixBackgrounds, context.slideSchemeColors[slideIndex]?.fixed);
   if (fill) context.backgroundFills.set(`ppt/slides/slide${slideIndex + 1}.xml`, fill);
 }
 
