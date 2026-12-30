@@ -20,6 +20,26 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 const canonical = value => JSON.stringify(value, (_key, item) => object(item) ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]])) : item);
 const hasData = value => /^data:/i.test(typeof value === 'string' ? value : value?.src ?? '');
 const degrees = value => (((Math.round(value * 60000) % 21600000) + 21600000) % 21600000);
+const RADIAN = Math.PI / 180;
+
+/**
+ * A view as the three angles of `am3d:rot`. The preview turns the model about its upright axis and then tilts it towards the camera; PowerPoint 16
+ * turns it about x, then y, then z, so one tilt and one turn there take all three (measured from a model turned in PowerPoint).
+ */
+export function nativeRotation({turn, tilt}) {
+  const [su, cu, st, ct] = [Math.sin(-turn * RADIAN), Math.cos(-turn * RADIAN), Math.sin(tilt * RADIAN), Math.cos(tilt * RADIAN)];
+  // The same view has two forms; the one with x between -90 and 90 degrees is the one PowerPoint's own panel gives.
+  const back = cu < 0 ? 180 : 0, y = Math.asin(Math.max(-1, Math.min(1, ct * su))) / RADIAN;
+  return {ax: Math.atan2(st, ct * cu) / RADIAN + back, ay: back ? 180 - y : y, az: Math.atan2(st * su, cu) / RADIAN + back};
+}
+
+/** The view of `am3d:rot`: the side the camera sees. A roll about the line of sight, which OPF does not have, is left out. */
+export function viewOfRotation(rotation) {
+  // The camera's direction as the model has it is the last row of Rz Ry Rx, which z does not change.
+  const [x, y] = ['ax', 'ay'].map(axis => Number(rotation?.[axis] ?? 0) / 60000 * RADIAN);
+  const [right, up, front] = [-Math.sin(y), Math.cos(y) * Math.sin(x), Math.cos(y) * Math.cos(x)];
+  return {turn: Math.atan2(right, front) / RADIAN, tilt: Math.asin(Math.max(-1, Math.min(1, up))) / RADIAN};
+}
 
 // The light of PowerPoint's own 3D models: a soft white with a warm, a cool and a violet lamp.
 const lamp = ([r, g, b], strength, [x, y, z]) => `<am3d:ptLight rad="0"><am3d:clr><a:scrgbClr r="${r}" g="${g}" b="${b}"/></am3d:clr><am3d:intensity n="${strength}" d="1000000"/><am3d:pos x="${x}" y="${y}" z="${z}"/></am3d:ptLight>`;
@@ -35,11 +55,11 @@ export function modelScene({camera, file, frame, slideHeight, width, height, emb
   const metres = Math.max(1, Math.round(1e6 / size)), scale = metres / 1e6, emu = value => Math.round(value * scale * METRE);
   // The preview's camera sees MODEL_FOV over the height of the slide; the model's own window is a part of it.
   const angle = 2 * Math.atan(Math.tan(MODEL_FOV * Math.PI / 360) * frame.height / slideHeight) * 180 / Math.PI;
-  const [x, y, z] = camera.target;
+  const [x, y, z] = camera.target, rotation = nativeRotation(camera);
   const move = apart ? `<am3d:extLst><a:ext uri="{9A65AA19-BECB-4387-8358-8AD5134E1D82}"><a3danim:embedAnim xmlns:a3danim="http://schemas.microsoft.com/office/drawing/2018/animation/model3d" animId="${file.apartIndex}"><a3danim:animPr length="${Math.round(file.apartSeconds * 1000)}"/></a3danim:embedAnim></a:ext></am3d:extLst>` : '';
   return `<am3d:model3d r:embed="${embed}"><am3d:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${width}" cy="${height}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></am3d:spPr>`
     + `<am3d:camera><am3d:pos x="0" y="0" z="${emu(camera.distance)}"/><am3d:up dx="0" dy="${METRE}" dz="0"/><am3d:lookAt x="0" y="0" z="0"/><am3d:perspective fov="${Math.round(angle * 60000)}"/></am3d:camera>`
-    + `<am3d:trans><am3d:meterPerModelUnit n="${metres}" d="1000000"/><am3d:preTrans dx="${emu(-x)}" dy="${emu(-y)}" dz="${emu(-z)}"/><am3d:scale><am3d:sx n="1000000" d="1000000"/><am3d:sy n="1000000" d="1000000"/><am3d:sz n="1000000" d="1000000"/></am3d:scale><am3d:rot ax="${degrees(camera.tilt)}" ay="${degrees(-camera.turn)}"/><am3d:postTrans dx="0" dy="0" dz="0"/></am3d:trans>`
+    + `<am3d:trans><am3d:meterPerModelUnit n="${metres}" d="1000000"/><am3d:preTrans dx="${emu(-x)}" dy="${emu(-y)}" dz="${emu(-z)}"/><am3d:scale><am3d:sx n="1000000" d="1000000"/><am3d:sy n="1000000" d="1000000"/><am3d:sz n="1000000" d="1000000"/></am3d:scale><am3d:rot ax="${degrees(rotation.ax)}" ay="${degrees(rotation.ay)}" az="${degrees(rotation.az)}"/><am3d:postTrans dx="0" dy="0" dz="0"/></am3d:trans>`
     + `<am3d:raster rName="Office3DRenderer" rVer="16.0.8326"><am3d:blip r:embed="${picture}"/></am3d:raster>${move}<am3d:winViewport/>${LIGHTS}</am3d:model3d>`;
 }
 
@@ -173,9 +193,9 @@ export function importModels({alternates, pictures, shapes, textOf, registry = {
       if (!Object.keys(model.labels).length) delete model.labels;
     }
     const turn = scene?.['am3d:trans']?.['am3d:rot'];
-    if (turn && !Number(turn.az ?? 0)) {
-      const x = Number(turn.ax ?? 0), y = Number(turn.ay ?? 0);
-      if (!near(x, record.tilt) || !near(y, record.turn)) model.view = {...(object(model.view) ? model.view : {}), turn: signed(degrees(-y / 60000)), tilt: Math.max(-89, Math.min(89, signed(x)))};
+    if (turn) {
+      const now = viewOfRotation(turn), x = degrees(now.tilt), y = degrees(-now.turn);
+      if (!near(x, record.tilt) || !near(y, record.turn)) model.view = {...(object(model.view) ? model.view : {}), turn: signed(degrees(now.turn)), tilt: Math.max(-89, Math.min(89, signed(x)))};
     }
     if (typeof alt === 'string' && alt !== '' && typeof model.alt === 'string' && alt !== model.alt) model.alt = alt;
     const payload = {type: 'model', model: Object.keys(model).length === 1 ? model.src : model};
@@ -193,7 +213,7 @@ export function importModels({alternates, pictures, shapes, textOf, registry = {
     if (own) { found.frames.set(index, own); keep(record, own, `alt:${index}`); continue; }
     if (record) report({code: 'model-provenance-changed', path: `slides.${slideIndex}.models.${index}`, message: 'A 3D model was read from its PowerPoint form because its OPF record is not valid here.'});
     if (!bytes || !readable(bytes)) continue;
-    const turn = scene['am3d:trans']?.['am3d:rot'], x = signed(Number(turn?.ax ?? 0)), y = signed(degrees(-Number(turn?.ay ?? 0) / 60000));
+    const turn = scene['am3d:trans']?.['am3d:rot'], now = viewOfRotation(turn), x = signed(degrees(now.tilt)), y = signed(degrees(now.turn));
     const payload = {type: 'model', model: {src: `data:model/gltf-binary;base64,${base64(bytes)}`, ...(alt ? {alt} : {}), view: {turn: y, tilt: Math.max(-89, Math.min(89, x))}}};
     if (!valid(payload, {})) continue;
     report({code: 'model-adapted', path: `slides.${slideIndex}.models.${index}`, message: 'The 3D model is seen from the side it has in PowerPoint; how close the camera stands is not read.'});

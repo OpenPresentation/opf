@@ -4,6 +4,7 @@ import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {XMLValidator} from 'fast-xml-parser';
 import {prepareModels} from '@openpresentation/opf-render';
 import {fromPptx, toPptx} from '../dist/index.js';
+import {nativeRotation, viewOfRotation} from '../src/model-parts.js';
 import {modelFile, modelUri} from '../../javascript/test/support/model-file.mjs';
 
 const read = () => modelFile(), views = {
@@ -37,7 +38,17 @@ assert.doesNotMatch(plain, /am3d|<p:timing/);
 // The camera: 26 degrees over the height of the slide, so the window of the model sees its part of them.
 const height = Number(/<p:xfrm><a:off[^>]*\/><a:ext cx="\d+" cy="(\d+)"/.exec(first)[1]), fov = 2 * Math.atan(Math.tan(13 * Math.PI / 180) * height / 6858000) * 180 / Math.PI;
 assert.ok(Math.abs(Number(/perspective fov="(\d+)"/.exec(first)[1]) / 60000 - fov) < 0.01);
-assert.match(first, /<am3d:rot ax="900000" ay="19800000"\/>/); assert.match(second, /<am3d:rot ax="480000" ay="4200000"\/>/);
+// PowerPoint turns a model about x, then y, then z; the preview tilts what it has turned. The three angles give the same picture.
+const times = (a, b) => a.map(row => b[0].map((_, column) => row.reduce((sum, value, at) => sum + value * b[at][column], 0)));
+const about = (axis, angle) => { const c = Math.cos(angle * Math.PI / 180), s = Math.sin(angle * Math.PI / 180); return axis === 'x' ? [[1, 0, 0], [0, c, -s], [0, s, c]] : axis === 'y' ? [[c, 0, s], [0, 1, 0], [-s, 0, c]] : [[c, -s, 0], [s, c, 0], [0, 0, 1]]; };
+for (const turn of [0, 30, -70, 90, 130, 180, -160]) for (const tilt of [-80, -14, 0, 15, 60]) {
+  const {ax, ay, az} = nativeRotation({turn, tilt}), native = times(about('z', az), times(about('y', ay), about('x', ax))), preview = times(about('x', tilt), about('y', -turn));
+  native.flat().forEach((value, at) => assert.ok(Math.abs(value - preview.flat()[at]) < 1e-9, `turn ${turn}, tilt ${tilt}`));
+  const seen = viewOfRotation({ax: ax * 60000, ay: ay * 60000, az: az * 60000});
+  assert.ok(Math.abs(seen.tilt - tilt) < 1e-6 && Math.abs(Math.sin((seen.turn - turn) * Math.PI / 360)) < 1e-6, `back from turn ${turn}, tilt ${tilt}`);
+}
+const rotation = xml => { const [, ax, ay, az] = /<am3d:rot ax="(\d+)" ay="(\d+)" az="(\d+)"\/>/.exec(xml); return viewOfRotation({ax, ay, az}); };
+assert.ok(Math.abs(rotation(first).turn - 30) < 0.001 && Math.abs(rotation(first).tilt - 15) < 0.001); assert.ok(Math.abs(rotation(second).turn + 70) < 0.001 && Math.abs(rotation(second).tilt - 8) < 0.001);
 assert.equal(new Set([first, second, third].map(xml => /meterPerModelUnit n="(\d+)"/.exec(xml)[1])).size, 1, 'the model has one size on every slide');
 // Morph moves the camera; a slide that does not follow one with the model keeps its own way in.
 assert.doesNotMatch(first, /p159:morph/); assert.match(second, /p14:dur="800"><p159:morph option="byObject"\/>.*?<mc:Fallback><p:transition[^>]*><p:push/s); assert.match(third, /p14:dur="1400"><p159:morph/); assert.doesNotMatch(last, /p159:morph/);
@@ -57,8 +68,8 @@ assert.equal(whole.deck.slides[2].blocks, undefined, 'the labels are not content
 
 // What was changed in PowerPoint wins.
 const edit = (number, change) => { const parts = {...entries}; parts[`ppt/slides/slide${number}.xml`] = strToU8(change(slideOf(entries, number))); return zipSync(parts); };
-const turned = await back(edit(1, xml => xml.replace('ay="19800000"', 'ay="5400000"')));
-assert.deepEqual(modelsIn(turned.deck)[0].view, {turn: -90, tilt: 15});
+const turned = await back(edit(1, xml => xml.replace(/<am3d:rot [^>]*>/, '<am3d:rot ax="900000" ay="0" az="0"/>')));
+assert.deepEqual(modelsIn(turned.deck)[0].view, {turn: 0, tilt: 15});
 const renamed = await back(edit(3, xml => xml.replace('>20-hour battery<', '>30-hour battery<')));
 assert.deepEqual(modelsIn(renamed.deck)[2].labels, {Lid: 'Steel lid', Battery: '30-hour battery', Wheel: 'none'});
 // A program without 3D models leaves the picture.
