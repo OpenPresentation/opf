@@ -35,6 +35,7 @@ export interface ChartPlotGeometry {
 const VERTICAL: Readonly<Record<string, {key?: 'line'; percent?: boolean}>> = {
   column: {}, 'stacked-column': {}, '100pct-stacked-column': {percent: true},
   line: {key: 'line'}, 'line-with-markers': {key: 'line'}, 'stacked-line': {key: 'line'}, 'stacked-line-with-markers': {key: 'line'},
+  '100pct-stacked-line': {key: 'line', percent: true}, '100pct-stacked-line-with-markers': {key: 'line', percent: true},
   area: {}, 'stacked-area': {}, '100pct-stacked-area': {percent: true},
   combo: {key:'line'},
 };

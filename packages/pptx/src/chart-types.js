@@ -19,6 +19,8 @@ export const CHART_TYPES = Object.freeze({
   'line-with-markers': category('line', { grouping: 'standard', markers: true }),
   'stacked-line': category('line', { grouping: 'stacked', markers: false }),
   'stacked-line-with-markers': category('line', { grouping: 'stacked', markers: true }),
+  '100pct-stacked-line': category('line', { grouping: 'percentStacked', markers: false }),
+  '100pct-stacked-line-with-markers': category('line', { grouping: 'percentStacked', markers: true }),
   area: category('area', { grouping: 'standard' }),
   'stacked-area': category('area', { grouping: 'stacked' }),
   '100pct-stacked-area': category('area', { grouping: 'percentStacked' }),
@@ -123,6 +125,7 @@ export function chartTypeFromNative(element, node) {
     }
     case 'lineChart':
     case 'line3DChart':
+      if (percent) return markers ? '100pct-stacked-line-with-markers' : '100pct-stacked-line';
       if (stacked) return markers ? 'stacked-line-with-markers' : 'stacked-line';
       return markers ? 'line-with-markers' : 'line';
     case 'areaChart':

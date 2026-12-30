@@ -36,7 +36,8 @@ export function groupsThousands(values: readonly (number | null | undefined)[]):
  * True when a value axis groups the thousands of its tick labels: its own ticks (the minimum and every major unit up to the maximum) are
  * whole numbers and one reaches four digits (`groupsThousands`). Only an axis with no number format of its own and no share scale asks.
  */
-export function groupsAxisTicks(axis: {min: number; max: number; majorUnit: number}): boolean {
+export function groupsAxisTicks(axis: {min: number; max: number; majorUnit: number; log?: true}): boolean {
+  if (axis.log) return axis.max >= NUMBER_GROUPING_MIN && axis.min >= 1 && Number.isInteger(axis.min);
   if (!(axis.majorUnit > 0) || !Number.isFinite(axis.max - axis.min) || (axis.max - axis.min) / axis.majorUnit > 1000) return false;
   const ticks: number[] = [];
   for (let index = 0, count = Math.floor((axis.max - axis.min) / axis.majorUnit + 1e-9); index <= count; index++) ticks.push(Number((axis.min + index * axis.majorUnit).toPrecision(12)));

@@ -32,8 +32,8 @@ test('stock: mapping.series names open, high, low and close; other columns are n
   assert.deepEqual(resolved.rows[0], ['W1', 20, 24, 18, 23]);
 });
 
-test('stock: fewer than four value columns is an error', () => {
-  const short = { columns: ['Week', 'Open', 'High', 'Close'], rows: [['W1', 20, 24, 23]] };
+test('stock: fewer than three value columns is an error', () => {
+  const short = { columns: ['Week', 'High', 'Low'], rows: [['W1', 24, 20]] };
   const errors = findings({ type: 'stock', data: short }).filter((finding) => finding.severity === 'error');
   assert.equal(errors.length, 1);
   assert.equal(errors[0].ruleId, 'opf/chart-stock-series');

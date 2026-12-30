@@ -40,7 +40,7 @@ const OPTIONS = {
   valGridLine: value => same({style: 'none'})(value) || (value && Object.keys(value).every(key => ['color', 'size'].includes(key)) && hex(value.color) && size(value.size)),
   ...axisTitle('Cat'), ...axisTitle('Val'), ...axisStyle('cat'), ...axisStyle('val'),
   catAxisCrossesAt: oneOf('autoZero', 'min', 'max'),
-  catAxisHidden: flag, catAxisLabelAngle: oneOf(0, 45, 90), catAxisLabelEvery: size, valAxisHidden: flag, valAxisLabelFormatCode: text, valAxisMinVal: number, valAxisMaxVal: number, valAxisMajorUnit: size,
+  catAxisHidden: flag, catAxisLabelAngle: oneOf(0, 45, 90), catAxisLabelEvery: size, valAxisHidden: flag, valAxisLog: flag, catAxisLog: flag, valAxisLabelFormatCode: text, valAxisMinVal: number, valAxisMaxVal: number, valAxisMajorUnit: size,
 };
 
 // The name of each chart type written here (the c:barChart, c:lineChart, ... element) with the options it adds.
@@ -267,6 +267,8 @@ function bubbleGroupXml({series: [{values: x}, ...series], options}) {
 }
 
 // The bounds of an axis; the maximum comes first.
+// OPF 0.41: an axis in powers of ten; the other axis then crosses it at its foot, where PowerPoint would choose 1.
+const logXml = log => log ? '<c:logBase val="10"/>' : '';
 const limitsXml = (min, max) => (max === undefined ? '' : `<c:max val="${max}"/>`) + (min === undefined ? '' : `<c:min val="${min}"/>`);
 // A solid axis line, one point wide.
 const axisLine = color => `<a:ln w="12700" cap="flat"><a:solidFill><a:srgbClr val="${(color ?? '888888').toUpperCase()}"/></a:solidFill>`;
@@ -274,7 +276,7 @@ const axisLine = color => `<a:ln w="12700" cap="flat"><a:solidFill><a:srgbClr va
 // The first axis: the categories (c:catAx), or the x values of a scatter or bubble chart, which are a second c:valAx.
 function categoryAxisXml(options, pair, type) {
   const xy = isXY(type), scatter = type === 'scatter', element = xy ? 'c:valAx' : 'c:catAx', column = options.barDir !== 'bar', face = escape(options.catAxisLabelFontFace) || 'Arial';
-  return `<${element}>  <c:axId val="${CATEGORY_AXES[pair]}"/>  <c:scaling><c:orientation val="${options.catAxisOrientation ?? 'minMax'}"/>${xy ? limitsXml(options.catAxisMinVal, options.catAxisMaxVal) : ''}</c:scaling>` +
+  return `<${element}>  <c:axId val="${CATEGORY_AXES[pair]}"/>  <c:scaling>${xy ? logXml(options.catAxisLog) : ''}<c:orientation val="${options.catAxisOrientation ?? 'minMax'}"/>${xy ? limitsXml(options.catAxisMinVal, options.catAxisMaxVal) : ''}</c:scaling>` +
     `  <c:delete val="${options.catAxisHidden ? 1 : 0}"/>  <c:axPos val="${column ? 'b' : 'l'}"/>` +
     (options.showCatAxisTitle ? titleXml({text: options.catAxisTitle || 'Axis Title', color: options.catAxisTitleColor, font: options.catAxisTitleFontFace, size: options.catAxisTitleFontSize}) : '') +
     `  <c:numFmt formatCode="${(xy && escape(options.valAxisLabelFormatCode)) || 'General'}" sourceLinked="0"/>  <c:majorTickMark val="${scatter ? 'none' : options.catAxisMajorTickMark ?? 'out'}"/>  <c:minorTickMark val="none"/>` +
@@ -283,12 +285,12 @@ function categoryAxisXml(options, pair, type) {
     `  <c:txPr>${options.catAxisLabelAngle === undefined ? '<a:bodyPr/>' : `<a:bodyPr rot="${options.catAxisLabelAngle * -60000}" vert="horz"/>`}    <a:lstStyle/>    <a:p>    <a:pPr>` +
     `      <a:defRPr sz="${hundredths(options.catAxisLabelFontSize ?? 12)}" b="0" i="0" u="none" strike="noStrike">      ${solid(options.catAxisLabelColor ?? '000000')}` +
     `      <a:latin typeface="${face}"/>      <a:ea typeface="${face}"/>   </a:defRPr>  </a:pPr>  <a:endParaRPr lang="en-US"/>  </a:p> </c:txPr>` +
-    ` <c:crossAx val="${VALUE_AXES[pair]}"/> <c:crosses val="autoZero"/> <c:auto val="1"/> <c:lblAlgn val="ctr"/> ${options.catAxisLabelEvery ? `<c:tickLblSkip val="${options.catAxisLabelEvery}"/> ` : ''}<c:noMultiLvlLbl val="1"/>${xy && options.catAxisMajorUnit !== undefined ? `<c:majorUnit val="${options.catAxisMajorUnit}"/>` : ''}</${element}>`;
+    ` <c:crossAx val="${VALUE_AXES[pair]}"/> <c:crosses val="${options.valAxisLog ? 'min' : 'autoZero'}"/> <c:auto val="1"/> <c:lblAlgn val="ctr"/> ${options.catAxisLabelEvery ? `<c:tickLblSkip val="${options.catAxisLabelEvery}"/> ` : ''}<c:noMultiLvlLbl val="1"/>${xy && options.catAxisMajorUnit !== undefined ? `<c:majorUnit val="${options.catAxisMajorUnit}"/>` : ''}</${element}>`;
 }
 
 function valueAxisXml(options, pair, type) {
   const scatter = type === 'scatter', indent = scatter ? '  ' : ' ', column = options.barDir !== 'bar', face = escape(options.valAxisLabelFontFace) || 'Arial', grid = options.valGridLine ?? {};
-  return `<c:valAx>  <c:axId val="${VALUE_AXES[pair]}"/>  <c:scaling><c:orientation val="${options.valAxisOrientation ?? 'minMax'}"/>` +
+  return `<c:valAx>  <c:axId val="${VALUE_AXES[pair]}"/>  <c:scaling>${logXml(options.valAxisLog)}<c:orientation val="${options.valAxisOrientation ?? 'minMax'}"/>` +
     limitsXml(options.valAxisMinVal, options.valAxisMaxVal) +
     `  </c:scaling>  <c:delete val="${options.valAxisHidden ? 1 : 0}"/>  <c:axPos val="${pair ? 'r' : column ? 'l' : 'b'}"/>` +
     (grid.style === 'none' ? '' : `<c:majorGridlines> <c:spPr>  <a:ln w="${Math.round((grid.size ?? 1) * 12700)}" cap="flat">  ${solid(grid.color ?? '888888')}   <a:prstDash val="solid"/><a:round/>  </a:ln> </c:spPr></c:majorGridlines>`) +
@@ -299,7 +301,7 @@ function valueAxisXml(options, pair, type) {
     ' <c:txPr>  <a:bodyPr/>  <a:lstStyle/>  <a:p>    <a:pPr>' +
     `      <a:defRPr sz="${hundredths(options.valAxisLabelFontSize ?? 12)}" b="0" i="0" u="none" strike="noStrike">        ${solid(options.valAxisLabelColor ?? '000000')}` +
     `        <a:latin typeface="${face}"/>        <a:ea typeface="${face}"/>      </a:defRPr>    </a:pPr>  <a:endParaRPr lang="en-US"/>  </a:p> </c:txPr>` +
-    ` <c:crossAx val="${CATEGORY_AXES[pair]}"/> <c:crosses val="${options.catAxisCrossesAt ?? (pair ? 'max' : 'autoZero')}"/> <c:crossBetween val="${scatter ? 'midCat' : 'between'}"/>` +
+    ` <c:crossAx val="${CATEGORY_AXES[pair]}"/> <c:crosses val="${options.catAxisCrossesAt ?? (pair ? 'max' : options.catAxisLog ? 'min' : 'autoZero')}"/> <c:crossBetween val="${scatter ? 'midCat' : 'between'}"/>` +
     (options.valAxisMajorUnit === undefined ? '' : ` <c:majorUnit val="${options.valAxisMajorUnit}"/>`) + '</c:valAx>';
 }
 

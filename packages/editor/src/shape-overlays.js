@@ -267,7 +267,7 @@ export function listTableCellTargets(presentation, slideIndex) {
 }
 /** Chart blocks a shape can follow, with zero-based point/series choices (indexes disambiguate repeated names). */
 export function listChartPointTargets(presentation, slideIndex) {
-  const classic = new Set(["column","stacked-column","100pct-stacked-column","bar","stacked-bar","100pct-stacked-bar","line","line-with-markers","stacked-line","stacked-line-with-markers","area","stacked-area","100pct-stacked-area","scatter","pie","doughnut"]);
+  const classic = new Set(["column","stacked-column","100pct-stacked-column","bar","stacked-bar","100pct-stacked-bar","line","line-with-markers","stacked-line","stacked-line-with-markers","100pct-stacked-line","100pct-stacked-line-with-markers","area","stacked-area","100pct-stacked-area","scatter","pie","doughnut"]);
   return listConnectionEnds(presentation, slideIndex).flatMap(end => {
     if (end.kind !== "block" || !end.id) return [];
     const block = getValueAtPath(presentation, splitOpfPath(end.path)), chart = block?.chart;

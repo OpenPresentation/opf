@@ -30,6 +30,13 @@ export function nativeStyleFill(style, context) {
     if (!color) return unresolved;
     return {'a:solidFill':{'a:srgbClr':{val:color.hex.slice(1),'a:alpha':{val:String(Math.round(color.alpha*100000))}}}};
   }
+  // OPF 0.41: a cell has one color, so a theme's gradient becomes the color of its middle.
+  const stops=(properties['a:gradFill']?.['a:gsLst']?.['a:gs']??[]).map(stop=>({at:Number(stop.pos??0),color:readBackgroundColor(stop,{...context,placeholder:readBackgroundColor(reference,context)})})).sort((a,b)=>a.at-b.at);
+  if (stops.length>1 && stops.every(stop=>stop.color)) {
+    const after=Math.max(1,stops.findIndex(stop=>stop.at>=50000)),low=stops[after-1],high=stops[after]??stops.at(-1),share=high.at>low.at?Math.min(1,Math.max(0,(50000-low.at)/(high.at-low.at))):0;
+    const mix=(a,b)=>a+(b-a)*share,channel=at=>Math.round(mix(Number.parseInt(low.color.hex.slice(at,at+2),16),Number.parseInt(high.color.hex.slice(at,at+2),16))).toString(16).padStart(2,'0').toUpperCase();
+    return {'a:solidFill':{'a:srgbClr':{val:channel(1)+channel(3)+channel(5),'a:alpha':{val:String(Math.round(mix(low.color.alpha,high.color.alpha)*100000))}}}};
+  }
   return properties;
 }
 

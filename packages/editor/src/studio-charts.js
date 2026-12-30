@@ -12,7 +12,7 @@ function examples(types, title, data, alt, options = {}) {
 examples(["column", "line", "bar", "line-with-markers", "area", "stacked-area", "stacked-bar", "stacked-column",
   "stacked-line", "stacked-line-with-markers"], "Shipments by region", shipments,
   "Shipments rose in both regions, from 24 to 41 in the north and 19 to 34 in the south.");
-examples(["100pct-stacked-area", "100pct-stacked-bar", "100pct-stacked-column"], "Share of shipments by region", shipments,
+examples(["100pct-stacked-area", "100pct-stacked-bar", "100pct-stacked-column", "100pct-stacked-line", "100pct-stacked-line-with-markers"], "Share of shipments by region", shipments,
   "The north accounted for just over half of shipments each quarter.");
 examples(["radar", "filled-radar", "radar-with-markers"], "How customers rated each store", {
   columns: ["Rating out of five", "Market Street", "Park Lane"],
