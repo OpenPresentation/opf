@@ -71,7 +71,11 @@ export interface BrowserFontsHandle extends FontsHandle {
    * (`catalogs`, ...) over the loader's `renderOptions`. A document that does not resolve rejects with what `toSvg` throws for it; after
    * `dispose()` it rejects with `font-registry-disposed`.
    */
-  ensure(presentation: unknown, options?: { signal?: AbortSignal } & FontPreparationOptions): Promise<EnsureResult>;
+  ensure(presentation: unknown, options?: {
+    signal?: AbortSignal;
+    /** Only the vendored faces this slide (an index) draws; the other slides and the script faces wait for the next call. */
+    slide?: number;
+  } & FontPreparationOptions): Promise<EnsureResult>;
   /** Synchronous: the vendored files and script packages `ensure` would fetch. Empty means a render can start now. Throws what `toSvg` throws for a document that does not resolve. */
   pending(presentation: unknown, renderOptions?: Partial<ToSvgOptions>, options?: {
     /** Only what drawing this slide (an index) needs, for a page that shows one slide while others change: the rest of the deck is not analyzed. */

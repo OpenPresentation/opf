@@ -29,14 +29,15 @@ try {
     const deck = { name: 'Long', language: 'en-US', slides: Array.from({ length: count }, (_, index) => ({ id: `s${index}`, title: `Region ${index + 1}`, blocks: [{ id: `l${index}`, list: [`Revenue of region ${index + 1}`, '**Costs** held'] }, { id: `t${index}`, text: 'Growth was steady.' }] })) };
     const editor = window.opfWs.createOpfEditor(document.getElementById('host'), { fonts, catalogs: [window.opfWs.gallery], document: deck, layout: 'studio' });
     await editor.ready;
-    const { slides, metricSlides } = fonts.analysisStats;
-    const result = { measured: slides + metricSlides, pending: fonts.pending(editor.session.presentation, { catalogs: [window.opfWs.gallery] }), drawn: document.querySelector('[data-opf-slot="canvas"] svg')?.textContent.includes('Region 1') };
+    const { slides, metricSlides, designs } = fonts.analysisStats;
+    const result = { designs, measured: slides + metricSlides, pending: fonts.pending(editor.session.presentation, { catalogs: [window.opfWs.gallery] }), drawn: document.querySelector('[data-opf-slot="canvas"] svg')?.textContent.includes('Region 1') };
     editor.destroy();
     return result;
   }, { faces, count: SLIDES, base: origin });
   assert.equal(found.drawn, true, 'the first slide is drawn');
   assert.deepEqual(found.pending, [], 'every face of the deck is loaded');
   assert.ok(found.measured < 1.75 * SLIDES, `each slide is measured about once: ${found.measured} for ${SLIDES} slides`);
+  assert.ok(found.designs <= SLIDES, `each slide's design is resolved once: ${found.designs} for ${SLIDES} slides`);
   assert.deepEqual(errors, []);
   console.log(`long-deck-fonts-browser: ok (${found.measured} slides measured for ${SLIDES})`);
 } finally {

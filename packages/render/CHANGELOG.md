@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## 0.40.1 (2026-12-30)
+
+- Formulas: a number or text variable can say how it is worked out instead of holding a value, such as `"formula": "{{saved}} / {{stores}}"` ([docs](https://github.com/OpenPresentation/opf/blob/main/docs/templates-and-variables.md#formulas)). It follows whenever a value it reads changes, in the preview, every export and `opf refresh`.
+- Math with `+ - * /` and brackets, `round` and `abs`.
+- Totals over a column of a table or chart: `sum('regions', 'Saved')`, `average`, `min`, `max` and `count`.
+- Words that follow a number: `if({{growth}} < 0, 'down', 'up')`.
+- New rules: `opf/variable-formula` (error: it can never be right) and `opf/variable-formula-result` (warning: no answer with these values, or cells left out).
+- A deck with a formula needs this version or later: 0.40.0 does not know the key and refuses the file.
+- Amharic text that separates its words with the wordspace "፡" now breaks after the wordspace. Lines no longer break inside a word that fits, and no line starts with a "፡" or another Ethiopic mark. (#1975)
+- A goal line on horizontal bars stands at its value in PowerPoint when the last axis label is wide, such as 100,000. PowerPoint moved the plot to fit that label and the line stayed behind, 8 points off. The plot now leaves room for it, so the bars of such a chart are about 2% shorter. (#2083)
+- In a theme whose cards have no frame (Swiss, Minimal), text on an emphasis tile or a filled surface keeps the standard margin. It started at the very edge.
+- A deck of more than 20 slides opens sooner in the editor when its fonts load on demand, and the page answers meanwhile. In our test, 100 slides took 2.9 seconds instead of 5.3, and 60 slides 3.1 instead of 4.0. (#2078)
+
+`fonts.ensure(deck, { slide })` in the browser loads the faces one slide draws, ahead of the call for the whole deck.
+- Text on a see-through background color, gradient or pattern reads again. On a slide with a dark variant the background now lies on the variant's dark color, in the preview and in PowerPoint; without a variant the text takes the color that reads on the pale result. (#2065)
+- Text on a wave (`textCurve: "wave"`) is as tall in PowerPoint as in the preview. PowerPoint stretches the letters themselves to the frame of the effect, so the frame now follows the letters; the wave is a little flatter. (#2038)
+
 ## 0.40.0 (2026-12-30)
 
 - **Overlay shapes on corners and table cells, cut at an edge, grouped, with text along a curve, and picture shadows.** `at.edge` takes the four corners of a block, `at.column` and `at.row` follow a table's column, row or cell by its text or number, and `at.clip: true` cuts a shape at the block's edges, as a ribbon across a photo. Entries of `shapes` with the same `group` name are one PowerPoint group. `shape.textCurve` (`circle`, `arch-up`, `arch-down`, `wave`) runs a shape's text along a curve, written as PowerPoint's own editable text effect. `image.shadow` gives a picture a shape's shadow. PowerPoint files bring all of it back, and any picture shadow or group of shapes in a deck made in PowerPoint is now read. The editor has a control for each. A deck without these keys draws as before. (#1954)

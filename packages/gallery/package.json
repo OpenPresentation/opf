@@ -1,6 +1,6 @@
 {
   "name": "@openpresentation/gallery",
-  "version": "0.40.0",
+  "version": "0.40.1",
   "description": "The pptx.gallery catalog for OPF: layouts, themes, color and font schemes, narratives, audiences, purposes and tones, and the Lucide, Tabler, Phosphor, Material Symbols and Health Icons icon sets, registered with catalogs: [gallery].",
   "license": "MIT",
   "author": "Open Presentation",

@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+## 0.40.1 (2026-12-30)
+
+- Formulas: a number or text variable can say how it is worked out instead of holding a value, such as `"formula": "{{saved}} / {{stores}}"` ([docs](https://github.com/OpenPresentation/opf/blob/main/docs/templates-and-variables.md#formulas)). It follows whenever a value it reads changes, in the preview, every export and `opf refresh`.
+- Math with `+ - * /` and brackets, `round` and `abs`.
+- Totals over a column of a table or chart: `sum('regions', 'Saved')`, `average`, `min`, `max` and `count`.
+- Words that follow a number: `if({{growth}} < 0, 'down', 'up')`.
+- New rules: `opf/variable-formula` (error: it can never be right) and `opf/variable-formula-result` (warning: no answer with these values, or cells left out).
+- A deck with a formula needs this version or later: 0.40.0 does not know the key and refuses the file.
+- opf#2046: the import keeps the numbers of PowerPoint charts OPF has no type for, and says what changed. A high-low-close stock chart no longer stops the whole file from opening (it imports as lines), a stock chart with volume keeps its prices (columns with lines), and a surface chart imports as lines instead of a placeholder. Scatter charts with smooth lines keep their lines, drawn straight. A 100% stacked line, a pie of pie, a 3-D chart, a trendline, a logarithmic axis, a data table and drop lines are reported when they change or go, and so is a series in a combination OPF cannot show. A chart whose settings are not valid OPF imports as a plain chart of the same values. A series whose numbers have a format, such as `0%`, keeps its look on import: a line without markers, a dashed or smooth line, square markers.
+- opf#2060: a scatter chart with whole X values over a span of 1,000 or more, small Y values and no number format exports to PowerPoint again. The export stopped with an error, so the deck got no file.
+- Amharic text that separates its words with the wordspace "፡" now breaks after the wordspace. Lines no longer break inside a word that fits, and no line starts with a "፡" or another Ethiopic mark. (#1975)
+- A list with numbered badges keeps its numbers in a file that LibreOffice or Keynote saved: it comes back with `numbering` and the round chip. It came back with plain bullets.
+- A goal line on horizontal bars stands at its value in PowerPoint when the last axis label is wide, such as 100,000. PowerPoint moved the plot to fit that label and the line stayed behind, 8 points off. The plot now leaves room for it, so the bars of such a chart are about 2% shorter. (#2083)
+- A column or bar chart with `legend: "none"` and no data labels has its plot in PowerPoint where the preview draws it, up to 10 px from where PowerPoint put it (#1536).
+- A faded background picture on a dark slide keeps the slide's color behind it in PowerPoint. PowerPoint puts white behind a see-through background fill, so light text stood on a pale picture; the picture is now a full-slide picture at the back.
+- In a theme whose cards have no frame (Swiss, Minimal), text on an emphasis tile or a filled surface keeps the standard margin. It started at the very edge.
+- Opening a PowerPoint file no longer drops these without a word (#2059):
+- A text box with vertical text, or with text along an arch, a circle or a wave, comes back as a shape with that text.
+- Text effects and slide transitions OPF does not have are reported (`shape-property-dropped`, `slide-transition-changed`). A newer PowerPoint transition falls back to the older one its file names.
+- A wavy, double or dotted underline and a double strikethrough come back as a plain line instead of no line.
+- With `reader: "keynote"`, a line with a fraction in it no longer runs into the next line in Keynote (#2042): Keynote shows it as the preview's picture. PowerPoint keeps the live equation.
+- With `reader: "keynote"`, a ring chart with a slice pulled out and a chart with a thicker or dashed axis line are shown as a picture in Keynote, which draws the ring smaller and the line thin and gray. PowerPoint keeps the live charts.
+- Text typed into a numbered badge in PowerPoint, Keynote or LibreOffice is kept when the file is read back: the badge stays on the slide as a shape with that text. It was lost without a word. For a label beside a chart (the names of a stacked chart, a ring's value list), which OPF draws from the chart's data, the import now says that the change is not kept (`chart-label-retyped`).
+- Text on a see-through background color, gradient or pattern reads again. On a slide with a dark variant the background now lies on the variant's dark color, in the preview and in PowerPoint; without a variant the text takes the color that reads on the pale result. (#2065)
+- Text on a wave (`textCurve: "wave"`) is as tall in PowerPoint as in the preview. PowerPoint stretches the letters themselves to the frame of the effect, so the frame now follows the letters; the wave is a little flatter. (#2038)
+
 ## 0.40.0 (2026-12-30)
 
 - Comments ([#1297](https://github.com/OpenPresentation/opf/issues/1297)): a deck carries the review notes of the people who work on it, in one top-level `comments` list ([docs/comments.md](https://github.com/OpenPresentation/opf/blob/main/docs/comments.md)).

@@ -1321,10 +1321,11 @@ export function createOpfEditor(element, options = {}) {
     say(MESSAGES.loadingFonts);
     // A page that starts with one face knows no width of a deck in others, and measures every slide again once they are there. So a few
     // slides across the deck say first which faces it draws, and the round over all of them measures with those.
-    const { slides: all, ...rest } = session.snapshot().presentation;
-    const some = new Set([0, 1, 2, all.length >> 1, all.length - 1]);
-    try { await gate.ensure({ ...rest, slides: all.filter((_, index) => some.has(index)) }, { renderOptions: renderOptions() }); } catch { /* the rounds below say what is missing */ }
-    if (destroyed) return;
+    const whole = session.snapshot().presentation, last = whole.slides.length - 1;
+    for (const slide of new Set([0, 1, 2, (last + 1) >> 1, last])) {
+      try { await gate.ensure(whole, { renderOptions: renderOptions(), slide }); } catch { break; /* the rounds below say what is missing */ }
+      if (destroyed) return;
+    }
     for (let round = 0; round < 2; round += 1) {
       const deck = session.snapshot().presentation, preparation = gate.prepare(deck, renderOptions());
       for (;;) {
