@@ -28,6 +28,7 @@ import type {ChartAxisName} from './chart-series.js';
 import {chartAxisStyle} from './chart-style.js';
 import {chartBarGapWidth, chartLabelFontPx, chartSliceForm, chartSliceRadius} from './chart-form.js';
 import {chartLabelText, chartOptionTarget, formatChartLabelPercent, resolveChartOptions, type ChartLabelContent} from './chart-options.js';
+import {groupsAxisTicks} from './number-grouping.js';
 import {BREAKABLE, categoryLabelLines, categoryLabelWidth, chartPlotInset, tickLabel, type ChartPlotGeometry} from './chart-plot.js';
 
 interface Box { x: number; y: number; width: number; height: number }
@@ -619,9 +620,10 @@ function horizontalStackPlot(chart: Record<string, unknown>, data: ResolvedChart
   const side = namesRow || header?.legend || extra.legend === false ? 0 : Math.min(span * 0.45, fontPx * 1.0 + Math.max(0, ...data.columns.slice(1).map(name => width(label(name)))) + fontPx * 0.5) + pad;
   let x = box.x + start + pad + gutter + pad / 2, plotWidth = Math.max(1, box.x + box.width - pad - side - x - fontPx - (extra.labelRoom ?? 0));
   const format = typeof data.formats[1] === 'string' && data.formats[1] !== '' && !numberFormatError(data.formats[1]) ? data.formats[1] : undefined;
-  if (!hidden && format !== undefined && !typeOf(chart).startsWith('100pct')) {
-    const first = width(tickLabel(axis.min, false, format, undefined, geometry.language)) / 2, endTick = axisScale.ticks.at(-1)!;
-    const lastHalf = width(tickLabel(endTick, false, format, undefined, geometry.language)) / 2, right = box.x + box.width - pad;
+  if (!hidden && (format !== undefined || axis.log) && !typeOf(chart).startsWith('100pct')) {
+    const group = format === undefined && groupsAxisTicks(axis) ? {language: geometry.language} : undefined;
+    const first = width(tickLabel(axis.min, false, format, group, geometry.language)) / 2, endTick = axisScale.ticks.at(-1)!;
+    const lastHalf = width(tickLabel(endTick, false, format, group, geometry.language)) / 2, right = box.x + box.width - pad;
     const nextX = Math.max(x, box.x + pad + first);
     plotWidth = Math.max(1, Math.min(x + plotWidth, right - lastHalf) - nextX); x = nextX;
   }

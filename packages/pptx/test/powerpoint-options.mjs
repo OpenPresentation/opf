@@ -79,6 +79,19 @@ for (const type of ['100pct-stacked-line', '100pct-stacked-line-with-markers']) 
   }
 }
 
+// A goal on an axis in powers of ten: the last label keeps its room inside the chart (PowerPoint moves the plot otherwise), and the goal is
+// still one after PowerPoint saved the file, which writes the layout's numbers in full and drops two spaces.
+{
+  const deck = {slides: [{chart: {type: 'bar', data: {columns: ['Plan', 'Users'], rows: [['Free', 48000], ['Team', 2100], ['Enterprise', 7]]}, axes: {value: {scale: 'log'}}, referenceLines: [{value: 1000, label: 'Goal'}]}}]};
+  const files = unzipSync(await toPptx(deck)), part = Object.keys(files).find(path => /charts\/chart\d+\.xml$/.test(path)), xml = strFromU8(files[part]);
+  const [, x, , w] = /<c:x val="([\d.]+)"\/>\s*<c:y val="([\d.]+)"\/>\s*<c:w val="([\d.]+)"\/>/.exec(xml).map(Number);
+  const frame = /<p:graphicFrame>[\s\S]*?<a:ext cx="(\d+)"/.exec(strFromU8(files['ppt/slides/slide1.xml'])), room = (1 - x - w) * Number(frame[1]) / 12700;
+  assert.ok(room > 32, `${room} points beside the plot`);
+  files[part] = strToU8(xml.replace(/\s+<\/c:scaling>/g, '</c:scaling>').replace(/<c:w val="[\d.]+"/, `<c:w val="${w.toPrecision(17)}"`));
+  const {slides: [slide]} = await fromPptx(zipSync(files)), chart = slide.chart ?? slide.blocks.find(block => block.chart).chart;
+  assert.deepEqual(chart.referenceLines.map(({value, label}) => [value, label]), [[1000, 'Goal']]);
+}
+
 // 6. A table that names a built-in style and brings no definition. Medium Style 2 - Accent 1 has a filled first row and tinted rows.
 {
   const bytes = await toPptx({name: 'T', language: 'en', slides: [{title: 'T', table: {columns: ['Plan', 'Users'], rows: [['Free', 1], ['Team', 2], ['Plus', 3]]}}]}, plain);

@@ -585,14 +585,15 @@ function dataGroup(c, format, values, options) {
 // RR-54: a formatted horizontal axis (horizontal bars, the scatter X axis) can have end tick labels far wider than the margin the layout
 // leaves beside the plot (a General label is a few characters, a long format code is not). Pull the plot in until the first and
 // last labels, centered on their ticks, stay inside the chart, and lay the ticks out again for the new width. Only formatted axes call it,
-// so a General axis keeps its placement.
-function insetForEndLabels(c, x, width, format, scaleFor) {
+// or one in powers of ten,
+// so another General axis keeps its placement.
+function insetForEndLabels(c, x, width, format, scaleFor, group) {
   const left = c.box.x + c.pad, right = c.box.x + c.box.width - c.pad;
   let scale = scaleFor(width);
   for (let pass = 0; pass < 3; pass++) {
     const ticks = scale.ticks;
     if (!ticks.length) break;
-    const first = c.width(formatTick(ticks[0], false, format, undefined, c.language)) / 2, last = c.width(formatTick(ticks[ticks.length - 1], false, format, undefined, c.language)) / 2;
+    const first = c.width(formatTick(ticks[0], false, format, group, c.language)) / 2, last = c.width(formatTick(ticks[ticks.length - 1], false, format, group, c.language)) / 2;
     const nextX = Math.max(x, left + first), nextWidth = Math.max(1, Math.min(x + width, right - last) - nextX);
     if (nextX === x && nextWidth === width) break;
     x = nextX; width = nextWidth; scale = scaleFor(width);
@@ -1054,8 +1055,9 @@ function renderCategoryChart(c, spec) {
     const tickWidth = Math.max(values.width(formatTick(dataMax, percent, valueFormat, tickGroup, c.language)), values.width(formatTick(dataMin, percent, valueFormat, tickGroup, c.language)), values.width("100%")) + fontPx;
     const scaleFor = (w) => categoryScale(c, dataMin, dataMax, w, tickWidth, percent);
     scale = scaleFor(width);
-    // RR-54: a formatted value axis keeps its end labels inside the chart.
-    if (valueFormat !== undefined && !percent) ({ x, width, scale } = insetForEndLabels(values, x, width, valueFormat, scaleFor));
+    // RR-54: a formatted value axis keeps its end labels inside the chart. OPF 0.41: so does one in powers of ten, whose last label is the
+    // widest; PowerPoint moves a plot that leaves no room for it, and a reference line would miss its value.
+    if ((valueFormat !== undefined || scale.log && !hidden) && !percent) ({ x, width, scale } = insetForEndLabels(values, x, width, valueFormat, scaleFor, tickGroup));
     const aligned = c.alignedRows?.centers.length === count ? c.alignedRows : undefined;
     plot = aligned ? { x, y: aligned.top, width, height: Math.max(1, aligned.bottom - aligned.top) } : { x, y: top, width, height: Math.max(1, bottom - top) };
     // LH-125: a horizontal stacked bar chart draws its plot where core pinned it (its names stand in a row above); the PPTX export pins the same.
