@@ -89,6 +89,8 @@ A placeholder for a missing figure looks like `[€__]`, `[__]%`, `[month]` or `
 
 ## 4. Speaker notes are a script
 
+When a slide continues the one before it (the same number, picture or shape in a new place), `"design": {"transition": "morph"}` on it moves what the two share instead of cutting. Write the shared parts the same way on both slides.
+
 When the user wants speaker notes, write them as something a person says aloud: whole sentences, in the speaker's voice, with the transition into the next slide. Do not write bullets in notes (the slide already has them), and do not repeat the slide text.
 
 ```json
