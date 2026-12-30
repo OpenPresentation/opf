@@ -19,7 +19,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1556",
       "skill": false,
@@ -71,10 +71,6 @@
         {
           "deck": "coverage-charts",
           "slide": 17
-        },
-        {
-          "deck": "coverage-charts",
-          "slide": 19
         }
       ],
       "firstSeen": {
@@ -83,12 +79,12 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1277",
       "skill": false,
       "status": "open",
-      "note": "The chart parts have an empty c:layout (scatter chart23, Pareto chart29, bar chart32 of coverage-charts; scatter chart3 of chart-type-sampler) or an outer manualLayout (radar chart9; combo chart7 of chart-type-sampler, which also has no c:min, c:max or c:majorUnit). Charts with an inner manualLayout and written scales match. opf#1277 named chart-type-sampler slide 3 in the 0.34.0 pass. In 0.38.2 the plot of chart-type-sampler slide 3 matches the preview, so its place was removed. In 0.39.0 the scatter plot of coverage-charts slide 11 matches the preview, so its place was removed."
+      "note": "The chart parts have an empty c:layout (scatter chart23, Pareto chart29, bar chart32 of coverage-charts; scatter chart3 of chart-type-sampler) or an outer manualLayout (radar chart9; combo chart7 of chart-type-sampler, which also has no c:min, c:max or c:majorUnit). Charts with an inner manualLayout and written scales match. opf#1277 named chart-type-sampler slide 3 in the 0.34.0 pass. In 0.38.2 the plot of chart-type-sampler slide 3 matches the preview, so its place was removed. In 0.39.0 the scatter plot of coverage-charts slide 11 matches the preview, so its place was removed. In 0.40.1 the bar plot of coverage-charts slide 19 matches the preview (opf#1536), so its place was removed."
     },
     {
       "id": "kn-pp-bar-negative-plot-larger",
@@ -198,7 +194,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -278,7 +274,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1400",
       "skill": false,
@@ -433,7 +429,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -509,7 +505,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1559",
       "skill": false,
@@ -537,7 +533,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1559",
       "skill": false,
@@ -565,7 +561,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -843,7 +839,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": "OpenPresentation/opf#1906",
       "skill": false,
@@ -875,7 +871,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -911,7 +907,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.40.0"
+        "opf": "0.40.1"
       },
       "issue": null,
       "skill": false,
@@ -947,8 +943,8 @@
       },
       "issue": "OpenPresentation/opf#2038",
       "skill": false,
-      "status": "open",
-      "note": "New with textCurve in 0.40.0. PowerPoint stretches the text to fill the frame that the export writes. The issue is to measure which height it stretches and size the frame from that."
+      "status": "retired",
+      "note": "New with textCurve in 0.40.0. PowerPoint stretches the text to fill the frame that the export writes. The issue is to measure which height it stretches and size the frame from that. Fixed in 0.40.1: the frame follows the letters, and the text on the wave is as tall as in the preview on overlay-shape-options slides 5 and 7."
     }
   ]
 }
