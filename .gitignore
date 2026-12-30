@@ -278,6 +278,7 @@ packages/mcp/app-dist
 /packages/gallery/scripts/sample-photos/worn-stone-stairs.jpg
 /packages/pptx/test/fixtures/older-files/0.37.1.pptx
 /packages/pptx/test/fixtures/older-files/0.39.0.pptx
+/packages/render/wasm/raster.wasm
 /scripts/native-acceptance/runs/0.38.0/keynote.json
 /scripts/native-acceptance/runs/0.38.1/keynote.json
 /scripts/native-acceptance/runs/0.38.1/powerpoint.json
