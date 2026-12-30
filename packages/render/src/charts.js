@@ -1916,7 +1916,8 @@ function renderScatterChart(c, spec = {}) {
   for (const tick of xScale.ticks) {
     gridline(c, xAt(tick), plot.y, xAt(tick), plot.y + plot.height, "category", xAt(tick) === xCross);
     const label = formatTick(tick, false, xFormat, xGroup, c.language), width = names.width(label) + names.fontPx;
-    names.text(label, { x: xAt(tick) - width / 2, y: plot.y + plot.height, width, height: names.lineHeight }, c.path);
+    // The first power of ten is a wide label, which would touch the value axis's lowest one: it stands a little lower.
+    names.text(label, { x: xAt(tick) - width / 2, y: plot.y + plot.height + (xScale.log ? names.fontPx * 0.35 : 0), width, height: names.lineHeight }, c.path);
   }
   axisLine(c, xCross, plot.y, xCross, plot.y + plot.height);
   axisLine(c, plot.x, yCross, plot.x + plot.width, yCross, "category");
