@@ -281,7 +281,8 @@ export function createTemplatePanel(container, options) {
     if (!fields.length) {
       fieldList.append(h(doc, "p", { class: "opf-template-empty", text: "This presentation has no variables yet. Declare variables in the source, or insert one from a text field below." }));
     }
-    for (const field of fields) {
+    // A variable with a formula works its value out; it is shown and edited in the Automation panel.
+    for (const field of fields.filter((entry) => entry.formula === undefined)) {
       const row = buildRow(field);
       rows.set(field.id, row);
       fieldList.append(row.element);
@@ -315,7 +316,7 @@ export function createTemplatePanel(container, options) {
     const status = fill.status(), template = isTemplateDocument(editor.presentation);
     applyButton.textContent = template ? "Fill the presentation" : "Update the presentation";
     partialButton.hidden = !template;
-    dataSection.hidden = template || !fields.length;
+    dataSection.hidden = template || !fields.some((field) => field.formula === undefined);
     for (const field of fields) {
       const row = rows.get(field.id);
       if (!row) continue;

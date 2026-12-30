@@ -66,6 +66,8 @@ const needsSlideParts = (parts, slots) => CHROME_PARTS.some((name) => slots[name
 
 // A deck of more slides than this is prepared in steps while it opens, and drawn before its first review, which reads every slide.
 const LONG_DECK = 60;
+// From here on a deck's faces are worked out in steps before the parts ask for them; a shorter one is measured faster than it is stepped.
+const PREPARED_DECK = 20;
 // #1966, for edits made elsewhere, in milliseconds: the shown slide draws again after at least this long, and the rest of the editor catches up after this long.
 const MIN_REDRAW = 50, CATCH_UP = 200;
 const VIEWS = Object.freeze(["slide", "sorter", "outline", "layouts"]);
@@ -1325,6 +1327,13 @@ export function createOpfEditor(element, options = {}) {
   async function prepareFonts(handle) {
     const gate = fontGate(handle);
     say(MESSAGES.loadingFonts);
+    // A page that starts with one face knows no width of a deck in others, and measures every slide again once they are there. So a few
+    // slides across the deck say first which faces it draws, and the round over all of them measures with those.
+    const whole = session.snapshot().presentation, last = whole.slides.length - 1;
+    for (const slide of new Set([0, 1, 2, (last + 1) >> 1, last])) {
+      try { await gate.ensure(whole, { renderOptions: renderOptions(), slide }); } catch { break; /* the rounds below say what is missing */ }
+      if (destroyed) return;
+    }
     for (let round = 0; round < 2; round += 1) {
       const deck = session.snapshot().presentation, preparation = gate.prepare(deck, renderOptions());
       for (;;) {
@@ -2363,7 +2372,7 @@ export function createOpfEditor(element, options = {}) {
       }
       releaseFonts = lease.release;
       addIds();
-      if (lease.fonts?.prepare && (session.snapshot().presentation.slides?.length ?? 0) > LONG_DECK) {
+      if (lease.fonts?.prepare && (session.snapshot().presentation.slides?.length ?? 0) > PREPARED_DECK) {
         prepareFonts(lease.fonts).then(() => {
           if (destroyed) resolve(handle);
           else mountWith(lease.fonts);

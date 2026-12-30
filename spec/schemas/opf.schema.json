@@ -1589,6 +1589,15 @@
           ],
           "description": "Text this variable resolves to: a plain string, or TextRun[] for rich text."
         },
+        "formula": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "The words this variable shows, chosen by a comparison, in place of 'value', so that they follow the numbers. It may use numbers, 'words' in single quotes, '{{<id>}}' for another variable, + - * / and brackets, the comparisons < > = <= >= <>, sum, average, min, max and count over a column of a table or chart (sum('regions', 'Saved'): its id and the column's header), round(number, decimals), abs(number) and if(comparison, then, otherwise).",
+          "examples": [
+            "if({{growth}} < 0, 'down', 'up')"
+          ]
+        },
         "required": {
           "type": "boolean",
           "default": true,
@@ -1679,6 +1688,15 @@
         "value": {
           "type": "number",
           "description": "Number this variable resolves to."
+        },
+        "formula": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "How this number is worked out, in place of 'value': it follows whenever a value it reads changes. It may use numbers, 'words' in single quotes, '{{<id>}}' for another variable, + - * / and brackets, the comparisons < > = <= >= <>, sum, average, min, max and count over a column of a table or chart (sum('regions', 'Saved'): its id and the column's header), round(number, decimals), abs(number) and if(comparison, then, otherwise). No answer, such as a division by zero, shows a dash and is a warning.",
+          "examples": [
+            "{{saved}} / {{stores}}"
+          ]
         },
         "required": {
           "type": "boolean",

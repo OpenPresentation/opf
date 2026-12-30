@@ -59,15 +59,19 @@ export function fontGate(fonts) {
     pending,
     // Optional: a handle without it answers `pending` in one go.
     ...(typeof fonts.prepare === "function" ? { prepare: (presentation, renderOptions) => fonts.prepare(presentation, renderOptions) } : {}),
-    async ensure(presentation, { signal, renderOptions } = {}) {
-      if (!pending(presentation, renderOptions).length) return;
+    // `slide` (an index) loads the faces that slide draws, ahead of the call for the whole deck, which says what is still missing.
+    // `pending` is not asked for it: it would work out the slide's design a second time, as a deck of its own.
+    async ensure(presentation, { signal, renderOptions, slide } = {}) {
+      const one = Number.isInteger(slide);
+      if (!one && !pending(presentation, renderOptions).length) return;
       try {
         signal?.throwIfAborted?.();
-        await fonts.ensure(presentation, { ...renderOptions, signal });
+        await fonts.ensure(presentation, { ...renderOptions, signal, ...(one ? { slide } : {}) });
       } catch (cause) {
         if (signal?.aborted) throw cause;
         throw fontsUnavailable(cause?.message ?? String(cause), cause);
       }
+      if (one) return;
       const left = pending(presentation, renderOptions);
       if (left.length) throw fontsUnavailable(`${left.join(", ")} did not finish loading.`);
     },

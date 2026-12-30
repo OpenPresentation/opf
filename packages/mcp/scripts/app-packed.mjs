@@ -171,8 +171,8 @@ export function packCoreModule(source, sections = PACKED_SECTIONS) {
 	return { code: `import { unpackJson } from "${UNPACK_MODULE}";\n${code}`, packed };
 }
 
-/** The sections of core's dist that are code around long texts (the rationale of every rule): the viewer packs the texts, not the code. */
-export const PACKED_TEXT_SECTIONS = ["validation-rule-info"];
+/** The sections of core's dist that are code around long texts (the rationale of every rule, the messages of the checks): the viewer packs the texts, not the code. */
+export const PACKED_TEXT_SECTIONS = ["validation-rule-info", "check-document", "finding-text-source", "finding-text-audit", "finding-text-format", "finding-text-explain-audit", "finding-text-explain-content"];
 const SOURCE_SECTION = /^\/\/ src\/([\w./-]+)\.ts$/gm;
 const LONG_TEXT = 40;
 

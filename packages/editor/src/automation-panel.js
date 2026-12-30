@@ -37,7 +37,7 @@ export function createAutomationPanel(container, { editor, getSlideIndex = () =>
   let timer, drawn, destroyed = false;
 
   const tell = (text) => { said.textContent = text; error.textContent = ""; };
-  const refuse = (problem) => { said.textContent = ""; error.textContent = problem.message; };
+  const refuse = (problem) => { said.textContent = ""; error.textContent = problem.issues?.[0]?.message ?? problem.details?.issues?.[0]?.message ?? problem.message; };
   const deck = () => editor.snapshot().presentation;
 
   /** The deck with its values, and one slide of it with the values that belong to that slide. */
@@ -101,14 +101,20 @@ export function createAutomationPanel(container, { editor, getSlideIndex = () =>
   }
 
   function fieldBody(field, read, fromFile, locked) {
-    const long = field.kind === "list" || (field.kind === "text" && field.placeholder.length > 40), inputId = `${id}-in-${field.id}`;
-    const current = field.defaultValue === undefined ? "" : valueToFieldText(field.kind, field.defaultValue);
-    const input = h(doc, long ? "textarea" : "input", { id: inputId, class: "opf-automation-input", "data-key": `${field.id}:input`, "aria-label": `${field.label}: value`, ...(long ? { rows: "3" } : { type: "text" }), ...(field.kind === "number" ? { inputmode: "decimal" } : {}), ...(field.example === undefined ? {} : { placeholder: `For example ${display(field.example)}` }) });
+    const long = field.formula?.length > 28 || field.kind === "list" || (field.kind === "text" && field.placeholder.length > 40), inputId = `${id}-in-${field.id}`;
+    const formula = field.formula !== undefined, current = formula ? field.formula : field.defaultValue === undefined ? "" : valueToFieldText(field.kind, field.defaultValue);
+    const input = h(doc, long ? "textarea" : "input", { id: inputId, class: "opf-automation-input", "data-key": `${field.id}:input`, "aria-label": `${field.label}: ${formula ? "formula" : "value"}`, ...(formula ? { "data-formula": "", spellcheck: "false" } : {}), ...(long ? { rows: "3" } : { type: "text" }), ...(field.kind === "number" ? { inputmode: "decimal" } : {}), ...(field.example === undefined ? {} : { placeholder: `For example ${display(field.example)}` }) });
     input.value = current.startsWith("data:") ? "" : current;
     input.readOnly = locked;
     let done = false; // Drawing again takes this field away, which makes it say "change" once more.
     const commit = () => {
       if (done || input.readOnly || input.value === current || (current.startsWith("data:") && input.value === "")) return;
+      if (formula) {
+        done = true;
+        const next = input.value.trim();
+        write(field, (entry) => { if (next) entry.formula = next; else { delete entry.formula; if (field.defaultValue !== undefined) entry.value = field.defaultValue; } return entry; }, `Changed ${field.label}`);
+        return;
+      }
       const parsed = fieldTextToValue(field.kind, input.value);
       if (!parsed.ok) { input.setAttribute("aria-invalid", "true"); refuse(parsed); return; }
       done = true;
@@ -124,7 +130,8 @@ export function createAutomationPanel(container, { editor, getSlideIndex = () =>
     const parts = [];
     if (field.description) parts.push(h(doc, "p", { class: "opf-automation-note", text: field.description }));
     parts.push(input);
-    if (fromFile && field.kind !== "color") {
+    if (formula) parts.push(h(doc, "p", { class: "opf-automation-note", text: "Worked out from the other values." }));
+    if (fromFile && !formula && field.kind !== "color") {
       const keep = h(doc, "input", { type: "checkbox", "data-key": `${field.id}:keep` });
       keep.checked = deck().variables?.[field.id]?.keep === true;
       keep.disabled = locked;
@@ -144,18 +151,21 @@ export function createAutomationPanel(container, { editor, getSlideIndex = () =>
     drawn = [presentation, slide, locked];
     const read = reader(presentation), fields = listTemplateFields(presentation), made = presentation.madeFrom;
     const data = typeof made?.data === "string" ? made.data.split("/").at(-1) : "", line = made?.row && typeof made.row === "object" ? Object.entries(made.row).map(([key, value]) => `${key} ${value}`).join(", ") : made?.row === undefined ? "" : `line ${made.row}`;
-    const needed = fields.filter((field) => field.required && field.defaultValue === undefined).length;
+    const needed = fields.filter((field) => field.status === "unfilled").length;
     source.textContent = !fields.length ? "This deck has no variables of its own." : template ? `A template. ${needed ? `${needed} ${needed === 1 ? "value is" : "values are"} still to fill in.` : "Every value has a default."}`
       : data ? `Filled from ${data}${line ? `, ${line}` : ""}.` : needed ? `${needed} ${needed === 1 ? "value is" : "values are"} still missing.` : "Every value is filled in.";
     top.hidden = locked || (!template && !fields.length);
     load.hidden = template;
     use.hidden = !template;
     use.disabled = needed > 0;
-    const own = fields.map((field) => {
-      const kept = data && presentation.variables?.[field.id]?.keep === true;
-      const shown = field.defaultValue === undefined ? "" : field.kind === "image" || field.kind === "list" || field.kind === "color" ? display(field.defaultValue) : display(resolveVariables({ ...presentation, template: undefined, name: `{{${field.id}}}`, slides: [] }, {}, { partial: true }).presentation.name) || display(field.defaultValue);
-      return row(field.id, field.label, shown, template ? "Filled in later" : field.required ? "Needs a value" : "Empty", () => [...(kept ? [h(doc, "p", { class: "opf-automation-note", text: `Your value. ${data} does not change it.` })] : []), ...fieldBody(field, read, Boolean(data), locked)]);
-    });
+    const formatted = String(resolveVariables({ ...presentation, template: undefined, name: fields.map((field) => `{{${field.id}}}`).join("\n\n\n") }, {}, { partial: true }).presentation.name).split("\n\n\n");
+    const ownRow = (field) => {
+      const index = fields.indexOf(field);
+      const kept = data && field.formula === undefined && presentation.variables?.[field.id]?.keep === true;
+      const shown = field.defaultValue === undefined ? "" : field.kind === "image" || field.kind === "list" || field.kind === "color" ? display(field.defaultValue) : display(formatted[index]) || display(field.defaultValue);
+      return row(field.id, field.label, shown, field.formula !== undefined ? (template ? "Worked out later" : "No answer") : template ? "Filled in later" : field.required ? "Needs a value" : "Empty", () => [...(kept ? [h(doc, "p", { class: "opf-automation-note", text: `Your value. ${data} does not change it.` })] : []), ...fieldBody(field, read, Boolean(data), locked)]);
+    };
+    const typed = fields.filter((field) => field.formula === undefined).map(ownRow), formulas = fields.filter((field) => field.formula !== undefined).map(ownRow);
     const auto = listBuiltins(presentation).filter((entry) => entry.available), used = auto.filter((entry) => entry.uses.length);
     const autoRow = (entry) => row(entry.name, entry.label, entry.scope === "deck" ? display(entry.value) : entry.kind === "image" ? "Logo" : read.onSlide(entry.name, slide), "Empty here", () => [
       h(doc, "p", { class: "opf-automation-note" }, "Write ", h(doc, "code", { text: entry.kind === "image" ? `var:${entry.name}` : `{{${entry.name}}}` }), entry.kind === "image" ? " as a picture's source to show it." : " in any text to show it."),
@@ -163,7 +173,7 @@ export function createAutomationPanel(container, { editor, getSlideIndex = () =>
     const more = auto.filter((entry) => !entry.uses.length);
     const focused = root.contains(doc.activeElement) ? doc.activeElement.dataset.key : undefined, scroll = list.scrollTop, moreOpen = list.querySelector("details")?.open;
     const part = (title, rows) => rows.length ? [h(doc, "h3", { class: "opf-changes-part", text: title }), h(doc, "ul", { class: "opf-automation-list", "aria-label": title }, ...rows)] : [];
-    list.replaceChildren(...part("Filled in", own), ...part("Worked out by the deck", used.map(autoRow)));
+    list.replaceChildren(...part("Filled in", typed), ...part("Worked out", [...formulas, ...used.map(autoRow)]));
     if (more.length) {
       const details = h(doc, "details", { class: "opf-automation-more" }, h(doc, "summary", { text: `${more.length} more you can use` }), h(doc, "ul", { class: "opf-automation-list" }, ...more.map(autoRow)));
       details.open = moreOpen === true;

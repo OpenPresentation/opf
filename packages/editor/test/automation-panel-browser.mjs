@@ -82,6 +82,26 @@ try {
   await shows("brand", "#112233");
   assert.equal((await variables()).brand, "#112233");
 
+  // A formula: its answer, changed in place; it follows the values and no file writes over it.
+  await open({ ...deck, variables: { ...deck.variables, stores: { type: "number", label: "Stores", value: 12 }, each: { type: "number", label: "Per store", formula: "{{saved}} / {{stores}}", format: "$#,##0" }, total: { type: "number", label: "Total", formula: "sum('regions', 'Saved')" } },
+    slides: [...deck.slides, { id: "three", title: "{{each}} per store", blocks: [{ id: "regions", table: { columns: ["Region", "Saved"], rows: [["North", 3], ["South", 4], ["Total", "var:total"]] } }] }] });
+  await page.getByRole("tab", { name: "Automation" }).click();
+  assert.equal(await value("each"), "$4,017");
+  assert.equal(await value("total"), "7");
+  await item("each").locator(".opf-automation-row").click();
+  const formula = item("each").getByRole("textbox", { name: "Per store: formula" });
+  assert.equal(await formula.inputValue(), "{{saved}} / {{stores}}");
+  assert.equal(await item("each").getByRole("checkbox").count(), 0);
+  await file("client,saved,stores,each\nGlobex,61500,15,1\nInitech,1,1,1\n");
+  await shows("each", "$4,100");
+  await formula.fill("{{saved}} / {{shops}}");
+  await formula.press("Enter");
+  await page.waitForFunction(() => /names '\{\{shops\}\}'/u.test(document.querySelector(".opf-automation [role=alert]").textContent));
+  assert.equal((await variables()).each.formula, "{{saved}} / {{stores}}");
+  await formula.fill("{{saved}} * 2");
+  await formula.press("Enter");
+  await shows("each", "$123,000");
+
   // Read-only: the values without a way to change them.
   await open(deck, { readOnly: true });
   await page.getByRole("tab", { name: "Automation" }).click();

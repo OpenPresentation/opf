@@ -430,7 +430,19 @@ test('reviewed observer source remains exact and B07 source binds actual worker 
   const boardLayoutInputWorker=Buffer.from(boardLayoutInputState);assert.equal(boardLayoutInputWorker.length,93931);assert.equal(digest(boardLayoutInputWorker),'c4c7911d7f921e22228251dd16072b831e75247fd4430a53b069fdca05f8b66a');
   let boardLayoutInputInverse=boardLayoutInputState;for(const [prior,next]of [...boardLayoutInputEdits].reverse()){assert.equal(boardLayoutInputInverse.split(next).length-1,1);boardLayoutInputInverse=boardLayoutInputInverse.replace(next,prior);}
   assert.deepEqual(Buffer.from(boardLayoutInputInverse),listDiagramInputWorker,'The stage-27 inverse preserves all twenty-six immutable earlier stages');
-  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),boardLayoutInputWorker);
+  // Stage28 (the owner's standing approval of 2026-12-19 for sealed-file refreshes that an intended export change causes; opf#1536: a chart that hides its legend and category labels gives their room to the plot)
+  // admits the reference export with the measured plot of such a chart (164982 B, 6b33830e...), which differs from the stage-27 input only in chart1, chart2 and chart3 (a label offset of 0 for hidden category labels, and the plot layout of chart3); its helper series names (Target 80, Floor -10) are unchanged. Its inverse is the exact stage-27 worker.
+  const hiddenLabelInputEdits=[
+  [
+    "if($SourceBytes -ne 164885 -or $SourceHash -cne 'c2a933c9b7b9127f412a1e6aa2c1112552d8e874f1da80014803697f1071d654'",
+    "if($SourceBytes -ne 164982 -or $SourceHash -cne '6b33830e773a094374b531d3541872ead9f1c52791fe1f8f700520cea9fd5e56'"
+  ]
+];
+  let hiddenLabelInputState=boardLayoutInputState;for(const [prior,next]of hiddenLabelInputEdits){assert.equal(hiddenLabelInputState.split(prior).length-1,1);hiddenLabelInputState=hiddenLabelInputState.replace(prior,next);}
+  const hiddenLabelInputWorker=Buffer.from(hiddenLabelInputState);assert.equal(hiddenLabelInputWorker.length,93931);assert.equal(digest(hiddenLabelInputWorker),'c57a284139d1703e7e71f2866c0b5b68956e7c1cbff9d5729eea73ed8d80ef4c');
+  let hiddenLabelInputInverse=hiddenLabelInputState;for(const [prior,next]of [...hiddenLabelInputEdits].reverse()){assert.equal(hiddenLabelInputInverse.split(next).length-1,1);hiddenLabelInputInverse=hiddenLabelInputInverse.replace(next,prior);}
+  assert.deepEqual(Buffer.from(hiddenLabelInputInverse),boardLayoutInputWorker,'The stage-28 inverse preserves all twenty-seven immutable earlier stages');
+  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),hiddenLabelInputWorker);
   for(const name of ['packages/pptx/test/native-process.ps1','scripts/native-acceptance/reference-chart-worker.ps1'])assert.deepEqual(readFileSync(new URL('../../'+name,import.meta.url)),execFileSync('git',['show','562a04c83f0407a2c395f6a55172b1d8120bd881:'+name],{cwd:root}));
   const runner=readFileSync(new URL('./run-b07-current-profile.ps1',import.meta.url),'utf8');
   assert.ok(runner.indexOf('if(-not $RunOffice)')<runner.indexOf('$checked=& $node $validator verify-postflight'));

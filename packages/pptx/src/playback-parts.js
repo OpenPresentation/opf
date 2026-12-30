@@ -169,18 +169,25 @@ export function importClips({pictures, registry = {}, relationships, entries, sl
   return found;
 }
 
-/** The `design.advance` and `design.transition` a slide's XML states, or undefined for what it does not state or OPF does not have. */
+/**
+ * The `design.advance` and `design.transition` a slide's XML states, or undefined for what it does not state or OPF does not have. `changed`
+ * names a transition OPF does not have (opf#2059): the slide takes the one the file gives older programs when OPF has that, else none.
+ */
 export function readPlayback(source) {
-  // Morph is what the 3D models of two slides make of it; the deck's own transition is in its fallback, and its length in the Morph.
-  const morph = /<mc:Choice\b[^>]*>\s*<p:transition\b[^>]*>\s*<p159:morph\b/.exec(source), length = morph && /\bp14:dur="(\d+)"/.exec(morph[0])?.[1];
-  const xml = morph ? source.slice(0, morph.index) + source.slice(source.indexOf('<mc:Fallback>', morph.index)).replace(/<p:transition\b/, `<p:transition${length ? ` p14:dur="${length}"` : ''}`) : source;
+  // The Morph the export writes between two slides with one 3D model: the deck's own transition is in its fallback, and its length in the Morph.
+  const morph = source.includes('name="!!3D model ') && /<mc:Choice\b[^>]*>\s*<p:transition\b[^>]*>\s*<p159:morph\b/.exec(source), span = morph && /\bp14:dur="(\d+)"/.exec(morph[0])?.[1];
+  const xml = morph ? source.slice(0, morph.index) + source.slice(source.indexOf('<mc:Fallback>', morph.index)).replace(/<p:transition\b/, `<p:transition${span ? ` p14:dur="${span}"` : ''}`) : source;
   const element = /<p:transition\b([^>]*?)(?:\/>|>([\s\S]*?)<\/p:transition>)/.exec(xml);
   if (!element) return {};
   const [, attributes, body = ''] = element, attribute = name => new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(attributes)?.[1];
-  const type = /<p:(fade|push|wipe|cover)\b/.exec(body)?.[1], time = Number(attribute('advTm')), duration = Number(attribute('p14:dur')) || {fast: 500, med: 750, slow: 1000}[attribute('spd') ?? 'fast'];
+  const named = /<(?:\w+:)?(\w+)\b/.exec(body)?.[1], own = /<p:(fade|push|wipe|cover)\b/, second = /<mc:Fallback\b[^>]*>\s*<p:transition\b[^>]*>([\s\S]*?)<\/p:transition>/.exec(xml)?.[1];
+  // A plain cut is what a slide without a transition does.
+  const type = (own.exec(body) ?? own.exec(second ?? ''))?.[1], changed = named !== undefined && named !== type && !(named === 'cut' && !/thruBlk="(?:1|true)"/.test(body)) ? named : undefined;
+  const time = Number(attribute('advTm')), length = Number(attribute('p14:dur')) || {fast: 500, med: 750, slow: 1000}[attribute('spd') ?? 'fast'];
   return {
     ...(attribute('advTm') !== undefined && time > 0 ? {advance: {on: ['0', 'false'].includes(attribute('advClick')) ? 'time' : 'click-or-time', after: time / 1000}} : {}),
-    ...(type ? {transition: {type, duration: duration / 1000}} : {}),
+    ...(type ? {transition: {type, duration: length / 1000}} : {}),
+    ...(changed ? {changed} : {}),
   };
 }
 

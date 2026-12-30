@@ -7,6 +7,7 @@ import {textWidthMeasurer} from '@openpresentation/opf/composition';
 import {rejoinDetachedSpace} from './content-topology.js';
 import {isMonospaceFamily} from './import-signals.js';
 import {headingValue, unwrapQuoteRuns} from './rich-heading.js';
+import {isListNumber} from './generated-text.js';
 
 const PATH = String.raw`slides\.\d+(?:\.[A-Za-z0-9_:+-]+)*`;
 const LINES = {
@@ -28,7 +29,8 @@ const DRAWING = [
   /^OPF chart \d+ mark (?:over|under) \d+ stack-swatch$/
 ];
 // Text the export writes from the content: the number in a list's chip or a step's badge, the series names beside a stacked chart.
-const GENERATED = [new RegExp(`^OPF number chip ${PATH} \\d+$`), new RegExp(`^OPF steps ${PATH}(?: part \\d+)? [a-z]+ \\d+$`), /^OPF chart \d+ mark (?:over|under) \d+ stack-name$/];
+const NUMBERED = [new RegExp(`^OPF number chip ${PATH} \\d+$`), new RegExp(`^OPF steps ${PATH}(?: part \\d+)? [a-z]+(?: \\d+)?$`)];
+const GENERATED = [/^OPF chart \d+ mark (?:over|under) \d+ stack-name$/];
 const OPENING_MARK = /^[“„«‹「『"']$/u;
 // Scripts whose lines break between letters, without a space.
 const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\u3000-\u303F\uFF00-\uFFEF]/u;
@@ -76,7 +78,7 @@ export function themeInks(themeXml) {
 }
 
 export function importNamedGroups({shapes, paragraphs, pictures = [], readBody, readPicture = () => undefined, unwrapQuote, statusOf = () => undefined, inks = new Set(), valid, report}) {
-  const consumed = new Set(), consumedPictures = new Set(), items = [], groups = new Map(), drawings = [];
+  const consumed = new Set(), consumedPictures = new Set(), items = [], groups = new Map(), drawings = [], retyped = new Set();
   const nameOf = shape => String(shape?.['p:nvSpPr']?.['p:cNvPr']?.name ?? '');
   // A title is one text whose wrapped lines may be paragraphs of one box; elsewhere a paragraph is a line of its own.
   const seam = (index, before, after) => !LINES.heading.test(nameOf(shapes[index])) ? '\n' : /\s$/u.test(before) || /^\s/u.test(after) ? '' : spaced(before, after);
@@ -144,7 +146,9 @@ export function importNamedGroups({shapes, paragraphs, pictures = [], readBody, 
     else if ((match = CODE.exec(name))) add('code', match[1], {...member, role: match[2] ?? match[3], line: Number(match[4] ?? 0)});
     else if ((match = QUOTE.exec(name))) add('quote', match[1], {...member, part: Number(match[2]), line: Number(match[3])});
     else if ((match = TIMELINE.exec(name))) add('timeline', match[1], {...member, part: Number(match[2]), line: Number(match[3])});
-    else if (GENERATED.some(pattern => pattern.test(name)) || DRAWING.some(pattern => pattern.test(name)) && !textOf(index).trim()) drawings.push(member);
+    // A badge or chip someone typed words into is theirs, not the export's drawing.
+    else if (NUMBERED.some(pattern => pattern.test(name)) && !isListNumber(textOf(index))) retyped.add(shape);
+    else if (NUMBERED.some(pattern => pattern.test(name)) || GENERATED.some(pattern => pattern.test(name)) || DRAWING.some(pattern => pattern.test(name)) && !textOf(index).trim()) drawings.push(member);
   }
 
   // The current runs of a group's lines, joined where the export wrapped them, without the look they all share.
@@ -188,6 +192,23 @@ export function importNamedGroups({shapes, paragraphs, pictures = [], readBody, 
     return {paragraphs: [{...line, text, bullet: false, level: 0, ...(Array.isArray(value) ? {richText: value} : {})}], richText: value};
   };
 
+  /**
+   * The numbers a layout drew beside a list's entries, which the file holds only as badges (circles) or as bare numbers: the first one,
+   * and the circle as the numbering's chip. One per entry, counting up; a badge with other words in it has its neighbors' word for it.
+   */
+  const badgeNumbers = (path, count) => {
+    const badges = shapes.flatMap((shape, index) => {
+      const [, part = 0, role, at] = nameOf(shape).startsWith(`OPF steps ${path} `) ? /^(?: part (\d+))? (badge|numeral) (\d+)$/.exec(nameOf(shape).slice(`OPF steps ${path}`.length)) ?? [] : [];
+      return role ? [{index, shape, role, order: Number(part) * 1000 + Number(at)}] : [];
+    }).sort((a, b) => a.order - b.order);
+    if (!count || badges.length !== count) return undefined;
+    const starts = new Set(badges.flatMap(({index}, at) => /^\d{1,5}$/.test(textOf(index).trim()) ? [Number(textOf(index)) - at] : isListNumber(textOf(index)) ? [NaN] : []));
+    const [start] = starts;
+    if (starts.size !== 1 || !(start >= 1)) return undefined;
+    const fill = badges[0].shape['p:spPr']?.['a:solidFill']?.['a:schemeClr']?.val;
+    return {start, ...(badges.every(({role}) => role === 'badge') ? {chip: {shape: 'ellipse', ...(/^accent[1-6]$/.test(fill ?? '') ? {fill} : {})}} : {})};
+  };
+
   const readers = {
     heading(members) {
       const lines = inOrder(members);
@@ -222,9 +243,10 @@ export function importNamedGroups({shapes, paragraphs, pictures = [], readBody, 
         else (small || entry.description.length ? entry.description : entry.text).push(member);
       });
       const looks = Object.fromEntries(['text', 'description'].map(role => [role, plainLook(entries.flatMap(entry => entry[role].length ? asRuns(richLines(entry[role])?.parts ?? []) : []), inks, true)]));
-      return {list: true, paragraphs: entries.map(({paragraph, text, description}) => {
+      const numbered = native.some(paragraph => paragraph.autoNum) ? undefined : badgeNumbers(path, entries.length);
+      return {list: true, paragraphs: entries.map(({paragraph, text, description}, index) => {
         const {richText: _own, run: _run, size, ...line} = paragraph, value = styled(text, looks.text);
-        return {...line, maxFontSize: size, bullet: true, text: plainText(text), ...(Array.isArray(value) ? {richText: value} : {}), ...(description.length ? {description: styled(description, looks.description)} : {})};
+        return {...line, ...(numbered ? {number: {type: 'arabicPlain', value: numbered.start + index}, ...(numbered.chip ? {numberChip: numbered.chip} : {})} : {}), maxFontSize: size, bullet: true, text: plainText(text), ...(Array.isArray(value) ? {richText: value} : {}), ...(description.length ? {description: styled(description, looks.description)} : {})};
       })};
     },
     code(members) {
@@ -318,5 +340,5 @@ export function importNamedGroups({shapes, paragraphs, pictures = [], readBody, 
     for (const {shape} of drawings) consumed.add(shape);
     report({code: 'structure-from-names', message: `This file kept OPF's shape names but not its tags, so ${[...kinds].map(([kind, count]) => `${count} ${kind}`).join(', ')} came back from the names and the current text. Styles and settings the tags held${drawings.length ? `, and ${drawings.length} drawn part${drawings.length === 1 ? '' : 's'} (cards, rules, icons, markers)` : ''} are not restored.`});
   }
-  return {consumed, consumedPictures, items};
+  return {consumed, consumedPictures, items, retyped};
 }

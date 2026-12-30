@@ -14,6 +14,7 @@ import {cp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {consumerDependencies, assertConsumerLock, assertInstalledConsumerPackage, withoutOpfLockEntries} from './consumer-dependencies.mjs';
+import {npmViewed} from '../package-manager.mjs';
 import {registryPlan} from '../registry-plan.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -42,7 +43,7 @@ const consumerPlan = consumerDependencies(planned, plan.independentPackages);
 const npmView = (spec) => {
   const result = spawnSync(npm, ['view', spec, 'peerDependencies', '--json'], {encoding: 'utf8', shell: true});
   assert.equal(result.status, 0, `npm view ${spec} failed: ${result.stderr}`);
-  return JSON.parse(result.stdout || '{}');
+  return npmViewed(result.stdout) ?? {};
 };
 // Used by the matrix directly (zip and XML checks), so they are explicit dependencies at the versions the packages resolve.
 const HELPERS = ['fflate', 'fast-xml-parser'];

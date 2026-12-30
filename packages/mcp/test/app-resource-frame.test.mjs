@@ -44,7 +44,9 @@ test("the exact escaped viewer frame fits the unchanged default SDK transport",(
 // fontkit's shapers and the outlines of the maps are packed too.
 // 2026-12-29: with timeline options, new theme looks and the version a file can name it is 9,450,523 (1,035,237): the names of months and
 // days are packed, and so are the texts of the validation rules (packCoreTexts, scripts/app-packed.mjs).
-// 2026-12-30: with the format's 3D models it is 9,458,683 (1,027,077): the packed tables and the startup font are written with 91 characters instead
+// 2026-12-30: with formulas, the 0.40.1 fixes and the chart import it was 9,486,166 (999,594): the messages of the checks are packed like the
+// texts of the rules, 9,466,420 (1,019,340).
+// 2026-12-30: with the format's 3D models it is 9,453,253 (1,032,507): the packed tables and the startup font are written with 91 characters instead
 // of base64's 64, and the drawer of a model's still picture, which the viewer does not use, is left out.
 const FRAME_HEADROOM_FLOOR=1_000_000;
 test("the viewer frame keeps its headroom floor under the stdio limit",()=>{

@@ -6,7 +6,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import test from 'node:test';
 import {registryBindings,registryFile} from './registry-toolchain.mjs';
-import {packageManagerInvocation} from './package-manager.mjs';
+import {npmPacked,packageManagerInvocation} from './package-manager.mjs';
 
 test('real installed imports and browser entries stay inside consumer; ancestor and symlink escapes refuse',async()=>{
  const root=realpathSync(mkdtempSync(path.join(tmpdir(),'registry-boundary-')));
@@ -17,7 +17,7 @@ test('real installed imports and browser entries stay inside consumer; ancestor 
   writeFileSync(path.join(consumer,'package.json'),'{"private":true,"type":"module"}');
   const env={...process.env,npm_config_cache:path.join(root,'cache')};
   const npmRun=(args,cwd)=>{const invocation=packageManagerInvocation('npm',args,{env});return execFileSync(invocation.command,invocation.args,{cwd,env,encoding:'utf8',stdio:['ignore','pipe','pipe']});};
-  const packed=JSON.parse(npmRun(['pack','--ignore-scripts','--json','--pack-destination',root],source))[0];
+  const packed=npmPacked(npmRun(['pack','--ignore-scripts','--json','--pack-destination',root],source));
   npmRun(['install','--ignore-scripts','--no-audit','--no-fund',path.join(root,packed.filename)],consumer);
   const modules=realpathSync(path.join(consumer,'node_modules')),installed=path.join(modules,'@openpresentation/probe');
   const resolver=path.join(consumer,'resolve.mjs');writeFileSync(resolver,'export const resolve=s=>import.meta.resolve(s);');const {resolve}=await import(pathToFileURL(resolver));const tools=registryBindings(modules,resolve);

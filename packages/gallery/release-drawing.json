@@ -1,13 +1,4 @@
 {
-  "version": "0.40.0",
-  "drawing": [
-    "layouts:chart-beside",
-    "layouts:table-beside",
-    "themes:bold",
-    "themes:classic",
-    "themes:gazette",
-    "themes:minimal",
-    "themes:night",
-    "themes:studio"
-  ]
+  "version": "0.40.1",
+  "drawing": []
 }

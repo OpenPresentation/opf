@@ -19,6 +19,26 @@ export function npmEnvironment(env = process.env) {
   return Object.fromEntries(Object.entries(env).filter(([name]) => !(/^npm_config_/i.test(name) && PNPM_ONLY_NPM_CONFIG.has(name.slice('npm_config_'.length).toLowerCase()))));
 }
 
+/**
+ * The one package `npm pack --json` printed: npm 11 and older print a list, npm 12 an object keyed by package name (#2037). `stdout` is
+ * npm's output; the result has `name`, `version`, `filename`, `integrity` and `files`.
+ */
+export function npmPacked(stdout) {
+  const value = JSON.parse(stdout), packages = Array.isArray(value) ? value : value?.filename !== undefined ? [value] : Object.values(value ?? {});
+  if (packages.length !== 1 || !Array.isArray(packages[0]?.files)) throw new Error(`npm pack --json printed no single package: ${String(stdout).slice(0, 200)}`);
+  return packages[0];
+}
+
+/**
+ * The one answer `npm view <one version> [field] --json` printed: npm 11 and older print the bare value, npm 12 a list with one entry
+ * (#2037). Nothing printed, or an empty list, is undefined.
+ */
+export function npmViewed(stdout) {
+  const value = JSON.parse(String(stdout ?? '').trim() || 'null');
+  if (Array.isArray(value) && value.length > 1) throw new Error(`npm view --json printed ${value.length} answers: ask for one exact version`);
+  return (Array.isArray(value) ? value[0] : value) ?? undefined;
+}
+
 /** Execute package-manager JavaScript with the selected Node runtime on Windows.
  * Never pass package arguments or paths through cmd.exe or a shell.
  */

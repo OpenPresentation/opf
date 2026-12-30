@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
+import {npmPacked} from '../../../scripts/package-manager.mjs';
 import {packWorkspacePackage} from '../../../scripts/workspace-pack.mjs';
 import {assertOneCore} from '../../../scripts/check-one-core.mjs';
 import {publishedRange,satisfies} from '../../../scripts/release-registry.mjs';
@@ -44,7 +45,7 @@ try {
  // with it and installs both; a registry run installs the published CLI, which pulls the published core.
  let packed,tarball,candidateCore=[];
  if(registry){
-  packed=JSON.parse(run('npm',['pack',registrySpec,'--json','--ignore-scripts','--pack-destination',out,'--cache',cache],pkg))[0];
+  packed=npmPacked(run('npm',['pack',registrySpec,'--json','--ignore-scripts','--pack-destination',out,'--cache',cache],pkg));
   tarball=path.join(out,packed.filename);
  } else {
   // MR-23e: `pnpm pack` of the three workspace packages (its prepack builds each); the packed CLI asks for `^<version>` of core and the gallery.

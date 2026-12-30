@@ -43,7 +43,7 @@ const patternSlides = [...PATTERN_PRESETS.map(preset => ({preset, foreground: '#
   {preset: 'pct50', foreground: '#1F4E79', background: '#FFF2CC', note: 'colour mapping: foreground blue on cream'},
   {preset: 'wdUpDiag', foreground: '#C00000', background: '#FFFFFF', note: 'colour mapping: foreground red on white'}];
 const patterns = await build('rr07-patterns', {design: {fontScheme: 'roboto', dimensions: 'widescreen'},
-  slides: patternSlides.map(({preset, foreground, background}) => ({design: {background: {type: 'pattern', pattern: {preset, foregroundColor: foreground, backgroundColor: background}}}}))},
+  slides: patternSlides.map(({preset, foreground, background}) => ({design: {background: {pattern: {preset, foregroundColor: foreground, backgroundColor: background}}}}))},
 index => {
   const slide = patternSlides[index], plain = index < PATTERN_PRESETS.length;
   return {preset: slide.preset, kind: plain ? 'pattern-tile' : 'pattern-colour', preview: plain ? `pattern-${pad(index + 1)}-${slide.preset}` : `pattern-colour-${pad(index + 1)}-${slide.preset}`,
@@ -82,7 +82,7 @@ index => {
 const trendCases = [];
 for (const background of ['light', 'dark']) for (const trend of ['up', 'down', 'flat']) for (const align of ['left', 'center', 'right']) trendCases.push({background, trend, align});
 const trend = await build('rr07-trend', {design: {fontScheme: 'roboto'}, slides: trendCases.map(({background, trend, align}) => ({
-  composition: {minFontSizePx: 16}, design: {contentAlignment: align, background: background === 'dark' ? '#0F172A' : '#FFFFFF', ...(background === 'dark' ? {colorScheme: {light1: '#F8FAFC', dark1: '#0F172A', accent1: '#38BDF8'}} : {colorScheme: 'cool-horizon'})},
+  composition: {minFontSize: 12}, design: {align: {left: 'start', center: 'center', right: 'end'}[align], background: background === 'dark' ? '#0F172A' : '#FFFFFF', ...(background === 'dark' ? {colorScheme: {light1: '#F8FAFC', dark1: '#0F172A', accent1: '#38BDF8'}} : {colorScheme: 'cool-horizon'})},
   metric: {value: 42, unit: 'ms', label: 'Median latency', description: 'Last 30 days', delta: trend === 'up' ? '+3.2%' : trend === 'down' ? '-3.2%' : '0.0%', trend}}))},
 index => {
   const {background, trend, align} = trendCases[index];

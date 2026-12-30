@@ -277,6 +277,8 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/chart-highlight-unknown-name`](#opfchart-highlight-unknown-name) | Format | error | structure | A chart highlight names a series or category the chart does not have. |
 | [`opf/diagram-highlight-unknown-name`](#opfdiagram-highlight-unknown-name) | Format | error | structure | A diagram highlight names a node, set or link the diagram does not have. |
 | [`opf/variable-format`](#opfvariable-format) | Format | error | structure | A variable cannot be formatted. |
+| [`opf/variable-formula`](#opfvariable-formula) | Format | error | structure | A variable has a formula that cannot be worked out. |
+| [`opf/variable-formula-result`](#opfvariable-formula-result) | Format | warning | structure | A formula has no answer, or leaves cells out. |
 | [`opf/variable-unfilled`](#opfvariable-unfilled) | Format | error | structure | A required template variable has no value. |
 | [`opf/run-color-unrecognized`](#opfrun-color-unrecognized) | Format | warning | structure | A text run color is none of the documented forms. |
 | [`opf/run-align-ignored`](#opfrun-align-ignored) | Format | warning | structure | A run sets align where no paragraph is aligned by a run. |
@@ -742,6 +744,22 @@ Default severity: **error**. Cost: structure. A diagram highlight names a node, 
 Default severity: **error**. Cost: structure. A variable cannot be formatted.
 
 **Why.** A number or date format that does not apply to the value leaves the token unreadable.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/variable-formula`
+
+Default severity: **error**. Cost: structure. A variable has a formula that cannot be worked out.
+
+**Why.** A `formula` names a variable, table, chart or column that does not exist, depends on itself, or is not written as a formula. No value makes it right, so every place that shows the variable would show its token.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/variable-formula-result`
+
+Default severity: **warning**. Cost: structure. A formula has no answer, or leaves cells out.
+
+**Why.** With the values the deck has now the formula divides by zero or averages nothing, and a dash is shown, or a total leaves out cells that are not plain numbers. New values can clear it.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
