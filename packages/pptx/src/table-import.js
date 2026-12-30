@@ -7,7 +7,7 @@ import {readBackgroundColor} from './background.js';
 import {nativeCellStyle, nativeTableGrid, nativeStyleFill} from './table-cell-import.js';
 import {builtInTableStyle} from './builtin-table-styles.js';
 import {readTableStyle} from './table-styles.js';
-import {nativeCellExtent,inheritNativeBorders,nativeBorderProperties,mergeCellBorderOverrides} from './table-border-import.js';
+import {nativeCellExtent,inheritNativeBorders,shareNativeBorders,nativeBorderProperties,mergeCellBorderOverrides} from './table-border-import.js';
 
 const nodes = (tree, tag) => (tree ?? []).filter(node => Object.hasOwn(node, tag));
 const child = (tree, tag) => nodes(tree, tag)[0]?.[tag];
@@ -97,9 +97,10 @@ function tableTextProperties(style, context) {
 }
 
 const solidFill = ({hex, alpha}) => ({'a:solidFill': {'a:srgbClr': {val: hex.slice(1), 'a:alpha': {val: String(Math.round(alpha * 100000))}}}});
-/** The color behind the whole table (a:tblBg), which PowerPoint's Themed Styles have; undefined without one. */
-function tableBackground(style, context) {
-  const fill = style?.['a:tblBg'] && nativeStyleFill(style['a:tblBg'], context)['a:solidFill'], color = fill && readBackgroundColor(fill, context);
+/** The color behind the whole table (a:tblBg), which PowerPoint's Themed Styles have; undefined without one. A theme's gradient runs once from
+ * the table's top to its bottom, so a row takes its color at the row's middle: `at`, in thousandths of a percent of the table's height. */
+function tableBackground(style, context, at) {
+  const fill = style?.['a:tblBg'] && nativeStyleFill(style['a:tblBg'], context, at)['a:solidFill'], color = fill && readBackgroundColor(fill, context);
   return color?.alpha === 1 ? color : undefined;
 }
 // OPF has no fill behind a table, so each cell takes it: alone where the cell has none, and mixed with a see-through one.
@@ -111,7 +112,7 @@ function overBackground(cell, background, context) {
   return {...rest, ...solidFill({hex: `#${channel(1)}${channel(3)}${channel(5)}`, alpha: 1})};
 }
 
-function conditionalProperties(style, properties, row, column, rowCount, columnCount, context, report, geometry) {
+function conditionalProperties(style, properties, row, column, rowCount, columnCount, context, report, geometry, at) {
   if (!style) return {text:undefined,cell:{}};
   const enabled = key => boolean(properties[key]) === true;
   const firstRow = enabled('firstRow') && row === 0;
@@ -133,7 +134,7 @@ function conditionalProperties(style, properties, row, column, rowCount, columnC
   const textStyle = {};
   let cellStyle = {};
   let borders = {};
-  const background = tableBackground(style, context);
+  const background = tableBackground(style, context, at);
   const extent=nativeCellExtent(row,column,rowCount,columnCount,geometry);
   for (const name of parts) {
     const part = style['a:' + name];
@@ -153,7 +154,7 @@ function conditionalProperties(style, properties, row, column, rowCount, columnC
     }
   }
   if (background) cellStyle = overBackground(cellStyle, background, context);
-  return {text:tableTextProperties(textStyle, context),cell:{...cellStyle,...nativeBorderProperties(borders,extent)}};
+  return {text:tableTextProperties(textStyle, context),cell:cellStyle,borders};
 }
 
 // The formatting a cell of a table with a look of ours has of its own: the fill and lines it writes, and its padding less the table's gap where
@@ -194,12 +195,18 @@ export function tableFrameReader(slidePath, archive, relationships, report, dime
     const look = style && readTableStyle(style[STYLE_NAME], style, {banded: boolean(properties.bandRow) === true, read: solid, pixels: width => Math.round(Number(width) / (9525 * scale) * 100) / 100});
     const nativeRows = nodes(table, 'a:tr');
     const columnCount = nodes(child(table, 'a:tblGrid'), 'a:gridCol').length;
-    const rows = nativeRows.map((row, rowIndex) => nodes(row['a:tr'], 'a:tc').map((cell, columnIndex) => {
-      const cellPath = `rows.${rowIndex}.${columnIndex}`;
+    const heights = nativeRows.map(row => Math.max(0, Number(row[':@']?.h) || 0)), height = heights.reduce((sum, value) => sum + value, 0);
+    const middleOf = row => height > 0 ? (heights.slice(0, row).reduce((sum, value) => sum + value, 0) + heights[row] / 2) / height * 100000 : (row + 0.5) / nativeRows.length * 100000;
+    const cells = nativeRows.map((row, rowIndex) => nodes(row['a:tr'], 'a:tc').map((cell, columnIndex) => {
       const reported = new Set();
-      const emit = (code, message) => {if (!reported.has(code)) {reported.add(code);report(frameIndex, cellPath, code, message);}};
+      const emit = (code, message) => {if (!reported.has(code)) {reported.add(code);report(frameIndex, `rows.${rowIndex}.${columnIndex}`, code, message);}};
       const geometry = cell[':@'] ?? {};
-      const defaults = look ? {text: headers && rowIndex === 0 ? {b: '1'} : undefined, cell: {}} : conditionalProperties(style, properties, rowIndex, columnIndex, nativeRows.length, columnCount, context, emit, geometry);
+      return {cell, geometry, emit, ...(look ? {defaults: {text: headers && rowIndex === 0 ? {b: '1'} : undefined, cell: {}}}
+        : (({borders, ...defaults}) => ({borders, defaults}))(conditionalProperties(style, properties, rowIndex, columnIndex, nativeRows.length, columnCount, context, emit, geometry, middleOf(rowIndex))))};
+    }));
+    shareNativeBorders(cells);
+    const rows = cells.map((row, rowIndex) => row.map(({cell, geometry, emit, borders, defaults: own}, columnIndex) => {
+      const defaults = borders ? {...own, cell: {...own.cell, ...nativeBorderProperties(borders)}} : own;
       const body = child(cell['a:tc'],'a:txBody');
       const cellProperties = {...attrs(cell['a:tc'],'a:tcPr'),...drawingObject(child(cell['a:tc'],'a:tcPr'))};
       const inherited=mergeProperties(defaults.cell,cellProperties);
