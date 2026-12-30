@@ -7,6 +7,7 @@ import { addComment, commentTarget, locateComments, removeComment, replyToCommen
 import { el as h, icon } from "./export-dom.js";
 import { panelLabel } from "./panel.js";
 import { slideTitle } from "./rich-text.js";
+import { shownText } from "./shown-text.js";
 
 export { addComment, removeComment, replyToComment, resolveComment } from "./comments.js";
 
@@ -33,7 +34,7 @@ export function createCommentsPanel(container, { editor, author, place = () => "
 
   const deck = () => editor.snapshot().presentation;
   const time = (at) => { const date = new Date(at); return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date); };
-  const slideName = (index) => { const title = slideTitle(deck().slides?.[index]).trim(); return `Slide ${index + 1}${title ? `: ${title}` : ""}`; };
+  const slideName = (index) => { const title = shownText(deck(), slideTitle(deck().slides?.[index])).trim(); return `Slide ${index + 1}${title ? `: ${title}` : ""}`; };
   const nameOf = (pointer) => {
     if (!pointer) return "The whole deck";
     const { value } = readPointer(deck(), pointer), [, , slide, inside] = pointer.split("/");

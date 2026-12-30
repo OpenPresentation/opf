@@ -172,6 +172,8 @@ const referenceRules: ValidationRuleInfo[] = [
 		'A record under catalogs.default or a named group says it came from the catalog its source names. When the catalog the host registered for that source has no record of that kind and id, the record is the document\'s own and belongs in catalogs.custom, where an update from the catalog never looks for it. Rendering is unchanged: the embedded record still wins.',
 		{ standard: SCHEMA, approximations: 'Checked only against a catalog the host registered for the group\'s source (the first registered catalog for an omitted default.source); with none registered for it the check is silent. A record the catalog has with different content is an update difference (updateFromCatalog), not this finding. catalogs.custom is never checked.' },
 	),
+	rule('newer-version', 'format', 'warning', 'The file is written for a later version of OPF and holds a part this version does not know.', 'The file names its version in `opf`. A tool of an earlier version of the same line draws what it knows: a setting it does not know is left out, a value it does not know takes the default, and content it does not know becomes a labeled box. The file itself keeps every part. Without a later version in the file an unknown key is an error, so a typo is still caught.', { standard: SCHEMA, approximations: 'A mistake in a file for a later version cannot be told from something new, so it is this warning too.' }),
+	rule('unsupported-version', 'format', 'error', 'The file is written for a later line of OPF.', 'A new major version may change what a key means, so a tool of an earlier line refuses the file and names the version it needs instead of drawing something else.', { standard: SCHEMA }),
 	rule('undeclared-catalog', 'format', 'error', 'A reference names a catalog group the document does not declare.', 'The prefix of a `name:id` reference names the group of `catalogs` it resolves in. A prefix with no group can never resolve, whatever the host registers, so it is a format error: engines reject the document at their format check instead of drawing a fallback.', { standard: SCHEMA }),
 	rule('unused-reference', 'references', 'warning', 'A reference is never cited.', 'A listed reference that no run cites is not drawn anywhere.', { standard: SCHEMA }),
 	rule('chip-unused', 'references', 'warning', 'A list\'s or group\'s icon look has no icon under it.', 'With no named `icon` under it, the nameless `icon` (a look) of a list, metric block or group styles nothing.', { standard: SCHEMA }),
@@ -202,9 +204,9 @@ const policyRules: ValidationRuleInfo[] = [
 	rule(
 		'contract',
 		'policy',
-		'error',
+		'warning',
 		'A field is outside the values a host policy allows.',
-		'A host that needs brand layouts, fonts or other fixed choices states them as contracts. The default severity is error; a contract can set its own. Document metadata never installs policy.',
+		'A host that needs brand layouts, fonts or other fixed choices states them as contracts. The default severity is warning, since the deck is still valid OPF; a contract can set its own. Document metadata never installs policy.',
 		{ approximations: 'Only the `contracts` option supplies policy, and it checks existing fields: a contract does not require an omitted field or insert a default.' },
 	),
 ];

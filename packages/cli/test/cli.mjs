@@ -57,7 +57,7 @@ try {
   await writeFile(path.join(temp,'house-config.json'),configRaw);
   const configured=run(['validate','target.opf.json','--only','format,references','--config','house-config.json','--fail-on','warning']).json;assert.equal(configured.valid,true);assert.equal(configured.counts.warning,0);assert.match(configured.context.sha256,/^[a-f0-9]{64}$/);assert.equal(configured.sha256,linted.sha256);
   config.contracts=[{path:'/slides/*/layout',allowedValues:['text'],message:'Brand layouts: {{allowed}}.'}];await writeFile(path.join(temp,'house-config.json'),JSON.stringify(config));
-  const policy=run(['validate','target.opf.json','--config','house-config.json'],{status:1}).json;assert.ok(policy.findings.some(issue=>issue.ruleId==='opf/contract'&&issue.message.includes('text')));
+  const policy=run(['validate','target.opf.json','--config','house-config.json']).json;assert.ok(policy.findings.some(issue=>issue.ruleId==='opf/contract'&&issue.message.includes('text')));
   await writeFile(path.join(temp,'bad-config.json'),'{"contract":[]}');run(['validate','target.opf.json','--config','bad-config.json'],{status:2});run(['validate','target.opf.json','--config','-'],{status:2});run(['validate','missing.opf.json'],{status:2});run(['validate','target.opf.json','--fix'],{status:2});run(['validate','target.opf.json','--strict'],{status:2});
   for(const gone of ['lint','audit','import-data'])run([gone,'target.opf.json'],{status:2});
   assert.equal(await readFile(path.join(temp,'target.opf.json'),'utf8'),lintRaw,'Validate never rewrites source, including BOM and mixed line endings');

@@ -302,7 +302,7 @@ Array order stacks the shapes within each layer. Connectors are always in front,
 
 ### Shapes behind every slide
 
-`design.decoration` is a list of overlay shapes and pictures drawn behind the content of every slide: a band along an edge, a rule, a logo in a corner. It is written once, on the deck, a theme or a layout record, and a slide can have its own.
+`design.decoration` is a list of overlay shapes and pictures drawn behind the content of every slide: a band along an edge, a rule, a logo in a corner. It is written once, on the deck, a theme or a layout record, and a slide can have its own. A theme's decoration is left out on a slide whose background comes from the theme's [`backgrounds`](design-resolution.md), and, in a theme that sets its titles beside the body, on a slide whose content crosses its edge.
 
 ```json
 {
@@ -337,7 +337,7 @@ An entry with `connector` is a connector line between two blocks or overlay shap
 | `connector.alt`, `connector.decorative` | As on a shape. |
 | `hidden`, `id` | Beside `connector`, as on a shape. The entry takes no other key. |
 
-**Connection sites.** Each end attaches to a connection site of its shape: a preset's own sites (`presetGeometry(...).connectionSites`, turned and flipped with the shape; a picture masked by a preset has its mask's) or, for every other block, the four edge midpoints of its box, numbered as DrawingML numbers a rectangle's: 0 top, 1 left, 2 bottom, 3 right. Without a `site` at either end core chooses the pair of sites that face each other (opposite directions) whose route leaves each site outward and is shortest; then any route that leaves both outward; then the shortest. An elbow or curve considers only the sites along an axis (directions of 0, 90, 180 or 270 degrees) when the shape has some.
+**Connection sites.** Each end attaches to a connection site of its shape: a preset's own sites (`presetGeometry(...).connectionSites`, turned and flipped with the shape; a picture masked by a preset has its mask's), the four sites of an outline of your own (`path`), each where the line from the middle of that edge of the box across it first meets the outline, or, for every other block, the four edge midpoints of its box, numbered as DrawingML numbers a rectangle's: 0 top, 1 left, 2 bottom, 3 right. Without a `site` at either end core chooses the pair of sites that face each other (opposite directions) whose route leaves each site outward and is shortest; then any route that leaves both outward; then the shortest. An elbow or curve considers only the sites along an axis (directions of 0, 90, 180 or 270 degrees) when the shape has some.
 
 **Routes.** Core routes each connector once, as PowerPoint's own connector presets, and both engines draw that route: the preview strokes the preset's path evaluated in the connector's frame, and the PPTX writes the same preset in the same frame, so PowerPoint draws the same line.
 
@@ -501,7 +501,7 @@ adjustToDrawingML("rightArrow", { adj1: 0.4 }); // { adj1: 40000, adj2: 50000 }:
 | `PRESET_SHAPES` | The 187 names, in the order of the standard's definitions file. `isPresetShape(name)` tests one. |
 | `presetAdjustments(name, width?, height?)` | Each adjust value's default and the range of the handle that moves it, at the size (handle ranges can depend on the size; the default is a square). `min`/`max` are `null` when the standard leaves them unbounded or no handle moves the value (the `hf`/`vf` proportion factors of the polygons and stars). |
 | `presetGeometry(name, width, height, adjust?)` | The paths as SVG path data, each with its DrawingML fill mode (`norm`, `none`, `lighten`, `lightenLess`, `darken`, `darkenLess`) and stroke flag; the text rectangle; the connection sites; the adjust handles. Every length is in the units of `width` and `height`. `commands` is the same outline as absolute `M`/`L`/`C`/`Q`/`Z` commands (arcs as cubic Béziers) for bounds, hit tests and native custom geometry. |
-| `customGeometry(path, width, height)` | An OPF custom outline: SVG path data in a 0 to 1 box (a string), or `{ d, viewBox }`. Every SVG command is accepted (arcs become cubic Béziers, so a non-uniform scale stays exact); the result has `presetGeometry`'s shape, with the whole box as the text rectangle and the four edge midpoints as connection sites. |
+| `customGeometry(path, width, height)` | An OPF custom outline: SVG path data in a 0 to 1 box (a string), or `{ d, viewBox }`. Every SVG command is accepted (arcs become cubic Béziers, so a non-uniform scale stays exact); the result has `presetGeometry`'s shape, with the whole box as the text rectangle and four connection sites (top, left, bottom, right), each where the line from that edge's midpoint across the box first meets the outline. |
 | `adjustToDrawingML(name, adjust)`, `adjustFromDrawingML(name, avLst)` | OPF adjust values to and from the integers of `a:avLst`. |
 | `evaluateGuideFormula(formula, guides)` | One guide formula, for hosts that evaluate their own `a:custGeom` guides. |
 | `flattenShapePath(commands, segments?)` | Path commands as polylines. |

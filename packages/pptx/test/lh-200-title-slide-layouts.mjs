@@ -2,6 +2,7 @@
 // PowerPoint slide layout with the centered title over a subtitle, the title at the anchor of the record's title region. The
 // gallery's three new title slides get the pair that `cover` and `section` have, each at its own anchor: `cover-top` at the top,
 // `cover-middle` and `section-centered` in the middle; `cover` and `section` stay at the bottom.
+import {bare} from './helpers/bare-theme.mjs';
 import assert from 'node:assert/strict';
 import {strFromU8, unzipSync} from 'fflate';
 import {gallery} from '@openpresentation/gallery';
@@ -9,7 +10,7 @@ import {composeLayoutAreas} from '@openpresentation/opf/composition';
 import {toPptx} from '../dist/index.js';
 
 const EXPECTED = {cover: 'b', 'cover-top': 't', 'cover-middle': 'ctr', section: 'b', 'section-centered': 'ctr'};
-const deck = {name: 'Title slides', slides: Object.keys(EXPECTED).map(layout => ({layout, title: 'Harbor survey', subtitle: 'Spring 2026'}))};
+const deck = bare({name: 'Title slides', slides: Object.keys(EXPECTED).map(layout => ({layout, title: 'Harbor survey', subtitle: 'Spring 2026'}))});
 const files = unzipSync(await toPptx(deck, {catalogs: [gallery]}));
 const text = name => strFromU8(files[name]);
 const shapes = xml => [...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([shape]) => ({

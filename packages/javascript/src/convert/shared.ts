@@ -1,9 +1,10 @@
 // Shared helpers for the pure content conversions (`@openpresentation/opf/convert`). Internal module.
 import { mathToText, parseMath } from "../math.js";
+import { CONTENT_KEYS } from "../content-walk.js";
 import { validate } from "../validator.js";
 
 /** Content fields a payload can hold; a block with exactly one of them is a convertible leaf. */
-export const CONTENT_KEYS = ["text", "list", "bullets", "image", "video", "views", "embed", "chart", "table", "code", "metric", "quote", "timeline", "diagram", "math"] as const;
+export { CONTENT_KEYS };
 export type ContentKey = (typeof CONTENT_KEYS)[number];
 /** Slide-only fields: a payload that has any of them is a slide, not a block. */
 export const SLIDE_ONLY_KEYS = ["title", "subtitle", "tag", "layout", "design", "notes", "section", "hidden", "beat"] as const;

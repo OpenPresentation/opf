@@ -64,6 +64,7 @@ In code that is `comments: true` for `convert` and opf-pptx's `toPptx`. They are
 replies and the resolved mark, on the object they are about:
 
 - PowerPoint has no comment about a whole deck, so that one goes on the first slide.
+- Keynote removes them when it opens the file, and says that comments of an unsupported type were removed. Use PowerPoint for a review.
 - PowerPoint has no object for a group of blocks. Its comment goes on the first object of the group.
 - PowerPoint numbers its comments itself, so an `id` does not come back from a PowerPoint file.
 - PowerPoint wants a date, so a comment without `created` shows 1 January 1980 there.

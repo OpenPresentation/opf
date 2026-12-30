@@ -6,6 +6,8 @@
 // those four. The field follows the document (undo, the source pane, the host) unless an edit with typed text is open; an open edit with the name
 // unchanged closes and shows the new name. Plain DOM, no framework, no network.
 
+import { shownText } from "./shown-text.js";
+
 const DEFAULT_LABELS = {
   /** The accessible name of the field. */
   label: "Presentation name",
@@ -91,6 +93,8 @@ export function createDeckTitle(container, options = {}) {
     const name = editor.snapshot().presentation?.name;
     return typeof name === "string" ? name : undefined;
   };
+  // The name as readers see it: a filled deck keeps "Offer for {{client}}" in its file and is shown as "Offer for Globex". An edit shows it as written.
+  const shownName = () => shownText(editor.snapshot().presentation, currentName());
   function fit() {
     // `field-sizing: content` sizes the field in current browsers; `size` is the fallback elsewhere.
     const length = (input.value || placeholder).length;
@@ -104,7 +108,7 @@ export function createDeckTitle(container, options = {}) {
     input.title = input.value;
   }
   function paint() {
-    const name = currentName() ?? "";
+    const name = shownName() ?? "";
     if (input.value !== name) input.value = name;
     paintState();
     fit();
@@ -125,10 +129,11 @@ export function createDeckTitle(container, options = {}) {
     return given ?? container.closest("[data-opf-title-row]") ?? container.parentElement;
   };
   // Open an edit: the field takes the whole row (an overlay, so the row keeps its height and its other controls stay where they are, hidden).
-  function begin() {
+  function begin({ typed = false } = {}) {
     if (open || disposed || readOnly || disabled) return;
     open = true;
     baseline = currentName();
+    if (!typed && input.value !== (baseline ?? "")) { input.value = baseline ?? ""; fit(); }
     row = resolveRow();
     // The part keeps the room it had, so what sits beside it does not move while it is out of the flow.
     const box = element.getBoundingClientRect();
@@ -215,7 +220,7 @@ export function createDeckTitle(container, options = {}) {
   }
 
   input.addEventListener("input", () => {
-    begin();
+    begin({ typed: true });
     input.title = input.value;
     fit();
   });
@@ -262,8 +267,8 @@ export function createDeckTitle(container, options = {}) {
   cancelButton.addEventListener("click", () => cancel());
   input.addEventListener("focus", () => {
     if (readOnly || disabled) return;
-    input.select();
     if (!reentering) begin();
+    input.select();
   });
 
   paint();

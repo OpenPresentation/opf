@@ -2,7 +2,7 @@ import {XMLParser} from './xml.js';
 import {normalizeCrop, withoutSvgBlip} from './svg-image.js';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 import {currentTags, upgradeTag} from './legacy-tags.js';
-import {BLOCK_SIZE_KEY} from '@openpresentation/opf/composition';
+import {BLOCK_SIZE_KEY, shapeSites} from '@openpresentation/opf/composition';
 import {geometryXml} from './shape-blocks.js';
 import {writeFrameAlt} from './frame-alt.js';
 
@@ -55,12 +55,16 @@ export const imageOverlayName = pictureName => `${pictureName} overlay`;
 export const backgroundImageName = slide => `OPF background ${slide}`;
 export const backgroundOverlayName = slide => `OPF background overlay ${slide}`;
 
+// The connection sites of a picture's own outline, as core attaches a connector to it: the outline has none in the file unless it states
+// them, and a connector names a site by its index.
+const maskSites = (path, {x, y, width, height}) => shapeSites({custom: {d: path, viewBox: [x, y, width, height]}, box: {x: 0, y: 0, width, height}});
+
 // DrawingML for the shared treatment: preset geometry (core guide values), a centered solid line, and blip
 // recolor/alpha effects applied in that order.
 // E7: a mask no preset draws (core's `custom`, a bled rounded picture squared at the slide's edge) is a:custGeom of its outline in `frame`
 // (slide pixels), which PowerPoint scales to the picture's frame.
 // A picture cut along its block's edge (core shape.line) is filled along the cut outline and lined along what is left of its own.
-const presetXml = (shape, frame) => shape?.preset === 'custom' && frame ? geometryXml({box: frame, paths: shape.line === undefined ? [{d: shape.path, fill: 'norm', stroke: true}] : [{d: shape.path, fill: 'norm', stroke: false}, ...(shape.line ? [{d: shape.line, fill: 'none', stroke: true}] : [])]}) : `<a:prstGeom prst="${shape?.preset ?? 'rect'}"><a:avLst>${Object.entries(shape?.adjust ?? {}).map(([name, value]) => `<a:gd name="${name}" fmla="val ${value}"/>`).join('')}</a:avLst></a:prstGeom>`;
+const presetXml = (shape, frame) => shape?.preset === 'custom' && frame ? geometryXml({box: frame, ...(shape.line === undefined ? {sites: maskSites(shape.path, frame)} : {}), paths: shape.line === undefined ? [{d: shape.path, fill: 'norm', stroke: true}] : [{d: shape.path, fill: 'norm', stroke: false}, ...(shape.line ? [{d: shape.line, fill: 'none', stroke: true}] : [])]}) : `<a:prstGeom prst="${shape?.preset ?? 'rect'}"><a:avLst>${Object.entries(shape?.adjust ?? {}).map(([name, value]) => `<a:gd name="${name}" fmla="val ${value}"/>`).join('')}</a:avLst></a:prstGeom>`;
 const colorXml = ({hex, alpha}, extraAlpha = 1) => {
   const value = Math.round(alpha * extraAlpha * 100000);
   return `<a:srgbClr val="${hex}">${value < 100000 ? `<a:alpha val="${value}"/>` : ''}</a:srgbClr>`;

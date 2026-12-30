@@ -37,7 +37,7 @@ function editable(s) {
 }
 // CE-10: the host's rule on what may be edited (the session's `canEdit`). Commands that change the selection ask about it, commands that
 // add, remove or reorder slides about the list of slides.
-const SELECTION_COMMANDS = /^studio\.(?:cut|paste|delete|duplicate|move\.\w+|group|ungroup|regions\.\w+|text\.edit|data\.edit|image\.crop|convert\.\w+|insert\.\w+|layout\.edit)$/u;
+const SELECTION_COMMANDS = /^studio\.(?:cut|paste|delete|duplicate|move\.\w+|group|ungroup|regions\.\w+|text\.edit|data\.edit|image\.\w+|convert\.\w+|insert\.\w+|layout\.edit)$/u;
 const SLIDE_COMMANDS = /^studio\.slide\.(?:new|duplicate|delete|hide)$/u;
 const ruled = (command) => {
   const scope = SELECTION_COMMANDS.test(command.id) ? "selection" : SLIDE_COMMANDS.test(command.id) ? "slides" : null;
@@ -107,6 +107,9 @@ export function studioCommandDefinitions() {
     { id: "studio.move.intoNext", label: "Move into the group after", group: "Structure", keys: ["Shift-]", "Shift-}"], scope: "canvas", when: and(editable, blocks("move"), (s) => s.groupBeside(1)), run: (s) => s.moveInto(1) },
     { id: "studio.group", label: "Group", group: "Structure", keys: ["Mod-g"], scope: "canvas", when: and(editable, blocks("group")), run: (s) => s.group() },
     { id: "studio.ungroup", label: "Ungroup", group: "Structure", keys: ["Shift-Mod-g"], scope: "canvas", when: and(editable, (s) => (s.primaryNode()?.kind === "group" && s.selectedKeys().length === 1 ? true : "Select a group to ungroup.")), run: (s) => s.ungroup() },
+    { id: "studio.lock", label: "Lock", group: "Structure", when: and(editable, (s) => s.canLock(true)), run: (s) => s.setLock(true) },
+    { id: "studio.lock.design", label: "Lock the design only", group: "Structure", when: and(editable, (s) => s.canLock("design")), run: (s) => s.setLock("design") },
+    { id: "studio.unlock", label: "Unlock", group: "Structure", when: and(editable, (s) => s.canLock(false)), run: (s) => s.setLock(false) },
     { id: "studio.regions.place", label: "Place in regions…", group: "Structure", when: and(editable, (s) => s.canPlaceInRegions()), run: (s) => s.placeInRegions() },
     { id: "studio.regions.release", label: "Back to blocks", group: "Structure", when: and(editable, (s) => s.canReleaseRegions()), run: (s) => s.releaseRegions() },
     // Content
@@ -163,6 +166,7 @@ export function contextMenuGroups({ slide = false } = {}) {
     ["studio.group", "studio.ungroup", "studio.move.earlier", "studio.move.later"],
     ["studio.text.edit", "studio.data.edit", "studio.diagram.edit", "studio.image.replace", "studio.image.crop"],
   ];
+  groups.push(["studio.lock", "studio.lock.design", "studio.unlock"]);
   if (slide) groups.push(["studio.regions.place", "studio.regions.release"], ["studio.slide.new", "studio.slide.duplicate", "studio.slide.hide", "studio.layout.edit"]);
   return groups;
 }

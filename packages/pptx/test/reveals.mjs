@@ -68,9 +68,42 @@ const bracketed = extra => ({chart: {...chart('column'), comparisons: [{from: 'Q
 const grouped = {name: 'Groups', slides: [{title: 'Whole', blocks: [{text: 'One'}, bracketed()], reveal: 'blocks'}, {title: 'Parts', blocks: [{text: 'One'}, bracketed({reveal: 'series'})]}]};
 const groupedBytes = await write(grouped), groupedParts = unzipSync(groupedBytes);
 assert.deepEqual(clicksOf(groupedParts, 0), [['text blocks.0.text line 0'], ['chart 1 group']]);
-assert.deepEqual(clicksOf(groupedParts, 1), [['chart 2#0,-3'], ['chart 2#1,-3']]);
+assert.deepEqual(clicksOf(groupedParts, 1), [['chart 2#0,-3', 'chart 2 comparison 1 bracket', 'chart 2 comparison 1 label'], ['chart 2#1,-3']], 'the bracket comes with the series it compares');
 assert.equal(strFromU8(groupedParts[part(1)]).includes('<p:grpSp>'), false);
 assert.deepEqual((await fromPptx(groupedBytes)).slides.map(({blocks, reveal}) => ({blocks, reveal})), grouped.slides.map(({blocks, reveal}) => ({blocks, reveal})));
+// What a chart shows beside its bars or slices waits for them: a bracket, the list of values, the value in the hole, a callout. No number of a
+// part is there before its click, in the preview and in the file.
+{
+  const {toSvg} = await import('@openpresentation/opf-render'), rows = [['North', 45], ['South', 30], ['West', 25]];
+  const share = {type: 'doughnut', alt: 'Share', data: {columns: ['Region', 'Share'], rows}}, sales = extra => ({...chart('column'), ...extra});
+  const callout = (own, shape) => ({blocks: [{id: 'sales', chart: sales()}], shapes: [{text: 'Best', shape: 'rectangle', ...shape, at: {block: 'sales', edge: 'end', offset: 10, widthPx: 90, heightPx: 30, ...own}}]});
+  const cases = [
+    ['bracket on the second series', {chart: sales({comparisons: [{from: 'Q1', to: 'Q2', series: 'South'}]}), reveal: 'series'}, 2, /comparison/, [2]],
+    ['bracket by category', {chart: sales({comparisons: [{from: 'Q2', to: 'Q1'}]}), reveal: 'categories'}, 2, /comparison/, [2]],
+    ["bracket on a stack's total", {chart: {...sales({comparisons: [{from: 'Q1', to: 'Q2'}]}), type: 'stacked-column'}, reveal: 'series'}, 2, /comparison/, [2]],
+    ['list of values', {chart: share, reveal: 'categories'}, 3, /list-value/, [1, 2, 3]],
+    ['value in the hole', {title: 'South holds 30%', chart: share, reveal: 'categories'}, 3, /hole-value/, [2]],
+    ['callout by series', {...callout({point: 'Q1', series: 'South'}), reveal: 'series'}, 2, /shape /, [2]],
+    ['callout by category', {...callout({point: 'Q2', series: 'North'}), reveal: 'categories'}, 2, /shape /, [2]],
+    ['callout on the chart itself', {...callout({}), reveal: 'series'}, 2, /shape /, []],
+  ];
+  for (const [title, slide, count, name, at] of cases) {
+    const document = {name: 'Beside', slides: [{title, ...slide}]}, file = unzipSync(await write(document)), clicks = clicksOf(file, 0);
+    assert.equal(clicks.length, count, title);
+    assert.deepEqual(clicks.flatMap((click, index) => click.some(entry => name.test(entry)) ? [index + 1] : []), at, `${title}: in the file`);
+    const svg = toSvg(document, {reveals: true, trace: true})[0], shown = strFromU8(file[part(0)]).match(name);
+    assert.ok(shown, `${title}: is drawn`);
+    if (at.length === 0) continue;
+    const mark = {comparison: /data-opf-path="slides\.0\.chart\.comparisons\.0"/, 'shape ': /data-opf-path="slides\.0\.shapes\.0/}[shown[0]];
+    const steps = svg.split(/(?=<g [^<>]*data-opf-reveal=")/).slice(1).flatMap(piece => !mark || mark.test(piece) ? [Number(/data-opf-reveal="(\d+)"/.exec(piece)[1])] : []);
+    assert.deepEqual([...new Set(steps)].sort(), at.length === 1 && !mark ? [1, 2, 3] : at, `${title}: in the preview`);
+    // Before the first click no value of the data is on the slide.
+    const start = svg.split(/<g [^<>]*data-opf-reveal="/)[0];
+    if (share === slide.chart) for (const [, value] of rows) assert.doesNotMatch(start.replace(/<title>[\s\S]*?<\/title>|aria-label="[^"]*"/g, '').replace(/South holds 30%/g, ''), new RegExp(`>${value}%?<`), title);
+    const back = (await fromPptx(zipSync(file))).slides[0];
+    assert.deepEqual(back.reveal, slide.reveal, `${title}: read back`);
+  }
+}
 // A diagram drawn from a list: every shape comes with its entry, in the preview and in the file.
 {
   const {gallery} = await import('@openpresentation/gallery'), {toSvg} = await import('@openpresentation/opf-render');
@@ -84,6 +117,24 @@ assert.deepEqual((await fromPptx(groupedBytes)).slides.map(({blocks, reveal}) =>
     assert.equal(count(/nodeType="clickEffect"/g), 4, `${layout}: a click for each entry`);
     assert.equal(count(/presetClass="entr"/g), shown.length, `${layout}: the file shows what the preview shows`);
     assert.equal((await fromPptx(bytes)).slides[0].reveal, 'items', layout);
+  }
+}
+// opf#1958: a timeline in each of its looks does the same: the marker, stem, bar, icon and texts of an event come with it, and the line and
+// the grid are there from the start.
+{
+  const {gallery} = await import('@openpresentation/gallery'), {galleryIconSets} = await import('@openpresentation/gallery/icon-sets'), {toSvg} = await import('@openpresentation/opf-render');
+  const options = {catalogs: [gallery, galleryIconSets()]}, events = (each = () => ({})) => ['Plan', 'Build', 'Test', 'Ship'].map((what, index) => ({when: `Q${index + 1}`, what, ...each(index)}));
+  const looks = {stems: {style: 'stems', events: events()}, badges: {marker: 'badge', events: events()}, icons: {events: events(() => ({icon: 'lucide:rocket'}))}, rings: {marker: 'ring', events: events(index => ({status: ['done', 'current', 'planned', 'planned'][index]}))},
+    phases: {events: events(index => ({phase: index < 2 ? 'First' : 'Then'}))}, gantt: {columns: ['Jan', 'Feb', 'Mar', 'Apr'], events: events(index => ({start: index + 1}))}, words: {style: 'stems', events: events(() => ({description: [{text: 'Bold', bold: true}, ' words']}))}};
+  for (const [look, timeline] of Object.entries(looks)) {
+    const document = {name: look, slides: [{title: 'Plan', timeline, reveal: 'items'}]};
+    const shown = [...toSvg(document, {...options, reveals: true})[0].matchAll(/data-opf-reveal="(\d+)"/g)].map(match => match[1]);
+    const bytes = new Uint8Array(await toPptx(document, options)), xml = strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']), count = pattern => (xml.match(pattern) ?? []).length;
+    assert.deepEqual([...new Set(shown)].sort(), ['1', '2', '3', '4'], look);
+    assert.equal(count(/nodeType="clickEffect"/g), 4, `${look}: a click for each event`);
+    assert.equal(count(/presetClass="entr"/g), shown.length, `${look}: the file shows what the preview shows`);
+    const back = (await fromPptx(bytes)).slides[0];
+    assert.deepEqual([back.reveal, back.timeline], ['items', timeline], look);
   }
 }
 console.log('reveals: PowerPoint animations and the way back');

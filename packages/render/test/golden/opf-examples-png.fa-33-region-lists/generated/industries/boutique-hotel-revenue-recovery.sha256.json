@@ -2,7 +2,7 @@
   "deck": "generated/industries/boutique-hotel-revenue-recovery.opf.json",
   "entries": {
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#0": {
-      "sha256": "16861eadc58777fdde9c8f1d5fff0aaa1983c9e92a9b7b9f84d62cdf13e082b6"
+      "sha256": "acd55e1fb4b85955f87057f3e092b70ff562a2960af9a420b2173aa4fe5da21e"
     },
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#1": {
       "sha256": "db24bd8943cdecb446a6d25c940b91fa60b1d0b0ad425187f7b7d71809f4952c"
@@ -14,16 +14,16 @@
       "sha256": "70f26e40f049b267afb01c19659489930d8b09cfd06add847564b818fcbfafb8"
     },
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#4": {
-      "sha256": "1becb47049a73b658915fce55e7e329611ec3a42340ded899c65e30760987de8"
+      "sha256": "324fc155a043b003bf0f55d7a3d972994342f684bae5fbab5b28e9550a04b049"
     },
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#5": {
-      "sha256": "c6007365e1ae87856ab5a740bfeb4981342d18a41b6499fe41c34428d7b7b375"
+      "sha256": "446ed302fe9c0e366a83bb2d654a6036bb1c8944d68df13ae3093ad21238d9b0"
     },
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#6": {
-      "sha256": "99df94d2266618aec87a346305dee882440de7be3fc71c41f75574339de367a6"
+      "sha256": "bd07398f3a8da061a4c4efc66ada1963171c8f2e155c194e60ae8bd14a9cf69a"
     },
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#7": {
-      "sha256": "5d4adda6050f287e5827588f6604c5157bd7e0cb71967f4b1648520f001aa78d"
+      "sha256": "dec00b581c4e1ad6904ffaf3699588b91f764ee71b01823a0c4feea458f4e518"
     },
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#8": {
       "sha256": "f6b59afad434f325c0a281b762cb1373df456f46f5929ab9533f730d220ae896"
@@ -35,7 +35,7 @@
       "sha256": "ad2e4b913fec539b9a1deac6139e1d7775862d9643384c304f61f2b4c9b9b494"
     },
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#11": {
-      "sha256": "0bae916dd79043fa34b14ad9bb4b5b2a1d10621ea37f5173fc0eafc70bac0b4d"
+      "sha256": "12c2cd6d812a73f2022f9118ad2c7830c9d9f3f96cb4be48f8071c465a504716"
     }
   }
 }

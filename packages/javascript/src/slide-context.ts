@@ -1,7 +1,8 @@
 import { OPFUnresolvedReferenceError, checkCatalogsOption, provenanceOf, resolveReference, unresolvedReference, type CatalogOptions, type RecordProvenance, type UnresolvedReferenceDiagnostic } from './catalog-refs.js';
 import { composeSlide, resolveCanvasDimensions, resolveFontFamilies, type ComposeSlideOptions, type Fonts, type MessageSurface } from './composition.js';
-import { NAMED_COLOR_TEXT_CONTRAST, invalidNamedColors, layoutVariantApplies, resolveColorRef, resolveColorRoles, type ColorVariant, type NamedColor, type ResolvedColorRoles } from './color.js';
+import { NAMED_COLOR_TEXT_CONTRAST, invalidNamedColors, layoutVariantApplies, themeDesignFor, withThemeBackground, resolveColorRef, resolveColorRoles, type ColorVariant, type NamedColor, type ResolvedColorRoles } from './color.js';
 import { resolveDesignRecords } from './design-records.js';
+import { deckForThisVersion } from './file-version.js';
 import { drawsAccentByDesign, messageDisplayed, resolveMessageSurface } from './message-surface.js';
 import { colorChoice, colorLevels } from './rule-design.js';
 import { slideScriptMeasurement } from './script-measurement.js';
@@ -120,6 +121,8 @@ function unpathed(measurement: NonNullable<ComposeSlideOptions['textMeasurement'
  * non-positive canvas dimensions, which a schema-valid deck cannot have.
  */
 export function resolveSlideContext(presentation: unknown, index: number, options: SlideContextOptions = {}): SlideContext {
+  // A slide of a file for a later version of OPF is resolved as this version can draw it.
+  presentation = deckForThisVersion(presentation).presentation;
   const deck = rec(presentation);
   const slides = Array.isArray(deck.slides) ? deck.slides : [];
   if (!Number.isInteger(index) || index < 0 || index >= slides.length) throw new RangeError(`Slide index ${String(index)} is outside the presentation's ${slides.length} slides.`);
@@ -135,7 +138,8 @@ export function resolveSlideContext(presentation: unknown, index: number, option
   if (typeof slide.layout === 'string') {
     const found = resolveReference(presentation, 'layouts', slide.layout, catalogs);
     if (found) {
-      layout = { ...found.record };
+      // opf#1961: a theme may give covers, sections, quotes and closings a background of their own, in place of the layout's variant.
+      layout = { ...withThemeBackground(slide.layout, found.record as Rec, theme) };
       layoutProvenance = provenanceOf(found);
     }
     else diagnostics.push(unresolvedReference(presentation, 'layouts', slide.layout, `slides.${index}.layout`, catalogs));
@@ -172,7 +176,7 @@ export function resolveSlideContext(presentation: unknown, index: number, option
       roles: { ...roles },
       ...(theme.background !== undefined ? { themeBackground: theme.background } : {}),
       // OPF 0.19: a theme may carry the shared design keys (between the deck's design and the layout record's).
-      ...(theme.design !== undefined && rec(theme.design) === theme.design ? { themeDesign: theme.design } : {}),
+      ...(theme.design !== undefined && rec(theme.design) === theme.design ? { themeDesign: themeDesignFor(slide.layout, layout, theme) as Rec } : {}),
       ...(options.fonts?.textMeasurement ? { textMeasurement: options.fonts.textMeasurement } : {}),
       ...(options.date !== undefined ? { date: options.date } : {}),
     };
@@ -196,7 +200,7 @@ export function resolveSlideContext(presentation: unknown, index: number, option
     // Never two accent surfaces in a row: judged by whether the slide before really is on one (its own composition decides, recursively).
     if (displayed && index > 0) {
       const before = rec(slides[index - 1]), record = (typeof before.layout === 'string' ? resolveReference(presentation, 'layouts', before.layout, catalogs)?.record : undefined) as Rec | undefined;
-      if (drawsAccentByDesign(presentation, before, record, theme) || resolveSlideContext(presentation, index - 1, { ...options, slideNumber: undefined }).resolved.messageSurface !== undefined) displayed = false;
+      if (drawsAccentByDesign(presentation, before, withThemeBackground(before.layout, record, theme), theme) || resolveSlideContext(presentation, index - 1, { ...options, slideNumber: undefined }).resolved.messageSurface !== undefined) displayed = false;
     }
     if (!displayed) { messageSurface = undefined; built = plain; }
   }

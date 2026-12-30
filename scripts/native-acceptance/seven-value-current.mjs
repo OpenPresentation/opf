@@ -78,7 +78,9 @@ export const CURRENT_SEVEN_FIXTURE='packages/pptx/test/fixtures/chartex-fallback
 // in their color map, nothing else), `decks` and `decks['all-seven']` are byte-identical. Previous: 43b9fba7e83a37f5b12915b937ce9acc40866b7daef8b56be239670f20d9393e, 196042 bytes.
 // Eight list diagram layouts (opf#1957): the fixture's `source` note and `entries` export hashes moved (every file carries eight more slide layouts),
 // `decks` and `decks['all-seven']` are byte-identical. Previous: 2471e03a2e751f0c019ef6d4d374d8248360cabbacc4a14d797a93ba082f47c1, 196259 bytes.
-export const CURRENT_SEVEN_FIXTURE_SHA256='ec152e0eae421e5522eb401e06f915a9c2e8bf96c404912c9d29be3889708457';
+// Board and tiles layouts, the studio theme's own type and the closing layout without its own alignment (opf#1959 to 1961, 2026-12-29): the fixture's
+// `source` review record and `entries` export hashes moved (layout parts and the studio theme only), `decks` is unchanged. Previous: ec152e0eae421e5522eb401e06f915a9c2e8bf96c404912c9d29be3889708457, 199491 bytes.
+export const CURRENT_SEVEN_FIXTURE_SHA256='94fc8f4811891da409ee8a692a985d1ba58ed602e328fda00975b3d81359cd59';
 export const CURRENT_VALUE_PROFILE='seven-chart-treemap-single-value-edit-v1';
 export function currentSevenSource(root=fileURLToPath(new URL('../../',import.meta.url))){
  const bytes=fs.readFileSync(path.join(root,CURRENT_SEVEN_FIXTURE));

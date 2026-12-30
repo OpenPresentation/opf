@@ -2,7 +2,7 @@
   "deck": "generated/industries/cold-chain-waste-reduction-review.opf.json",
   "entries": {
     "generated/industries/cold-chain-waste-reduction-review.opf.json#0": {
-      "sha256": "0ac2c08cd20fb17f0709c0ec9fcb010b2c26b5d3047c2932df7e25f958d1bd9d"
+      "sha256": "a87669890efbf22170c22c1c16d34cdd2b6be4cfafd72417b68edc0a3266bf14"
     },
     "generated/industries/cold-chain-waste-reduction-review.opf.json#1": {
       "sha256": "b44687c46e82aa8c66239715e72affef9b751975b84e00e65bfa064962e5ee00"
@@ -17,16 +17,16 @@
       "sha256": "32bd27d467a9e1386308482db1a30f847308ae9fb4f8fff61e0df2bda4a9af61"
     },
     "generated/industries/cold-chain-waste-reduction-review.opf.json#5": {
-      "sha256": "99df94d2266618aec87a346305dee882440de7be3fc71c41f75574339de367a6"
+      "sha256": "bd07398f3a8da061a4c4efc66ada1963171c8f2e155c194e60ae8bd14a9cf69a"
     },
     "generated/industries/cold-chain-waste-reduction-review.opf.json#6": {
-      "sha256": "acb101791b336ec26144c6ee18e3cbeb2b24f1f864cf1670f6256538cb4f650a"
+      "sha256": "de30a84d7294a9f90e8b54c98eda8550898721bcccae6e1d63fea79830e10dcc"
     },
     "generated/industries/cold-chain-waste-reduction-review.opf.json#7": {
       "sha256": "5969ea0edd5cfb4cab3203647023b37db1fb307d865f5fb6bf45b35f996713a2"
     },
     "generated/industries/cold-chain-waste-reduction-review.opf.json#8": {
-      "sha256": "718c41bb0929d46fecd6924d3be63890d88c5cd8ade919d9f3d0968dc0bc916d"
+      "sha256": "ebfb692804f03c08f3be56740c6e20f4216fa9eaa9d14973b62f3f888b3bf9b3"
     }
   }
 }

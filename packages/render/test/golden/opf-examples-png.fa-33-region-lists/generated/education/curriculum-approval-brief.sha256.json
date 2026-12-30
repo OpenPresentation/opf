@@ -2,19 +2,19 @@
   "deck": "generated/education/curriculum-approval-brief.opf.json",
   "entries": {
     "generated/education/curriculum-approval-brief.opf.json#0": {
-      "sha256": "4f3127e7c23ddb6cd179138fdfd8b3413bc352a861d1d3b64a0e681cc37a3c46"
+      "sha256": "59d336a93115b2d9e6416aff092dbe7fc223914e9719613320cef9570144b691"
     },
     "generated/education/curriculum-approval-brief.opf.json#1": {
       "sha256": "53d0be2fa46d4572cd4a8a28474d00e0701ab19280a1edc8d44aa4a5756d6e22"
     },
     "generated/education/curriculum-approval-brief.opf.json#2": {
-      "sha256": "bef083c605a90c16a04b8aea94c4b37e34743adb169ac78e8051401933dfa9c7"
+      "sha256": "0579b38da86fec6c31049b90c949fd8e35e804eb83a4eac26e63758c68a6a39a"
     },
     "generated/education/curriculum-approval-brief.opf.json#3": {
-      "sha256": "349fe5c85b5d2948dbdcb0d35c4cbc2bf5bc70857e900f408b3f4db001b5c068"
+      "sha256": "60d97a3c699620b87dbbf483c03fbbfe115f12661283165e0251be811eb2235b"
     },
     "generated/education/curriculum-approval-brief.opf.json#4": {
-      "sha256": "0cb37db0d1adb48cec6954661da361199536e23585a0e58bd1bb669161a39a85"
+      "sha256": "6274c566c393c0514eba5d0915591909e17102e4ceba1fa135c7db329f65eb2c"
     },
     "generated/education/curriculum-approval-brief.opf.json#5": {
       "sha256": "13d161099ea6dbde5eabaa83268f00344f1e8ef8faf9f0cae8bc2c6b3e5267ab"
@@ -23,7 +23,7 @@
       "sha256": "5969ea0edd5cfb4cab3203647023b37db1fb307d865f5fb6bf45b35f996713a2"
     },
     "generated/education/curriculum-approval-brief.opf.json#7": {
-      "sha256": "39dc1c765b373408df3f1b3429556a4793b53620991f3c3ef667d3b1886a0241"
+      "sha256": "738e6a6a584b8403e50c29168fb8d98670253dfd8e3b9eb1e82bb62fee15cc51"
     }
   }
 }

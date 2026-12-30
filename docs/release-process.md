@@ -91,7 +91,8 @@ records in a small pull request. The rules, who does what and how to read a resu
 - **The gallery stability rule** (`scripts/gallery-stability.mjs`, `pnpm check:stability`; see
   [default-catalog.md](default-catalog.md)): a removed record id or a `CATALOG_SCHEMA` change needs a **minor** release; `prepare`
   refuses a patch. New records and changed looks go in any release, as long as a gallery fragment declares the change (its
-  `drawing` entry), so the release notes name it. An undeclared one is refused. The baseline is the gallery's `latest` dist-tag, never its highest version.
+  `drawing` entry), so the release notes name it. An undeclared one is refused. From 1.0 on
+  no record is removed and no published theme, color scheme or font scheme changes its look within a major version, declared or not. The baseline is the gallery's `latest` dist-tag, never its highest version.
 - **The publish gate** (`release.mjs check-publish`, run by `publish`): each package's version is above its own registry
   `latest`, except the gallery, which is compared with the shared line, because its `latest` was 5.0.0 before it joined the
   shared 0.x line (D16). A stable version needs `latest`, a prerelease must not take it. 5.0.0 and the older gallery versions

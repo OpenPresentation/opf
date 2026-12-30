@@ -69,7 +69,7 @@ const LONG_DECK = 60;
 // #1966, for edits made elsewhere, in milliseconds: the shown slide draws again after at least this long, and the rest of the editor catches up after this long.
 const MIN_REDRAW = 50, CATCH_UP = 200;
 const VIEWS = Object.freeze(["slide", "sorter", "outline", "layouts"]);
-const MUTATORS = new Set(["set", "setGroupComposition", "setCatalog", "setCatalogs", "applyPatch", "replaceDocument", "restoreState", "undo", "redo", "setComposition", "paginateSlide", "transact", "assignIds"]);
+const MUTATORS = new Set(["set", "setGroupComposition", "setCatalog", "setCatalogs", "applyPatch", "replaceDocument", "restoreState", "undo", "redo", "setComposition", "paginateSlide", "transact", "assignIds", "setLock"]);
 const STARTER = Object.freeze({ name: "Untitled presentation", slides: [{ id: "slide-1", title: "Untitled slide" }] });
 const MESSAGES = Object.freeze({
   ready: "Ready to edit",
@@ -441,7 +441,7 @@ export function createOpfEditor(element, options = {}) {
   const draftMemory = createSourceMemory();
   // CE-30: `variables: { focusSource }` is "resolved" with the host's own code editor: a press on text without a field of its own focuses that.
   const variablesObject = options.variables !== null && typeof options.variables === "object" ? options.variables : undefined;
-  const variablesMode = options.variables === "resolved" || variablesObject ? "resolved" : "authored";
+  const variablesMode = options.variables === "authored" ? "authored" : "resolved";
   if (variablesObject && variablesObject.focusSource !== undefined && typeof variablesObject.focusSource !== "function") throw new TypeError("variables.focusSource must be a function.");
   const fitMode = studioLayout ? false : options.fit === undefined ? (layout === "slots" ? false : "contain") : options.fit;
 
@@ -1170,7 +1170,8 @@ export function createOpfEditor(element, options = {}) {
         configured.onRender?.(event);
       },
     });
-    if (variablesMode === "resolved") {
+    // Without a choice of the host's, a filled-in text is typed in on the slide like any other; it shows its `{{blanks}}` meanwhile.
+    if (variablesMode === "resolved" && options.variables !== undefined) {
       cleanups.push(
         installCanvasVariableEditing(slots.canvas, ui, canvas, {
           resolved: () => !authoredTemplate,

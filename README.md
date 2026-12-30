@@ -155,7 +155,7 @@ That install covers PowerPoint, PDF and SVG. For PNG, run `opf doctor`: it print
 
 New to OPF? Run the [first deck](docs/first-deck/README.md) end to end, or start from the [developer quickstart](docs/quickstart.md).
 
-A deck without a theme uses **Studio**. Set `design.theme` to `"night"` for dark slides or `"gazette"` for serif headings. Browse every theme, layout and chart at [pptx.gallery](https://www.pptx.gallery).
+A deck without a theme uses **Studio**. Set `design.theme` to `"night"` for dark slides, `"gazette"` for serif headings or `"boardroom"` for a board paper. Browse every theme, layout and chart at [pptx.gallery](https://www.pptx.gallery).
 
 ## What you can make
 

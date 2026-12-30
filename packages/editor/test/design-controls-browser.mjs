@@ -241,6 +241,7 @@ try {
   await step('title alignment', () => field(design, 'Title alignment').selectOption('end'), current => current.design.title?.align === 'end', { preview: true });
   await step('title position', () => field(design, 'Title position').selectOption('start'), current => current.design.title?.position === 'start');
   await step('title width', async () => { const input = field(design, 'Title width'); await input.fill('0.28'); await input.press('Enter'); }, current => current.design.title?.width === 0.28);
+  await step('picture corners', async () => { const input = field(design, 'Picture corners'); await input.fill('16'); await input.press('Enter'); }, current => current.design.image?.radius === 16);
   { // each step is undone, so removing the width starts from one that is set
     const input = field(design, 'Title width');
     await input.fill('0.28');
@@ -273,6 +274,25 @@ try {
     await waitDoc(current => !current.design.list?.nodeStyle, 'diagram shapes undone');
     await settle();
   }
+  { // the same for the timeline settings
+    await field(design, 'Timeline style').selectOption('stems');
+    await waitDoc(current => current.design.timeline?.style === 'stems', 'timeline style before the default');
+    await settle();
+    await step('timeline style default', () => field(design, 'Timeline style').selectOption(''), current => !current.design.timeline);
+    await button('Undo').click();
+    await waitDoc(current => !current.design.timeline, 'timeline style undone');
+    await settle();
+    await field(design, 'Timeline line runs to the slide edges').check();
+    await waitDoc(current => current.design.timeline?.bleed === true, 'timeline line before the default');
+    await settle();
+    await step('timeline line back', () => field(design, 'Timeline line runs to the slide edges').uncheck(), current => !current.design.timeline?.bleed);
+    await button('Undo').click();
+    await waitDoc(current => !current.design.timeline?.bleed, 'timeline line undone');
+    await settle();
+  }
+  await step('timeline style', () => field(design, 'Timeline style').selectOption('stems'), current => current.design.timeline?.style === 'stems');
+  await step('timeline markers', () => field(design, 'Timeline markers').selectOption('badge'), current => current.design.timeline?.marker === 'badge');
+  await step('timeline line to the edges', () => field(design, 'Timeline line runs to the slide edges').check(), current => current.design.timeline?.bleed === true);
   await step('title position back on top', () => field(design, 'Title position').selectOption('top'), current => current.design.title?.position === 'top');
   await step('title size auto', () => field(design, 'Title size').selectOption('auto'), current => current.design.title?.fontSize === 'auto');
   await step('title size in points', async () => { const input = field(design, 'Title size in points'); await input.fill('44'); await input.press('Enter'); }, current => current.design.title?.fontSize === 44);

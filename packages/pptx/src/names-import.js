@@ -21,14 +21,14 @@ const TIMELINE = /^OPF timeline (\d+) part (\d+) line (\d+)$/;
 // Drawings of a block or a layout that hold no text of the author: the export draws them again from the restored content.
 const DRAWING = [
   new RegExp(`^OPF (?:title rule|block rule|list rule|card|tag chip) ${PATH}(?: \\d+)?$`),
-  new RegExp(`^OPF (?:icon|arrangement|steps) ${PATH}(?: [a-z-]+)+(?: \\d+)?$`),
+  new RegExp(`^OPF (?:icon|arrangement|steps) ${PATH}(?: part \\d+)?(?: [a-z-]+)+(?: \\d+)?$`),
   /^OPF (?:timeline|metric|code) \d+ [a-z][a-z -]*(?: \d+)?$/,
   /^OPF quote rule \d+$/,
   // The names and swatches a stacked chart shows beside its last column.
   /^OPF chart \d+ mark (?:over|under) \d+ stack-swatch$/
 ];
 // Text the export writes from the content: the number in a list's chip or a step's badge, the series names beside a stacked chart.
-const GENERATED = [new RegExp(`^OPF number chip ${PATH} \\d+$`), new RegExp(`^OPF steps ${PATH} [a-z]+ \\d+$`), /^OPF chart \d+ mark (?:over|under) \d+ stack-name$/];
+const GENERATED = [new RegExp(`^OPF number chip ${PATH} \\d+$`), new RegExp(`^OPF steps ${PATH}(?: part \\d+)? [a-z]+ \\d+$`), /^OPF chart \d+ mark (?:over|under) \d+ stack-name$/];
 const OPENING_MARK = /^[“„«‹「『"']$/u;
 // Scripts whose lines break between letters, without a space.
 const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\u3000-\u303F\uFF00-\uFFEF]/u;

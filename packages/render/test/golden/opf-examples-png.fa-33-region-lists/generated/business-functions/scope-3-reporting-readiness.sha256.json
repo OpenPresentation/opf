@@ -2,7 +2,7 @@
   "deck": "generated/business-functions/scope-3-reporting-readiness.opf.json",
   "entries": {
     "generated/business-functions/scope-3-reporting-readiness.opf.json#0": {
-      "sha256": "91e47b7ca21e21dfa003b1f791db994da057afaecae37741be389f8a3ab4636d"
+      "sha256": "492104ad63c423b9b3c5db6e051421ba9f08ce277512409e6b4f349feae8da9e"
     },
     "generated/business-functions/scope-3-reporting-readiness.opf.json#1": {
       "sha256": "f31b39fe3e8c5565927998750368e8049c559b588104abd75d2f6e7cc369d641"
@@ -11,19 +11,19 @@
       "sha256": "5b1c47e84f4bab694c96eee13ed751d301e5a426e288f120adc8552f7d6d2641"
     },
     "generated/business-functions/scope-3-reporting-readiness.opf.json#3": {
-      "sha256": "1becb47049a73b658915fce55e7e329611ec3a42340ded899c65e30760987de8"
+      "sha256": "324fc155a043b003bf0f55d7a3d972994342f684bae5fbab5b28e9550a04b049"
     },
     "generated/business-functions/scope-3-reporting-readiness.opf.json#4": {
-      "sha256": "99df94d2266618aec87a346305dee882440de7be3fc71c41f75574339de367a6"
+      "sha256": "bd07398f3a8da061a4c4efc66ada1963171c8f2e155c194e60ae8bd14a9cf69a"
     },
     "generated/business-functions/scope-3-reporting-readiness.opf.json#5": {
-      "sha256": "0cb37db0d1adb48cec6954661da361199536e23585a0e58bd1bb669161a39a85"
+      "sha256": "6274c566c393c0514eba5d0915591909e17102e4ceba1fa135c7db329f65eb2c"
     },
     "generated/business-functions/scope-3-reporting-readiness.opf.json#6": {
       "sha256": "5969ea0edd5cfb4cab3203647023b37db1fb307d865f5fb6bf45b35f996713a2"
     },
     "generated/business-functions/scope-3-reporting-readiness.opf.json#7": {
-      "sha256": "bb532932a26c0cafcebc4c9d5926ea4e58d0043688b89e0b28350815f5f7503d"
+      "sha256": "41fdd0286783c2c45afb60cdd9361a9e1f8b6544d826e2897571124e63cdae3b"
     }
   }
 }

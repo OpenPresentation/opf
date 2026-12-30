@@ -2,26 +2,26 @@
   "schemaVersion": 1,
   "profile": "reference-line-one-name-three-native-archives-v1",
   "input": {
-    "bytes": 160771,
-    "sha256": "6b8916d28ffc07116694527bef7c6ef91a0e05d6ac301312d90e914a9f5787d7"
+    "bytes": 164885,
+    "sha256": "c2a933c9b7b9127f412a1e6aa2c1112552d8e874f1da80014803697f1071d654"
   },
-  "requestSha256": "bfd9454770e23c664592c352ef86da74a0f26aa0f6b7b006a770e26a86a41f15",
-  "envelopeSha256": "0c178576047058c1d538b344316ff7fa0bbfb2414366e2b7b23d66959855db34",
+  "requestSha256": "dc4b752d9ccb542ddcb8143296b0f79e578e8e532f7cc8d68ee96f8caa72531f",
+  "envelopeSha256": "543198b7cc3620642ceb56081ee849f39944350f8b330e6b39d6028e2541cd11",
   "admission": {
-    "bytes": 495903,
-    "sha256": "f3be112fd48e73d91e4b5ecdcedeb7f031523d3e7cb996857e653bdcd97b05bb"
+    "bytes": 503960,
+    "sha256": "6dcf207845174011b9e0b5d24890d796236dd662b4b50ba613052cf7cdfbc9cd"
   },
   "routeComparison": {
-    "bytes": 297166,
-    "sha256": "dd38628d7ea216b77edbf0eeb38a4c1ca7c79cdaf05c067c090d1db5abb64b10"
+    "bytes": 298824,
+    "sha256": "d467bc7dd7cebd7ffb17094435004ee8779d1c143cbde91c854db5c281756b56"
   },
   "worker": {
-    "sha256": "8dc1d9091c62dafe58469d8500e51107481f41d8d8e87d04b01f3e4fc4dd8975",
+    "sha256": "c4c7911d7f921e22228251dd16072b831e75247fd4430a53b069fdca05f8b66a",
     "bytes": 93931
   },
-  "controllerRevision": "cb9007593d40f4cd6d63f68a3b8fcc40ac6ae62b",
-  "started": "2026-12-29T13:09:27.3930061Z",
-  "finished": "2026-12-29T13:09:30.5293533Z",
+  "controllerRevision": "0a423209147061524edf2547889579dceba74fb6",
+  "started": "2026-12-29T19:49:33.6557037Z",
+  "finished": "2026-12-29T19:49:36.4328381Z",
   "stages": 886,
   "native": {
     "copies": 3,
@@ -85,16 +85,16 @@
   },
   "archives": {
     "before": {
-      "bytes": 166364,
-      "sha256": "00b90ff6d64885f11fa6ba9d9b5722a0fad5ca0cf74e6d8910bc766dba8f4ab2"
+      "bytes": 170510,
+      "sha256": "379ac14bcd1fa49138bce7972d235fcdde6e98298628513953207c6b6de61fb0"
     },
     "edited": {
-      "bytes": 166375,
-      "sha256": "7a5e8b545348d6e369d6d90bbb20d8851f75fc4393a223e71033d0e6bdd83603"
+      "bytes": 170521,
+      "sha256": "f345e28ef24c40c6b72bde1de33f41f8afff3b8e3f9cab9a706d952d20754d8d"
     },
     "reopened": {
-      "bytes": 166374,
-      "sha256": "aeef78d9e5dedcb9a41cc07daf7b71ede0bf478069da0ed4a8f0d584f8da3a30"
+      "bytes": 170521,
+      "sha256": "c198b7c0c384e1adbdcdb68ec33fc695b56a164b046733b847fa3878a5389443"
     }
   },
   "rasters": [
@@ -220,7 +220,9 @@
     "ppt/slideLayouts/_rels/slideLayout56.xml.rels",
     "ppt/slideLayouts/_rels/slideLayout57.xml.rels",
     "ppt/slideLayouts/_rels/slideLayout58.xml.rels",
+    "ppt/slideLayouts/_rels/slideLayout59.xml.rels",
     "ppt/slideLayouts/_rels/slideLayout6.xml.rels",
+    "ppt/slideLayouts/_rels/slideLayout60.xml.rels",
     "ppt/slideLayouts/_rels/slideLayout7.xml.rels",
     "ppt/slideLayouts/_rels/slideLayout8.xml.rels",
     "ppt/slideLayouts/_rels/slideLayout9.xml.rels",
@@ -278,7 +280,9 @@
     "ppt/slideLayouts/slideLayout56.xml",
     "ppt/slideLayouts/slideLayout57.xml",
     "ppt/slideLayouts/slideLayout58.xml",
+    "ppt/slideLayouts/slideLayout59.xml",
     "ppt/slideLayouts/slideLayout6.xml",
+    "ppt/slideLayouts/slideLayout60.xml",
     "ppt/slideLayouts/slideLayout7.xml",
     "ppt/slideLayouts/slideLayout8.xml",
     "ppt/slideLayouts/slideLayout9.xml",
@@ -346,6 +350,8 @@
     "ppt/tags/opfLayout55.xml",
     "ppt/tags/opfLayout56.xml",
     "ppt/tags/opfLayout57.xml",
+    "ppt/tags/opfLayout58.xml",
+    "ppt/tags/opfLayout59.xml",
     "ppt/tags/opfLayout6.xml",
     "ppt/tags/opfLayout7.xml",
     "ppt/tags/opfLayout8.xml",
@@ -413,6 +419,8 @@
     "ppt/tags/tag61.xml",
     "ppt/tags/tag62.xml",
     "ppt/tags/tag63.xml",
+    "ppt/tags/tag64.xml",
+    "ppt/tags/tag65.xml",
     "ppt/tags/tag7.xml",
     "ppt/tags/tag8.xml",
     "ppt/tags/tag9.xml",
@@ -429,12 +437,12 @@
   },
   "retained": {
     "report.json": {
-      "bytes": 80775,
-      "sha256": "bcfdc379a87b7da7f94e4212bed253f6f016a6bf21c3625afdcef52ef69ace0d"
+      "bytes": 80811,
+      "sha256": "efd2120ab25e3a8efa7a7dca031448230a069025ed8ca544db124ebaeb626dc5"
     },
     "stages.jsonl": {
-      "bytes": 244565,
-      "sha256": "d78f60dbe5ce251bac7b93d20ffe3f3463a6c07f39f178199fd76a4311eb2596"
+      "bytes": 246269,
+      "sha256": "5e90a0639be8d064a0c032838821cb73afc1ce289b215a68734426944b337f66"
     }
   }
 }

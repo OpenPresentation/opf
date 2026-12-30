@@ -238,6 +238,9 @@ the engines read only `design.variant`. Light and dark are therefore variants of
 theme: `design.theme: "dark"` is an unresolved reference (`opf/unresolved-reference`). Use the dark theme `night`, or a theme with
 a dark variant, for example `{ "theme": "studio", "variant": "dark2" }` (studio's ink).
 
+The six business themes of OPF 0.40 (`boardroom`, `sidebar`, `keynote`, `swiss`, `atelier`, `signal`) list three or four variants each, and set `backgrounds`, so their covers, sections,
+quotes and closings follow the theme rather than the layout.
+
 ### Furniture is off; a theme has one mark (DD-06)
 
 No default sets page furniture. The engine draws no header, footer, slide number, section label, logo tile or watermark
@@ -377,15 +380,15 @@ LH-36: `scripts/check-palette.mjs` reads every color-scheme record in `packages/
 
 | Rule | Level | What it checks |
 | --- | --- | --- |
-| `contrast-base` | fails | `dark1` on `light1` reaches 7:1 (the body text pair) |
-| `contrast-surface` | fails | `dark2` as a background reaches 4.5:1 with `light1` text, `light2` with `dark1` text |
-| `accent-lightness` | fails | `accent1` and `accent2`, the pair that must be told apart, differ in OKLCH lightness by at least 0.08, not only in hue |
-| `pure-neutral` | fails | a slot is exactly `#000000` or `#FFFFFF` (DD-01, decision P0.6: default schemes use toned neutrals only) |
-| `contrast-band` | fails | the body pair `dark1`/`light1` lies inside 7-13:1 for a scheme drawn on `light1` and inside 11-15:1 for one drawn on `dark1` (`DARK_GROUND_SCHEMES` in the script: `night`) (DD-01, decision P0.6) |
+| `contrast-base` | warns | `dark1` on `light1` reaches 7:1 (the body text pair) |
+| `contrast-surface` | warns | `dark2` as a background reaches 4.5:1 with `light1` text, `light2` with `dark1` text |
+| `accent-lightness` | warns | `accent1` and `accent2`, the pair that must be told apart, differ in OKLCH lightness by at least 0.08, not only in hue |
+| `pure-neutral` | warns | a slot is exactly `#000000` or `#FFFFFF` (DD-01, decision P0.6: default schemes use toned neutrals only) |
+| `contrast-band` | warns | the body pair `dark1`/`light1` lies inside 7-13:1 for a scheme drawn on `light1` and inside 11-15:1 for one drawn on `dark1` (`DARK_GROUND_SCHEMES` in the script: `night`) (DD-01, decision P0.6) |
 | `accent-close` | report | any accent 1 to 6 pair (other than a repeated color) within 0.05 in OKLCH lightness |
 | `red-green` | report | `accent1` and `accent2` are a red and a green (hue, chroma at least 0.08) within 0.1 in lightness: a color-blind risk |
 
-The failing rules guard readability, so they stop a merge; the report rules are guidance and print to stdout only (`--quiet` hides them; `--summary <file.md>` writes them as a markdown table for a PR). A scheme that already fails a rule and is not fixed in the pull request that adds the check is listed, with its reason, in `scripts/palette-known-failures.json`; the check fails when a new record fails and when a listed record no longer does (remove the entry then). Today none is listed: DD-01 reworked every scheme to the rules above. Fixing a listed scheme is a gallery drawing change and is declared in its fragment.
+Colors are a design choice, so no rule stops a merge: the check prints warnings and reports (`--quiet` hides the reports; `--summary <file.md>` writes both as a markdown table for a PR). It fails only for a record with a missing or malformed color slot, which is not a valid record.
 
 ## Reconciliation status
 

@@ -287,10 +287,19 @@ export function createCanvasEditor(container, options = {}) {
     );
     throw fontsPendingError(pending);
   }
+  // Where the canvas draws the variables' values, the text being typed is drawn as it is written, with its `{{blanks}}`: what is edited is what
+  // is seen, and the caret stands on the drawn characters. Undefined when there is nothing of that kind to draw.
+  function asTyped(presentation) {
+    if (renderOptions.variables === false || (active?.kind !== "text" && active?.kind !== "rich-text")) return undefined;
+    const value = getValueAtPath(presentation, active.path), text = JSON.stringify(value);
+    if (!text?.includes("{{")) return undefined;
+    const literal = (entry) => typeof entry === "string" ? entry.replaceAll("{{", "\\{{") : Array.isArray(entry) ? entry.map(literal) : typeof entry?.text === "string" ? { ...entry, text: literal(entry.text) } : entry;
+    return draftDocument(presentation, active.path, literal(value));
+  }
   // The renderer checks the whole deck before it draws, so a draft is not checked before that as well (a long deck pays for each check on
   // every keystroke). An edit it refuses is reported in the words of its first finding, as every refused edit is.
   function draw(presentation) {
-    return drawSlide(presentation, slideIndex + 1, drawOptions({ trace: true }));
+    return drawSlide(asTyped(presentation) ?? presentation, slideIndex + 1, drawOptions({ trace: true }));
   }
   function drawDraft(presentation) {
     try {
@@ -1021,6 +1030,11 @@ export function createCanvasEditor(container, options = {}) {
       active.input = active.rich.input;
       if (entry?.point) active.rich.pointerStart(entry.point);
     } else openProperties(path, value);
+    if (asTyped(current())) {
+      const { selectionStart, selectionEnd } = active.input;
+      try { render(); } catch (error) { report(error); }
+      if (active?.kind === "text") active.input.setSelectionRange(selectionStart, selectionEnd);
+    }
 
     if (options.titleEnterCommits && /^slides\.\d+\.title$/.test(path) && active?.input) {
       // For screen readers only: nothing is drawn over the slide.
@@ -1240,7 +1254,7 @@ export function createCanvasEditor(container, options = {}) {
       let checked;
       if (edit.kind === "text" || edit.kind === "rich-text") {
         const draft = draftDocument(current(), edit.path, value);
-        checked = { draft, slideIndex, renderOptions, catalogs: editor.catalogs, drawn: validateRender(draft) };
+        checked = { draft, slideIndex, renderOptions, catalogs: editor.catalogs, drawn: validateRender(draft), typed: asTyped(draft) !== undefined };
       }
       committing = true;
       if ((edit.kind === "text" || edit.kind === "rich-text") && JSON.stringify(value) !== (edit.shared ? JSON.stringify(editor.get(edit.path)) : edit.base))
@@ -1267,7 +1281,7 @@ export function createCanvasEditor(container, options = {}) {
       // The check above drew the edited document: it is drawn again only when the session holds something else now (it forked a catalog
       // record or renamed the deck, or a listener changed the slide, the catalogs or the options).
       const document = current();
-      const same = checked && checked.slideIndex === slideIndex && checked.renderOptions === renderOptions && checked.catalogs === editor.catalogs && jsonEqual(checked.draft, document);
+      const same = checked && !checked.typed && checked.slideIndex === slideIndex && checked.renderOptions === renderOptions && checked.catalogs === editor.catalogs && jsonEqual(checked.draft, document);
       render(document, same ? checked.drawn : undefined);
       focusTarget(getTarget(edit.path));
       options.onCommit?.({ path: edit.path, editor });

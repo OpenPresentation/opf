@@ -346,6 +346,10 @@
           "command": "node test/design-menu-browser.mjs"
         },
         {
+          "id": "browser:library",
+          "command": "node test/library-browser.mjs"
+        },
+        {
           "id": "browser:review-pill",
           "command": "node test/review-pill-browser.mjs"
         },
@@ -392,6 +396,10 @@
         {
           "id": "browser:models",
           "command": "node test/models-browser.mjs"
+          },
+          {
+          "id": "browser:automation-panel",
+          "command": "node test/automation-panel-browser.mjs"
         },
         {
           "id": "browser:brand-panel",
@@ -420,6 +428,14 @@
         {
           "id": "browser:edit-rule",
           "command": "node test/edit-rule-browser.mjs"
+        },
+        {
+          "id": "browser:locks",
+          "command": "node test/locks-browser.mjs"
+        },
+        {
+          "id": "browser:filled-deck",
+          "command": "node test/filled-deck-browser.mjs"
         },
         {
           "id": "browser:diagram-canvas",

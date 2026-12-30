@@ -1,0 +1,24 @@
+{
+  "opf": "1.999",
+  "slides": [
+    {
+      "title": "A setting of a later version",
+      "somethingNew": true
+    },
+    {
+      "title": "Content of a later version",
+      "blocks": [
+        {
+          "list": [
+            "Known"
+          ]
+        },
+        {
+          "somethingElse": {
+            "src": "file.glb"
+          }
+        }
+      ]
+    }
+  ]
+}

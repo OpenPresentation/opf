@@ -112,6 +112,9 @@ A **documented difference** is listed but does not fail:
 - a family named by its weight (Roboto Medium, Roboto SemiBold) drawn with the nearest face LibreOffice finds (Roboto Bold);
 - words LibreOffice adds in its re-export (for example a placeholder prompt).
 
+A line of text with an [equation](math.md) is a picture in LibreOffice. A copy that LibreOffice saves keeps the picture, not the
+words or the equation, so change such a deck in OPF or PowerPoint.
+
 The corpus sorts cases by scope. **Baseline** cases are the supported subset: a defect there is a compatibility defect of OPF's
 export. **Advanced** cases are outside it: the chartex charts (treemap, sunburst, histogram, Pareto, box, waterfall, funnel and
 map) and live SmartArt. LibreOffice 26.8 reads the chartex part itself rather than OPF's fallback: it draws the types it knows with

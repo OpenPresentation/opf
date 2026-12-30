@@ -2,7 +2,7 @@
   "deck": "generated/business-functions/compliance-readiness-review.opf.json",
   "entries": {
     "generated/business-functions/compliance-readiness-review.opf.json#0": {
-      "sha256": "ae4b51eef209ea7358c59e9004f6125baad514f46da323542130dcd977435e6c"
+      "sha256": "3ea9d67022ed39be1c8a47773208c40e4d47310ede645a0ff6aaaeb7334613bd"
     },
     "generated/business-functions/compliance-readiness-review.opf.json#1": {
       "sha256": "707b0f9a7782e73b9bfcf60a564a19cbdcd25c4138ea157cb89cf61db99b4ce3"
@@ -14,16 +14,16 @@
       "sha256": "7ea1dd3e365326abdc5e0c6d8f031fb2680b13e2781b80351599b8cf953d7199"
     },
     "generated/business-functions/compliance-readiness-review.opf.json#4": {
-      "sha256": "c05ee90a0383c442b9c77c97643b88255f3abdb28abd34614386ac1f4cd8ebf2"
+      "sha256": "acf604b7e016bdc93a0873760729c88fbc63c0e4e5de9403db2f626abedc8b30"
     },
     "generated/business-functions/compliance-readiness-review.opf.json#5": {
       "sha256": "f8f518821b529612347a431c58fcffa22db1d3ded3f5c957c150bb9c2a18bf36"
     },
     "generated/business-functions/compliance-readiness-review.opf.json#6": {
-      "sha256": "03085ffb1c61ff7dc99d654d4ef3762aa1766b3e8cdad4e2f6939ff41dbe5e02"
+      "sha256": "95169db02661cffa9164b1cc10f41730a68c598ac41b2e794ea87163cdf4f1b5"
     },
     "generated/business-functions/compliance-readiness-review.opf.json#7": {
-      "sha256": "8b6811c79e22660acbde31a5ea627531ece2fc6f420124c6e212054a877ca88d"
+      "sha256": "b00c15aaf77a3772e3775edff8372a180170914603fc0884dbb5e8d966047ce1"
     },
     "generated/business-functions/compliance-readiness-review.opf.json#8": {
       "sha256": "78df2d6dbbe9098d54037c1b0a0cea4214d56502fc6f4975a4ee03352a5a035d"
@@ -35,7 +35,7 @@
       "sha256": "547902e7ef879a7db4aefcce5acbc0bfc009b8fc7a555d9ed50c49f25fdcbba8"
     },
     "generated/business-functions/compliance-readiness-review.opf.json#11": {
-      "sha256": "953b81e5398769892a54ba5b4208ccc9fb5e8dccc08e9ec81699f859e8c970ef"
+      "sha256": "016f1b55ecae5e4f8b8b8798933170a7764aeb2058d2de90fd77b98ab3dd4ee6"
     }
   }
 }

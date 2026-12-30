@@ -3,7 +3,7 @@
   "kind": "themes",
   "version": "1",
   "description": "Catalog of themes available in the openpresentation.org catalog. Each entry is a lightweight summary; full theme records live in the per-id JSON files alongside this index.",
-  "contentSha256": "5060351412c074c56cd521138757fe8f6d14e1128e26f586e817ba77f7804e0b",
+  "contentSha256": "2cd6a480d9b049a632fb93344950bd12021b18eaaa7be4ad0bbaca0685a7620f",
   "records": [
     {
       "id": "studio",
@@ -46,6 +46,48 @@
       "summary": "A vibrant, high-energy theme with bold colors and Impact headings, for presentations that need to stand out.",
       "description": "A vibrant, high-energy theme with bold colors and a dynamic, attention-grabbing style. Great for presentations that need to stand out.",
       "file": "bold.json"
+    },
+    {
+      "id": "boardroom",
+      "name": "Boardroom",
+      "summary": "A board paper theme: ivory, navy and brass, serif titles over a fine rule, and square cards.",
+      "description": "Ivory slides in EB Garamond and Figtree, with a hairline brass rule under every title, square cards without outlines and open ruled lists. The cover stays on ivory; the closing turns navy. For board papers, investor updates and annual reviews.",
+      "file": "boardroom.json"
+    },
+    {
+      "id": "sidebar",
+      "name": "Sidebar",
+      "summary": "A consulting theme: the title stands in a tinted column at the side, the content beside it.",
+      "description": "Near-white slides with a tinted column that holds the title, and the content in the wider column beside it, set in DM Sans on petrol and amber. Cards are open, with a petrol bar at the start. Covers, sections, quotes and closings fill the slide. For working papers and analysis.",
+      "file": "sidebar.json"
+    },
+    {
+      "id": "keynote",
+      "name": "Keynote",
+      "summary": "A stage theme: near-black slides, large light type and thin outlined cards.",
+      "description": "Near-black slides with large, light DM Sans, panels with a thin outline and wide corners, rounded pictures and one bright accent. For product launches and talks on a big screen.",
+      "file": "keynote.json"
+    },
+    {
+      "id": "swiss",
+      "name": "Swiss",
+      "summary": "A poster theme: near-white, black and one red, tight bold type under a heavy rule.",
+      "description": "Near-white slides in tight, bold Inter with a heavy black rule above the title, no cards or shadows, and one vermilion for icons, labels and section slides. For strategy decks and design-led teams.",
+      "file": "swiss.json"
+    },
+    {
+      "id": "atelier",
+      "name": "Atelier",
+      "summary": "A centered theme: a fine serif, wide small capitals and solid dark cards in oxblood tones.",
+      "description": "Everything is centered: Libre Caslon titles without a rule, wide capital labels, and solid dark cards on a pale ground, with deep oxblood section and quote slides. For brands, hospitality, property and culture.",
+      "file": "atelier.json"
+    },
+    {
+      "id": "signal",
+      "name": "Signal",
+      "summary": "A product theme: cobalt covers, white raised cards on cool gray and rounded pictures.",
+      "description": "Cool gray slides with white, softly raised cards, cobalt covers, sections and closings, rounded pictures and Red Hat type. For product updates, roadmaps and software teams.",
+      "file": "signal.json"
     }
   ]
 }

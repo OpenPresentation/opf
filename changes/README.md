@@ -34,7 +34,7 @@ the bullet without the leading "- "; indent nested lists by four spaces as in th
 ## Declaring a gallery drawing change (`drawing`)
 
 A change to `packages/gallery` that makes an existing record draw differently, or removes a record id, is declared in its
-fragment (MR-35, the gallery's stability rule on the shared 0.x line):
+fragment (MR-35, the gallery's stability rule):
 
 ```markdown
 ---
@@ -55,6 +55,9 @@ Moved the hero layout's media region; the night theme follows its color scheme.
 - A declared drawing change ships in any release, a patch too. A removed record id, declared or not, or a `CATALOG_SCHEMA`
   change makes the release a **minor** train at least, never a patch: `scripts/gallery-stability.mjs` exports `minimumBump` and `gateVersion` for the release script, and
   `pnpm check:breaking` accepts a removed record id only with that bump or a gallery fragment declaring it.
+- From 1.0 on a declaration does not cover everything: within a major version no record id is removed and a published theme, color scheme or
+  font scheme keeps its colors, fonts and settings (add a new record instead). Any other drawing change is a fix, so its fragment says
+  `type: fixed`.
 - `assemble` adds the declared ids to the gallery changelog bullet, so the release note carries them.
 
 ## Naming the slide that shows the change in an app (`native`)

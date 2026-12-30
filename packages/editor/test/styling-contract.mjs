@@ -24,7 +24,7 @@ const PARTS = {
   'Toolbar': { root: '.opf-tb', js: ['toolbar.js', 'workspace-shell.js'], css: ['toolbar.css', 'workspace.css'], types: 'toolbar.d.ts' },
   'Deck title': { root: '.opf-title', js: ['deck-title.js'], css: ['deck-title.css'], types: 'deck-title.d.ts' },
   'Expand': { root: '.opf-expand-button', js: ['editor-expand.js', 'workspace.js'], css: ['expand.css'], types: 'editor-expand.d.ts' },
-  'Design menu': { root: '.opf-design-menu', js: ['design-menu.js', 'panel.js'], css: ['design-menu.css', 'panel.css'], types: 'design-menu.d.ts' },
+  'Design menu': { root: '.opf-design-menu', js: ['design-menu.js', 'record-preview.js', 'panel.js'], css: ['design-menu.css', 'panel.css'], types: 'design-menu.d.ts' },
   'Review pill': { root: '.opf-review-pill', js: ['review-pill.js'], css: ['review-pill.css'], types: 'review-pill.d.ts' },
   'Help': { root: '.opf-help-button', js: ['shortcuts-sheet.js'], css: ['shortcuts-sheet.css', 'shortcuts.css'], types: 'shortcuts-sheet.d.ts' },
   'Toolbar actions': { root: '.opf-actions', js: ['toolbar-actions.js'], css: ['toolbar-actions.css'], types: 'toolbar-actions.d.ts' },
@@ -34,11 +34,12 @@ const PARTS = {
   'Changes panel': { root: '.opf-changes', js: ['changes-panel.js', 'changes.js'], css: ['changes.css'], types: 'changes-panel.d.ts' },
   'Comments': { root: '.opf-comments', js: ['comments-panel.js', 'comment-markers.js'], css: ['comments.css'], types: 'comments-panel.d.ts' },
   'Brand': { root: '.opf-brand', js: ['brand-panel.js'], css: ['brand.css', 'changes.css'], types: 'brand-panel.d.ts' },
+  'Automation': { root: '.opf-automation', js: ['automation-panel.js'], css: ['automation.css', 'changes.css'], types: 'automation-panel.d.ts' },
   'Forms': { root: '.opf-form', js: ['object-form.js', 'deck-details.js'], css: ['forms.css'], types: 'object-form.d.ts' },
   'The element': { root: 'opf-editor', js: ['element.js'], css: ['expand.css'], types: 'element.d.ts' },
 };
 // Stylesheets that are not part of this contract (yet).
-const NOT_DOCUMENTED = ['tokens.css', 'touch.css', 'source-pane.css', 'source-navigation.css', 'studio.css', 'layout-editor.css', 'export-menu.css', 'handoff.css', 'presenter.css', 'icon-picker.css', 'shape-picker.css'];
+const NOT_DOCUMENTED = ['tokens.css', 'touch.css', 'source-pane.css', 'source-navigation.css', 'studio.css', 'layout-editor.css', 'export-menu.css', 'handoff.css', 'presenter.css', 'icon-picker.css', 'shape-picker.css', 'library.css'];
 
 // ---- parse the doc -------------------------------------------------------------------------------------------------------------------------
 const sections = new Map();

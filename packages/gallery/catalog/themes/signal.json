@@ -1,0 +1,95 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-theme/v1",
+  "id": "signal",
+  "name": "Signal",
+  "summary": "A product theme: cobalt covers, white raised cards on cool gray and rounded pictures.",
+  "description": "Cool gray slides with white, softly raised cards, cobalt covers, sections and closings, rounded pictures and Red Hat type. For product updates, roadmaps and software teams.",
+  "colorScheme": "cobalt",
+  "fontScheme": "redhat",
+  "background": "light2",
+  "backgrounds": {
+    "cover": "accent1",
+    "section": "accent1",
+    "quote": "light2",
+    "closing": "accent1"
+  },
+  "dimensions": "widescreen",
+  "design": {
+    "title": {
+      "fontWeight": 700
+    },
+    "card": {
+      "radius": 16,
+      "fill": "light1",
+      "stroke": "none",
+      "shadow": {
+        "blur": 24,
+        "distance": 6,
+        "angle": 90,
+        "color": "dark2",
+        "opacity": 0.14
+      }
+    },
+    "image": {
+      "radius": 16
+    },
+    "icon": {
+      "size": 60,
+      "chip": {
+        "shape": "roundedRectangle",
+        "fill": "accent1",
+        "color": "light1"
+      }
+    },
+    "tag": {
+      "caps": "none",
+      "letterSpacing": 0,
+      "chip": {
+        "shape": "roundedRectangle",
+        "fill": "accent1",
+        "color": "light1"
+      }
+    },
+    "list": {
+      "bullet": {
+        "color": "primary",
+        "size": 1.2
+      }
+    },
+    "titleSlide": {
+      "title": {
+        "fontSize": 72,
+        "fontWeight": 700,
+        "rule": "none"
+      }
+    }
+  },
+  "variants": [
+    {
+      "id": "light",
+      "name": "Cool gray",
+      "variant": "light2"
+    },
+    {
+      "id": "white",
+      "name": "Near-white",
+      "variant": "light1"
+    },
+    {
+      "id": "cobalt",
+      "name": "Cobalt",
+      "variant": "accent1"
+    },
+    {
+      "id": "dark",
+      "name": "Navy",
+      "variant": "dark1"
+    }
+  ],
+  "keywords": [
+    "product",
+    "modern",
+    "cards",
+    "light"
+  ]
+}

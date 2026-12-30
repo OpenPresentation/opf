@@ -1,7 +1,7 @@
 // opf#509: equations as PowerPoint's own, which it shows, edits and saves. While a deck is written or read, one private character stands
 // for each equation, so every other part of the exporter and the importer sees a text. That character comes from the equation itself, so the
 // record that seals a slide still holds when the file comes back. Written last: the character becomes PowerPoint's equation (OMML) inside
-// an mc:AlternateContent. Its fallback, for apps without equations, is a picture of the text; in a table or an entry of a list the equation is there in words. The
+// an mc:AlternateContent. Its fallback, for apps without equations, is a picture of the text; in a table the equation is there in words. The
 // import takes that away first.
 import { lowerMath, mathSignToTex, mathToText, parseMath } from '@openpresentation/opf/composition';
 
@@ -118,7 +118,13 @@ function ommlOf(root, display, attributes, fill = '', face = '') {
         return `<m:acc><m:accPr>${val('chr', ACCENT[node.t])}${control}</m:accPr>${e(base)}</m:acc>`;
       }
       case 'table': {
-        if (node.kind === 'matrix' || node.kind === 'cases') {
+        if (node.kind === 'cases') {
+          // PowerPoint centers the columns of a matrix whatever it says, so the lines are set under each other: every other & is a place where
+          // they line up. The gap before the condition is an em, as in LaTeX.
+          const mark = run('&', 'normal'), gap = run('\u2003', undefined, true);
+          return `<m:eqArr><m:eqArrPr>${control}</m:eqArrPr>${node.rows.map(cells => e(mark + cells.map(cell => one(cell, false)).join(mark + mark + gap))).join('')}</m:eqArr>`;
+        }
+        if (node.kind === 'matrix') {
           const columns = node.align.map(align => `<m:mc><m:mcPr>${val('count', '1')}${val('mcJc', align)}</m:mcPr></m:mc>`).join('');
           return `<m:m><m:mPr>${val('plcHide', '1')}<m:mcs>${columns}</m:mcs>${control}</m:mPr>${node.rows.map(cells => `<m:mr>${node.align.map((_, index) => e(cells[index] ? one(cells[index], false) : '')).join('')}</m:mr>`).join('')}</m:m>`;
         }
@@ -170,12 +176,12 @@ function writeRuns(object, equations, words) {
   });
 }
 
-/** The objects of a slide that get a picture, `{name, box}` with the box in inches: a text with an equation, unless its bullet or number would be missing from it. */
+/** The objects of a slide that get a picture, `{name, box}` with the box in inches: a text with an equation. */
 function pictured(xmlText) {
   return [...xmlText.matchAll(OBJECT)].flatMap(([object, kind]) => {
     if (kind !== 'sp' || !SIGN.test(object)) return [];
     const place = /<a:off x="(-?\d+)" y="(-?\d+)"\/><a:ext cx="(\d+)" cy="(\d+)"\/>/.exec(object);
-    if (/<a:bu(?:Char|AutoNum|Blip)\b/.test(object) || !place) return [];
+    if (!place) return [];
     const [x, y, w, h] = place.slice(1).map(value => Number(value) / 914400);
     return [{name: nameOf(object), box: {x, y, w, h}}];
   });
@@ -328,7 +334,7 @@ function texFromOmml(root) {
         if (only?.name === 'm:f' && setting(only, 'fPr', 'type') === 'noBar' && open === '(' && close === ')') return element(only);
         if (only?.name === 'm:m' || (only?.name === 'm:eqArr' && open === '{' && !close)) {
           const kind = open === '{' && !close ? 'cases' : {'()': 'pmatrix', '[]': 'bmatrix', '{}': 'Bmatrix', '||': 'vmatrix', '‖‖': 'Vmatrix'}[open + close];
-          if (kind) return `\\begin{${kind}} ${rowsOf(only)} \\end{${kind}}`;
+          if (kind) return `\\begin{${kind}} ${kind === 'cases' ? casesOf(only) : rowsOf(only)} \\end{${kind}}`;
         }
         const side = sign => (sign === '' ? '.' : {'{': '\\{', '}': '\\}'}[sign] ?? mathSignToTex(sign) ?? sign);
         return join(['\\left' + side(open), cells.map(inner).join(` \\middle${side(bar)} `), '\\right' + side(close)]);
@@ -352,7 +358,14 @@ function texFromOmml(root) {
   const base = node => { const tex = inner(child(node, 'e')); return tex === '{}' || /^(?:[A-Za-z]|\d+|[)\]]|\\[A-Za-z]+|\\[A-Za-z]+\{[^{}]*\})$/.test(tex) || /^\\left/.test(tex) ? tex : `{${tex}}`; };
   /** A function's name: one LaTeX knows, or \operatorname. */
   const name = node => { const tex = inner(node), own = /^\\mathrm\{([^{}]*)\}$/.exec(tex)?.[1]; return own ? mathSignToTex(own) ?? `\\operatorname{${own}}` : tex; };
-  const rowsOf = node => (node.name === 'm:m' ? node.children.filter(entry => entry.name === 'm:mr').map(row => row.children.filter(entry => entry.name === 'm:e').map(inner).join(' & ')) : node.children.filter(entry => entry.name === 'm:e').map(entry => inner(entry).replace(/\s*&\s*/g, ' & ').trim())).join(' \\\\ ');
+  const rowList = node => (node.name === 'm:m' ? node.children.filter(entry => entry.name === 'm:mr').map(row => row.children.filter(entry => entry.name === 'm:e').map(inner).join(' & ')) : node.children.filter(entry => entry.name === 'm:e').map(entry => inner(entry).replace(/\s*&\s*/g, ' & ').trim()));
+  const rowsOf = node => rowList(node).join(' \\\\ ');
+  // Lines that start with a mark, as OPF writes cases: `& a & & b` is the two parts `a & b`, without the gap before the second.
+  const casesOf = node => {
+    const rows = rowList(node);
+    if (node.name === 'm:m' || !rows.every(row => /^&/.test(row))) return rows.join(' \\\\ ');
+    return rows.map(row => row.replace(/^&\s*/, '').replace(/\s*&\s*&\s*(?:\\quad\s*|\\text\{\u2003+\}\s*)*(\\text\{)?\u2003*/g, ' & $1')).join(' \\\\ ');
+  };
   return root ? element(root) : '';
 }
 

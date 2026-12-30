@@ -63,10 +63,6 @@
           "why": "Pictures with crops, masks, recolor and SVG; links on the shape of video captions (14, 15); per-point bar colors (16, kn-per-point-colors); alt text Keynote does not show (kn-alt-text)."
         },
         {
-          "deck": "explicit-chart-reference-lines",
-          "why": "Lines that Keynote draws from edge to edge when the chart has a second line group (kn-line-groups-edge-to-edge, 1), a secondary axis and reference line labels (2, 3)."
-        },
-        {
           "deck": "layouts-lots",
           "why": "Every gallery layout overfilled: legends leave their frame and Keynote's copy fails OPF's import on colon categories (30, 31, 36), long titles overprint (kn-title-overprints)."
         }
@@ -418,6 +414,10 @@
     {
       "id": "title-placement",
       "source": "examples/technical/title-placement.opf.json"
+    },
+    {
+      "id": "timeline-options",
+      "source": "examples/technical/timeline-options.opf.json"
     },
     {
       "id": "overlay-shape-options",

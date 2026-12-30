@@ -4185,7 +4185,7 @@
       "id": "kn-unsupported-media",
       "title": "Empty picture placeholders on the default theme's layouts",
       "feature": "warnings",
-      "sees": "The Warnings window says \"Unsupported media were removed. Slide Layout(s): Cover, Gallery, Hero, Image, Image beside\"; nothing on the slides is missing",
+      "sees": "The Warnings window says \"Unsupported media were removed. Slide Layout(s): Cover, Gallery, Hero, Image, Image beside\", and in 0.40 also Agenda beside, Cover middle, Cover split, Cover top and Section picture; nothing on the slides is missing",
       "workaround": null,
       "workaroundTried": null,
       "whose": "application",

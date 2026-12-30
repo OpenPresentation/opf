@@ -2,6 +2,7 @@
 // still one Title placeholder of fixed lines: paragraph 1 at single spacing, paragraph 2 at its own spacing under 100%, set from the
 // pitch less the face's residual measured in PowerPoint (probe 3, variant K). A face not measured falls back to line boxes unless the
 // worst residual stays within 1 px. Import reads the title back as written; the spacing is not an authored property.
+import {bare} from './helpers/bare-theme.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {strFromU8, unzipSync} from 'fflate';
@@ -17,8 +18,8 @@ const sampler = JSON.parse(readFileSync(new URL('../../../examples/technical/lay
 const RESIDUAL = {Roboto: 1.24 / 48.75, 'Arial Black': .49 / 40.5, 'Aptos Display': 1.25 / 48.75, Montserrat: 1 / 40};
 const CASES = [['Impact', 'The pilot pays back in one quarter'], ['Bookman Old Style', 'A smaller pilot. Pilot plan.'], ['Roboto', 'One smaller pilot with two teams'],
   ['Arial Black', 'A clearer plan for the harbor'], ['Aptos Display', 'A smaller pilot. A clearer decision.'], ['Montserrat', 'A smaller pilot hamburg quay']];
-const deck = {...sampler, slides: [...CASES, ['Georgia', 'Quarterly growth in every region']].map(([face, title], index) => ({...sampler.slides[0], id: `tight-${index + 1}`, title,
-  design: {...sampler.slides[0].design, fontScheme: {heading: face, body: 'Aptos'}}}))};
+const deck = bare({...sampler, slides: [...CASES, ['Georgia', 'Quarterly growth in every region']].map(([face, title], index) => ({...sampler.slides[0], id: `tight-${index + 1}`, title,
+  design: {...sampler.slides[0].design, fontScheme: {heading: face, body: 'Aptos'}}}))});
 await fonts.ensure(deck);
 const diagnostics = [];
 const bytes = new Uint8Array(await toPptx(deck, {fonts, onDiagnostic: value => diagnostics.push(value)}));

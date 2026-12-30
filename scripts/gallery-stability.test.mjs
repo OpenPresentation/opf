@@ -166,7 +166,10 @@ test("gateVersion lets a declared drawing change ship in a patch, and the versio
   assert.equal(satisfiesBump("0.26.1", "0.27.0", "minor"), true);
   assert.equal(satisfiesBump("0.26.1", "0.26.2", "minor"), false);
   assert.equal(satisfiesBump("0.25.0", "0.26.0-rc.0", "minor"), true, "a canary of the next minor");
-  assert.throws(() => satisfiesBump("5.0.0", "0.26.0", "patch"), /0\.x rule/);
+  assert.equal(satisfiesBump("5.0.0", "0.26.0", "patch"), false);
+  assert.equal(satisfiesBump("0.40.2", "1.0.0", "minor"), true, "version 1 itself");
+  assert.equal(satisfiesBump("1.0.0", "1.0.1", "patch"), true);
+  assert.equal(satisfiesBump("1.0.0", "1.0.1", "minor"), false);
 });
 
 test("the removed-id and schema reasons need no fragment: the release type reads the comparison", async () => {
@@ -329,4 +332,52 @@ test("without a tracked packages/gallery the command checks nothing and exits 0"
   const result = spawnSync(process.execPath, [SCRIPT, "--dir", root], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /packages\/gallery is not a tracked package here/);
+});
+
+// Rule 5: from 1.0 on a file that names a theme, and one that names none, keeps its look until the next major version.
+const one = { version: "1.0.0", module: built };
+const declare = (type, ...keys) => ({ slug: "x", type, packages: ["gallery"], drawing: keys });
+
+test("within 1.x a theme, a color scheme and a font scheme keep their look, declared or not", async () => {
+  const edits = {
+    "themes:studio": (gallery) => { gallery.themes.studio.background = "light2"; },
+    "colorSchemes:studio": (gallery) => { gallery.colorSchemes.studio.accent6 = "#123456"; },
+    "fontSchemes:figtree": (gallery) => { gallery.fontSchemes.figtree.heading = "Inter"; },
+  };
+  for (const [key, edit] of Object.entries(edits)) {
+    const result = await compareReleases(one, release("1.1.0", edit), engines);
+    for (const fragments of [[], [declare("changed", key)], [declare("fixed", key)]]) {
+      const verdict = judge(result, fragments);
+      assert.equal(verdict.ok, false, key);
+      assert.ok(verdict.problems.some((problem) => problem.startsWith(`${key}: its colors, fonts or settings changed; a file that names it keeps its look in every 1.x release`)), verdict.problems.join("\n"));
+    }
+  }
+});
+
+test("within 1.x no id is removed, a layout is only fixed, and words and new records are free", async () => {
+  const removed = await compareReleases(one, release("1.1.0", (gallery) => { delete gallery.themes.minimal; }), engines);
+  assert.match(judge(removed, [declare("fixed", "themes:minimal")]).problems[0], /^themes:minimal: removed; /);
+  const moved = await compareReleases(one, release("1.0.1", moveTwoColumn), engines);
+  assert.equal(judge(moved, [declare("changed", "layouts:two-column")]).ok, false);
+  assert.equal(judge(moved, [declare("fixed", "layouts:two-column")]).ok, true);
+  const reworded = await compareReleases(one, release("1.1.0", (gallery) => {
+    gallery.themes.studio.description = "Other words.";
+    gallery.themes.studio.variants[0].name = "Paper";
+    gallery.themes["studio-2"] = structuredClone(gallery.themes.minimal);
+  }), engines);
+  assert.deepEqual(judge(reworded, []).problems, []);
+});
+
+test("a new catalog schema is no way around the rule within 1.x, and version 1 itself is judged as before", async () => {
+  const edit = (gallery) => { gallery.colorSchemes.studio.accent1 = "#123456"; };
+  assert.equal(judge(await compareReleases(one, release("1.1.0", edit, SCHEMA + 1), engines), []).ok, false);
+  assert.equal(judge(await compareReleases({ version: "0.40.0", module: built }, release("1.0.0", edit), engines), [declare("changed", "colorSchemes:studio", "themes:studio")]).problems.some((problem) => problem.startsWith("colorSchemes:studio:")), false);
+  assert.equal(judge(await compareReleases(one, release("2.0.0", edit), engines), []).problems.some((problem) => problem.includes("keeps its look")), false);
+});
+
+test("a 1.x release records the fixes it declared, and they still count in the release commit", () => {
+  const fragments = [declare("fixed", "layouts:hero"), declare("changed", "layouts:cover")];
+  assert.deepEqual(releaseDrawingRecord("1.0.1", fragments).drawing, ["layouts:hero"]);
+  assert.deepEqual(releaseDrawingRecord("1.0.0", fragments).drawing, ["layouts:cover", "layouts:hero"]);
+  assert.deepEqual(releaseDrawingRecord("0.41.0", fragments).drawing, ["layouts:cover", "layouts:hero"]);
 });

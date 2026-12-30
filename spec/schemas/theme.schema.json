@@ -81,12 +81,15 @@
     "background": {
       "$ref": "#/$defs/ThemeBackground"
     },
+    "backgrounds": {
+      "$ref": "#/$defs/ThemeBackgrounds"
+    },
     "variants": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/ThemeVariant"
       },
-      "description": "The color variants the theme offers (OPF 0.23), for example light, light-alt, dark and dark-alt: named values of design.variant over the theme's one color scheme, so a dark deck is a variant of a theme and not a theme of its own. A picker lists them by name; choosing one sets design.variant (or a slide's design.variant) to the entry's 'variant'. A document stores that value and never the id, so a variant needs no record and the theme does not change when its variants do. The entry ids are unique within a theme.",
+      "description": "The color variants the theme offers, for example light, light-alt, dark and dark-alt: named values of design.variant over the theme's one color scheme, so a dark deck is a variant of a theme and not a theme of its own. A picker lists them by name; choosing one sets design.variant (or a slide's design.variant) to the entry's 'variant'. A document stores that value and never the id, so a variant needs no record and the theme does not change when its variants do. The entry ids are unique within a theme.",
       "examples": [
         [
           { "id": "light", "name": "Light", "variant": "light1" },
@@ -115,11 +118,11 @@
     "design": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, titleSlide, align, surface, image and list, and the text look of the header and footer (not their zones). Per key, and per field of a style object, the slide's design wins, then the layout record's design, then the deck's design, then this, then the engine default (OPF 0.38: one order for every key, except that a layout record's title and subtitle rule ranks after this theme's). On a title slide this theme's design.title and design.subtitle fontSize and color are not used; its design.titleSlide sets them there.",
+      "description": "The theme's design defaults, so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, titleSlide, align, surface, image and list, and the text look of the header and footer (not their zones). Per key, and per field of a style object, the slide's design wins, then the layout record's design, then the deck's design, then this, then the engine default (one order for every key, except that a layout record's title and subtitle rule ranks after this theme's). On a title slide this theme's design.title and design.subtitle fontSize and color are not used; its design.titleSlide sets them there.",
       "properties": {
         "title": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleStyle",
-          "description": "As design.title of a deck, for every slide of a deck that uses this theme: the title's size, weight, color, letter spacing, capitals, alignment, position and rule, each field on its own. A layout record ranks after the slide and before the deck."
+          "description": "As design.title of a deck, for every slide of a deck that uses this theme: the title's size, weight, color, letter spacing, capitals, alignment, position and rule, each field on its own. The position does not reach a title slide. A layout record ranks after the slide and before the deck."
         },
         "titleSlide": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleSlideStyle",
@@ -170,6 +173,10 @@
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignList",
           "description": "As design.list of a deck."
         },
+        "timeline": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignTimeline",
+          "description": "As design.timeline of a deck."
+        },
         "icon": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignIcon",
           "description": "As design.icon of a deck, field by field and the farthest level: below the slide's, the layout record's and the deck's design.icon."
@@ -191,7 +198,7 @@
           "items": {
             "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DecorationShape"
           },
-          "description": "As design.decoration of a deck, for every slide of a deck that uses this theme: shapes and pictures drawn behind the slide's content. The slide's, its layout record's or the deck's list replaces it."
+          "description": "As design.decoration of a deck, for every slide of a deck that uses this theme: shapes and pictures drawn behind the slide's content. The slide's, its layout record's or the deck's list replaces it. With design.title.position 'start' in this theme, the decoration belongs to the title column: a slide whose content crosses its edge, such as one with the title on top, is drawn without it."
         }
       },
       "examples": [
@@ -250,6 +257,38 @@
     }
   },
   "$defs": {
+    "ThemeBackgrounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The background of a kind of slide, so a theme sets covers, sections, quotes and closings apart from its content slides. The layout decides the kind. Each value is what design.variant takes: a scheme slot, or a color variant. It replaces the variant that the slide's layout record sets and ranks where that does: a background or variant of the slide wins, and so does a background of the deck or the theme that names a color of its own, a gradient or a picture. A slide on one of these backgrounds draws none of the theme's own design.decoration, which belongs to the theme's 'background'; a decoration of the deck, the layout or the slide still draws. A kind left out keeps its layout's variant.",
+      "properties": {
+        "cover": {
+          "$ref": "#/$defs/ThemeKindBackground",
+          "description": "Covers: a layout named cover, or one whose type is title."
+        },
+        "section": {
+          "$ref": "#/$defs/ThemeKindBackground",
+          "description": "Section openers: a layout named section, or one whose type is section."
+        },
+        "quote": {
+          "$ref": "#/$defs/ThemeKindBackground",
+          "description": "Quotes and statements: a layout named quote, or one whose variant is 'surface'."
+        },
+        "closing": {
+          "$ref": "#/$defs/ThemeKindBackground",
+          "description": "Closing slides: a layout named closing."
+        }
+      },
+      "examples": [{ "cover": "dark1", "section": "accent1", "closing": "dark1" }]
+    },
+    "ThemeKindBackground": {
+      "description": "A background slot or a color variant, as design.variant takes it.",
+      "oneOf": [
+        { "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/ColorVariantSlot" },
+        { "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/ColorVariant" }
+      ],
+      "examples": ["dark1", "accent1"]
+    },
     "ThemeVariant": {
       "type": "object",
       "additionalProperties": false,

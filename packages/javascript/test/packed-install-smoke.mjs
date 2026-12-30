@@ -130,7 +130,7 @@ const deck = {$schema: 'https://openpresentation.org/schema/opf/v1', name: 'Bund
     {title: 'Cover', subtitle: 'Probe'},
     {layout: 'two-column', title: 'Two columns', blocks: [{region: 'first', text: 'Left'}, {region: 'second', list: ['One', 'Two']}]},
     {title: 'Chart', chart: {type: 'bar', data: {columns: ['Q', 'A'], rows: [['Q1', 1], ['Q2', 3]]}}},
-    {title: 'Picture', design: {background: {type: 'image', src: './a.png', recolor: 'grayscale'}}},
+    {title: 'Picture', design: {background: {image: {src: './a.png', recolor: 'grayscale'}}}},
     {title: 'Missing', layout: 'not-a-layout', text: 'Body'},
   ]};
 const embedded = embed(deck, {catalogs}).document;
@@ -272,8 +272,8 @@ assert.equal(validate(source,options).valid,true);
 assert.equal(validate(source,{only:['format','references']}).findings.find(issue=>issue.ruleId==='opf/unresolved-reference').location.offset,source.indexOf('"partner"'));
 assert.equal(validate('{"slides":[{"title":"First","title":"Second"}]}').valid,false);
 const policy=validate(JSON.parse(source),{...options,contracts:[{path:'/slides/*/layout',allowedValues:['text-1x']}]});
-assert.equal(policy.valid,false);assert.equal(policy.schemaValid,true);assert.ok(policy.findings.some(issue=>issue.ruleId==='opf/contract'&&issue.category==='policy'));
-const deck={name:'Packed validate',language:'en-US',design:{background:{type:'solid',color:'#FFFFFF'}},slides:[{title:'Quarterly results',text:[{text:'faint',color:'#CCCCCC'}]},{text:'No title',image:'https://example.com/a.png'}]};
+assert.equal(policy.valid,true);assert.equal(policy.schemaValid,true);assert.ok(policy.findings.some(issue=>issue.ruleId==='opf/contract'&&issue.category==='policy'));
+const deck={name:'Packed validate',language:'en-US',design:{background:{color:'#FFFFFF'}},slides:[{title:'Quarterly results',text:[{text:'faint',color:'#CCCCCC'}]},{text:'No title',image:'https://example.com/a.png'}]};
 const report=validate(deck);
 assert.equal(report.valid,true);
 assert.deepEqual(report.findings.map(issue=>issue.ruleId),['opf/text-contrast','opf/missing-alt-text','opf/missing-slide-title']);

@@ -149,8 +149,9 @@ describe('the precompiled schema engine', () => {
 		// 1,640,234 bytes: that size plus 3%, rounded up to 1,000 bytes.
 		// With the chart, metric and quote options (opf#1953, opf#1955) it was 1,710,108 bytes; keeping one of each repeated function
 		// (scripts/merge-equal.mjs) takes that to 1,040,653: that size plus 3%, rounded up to 1,000 bytes.
-		// With 3D models (the payload `model`) and reveals, comments and equations it is 1,082,791 bytes: that size plus 3%, rounded up to 1,000 bytes.
-		assert.ok(source.length < 1_116_000, `the precompiled chunk is ${source.length} bytes; it should be minified`);
+		// With the timeline options (opf#1958), on top of the locks and reveals merged before them, it is 1,074,262 bytes: that size plus 3%,
+		// rounded up to 1,000 bytes.
+		assert.ok(source.length < 1_107_000, `the precompiled chunk is ${source.length} bytes; it should be minified`);
 		assert.ok(!source.includes('Open-source JSON format for describing PowerPoint'), 'the chunk embeds a copy of the presentation schema');
 	});
 });

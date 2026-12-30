@@ -13,7 +13,7 @@ import { loadFonts } from "@openpresentation/opf-render/fonts-node";
 import { build } from "esbuild";
 import { unpackBytes, unpackJson } from "../app/unpack.js";
 import { compactDataPlugin } from "../scripts/app-data.mjs";
-import { assertJsonTree, PACKED_SECTIONS, packCoreModule, packedDataPlugin, packedExpression, packedText } from "../scripts/app-packed.mjs";
+import { assertJsonTree, PACKED_SECTIONS, PACKED_TEXT_SECTIONS, packCoreModule, packCoreTexts, packedDataPlugin, packedExpression, packedText } from "../scripts/app-packed.mjs";
 
 const here = fileURLToPath(new URL("..", import.meta.url));
 const scratch = await mkdtemp(path.join(tmpdir(), "opf-app-packed-"));
@@ -27,6 +27,7 @@ export * as symbols from "@openpresentation/opf/symbol-font-encodings";
 export * as geometry from "@openpresentation/opf/shape-geometry";
 export * as composition from "@openpresentation/opf/composition";
 export * as gallery from "@openpresentation/gallery";
+export { validationRules } from "@openpresentation/opf";
 export { BUNDLED_FONT_MANIFEST } from "@openpresentation/opf-render/fonts-node";
 `;
 
@@ -61,7 +62,7 @@ const frozenTree = (value) => (value === null || typeof value !== "object" ? nul
 const dataExports = (namespace) => Object.entries(namespace).filter(([, value]) => typeof value !== "function");
 
 test("every table is packed once and the bundle carries no copy of it", () => {
-	assert.deepEqual(packed.counts, Object.fromEntries(PACKED_SECTIONS.map((name) => [name, 1])));
+	assert.deepEqual(packed.counts, Object.fromEntries([...PACKED_SECTIONS, ...PACKED_TEXT_SECTIONS].map((name) => [name, 1])));
 	assert.deepEqual(packed.data, { gallery: 1, "font manifest": 1, fontkit: 1, "Indic shaper": 1, "Myanmar shaper": 1, "universal shaper": 1 });
 	assert.ok(packed.text.length < plain.text.length - 500_000, "the packed bundle is smaller");
 	// A string of each table appears in the plain bundle and not in the packed one.
@@ -93,6 +94,9 @@ test("each exported value is the same as the shipped package's, frozen the same 
 	assert.ok(compared > 40, `${compared} data exports compared`);
 	assert.ok(isDeepStrictEqual(packed.module.BUNDLED_FONT_MANIFEST, plain.module.BUNDLED_FONT_MANIFEST));
 	assert.deepEqual(frozenTree(packed.module.BUNDLED_FONT_MANIFEST), frozenTree(plain.module.BUNDLED_FONT_MANIFEST));
+	assert.ok(packed.module.validationRules.length > 150);
+	assert.deepEqual(packed.module.validationRules, plain.module.validationRules);
+	assert.deepEqual(frozenTree(packed.module.validationRules), frozenTree(plain.module.validationRules));
 });
 
 test("the schemas still share their objects as the module wrote them", () => {
@@ -113,6 +117,17 @@ test("the tables behind the engines' functions are the same: every preset's geom
 	for (const family of plain.module.symbols.SYMBOL_FONT_FAMILIES) {
 		for (let code = 0x20; code <= 0xff; code++) assert.equal(packed.module.symbols.symbolUnicodeFor(family, code), plain.module.symbols.symbolUnicodeFor(family, code), `${family} ${code}`);
 	}
+});
+
+test("only the long texts of a text section move, and never a property name", () => {
+	const long = "a text of more than forty characters, as a rationale is";
+	const source = `// src/other.ts\nvar a = ${JSON.stringify(long)};\n\n// src/validation-rule-info.ts\nvar b = [rule("short", ${JSON.stringify(long)}, { ${JSON.stringify(long)}: 1 })];\n\n// src/last.ts\nvar c = ${JSON.stringify(long)};\n`;
+	const { code, packed: names } = packCoreTexts(source);
+	assert.deepEqual(names, ["validation-rule-info"]);
+	assert.ok(code.includes(`var b = [rule("short", packedTexts0[0], { ${JSON.stringify(long)}: 1 })];`), code);
+	assert.equal(code.split(long).length, 4, "the other sections and the property name keep it");
+	assert.equal(packCoreTexts("// src/other.ts\nvar a = 1;\n").packed.length, 0);
+	assert.throws(() => packCoreTexts("// src/validation-rule-info.ts\nvar a = 1;\n"), /no text to pack/);
 });
 
 test("packedExpression accepts only a tree of plain JSON values, and unpacks to the same value", () => {

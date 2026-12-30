@@ -25,6 +25,19 @@ session.setEditRule(null); // everything may be edited again
 
 The rule holds for typing, dragging, menus, the source and patches from code. The controls for a refused part are off, with the sentence as their tip. The rule helps people; a server that stores the deck must check what it receives itself. An edit of the app's own passes `{ unrestricted: true }` as its meta.
 
+### Locks
+
+A deck can carry its own rule: [`locked`](../../../docs/locks.md) on the deck, a slide or a block. The editor follows it without any setup, the same way as `canEdit`. In the Studio people set and remove it with the padlock beside the name of what is selected, or from the right-click menu; a padlock in the layers and a badge on the slide card show what is locked.
+
+```js
+session.setLock("/slides/1", true);      // or "design", false (open inside a locked part), undefined (no lock of its own)
+session.lockAt("/slides/1/blocks/0");    // { lock: true, lockedBy: "/slides/1" }
+```
+
+- Unlocking is an undo step of its own. Undo takes back a person's own steps, also on a part they locked afterwards.
+- Edits from elsewhere (`origin: "remote"`) are not refused: the server that passes them on checks them with `checkLocks`.
+- To keep some people from unlocking, refuse the path in `canEdit`: `(path) => !path.endsWith("/locked") || "Only the author can unlock this."`
+
 ## Suggested changes, comparison and merging
 
 ```js
@@ -124,6 +137,21 @@ createOpfEditor(element, { document, layout: "studio", studio: { hostPanels: [de
 ```
 
 `createObjectForm` makes a form for any object of a deck from the schema: labels in words, choices as lists and an example in each field. `deckDetailsPanel` is a Studio tab for the deck's audience, speakers and brand.
+
+## Filled decks
+
+```js
+import { automationPanel } from "@openpresentation/opf-editor/automation-panel";
+import { createTemplateFill } from "@openpresentation/opf-editor/templates";
+
+createOpfEditor(element, { document, layout: "studio", studio: { hostPanels: [automationPanel()] } });
+
+createTemplateFill(session).refresh(csvText); // the deck's own row, one undo step
+```
+
+A filled deck keeps its [variables](../../../docs/templates-and-variables.md). Its slides, layers, slide list and name show the values; a template shows its blanks. A text shows its blanks while it is edited, so they can be moved or removed like any words.
+
+The "Automation" tab lists the deck's variables with the values the slides show, then the ones the deck works out itself: slide numbers, the speaker, the organization, a logo. A row opens to change the value and to go to each place that shows it. "New numbers from a file" reads a CSV, TSV or JSON file; a value you typed over the file's stays (`keep: true`), and a check box gives it back to the file. Edits made on the slides stay. In a template, "Use as a presentation" makes a normal deck once every value is there.
 
 ## What strays from the brand
 

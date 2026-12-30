@@ -37,7 +37,7 @@ import {addChartOverlays,groupChartCallouts,groupChartOverlays,readChartOverlays
 import {addChartMarks,applyStackValueDeletes,attachChartMarkTags,importChartMarks} from './chart-marks.js';
 import {assertReferenceExportBudget,referenceChartTypes,applyReferenceSeries,readNativeReferences,addReferenceOverlays,attachReferenceTags,importReferenceOverlays,ordinaryMixedGroups,sealReferenceBindings,coalesceOrdinaryLines,REFERENCE_URI} from './chart-references.js';
 import {addSteps,addStepMarks,attachStepTags,importStepShapes,restoreStepNumbers,stepFrames} from './step-badges.js';
-import {addArrangements,attachArrangementTags,attachSmartArt,attachSmartArtFallbacks,exportPaint,importArrangementShapes,importSmartArt,importSmartArtFallbacks,restoreArrangementEntries,restoreArrangementPaint,smartArtBleed,smartArtRegionSvg,smartArtSlideSvg,writeArrangementAdjustments} from './smart-art.js';
+import {addArrangements,addDrawnShape,attachArrangementTags,attachSmartArt,attachSmartArtFallbacks,exportPaint,importArrangementShapes,importSmartArt,importSmartArtFallbacks,restoreArrangementEntries,restoreArrangementPaint,smartArtBleed,smartArtRegionSvg,smartArtSlideSvg,writeArrangementAdjustments} from './smart-art.js';
 import {importSmartArtShapes} from './smart-art-import.js';
 import {tableSections,tableStyle} from './table-styles.js';
 import {addIcons,attachIconTags,groupShapeIcons,groupTableIcons,iconChipLevels,iconColor,importIconShapes,isShapeIconGroup,restoreIcons,ungroupTableIcons,writtenIcon} from './icons.js';
@@ -48,16 +48,16 @@ import {attachCardTags,importCardFrames} from './card-provenance.js';
 import {attachSurfaceTags,importSurfaceShapes,surfaceName} from './surface-provenance.js';
 import {attachMediaTags,importMediaGroups,mediaCaption,mediaFrameRecord,mediaTextFingerprint} from './media-provenance.js';
 import {embedName, groupEmbedCards, importEmbeds, isEmbedCardGroup, tagEmbeds} from './embed-provenance.js';
-import {embedCardLayout, embedSite, embedTitle, embedValue, hasLocks, readableDocument} from '@openpresentation/opf';
+import {embedCardLayout, embedSite, embedTitle, embedValue, deckForThisVersion, hasLocks, readableDocument} from '@openpresentation/opf';
 // RR-34: captions and footnote areas as tagged text boxes; citation markers round-trip through the tags and the marker runs.
 import {addCaption, addFootnotes, droppedHang, glyphAnchor, paragraphAnchor, withoutTrailingCharacters} from './annotation-export.js';
 import {attachAnnotationTags, captionValue, importAnnotations, restoreCitations} from './annotation-provenance.js';
 import {attachHeadingTags,importHeadingGroups} from './heading-provenance.js';
 import {writeThemeFontReferences} from './theme-font-references.js';
-import {cleanBase,headingValue,joinRichLines,mappedLook} from './rich-heading.js';
+import {cleanBase,headingValue,joinRichLines,mappedLook,settleHeadingLook} from './rich-heading.js';
 import {attachPlainTextTags,importPlainTextGroups} from './text-provenance.js';
 import {attachNativeLanguageTags,nativeLanguageReadView,onlyNativeLanguageTags} from './native-language-provenance.js';
-import {attachTimelineTags,timelineManifest,importTimelineGroups} from './timeline-provenance.js';
+import {attachTimelineTags,timelineManifest,timelineTexts,importTimelineGroups} from './timeline-provenance.js';
 import {attachImageCalloutTags,importImageCallouts} from './image-callout-provenance.js';
 import {importNamedGroups, tagsAreGone, themeInks} from './names-import.js';
 import {unwrapQuote, attachQuoteTags, quoteManifest, importQuoteGroups, quotePhotoName, quoteLogoName} from './quote-provenance.js';
@@ -357,14 +357,15 @@ async function writeDeck(input, options) {
   // The document as given, before the deck-wide variable pass: the furniture manifest records the authored header and footer text.
   // The pictures it names from registered libraries are entries of its assets from here on.
   const {document: authored, missing: missingPictures} = await expandPictures(parseInput(input), {catalogs: options.catalogs});
-  let presentation = firstViews(resolveTemplateInput(authored, options), options);
+  // A file for a later version of OPF is written as this version can draw it (validation names what that leaves out).
+  let presentation = firstViews(resolveTemplateInput(deckForThisVersion(authored).presentation, options), options);
   assertValidBoundary(presentation);
   options[COMMENTED_DECK] = authored;
   for (const {path, code, message, suggestions} of missingPictures) options.onDiagnostic?.({code, path: path.slice(1).replaceAll('/', '.'), message: `${message}${suggestions ? ` Did you mean ${suggestions.slice(0, 3).join(', ')}?` : ''}`});
   // In a browser core loads each diagram type on demand: load the deck's before anything composes it (a no-op in Node).
   await ensureDiagrams(presentation);
   // SH-02: and the preset geometry when the deck has shapes (a no-op in Node); SH-07: and when it writes its diagrams as shapes.
-  await ensureShapes(presentation, {diagrams: (options.diagrams ?? 'shapes') === 'shapes'});
+  await ensureShapes(presentation, {diagrams: (options.diagrams ?? 'shapes') === 'shapes', catalogs: options.catalogs});
   // LH-14: and the icon sets it names (the gallery loads each set on first use) and the SVG files of its icons, when the host reads files.
   await ensureIcons(presentation, {catalogs: options.catalogs, ...(options.readIconSource ? {readSource: options.readIconSource} : {})});
   // opf#509: the engine that measures and draws equations, from opf-render (an optional peer).
@@ -983,8 +984,14 @@ async function readPackage(entries, options) {
   applyShapes(imported, furnitureContexts, restoredGroups, slideProvenance, options.onDiagnostic);
   applyRunColors(imported, slideProvenance, restoredGroups, report, options, furnitureContexts);
   settleShapes(imported, furnitureContexts, options);
-  const records = furnitureContexts.map((_, index) => { const {options: core} = resolveCoreSlideContext(imported, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {}); return [core.layout?.design, core.themeDesign]; });
-  settleDecoration(imported, furnitureContexts.map(context => inFormat({slides: [{design: {decoration: context.decoration}}]}).slides[0].design.decoration), index => resolveDecoration(undefined, records[index][0], imported.design, records[index][1])?.entries ?? []);
+  const contexts = furnitureContexts.map((_, index) => resolveCoreSlideContext(imported, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {}));
+  const records = contexts.map(({options: core}) => [core.layout?.design, core.themeDesign]);
+  settleHeadingLook(imported, contexts);
+  settleDecoration(imported, furnitureContexts.map(context => inFormat({slides: [{design: {decoration: context.decoration}}]}).slides[0].design.decoration), index => {
+    const {source, entries = []} = resolveDecoration(undefined, records[index][0], imported.design, records[index][1]) ?? {};
+    // opf#1961: the decoration of a theme with its titles beside the body is not drawn where a slide's content crosses it, as core composes the slide.
+    return source === 'theme' && records[index][1].title?.position === 'start' && !composeSlide(contexts[index].slide, contexts[index].options).decoration ? [] : entries;
+  });
   restoreSlotFills(imported, slideProvenance, options);
   restoreDeckBackgroundStyle(imported, entries, presentationRels);
   dropImpliedVariants(imported, options, statedVariants);
@@ -4135,7 +4142,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     } else if (nativePlans.some(plan => plan.item === item)) {
       // RR-88: the first native body is the Body placeholder; every further one is an ordinary native text box at its region.
       const plan = nativePlans.find(plan => plan.item === item);
-      const body = addNativeBody(slide, plan, itemContext, options, {textBoxOptions, nativeFontOptions, eyebrowOptions, exportColor, nativeColor, linkColor, langOptions, solidColorXml});
+      const body = addNativeBody(slide, plan, itemContext, options, {textBoxOptions, nativeFontOptions, eyebrowOptions, exportColor, nativeColor, linkColor, langOptions, solidColorXml, listMarker});
       context.nativeBodies.set(body.objectName, body.defaults);
       if (plan === nativeBody && !plan.carded) context.placeholderBindings.set(body.objectName, {slide: slideIndex, region: nativeBody.region, object: 'body'});
     } else if(['text','title','subtitle','tag'].includes(item.field)&&(item.text?.placement||item.text?.sourceLines)&&!item.text.richLines) {
@@ -4268,7 +4275,7 @@ async function addBlockSurface(slide, presentation, entry, surfaceContext, slide
     const paint = value => ({color: normalizeHex(value), transparency: /^#[0-9a-f]{8}$/i.test(value) ? (1 - parseInt(value.slice(7), 16) / 255) * 100 : 0});
     const card = entry.surface === 'card', name = surfaceName(path);
     const fill = card ? slideContext.roles.neutrals?.card?.hex ?? `#${slideContext.colors.surface}` : `#${surfaceContext?.colors.background ?? slideContext.colors.surface}`;
-    slide.addShape('roundRect', {x: box.x / 96, y: box.y / 96, w: box.width / 96, h: box.height / 96, rectRadius: 8 * Math.min(widthInches, heightInches) / 720,
+    slide.addShape('roundRect', {x: box.x / 96, y: box.y / 96, w: box.width / 96, h: box.height / 96, rectRadius: entry.radius !== undefined ? entry.radius / 96 : 8 * Math.min(widthInches, heightInches) / 720,
       fill: paint(fill), line: card ? {...paint(slideContext.roles.neutrals?.cardBorder?.hex ?? `#${slideContext.colors.border}`), width: .75} : {type: 'none'}, objectName: name});
     context.surfaceTags.set(name, {v: 1, path, role: entry.surface});
     return;
@@ -4583,7 +4590,7 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
         if(number&&number.color!==undefined&&!entry.numberChip)context.numberChipTags?.set(objectName,{v:1,path:`${path}.${entry.index}`,level:entry.level,color:number.color});
         context.nativeLatinSlots.remember(context.slideIndex,objectName,line.fragments.map(fragment=>({text:fragment.text,source:fragment.run.text,start:fragment.start,end:fragment.end,style:fragment.style,sourceRun:fragment.runIndex,marker:fragment.kind==='marker'})),path);
         // FR-12: a marker's own color (core entry.marker.paint: design.list.bullet's color, a level's numbering color, a number chip's digit color).
-        if(first&&!markerless)context.listMarkers.set(objectName,{fontFamily:bulletFontFamily(entry.marker,options),fontSize:entry.marker.fontSize*.75,color:pptxColor(context.textColor),...(entry.marker.paint?{colorXml:paintXml(entry.marker.paint,context)}:{}),picture:number?false:picture});
+        if(first&&!markerless)context.listMarkers.set(objectName,{...listMarker(entry.marker,context,options),picture:number?false:picture});
         const paragraph=first&&!markerless?{bullet:number?{type:'number',style:autoNumScheme(number.style,number.suffix),startAt:number.value,indent:entry.marker.indent*.75}:{characterCode:entry.marker.text.codePointAt(0).toString(16).padStart(4,'0'),indent:entry.marker.indent*.75},indentLevel:level}:{bullet:false,...(keepLevels||entry.plain&&level?{indentLevel:level}:{})};
         const runs=richLineRuns(line,color,native,context,path);
         if(!runs.length)runs.push({text:'',options:{}});
@@ -6334,8 +6341,10 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   ];
   const secondary=chartLayout?.secondaryValueAxis;
   if(comboArgs&&secondary)comboArgs[1].valAxes=[{valAxisMinVal:chartLayout.valueAxis.min,valAxisMaxVal:chartLayout.valueAxis.max,valAxisMajorUnit:chartLayout.valueAxis.majorUnit},{...comboArgs[1].valAxes?.[1],valAxisMinVal:secondary.min,valAxisMaxVal:secondary.max,valAxisMajorUnit:secondary.majorUnit}];
+  // opf#250: what stands beside the marks and belongs to one series or category arrives with it.
+  const ofPart = (name, mark) => context.revealParts?.set(name, {path, mark});
   // OPF 0.40: quadrants and comparisons, in one group with the chart (src/chart-overlays.js).
-  const addOverlays = phase => addChartOverlays(slide, chart, layer, phase, {name: objectName, font: context.fonts.body, groups: context.chartOverlayGroups,
+  const addOverlays = phase => addChartOverlays(slide, chart, layer, phase, {name: objectName, font: context.fonts.body, groups: context.chartOverlayGroups, ofPart,
     grid: {x: chartOptionsXml.catGridLine?.style !== 'none', y: chartOptionsXml.valGridLine?.style !== 'none'},
     paint: {text: markLabelColor, strong: row => highlight?.marks.categories[row] === true, surface: panelFill.slice(0, 7), varied: context.chartTextBackdrop !== undefined, accent: palette[0], onAccent: normalizeHex(textColorForFill(`#${normalizeHex(palette[0]).slice(0, 6)}`, `#${markLabelColor}`, labelBackground))}});
   if(referenceLines.some(l=>l.native)){
@@ -6351,7 +6360,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   }
   if(comboArgs){slide.addChart(...comboArgs);addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});return;}
   // LH-108 to LH-110: the period band under the chart frame, then the chart, then its reference lines, value list and stacked names over it.
-  const marks = layer && (layer.references || layer.valueList || layer.doughnut || layer.stack?.names || layer.stack?.ends) ? {chart: objectName, font: context.fonts.body, size: textSize / 100, scale, rtl: context.direction === 'rtl', tags: context.chartMarkTags, ofSeries: (name, series) => context.revealParts?.set(name, {path, series}),
+  const marks = layer && (layer.references || layer.valueList || layer.doughnut || layer.stack?.names || layer.stack?.ends) ? {chart: objectName, font: context.fonts.body, size: textSize / 100, scale, rtl: context.direction === 'rtl', tags: context.chartMarkTags, ofPart,
     paint: {text: markLabelColor, chartText: labelColor, grid: gridColor, surface: panelFill.slice(0, 7),
       slice: row => (highlight?.pointFills(0) ?? palette)[row % (highlight?.pointFills(0) ?? palette).length],
       series: index => (highlight ? highlight.seriesFills : palette)[index % (highlight ? highlight.seriesFills : palette).length],
@@ -7566,6 +7575,46 @@ async function addFramedPhoto(slide, presentation, photo, objectName, context, o
   return true;
 }
 
+// opf#1958: a timeline with a look (stems, badges, rings, phases, colors, a gantt) is core's own drawing: every line, marker and bar a native
+// shape in its theme color, then the texts, each line tagged with its field. The icons of its badges are written with the slide's icons.
+function addDrawnTimeline(slide, value, layout, context, options) {
+  const group=String(context.timelineTags.size),texts=timelineTexts(layout),anchor=timelineManifest(value,layout);
+  const box=area=>({x:area.x/96,y:area.y/96,w:area.width/96,h:area.height/96});
+  // opf#250: a shape comes with its event, and the line and the grid, which have none, are there from the start.
+  const ofEvent=(name,at)=>{if(at!==undefined)context.revealParts?.set(name,{path:at});return true;},eventPath=index=>layout.parts.find(part=>part.eventIndex===index)?.path;
+  for(const [order,shape] of layout.drawing.shapes.entries()){
+    const objectName=`OPF timeline ${group} shape ${order}`,bar=layout.look.style==='gantt'&&shape.role==='node';
+    addDrawnShape(slide,shape,objectName,context,box);
+    ofEvent(objectName,eventPath(shape.index));
+    // A line that runs to the slide's edges says nothing about where the timeline's block is.
+    const bleeds=layout.look.bleed&&shape.points?.length===2&&shape.box.height===0;
+    context.timelineTags.set(objectName,{v:1,group,role:bar?'bar':'drawn',...(bleeds?{bleed:true}:{}),...(bar?{eventIndex:shape.index,box:[shape.box.x,shape.box.width].map(edge=>Math.round(edge*9525))}:{})});
+  }
+  for(const [order,label] of layout.drawing.labels.entries()){
+    const objectName=`OPF timeline ${group} number ${order}`;
+    slide.addText(label.text,{...textBoxOptions(box(label.box),context,label.fontSize*.75),lineSpacingMultiple:1,bold:true,color:iconColor(label.color,context),align:'center',wrap:false,objectName});
+    ofEvent(objectName,eventPath(label.index));
+    context.timelineTags.set(objectName,{v:1,group,role:'drawn'});
+  }
+  for(const [index,part] of texts.entries()){
+    const color=part.paint?iconColor(part.paint,context):undefined;
+    if(part.runs){
+      const base=richBase(part.fit,part.style,part.paint?normalizeHex(part.paint.hex):context.colors.text);
+      addRichFitLines(slide,part.fit,part.box,context,{value:part.text,path:part.path,alignment:part.alignment,fallback:color??context.textColor,objectName:line=>`OPF timeline ${group} part ${index} line ${line}`,
+        tag:(name,line,count,boundary)=>ofEvent(name,part.path)&&context.timelineTags.set(name,{v:1,role:'text',group,part:index,line,count,...boundary,base,...(index===0&&line===0?{anchor}:{})})});
+      continue;
+    }
+    addMeasuredPayloadText(slide,part.text,part.box,context,options,{path:part.path,fit:part.fit,textStyle:part.style,align:part.alignment,diagnosticsHandled:true,timeline:{group,part:index,anchor,event:part.path},...(color?{color}:{})});
+  }
+  const statusColors={background:`#${normalizeHex(context.colors.background)}`,primary:`#${context.colors.accent}`,text:`#${normalizeHex(context.colors.text)}`,mutedText:`#${context.colors.mutedText}`};
+  for(const label of layout.statusLabels??[]){
+    if(!label.fit)continue;
+    const objectName=`OPF timeline ${group} status ${label.eventIndex}`;
+    addMeasuredPayloadText(slide,label.text,label.box,context,options,{path:label.path,fit:label.fit,textStyle:label.style,align:label.alignment,diagnosticsHandled:true,objectName,color:normalizeHex(timelineTextColor(label,statusColors))});
+    for(let line=0;line<label.fit.lines.length;line++){ofEvent(`${objectName} line ${line}`,label.path);context.timelineTags.set(`${objectName} line ${line}`,{v:1,group,role:'drawn'});}
+  }
+}
+
 // OPF 0.40: the organization's logo is a native picture in core's box, whole (an SVG as a picture over its PNG), tagged into the quote's group.
 async function addQuoteLogo(slide, presentation, logo, group, context, options) {
   const box = { x: logo.box.x / 96, y: logo.box.y / 96, w: logo.box.width / 96, h: logo.box.height / 96 }, outcome = { box };
@@ -7588,6 +7637,7 @@ function addTimelinePayload(slide, value, layout, context, options, path) {
   // Validate optional field fits before the provenance manifest dereferences
   // source lines or any drawing/tag mutation is performed.
   for(const part of layout.parts)if(!part.fit)throw new OPFPptxError('layout-overflow','Timeline field has no usable space; change the arrangement or paginate events.',{path:part.path,diagnostics:layout.diagnostics});
+  if(layout.drawing)return addDrawnTimeline(slide,value,layout,context,options);
   const scale=Math.min(context.dimensions.widthInches,context.dimensions.heightInches)*96/720;
   const group=String(context.timelineTags.size),anchor=timelineManifest(value,layout),connectorName=`OPF timeline ${group} connector`;
   if(layout.connector){
@@ -8021,6 +8071,8 @@ function missingFaceError(error, style, measurement, drawn) {
   return improved;
 }
 
+// FR-12: how a list's bullet or number is written over the paragraph's own: its face, size (points) and color.
+const listMarker=(marker,context,options)=>({fontFamily:bulletFontFamily(marker,options),fontSize:marker.fontSize*.75,color:pptxColor(context.textColor),...(marker.paint?{colorXml:paintXml(marker.paint,context)}:{})});
 // DD-29 (opf#1636): the a:buFont of a character bullet. A bullet the marker's face lacks (■ in Figtree) is written in the face the
 // preview draws it in (opf-render's bulletFace: Arial, then the glyph fallback chain), so PowerPoint draws the same glyph instead of a face
 // of its own choosing. A number, a bullet its face has, and a measurement without bulletFace keep the marker's family.
@@ -8143,10 +8195,10 @@ function nativeFontOptions(style) {
     if(!face || typeof face.family!=='string' || !face.family.trim() || typeof face.bold!=='boolean' || typeof face.italic!=='boolean')
       throw new OPFPptxError('invalid-font-selection','The font provider must supply a family and explicit bold/italic style-link flags.',{path:style.path});
     // FR-13: an asked weight decides the face's bold flag too (the provider picks the nearest face it holds); a named weight face the
-    // provider chose ("Segoe UI Light") already carries its weight.
+    // provider chose ("Segoe UI Light", "Roboto SemiBold") already carries its weight, so the bold flag stays the face's own.
     if(style.requestedWeight!==undefined){
       const named=weightFace(face.family,style.requestedWeight);
-      return named?{fontFace:named,bold:false,italic:face.italic}:{fontFace:face.family,bold:policyWeightFace(face.family)?false:style.requestedWeight>=600,italic:face.italic};
+      return named?{fontFace:named,bold:false,italic:face.italic}:{fontFace:face.family,bold:policyWeightFace(face.family)?false:splitWeightFace(face.family)?face.bold:style.requestedWeight>=600,italic:face.italic};
     }
     return {fontFace:face.family,bold:face.bold,italic:face.italic};
   }
@@ -9421,7 +9473,7 @@ function normalizePartBytes(path, bytes, context, mediaRenames, entries, imageMe
       // Native bullets otherwise inherit the first rich run's size, font and
       // color, which can differ from the measured list marker.
       xml=xml.replace(/<p:sp>([\s\S]*?)<\/p:sp>/g,(shape)=>{
-        const marker=context.listMarkers.get(shape.match(/name="(OPF list [^"]* line \d+)"/)?.[1]);
+        const marker=context.listMarkers.get(shape.match(/name="(OPF list [^"]* line \d+|OPF native body [^"]*)"/)?.[1]);
         if(!marker)return shape;
         if(marker.picture&&bulletRelationship)return shape.replace(/<a:buChar\b[^>]*\/>/g,`<a:buBlip><a:blip r:embed="${bulletRelationship}"/></a:buBlip>`);
         const family=marker.fontFamily.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[char]));

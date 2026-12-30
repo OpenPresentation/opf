@@ -147,7 +147,8 @@ draws one again only by setting `shape`. At one level the icon's `color` wins ov
 `design.icon` (on the slide, the layout record, the deck or the theme, field by field in that order) is the default look of every icon
 on a slide. An `icon` with no `name` on a list, a metric block or a group sets the look of the icons inside it; a list entry's or a
 metric's own `icon` object sets that icon's. The nearest level wins field by field, the chip's fields one by one: the second entry keeps
-the slide's `shape`. A glyph `color` under 3:1 on its `fill` is drawn as asked. A `size` the slide has no room for is drawn smaller
+the slide's `shape`. A glyph `color` under 3:1 on its `fill` is drawn as asked. A theme's own `fill` or `color`
+under 3:1 on what it sits on (the slide, the card or the chip) takes the default color there instead, because a theme is written for every slide. A `size` the slide has no room for is drawn smaller
 (`icon-chip-adapted`); icon cards draw it as written.
 
 ## Size and the size guard

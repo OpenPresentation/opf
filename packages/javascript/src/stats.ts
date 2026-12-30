@@ -553,8 +553,8 @@ function compute(presentation: unknown, options: StatsOptions): PresentationStat
       if (isRecord(node.metric)) { run(node.metric.value); run(node.metric.label); run(node.metric.description); run(node.metric.unit); run(node.metric.delta); }
       if (node.timeline !== undefined) {
         const timeline = node.timeline, events = Array.isArray(timeline) ? timeline : isRecord(timeline) && Array.isArray(timeline.events) ? timeline.events : [];
-        if (isRecord(timeline)) { run(timeline.name); run(timeline.description); }
-        for (const event of events) if (isRecord(event)) { run(event.when); run(event.what); run(event.description); }
+        if (isRecord(timeline)) { run(timeline.name); run(timeline.description); if (Array.isArray(timeline.columns)) for (const column of timeline.columns) run(column); }
+        for (const [index, event] of events.entries()) if (isRecord(event)) { run(event.when); run(event.what); run(event.description); if (event.phase !== events[index - 1]?.phase) run(event.phase); }
       }
       if (node.image !== undefined) slideImages += contentImage(node.image);
       if (node.video !== undefined) { useAsset(node.video); images.videos++; clipPreview(node.video); }

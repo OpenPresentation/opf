@@ -8,6 +8,8 @@ import { resolveSlideContext } from '@openpresentation/opf';
 import { gallery } from '../dist/index.js';
 
 const VARIANTS = { section: 'accent1', statement: 'surface', quote: 'surface', closing: 'brand' };
+// The kind of slide a theme's `backgrounds` names each of them by.
+const KIND = { section: 'section', statement: 'quote', quote: 'quote', closing: 'closing' };
 const context = (design, layout, slide = {}, extra = {}) =>
   resolveSlideContext({ name: 'Variants', language: 'en-US', ...extra, design, slides: [{ ...(layout ? { layout } : {}), title: 'A title', subtitle: 'A subtitle', ...slide }] }, 0, { catalogs: [gallery] });
 // The slot each layout should draw on for a deck whose own background slot is `deck` (dark when its text is light).
@@ -31,11 +33,13 @@ test('every theme, scheme and deck variant draws them on their tone-relative var
         for (const [layout, value] of Object.entries(VARIANTS)) {
           const { roles } = context(design, layout).resolved;
           const label = `${theme}/${colorScheme}/${deckVariant ?? 'theme'}/${layout}`;
-          const slot = expected(value, deck.map.bg1, deck.dark);
+          // opf#1961: a theme that names the background of this kind of slide gives it instead of the layout's own.
+          const named = gallery.themes[theme].backgrounds?.[KIND[layout]], slot = named?.background ?? named ?? expected(value, deck.map.bg1, deck.dark);
           assert.equal(roles.variant.background, slot, label);
           assert.equal(roles.background, gallery.colorSchemes[colorScheme][slot], label);
           assert.ok(colorContrast(roles.text, roles.background) >= 4.5, `${label} text ${roles.text} on ${roles.background}`);
           assert.ok(colorContrast(roles.textSecondary, roles.background) >= 4.5, `${label} secondary ${roles.textSecondary} on ${roles.background}`);
+          if (named) { checked++; continue; }
           if (value !== 'accent1') assert.notEqual(slot, deck.map.bg1, `${label}: stands off the deck background`);
           if (value === 'surface') assert.equal(roles.dark, deck.dark, `${label}: keeps the deck tone`);
           if (value === 'brand') assert.equal(roles.map.tx1, 'light1', `${label}: light text on the brand dark`);

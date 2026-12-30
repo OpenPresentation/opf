@@ -206,6 +206,29 @@ function changedParts(before: unknown[], after: unknown[], path: string, by: Eff
 	return undefined;
 }
 
+/**
+ * Whether a lock refuses a change at a JSON Pointer, for a control that switches itself off before anybody uses it. `change` is what the
+ * control does: `"change"` the value there (default), `"remove"` or `"move"` the slide or block, or `"add"` to the list. `checkLocks` has the last
+ * word on the edit itself: under a `"design"` lock this allows a text or a chart as a whole, where only its words may change.
+ */
+export function lockRefusal(document: unknown, pointer: string, change: Exclude<LockedChange, "unlock"> = "change"): LockRefusal | undefined {
+	if (!isRec(document) || !hasLocks(document)) return undefined;
+	const tokens = parsePointer(pointer);
+	if (change === "remove" || change === "move") {
+		const by = lockAt(document, formatPointer(tokens.slice(0, -2))) ?? lockAt(document, pointer) ?? (change === "remove" ? lockInside(readPart(document, pointer), pointer) : undefined);
+		return by && refusalOf(change, by.lockedBy === "" ? pointer : by.lockedBy, by);
+	}
+	const by = lockAt(document, pointer);
+	if (!by) return undefined;
+	if (change === "add") return refusalOf("add", pointer, by);
+	if (tokens.at(-1) === "locked") return refusalOf("unlock", pointer, by);
+	let at = 0;
+	while (tokens[at] === (at === 0 ? "slides" : "blocks") && at + 1 < tokens.length) at += 2;
+	const inside = tokens.slice(at);
+	const words = at > 0 && inside.length > 0 && WORD_ROOTS.has(inside[0]!) && inside.every((token) => /^\d+$/.test(token) || WORD_KEYS.has(token));
+	return by.lock === "design" && words ? undefined : refusalOf("change", pointer, by);
+}
+
 /** A slide or block that an operation takes from one place and puts in another. */
 function movedPart(state: unknown, from: string, to: string): LockRefusal | undefined {
 	const [source, target] = [from, to].map((pointer) => formatPointer(parsePointer(pointer).slice(0, -2))) as [string, string];

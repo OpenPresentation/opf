@@ -99,6 +99,7 @@ automatically. A deck's own layouts are records of the same schema under `catalo
 | **Groups of items** | |
 | `pillars` | Two to six ideas of equal weight, as cards. |
 | `comparison` | Two options side by side (before and after, pros and cons, us and them), with an optional verdict. |
+| `board` | Two to five columns of cards, each under its heading. |
 | `process` | Steps in order, in one row. |
 | `timeline` | Dated events or a roadmap along one axis, with optional notes. |
 | `faq` | Questions with their answers. |
@@ -123,6 +124,7 @@ automatically. A deck's own layouts are records of the same schema under `catalo
 | **Mixed** | |
 | `hero` | A lead message with a picture and supporting points. |
 | `dashboard` | Headline numbers over charts. |
+| `tiles` | One large tile and up to four smaller ones. |
 | `team` | People: photo, name and role cards. |
 | `logos` | Customer, partner or sponsor logos in a grid of up to 12. |
 
@@ -178,6 +180,10 @@ shared version is 0.x, a breaking change is a minor bump.
   version, never a patch.
 - **Text a drawing never shows** (a name, a summary, a tag), the package code and the declarations change no drawing and
   may ship in a patch.
+- **From 1.0 on, named looks stay as they are.** Within a major version no id is removed, and the colors, fonts and settings of a
+  published theme, color scheme or font scheme do not change, so a file keeps the look it was made with. The default look (`studio`, for
+  a file that names no theme) is one of them. A new look is a new record. A layout changes only to fix a fault, declared in a
+  `type: fixed` fragment.
 
 The stability check enforces the rule (`pnpm check:stability`, `scripts/gallery-stability.mjs` at the repository root). It runs
 on every pull request that touches the records or the engines. The baseline is the `latest` published release. For every

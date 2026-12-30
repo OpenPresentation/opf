@@ -2,19 +2,19 @@
   "deck": "generated/business-functions/partner-ecosystem-launch-kit.opf.json",
   "entries": {
     "generated/business-functions/partner-ecosystem-launch-kit.opf.json#0": {
-      "sha256": "4fc741b494abe183efd24a943c6aeee9424cc74a02f4fdbf6e6a5e94b2bf2d2b"
+      "sha256": "1d3446563fb843ec94e314dc98b8dc9dd4e42914f31ad9f6b39e73cab81433ca"
     },
     "generated/business-functions/partner-ecosystem-launch-kit.opf.json#1": {
-      "sha256": "bdb12d5dd212f474500b716cafa666776f30f6e1ac80995a555a3c0ee0038698"
+      "sha256": "c1b3b4084866cf2ea109f09ca02416f7600688c1e0edef9ae413e44fa458ef41"
     },
     "generated/business-functions/partner-ecosystem-launch-kit.opf.json#2": {
-      "sha256": "d64bbf41954bd724413171693136dbeea7f2b2abaecf530c326ebd2b728e3471"
+      "sha256": "4136228d930df1e5beac876e2bfd0215d45824f803fc09ea782898b280195a36"
     },
     "generated/business-functions/partner-ecosystem-launch-kit.opf.json#3": {
-      "sha256": "349fe5c85b5d2948dbdcb0d35c4cbc2bf5bc70857e900f408b3f4db001b5c068"
+      "sha256": "60d97a3c699620b87dbbf483c03fbbfe115f12661283165e0251be811eb2235b"
     },
     "generated/business-functions/partner-ecosystem-launch-kit.opf.json#4": {
-      "sha256": "7c0d85192f47f94193aa10e7ccf02a0a67ad4e24bcd3a506a3e533f601581742"
+      "sha256": "2ab9c93d76c7849b5c245f322ecc7a3164d842b132eb70de0c728311a8ae28d2"
     },
     "generated/business-functions/partner-ecosystem-launch-kit.opf.json#5": {
       "sha256": "13d161099ea6dbde5eabaa83268f00344f1e8ef8faf9f0cae8bc2c6b3e5267ab"
@@ -23,7 +23,7 @@
       "sha256": "7deaca0068c8e088d0263d636166c6c385378a858f61fc5d5f93caf45b14dfb3"
     },
     "generated/business-functions/partner-ecosystem-launch-kit.opf.json#7": {
-      "sha256": "83acf6de9cf56880ca332a5c385426af7a78c898261052185eaae1e3d1e35691"
+      "sha256": "92ceee3eeb8747e6f547544104ee9c02c2b33e5ec58789fb3ee5d5829b9cf48f"
     }
   }
 }

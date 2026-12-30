@@ -688,6 +688,37 @@ A roadmap with progress states:
 }
 ```
 
+### Timeline styles, markers and phases
+
+OPF 0.40: the object form also says how the timeline looks.
+
+| Key | Values | What it draws |
+| --- | --- | --- |
+| `style` | `line` (default), `stems`, `gantt` | `stems` stands the labels on stems, in turn above and below the line. `gantt` draws one row and one bar per event. |
+| `marker` | `dot` (default), `ring`, `badge` | The mark on the line. A `badge` holds the event's icon, or its number. An event with a `status` keeps the filled, ringed or hollow look of that status. |
+| `bleed` | `true` | A horizontal line runs to the slide's edges, unless another block stands on that side. |
+| `columns` | a list of names | The heads of the columns of a `gantt`, such as months. |
+
+An event takes `phase` (neighbors with the same phase share one bar with its name), `color` (its marker, stem or bar, and its name), `icon` and, in a `gantt`, `start`: the column where its bar starts, counted from 1. `duration` is the bar's length in columns; without a `start` the bar begins where the one before it ends.
+
+`style` can be left out where the content says it: a timeline with `columns`, or with a `start` on any event, is a `gantt`, and one with an `icon` on any event has badges. A `line` whose events have a `duration` is drawn as [one bar of periods](dynamic-composition.md#proportional-timeline-periods).
+
+```json
+{
+  "title": "Who works on what, and when",
+  "timeline": {
+    "columns": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+    "events": [
+      { "what": "Research", "start": 1, "duration": 2, "phase": "Plan" },
+      { "what": "Design", "start": 2, "duration": 3, "phase": "Plan" },
+      { "what": "Build", "start": 3, "duration": 4, "phase": "Make", "color": "accent2" }
+    ]
+  }
+}
+```
+
+`design.timeline` sets `style`, `marker` and `bleed` for the deck, a layout, a theme or one slide; a timeline's own keys win. The exporter writes the shapes as native, editable PowerPoint objects, and a bar moved or resized there comes back as a new `start` and `duration`, in quarters of a column. The example deck [`timeline-options.opf.json`](../examples/technical/timeline-options.opf.json) shows them all.
+
 ## Diagram
 
 The [diagrams guide](diagrams.md) covers when to use one, the supported Mermaid families, styling, sizing and export in full; this section is the field reference.

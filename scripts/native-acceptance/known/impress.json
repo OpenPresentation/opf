@@ -212,6 +212,10 @@
         {
           "deck": "compliance-readiness-review",
           "slide": 7
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 55
         }
       ],
       "firstSeen": {
@@ -693,6 +697,10 @@
         {
           "deck": "coverage-catalogs",
           "slide": 1
+        },
+        {
+          "deck": "coverage-text",
+          "slide": 41
         }
       ],
       "firstSeen": {
@@ -928,6 +936,169 @@
       "lastSeen": {
         "application": "26.8.2.2",
         "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-lo-icon-chart",
+      "title": "Charts that count with icons",
+      "feature": "charts",
+      "sees": "The icons are larger and cut off at the bottom, so a row shows fewer than its number; the number beside the row is right",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 47
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 48
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 49
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-lo-ring-width",
+      "title": "Rings of a chosen width",
+      "feature": "charts",
+      "sees": "The ring is thicker than the deck asks for, and labels around it can touch it",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 44
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 45
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 62
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-lo-label-box",
+      "title": "Chart labels in boxes",
+      "feature": "charts",
+      "sees": "The boxes have square corners and no room around the number",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 46
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 54
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-lo-bubble-size",
+      "title": "Bubbles in a quadrant chart",
+      "feature": "charts",
+      "sees": "Every bubble is larger, in the same proportion to each other",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 60
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-lo-text-curve",
+      "title": "Text along a circle, an arch or a wave",
+      "feature": "shapes",
+      "sees": "Text on a circle or an arch is smaller and does not reach as far around; text on a wave is taller",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "overlay-shape-options",
+          "slide": 4
+        },
+        {
+          "deck": "overlay-shape-options",
+          "slide": 5
+        },
+        {
+          "deck": "overlay-shape-options",
+          "slide": 7
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": false,

@@ -659,6 +659,22 @@ const slideSizeOutOfRange: RuleText = (finding) => {
 
 // ------------------------------------------------------------------------------------------------ catalogs and assets
 
+const newerVersion: RuleText = (finding) => {
+  const found = match(finding.message, /^(?:The value ("(?:[^"\\]|\\.)*"|[-\d.e+]+) of )?("(?:[^"\\]|\\.)*") is not part of OPF (\S+), and this file is written for OPF (\S+)\. (.*)\.$/);
+  if (!found) return undefined;
+  const value = found[1] === undefined ? "" : ` ${code(found[1].startsWith('"') ? unquote(found[1]) : found[1])}`;
+  return {
+    message: `${code(unquote(found[2]))}${value} is newer than this tool: the file is written for OPF ${found[4]}, the tool for OPF ${found[3]}. ${found[5]}.`,
+    next: `use a tool for OPF ${found[4]} to see it. The file keeps it.`,
+  };
+};
+
+const unsupportedVersion: RuleText = (finding) => {
+  const found = match(finding.message, /^This file is written for OPF (\S+), and this tool reads OPF (\S+)\.$/);
+  if (!found) return undefined;
+  return { message: `This file is written for OPF ${found[1]}, and this tool reads OPF ${found[2]}.`, next: `open it with a tool for OPF ${found[1]}.` };
+};
+
 const undeclaredCatalog: RuleText = (finding) => {
   const found = match(finding.message, /^Reference ("(?:[^"\\]|\\.)*") names catalog group ("(?:[^"\\]|\\.)*"), which/);
   if (!found) return undefined;
@@ -1019,6 +1035,8 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/distribute-ignored": distributeIgnored,
   "opf/tracks-ignored": tracksIgnored,
   "opf/slide-size-out-of-range": slideSizeOutOfRange,
+  "opf/newer-version": newerVersion,
+  "opf/unsupported-version": unsupportedVersion,
   "opf/undeclared-catalog": undeclaredCatalog,
   "opf/asset-reference": assetReference,
   "opf/asset-cycle": assetCycle,

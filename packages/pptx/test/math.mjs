@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {toPptx, fromPptx} from '../dist/index.js';
 import {mathRoundTrip} from '../src/math.js';
+import {mathRegionSvg} from '../src/preview-region.js';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 
 // opf#509: `math` as PowerPoint's own equations with a picture for programs without them, and back.
@@ -31,6 +32,20 @@ for (const tex of ['\\frac{a}{b}', '\\sqrt[3]{x}', 'x_i^2', '\\sum_{i=1}^{n}i', 
   assert.equal(twice.omml, once.omml, `${tex}: and is the same equation`);
 }
 
+// PowerPoint centers the columns of a matrix, so `cases` are lines with marks at the start of both parts and a gap between them. They come back
+// without the marks and the gap, also when PowerPoint has joined the gap with the words after it.
+for (const tex of ['\\begin{cases} x^2 & \\text{if }x\\ge0 \\\\ -x & \\text{otherwise} \\end{cases}', '\\begin{cases} \\frac{a}{b} & \\alpha \\\\ 0 \\end{cases}', '\\begin{cases} \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix} & x \\\\ 0 & \\text{else} \\end{cases}']) {
+  const {omml, tex: back} = mathRoundTrip(tex);
+  assert.equal(back, tex);
+  assert.match(omml, /<m:begChr m:val="\{"\/>[\s\S]*?<m:eqArr>/);
+}
+{
+  const [tex] = ['\\begin{cases} x^2 & \\text{if }x\\ge0 \\\\ -x & \\text{otherwise} \\end{cases}'], all = unzipSync(await write({name: 'Cases', slides: [{title: 'T', math: tex}]})), name = 'ppt/slides/slide1.xml';
+  const xml = strFromU8(all[name]), joined = xml.replace(/\u2003<\/m:t><\/m:r><m:r><m:rPr><m:nor\/><\/m:rPr>[\s\S]*?<m:t>/g, '\u2003');
+  assert.notEqual(joined, xml);
+  assert.deepEqual(found((await fromPptx(zipSync({...all, [name]: strToU8(joined)}))).slides), [tex]);
+}
+
 const bytes = await write(deck), parts = unzipSync(bytes);
 for (const [name, data] of Object.entries(parts)) if (/\.(xml|rels)$/.test(name)) assert.ok(!PRIVATE.test(strFromU8(data)), `${name} holds no private character`);
 // A block stands alone (m:oMathPara), an equation in a line does not; a program without them has a picture.
@@ -43,6 +58,17 @@ assert.doesNotMatch(part(parts, 5), /oMath|a14:m/, 'a slide without an equation 
 for (const index of deck.slides.keys()) {
   const ids = [...part(parts, index).matchAll(/r:embed="([^"]+)"/g)].map(match => match[1]), relationships = strFromU8(parts[`ppt/slides/_rels/slide${index + 1}.xml.rels`]);
   for (const id of ids) { const target = new RegExp(`Id="${id}"[^>]*Target="\\.\\./([^"]+)"`).exec(relationships)?.[1]; assert.ok(target && parts[`ppt/${target}`], `slide ${index + 1}: ${id}`); }
+}
+// An entry of a list is one picture too, with its bullet or number; in a table the equation is there in words.
+const fallbacks = index => [...part(parts, index).matchAll(/<mc:Fallback>([\s\S]*?)<\/mc:Fallback>/g)].map(match => match[1]);
+assert.equal(fallbacks(2).length, 3);
+for (const fallback of fallbacks(2)) assert.match(fallback, /^<p:pic>/);
+for (const fallback of fallbacks(3)) assert.doesNotMatch(fallback, /<p:pic>/);
+{
+  const entry = marker => `<g data-opf-path="slides.0.list">${marker}<g data-opf-path="slides.0.list.0" data-opf-rich-text="true"><g data-opf-segment="math" transform="translate(60 40)"/></g></g>`;
+  const cut = marker => mathRegionSvg(`<svg xmlns="http://www.w3.org/2000/svg"><rect id="other"/>${entry(marker)}</svg>`, {x: 20, y: 20, width: 200, height: 40});
+  assert.match(cut('<text aria-hidden="true" x="30" y="40">1.</text>'), /viewBox="20 20 200 40">[\s\S]*>1\.<\/text>/, 'the number is in the picture');
+  assert.doesNotMatch(cut(''), /other/);
 }
 // The deck in memory is not touched.
 assert.equal(deck.slides[0].math, FORMULA);

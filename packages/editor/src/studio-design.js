@@ -68,6 +68,10 @@ export function createStudioDesign(container, { dom, ui, studio, catalogs, desig
   const head = el("div", `${p}-design-head`);
   const notice = el("p", `${p}-design-notice`, { role: "note" });
   notice.hidden = true;
+  // The lock of what is selected: a button beside the title with the three choices, outside the part of the panel a lock switches off.
+  const lockButton = el("button", `${p}-lock`, { type: "button", "aria-haspopup": "menu" });
+  lockButton.addEventListener("click", () => studio.openLockMenu(lockButton));
+  const content = el("div", `${p}-design-body`);
   const own = el("div", `${p}-design-own`);
   const shared = el("div", `${p}-design-shared`);
   const advanced = el("details", `${p}-design-advanced`);
@@ -83,7 +87,8 @@ export function createStudioDesign(container, { dom, ui, studio, catalogs, desig
   const advancedBody = el("div", `${p}-design-advanced-body`);
   advanced.append(advancedSummary, pathChip, advancedBody);
   const live = el("p", `${p}-design-live`, { role: "status", "aria-live": "polite" });
-  container.append(head, notice, own, shared, advanced, live);
+  content.append(own, shared, advanced);
+  container.append(head, notice, content, live);
   const panels = new Map();
   let chartPanel = null, bandsPanel = null, scalePanel = null, numberingPanel = null, inspector = null, inspectorPath = null;
   let mode = null;
@@ -323,10 +328,20 @@ export function createStudioDesign(container, { dom, ui, studio, catalogs, desig
     lastKey = key;
     container.dataset.mode = next;
     head.replaceChildren(el("h2", `${p}-design-title`, { text: next === "deck" ? "Presentation" : next === "multi" ? plural(nodes.length, "block") : node.kind === "slide" ? studio.slideLabel(node) : node.label }));
+    const lock = studio.lockState();
+    if (lock) {
+      const label = `${lock.what[0].toUpperCase()}${lock.what.slice(1)}: ${lock.lock === true ? "locked" : lock.lock === "design" ? "design locked" : lock.lock === false ? "not locked" : "partly locked"}`;
+      lockButton.replaceChildren(dom.icon(lock.lock === false ? "LockOpen" : "Lock", 14));
+      lockButton.title = label;
+      lockButton.setAttribute("aria-label", label);
+      lockButton.dataset.locked = String(lock.lock !== false);
+      lockButton.disabled = studio.readOnly || !studio.inSync;
+      head.append(lockButton);
+    }
     const locked = studio.lockReason();
     notice.textContent = studio.readOnly ? "Read-only" : !studio.inSync ? "Source has errors: showing the last valid version" : locked;
     notice.hidden = !notice.textContent;
-    container.toggleAttribute("inert", studio.readOnly || !studio.inSync || Boolean(locked));
+    content.toggleAttribute("inert", studio.readOnly || !studio.inSync || Boolean(locked));
     if (!typing) {
       own.replaceChildren();
       if (next === "slide") {
@@ -344,8 +359,8 @@ export function createStudioDesign(container, { dom, ui, studio, catalogs, desig
     const sharedFirst = SHARED_FIRST.has(next);
     // 4 is DOCUMENT_POSITION_FOLLOWING: `own` comes after `shared`.
     if (sharedFirst !== Boolean(shared.compareDocumentPosition(own) & 4)) {
-      if (sharedFirst) container.insertBefore(shared, own);
-      else container.insertBefore(own, shared);
+      if (sharedFirst) content.insertBefore(shared, own);
+      else content.insertBefore(own, shared);
     }
     const arrangement = next === "deck" ? "deck" : next === "slide" ? "slide" : next === "image" ? "image" : next === "table" ? "table" : ["block", "list", "chart", "group"].includes(next) ? "block" : null;
     for (const [name, entry] of panels) entry.host.hidden = name !== arrangement;
