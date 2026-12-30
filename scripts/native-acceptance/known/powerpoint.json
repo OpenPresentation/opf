@@ -19,7 +19,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": "OpenPresentation/opf#1556",
       "skill": false,
@@ -83,7 +83,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": "OpenPresentation/opf#1277",
       "skill": false,
@@ -198,7 +198,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": false,
@@ -278,7 +278,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": "OpenPresentation/opf#1400",
       "skill": false,
@@ -433,7 +433,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": false,
@@ -485,6 +485,22 @@
         {
           "deck": "combinations",
           "slide": 8
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 38
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 43
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 57
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 58
         }
       ],
       "firstSeen": {
@@ -493,7 +509,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": "OpenPresentation/opf#1559",
       "skill": false,
@@ -521,7 +537,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": "OpenPresentation/opf#1559",
       "skill": false,
@@ -549,7 +565,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": false,
@@ -791,6 +807,34 @@
         {
           "deck": "example-884288c2b7be90baf8766e3d",
           "slide": 1
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 38
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 43
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 56
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 57
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 58
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 61
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 63
         }
       ],
       "firstSeen": {
@@ -799,12 +843,12 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": "OpenPresentation/opf#1906",
       "skill": false,
       "status": "open",
-      "note": "PowerPoint draws axis names in Arial where the font is only embedded in the file. It reports the right font name, and five other ways of writing the font, or setting it in PowerPoint itself, change nothing (measured 2026-12-28, build 20625). The 0.39.1 run reports coverage-charts slides 8, 12 and 21 as gone because their scores (0.003 to 0.005) are under the threshold. Their PowerPoint pictures are the same as in 0.39.0 and still show Arial, so the places stay."
+      "note": "PowerPoint draws axis names in Arial where the font is only embedded in the file. It reports the right font name, and five other ways of writing the font, or setting it in PowerPoint itself, change nothing (measured 2026-12-28, build 20625). The 0.39.1 run reports coverage-charts slides 8, 12 and 21 as gone because their scores (0.003 to 0.005) are under the threshold. Their PowerPoint pictures are the same as in 0.39.0 and still show Arial, so the places stay. The 0.40.0 run also reports combinations slides 2 and 5 as gone for the same reason: the scores are 0.002 and 0.005, and the pictures still show Arial."
     },
     {
       "id": "kn-pp-pie-label-position",
@@ -831,12 +875,80 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": false,
       "status": "open",
       "note": "The file writes dLblPos outEnd for every label and no position of its own, so PowerPoint places them. The slices match. m-charts slide 12 looked the same in the 0.39.0 run (score 0.00538, also in 0.38.1 and 0.38.2) and was then listed under kn-pp-text-offset. On the example slide the legend is in Arial too, see kn-pp-embedded-font-axis."
+    },
+    {
+      "id": "kn-pp-equation-layout",
+      "title": "Equations",
+      "feature": "text",
+      "sees": "The same equation, laid out by PowerPoint in Cambria Math: fractions and braces are taller than in the preview, and signs sit a few pixels away. In a list the lines with a fraction stand closer to the next line, without touching it.",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-text",
+          "slide": 42
+        },
+        {
+          "deck": "coverage-text",
+          "slide": 43
+        },
+        {
+          "deck": "coverage-text",
+          "slide": 44
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open",
+      "note": "The file holds real PowerPoint equations, which PowerPoint lays out itself. docs/math.md tells users that they look a little different and are up to a third taller."
+    },
+    {
+      "id": "kn-pp-wave-text-taller",
+      "title": "Text along a wave",
+      "feature": "text",
+      "sees": "The letters on the wave are visibly taller than in the preview. The words can be read, and text on a circle or an arch looks the same as in the preview.",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "opf-file",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "overlay-shape-options",
+          "slide": 5
+        },
+        {
+          "deck": "overlay-shape-options",
+          "slide": 7
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": "OpenPresentation/opf#2038",
+      "skill": false,
+      "status": "open",
+      "note": "New with textCurve in 0.40.0. PowerPoint stretches the text to fill the frame that the export writes. The issue is to measure which height it stretches and size the frame from that."
     }
   ]
 }
