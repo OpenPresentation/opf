@@ -892,11 +892,12 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
   function follow({ path, items }) {
     if (stopped) return;
     const { targets, target } = current();
+    // A block's fill, line and effects are settings inside its shape, picture or connector. The one that is open stays open.
+    const settings = host && path && Object.values(studioDrawingKeys).includes(adapter.kind) ? targets.filter(item =>
+      item.path.startsWith(path + ".") && /^(?:(?:shape|image|connector)\.)?\w+$/.test(item.path.slice(path.length + 1))) : [];
     const match = items?.length > 1 ? undefined : targets.findLast(item =>
       path === item.path || path?.startsWith(item.path + ".") || (host && item.path === path + "." + adapter.kind))
-      // A block's fill, line and effects are settings inside its shape, picture or connector.
-      ?? (host && path && Object.values(studioDrawingKeys).includes(adapter.kind) ? targets.find(item =>
-        item.path.startsWith(path + ".") && /^(?:(?:shape|image|connector)\.)?\w+$/.test(item.path.slice(path.length + 1))) : undefined);
+      ?? settings.find(item => item.path === target?.path) ?? settings[0];
     if (host || (match && match.path !== target?.path)) { remember(match); refresh(); }
   }
   listen("selection", follow);
