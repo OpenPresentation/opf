@@ -440,7 +440,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": "OpenPresentation/opf#1298",
       "skill": true,
@@ -475,7 +475,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": "OpenPresentation/opf#1298",
       "finding": "LG-02",
@@ -512,7 +512,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": true,
@@ -579,7 +579,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": true,
@@ -610,7 +610,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": true,
@@ -637,7 +637,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": "OpenPresentation/opf#1418",
       "skill": true,
@@ -665,7 +665,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -692,7 +692,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -720,7 +720,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": true,
@@ -728,7 +728,7 @@
     },
     {
       "id": "kn-secondary-value-axis",
-      "title": "Value axis in percent steps, on the left or on the right",
+      "title": "Value axis in steps below 1 (percent steps, or steps of 0.1), on the left or on the right",
       "feature": "charts",
       "sees": "Only its first and last label (0% and 40%), without the grid lines between them, and a legend can overlap them (PowerPoint shows 0% to 40% in steps of 10%). The shares of a 100% stacked chart are right",
       "workaround": "Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart",
@@ -759,6 +759,18 @@
         {
           "deck": "coverage-charts",
           "slide": 27
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 38
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 57
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 58
         }
       ],
       "firstSeen": {
@@ -767,13 +779,13 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": "OpenPresentation/opf#1416",
       "finding": "QC-02",
       "skill": true,
       "status": "open",
-      "note": "Finding QC-02 (Keynote 16.0, OPF 0.36.0) narrows the cause: Keynote rewrites a value-axis step that does not divide the range (46/20 becomes 23, 250/100 becomes 83.3) and a percent axis keeps only 0% and its maximum; even steps are kept. It shows on any value axis with such a step, not only a secondary one. In Keynote 15.4, leaving out c:majorUnit restored the labels (#1416 item 2); not re-run on 16.0."
+      "note": "Finding QC-02 (Keynote 16.0, OPF 0.36.0) narrows the cause: Keynote rewrites a value-axis step that does not divide the range (46/20 becomes 23, 250/100 becomes 83.3) and a percent axis keeps only 0% and its maximum; even steps are kept. It shows on any value axis with such a step, not only a secondary one. In Keynote 15.4, leaving out c:majorUnit restored the labels (#1416 item 2); not re-run on 16.0. With OPF 0.40.0 also on an axis from 0 to 0.4 in steps of 0.1 (coverage-charts 57 and 58), which shows only 0 and 0.4."
     },
     {
       "id": "kn-bands-second-bar-group",
@@ -824,7 +836,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": "OpenPresentation/opf#1541",
       "skill": true,
@@ -917,7 +929,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -949,6 +961,14 @@
         {
           "deck": "example-ee4edde43d98c040249748f9",
           "slide": 3
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 52
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 59
         }
       ],
       "firstSeen": {
@@ -957,7 +977,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -989,7 +1009,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": true,
@@ -1029,7 +1049,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -1064,7 +1084,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": true,
@@ -1154,7 +1174,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": true,
@@ -1235,7 +1255,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -1554,41 +1574,6 @@
           "variant": "native-body"
         },
         {
-          "deck": "layout-sampler",
-          "slide": 22,
-          "variant": "reader-keynote"
-        },
-        {
-          "deck": "layout-sampler",
-          "slide": 23,
-          "variant": "reader-keynote"
-        },
-        {
-          "deck": "layout-sampler",
-          "slide": 39,
-          "variant": "reader-keynote"
-        },
-        {
-          "deck": "layout-sampler",
-          "slide": 40,
-          "variant": "reader-keynote"
-        },
-        {
-          "deck": "layout-sampler",
-          "slide": 41,
-          "variant": "reader-keynote"
-        },
-        {
-          "deck": "layout-sampler",
-          "slide": 48,
-          "variant": "reader-keynote"
-        },
-        {
-          "deck": "layout-sampler",
-          "slide": 62,
-          "variant": "reader-keynote"
-        },
-        {
           "deck": "coverage-charts",
           "slide": 26
         },
@@ -1671,6 +1656,63 @@
         {
           "deck": "m-negative-bars",
           "slide": 8
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 36
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 37
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 38
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 42
+        },
+        {
+          "deck": "title-placement",
+          "slide": 1
+        },
+        {
+          "deck": "coverage-design",
+          "slide": 12
+        },
+        {
+          "deck": "coverage-design",
+          "slide": 15
+        },
+        {
+          "deck": "coverage-design",
+          "slide": 16
+        },
+        {
+          "deck": "coverage-design",
+          "slide": 17
+        },
+        {
+          "deck": "coverage-design",
+          "slide": 18
+        },
+        {
+          "deck": "coverage-design",
+          "slide": 19
+        },
+        {
+          "deck": "coverage-design",
+          "slide": 20
+        },
+        {
+          "deck": "coverage-design",
+          "slide": 21
+        },
+        {
+          "deck": "layout-sampler",
+          "variant": "native-body",
+          "slide": 23
         }
       ],
       "firstSeen": {
@@ -1679,7 +1721,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": true,
@@ -1714,7 +1756,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": true,
@@ -1971,48 +2013,8 @@
         },
         {
           "deck": "layout-sampler",
-          "slide": 22,
-          "variant": "reader-keynote"
-        },
-        {
-          "deck": "layout-sampler",
-          "slide": 23,
-          "variant": "reader-keynote"
-        },
-        {
-          "deck": "layout-sampler",
-          "slide": 39,
-          "variant": "reader-keynote"
-        },
-        {
-          "deck": "layout-sampler",
-          "slide": 40,
-          "variant": "reader-keynote"
-        },
-        {
-          "deck": "layout-sampler",
-          "slide": 41,
-          "variant": "reader-keynote"
-        },
-        {
-          "deck": "layout-sampler",
-          "slide": 48,
-          "variant": "reader-keynote"
-        },
-        {
-          "deck": "layout-sampler",
-          "slide": 62,
-          "variant": "reader-keynote"
-        },
-        {
-          "deck": "layout-sampler",
           "slide": 28,
           "variant": "native-body"
-        },
-        {
-          "deck": "layout-sampler",
-          "slide": 28,
-          "variant": "reader-keynote"
         },
         {
           "deck": "coverage-charts",
@@ -2065,6 +2067,10 @@
         {
           "deck": "combinations",
           "slide": 3
+        },
+        {
+          "deck": "title-placement",
+          "slide": 1
         }
       ],
       "firstSeen": {
@@ -2073,12 +2079,12 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": true,
       "status": "open",
-      "note": "Keynote 16.0 with OPF 0.36.0 still draws per-point bar colors in the series color; the language's digits and a right-to-left chart's value axis were not in the round's decks (not checked). With OPF 0.38.1, Keynote draws the colors on coverage-charts slides 29 and 34, whose files carry a label entry for each point."
+      "note": "Keynote 16.0 with OPF 0.36.0 still draws per-point bar colors in the series color; the language's digits and a right-to-left chart's value axis were not in the round's decks (not checked). With OPF 0.38.1, Keynote draws the colors on coverage-charts slides 29 and 34, whose files carry a label entry for each point. With OPF 0.40.0 the `--reader keynote` export of layout-sampler shows these charts as pictures, in the right colors and with the title at the left; its places are removed from this record and from kn-chart-title."
     },
     {
       "id": "kn-shape-effects",
@@ -2117,7 +2123,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": true,
@@ -2284,7 +2290,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": true,
@@ -2315,7 +2321,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": true,
@@ -2361,7 +2367,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": "OpenPresentation/opf#1298",
       "skill": true,
@@ -2393,7 +2399,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "QC-04",
@@ -2422,6 +2428,20 @@
         {
           "deck": "combinations",
           "slide": 7
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 53
+        },
+        {
+          "deck": "layout-sampler",
+          "variant": "native-body",
+          "slide": 53
+        },
+        {
+          "deck": "layout-sampler",
+          "variant": "reader-keynote",
+          "slide": 53
         }
       ],
       "firstSeen": {
@@ -2430,7 +2450,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "QC-03",
@@ -2463,6 +2483,10 @@
         {
           "deck": "example-e553b32b64505f9b89f39989",
           "slide": 3
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 45
         }
       ],
       "firstSeen": {
@@ -2471,12 +2495,13 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "MX-05",
       "skill": true,
-      "status": "open"
+      "status": "open",
+      "note": "coverage-charts 45 (OPF 0.40.0): the labels around a ring keep name and share, on two lines and without the comma, also with `--reader keynote`, which leaves this chart live."
     },
     {
       "id": "kn-long-column-names",
@@ -2507,7 +2532,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "MX-04",
@@ -2539,7 +2564,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "QC-05",
@@ -2729,7 +2754,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "MX-03",
@@ -2761,7 +2786,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "MX-01",
@@ -2961,10 +2986,6 @@
         },
         {
           "deck": "layouts-lots",
-          "slide": 1
-        },
-        {
-          "deck": "layouts-lots",
           "slide": 10
         },
         {
@@ -3038,12 +3059,13 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "LY-01",
       "skill": false,
-      "status": "open"
+      "status": "open",
+      "note": "With OPF 0.40.0 the title of layouts-lots 1 keeps the preview's line breaks and stays clear of the text below it; removed from this record."
     },
     {
       "id": "kn-line-boxes-overrun",
@@ -3097,7 +3119,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "LY-02",
@@ -3220,7 +3242,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "LG-01",
@@ -3308,7 +3330,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "MX-07",
@@ -3341,7 +3363,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "MX-08",
@@ -3369,7 +3391,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "RT-06",
@@ -3413,7 +3435,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "QT-01",
@@ -3523,7 +3545,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": "OpenPresentation/opf#1479",
       "finding": "LY-04",
@@ -3581,7 +3603,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "QC-07",
@@ -3609,7 +3631,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "QC-08",
@@ -3637,7 +3659,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "QC-09",
@@ -3661,6 +3683,10 @@
         {
           "deck": "compliance-readiness-review",
           "slide": 7
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 55
         }
       ],
       "firstSeen": {
@@ -3669,7 +3695,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "QC-10",
@@ -3697,7 +3723,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "RT-09",
@@ -3795,7 +3821,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "LY-06",
@@ -3857,7 +3883,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "QS-01",
@@ -3945,7 +3971,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "QS-02",
@@ -3973,7 +3999,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "QS-03",
@@ -4001,7 +4027,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "QS-04",
@@ -4029,7 +4055,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "QS-05",
@@ -4057,7 +4083,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "QS-06",
@@ -4085,7 +4111,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "QS-07",
@@ -4117,7 +4143,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "QS-08",
@@ -4146,7 +4172,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "LG-04",
@@ -4174,7 +4200,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "RT-08",
@@ -4199,7 +4225,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": false,
@@ -4223,7 +4249,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "skill": false,
       "status": "open",
@@ -4260,7 +4286,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "skill": false,
       "status": "open",
@@ -4300,7 +4326,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "skill": false,
       "status": "open"
@@ -4331,7 +4357,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "skill": false,
       "status": "open"
@@ -4357,6 +4383,10 @@
         {
           "deck": "example-e553b32b64505f9b89f39989",
           "slide": 2
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 42
         }
       ],
       "firstSeen": {
@@ -4365,7 +4395,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "note": "The file places bars between the tick marks (crossBetween \"between\"). Slide 29 had the usual spacing in OPF 0.38.0, before the export wrote a label entry for each bar.",
@@ -4397,7 +4427,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "note": "The file writes the step (majorUnit) and the maximum. The values are drawn at the right place.",
@@ -4474,7 +4504,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": false,
@@ -4511,7 +4541,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": false,
@@ -4539,7 +4569,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": false,
@@ -4547,28 +4577,32 @@
     },
     {
       "id": "kn-two-ring-doughnut",
-      "title": "Doughnut chart with two series",
+      "title": "Doughnut chart with two or more series, and a radial bar chart",
       "feature": "charts",
-      "sees": "Only one ring; the second series is not drawn, though Keynote keeps its numbers",
+      "sees": "Only one ring; the other series are not drawn, though Keynote keeps their numbers. A radial bar chart becomes one thick ring under all its labels",
       "workaround": "Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart",
       "workaroundTried": true,
       "whose": "application",
       "grade": "wrong",
-      "where": [],
-      "located": false,
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 62
+        }
+      ],
       "firstSeen": {
         "application": "16.0",
         "opf": "0.36.0"
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "EX-01",
       "skill": true,
       "status": "open",
-      "note": "Seen on 11 example decks of the 0.36.0 round. The examples have changed since and none has two rings now."
+      "note": "Seen on 11 example decks of the 0.36.0 round. The examples have changed since and none has two rings now. coverage-charts 62 (a radial bar chart with four rows, OPF 0.40.0) shows it again; with `--reader keynote` it is right."
     },
     {
       "id": "kn-picture-background-opacity",
@@ -4595,7 +4629,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "EX-02",
@@ -4628,7 +4662,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "EX-03",
@@ -4706,6 +4740,10 @@
         {
           "deck": "coverage-charts",
           "slide": 13
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 55
         }
       ],
       "firstSeen": {
@@ -4714,7 +4752,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "finding": "EX-10",
@@ -4735,6 +4773,10 @@
         {
           "deck": "coverage-charts",
           "slide": 28
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 60
         }
       ],
       "firstSeen": {
@@ -4743,11 +4785,310 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.1"
+        "opf": "0.40.0"
       },
       "issue": null,
       "skill": false,
       "status": "open"
+    },
+    {
+      "id": "kn-rounded-columns",
+      "title": "Columns with rounded tops",
+      "feature": "charts",
+      "sees": "Square tops; the columns, colors and values are right",
+      "workaround": "Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart",
+      "workaroundTried": true,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 41
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": true,
+      "status": "open",
+      "note": "The export writes each rounded column as a picture fill on its point. Keynote draws that fill only when the file also has a label entry for each point: the single-series bars of coverage-charts 42 are rounded."
+    },
+    {
+      "id": "kn-bar-axis-line-at-edge",
+      "title": "Bar chart with a value below zero",
+      "feature": "charts",
+      "sees": "The line beside the names stands at the left edge of the plot, not at zero. The bars start at zero and the values are right",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 42
+        },
+        {
+          "deck": "m-negative-bars",
+          "slide": 1
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open",
+      "note": "Recorded with OPF 0.40.0; earlier rounds did not name it. With `--reader keynote` a chart with rounded or individually colored bars becomes a picture and is right (tried on coverage-charts 42); a plain one, such as m-negative-bars 2, stays live."
+    },
+    {
+      "id": "kn-line-over-stacked-columns",
+      "title": "Line over stacked columns",
+      "feature": "charts",
+      "sees": "The line becomes one more segment on top of each column, on the same axis: the right axis is gone and the columns look taller than their total",
+      "workaround": "Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart",
+      "workaroundTried": true,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 43
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": true,
+      "status": "open"
+    },
+    {
+      "id": "kn-exploded-ring-smaller",
+      "title": "Ring chart with one slice pulled out",
+      "feature": "charts",
+      "sees": "The whole ring is about an eighth smaller. The slices, colors and gap are right",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 44
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open",
+      "note": "The same with `--reader keynote`, which leaves this chart live."
+    },
+    {
+      "id": "kn-label-box",
+      "title": "Chart labels in a filled box",
+      "feature": "charts",
+      "sees": "The box is not drawn, so white label text stands on the slide background and can hardly be read",
+      "workaround": "Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart",
+      "workaroundTried": true,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 46
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 54
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": true,
+      "status": "open"
+    },
+    {
+      "id": "kn-icon-chart",
+      "title": "Icon chart (pictogram)",
+      "feature": "charts",
+      "sees": "Large cut-off pieces of the icon in place of the row of icons; the icons can no longer be counted, and a color per row becomes one color",
+      "workaround": "Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart",
+      "workaroundTried": true,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 47
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 48
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 49
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": true,
+      "status": "open"
+    },
+    {
+      "id": "kn-axis-line-style",
+      "title": "Axis line with its own color and width",
+      "feature": "charts",
+      "sees": "A thin gray line, whatever the color and width are",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 51
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open",
+      "note": "The same with `--reader keynote`, which leaves this chart live."
+    },
+    {
+      "id": "kn-forecast-points",
+      "title": "Forecast points in a chart",
+      "feature": "charts",
+      "sees": "Drawn like the measured ones: a solid line where the preview has dashes, a filled column where it has an outline",
+      "workaround": "Export with `--reader keynote`: Keynote then shows a picture of the preview, and PowerPoint keeps the live chart",
+      "workaroundTried": true,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 52
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 53
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": true,
+      "status": "open"
+    },
+    {
+      "id": "kn-table-cell-margins",
+      "title": "Icon beside the words in a table cell",
+      "feature": "tables",
+      "sees": "The icon lies on the first letters, because Keynote ignores the margin of a single cell. An icon alone in its cell is right",
+      "workaround": "Export with `--reader keynote`: the words then stay clear of the icon",
+      "workaroundTried": true,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "coverage-tables",
+          "slide": 13
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": null,
+      "skill": true,
+      "status": "open"
+    },
+    {
+      "id": "kn-inline-fraction",
+      "title": "Fraction inside a line of text or a list",
+      "feature": "text",
+      "sees": "Drawn at full size, larger than in the preview; in a list it runs into the lines above and below",
+      "workaround": "Put an equation with a fraction in a block of its own",
+      "workaroundTried": true,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "coverage-text",
+          "slide": 43
+        },
+        {
+          "deck": "coverage-text",
+          "slide": 44
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": "OpenPresentation/opf#2042",
+      "skill": true,
+      "status": "open",
+      "note": "On coverage-text 43 the fraction is only larger; on 44 it touches the lines around it, in the normal file and with `--reader keynote`. The file is valid and the drawing is Keynote's, but the export could leave more room or write a smaller fraction: opf#2042."
     }
   ]
 }
