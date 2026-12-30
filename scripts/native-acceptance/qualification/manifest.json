@@ -35,6 +35,10 @@
           "why": "One chart of each classic family Keynote reads differently: stacked area labels (3), stacked lines and direct labels (4), radar with lines (5), doughnut (6), the map written as columns (7), scatter labels (9), an area gap (13), a combo with a secondary axis and a reference line (14), negative bars (15), a one-series highlight (16), a chartex histogram (17) and a legend below a line chart (63); Keynote's copy fails OPF's import (kn-import-missing-value)."
         },
         {
+          "deck": "coverage-chart-lines",
+          "why": "Trendlines Keynote cuts short (11, kn-trendline-forecast) or draws beside the group (12, kn-trendline-grouped), 100% stacked lines it leaves out (1, 2), a stock chart without an opening price (3) and axes in powers of ten."
+        },
+        {
           "deck": "chart-type-sampler",
           "why": "Extended charts that Keynote shows as OPF's picture and Impress cannot draw (kn-extended-chart), and Keynote's own axis scale (kn-automatic-axis-scale)."
         },
@@ -3989,6 +3993,10 @@
           "kind": "chart",
           "known": [
             "kn-stacked-lines",
+            "kn-stock-as-lines",
+            "kn-axis-step",
+            "kn-trendline-forecast",
+            "kn-trendline-grouped",
             "kn-extended-chart"
           ],
           "note": "Written for Keynote (--reader keynote), the charts it draws wrong are pictures."
