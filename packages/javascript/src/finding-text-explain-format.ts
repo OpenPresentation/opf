@@ -213,6 +213,16 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { variables: { amount: { type: "number", value: 1e308, format: "0%" } }, slides: [{ title: "Value {{amount}}" }] },
     { variables: { amount: { type: "number", value: 12.5, format: "#,##0.0" } }, slides: [{ title: "Value {{amount}}" }] },
   ),
+  "opf/variable-formula": ex(
+    "Name variables as `{{id}}`, tables and charts by their `id` and columns by their header text, and check that no formula depends on itself.",
+    { variables: { saved: { type: "number", value: 61500 }, each: { type: "number", formula: "{{saved}} / {{shops}}" } }, slides: [{ title: "{{each}} per store" }] },
+    { variables: { saved: { type: "number", value: 61500 }, stores: { type: "number", value: 15 }, each: { type: "number", formula: "{{saved}} / {{stores}}" } }, slides: [{ title: "{{each}} per store" }] },
+  ),
+  "opf/variable-formula-result": ex(
+    "Check the values the formula reads, or use `if` to say what the slide shows when there is no answer. Write the cells of a total as plain numbers with a column `format`.",
+    { variables: { saved: { type: "number", value: 61500 }, stores: { type: "number", value: 0 }, each: { type: "number", formula: "{{saved}} / {{stores}}" } }, slides: [{ title: "{{each}} per store" }] },
+    { variables: { saved: { type: "number", value: 61500 }, stores: { type: "number", value: 0 }, each: { type: "number", formula: "if({{stores}} = 0, 0, {{saved}} / {{stores}})" } }, slides: [{ title: "{{each}} per store" }] },
+  ),
   "opf/variable-unfilled": ex(
     "Give the variable a `value`, fill the deck before use, or mark the deck as a template with `template: true`. Otherwise the `{{token}}` would show as typed.",
     { variables: { client: { type: "text", label: "Client" } }, slides: [{ title: "Proposal for {{client}}" }] },

@@ -64,6 +64,7 @@ Every object variable may also carry `label` (short form label), `description`, 
 - `required: false` makes a variable optional. An unfilled optional variable resolves to empty text inline, and a field that references it as `var:id` is omitted.
 - `format` (number and date only) is the display pattern used by `{{id}}`.
 - `maxLength`, `maxLines` (a text variable) and `maxItems` (a list variable) say how much room the slot has; see [Limits on a value](#limits-on-a-value).
+- `formula` (a number or text variable) works the value out from other variables; see [Formulas](#formulas).
 - `translations` (a text, list, url, image or date variable) gives the value, or a date's format, in other languages; see [Translations](#translations).
 
 Color variables are unchanged: `"risk": "#B42318"` or `{ "type": "color", "value": "#B42318" }`, referenced as `var:risk` in color fields, resolved at render time by `resolveColorRef`. The only addition is that a color variable can now be filled or overridden like the others.
@@ -78,6 +79,42 @@ A pattern is an optional literal prefix, a numeric part of `#`, `0`, `,` and `.`
 | `$#,##0.00` | `-1234.5` | `-$1,234.50` |
 | `0.#%` | `0.256` | `25.6%` |
 | `#,##0.0M` | `12.34` | `12.3M` |
+
+### Formulas
+
+A number or text variable can be worked out instead of filled in. `formula` stands in place of `value`:
+
+```json
+"variables": {
+  "saved":     { "type": "number", "value": 61500, "format": "$#,##0" },
+  "last":      { "type": "number", "value": 48200 },
+  "stores":    { "type": "number", "value": 15 },
+  "per-store": { "type": "number", "formula": "{{saved}} / {{stores}}", "format": "$#,##0" },
+  "growth":    { "type": "number", "formula": "{{saved}} / {{last}} - 1", "format": "0%;0%" },
+  "direction": { "type": "text", "formula": "if({{growth}} < 0, 'down', 'up')" },
+  "total":     { "type": "number", "formula": "sum('regions', 'Saved')", "format": "$#,##0" }
+}
+```
+
+The slide uses them like any variable: `"{{saved}} saved, {{direction}} {{growth}}"`, or `"var:total"` in a table cell. When a value changes, by hand or with `opf refresh`, everything worked out from it follows. Exports hold the finished text and numbers.
+
+| In a formula | Meaning |
+| --- | --- |
+| `{{id}}` | another number or text variable of the deck, also one with a formula |
+| `12.5`, `'words'` | a number, words (single or double quotes) |
+| `+` `-` `*` `/` `( )` | math, in the usual order |
+| `<` `>` `=` `<=` `>=` `<>` | a comparison, for `if`; words only with `=` and `<>` |
+| `sum('id', 'column')`, `average`, `min`, `max`, `count` | over one column of the table or chart whose block has that `id`, named by its header. Cells are plain numbers, as in a chart; empty cells and the cell that shows this very total are left out |
+| `round(number, decimals)`, `abs(number)` | `decimals` is 0 when left out |
+| `if(comparison, then, otherwise)` | one of two values |
+
+There is nothing else on purpose: no dates, no lookups, nothing that gives another answer tomorrow or on another computer.
+
+- A formula that cannot be right is the error `opf/variable-formula`: a name that does not exist, a circle, a type that does not fit, a `value` beside it.
+- A formula without an answer for the values of now, such as a division by zero, is the warning `opf/variable-formula-result`, and a dash is drawn (a gap in a chart). The same warning says how many cells a total left out because they are not plain numbers (`"$24,000"`): write `24000` and give the column a `format`.
+- A data file never writes over a formula. A column with that name is reported and not used.
+- In a template a formula waits until the values it reads are filled.
+- `format: "0%;0%"` shows a fall without its minus, for a sentence that says "down" already.
 
 ### Date formats
 
@@ -363,7 +400,7 @@ Each is vetoable; the alternative says what changing it would cost.
 ## Limits
 
 - A variable's own `value` is taken literally: a token inside a value (`{{other}}`) is not expanded, so variables do not refer to each other.
-- Variables are not computed: no arithmetic, conditionals or loops. A deck that needs them generates its data upstream.
+- Formulas read numbers and text of the same deck. There are no loops, dates or lookups in them. A deck that needs those generates its data upstream.
 - A variable cannot change structure beyond splicing a list into an array and omitting an optional field. Which slides exist is the author's choice (or `opf fill`'s per-record decks).
 - Variables that point at relative image paths depend on where the filled file is saved.
 - Schema support is not fidelity: the renderer and exporter lay out the resolved deck, so a long substituted value can overflow like any long authored value. Declare [limits](#limits-on-a-value) to be told before it does, and check the filled deck with the usual composition diagnostics.

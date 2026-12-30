@@ -16,6 +16,7 @@
 .opf-automation-body { display: flex; flex-direction: column; gap: 8px; padding: 2px 14px 14px 36px; }
 .opf-automation-body[hidden] { display: none; }
 .opf-automation-input { width: 100%; min-height: 32px; padding: 5px 8px; border: 1px solid var(--opf-ui-border); border-radius: var(--opf-ui-radius); background: var(--opf-ui-bg); color: inherit; font: inherit; }
+.opf-automation-input[data-formula] { font: 400 12px/1.5 var(--opf-ui-mono); }
 .opf-automation-input:focus-visible { outline: 2px solid var(--opf-ui-ring); outline-offset: 1px; }
 .opf-automation-input[aria-invalid="true"] { border-color: var(--opf-ui-danger); }
 .opf-automation-note { color: var(--opf-ui-muted-fg); font-size: 12px; }

@@ -31,6 +31,13 @@ describe("opf fill", () => {
     assert.deepEqual(report.unfilledVariables, ["client", "revenue", "kickoff", "wins"]);
   });
 
+  test("a formula is worked out from the filled values", async () => {
+    const deck = await file("formula.json", JSON.stringify({ template: true, variables: { saved: { type: "number" }, stores: { type: "number" }, each: { type: "number", format: "$#,##0", formula: "{{saved}} / {{stores}}" } }, slides: [{ title: "{{each}} per store" }] }));
+    const result = run(["fill", deck, await file("formula-data.json", JSON.stringify({ saved: 61500, stores: 15 }))]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(JSON.parse(result.stdout).slides[0].title, "$4,100 per store");
+  });
+
   test("fills one JSON object into one deck on stdout", async () => {
     const data = await file("one.json", JSON.stringify({ client: "Globex", revenue: 1250000, kickoff: "2026-10-01", wins: ["Shipped v2", "Won renewal"] }));
     const result = run(["fill", TEMPLATE, data]);

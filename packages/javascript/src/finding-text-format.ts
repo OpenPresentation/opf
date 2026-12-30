@@ -499,6 +499,15 @@ const variableUnknownBuiltin: RuleText = (finding) => {
   return { message, next: close.length ? `did you mean ${code(close[0])}?` : `use one of ${codeList(mentioned.length ? mentioned : BUILTINS.slice(0, 4), 4, "or")}, or declare ${code(id)} under ${code("variables")}.` };
 };
 
+/** The message names the variable and what is wrong with its formula; only the next step is added. */
+const variableFormula: RuleText = (finding) => ({
+  message: finding.message,
+  next: `write it from ${code("{{variables}}")}, numbers, ${code("+ - * /")} and brackets, ${code("sum('table id', 'column')")} or ${code("if({{a}} < {{b}}, 'down', 'up')")}.`,
+});
+const variableFormulaResult: RuleText = (finding) => ({
+  message: finding.message,
+  next: / leaves out /.test(finding.message) ? `write those cells as plain numbers and show the sign with the column's ${code("format")}, such as ${code("$#,##0")}.` : `check the values it reads, or say what to show with ${code("if({{stores}} = 0, 0, {{saved}} / {{stores}})")}.`,
+});
 const variableFormat: RuleText = (finding, _context, helpers) => {
   const id = text(params(finding).id);
   // #1308: commas that would scale the number in Excel; the message says what is drawn.
@@ -1028,6 +1037,8 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/table-highlight-unknown-name": tableHighlightUnknownName,
   "opf/table-color-scale-unknown-column": tableColorScaleUnknownColumn,
   "opf/variable-format": variableFormat,
+  "opf/variable-formula": variableFormula,
+  "opf/variable-formula-result": variableFormulaResult,
   "opf/variable-unfilled": variableUnfilled,
   "opf/run-color-unrecognized": runColorUnrecognized,
   "opf/numbering-start-ignored": numberingStartIgnored,

@@ -63,6 +63,7 @@ await copyFile(new URL('src/chart-form.js', root), new URL('chart-form.js', dist
 await copyFile(new URL('src/chart-style.js', root), new URL('chart-style.js', dist));
 await copyFile(new URL('src/chart-pictogram.js', root), new URL('chart-pictogram.js', dist));
 await copyFile(new URL('src/chart-radial.js', root), new URL('chart-radial.js', dist));
+await copyFile(new URL('src/chart-foreign.js', root), new URL('chart-foreign.js', dist));
 await copyFile(new URL('src/chart-point-series.js', root), new URL('chart-point-series.js', dist));
 await copyFile(new URL('src/chart-pictures.js', root), new URL('chart-pictures.js', dist));
 // opf#509: equations.
