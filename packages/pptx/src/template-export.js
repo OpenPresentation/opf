@@ -81,6 +81,7 @@ export function templatePackage(entries, layouts, design = {}) {
   const dropped = new Set(rootRels.filter(({type, path}) => type === 'slide' && path !== first).map(({id}) => id));
   write(root, read(root).replace(/<p:sldId\b[^>]*\/>/g, tag => (dropped.has(attribute(tag, 'r:id')) ? '' : tag)));
   write(relsOf(root), read(relsOf(root)).replace(/<Relationship\b[^>]*>/g, tag => (dropped.has(attribute(tag, 'Id')) ? '' : tag)));
+  dropPlainLayouts(output, {read, write}, samples.map(({part}) => part));
   orderLayouts({read, write}, samples.map(({part}) => part), Object.keys(output));
   for (const {part} of samples) write(part, read(part).replace(SHAPES, shape => (TEXT_PLACEHOLDER.test(shape) ? shape.replace(/<a:bodyPr\b(?:(?! [lr]Ins=)[^>])*?(?=\/?>)/, '$& lIns="0" rIns="0"') : shape)));
   const app = 'docProps/app.xml';
@@ -137,14 +138,16 @@ function moveToLayout({read, write}, slide, part) {
 const PLACE = /(<a:off x=")(-?\d+)(" y=")(-?\d+)("\s*\/>\s*<a:ext cx=")(\d+)(" cy=")(\d+)(")/;
 const boxOf = shape => { const match = PLACE.exec(shape ?? ''); return match ? {x: Number(match[2]), y: Number(match[4]), w: Number(match[6]), h: Number(match[8])} : undefined; };
 const POINT = 12700, LOGO_GAP = 18 * POINT, TITLE_GAP = 9 * POINT, TITLE_LINES = 2, LINE = 1.2;
+// In a column beside a picture a title gets three lines, at a size that puts about 17 letters on each (0.53 em a letter).
+const COLUMN_LINES = 3, COLUMN_LETTERS = 17, LETTER = 0.53;
 
 // On a slide the logo, the rule and the title know of each other, and the rule follows the title's lines. On a layout each has a fixed
-// place: the title's box starts below the logo, holds two lines, and the rule sits at its edge, so that no title runs through either.
+// place: the title's box starts below the logo, holds two lines (three in a column), and the rule sits at its edge, so that no title runs through either.
 function arrangeTitle(xml, heading) {
   const shapes = [...xml.matchAll(SHAPES)].map(([shape]) => ({shape, box: boxOf(shape), type: attribute(/<p:ph\b[^>]*>/.exec(shape)?.[0], 'type'), open: /<p:ph\b/.test(shape)})).filter(({box}) => box);
   const named = pattern => shapes.find(({shape, open}) => !open && pattern.test(nameOf(shape)));
   const title = shapes.find(({type}) => ['ctrTitle', 'title'].includes(type)), logo = named(/^OPF logo\b/), rule = named(/^OPF title rule\b/);
-  if (!title || (!logo && !rule)) return xml;
+  if (!title) return xml;
   const across = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w, bottom = box => box.y + box.h;
   const was = {...title.box}, box = title.box;
   const picture = shapes.find(({type}) => type === 'pic');
@@ -153,7 +156,9 @@ function arrangeTitle(xml, heading) {
   const limit = (logo && across(logo.box, box) ? bottom(logo.box) + LOGO_GAP : Math.min(box.y, rule?.box.y ?? box.y)) + gap;
   const next = shapes.filter(item => item.open && item !== title && item.type !== 'pic' && item.box.y >= was.y && across(item.box, was)).sort((a, b) => a.box.y - b.box.y)[0];
   const anchor = /<a:bodyPr\b[^>]*\banchor="(\w+)"/.exec(title.shape)?.[1] ?? 't';
-  const size = Number(/<a:lvl1pPr\b[\s\S]*?\bsz="(\d+)"/.exec(title.shape)?.[1] ?? 0) / 100, lines = Math.round(size * LINE * TITLE_LINES * POINT);
+  const drawn = Number(/<a:lvl1pPr\b[\s\S]*?\bsz="(\d+)"/.exec(title.shape)?.[1] ?? 0) / 100, most = Math.floor(box.w / POINT / COLUMN_LETTERS / LETTER);
+  const column = drawn > most, size = column ? most : drawn, lines = Math.round(size * LINE * (column ? COLUMN_LINES : TITLE_LINES) * POINT);
+  if (column) title.shape = title.shape.replace(/(<a:lvl1pPr\b[\s\S]*?\bsz=")\d+/, (_, before) => before + size * 100);
   if (anchor === 't') {
     box.y = Math.max(box.y, limit);
     box.h = Math.max(box.h, lines);
@@ -162,7 +167,7 @@ function arrangeTitle(xml, heading) {
   } else {
     const end = bottom(box);
     // A title in the middle with a line under it stands on that line, as the two do on a slide.
-    const stands = anchor === 'b' || next !== undefined;
+    const stands = anchor === 'b' || (rule && next !== undefined);
     if (stands && anchor !== 'b') title.shape = title.shape.replace(/(<a:bodyPr\b[^>]*\banchor=")\w+/, '$1b');
     if (above && lines) { box.y = Math.round(stands ? end - lines : box.y + (box.h - lines) / 2); box.h = lines; }
     if (box.y < limit) { box.h -= limit - box.y; box.y = limit; }
@@ -172,10 +177,24 @@ function arrangeTitle(xml, heading) {
     line.x = left ? box.x : right ? box.x + box.w - line.w : Math.round(box.x + (box.w - line.w) / 2);
     line.y = above ? box.y - gap : Math.min(bottom(box), next ? next.box.y - line.h : Infinity);
   }
-  // A longer title shrinks to its two lines, as in PowerPoint's own templates.
+  // A longer title shrinks to these lines, as in PowerPoint's own templates.
   title.shape = title.shape.replace(/<a:bodyPr\b([^>]*?)(?:\/>|>[\s\S]*?<\/a:bodyPr>)/, '<a:bodyPr$1><a:normAutofit/></a:bodyPr>');
   const placed = new Map(shapes.map(({shape, box: {x, y, w, h}}) => [nameOf(shape), shape.replace(PLACE, (_, a, _x, b, _y, c, _w, d, _h, e) => `${a}${x}${b}${y}${c}${w}${d}${h}${e}`)]));
   return xml.replace(SHAPES, shape => placed.get(nameOf(shape)) ?? shape);
+}
+
+// Where the design draws something behind the slides of a layout, the exporter writes that layout beside the plain one ("Agenda 2" beside
+// "Agenda"). A template offers the one its slides look like, under the layout's own name.
+function dropPlainLayouts(output, {read, write}, used) {
+  const nameOfLayout = xml => attribute(/<p:cSld\b[^>]*>/.exec(xml)?.[0], 'name'), keyOf = path => { const tag = readLayoutTag(output, path); return tag && `${tag.group}:${tag.id}`; };
+  const drawn = new Map(used.map(path => [keyOf(path), path]).filter(([key]) => key));
+  for (const master of Object.keys(output).filter(path => /^ppt\/slideMasters\/slideMaster\d+\.xml$/.test(path))) {
+    const plain = relationshipsOf(read, master).filter(({type, path}) => type === 'slideLayout' && !used.includes(path) && drawn.has(keyOf(path)));
+    for (const {path} of plain) { const kept = drawn.get(keyOf(path)), name = nameOfLayout(read(path)); write(kept, read(kept).replace(/(<p:cSld\b[^>]*\bname=")[^"]*/, (_, before) => before + name)); }
+    const ids = new Set(plain.map(({id}) => id));
+    write(master, read(master).replace(/<p:sldLayoutId\b[^>]*\/>/g, tag => (ids.has(attribute(tag, 'r:id')) ? '' : tag)));
+    write(relsOf(master), read(relsOf(master)).replace(/<Relationship\b[^>]*>/g, tag => (ids.has(attribute(tag, 'Id')) ? '' : tag)));
+  }
 }
 
 // The layouts in the order of the catalog, which starts with the covers; PowerPoint lists them in this order.

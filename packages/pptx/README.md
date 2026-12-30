@@ -236,6 +236,7 @@ const start = await fromPotx(await readFile("brand.potx"), { catalogs: [gallery]
 - OPF layouts are regions beside and under each other. A layout with placeholders over each other gets the closest arrangement
   (`template-layout-simplified`), a slanted or round picture placeholder becomes a rectangle, and the text sizes of body placeholders are not kept.
 - The logo and the title rule have fixed places on a layout, so the title has room for two lines; PowerPoint shrinks a longer one as you type.
+  In a column, such as beside a cover's picture, the title has three lines at a size that puts about 17 letters on each.
 - `fromPptx` also opens shows (`.ppsx`) and files with macros (`.pptm`). Macros are never run or kept (`macros-left-out`).
 
 ## Import signals
