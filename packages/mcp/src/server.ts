@@ -16,6 +16,7 @@ import { presetAdjustments, presetGeometry } from "@openpresentation/opf/shape-g
 import { fromYaml } from "@openpresentation/opf/yaml";
 import { z } from "zod";
 import { EXAMPLE_FILE_BATCH, isExampleImageData, isLocalImage } from "./example-image-path.js";
+import { PictureSearchError, type PictureSearchResult, type SearchPictures, checkedPictures } from "./picture-search.js";
 import { type ReadPictureFile, fetchPicture, pictureFile, pictureFindings } from "./pictures.js";
 import { createSearch, termsOf } from "./search.js";
 
@@ -131,6 +132,8 @@ export interface OpfMcpOptions {
 	processDecks?: boolean;
 	/** Where `send_feedback` stores feedback. Without it `send_feedback` is not offered. */
 	feedback?: OpfFeedback;
+	/** The search behind `search_pictures`, such as `galleryPictureSearch()` (opf.gallery). Without it `search_pictures` is not offered. */
+	searchPictures?: SearchPictures;
 }
 
 /** A failure the tools report as `{ ok: false, code, error, ... }` with `isError`. */
@@ -411,6 +414,7 @@ Call start_here (with your goal) for a path through the docs, skills, examples a
 To author a deck: write JSON (or YAML or Markdown) and open it with show_deck. The viewer checks it on the user's machine and sends you its findings (each has a rule id, a JSON Pointer path and a message) as context; fix them and call show_deck again. The user can edit the deck in the viewer; their edits come back to you as context. Where the client can save files the viewer exports PowerPoint, PDF and PNG; otherwise the opf CLI makes them on the user's machine.`;
 
 export { type SiteFontsOptions, deckFontFile, siteFontFiles } from "./site-fonts.js";
+export { type FoundPicture, type PictureQuery, PictureSearchError, type PictureSearchResult, type SearchPictures, galleryPictureSearch } from "./picture-search.js";
 export type { ReadPictureFile } from "./pictures.js";
 
 /**
@@ -847,6 +851,65 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 				};
 			}),
 	);
+
+	// Pictures by words. The server holds none: the host hands in the search (options.searchPictures). Offered only with one.
+	if (options.searchPictures) {
+		const search = options.searchPictures;
+		const named = new Set(Object.keys(sources.pictureLibraries?.pictureLibraries ?? {}));
+		const annotations = { ...READ_ONLY, title: "Search the pictures", openWorldHint: true };
+		server.registerTool(
+			"search_pictures",
+			{
+				title: "Search the pictures",
+				description:
+					"Find a free picture for a slide by words: photos, graphics, backgrounds, maps, flags, logos, illustrations and stickers. Each result's `image` is the value to write in `image`, `background`, `logo` or `photo`: the picture's short name where this server registers its library, else the https address of its file. `license`, `use` and `author` say what the picture's license asks for. For an `icon` field, search_icons gives the value to write. The words of the search go to the picture service this server uses.",
+				inputSchema: {
+					query: z.string().trim().min(1).max(200).describe('What the picture shows, such as "team meeting" or "map of france".'),
+					gallery: z.string().max(100).optional().describe("Only this kind: photos, graphics, backgrounds, maps, flags, logos, illustrations, stickers or icons. A kind the service does not have is refused with the list."),
+					library: z.string().max(100).optional().describe("Only this library, such as opf-maps."),
+					shape: z.enum(["wide", "tall", "square"]).optional().describe("Only pictures of this shape."),
+					colors: z.enum(["one", "many"]).optional().describe("one: drawings in a single color. many: the others."),
+					limit: z.number().int().min(1).max(50).optional().describe("At most this many pictures. Default 12."),
+				},
+				outputSchema: {
+					query: z.string(),
+					total: z.number(),
+					returned: z.number(),
+					pictures: z.array(
+						z.object({
+							image: z.string(),
+							name: z.string(),
+							title: z.string(),
+							library: z.string(),
+							gallery: z.string(),
+							shape: z.string().optional(),
+							colors: z.string().optional(),
+							license: z.string(),
+							licenseUrl: z.string().optional(),
+							use: z.string().optional(),
+							author: z.string().optional(),
+							file: z.string(),
+							page: z.string().optional(),
+						}),
+					),
+				},
+				annotations,
+			},
+			({ query, limit, ...filters }) =>
+				respond(async () => {
+					const max = limit ?? 12;
+					let found: PictureSearchResult;
+					try {
+						found = checkedPictures(await search({ query, ...filters, limit: max }));
+					} catch (error) {
+						if (error instanceof PictureSearchError) throw fail(error.message, "unknown-id");
+						throw fail("The picture search did not answer. Try again in a minute.", "picture-search-unavailable");
+					}
+					const pictures = found.pictures.slice(0, max).map((picture) => ({ image: named.has(picture.name.split(":", 1)[0]!) ? picture.name : picture.file, ...picture }));
+					return { query, total: found.total, returned: pictures.length, pictures };
+				}),
+		);
+	}
 
 	// SH-06: the 187 preset shapes of a shape block, searched by name and common words, each with its adjust handles and a small drawing.
 	const shapeGroups = SHAPE_CATEGORIES.map((category) => category.id) as [string, ...string[]];
