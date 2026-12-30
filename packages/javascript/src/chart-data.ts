@@ -431,7 +431,7 @@ function opfLiteral(text: string, before: boolean): string {
 // ---------------------------------------------------------------------------------------------------------------
 // Columns and datasets
 
-function columnName(column: unknown): string | undefined {
+export function columnName(column: unknown): string | undefined {
   if (typeof column === 'string') return column;
   if (record(column) && typeof column.name === 'string') return column.name;
   return undefined;

@@ -82,4 +82,11 @@ const plain = { variables: { risk: '#B42318' }, slides: [{ id: 's', title: 'Use 
 assert.match(slideXml(await toPptx(plain), 1), /Use \{\{braces\}\} freely/);
 assert.equal(digest(await toPptx(plain)), digest(await toPptx(plain, { variables: {} })));
 
+// A formula is worked out before the export: the file holds the finished number as plain text.
+const worked = await toPptx({
+  variables: { saved: { type: 'number', value: 61500 }, stores: { type: 'number', value: 15 }, each: { type: 'number', format: '$#,##0', formula: '{{saved}} / {{stores}}' } },
+  slides: [{ title: '{{each}} per store' }]
+});
+assert.match(slideXml(worked, 1), /\$4,100 per store/);
+
 console.log('Template variables: template plus values exports the same bytes as the hand-written deck; examples, unfilled and invalid inputs behave.');
