@@ -1901,8 +1901,8 @@ function renderScatterChart(c, spec = {}) {
   const xLabelWidth = Math.max(c.width(formatTick(xs.length ? Math.max(...xs) : 1, false, xFormat, xGroup, c.language)), c.width(formatTick(xs.length ? Math.min(...xs) : 0, false, xFormat, xGroup, c.language))) + fontPx;
   const scaleForX = (w) => niceScale(xs.length ? Math.min(...xs) : 0, xs.length ? Math.max(...xs) : 1, chartIntervalsFor(w, xLabelWidth, c.u));
   let xScale = composedScale(c.numericAxes?.category) ?? scaleForX(plot.width);
-  // RR-54: a formatted X axis keeps its end labels inside the chart.
-  if (xFormat !== undefined) ({ x: plot.x, width: plot.width, scale: xScale } = insetForEndLabels(names, plot.x, plot.width, xFormat, w => composedScale(c.numericAxes?.category) ?? scaleForX(w)));
+  // RR-54: a formatted X axis keeps its end labels inside the chart, and one in powers of ten, whose last label is its widest.
+  if (xFormat !== undefined || xScale.log) ({ x: plot.x, width: plot.width, scale: xScale } = insetForEndLabels(names, plot.x, plot.width, xFormat, w => composedScale(c.numericAxes?.category) ?? scaleForX(w), xGroup));
   if (c.plotBox) Object.assign(plot, c.plotBox);
   c.plotArea = plot;
   const xAt = (v) => plot.x + axisFraction(v, xScale) * plot.width;
