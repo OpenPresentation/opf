@@ -5,6 +5,7 @@ import path from 'node:path';
 import {chromium} from 'playwright';
 import {resolvePresentation, toSvg} from './catalog-harness.mjs'; // FA-23: registers the gallery snapshot (the documents name gallery records)
 import {loadFonts} from '../dist/fonts-node.js';
+import {nativeLineRise} from './fixtures/native-rise.mjs';
 const prepared = await loadFonts(), {registry} = prepared,output=path.resolve(process.argv[2]??'artifacts/rich-flow-browser');
 await mkdir(output,{recursive:true});
 const fixtures=[
@@ -24,7 +25,8 @@ try {
     const document={design:{fontScheme:'roboto',align:align},slides:[{composition:{maxFontSize:40.5},text}]},before=structuredClone(document),options={trace:true,...(mode==='measured'?{fonts:{textMeasurement:prepared.textMeasurement}}:{})};
     const bound=resolvePresentation(document,options).slides[0],item=bound.geometry.items.find(item=>item.field==='text'),svg=toSvg(document, 1,options);
     assert.deepEqual(document,before);
-    const actual=await page.evaluate(async({svg,item,mode,align})=>{
+    const rises=item.text.richLines.map(line=>line.fragments.length?nativeLineRise(line):0); // opf#1556: PowerPoint's baseline
+    const actual=await page.evaluate(async({svg,item,mode,align,rises})=>{
       document.querySelector('main').innerHTML=svg;await document.fonts.ready;
       const group=document.querySelector(`g[data-opf-path="${item.path}"]`),nodes=[...group.querySelectorAll('[data-opf-text-start]')],source=item.value.map(run=>typeof run==='string'?run:run.text).join('');
       if(group.dataset.opfRichSpacing!==(mode==='estimated'?'natural':'measured'))throw Error('Wrong spacing mode');
@@ -43,7 +45,7 @@ try {
           if(fragment.run.link&&node.closest('a')?.getAttribute('href')!==fragment.run.link)throw Error('Link changed');
           if(fragment.run.underline&&!computed.textDecorationLine.includes('underline'))throw Error('Underline lost');
           if(fragment.run.strikethrough&&!computed.textDecorationLine.includes('line-through'))throw Error('Strike lost');
-          const placed=item.text.placement?.lines[lineIndex],expectedY=(placed?.baseline??item.box.y+line.baseline)+fragment.baselineShift;
+          const placed=item.text.placement?.lines[lineIndex],expectedY=(placed?.baseline??item.box.y+line.baseline)-rises[lineIndex]+fragment.baselineShift;
           let intrinsicWidth=null;
           if(mode==='measured'){
             const clone=node.cloneNode(true);clone.removeAttribute('textLength');clone.removeAttribute('lengthAdjust');clone.style.visibility='hidden';node.parentNode.append(clone);intrinsicWidth=clone.getComputedTextLength();clone.remove();
@@ -59,7 +61,7 @@ try {
         lines.push({fragments,alignmentDifference});
       }
       if(cursor!==nodes.length)throw Error('Extra source fragments');return {lines};
-    },{svg,item,mode,align});
+    },{svg,item,mode,align,rises});
 
     results.push({mode,align,fixture:index,...actual});
   }

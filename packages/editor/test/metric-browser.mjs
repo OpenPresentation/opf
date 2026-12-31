@@ -6,6 +6,7 @@ import path from 'node:path';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
 import { loadFonts } from '@openpresentation/opf-render/fonts-node';
+import {nativeFirstBaseline} from '@openpresentation/opf-render/fonts';
 
 // Keyboard entry (Enter) selects all text; a pointer press places the caret instead (see test/click-entry-browser.mjs).
 const enter=async locator=>{await locator.focus();await locator.page().keyboard.press('Enter');};
@@ -95,7 +96,7 @@ try {
         if(origin.exact)assert.equal(origin.exact,factor===1?'end':'middle');
         assert.equal(origin.anchor,edge?(factor===1?'end':'middle'):'start');
         assert.ok(Math.abs(origin.x-(part.linePositions[i].x+(edge?line.width*factor:0)))<=.00051,'SVG serializes accepted positions to three decimal places');
-        assert.ok(Math.abs(origin.baseline-part.linePositions[i].baseline)<=.00051,'SVG serializes accepted positions to three decimal places');
+        assert.ok(Math.abs(origin.baseline-(part.linePositions[i].baseline-part.fit.fontSize*(1-nativeFirstBaseline([part.style.sourceFontFamily??part.style.fontFace?.family??part.style.fontFamily]))))<=.00051,'SVG serializes accepted positions to three decimal places');
       }
       await edit(part.path);assert.deepEqual(await presentation(),deck);
       assert.equal(await page.evaluate(()=>editor.canUndo),false,'Opening any metric field must preserve source and scalar types');

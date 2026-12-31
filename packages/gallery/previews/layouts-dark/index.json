@@ -6,12 +6,12 @@
     {
       "id": "cover",
       "file": "cover.svg",
-      "bytes": 24860
+      "bytes": 24861
     },
     {
       "id": "cover-top",
       "file": "cover-top.svg",
-      "bytes": 27571
+      "bytes": 27576
     },
     {
       "id": "cover-middle",
@@ -31,7 +31,7 @@
     {
       "id": "section-centered",
       "file": "section-centered.svg",
-      "bytes": 918
+      "bytes": 919
     },
     {
       "id": "section-picture",
@@ -41,12 +41,12 @@
     {
       "id": "agenda",
       "file": "agenda.svg",
-      "bytes": 2632
+      "bytes": 2634
     },
     {
       "id": "agenda-beside",
       "file": "agenda-beside.svg",
-      "bytes": 44849
+      "bytes": 44851
     },
     {
       "id": "statement",
@@ -61,107 +61,107 @@
     {
       "id": "text",
       "file": "text.svg",
-      "bytes": 4449
+      "bytes": 4451
     },
     {
       "id": "list",
       "file": "list.svg",
-      "bytes": 5795
+      "bytes": 5801
     },
     {
       "id": "list-beside",
       "file": "list-beside.svg",
-      "bytes": 2708
+      "bytes": 2710
     },
     {
       "id": "quote",
       "file": "quote.svg",
-      "bytes": 1659
+      "bytes": 1658
     },
     {
       "id": "two-column",
       "file": "two-column.svg",
-      "bytes": 2615
+      "bytes": 2617
     },
     {
       "id": "three-column",
       "file": "three-column.svg",
-      "bytes": 3403
+      "bytes": 3405
     },
     {
       "id": "pillars",
       "file": "pillars.svg",
-      "bytes": 6264
+      "bytes": 6259
     },
     {
       "id": "comparison",
       "file": "comparison.svg",
-      "bytes": 2590
+      "bytes": 2591
     },
     {
       "id": "board",
       "file": "board.svg",
-      "bytes": 7209
+      "bytes": 7221
     },
     {
       "id": "process",
       "file": "process.svg",
-      "bytes": 3759
+      "bytes": 3761
     },
     {
       "id": "timeline",
       "file": "timeline.svg",
-      "bytes": 4233
+      "bytes": 4234
     },
     {
       "id": "faq",
       "file": "faq.svg",
-      "bytes": 2866
+      "bytes": 2876
     },
     {
       "id": "pyramid",
       "file": "pyramid.svg",
-      "bytes": 2178
+      "bytes": 2180
     },
     {
       "id": "inverted-pyramid",
       "file": "inverted-pyramid.svg",
-      "bytes": 2190
+      "bytes": 2191
     },
     {
       "id": "matrix",
       "file": "matrix.svg",
-      "bytes": 3154
+      "bytes": 3171
     },
     {
       "id": "cycle",
       "file": "cycle.svg",
-      "bytes": 2751
+      "bytes": 2754
     },
     {
       "id": "chevrons",
       "file": "chevrons.svg",
-      "bytes": 2323
+      "bytes": 2325
     },
     {
       "id": "vertical-process",
       "file": "vertical-process.svg",
-      "bytes": 2380
+      "bytes": 2386
     },
     {
       "id": "org-chart",
       "file": "org-chart.svg",
-      "bytes": 2705
+      "bytes": 2707
     },
     {
       "id": "hierarchy",
       "file": "hierarchy.svg",
-      "bytes": 4378
+      "bytes": 4380
     },
     {
       "id": "venn",
       "file": "venn.svg",
-      "bytes": 2010
+      "bytes": 2011
     },
     {
       "id": "stairs",
@@ -176,92 +176,92 @@
     {
       "id": "nested-circles",
       "file": "nested-circles.svg",
-      "bytes": 3137
+      "bytes": 3139
     },
     {
       "id": "linked-rings",
       "file": "linked-rings.svg",
-      "bytes": 2127
+      "bytes": 2129
     },
     {
       "id": "converging",
       "file": "converging.svg",
-      "bytes": 2440
+      "bytes": 2442
     },
     {
       "id": "honeycomb",
       "file": "honeycomb.svg",
-      "bytes": 3579
+      "bytes": 3581
     },
     {
       "id": "path",
       "file": "path.svg",
-      "bytes": 4065
+      "bytes": 4067
     },
     {
       "id": "funnel",
       "file": "funnel.svg",
-      "bytes": 2213
+      "bytes": 2215
     },
     {
       "id": "metrics",
       "file": "metrics.svg",
-      "bytes": 3441
+      "bytes": 3440
     },
     {
       "id": "metrics-beside",
       "file": "metrics-beside.svg",
-      "bytes": 4218
+      "bytes": 4217
     },
     {
       "id": "numbers",
       "file": "numbers.svg",
-      "bytes": 4334
+      "bytes": 4331
     },
     {
       "id": "scorecard",
       "file": "scorecard.svg",
-      "bytes": 4283
+      "bytes": 4285
     },
     {
       "id": "image",
       "file": "image.svg",
-      "bytes": 43212
+      "bytes": 43214
     },
     {
       "id": "image-beside",
       "file": "image-beside.svg",
-      "bytes": 33966
+      "bytes": 33964
     },
     {
       "id": "gallery",
       "file": "gallery.svg",
-      "bytes": 60697
+      "bytes": 60702
     },
     {
       "id": "chart",
       "file": "chart.svg",
-      "bytes": 5568
+      "bytes": 5569
     },
     {
       "id": "chart-beside",
       "file": "chart-beside.svg",
-      "bytes": 4922
+      "bytes": 4924
     },
     {
       "id": "chart-under-title",
       "file": "chart-under-title.svg",
-      "bytes": 5670
+      "bytes": 5676
     },
     {
       "id": "table",
       "file": "table.svg",
-      "bytes": 8266
+      "bytes": 8268
     },
     {
       "id": "table-beside",
       "file": "table-beside.svg",
-      "bytes": 7013
+      "bytes": 7015
     },
     {
       "id": "code",
@@ -271,27 +271,27 @@
     {
       "id": "hero",
       "file": "hero.svg",
-      "bytes": 30125
+      "bytes": 30131
     },
     {
       "id": "dashboard",
       "file": "dashboard.svg",
-      "bytes": 10895
+      "bytes": 10894
     },
     {
       "id": "tiles",
       "file": "tiles.svg",
-      "bytes": 4471
+      "bytes": 4473
     },
     {
       "id": "team",
       "file": "team.svg",
-      "bytes": 4233
+      "bytes": 4244
     },
     {
       "id": "logos",
       "file": "logos.svg",
-      "bytes": 3335
+      "bytes": 3337
     }
   ]
 }
