@@ -6926,7 +6926,7 @@
       "required": ["value"],
       "description": "One explicit reference on the chart's numeric value axis. Labels and titles never select its value, units or placement. A reference at a category is not expressible yet; 'axis' is reserved for it. Ranges of the value axis are the chart's 'bands'.",
       "properties": {
-        "value": { "$ref": "#/$defs/FiniteNumber", "description": "Finite value in the associated data-axis units. With format 0%, 0.25 means 25%; 25 means 2500%. Every reference expands automatic bounds when needed." },
+        "value": { "$ref": "#/$defs/FiniteNumber", "description": "Finite value in the associated data-axis units. With format 0%, 0.25 means 25%; 25 means 2500%. On a stacked chart it is a total of the stack; on a 100% stacked chart a share as a fraction, so 0.5 is the 50% line. Every reference expands automatic bounds when needed." },
         "axis": { "type": "string", "enum": ["value", "secondary"], "default": "value", "description": "Secondary requires a combo chart with an actual secondary line series." },
         "label": {
           "oneOf": [
@@ -6999,7 +6999,7 @@
         "referenceLines": {
           "type": "array",
           "items": { "$ref": "#/$defs/ChartReferenceLine" },
-          "description": "Explicit numeric references on the chart's value axis, supported on the chart types with one value axis for every series: column, bar, line, line-with-markers, area and combo. A non-empty list on any other type (the stacked and 100% stacked types among them) is the error opf/chart-reference-unsupported-type, located at referenceLines, so a reference is never dropped silently. Absent or [] means none. Authored order, duplicates and values equal to data are preserved. Vertical charts with two or more categories span first-to-last category centers; bars/single-category charts span the full plot. Titles/subtitles never create references or period bands."
+          "description": "Explicit numeric references on the chart's value axis, supported on the chart types with one value axis for every series: column, bar, line, area (and their stacked and 100% stacked forms) and combo. A non-empty list on any other type is the error opf/chart-reference-unsupported-type, located at referenceLines, so a reference is never dropped silently. Absent or [] means none. Authored order, duplicates and values equal to data are preserved. Vertical charts with two or more categories span first-to-last category centers; bars/single-category charts span the full plot. Titles/subtitles never create references or period bands."
         },
         "quadrants": { "$ref": "#/$defs/ChartQuadrants", "description": "Two lines that divide a scatter or bubble chart into four named fields. On any other type it is ignored with a 'chart-option-adapted' warning." },
         "comparisons": {

@@ -383,7 +383,7 @@ const chartReferenceUnsupportedType: RuleText = (finding) => {
   const type = match(finding.message, /a '(.+?)' chart has none/)?.[1];
   return {
     message: type ? `A ${code(type)} chart cannot draw reference lines: it has no single value axis.` : "This chart type cannot draw reference lines: it has no single value axis.",
-    next: "remove `referenceLines`, or use a column, bar, line, line-with-markers, area or combo chart.",
+    next: "remove `referenceLines`, or use a column, bar, line, area or combo chart (stacked ones too).",
   };
 };
 

@@ -142,10 +142,18 @@ function drawLabel(c, text, rect, path, fill, weight = 400, outside = false) {
   placeLabel(c, text, rect, path, fill, weight);
 }
 
+// opf#1276: a label inside its mark that no place in the mark keeps off a reference line waits for the lines and stands over them on a plate of
+// the mark's color, as PowerPoint draws a filled data label over every series.
+function drawOverLines(c, text, rect, path, fill, weight, plate) {
+  if (!c.referenceLines?.length || !text) return false;
+  (c.crossedLabels ??= []).push({ text, rect, path, fill, weight, plate });
+  return true;
+}
+
 /** The labels held back because a reference line crosses them, over the drawn lines, each on a plate of the chart's surface. */
 export function drawCrossedLabels(c) {
-  for (const { text, rect, path, fill, weight } of c.crossedLabels ?? []) {
-    if (!c.labelStyle?.chip) c.mark("rect", { ...rect, fill: c.surface }, path);
+  for (const { text, rect, path, fill, weight, plate } of c.crossedLabels ?? []) {
+    if (!c.labelStyle?.chip) c.mark("rect", { ...rect, fill: plate ?? c.surface }, path);
     placeLabel(c, text, rect, path, fill, weight);
   }
   c.crossedLabels = undefined;
@@ -161,7 +169,7 @@ export function labelFill(c, position, fill) {
  * A label on a bar or column. `rect` is the mark, `direction` the way the bar grows from its base
  * ("up", "down", "right" or "left"), so inside-end and outside-end follow the sign of the value.
  */
-export function drawBarLabel(c, text, rect, direction, path, fill, weight = 400, position = c.dataLabels.position ?? "center") {
+export function drawBarLabel(c, text, rect, direction, path, fill, weight = 400, position = c.dataLabels.position ?? "center", place) {
   const { width, height } = labelSize(c, text);
   let x, y;
   const vertical = direction === "up" || direction === "down";
@@ -184,6 +192,10 @@ export function drawBarLabel(c, text, rect, direction, path, fill, weight = 400,
     else if (position === "inside-base") x = sign < 0 ? baseEdge - width : baseEdge;
     else x = centerX;
   }
+  // opf#2092: a label core moved off a line, or one on a plate of its bar's color.
+  if (place?.dx) x += place.dx;
+  if (place?.dy) y += place.dy;
+  if (place?.plate && drawOverLines(c, text, { x, y, width, height }, path, labelFill(c, position, fill), weight, fill)) return;
   drawLabel(c, text, { x, y, width, height }, path, labelFill(c, position, fill), weight, position === "outside-end");
 }
 
@@ -220,7 +232,7 @@ function pointLabelRect(c, { width, height }, [px, py], position, gap, markRadiu
 }
 
 /** A label beside a point mark (line and scatter): above, below, left, right or centered on it. `position` overrides the chart's (a combo chart's line series). */
-export function drawPointLabel(c, text, point, path, position = c.dataLabels.position ?? "above", markRadius = 3 * c.pt, color = c.labelColor, plate = false) {
+export function drawPointLabel(c, text, point, path, position = c.dataLabels.position ?? "above", markRadius = 3 * c.pt, color = c.labelColor, plate = false, place) {
   if (!text) return;
   let { width, height } = labelSize(c, text);
   // A label wider than the whole chart is set on as many lines as it needs.
@@ -231,14 +243,18 @@ export function drawPointLabel(c, text, point, path, position = c.dataLabels.pos
     height = labelLine(c) * lines.length;
   }
   // 0.38: a bubble's label stands off the bubble's edge (`markRadius` is the bubble's radius); every other point marker is 3 pt.
-  const [x, y] = pointLabelRect(c, { width, height }, point, position, markRadius + c.fontPx * 0.25, markRadius);
+  let [x, y] = pointLabelRect(c, { width, height }, point, position, markRadius + c.fontPx * 0.25, markRadius);
+  // opf#2092: a label core moved further off a line the chart draws.
+  if (place?.dx) x += place.dx;
+  if (place?.dy) y += place.dy;
   if (plate && !c.labelStyle?.chip) c.mark("rect", { x, y, width, height, fill: c.surface }, path);
   drawLabel(c, text, { x, y, width, height }, path, color, 400, position !== "center");
 }
 
 /** A label at the middle of an area (or any mark with no position choice), centered on (x, y). */
-export function drawCenteredLabel(c, text, x, y, path, fill) {
+export function drawCenteredLabel(c, text, x, y, path, fill, place) {
   const { width, height } = labelSize(c, text);
+  if (place?.plate && drawOverLines(c, text, { x: x - width / 2, y: y - height / 2, width, height }, path, fill ? labelFill(c, "center", fill) : c.labelColor, 400, fill)) return;
   drawLabel(c, text, { x: x - width / 2, y: y - height / 2, width, height }, path, fill ? labelFill(c, "center", fill) : c.labelColor);
 }
 
