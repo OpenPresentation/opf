@@ -2,10 +2,10 @@
   "deck": "technical/rows-chart.opf.json",
   "entries": {
     "technical/rows-chart.opf.json#0": {
-      "sha256": "bd3f3ce092bc9debd74cf23e025063ee45df2c7c69c82e7d1ff1bda3a191d780"
+      "sha256": "5fb2507b0239f34c613d04109fb5bd208b296bf2965b2e9df776d328e5c49b14"
     },
     "technical/rows-chart.opf.json#1": {
-      "sha256": "661c7a547dc4c10b9616e50097d5951a68fede04e7f1d636f9f4801b75d48d91"
+      "sha256": "2fe1737e28349780fe137670cf11b64291f77909bbb11e2901f7e25e98989657"
     }
   }
 }

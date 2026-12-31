@@ -2,28 +2,28 @@
   "deck": "generated/presentation-types/product-launch-narrative.opf.json",
   "entries": {
     "generated/presentation-types/product-launch-narrative.opf.json#0": {
-      "sha256": "1fce6c44703bcd2d3ba34bc707fa5100a188cd05b865a046018659a1d664b0a8"
+      "sha256": "de6eeaf194281366eaaa8e22885f9bd79b6f9d68b59f9375a4f90999edf18562"
     },
     "generated/presentation-types/product-launch-narrative.opf.json#1": {
-      "sha256": "6039f94fc5ccde58b7d6da7b1be1d54946640e9937a5f04965e0030eae1e6be4"
+      "sha256": "d7b1bea17114e0d0c5d4c12c92f1cab5cf2f7727809e070d5a5611125889ad8e"
     },
     "generated/presentation-types/product-launch-narrative.opf.json#2": {
-      "sha256": "d44039702908070a8c75d47be18f66e7c7ce907db8b56c1a169a343a8260d168"
+      "sha256": "a4c03904f75f2f1da073a23f03e1e1bd6c60c03e1298b823dee49e04912f1647"
     },
     "generated/presentation-types/product-launch-narrative.opf.json#3": {
-      "sha256": "32bd27d467a9e1386308482db1a30f847308ae9fb4f8fff61e0df2bda4a9af61"
+      "sha256": "c1c868bbb2f020e5cccbfb923872cf6719ff7c40ef9f800a18b35b6dad8ed6ae"
     },
     "generated/presentation-types/product-launch-narrative.opf.json#4": {
-      "sha256": "bd07398f3a8da061a4c4efc66ada1963171c8f2e155c194e60ae8bd14a9cf69a"
+      "sha256": "aac466dc6593977f636c76f9f4bc8755298da27aa41a6ceaed1119040bb9d1ed"
     },
     "generated/presentation-types/product-launch-narrative.opf.json#5": {
-      "sha256": "2ab9c93d76c7849b5c245f322ecc7a3164d842b132eb70de0c728311a8ae28d2"
+      "sha256": "f20ef24f4eb713756f9870c54717df57e89fa27efd2986a163aa2bc3fcc23a32"
     },
     "generated/presentation-types/product-launch-narrative.opf.json#6": {
-      "sha256": "5969ea0edd5cfb4cab3203647023b37db1fb307d865f5fb6bf45b35f996713a2"
+      "sha256": "a215f4d1f7e8d1923cc0f904575a00ca2bf443c36085b95a9971a76eb30fae9c"
     },
     "generated/presentation-types/product-launch-narrative.opf.json#7": {
-      "sha256": "9392ee387d8ae5124f158ad68fa2fb3870bf210f218f25e6e0dbbf36fb54c7f2"
+      "sha256": "e60444a7e31b83c44ef343384c4dc10c99db81cf2d2414c54348011ae044352c"
     }
   }
 }

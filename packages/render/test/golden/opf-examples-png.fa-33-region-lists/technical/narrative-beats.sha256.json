@@ -2,10 +2,10 @@
   "deck": "technical/narrative-beats.opf.json",
   "entries": {
     "technical/narrative-beats.opf.json#0": {
-      "sha256": "df5198cd4e2e1a4b3cb89af606a6ab24b918027d38885357a1d9bda1c953ccad"
+      "sha256": "7efd946269e28df96c8684b9118c1eb5d5c0f3567c27f49a6f5b09d7b1d083ad"
     },
     "technical/narrative-beats.opf.json#1": {
-      "sha256": "b855d862311c0b7fda837052af80cdb41017af536e059b62f39a9b1632258719"
+      "sha256": "c57505b6049d22539e5e08de973386e374e527a2a47c2b724101f0c6932016a7"
     }
   }
 }

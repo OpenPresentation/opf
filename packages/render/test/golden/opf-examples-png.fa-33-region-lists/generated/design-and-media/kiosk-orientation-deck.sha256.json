@@ -2,28 +2,28 @@
   "deck": "generated/design-and-media/kiosk-orientation-deck.opf.json",
   "entries": {
     "generated/design-and-media/kiosk-orientation-deck.opf.json#0": {
-      "sha256": "64726141e21e27d807e787f80cc94e6965ac4278dfd8892643e2ca6827747c1e"
+      "sha256": "03fb2eec9408bcc817cb059c82c312ec062e2f0d2c3a1432ddecc247a68dd094"
     },
     "generated/design-and-media/kiosk-orientation-deck.opf.json#1": {
-      "sha256": "6f3c5daba488aad079031da190d15ea672028e95ae9a96f30c46ee5f8dca5eb7"
+      "sha256": "fc12e7fce0d0adb312f373b8a843506cc496b0873c2d38132c8eb9912481d7ed"
     },
     "generated/design-and-media/kiosk-orientation-deck.opf.json#2": {
-      "sha256": "d4e758344547d7d17d3a1a135ebe9e61564550a83d21b2195aa18d6aa7ba6fa5"
+      "sha256": "795313a292664e713cc84c01cee9429c2cd7a45cd65c96e4b08659df4882e63c"
     },
     "generated/design-and-media/kiosk-orientation-deck.opf.json#3": {
-      "sha256": "e52e2752f78f975d1ee2255a4b110ed4c7e6de22131541f8b16ad9523e6f49e4"
+      "sha256": "5f733863960d32772af00f9d21451182a0926885a58a3c8072ffc7634e883f46"
     },
     "generated/design-and-media/kiosk-orientation-deck.opf.json#4": {
-      "sha256": "23c381d492477d4c45d12a7e213e7dbfec45d1c2aa744265179e50c3dd7b4409"
+      "sha256": "2615ce899971b68b9a42fac561d53aa8e292e5a115753db3b5332fd6ff1de869"
     },
     "generated/design-and-media/kiosk-orientation-deck.opf.json#5": {
-      "sha256": "11435f6473369f5fc9555aa18222ee48e962f00f12af5679f20987542a6bd9b7"
+      "sha256": "8affa913dc88c8cb1cfa5c8c1baab4491c2ef20dab189dac72124a36ea9c1d92"
     },
     "generated/design-and-media/kiosk-orientation-deck.opf.json#6": {
-      "sha256": "37072e26e3d6108e6a5ead8b300d58016495281e5c36fdbb163a4ced2f57578f"
+      "sha256": "eab541f96cded51b3eabaf1efb33592d4d216dfa61cc3b44adf7b9045f5de01c"
     },
     "generated/design-and-media/kiosk-orientation-deck.opf.json#7": {
-      "sha256": "52e87ceb798876fd45bfefe79ef46c828fab070f21d4ceff8741cd64c9a0fd11"
+      "sha256": "7f0764a86f48728b3b17d6a752646faf0bdf5b07934a38c9d5fb624e77044b14"
     }
   }
 }

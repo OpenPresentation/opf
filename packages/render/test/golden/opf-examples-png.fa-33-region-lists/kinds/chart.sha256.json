@@ -2,13 +2,13 @@
   "deck": "kinds/chart.opf.json",
   "entries": {
     "kinds/chart.opf.json#0": {
-      "sha256": "0e0dd95546f793a0adf2fa066080df06cf2a36de8257168d744c3c661b680337"
+      "sha256": "ce14deba75e5ad8869a688097c5de494a9c1444d87592ef1540430ba9505ab5a"
     },
     "kinds/chart.opf.json#1": {
-      "sha256": "1d641b4fab3c46b010d5fcdf34dcd6be4ab915ea00c55952b3ec58c26abc2dce"
+      "sha256": "3d5ab77bec443b78787da2eb823d19be8e661d78dfec5835ee5c4ee01b607b36"
     },
     "kinds/chart.opf.json#2": {
-      "sha256": "ca3dccc8423db47ba2e79b12ed982b49db21367e5156d692eb470f6f8367751c"
+      "sha256": "013bdddb91a2cb8eabc37d0d684b469b857a374143c4f2c48a30ce15868c5c5f"
     }
   }
 }

@@ -2,16 +2,16 @@
   "deck": "technical/chart-colors-as-written.opf.json",
   "entries": {
     "technical/chart-colors-as-written.opf.json#0": {
-      "sha256": "3fbc29668a8c5abe370bfc0db34c9c7ec2232af7d7cac8c5e5d09a6dd8a48b0c"
+      "sha256": "0be81ff680b245d5a14ae557cf0e7fffa61f6b12dedf8a48cf12936d41067169"
     },
     "technical/chart-colors-as-written.opf.json#1": {
-      "sha256": "eb4f56c6e50b6120a04f75f0de1cf6be7a72c89709ebbd7aa6625d33917b9d2c"
+      "sha256": "36667b315e6663dc3f053a35630f45340889e549ac3762763d2c9a50071f16ab"
     },
     "technical/chart-colors-as-written.opf.json#2": {
-      "sha256": "b23bcf64933a411a6b7af11114f7cb8cc765fb77f92724f5e1a400d7ddd17454"
+      "sha256": "23df646f321319afacf17b74172823acd5a3ba8c0f08741ca10761916ec76875"
     },
     "technical/chart-colors-as-written.opf.json#3": {
-      "sha256": "0b0967dd5bdc21853ac72bed2f8f27dc4bf32e28c9b1df939a57ace2524ab6cb"
+      "sha256": "5e35c5697d8944b8d0e7d6d57661388be7a59c1baaf801dcae1dcfdda21338c0"
     }
   }
 }

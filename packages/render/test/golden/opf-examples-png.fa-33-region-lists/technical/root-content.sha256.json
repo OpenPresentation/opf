@@ -2,13 +2,13 @@
   "deck": "technical/root-content.opf.json",
   "entries": {
     "technical/root-content.opf.json#0": {
-      "sha256": "31ae3892abf7a31bb902e0b5bccf49cae137965f53e2c2ead565874cfa08aac4"
+      "sha256": "ce19f4395ed39b1aad07b900fc051259a7d3fe95a28aafd364bbacb3a1f1cb35"
     },
     "technical/root-content.opf.json#1": {
-      "sha256": "2e06488f553a8d4daa1ca534e326e4e5338349fc2028a69a7d6aab92425f66c9"
+      "sha256": "f4b29ec411e41880297142bd01cdbfe8529d2f2c726dfe2d5234c4d7cec80643"
     },
     "technical/root-content.opf.json#2": {
-      "sha256": "7e3b2faf3a41aa3e76ffc9f66abb9c5918f80eb77c729bd82fcf42fae91560c4"
+      "sha256": "04c85d46842d7a89ea3830a82253a3c14e0c574fabd2473522c9c5f9660bb932"
     }
   }
 }

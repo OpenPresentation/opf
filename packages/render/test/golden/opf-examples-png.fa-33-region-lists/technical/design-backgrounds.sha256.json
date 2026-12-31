@@ -2,19 +2,19 @@
   "deck": "technical/design-backgrounds.opf.json",
   "entries": {
     "technical/design-backgrounds.opf.json#0": {
-      "sha256": "72ed52eda1e69659efbc0d966de4d3387dd26e5893ea8755a3e4ea9dc0fa2acc"
+      "sha256": "4270f665aa13fc8afa1e395bfbd7c883e3af05d845501c800153d6ebb32e1fd6"
     },
     "technical/design-backgrounds.opf.json#1": {
-      "sha256": "e27958d3b136185fa92aa9d13fc9ea3695eefdd7da654cdeb3732b19d7eb36df"
+      "sha256": "544ca97162b94a8a5c0f7b8ad910fbd27647b219e2c0275a9fe92e1680418b40"
     },
     "technical/design-backgrounds.opf.json#2": {
-      "sha256": "16a6163378277ec0e4be143c1620773824f094458df86594cc11a78565902ae3"
+      "sha256": "40b87f155db498883e6a2553c338afa71230d39420255a06fa34cedfb30be38a"
     },
     "technical/design-backgrounds.opf.json#3": {
-      "sha256": "bcadd16a2d3009089bebf8f90ea34d0957e84ff488a6dcba086eb61d564e1d62"
+      "sha256": "cf42e821a6edb48f7bb7a528987a75abda77acc19b6cc1fa7f0602779ccf188f"
     },
     "technical/design-backgrounds.opf.json#4": {
-      "sha256": "178c13ba8d8baaa819620293f419c9314e803dbffd207d93da4671e264b72e64"
+      "sha256": "9f0f231cf5d4ea2e19e4a487db182338c71423cefb252dd22a8b446c40811951"
     }
   }
 }

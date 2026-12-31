@@ -2,16 +2,16 @@
   "deck": "technical/decoration.opf.json",
   "entries": {
     "technical/decoration.opf.json#0": {
-      "sha256": "e8aa06eca21cfda7e7360dd00a348d68f7c86cd46cbbe26fc627271169327646"
+      "sha256": "76c84866ce3edbda07c75e18d71854ab038dd7033d4dac8aaf4211df1449a504"
     },
     "technical/decoration.opf.json#1": {
-      "sha256": "58faa728f7e79fa6ffac70226d70d15388b70b63e79ef7c8e9568896d900e0b7"
+      "sha256": "2bf01610e72ea76cc773350299e8eda65af22e624261f4cfd7411bb3af10b479"
     },
     "technical/decoration.opf.json#2": {
-      "sha256": "2c009622b2526f3825f0fa58b5ac4e7be5f8deab1d8e88cb87414d9630bf30b7"
+      "sha256": "db01099e2964cb8610be30b3c68289e67f337fb8dc85ecdb4421fd573be2f904"
     },
     "technical/decoration.opf.json#3": {
-      "sha256": "ddad457803fe551facca291d1ab145d7b539b5236134e3f66ea7d541a626dabe"
+      "sha256": "5996b51d7d8376f1f0a5dc0b64c7d481408b2b8b8ccccacb923e3abdba7daacb"
     }
   }
 }

@@ -2,34 +2,34 @@
   "deck": "gallery/presentation-types/manager-training-deck.opf.json",
   "entries": {
     "gallery/presentation-types/manager-training-deck.opf.json#0": {
-      "sha256": "85edf23b5d1bec5151d7a2f79545b7ea3852d339a027331bf065e6f390dd0b15"
+      "sha256": "762a62ca287437ee7cd22dcea8bc0c24062a2b559ddf518702e933bd2b796e59"
     },
     "gallery/presentation-types/manager-training-deck.opf.json#1": {
-      "sha256": "daa6c656c3541abf212c5be62526c6abdea9220be3f748ea89a5783d6c59be7b"
+      "sha256": "2443c980e803f50b0c6a31466cd51d7c3332814591dce14a308d43bb25d279d3"
     },
     "gallery/presentation-types/manager-training-deck.opf.json#2": {
-      "sha256": "ecca63c625fb22ad212da81d90387f65fec8ab51d5ab4917a49eb3d890fbfd37"
+      "sha256": "f5b0cecbf7113e71357419f47b9843f9dcfd45d3896dad42535fa2c92dffce97"
     },
     "gallery/presentation-types/manager-training-deck.opf.json#3": {
-      "sha256": "988fabc03fc916b4223a8eded24a1cd90da12a1e983e8d27e38bb4f17ce954a3"
+      "sha256": "97af4615e787342c3c3d91d041aaf764e1066fefe6f933e47d750981af293400"
     },
     "gallery/presentation-types/manager-training-deck.opf.json#4": {
-      "sha256": "510142277da6677ef90c63a6ab15afe7922cc9dc47a442f273c7b747161667b2"
+      "sha256": "98694e9bc06edc8681c8140cd2e5bdbd1595807bc442ac512dd72f5b639e1e30"
     },
     "gallery/presentation-types/manager-training-deck.opf.json#5": {
-      "sha256": "769eec6e881c8cf4a351e4e3826ab2818381d0983843a4eae99574f568b1011f"
+      "sha256": "193f4759649ad3962bd7b84d586c6bbface78f2be5086df0ce858d6202035c08"
     },
     "gallery/presentation-types/manager-training-deck.opf.json#6": {
-      "sha256": "c7befdb06466ca3b4354c71e88bf50eef42b222ae10577f7b7842e72c637fd58"
+      "sha256": "123dbd402ca321ffd254457c52c08b43ae095c48ddb4165a389b38caf62eee85"
     },
     "gallery/presentation-types/manager-training-deck.opf.json#7": {
-      "sha256": "524a2494806cfb66a10c0da6611cbbde34c35b9fafcc1bcd03270e516ecc0fb5"
+      "sha256": "443c9fd901ba765625e56385bf43de4626bb65ee17938ca7202543fd287d3a2a"
     },
     "gallery/presentation-types/manager-training-deck.opf.json#8": {
-      "sha256": "16179846d46e138085ff8a69aca2cdd1c8b00c9345f847323cb73142341ba35b"
+      "sha256": "fbe5c004e3d1302f533ff6475e826760697114977d20245fb6910bf6e5bed434"
     },
     "gallery/presentation-types/manager-training-deck.opf.json#9": {
-      "sha256": "5caefd0ce9bab52a5e02938089d78aa7f438aa3c80d3238e915e4b7ac2601af0"
+      "sha256": "097b1ca01473e382aa3c64d8abc5c74e8a55cc5e04ade7f374ed74d7b302779c"
     }
   }
 }

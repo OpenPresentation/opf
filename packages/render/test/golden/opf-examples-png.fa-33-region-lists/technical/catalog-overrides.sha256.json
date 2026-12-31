@@ -2,13 +2,13 @@
   "deck": "technical/catalog-overrides.opf.json",
   "entries": {
     "technical/catalog-overrides.opf.json#0": {
-      "sha256": "e46dc8daf070fed910247dbe609e54e0ff7b79a25c77bd7de8886dde9004a996"
+      "sha256": "5db2a082d26681b5271869a97169f3427dbd4776552201aca82df07df0b4a7ea"
     },
     "technical/catalog-overrides.opf.json#1": {
-      "sha256": "04c5566aef2cfd21b8e247c6b044fc12d3a83778dc4d59af902eb66383b37138"
+      "sha256": "3971aa4ca673768c7eaf5d2fc7e65fb86f601ea1e079fedc60e7ff4e3652b011"
     },
     "technical/catalog-overrides.opf.json#2": {
-      "sha256": "4a790cf753a675c69e5cbe9896f903a046766f8e51dae76ad9a579a721d3367b"
+      "sha256": "7ff57d327cfd19f7a7a81c839cf752b986aa5656f6c76caf15d7043416838df5"
     }
   }
 }

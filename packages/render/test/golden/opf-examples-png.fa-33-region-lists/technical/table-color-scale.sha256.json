@@ -2,31 +2,31 @@
   "deck": "technical/table-color-scale.opf.json",
   "entries": {
     "technical/table-color-scale.opf.json#0": {
-      "sha256": "68c719d0d94dd94dc0bcbc417f35e686bfb2b57973bbbd34a889a778f62335cd"
+      "sha256": "572de95e656cde91e686c58d64aac3c25bf766e7817f4a22e872f9b5a7637542"
     },
     "technical/table-color-scale.opf.json#1": {
-      "sha256": "6534cd054aa0625b33d0746fda24a7af28a3e9a39d739fb6dd278aa64facf170"
+      "sha256": "dcf381ba99b79252456e3eead7914e836ab3a844af93a03644235537d1068c2b"
     },
     "technical/table-color-scale.opf.json#2": {
-      "sha256": "319731d92c3b2a64d26b7b3962c8d20989917358f2087a079c40f3386b9768e6"
+      "sha256": "ab0c6f11f5ca936430edb036c5edadd831a87ed99b973fe1e9f8eb6f797bb55a"
     },
     "technical/table-color-scale.opf.json#3": {
-      "sha256": "60b2100bbb589594b568ba200229e7df1eac9472b8cf1d1fef8e1588a0a93382"
+      "sha256": "e5ba3fd73712ec96786b177a229dfbc36ad332f5899881b63d12e4430dab7b24"
     },
     "technical/table-color-scale.opf.json#4": {
-      "sha256": "16bcaea6e3d0e6ce6da72160f1133e17012b3ce80a832ed3a43b2a08abcff1dd"
+      "sha256": "71133a55d1feb515c2988e926e400c761f029b7e55313a594da2ca6023374d9e"
     },
     "technical/table-color-scale.opf.json#5": {
-      "sha256": "9b0301c7f2bacbf26e63245563d37942209d819b2476cc0a11f296b8876db3db"
+      "sha256": "85409f0f69f371747f62d49eab72548e17aa0eef4d6b2ab5883728a2e4bca6cd"
     },
     "technical/table-color-scale.opf.json#6": {
-      "sha256": "a3db19a6590023f6faf133c56b98c1d8025414a45d49038b9a07dd6cb2fc49d7"
+      "sha256": "5e3b9690f82164249a315dc801a0ff7da87130d56fe249c603d9006230a98573"
     },
     "technical/table-color-scale.opf.json#7": {
-      "sha256": "532302d15377faab58b000fb85efe264209c7a4dd8422a7629e7d8b4d6adacda"
+      "sha256": "4ac02a6b29c783e5f1c4b64691266922a2f2338fabd32faf94d4887ef433dcbe"
     },
     "technical/table-color-scale.opf.json#8": {
-      "sha256": "cdd7ab371bd4cd4e75e88d053cef90a2888a859a442857e20d2acaa852f83a8c"
+      "sha256": "4b94acabea9e5edd055db3d2cb5538c6dbf2c1a59341174715fb6c08edbaa35f"
     }
   }
 }

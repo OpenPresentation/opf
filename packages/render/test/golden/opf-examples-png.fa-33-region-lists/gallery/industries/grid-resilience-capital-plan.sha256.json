@@ -2,22 +2,22 @@
   "deck": "gallery/industries/grid-resilience-capital-plan.opf.json",
   "entries": {
     "gallery/industries/grid-resilience-capital-plan.opf.json#0": {
-      "sha256": "94b9a45453f8ad92aaf8da209c5a25e8624e606d0594f4186054a2632b67d686"
+      "sha256": "d4cdb28f7c29adf8a4b664d8fbad5e87040be9cea8e1604daff4f3ac2b1e81d4"
     },
     "gallery/industries/grid-resilience-capital-plan.opf.json#1": {
-      "sha256": "d83d25261124215186266ebc3fe7fe72ed0c367899b999437000e768aa2a3c22"
+      "sha256": "bb798f155c37eeb5e860800595b258aab6bcc1e2b0fceda6d252dc8ac149f5da"
     },
     "gallery/industries/grid-resilience-capital-plan.opf.json#2": {
-      "sha256": "699e70a1c9efe327e4de67aff17288d9e7fdf5b859a00a39a1e348ad573f348e"
+      "sha256": "bdcc8d25269382f65653f843cb2ba619448528f9cbf896aef88403f028715c27"
     },
     "gallery/industries/grid-resilience-capital-plan.opf.json#3": {
-      "sha256": "bb08e2532e7acc91f88e8fb1a9d6660a13809836fda8412523882b4ee5b97f55"
+      "sha256": "6c18af6eb6e26c5f981d85137728492f3fcda3cb656b8a190774849948e40daf"
     },
     "gallery/industries/grid-resilience-capital-plan.opf.json#4": {
-      "sha256": "c8eac614509014a2ce85cb7ba4131ef8f67981df7505432730f96aef01e29480"
+      "sha256": "b7fdde5e3409d5d9cd35f8711b854b4ea5a950cbfc29060243df94ccf851bdd0"
     },
     "gallery/industries/grid-resilience-capital-plan.opf.json#5": {
-      "sha256": "dfc070467d665692c00c4684a6f4f0df8ba16912de1cf210c6ac091c3204dbf7"
+      "sha256": "c40c7e52ea23881155ed86af8235e3a5735c09fcf9252e164366020d5ed2ebd2"
     }
   }
 }

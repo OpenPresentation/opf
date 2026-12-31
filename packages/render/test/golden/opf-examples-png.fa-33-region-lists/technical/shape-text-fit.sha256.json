@@ -2,16 +2,16 @@
   "deck": "technical/shape-text-fit.opf.json",
   "entries": {
     "technical/shape-text-fit.opf.json#0": {
-      "sha256": "30afceec5f8b512193970cbb213022a7fd0e21127e4b9b6e9ade4a6729ed15cd"
+      "sha256": "9bca212d0471e462df79a72972fa8fbbd526c2f7d960f669b53facc714b7a1b9"
     },
     "technical/shape-text-fit.opf.json#1": {
-      "sha256": "7614fd1fb6e817735f30452c50389fc6ccab298076e97cfb631733c80d2ca039"
+      "sha256": "9c2d3b4616606f0e4a5a64372df09a22a0568131dce847e2e6f57542cbbe6bcb"
     },
     "technical/shape-text-fit.opf.json#2": {
-      "sha256": "e55a02bcb8029418ab2fb5cd1f1e3eb0df9fcad331bcf4bc92098b0d7a8fa71f"
+      "sha256": "ec809de77dca0d2949a142aa28f34a5f89e999b4436d0bf73c33c5eab3314485"
     },
     "technical/shape-text-fit.opf.json#3": {
-      "sha256": "24f593c7528732217575be4c8994aad638539ceb5a0d3b4cc06098b55ac8318b"
+      "sha256": "4aa4fb2b6c98b74b0097d7072994273919645b4e5867e91f0942a09d33e79e41"
     }
   }
 }
