@@ -14,6 +14,7 @@ export function previewPackages(args = []) {
     ['opf-editor', 'packages/editor', '0.1.0-preview.11'],
     ['opf-pptx', process.env.OPF_PPTX_ROOT ?? 'packages/pptx', '0.1.0-preview.11'],
     ['opf-odp', 'packages/odp', '0.1.0-preview.11'],
+    ['opf-keyx', 'packages/keyx', '0.1.0-preview.11'],
     ...(args.length ? [['cli', 'packages/cli', '0.1.0-preview.11']] : []),
   ];
 }

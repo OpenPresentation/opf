@@ -2,10 +2,10 @@
   "deck": "technical/variable-limits.opf.json",
   "entries": {
     "technical/variable-limits.opf.json#0": {
-      "sha256": "4a2d25734b9e87b6bba8048119e7078e7d7ba47c9501eee550c9a58db48f620a"
+      "sha256": "6271984d9549bec0f01c8ff00c54a14bce71d3c938472afea3189a28a792048d"
     },
     "technical/variable-limits.opf.json#1": {
-      "sha256": "a73e68169c98a0c695ca561079e68e5a9530aadf26a127cb13fd3629339d20b7"
+      "sha256": "e70946749c7cce0aab58fdecc6653fb04346da016617cf8870c8c2b06fa10c15"
     }
   }
 }

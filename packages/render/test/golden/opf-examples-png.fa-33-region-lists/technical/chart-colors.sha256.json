@@ -2,13 +2,13 @@
   "deck": "technical/chart-colors.opf.json",
   "entries": {
     "technical/chart-colors.opf.json#0": {
-      "sha256": "bfa4e3f6d517c177346610e2796856d1ce26f53c31212da8b163badc3f2eb708"
+      "sha256": "b16b557d9544c1455d802143832a9df142f80729cb2f72b5a2be8d82d48085f4"
     },
     "technical/chart-colors.opf.json#1": {
-      "sha256": "d4ddf58a43fd32a523ed3283005b8ace8ee7a7fa72186db11e126151a9bc0e60"
+      "sha256": "cc1b20310d807c14aea699e8f1f07ea5c80adf344c400bd36baba93b7329c8a1"
     },
     "technical/chart-colors.opf.json#2": {
-      "sha256": "fc5046dcab00433f70cc1db57c336c66d2c5e42539c5f9e26796da95f40e28be"
+      "sha256": "d68ac0db5cb7fadd8966b318f4233c321a902b876488f608ed710a38cb78aebc"
     }
   }
 }

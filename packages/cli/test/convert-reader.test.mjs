@@ -72,7 +72,7 @@ describe("opf convert --reader", () => {
     const usage = (args) => JSON.parse(run(args, { status: 2 }).stderr).error;
     assert.match(usage(["convert", "deck.opf.json", "x.pptx", "--reader", "impress"]), /--reader must be one of: powerpoint, keynote/);
     assert.match(usage(["convert", "deck.opf.json", "x.pdf", "--reader", "keynote"]), /--reader/);
-    assert.match(usage(["convert", "deck.opf.json", "x.opf.yaml", "--reader", "keynote"]), /--reader applies to pdf, pptx, potx, odp, png, svg, html, mp4, marp, slidev and reveal outputs/);
+    assert.match(usage(["convert", "deck.opf.json", "x.opf.yaml", "--reader", "keynote"]), /--reader applies to pdf, pptx, potx, odp, keyx, png, svg, html, mp4, marp, slidev and reveal outputs/);
     assert.match(usage(["convert", "deck.opf.json", "x.pptx", "--reader", "keynote", "--as", "images"]), /--reader does not apply to --as images/);
   });
 

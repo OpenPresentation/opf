@@ -6,6 +6,7 @@ import {resolvePresentation as resolvePresentationUnregistered, toSvg as toSvgUn
 const catalogs = [defaultCatalog];
 const resolvePresentation = (deck, options = {}) => resolvePresentationUnregistered(deck, {catalogs, ...options});
 const toSvg = (deck, index, options = {}) => toSvgUnregistered(deck, index, {catalogs, ...options});
+import {nativeRise} from './fixtures/native-rise.mjs';
 import {loadFonts} from '../dist/fonts-node.js';
 const fonts=(await loadFonts({pack: 'office'})).registry;
 const escape=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -36,7 +37,7 @@ for (const dimensions of [{width:1280,height:720},{width:540,height:960}]) {
       assert.equal(Number(attribute('font-size')),part.fit.fontSize);
       assert.equal(Number(attribute('font-weight')),part.style.fontWeight);
       assert.ok(Math.abs(Number(attribute('x'))-part.box.x)<.002);
-      assert.ok(Math.abs(Number(attribute('y'))-(part.box.y+part.fit.fontSize+lineIndex*part.fit.lineHeight))<.002);
+      assert.ok(Math.abs(Number(attribute('y'))-(part.box.y+part.fit.fontSize+lineIndex*part.fit.lineHeight-nativeRise(part.style,part.fit.fontSize)))<.002);
     });
     cases++;
   }

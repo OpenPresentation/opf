@@ -64,6 +64,7 @@ A block can set its own click with `step`. Blocks with the same `step` come toge
 | Video, and slides that move on by themselves | The parts share the slide's time evenly. A slide that waits for its clip shows the clip at once |
 | PDF, pictures, thumbnails, `<opf-deck>`, print | The finished slide |
 | LibreOffice (`.odp`) | LibreOffice's own animations, on the same clicks. A chart that arrives by parts is saved as shapes |
+| Keynote (`.keyx`) | Nothing waits: the format has no animations |
 | Slidev, reveal.js | The tool's own clicks (`v-click`, `fragment`) |
 | Marp | Marp's own fragments, which appear without a fade. A slide whose order Marp cannot show is there at once, and `marp/reveal-at-once` says so |
 

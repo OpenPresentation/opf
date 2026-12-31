@@ -1,26 +1,26 @@
 #!/usr/bin/env node
-// MR-40 (monorepo plan, section 5 "Release: one click"): the release script of the eight published packages. One version for all
+// MR-40 (monorepo plan, section 5 "Release: one click"): the release script of the nine published packages. One version for all
 // seven, one tag `vX.Y.Z`, one publisher workflow (`.github/workflows/npm-publish.yml`). The workflows call these commands:
 //
 //   node scripts/release.mjs prepare <version|patch|minor> [--previous V] [--stability file | --no-stability] [--date D]
 //                            [--no-lockfile] [--dry-run] [--github-output file] [--dir root]
-//       Sets the eight package versions, core's peer ranges and PEER_RANGES (src/node/peers.ts), assembles every changes/ fragment
+//       Sets the nine package versions, core's peer ranges and PEER_RANGES (src/node/peers.ts), assembles every changes/ fragment
 //       into its package changelog (a package without one gets "No package changes; released with the set."), deletes the
 //       consumed fragments (a prerelease touches neither: its notes are assembled from the fragments by `notes`), refreshes the lockfile and re-checks check:versions. Before it writes anything it applies the
 //       gallery stability gate (scripts/gallery-stability.mjs gateVersion: a removed record id, an undeclared drawing change
 //       or a CATALOG_SCHEMA change needs a minor, never a patch) and the version rules below. --dry-run writes nothing.
 //   node scripts/release.mjs pack <version> --commit <sha> --out <dir>
-//       `pnpm pack` of the eight (the build already ran), gitHead stamped into each tarball (scripts/stamp-githead.mjs),
+//       `pnpm pack` of the nine (the build already ran), gitHead stamped into each tarball (scripts/stamp-githead.mjs),
 //       <dir>/release-manifest.json with the name, file and sha512 of each.
 //   node scripts/release.mjs smoke <version> (--dir <tarballs> | --registry)
-//       Installs the eight tarballs together in a clean project, renders the quickstart deck with the renderer and the gallery,
+//       Installs the nine tarballs together in a clean project, renders the quickstart deck with the renderer and the gallery,
 //       resolves every entry point and runs the CLI and the MCP server's binary: the packed shape of the release, before anything is published (--registry: the same from npm, after).
 //   node scripts/release.mjs check-publish <version> [--tag latest|next]
 //       The pre-publish gate: each package's version is above its registry `latest` (the gallery: above the shared line, never
 //       against its own 5.0.0), a stable version goes to `latest` and a prerelease to a different tag.
 //   node scripts/release.mjs publish <version> --dir <tarballs> [--tag latest|next] [--dry-run] [--wait minutes] [--poll seconds] [--expect-staged]
 //       check-publish, then `npm publish <tarball> --access public --provenance --tag <tag>` in dependency order (gallery, core,
-//       render, pptx, odp, editor, cli, mcp). The tag is explicit for all eight (the gallery needs it, D16). A version already on npm is
+//       render, pptx, odp, keyx, editor, cli, mcp). The tag is explicit for all nine (the gallery needs it, D16). A version already on npm is
 //       skipped, so a re-run continues where the last one stopped. --dry-run passes npm's --dry-run (no provenance: it needs
 //       the OIDC token of a real run). npm's stdout and stderr are printed for every package. After the real uploads the registry
 //       is looked at once per package (--wait minutes, default 0, polls longer): exit 0 from npm means the upload was accepted, and
@@ -28,12 +28,12 @@
 //       failure: the job goes green and `await-registry` waits for it. A result npm reports as staged (awaiting 2FA approval, not
 //       published) fails unless --expect-staged.
 //   node scripts/release.mjs await-registry <version> [--wait minutes] [--poll seconds] [--max-poll seconds]
-//       Waits until all eight packages are served at <version> (default budget 60 minutes): the version's registry document is
+//       Waits until all nine packages are served at <version> (default budget 60 minutes): the version's registry document is
 //       requested with Cache-Control: no-cache and a unique query string, the interval starts at --poll (default 15 s), grows by
 //       half each round up to --max-poll (default 120 s), and only the packages still missing are asked again. Fails only when
 //       the budget is spent, with the staged-package guidance.
 //   node scripts/release.mjs verify <version> [--tag latest|next] [--commit sha] [--wait minutes] [--json] [--no-audit]
-//       For all eight: registry manifest, gitHead and provenance source commit = the release commit, provenance workflow
+//       For all nine: registry manifest, gitHead and provenance source commit = the release commit, provenance workflow
 //       npm-publish.yml on refs/tags/vX.Y.Z, dist-tag, lockstep ranges, signatures, the changelog section.
 //   node scripts/release.mjs notes <version> [--out file]
 //       The GitHub release body: each package's changelog section (a prerelease: the pending fragments), grouped by package.
@@ -64,9 +64,9 @@ export const DIST_TAGS = ['latest', 'next'];
 const PEERS_FILE = 'packages/javascript/src/node/peers.ts';
 
 /**
- * The eight packages in publish order: dependency order, spelled out and not left to pnpm's (spike S4, F7). The gallery goes first
+ * The nine packages in publish order: dependency order, spelled out and not left to pnpm's (spike S4, F7). The gallery goes first
  * (core depends on it, and a misconfigured trusted-publisher entry then fails before anything else is published, MR-41), then
- * core, the renderer, PPTX and ODP (both read the renderer), the editor (reads both), the CLI (depends on core, peers on the
+ * core, the renderer, PPTX, ODP and KEYX (all read the renderer), the editor (reads both), the CLI (depends on core, peers on the
  * renderer and PPTX) and the MCP server (depends on core and the gallery, peers on the renderer; the CLI only runs it when installed). `key` is the name of its changelog in changes/config.json.
  */
 export const PACKAGES = [
@@ -75,6 +75,7 @@ export const PACKAGES = [
   { key: 'render', dir: 'render', name: '@openpresentation/opf-render' },
   { key: 'pptx', dir: 'pptx', name: '@openpresentation/opf-pptx' },
   { key: 'odp', dir: 'odp', name: '@openpresentation/opf-odp' },
+  { key: 'keyx', dir: 'keyx', name: '@openpresentation/opf-keyx' },
   { key: 'editor', dir: 'editor', name: '@openpresentation/opf-editor' },
   { key: 'cli', dir: 'cli', name: '@openpresentation/cli' },
   { key: 'mcp', dir: 'mcp', name: '@openpresentation/mcp' },
@@ -96,7 +97,7 @@ export function setVersionText(text, version) {
   return text.replace(pattern, `$1"${version}"`);
 }
 
-/** Core's package.json with every peer on one of the eight set to `^<version>` (the optional peers are concrete ranges, D12). */
+/** Core's package.json with every peer on one of the nine set to `^<version>` (the optional peers are concrete ranges, D12). */
 export function setPeerRangesText(text, version) {
   const block = /("peerDependencies"\s*:\s*\{)([^}]*)(\})/;
   if (!block.test(text)) return text;
@@ -135,7 +136,7 @@ export function checkTag(version, tag) {
 // ---------------------------------------------------------------------------------------------------------------------
 // Registry state
 
-/** `{ [name]: latest version | undefined }` for the eight (a package never published, the MCP server before its first release, has none). */
+/** `{ [name]: latest version | undefined }` for the nine (a package never published, the MCP server before its first release, has none). */
 export async function latestVersions(registry) {
   const entries = await Promise.all(PACKAGES.map(async ({ name }) => [name, (await registry.distTags(name)).latest]));
   return Object.fromEntries(entries);
@@ -471,16 +472,17 @@ import { toSvg } from '@openpresentation/opf-render';
 import * as core from '@openpresentation/opf';
 import * as pptx from '@openpresentation/opf-pptx';
 import * as odp from '@openpresentation/opf-odp';
+import * as keyx from '@openpresentation/opf-keyx';
 const deck = JSON.parse(readFileSync('deck.opf.json', 'utf8'));
 const svgs = toSvg(deck, { catalogs: [gallery] });
 if (!Array.isArray(svgs) || !svgs.length || !String(svgs[0]).includes('<svg')) throw new Error('the renderer drew no SVG for the quickstart deck');
-if (Object.keys(core).length === 0 || Object.keys(pptx).length === 0 || Object.keys(odp).length === 0) throw new Error('an entry point exports nothing');
+if (Object.keys(core).length === 0 || Object.keys(pptx).length === 0 || Object.keys(odp).length === 0 || Object.keys(keyx).length === 0) throw new Error('an entry point exports nothing');
 for (const name of ${JSON.stringify(NAMES)}) import.meta.resolve(name + '/package.json');
-console.log('rendered ' + svgs.length + ' slide(s); eight packages resolve');
+console.log('rendered ' + svgs.length + ' slide(s); nine packages resolve');
 `;
 
 /**
- * Installs the release in a clean project and exercises it. From tarballs (`dir`: the eight installed together, with overrides so
+ * Installs the release in a clean project and exercises it. From tarballs (`dir`: the nine installed together, with overrides so
  * their `^<version>` sibling ranges resolve to the tarballs, not to a registry that does not have the version yet) or, with
  * `registry: true`, from the registry at exactly `version` (the post-publish check). `exec` runs a command:
  * (command, args, { cwd }) -> { status, stdout, stderr }.

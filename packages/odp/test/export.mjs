@@ -143,11 +143,12 @@ await assert.rejects(toOdp(text, { fonts, catalogs, chartMode: 'other' }), (erro
     { title: 'Lines', chart: { type: 'line', data: { columns: ['Quarter', 'North', 'South'], rows: [['Q1', 1, 12], ['Q2', 3, 14]] } } },
     { title: 'Share', chart: { type: 'pie', legend: 'right', data: { columns: ['Region', 'Share'], rows: [['North', 60], ['South', 40]] } } },
     { title: 'Highlight', chart: { type: 'column', highlight: { categories: ['Q2'], color: '#AA0000', mutedColor: '#BBBBBB' }, data: { columns: ['Quarter', 'Revenue'], rows: quarters.map(([name, value]) => [name, value]) } } },
+    { title: 'Phases', chart: { type: 'stacked-bar', data: { columns: ['Phase', 'Start', 'Weeks'], rows: [['Design', 0, 3], ['Order', 3, 4]] }, mapping: { offset: 'Start', series: ['Weeks'] } } },
   ] });
   const back = await fromOdp(bytes), charts = back.slides.map((slide) => slide.blocks.find((block) => block.type === 'chart').chart);
   assert.equal(validate(back, { catalogs }).valid, true);
   back.slides.forEach((slide, i) => assert.equal(slide.shapes, undefined, `slide ${i + 1} has no loose pieces`));
-  const [mix, target, bars, ranges, legend, lines, pie, highlight] = charts;
+  const [mix, target, bars, ranges, legend, lines, pie, highlight, floating] = charts;
   assert.equal(mix.type, 'combo');
   assert.deepEqual(mix.series, [{ name: 'Margin', draw: 'line', axis: 'secondary' }]);
   assert.deepEqual(mix.axes, { category: { title: 'Quarter' }, value: { title: 'Revenue ($M)' }, secondary: { title: 'Margin' } });
@@ -162,6 +163,7 @@ await assert.rejects(toOdp(text, { fonts, catalogs, chartMode: 'other' }), (erro
   assert.deepEqual(legend.colors, ['#112233', '#445566']);
   assert.equal(lines.legend, undefined);
   assert.equal(pie.legend, 'right');
+  assert.deepEqual(floating.mapping, { offset: 'Start', series: ['Weeks'] }, 'bars that float');
   assert.deepEqual(highlight.highlight, { categories: ['Q2'], color: '#AA0000', mutedColor: '#BBBBBB' });
 }
 

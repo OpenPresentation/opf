@@ -296,11 +296,10 @@ design in 60, a card grid in 27 (the matrices of 1 to 3 entries) and a list in 5
 slides, which no design holds at 24 pt; `opf/arrangement-adapted` says so). In every native-shape instance PowerPoint draws the shapes as
 the preview does (mean difference at most 1.15 inside the shapes and outside the text, no visibly different block).
 
-The text of a live SmartArt sits where OPF's native export puts any text, within a pixel. Both sit higher in PowerPoint than in the preview,
-by about 0.15 em in Source Sans 3 and 0.07 em in Aptos (4 to 7 px at the 24 to 36 pt of these nodes): OPF's text model sets every
-baseline one em below its line's top, and PowerPoint at a height that depends on the face. That difference is the same for every OPF text
-box and is not SmartArt's; at the sizes of SH-07's diagram labels it is under the 1.5 px gate, at these sizes it is not, so the gate
-compares the SmartArt with the native export, and the preview offset is recorded in the gate table. The evidence (the gate table, the
+The text of a live SmartArt sits where OPF's native export puts any text, within a pixel. The preview draws it there too: since 0.41.0 it
+places a baseline by the font, as PowerPoint does (opf#1556). When this gate was run the preview set every baseline one em below its line's
+top, 4 to 7 px lower at the 24 to 36 pt of these nodes, so the gate compares the SmartArt with the native export, and the offset of that
+time is recorded in the gate table. The evidence (the gate table, the
 preview | PowerPoint | native export sheets and the COM records) is in the SH-09 build folder of the shapes program.
 
 ### The domain and the gate of chevrons and flows

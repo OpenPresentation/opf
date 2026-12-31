@@ -2,34 +2,34 @@
   "deck": "generated/government/vaccination-outreach-briefing.opf.json",
   "entries": {
     "generated/government/vaccination-outreach-briefing.opf.json#0": {
-      "sha256": "b9559793a08d3e437090a34d49359480061905e938629952d554b1a20d4ed568"
+      "sha256": "a3e752560427eac4d4fa3b5d66b9dd1437d50c716cd594baceec126525010553"
     },
     "generated/government/vaccination-outreach-briefing.opf.json#1": {
-      "sha256": "8b2f7cc3248a7d73efb680a55e9b3cf3b161d9da125d0a24eb7901b6f0fdb8bf"
+      "sha256": "a9fa7cf832d61ec676c1e6bee06ba9f5d4abb8f8a6aaaca480ce821f222d22f4"
     },
     "generated/government/vaccination-outreach-briefing.opf.json#2": {
-      "sha256": "c5b7c2a007ddf2310251ff6b5c1914d3e2316ed0909461c284bcfa58dd5cddac"
+      "sha256": "d01e6279d04dc4a21a85200bd3efe4429dc2746d15376d94ba5c5c7e35e65e3a"
     },
     "generated/government/vaccination-outreach-briefing.opf.json#3": {
-      "sha256": "4136228d930df1e5beac876e2bfd0215d45824f803fc09ea782898b280195a36"
+      "sha256": "c913801a91ba025ee98d955ad15bf2347d5cac2f9274fb3e76e9ccada0689553"
     },
     "generated/government/vaccination-outreach-briefing.opf.json#4": {
-      "sha256": "942cc97c6020455d720ddcd543aef464ae36bee8894d89c7cc949960a3a23ae2"
+      "sha256": "8a5c64f96951809ae70c4058d36303c38afeda80911b73b2e4131eff918ef375"
     },
     "generated/government/vaccination-outreach-briefing.opf.json#5": {
-      "sha256": "60d97a3c699620b87dbbf483c03fbbfe115f12661283165e0251be811eb2235b"
+      "sha256": "2799081ad0152d9702435dd7749fe72861500d1c1ce366697fab6dfc8b690d62"
     },
     "generated/government/vaccination-outreach-briefing.opf.json#6": {
-      "sha256": "93ab6c274131910925ca997e5e2e7d9f7b6094c12e027cadf9ebda4e38f541b4"
+      "sha256": "95c012c501f0c214ff37df1883db4c9f9026c8a66badd7b3323a739f36528ba3"
     },
     "generated/government/vaccination-outreach-briefing.opf.json#7": {
-      "sha256": "13d161099ea6dbde5eabaa83268f00344f1e8ef8faf9f0cae8bc2c6b3e5267ab"
+      "sha256": "ed3f3dd502b0869b78d4478da3232cbd2a039d2cc4b68792a70fde4f7f3ab3a7"
     },
     "generated/government/vaccination-outreach-briefing.opf.json#8": {
-      "sha256": "5969ea0edd5cfb4cab3203647023b37db1fb307d865f5fb6bf45b35f996713a2"
+      "sha256": "a215f4d1f7e8d1923cc0f904575a00ca2bf443c36085b95a9971a76eb30fae9c"
     },
     "generated/government/vaccination-outreach-briefing.opf.json#9": {
-      "sha256": "13ebcb8303322820995a2ad4c69d66092b3c0b4bd102f6b5d313af3f8548c852"
+      "sha256": "33197fd9f2c6692d3d312ee903ceb77dcec77db7fd0bf3bd7232203be3a18228"
     }
   }
 }

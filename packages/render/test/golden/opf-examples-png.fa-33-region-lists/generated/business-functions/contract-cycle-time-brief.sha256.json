@@ -2,31 +2,31 @@
   "deck": "generated/business-functions/contract-cycle-time-brief.opf.json",
   "entries": {
     "generated/business-functions/contract-cycle-time-brief.opf.json#0": {
-      "sha256": "d30a855532c5ff41f37fb0bf82ffe48408c05ec0c8fcf8801965d91ab05c04fb"
+      "sha256": "35c18b9ebbac9ea6e7cc83a6e3396800abfa796ef55cf5d77b477a3d6460ffc6"
     },
     "generated/business-functions/contract-cycle-time-brief.opf.json#1": {
-      "sha256": "db24bd8943cdecb446a6d25c940b91fa60b1d0b0ad425187f7b7d71809f4952c"
+      "sha256": "87365563c4fa36256e11f4a8e84b98e8f3ed16b24798f9d21b8f60c12d8d6a18"
     },
     "generated/business-functions/contract-cycle-time-brief.opf.json#2": {
-      "sha256": "a7f30517f23d497c891819ece76ba96bd1d4458bc8e711350b91438cc6ab710a"
+      "sha256": "d6741a84269633513ccf806dbfec1ee5a8361355853d348ef4abc5b65b2d299a"
     },
     "generated/business-functions/contract-cycle-time-brief.opf.json#3": {
-      "sha256": "f91c4848db0df607dcfef60dce53c77c0ea98bb02f71ff4cd43881d3f416bfc0"
+      "sha256": "11ae2a2557e063450cc5775c2de2e2d08a03f43e3d2874d9ee2abeb21811f266"
     },
     "generated/business-functions/contract-cycle-time-brief.opf.json#4": {
-      "sha256": "324fc155a043b003bf0f55d7a3d972994342f684bae5fbab5b28e9550a04b049"
+      "sha256": "f0327df3d3a728a8b48a4fda26dd777e9c4c32ccdcf3a16197362ea59f6da475"
     },
     "generated/business-functions/contract-cycle-time-brief.opf.json#5": {
-      "sha256": "bd07398f3a8da061a4c4efc66ada1963171c8f2e155c194e60ae8bd14a9cf69a"
+      "sha256": "aac466dc6593977f636c76f9f4bc8755298da27aa41a6ceaed1119040bb9d1ed"
     },
     "generated/business-functions/contract-cycle-time-brief.opf.json#6": {
-      "sha256": "de30a84d7294a9f90e8b54c98eda8550898721bcccae6e1d63fea79830e10dcc"
+      "sha256": "c2e3b59cd5ff7f5bff9b4349ff3ec8fc09e171456f4e12ecf89321383bf2de22"
     },
     "generated/business-functions/contract-cycle-time-brief.opf.json#7": {
-      "sha256": "9f0bcb2638f110a4f77c1c2693984de43425bc70040e285eca7af3a55a0ad7ea"
+      "sha256": "08c2eeb233caa3384c897acc8d5d1b2fdeeb105ceb51488e25094139307ffa64"
     },
     "generated/business-functions/contract-cycle-time-brief.opf.json#8": {
-      "sha256": "4de608c3ce904f0138ddd2c86bcf0875a471618c220681fb6ab69fe4ede5cbba"
+      "sha256": "eb31b4885e48d188785b6f22fb70709e484b1e61f820156036b220e703c57391"
     }
   }
 }

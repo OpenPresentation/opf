@@ -21,7 +21,7 @@ const nodeTypesVersion = require('@types/node/package.json').version;
 // MR-23e: the renderer, editor and PPTX converter, the gallery and the CLI are workspace packages of the same version as core, so
 // the packed install holds their `pnpm pack` tarballs (the version under development is not on the registry). A registry install
 // (--registry) holds core alone.
-const downstream = registry ? [] : ['@openpresentation/opf-render', '@openpresentation/opf-editor', '@openpresentation/opf-pptx', '@openpresentation/opf-odp'].map(name => ({ name }));
+const downstream = registry ? [] : ['@openpresentation/opf-render', '@openpresentation/opf-editor', '@openpresentation/opf-pptx', '@openpresentation/opf-odp', '@openpresentation/opf-keyx'].map(name => ({ name }));
 assert.ok(!process.env.NODE_OPTIONS&&!process.execArgv.some(arg=>/^(--import|--loader|--experimental-loader|--require|-r)(=|$)/.test(arg)),'Standalone package verification must not use source loaders or module aliases');
 const packageSource = registry ? `${manifest.name}@${manifest.version}` : packageRoot;
 const tmpRoot = await mkdtemp(path.join(os.tmpdir(), "opf-packed-smoke-"));

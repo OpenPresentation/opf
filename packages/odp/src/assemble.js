@@ -3,11 +3,10 @@
 // slides. Every file format's reader hands over the same description: `{ slides, size, meta }`, in points. A slide is
 // `{ items, behind, notes, background, hidden, playback }`; an item's `kind` is text, table, chart, image, video, shape or line.
 import { patternOf } from './chart-numbers.js';
-import { withChartParts } from './chart-parts.js';
+import { floats, withChartParts } from './chart-parts.js';
 import { readableDocument, renameRecordKeys, validate } from '@openpresentation/opf';
 import { PRESET_SHAPES } from '@openpresentation/opf/shape-geometry';
 import { arrangement } from './arrange.js';
-import { applyReveals } from './reveals.js';
 
 const CANONICAL_SCHEMA = 'https://openpresentation.org/schema/opf/v1';
 /** The presets a shape can have, by DrawingML's names, which the readers use; `deckFrom` writes the names of the format at the end. */
@@ -158,7 +157,11 @@ function chartBlock(item, diagnose, slideNumber) {
   if (alt) out.alt = alt;
   // A pie or a chart of several series names its parts unless the file draws none (then text of its own often does).
   if (chart.legend && (chart.legend !== 'none' || chart.series.length - (chart.skip ?? 0) > 1 || type === 'pie' || type === 'doughnut')) out.legend = chart.legend;
-  Object.assign(out, chartColors(chart, type), chartLabels(chart, type), chart.marks);
+  // Stacked bars on ones nobody sees float: the unseen series is where each bar starts.
+  const floating = floats(chart);
+  if (floating) out.mapping = { offset: chart.series[0].name, series: chart.series.slice(1).map((series) => series.name) };
+  const seen = floating ? { ...chart, series: chart.series.slice(1), paint: chart.paint.slice(1) } : chart;
+  Object.assign(out, chartColors(seen, floating && seen.series.length === 1 ? type.replace('stacked-', '') : type), chartLabels(seen), chart.marks);
   const titles = {};
   // The X axis carries the categories (a horizontal bar chart's too), and Y the values.
   if (chart.axisTitles.x) titles.category = chart.axisTitles.x;
@@ -490,7 +493,7 @@ function readingOrder(items) {
     .map(({ item }) => item);
 }
 
-function slideOf(source, { size, diagnose, slideNumber, looks, format }) {
+function slideOf(source, { size, diagnose, slideNumber, looks, format, applyReveals }) {
   const parts = withChartParts(source.items), read = { ...source, items: parts.items, beside: parts.beside };
   const slide = {};
   const blocks = [], shapes = [], frames = [], made = new Map();
@@ -639,9 +642,10 @@ function deckLook(read, slides, looks) {
  * The deck a reader's findings make. `format` is the file's extension: it names the ids and the diagnostics (`odp-…`), which
  * `onDiagnostic` gets; `fail(code, message, details)` throws the package's error.
  */
-export function deckFrom(read, { format, onDiagnostic, fail }) {
+/** The deck. `applyReveals` gives a slide its clicks, for a format that has animations. */
+export function deckFrom(read, { format, onDiagnostic, fail, applyReveals }) {
   const diagnose = ({ code, ...rest }) => onDiagnostic?.({ code: `${format}-${code}`, ...rest });
-  const looks = read.slides.map(() => ({})), found = read.slides.map((slide, i) => slideOf(slide, { size: read.size, diagnose, slideNumber: i + 1, looks: looks[i], format })), slides = found.map(({ slide }) => slide);
+  const looks = read.slides.map(() => ({})), found = read.slides.map((slide, i) => slideOf(slide, { size: read.size, diagnose, slideNumber: i + 1, looks: looks[i], format, applyReveals })), slides = found.map(({ slide }) => slide);
   if (!slides.length) fail(`invalid-${format}`, `${format.toUpperCase()} has no slides.`);
   const doc = { $schema: CANONICAL_SCHEMA, name: read.meta.title ?? slides.find((slide) => typeof slide.title === 'string')?.title ?? 'Imported presentation', slides };
   // Every slide locked the same way is a locked deck.

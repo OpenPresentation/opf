@@ -2,22 +2,22 @@
   "deck": "gallery/industries/retail-launch-readiness-deck.opf.json",
   "entries": {
     "gallery/industries/retail-launch-readiness-deck.opf.json#0": {
-      "sha256": "f4a9ea6509e68a9472218bc58853b10bb1709e226f550cb741f21e26b8f484af"
+      "sha256": "ae329ab97c016d271d20a7874afb269ff68248d88f783109d86d34c61c87ca50"
     },
     "gallery/industries/retail-launch-readiness-deck.opf.json#1": {
-      "sha256": "354c67103dd406a18679efa861478cb5bc57c88fddde89e7c61fb2a3c7643c89"
+      "sha256": "c78d4a08c5e946aba2b689c2cdf1d96c8d5c0af49b411c5f8746a32526247fb1"
     },
     "gallery/industries/retail-launch-readiness-deck.opf.json#2": {
-      "sha256": "ad11d98f6531f7d6a08b4374bdd0d04aca7f91f5ca81d6b1f8ea80453ef0bc47"
+      "sha256": "65a0a0f90f48580774f788e8a6d883511afedc96234681071e3e93ada6a8786f"
     },
     "gallery/industries/retail-launch-readiness-deck.opf.json#3": {
-      "sha256": "c22fe118efbc7f10fade0aabba713420ab31e2239f5aaf96dc0b990ca9825559"
+      "sha256": "75df212c59e0d892a323ffb4640291ca64712ed9647abae25647bde023c877a9"
     },
     "gallery/industries/retail-launch-readiness-deck.opf.json#4": {
-      "sha256": "8b232e4f8be0bc506cc0ca016045c8082a2f26b3dc772a787c74f6829fc6e31b"
+      "sha256": "f07dd743214881ddb765a0cb43cdf3e00c7bad33e33aa32b47ee366c9bbddc82"
     },
     "gallery/industries/retail-launch-readiness-deck.opf.json#5": {
-      "sha256": "4856d23a9ceca98e63339c4a30af0ec56792626159ac87215ca13b3206376257"
+      "sha256": "94b1113be4e54d3abe176111aadffc448f5a808e4268d60942d796117b148076"
     }
   }
 }

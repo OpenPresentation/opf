@@ -2,16 +2,16 @@
   "deck": "technical/bands-and-bullet.opf.json",
   "entries": {
     "technical/bands-and-bullet.opf.json#0": {
-      "sha256": "13156e3a82a6636f11af4b1ebd6fd0ea4baa5fc25eb5db5bc197952c6008e376"
+      "sha256": "d955dd6304423fa851bbfdfd698e6a22c887aa0c6f263c6e96509a43320a2453"
     },
     "technical/bands-and-bullet.opf.json#1": {
-      "sha256": "9a953a3930a7d71d8d9b438face878c679f54068be34444b6b5536a96737b75b"
+      "sha256": "ac85a1500e55ad1e7030ab5ed7a3001a1d88af0e8beb8d42f5f01f6d4fa9b42a"
     },
     "technical/bands-and-bullet.opf.json#2": {
-      "sha256": "a4de926c0e44074963ba09c5a970b5af6d756573670b0fbe9588753a204a8472"
+      "sha256": "28cc5e3ac5099f5e6c8244323a2e147d1f9b1d0ebaa3f308050c079857df0590"
     },
     "technical/bands-and-bullet.opf.json#3": {
-      "sha256": "55d2396f57cbe723d0ff26d7955ad6d524a64c38f90e45935b04970ae3a39d7f"
+      "sha256": "409ab6bcf75bfa1e5230cfee25138af9057ee814a046e7501aac2d02dd8b7773"
     }
   }
 }

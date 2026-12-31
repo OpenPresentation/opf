@@ -2,13 +2,13 @@
   "deck": "technical/table-cell-types.opf.json",
   "entries": {
     "technical/table-cell-types.opf.json#0": {
-      "sha256": "9c029f4950b5e15d3db1907d045e413f2a5f2a0cf9a5f6ed2e3148365dfc1fab"
+      "sha256": "96d8b2022fd5bd88de4ba58eee08c16ed985c80f8fd8425eda788e6dee23276c"
     },
     "technical/table-cell-types.opf.json#1": {
-      "sha256": "63931b885db14af58613640017d3bb01d486000be2cb5142b1ed1fa7b30780ec"
+      "sha256": "07d3c2edcc8f91420ab8c5a7b952a7327e9c7eec550dd19cae5ae98167377d45"
     },
     "technical/table-cell-types.opf.json#2": {
-      "sha256": "3130fc35ae070b008cac79efb0b78af5ca2f3534f76b65d027f86cd65d392f2b"
+      "sha256": "070b02b0be65630de6d717a79d253352579d9889961d344af53db8d6c4ef4bac"
     }
   }
 }

@@ -2,19 +2,19 @@
   "deck": "technical/dot-diagrams.opf.json",
   "entries": {
     "technical/dot-diagrams.opf.json#0": {
-      "sha256": "e9312cfdc2ba81a893c1120bb3a074e5a7a159c291b086695b9bab780f326b7e"
+      "sha256": "f1d0174a466b58e5ee953643c60c471b23932b7e30595437f9638cbeab219ea2"
     },
     "technical/dot-diagrams.opf.json#1": {
-      "sha256": "70fb8706a9200b695a308c84dd85cd80d8631db6c8c3cfd81ddbd006c4b4892d"
+      "sha256": "e0e372b97267fb983da26989c95de2de239f7316eb38ca9bae8865d2e2c77efa"
     },
     "technical/dot-diagrams.opf.json#2": {
-      "sha256": "baaf34c38c552afddbfd1c64c1c3ea8e45bf0bd50310ac15faa98857798a0ac2"
+      "sha256": "dbbf44d7cb2c9dc90cc4eafbc82fa4b40cc29915dc908023424e020b5e85752c"
     },
     "technical/dot-diagrams.opf.json#3": {
-      "sha256": "3a44847812cf4f498222a4331085f5dabe50cd3dcbeef52a8cc82a8f8b600873"
+      "sha256": "570c535acb380b7d668ccf842d9ba30e6017d74182ac41b3fa241eda41ff1cc8"
     },
     "technical/dot-diagrams.opf.json#4": {
-      "sha256": "51a2d6e7f208d198abd30bebb39e66a4fccb010268e5d2fce925f96f74d8c20e"
+      "sha256": "9ec623666a71554dc11dc00a0b3caf682d40ff3ac73041e756e26155a15e260d"
     }
   }
 }

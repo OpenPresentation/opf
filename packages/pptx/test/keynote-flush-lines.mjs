@@ -126,14 +126,16 @@ const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex').sl
 // opf#1960: the default theme draws cards and bullets of its own now, so the deck is exported in a bare theme. The export before that change
 // gives the same hashes for it; only slide 6 (its surface is the default theme's) and the tags (the theme's name) differ from the deck
 // without one. Previous '708da9b9e9819b72' and tags 'c02eb76a23dcd3d4'.
-const SLIDES = ['a7a178c303cafe4e', 'c84d10baeae77990', 'af19425312bf0533', 'ea03c065cfd8ed5a', '64cc287e924a10c5', '69e01b2b016665d7', '012d53534b293e15'];
+// opf#1317 re-pinned every slide and the tags: the end-of-paragraph mark of a heading's line names the heading face; no other byte of a slide
+// differs, and the tags of slides 6 and 7 hold the hash of their slide's structure. Previous 'a7a178c303cafe4e' to '012d53534b293e15' and tags 'f86323426364fa42'.
+const SLIDES = ['22b87b11f53d68ed', '82fc258dc267f828', '65f2c43d99000b72', '114c7e1a6c8d64c1', '6d9bf6e69c50fc04', '0ea1bf509379445c', '01a9eaeb86125ce5'];
 SLIDES.forEach((expected, index) => assert.equal(hash(rtlParts[`ppt/slides/slide${index + 1}.xml`]), expected, `slide ${index + 1} of the right-to-left deck is unchanged from 0.36.0 (as re-pinned in DD-07b)`));
 const tagNames = Object.keys(rtlParts).filter(name => name.startsWith('ppt/tags/')).sort();
 const all = crypto.createHash('sha256');
 for (const name of tagNames) { all.update(name); all.update(rtlParts[name]); }
 assert.equal(tagNames.length, 40);
 // FR-17 re-pinned the tags (2026-12-16): the document and slide tags store the record's current key form, so opfSlide4 to opfSlide7 write design.align where they wrote design.contentAlignment (compared tag by tag with the export of origin/main bf894c8a7: 40 tags, only those four differ, each only in that key, 22 bytes shorter); previous '77327cc093adfb30'.
-assert.equal(all.digest('hex').slice(0, 16), 'f86323426364fa42', 'the tags of the right-to-left deck are unchanged from 0.36.0 (as re-pinned in DD-07b), except the key rename of FR-17 (contentAlignment to align) the title boxes of FR-19 and the mixed lines of opf#1672 (slides 6 and 7)');
+assert.equal(all.digest('hex').slice(0, 16), '3df385172edf4db9', 'the tags of the right-to-left deck are unchanged from 0.36.0 (as re-pinned in DD-07b), except the key rename of FR-17 (contentAlignment to align) the title boxes of FR-19 and the mixed lines of opf#1672 (slides 6 and 7)');
 // Their import is unchanged as well: the lines rejoin with their whitespace in the runs.
 const rtlBack = await fromPptx(await toPptx(bare(rtlDeck)));
 rtlDeck.slides.forEach((authored, index) => { if (authored.blocks?.[0]?.text) assert.equal(textOf(rtlBack.slides[index].blocks[0].text), authored.blocks[0].text, `right-to-left slide ${index + 1} imports as authored`); });

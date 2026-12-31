@@ -41,6 +41,7 @@ export const UNSHARDED_MINUTES = Object.freeze({
   "pptx (browser)": 2.4,
   // Estimate: the same setup as every leg, about 20 seconds of tests and the build of core.
   odp: 2.0,
+  keyx: 2.0,
   integration: 4.3,
   goldens: 1.7,
 });

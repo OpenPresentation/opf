@@ -50,7 +50,7 @@ core, the renderer or the gallery.
 
 ## Versions
 
-All six packages share one version and are released together (`npm-publish.yml`); there is no per-package release. Record each
+All nine packages share one version and are released together (`npm-publish.yml`); there is no per-package release. Record each
 change in a fragment `changes/<slug>.md` with `packages: [gallery]` (see `changes/README.md`).
 
 New records are always allowed. A change to how an existing record draws, a removed id or a new `CATALOG_SCHEMA` must be

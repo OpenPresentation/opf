@@ -2,13 +2,13 @@
   "deck": "technical/typography.opf.json",
   "entries": {
     "technical/typography.opf.json#0": {
-      "sha256": "1dacff8ae492a9e8b7a10601043f475f0d9e650d0b695f8c99fa96e34a7761a6"
+      "sha256": "1cd07e57c5c71d12cb4a82cb65ddaea2e0dcc90dfeadeb63f306672cfafee7fd"
     },
     "technical/typography.opf.json#1": {
-      "sha256": "fd51debdcb1a2c707432701d973e13f6a5ea9753336c98b0495d22f7ed047ded"
+      "sha256": "2537830320854913d4ae7eaa3eeaebe61c73eb53f14a35cbf0a5dd0cbe4f42ec"
     },
     "technical/typography.opf.json#2": {
-      "sha256": "0f4b238aa07213cc9fc00b149749a62f0b345c1bc211442775b4a4056f2191e3"
+      "sha256": "ea2109472add2124ca7cd6a1e63967b12e20521504b5f185829dabebae365179"
     }
   }
 }

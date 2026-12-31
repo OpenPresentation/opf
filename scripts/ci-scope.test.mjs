@@ -245,10 +245,10 @@ test('S5 scenarios against the real `pnpm --filter "...[base]"`', { skip: pnpmAv
       // The MCP server bundles the editor into its deck view, so an editor change also tests it.
       'editor-only': ['editor', 'mcp'],
       'CLI-only': ['cli', 'mcp'],
-      renderer: ['render', 'pptx', 'odp', 'editor', 'cli', 'mcp', 'integration'],
+      renderer: ['render', 'pptx', 'odp', 'keyx', 'editor', 'cli', 'mcp', 'integration'],
       PPTX: ['pptx', 'editor', 'cli', 'mcp', 'integration'],
-      core: ['core', 'render', 'pptx', 'odp', 'editor', 'cli', 'mcp', 'integration'],
-      'cross-cutting': ['core', 'render', 'pptx', 'odp', 'editor', 'cli', 'mcp', 'integration'],
+      core: ['core', 'render', 'pptx', 'odp', 'keyx', 'editor', 'cli', 'mcp', 'integration'],
+      'cross-cutting': ['core', 'render', 'pptx', 'odp', 'keyx', 'editor', 'cli', 'mcp', 'integration'],
       'gallery records': ON_GALLERY,
       integration: ['integration'],
       // DD-10: nothing depends on the photographs yet.
@@ -295,7 +295,7 @@ test('tiers: changed packages run full, dependents contract, the rest skip', () 
   assert.equal(cli.tier, 'leaf');
 
   const render = targetScope(['packages/render/src/charts.js']);
-  assert.deepEqual(tiersOf(render), { render: 'full', pptx: 'contract', odp: 'contract', editor: 'contract', cli: 'contract', mcp: 'contract', integration: 'contract' });
+  assert.deepEqual(tiersOf(render), { render: 'full', pptx: 'contract', odp: 'contract', keyx: 'contract', editor: 'contract', cli: 'contract', mcp: 'contract', integration: 'contract' });
   assert.equal(render.tier, 'engine');
   assert.equal(render.jobs.goldens, 'full');
   assert.equal(render.jobs['gallery-gates'], 'full');
@@ -303,18 +303,19 @@ test('tiers: changed packages run full, dependents contract, the rest skip', () 
   const pptx = targetScope(['packages/pptx/src/native-body.js']);
   assert.deepEqual(tiersOf(pptx), { pptx: 'full', editor: 'contract', cli: 'contract', mcp: 'contract', integration: 'contract' });
   assert.equal(pptx.tier, 'engine');
-  assert.deepEqual(tiersOf(targetScope(['packages/odp/src/export.js'])), { odp: 'full', cli: 'contract', mcp: 'contract' }, 'the CLI loads opf-odp, and the MCP server compares itself with `opf`');
+  assert.deepEqual(tiersOf(targetScope(['packages/keyx/src/export.js'])), { keyx: 'full', cli: 'contract', mcp: 'contract' });
+  assert.deepEqual(tiersOf(targetScope(['packages/odp/src/export.js'])), { odp: 'full', keyx: 'contract', cli: 'contract', mcp: 'contract' }, 'opf-keyx holds copies of the shared files of opf-odp, the CLI loads both, and the MCP server compares itself with `opf`');
   assert.equal(pptx.jobs.goldens, 'skip', 'pptx changes do not touch the golden corpus');
   assert.equal(pptx.jobs['gallery-gates'], 'skip');
 
   const core = targetScope(['packages/javascript/src/annotations.ts']);
-  assert.deepEqual(tiersOf(core), { core: 'full', render: 'contract', pptx: 'contract', odp: 'contract', editor: 'contract', cli: 'contract', mcp: 'contract', integration: 'contract' });
+  assert.deepEqual(tiersOf(core), { core: 'full', render: 'contract', pptx: 'contract', odp: 'contract', keyx: 'contract', editor: 'contract', cli: 'contract', mcp: 'contract', integration: 'contract' });
   assert.equal(core.tier, 'core');
   assert.equal(core.jobs.goldens, 'full');
   assert.equal(core.jobs['gallery-gates'], 'full');
 
   const cross = targetScope(['packages/javascript/src/a.ts', 'packages/render/src/a.js', 'packages/editor/src/a.js']);
-  assert.deepEqual(tiersOf(cross), { core: 'full', render: 'full', editor: 'full', pptx: 'contract', odp: 'contract', cli: 'contract', mcp: 'contract', integration: 'contract' });
+  assert.deepEqual(tiersOf(cross), { core: 'full', render: 'full', editor: 'full', pptx: 'contract', odp: 'contract', keyx: 'contract', cli: 'contract', mcp: 'contract', integration: 'contract' });
   assert.deepEqual(cross.changed, ['core', 'render', 'editor']);
 });
 
@@ -492,7 +493,7 @@ test('edge case: events other than a pull request and an empty diff run everythi
 test('required and skipped partition the jobs; the legs name the jobs that run', () => {
   const decision = targetScope(['packages/render/src/a.js']);
   assert.deepEqual([...decision.required, ...decision.skipped].sort(), Object.keys(decision.jobs).sort());
-  assert.deepEqual([...new Set(decision.legs.map((leg) => leg.job))], ['lint', 'gates', 'cli', 'mcp', 'render', 'pptx', 'odp', 'editor', 'integration', 'goldens']);
+  assert.deepEqual([...new Set(decision.legs.map((leg) => leg.job))], ['lint', 'gates', 'cli', 'mcp', 'render', 'pptx', 'odp', 'keyx', 'editor', 'integration', 'goldens']);
   assert.deepEqual([...new Set(decision.legs.flatMap((leg) => leg.jobs))].sort(), [...decision.required].sort(), 'and together they answer for every required job');
   assert.equal(decision.jobs.lint, 'full', 'lint always runs');
 });
@@ -551,7 +552,7 @@ test('legs follow the decision: only jobs that run have legs, forced runs have e
   const jobsOf = (decision) => [...new Set(decision.legs.map((leg) => leg.job))];
   const gatesOf = (decision) => decision.legs.find((leg) => leg.job === 'gates')?.jobs ?? [];
   const engine = targetScope(['packages/render/src/a.js']);
-  assert.deepEqual(jobsOf(engine), ['lint', 'gates', 'cli', 'mcp', 'render', 'pptx', 'odp', 'editor', 'integration', 'goldens']);
+  assert.deepEqual(jobsOf(engine), ['lint', 'gates', 'cli', 'mcp', 'render', 'pptx', 'odp', 'keyx', 'editor', 'integration', 'goldens']);
   assert.deepEqual(gatesOf(engine), ['gallery-gates', 'pack-shape', 'defaults-metrics']);
   assert.deepEqual(jobsOf(targetScope(['packages/editor/src/a.js'])), ['lint', 'gates', 'mcp', 'editor'], 'an editor-only change runs no cli, integration, goldens or gallery leg (the MCP server bundles the editor)');
   assert.equal(engine.legs.filter((leg) => leg.job === 'render').length, 6);

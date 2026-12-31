@@ -55,7 +55,7 @@ describe("opf convert --typefaces", () => {
   test("other values and other outputs are usage errors (exit 2)", () => {
     assert.match(usage(["convert", "deck.opf.json", "x.pptx", "--typefaces", "office"]), /--typefaces must be one of: selected, safe/);
     assert.match(usage(["convert", "deck.opf.json", "x.pdf", "--typefaces", "safe"]), /--typefaces/);
-    assert.match(usage(["convert", "deck.opf.json", "x.opf.yaml", "--typefaces", "safe"]), /--typefaces applies to pdf, pptx, potx, odp, png, svg, html, mp4, marp, slidev and reveal outputs/);
+    assert.match(usage(["convert", "deck.opf.json", "x.opf.yaml", "--typefaces", "safe"]), /--typefaces applies to pdf, pptx, potx, odp, keyx, png, svg, html, mp4, marp, slidev and reveal outputs/);
   });
 
   test("an opf-pptx without it is refused, not ignored", () => {

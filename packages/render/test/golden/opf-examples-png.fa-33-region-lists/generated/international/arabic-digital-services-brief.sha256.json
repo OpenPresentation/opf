@@ -2,28 +2,28 @@
   "deck": "generated/international/arabic-digital-services-brief.opf.json",
   "entries": {
     "generated/international/arabic-digital-services-brief.opf.json#0": {
-      "sha256": "b2a2695bbd78820fdc1cbe9eeb43a221b57afb68aad875bea52f8c14751afa3c"
+      "sha256": "732e9239cade26b62b1e3d564aa5160e6e5e0598ce52a654a746dae6a5a2868a"
     },
     "generated/international/arabic-digital-services-brief.opf.json#1": {
-      "sha256": "1900eb04c7f17b65956a46a0ca8a3368acc9adf8bc29e384a3da8f5de4c5c468"
+      "sha256": "07119bb202b10e953556b6e6b8621067bdaf515d5fa89f0b6c260a38d49f1b42"
     },
     "generated/international/arabic-digital-services-brief.opf.json#2": {
-      "sha256": "0720d3383a67ae3028823b03f3e92ab2168a4221275c6cd57f0a5114f2df1f25"
+      "sha256": "981168f1485242bb0bd46e81c390cc6c0b686a4c6e9185b87c280b035e6ad1b0"
     },
     "generated/international/arabic-digital-services-brief.opf.json#3": {
-      "sha256": "3a49e10dd64c682c38eadc2a8c9b36008cabd0444e8c557ea68df0d66d7a0d4a"
+      "sha256": "772883f1c00d60f501790d02433d7b3b2c89268a86f300a832d8d84a311df3f6"
     },
     "generated/international/arabic-digital-services-brief.opf.json#4": {
-      "sha256": "096b6f3414857b9b5909e468898bb586202f85a618c8ecd1000ddbeca2a1ef11"
+      "sha256": "f388955593ff03e9215f4bd4fe9ea058dc71795edde5c91187cfd8885311a546"
     },
     "generated/international/arabic-digital-services-brief.opf.json#5": {
-      "sha256": "bc6eb2b95f9ab0d96a338232b5073171dc78a98ad38d390f11e9e1739540a586"
+      "sha256": "fcfdb6ff1dcbd91347a1609d0088c4dc5c106944588aba7e2c485d50c9349a12"
     },
     "generated/international/arabic-digital-services-brief.opf.json#6": {
-      "sha256": "4b710ccbcb670b1c3d21dacfeed9a48e5fa92c612f686c076670e087b4a1ddf9"
+      "sha256": "374af9bc3c8239c6b9bef6c88721043909721b95d543e51ca9e72fedb9c4e926"
     },
     "generated/international/arabic-digital-services-brief.opf.json#7": {
-      "sha256": "fce9b59d9b316a08bab7641eb2745bc28fe863c8d2598a4d542de94e056940dd"
+      "sha256": "3cd184f980fe8487e42d1f7884b0da2465501c1c08e8586e4be00f7af392bbbf"
     }
   }
 }

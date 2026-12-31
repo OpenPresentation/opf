@@ -66,7 +66,7 @@ const bookman = {design: {fontScheme: 'bookman'}, slides: [{title: 'Onboarding e
   assert.equal(back.value.slides[0].title, bookman.slides[0].title, 'paragraph breaks import as soft wraps');
   assert.deepEqual(back.diagnostics.filter(item => /heading/.test(item.code)), []);
   // A copy PowerPoint saved: other run and paragraph-end attributes, the tags kept; it imports the same.
-  // (The export's end marks name the body face, probe 4; a saved copy names its own.)
+  // (The export's end marks name no face; a saved copy names its own.)
   const xml = out.slide(0).replace(/<a:endParaRPr\b[^>]*?(?:\/>|>[\s\S]*?<\/a:endParaRPr>)/g, '<a:endParaRPr lang="en-US" sz="3975" dirty="0"><a:latin typeface="Bookman Old Style"/></a:endParaRPr>');
   const saved = await imported(zipSync({...out.entries, 'ppt/slides/slide1.xml': strToU8(xml)}));
   assert.equal(saved.value.slides[0].title, bookman.slides[0].title);
@@ -188,7 +188,7 @@ const bookman = {design: {fontScheme: 'bookman'}, slides: [{title: 'Onboarding e
   const xml = out.slide(0), [shape] = out.titles(0), lines = paragraphs(shape);
   assert.ok(lines.length >= 3, 'three lines to edit');
   const texts = text(shape);
-  // A paragraph's end mark is empty or names the body face (probe 4).
+  // A paragraph's end mark is empty, or names a face in a saved copy.
   const END_MARK = /<a:endParaRPr\b[^>]*?(?:\/>|>[\s\S]*?<\/a:endParaRPr>)<\/a:p>$/;
   const runsOf = paragraph => paragraph.replace(/^<a:p>(?:<a:pPr\b[^>]*\/>|<a:pPr\b[\s\S]*?<\/a:pPr>)?/, '').replace(END_MARK, '');
   const withParagraphs = list => xml.replace(shape, shape.replace(/<a:p>[\s\S]*<\/a:p>/, list.join('')));

@@ -74,7 +74,7 @@ try {
   assert.deepEqual(Object.keys(installed.dependencies ?? {}).sort(), expectedDependencies);
   // One core for the command, the application's @openpresentation/opf and both peers.
   await assertOneCore(modules);
-  assert.deepEqual(Object.keys(installed.peerDependenciesMeta).sort(), ['@openpresentation/opf-odp', '@openpresentation/opf-pptx', '@openpresentation/opf-render']);
+  assert.deepEqual(Object.keys(installed.peerDependenciesMeta).sort(), ['@openpresentation/opf-keyx', '@openpresentation/opf-odp', '@openpresentation/opf-pptx', '@openpresentation/opf-render']);
   assert.equal(installed.exports['./api'], undefined, 'the CLI is the command; applications use @openpresentation/opf');
   const bin = path.join(modules, '@openpresentation/cli', installed.bin.opf);
   // RR-62, RR-70: core's root under the `node` condition, installed beside the CLI, draws and imports through the installed peers.

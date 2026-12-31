@@ -101,6 +101,9 @@ export interface FontPolicyEntry {
   availability: FontAvailability[];
   /** True only for open families. Even then OPF embeds only through an explicit embed path. */
   embeddableByOpf: boolean;
+  /** Em from the top of a text to its first baseline in PowerPoint at 100 percent line spacing and zero insets (opf#1556): a renderer
+   * draws the family's text there. Preview only. Absent where it is not known. */
+  firstBaseline?: number;
   /** Required for proprietary families; null for open families, which render as themselves. */
   replacement: FontReplacement | null;
   /** Further open families a renderer may use when the replacement is not loaded. */

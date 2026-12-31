@@ -246,6 +246,12 @@ jobs:
         if: ${{ matrix.job == 'odp' }}
         run: pnpm --filter @openpresentation/opf-odp --fail-if-no-match run test
 
+      # --- keyx ---------------------------------------------------------------------------------------------------------------
+
+      - name: Test opening and saving Keynote Interchange Format files
+        if: ${{ matrix.job == 'keyx' }}
+        run: pnpm --filter @openpresentation/opf-keyx --fail-if-no-match run test
+
       # --- mcp ----------------------------------------------------------------------------------------------------------------
 
       # The MCP server's tests spawn it, compare it with the built `opf`, and bundle it for a Worker and run it in workerd (the
@@ -432,7 +438,7 @@ jobs:
 
       # --- pack-shape ---------------------------------------------------------------------------------------------------------
 
-      - name: Pack dry run of the eight published packages
+      - name: Pack dry run of the nine published packages
         if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(matrix.jobs, 'pack-shape') }}
         run: pnpm --filter './packages/**' --filter '!@openpresentation/integration' exec npm pack --dry-run --ignore-scripts --cache "$RUNNER_TEMP/npm-cache"
 

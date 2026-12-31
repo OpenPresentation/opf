@@ -72,11 +72,13 @@ try {
   // The input shows the whole title, stepped down to fit, over both parts, which are hidden while it is edited; the target is named by both parts.
   const look = await page.evaluate(() => {
     const input = document.activeElement, parts = [...document.querySelectorAll('svg g[data-opf-path="slides.0.title"]')].filter((node) => !node.parentElement.closest('[data-opf-path="slides.0.title"]'));
-    return {color: getComputedStyle(input).color, bottom: input.getBoundingClientRect().bottom, partsBottom: Math.max(...parts.map((part) => part.getBoundingClientRect().bottom)),
+    // The frame around the parts stands 4 px (of the slide) outside their box, where the input ends.
+    const frame = 4 * document.querySelector('svg').getBoundingClientRect().width / 1280;
+    return {color: getComputedStyle(input).color, frame, bottom: input.getBoundingClientRect().bottom, partsBottom: Math.max(...parts.map((part) => part.getBoundingClientRect().bottom)),
       hidden: parts.map((part) => getComputedStyle(part).opacity), label: document.querySelector('[data-canvas-target][data-opf-path="slides.0.title"]').getAttribute('aria-label')};
   });
   assert.notEqual(look.color, 'rgba(0, 0, 0, 0)', 'the whole title is visible in the input');
-  assert.ok(look.bottom >= look.partsBottom - 3, `the input covers both parts (${look.bottom} < ${look.partsBottom})`);
+  assert.ok(look.bottom >= look.partsBottom - look.frame - .1, `the input covers both parts (${look.bottom} < ${look.partsBottom})`);
   assert.deepEqual(look.hidden, ['0', '0']);
   assert.ok(look.label.includes('Market sizing') && look.label.includes('bottom-up'), look.label);
   // Select the word "sizing" from the caret and type over it.

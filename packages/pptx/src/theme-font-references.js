@@ -67,6 +67,23 @@ export function referenceThemeFonts(xml, fonts, {isHeading = () => false, keep =
   return xml.replace(/<p:(sp|graphicFrame|cxnSp)>[\s\S]*?<\/p:\1>/g, node => keep(node) ? node : rewrite(node, isHeading(node)));
 }
 
+/**
+ * opf#1317: the mark at the end of a paragraph counts as another font of its last line, and PowerPoint shares the line's height among its
+ * fonts. A mark without a face takes the shape's own (the body face; the heading face in a Title placeholder), so a cover title or a quote
+ * in the heading face stood up to 0.025 em off the place its own font gives it. Such a mark names the face of the text it ends.
+ */
+export function endMarkFaces(xml, {keep = () => false} = {}) {
+  return xml.replace(/<p:sp>[\s\S]*?<\/p:sp>/g, shape => {
+    if (keep(shape)) return shape;
+    const own = /<p:ph\b[^>]*\btype="(?:title|ctrTitle)"/.test(shape) ? '+mj-lt' : '+mn-lt';
+    return shape.replace(/(<a:p>(?:(?!<\/a:p>)[\s\S])*)(<a:endParaRPr\b[^>]*)\/><\/a:p>/g, (paragraph, before, mark) => {
+      const face = [...before.matchAll(/<a:rPr\b[^>]*>((?:(?!<\/a:rPr>)[\s\S])*)<\/a:rPr>/g)].at(-1)?.[1];
+      const latin = /<a:latin\b[^>]*?\btypeface="([^"]*)"/.exec(face ?? '')?.[1];
+      return !latin || latin === own ? paragraph : `${before}${mark}><a:latin typeface="${latin}"/></a:endParaRPr></a:p>`;
+    });
+  });
+}
+
 const relsOf = path => path.replace(/([^/]+)$/, '_rels/$1.rels');
 const resolve = (from, target) => {
   const parts = from.split('/').slice(0, -1);
@@ -111,6 +128,8 @@ export function writeThemeFontReferences(output, {owned = new Set()} = {}) {
     const fonts = themeOf(slide);
     if (!fonts) continue;
     write(slide, fonts, {isHeading: node => HEADING_SHAPE.test(node), keep});
+    const xml = decoder.decode(output[slide][0]), next = endMarkFaces(xml, {keep});
+    if (next !== xml) output[slide] = [encoder.encode(next), output[slide][1]];
     for (const type of ['diagramData', 'diagramDrawing']) for (const part of targets(output, slide, type)) write(part, fonts);
     for (const type of ['chart', 'chartEx']) for (const part of targets(output, slide, type)) {
       write(part, fonts, {chart: true});

@@ -67,14 +67,14 @@ for (const version of VERSIONS) {
       }
       // What the CLI tests do: the source tree says workspace:^, the published manifest ^<version> (MR-23).
       const cli = readJson(path.join(tree, 'packages/cli/package.json'));
-      for (const name of ['opf-render', 'opf-pptx', 'opf-odp']) {
+      for (const name of ['opf-render', 'opf-pptx', 'opf-odp', 'opf-keyx']) {
         const range = cli.peerDependencies[`@openpresentation/${name}`].replace(/^workspace:\^/, `^${cli.version}`);
         assert.match(range, CARET_RANGE);
         assert.equal(range, `^${version}`);
       }
       const core = readJson(path.join(tree, 'packages/javascript/package.json'));
-      for (const name of ['opf-render', 'opf-pptx', 'opf-odp']) assert.equal(core.peerDependencies[`@openpresentation/${name}`], `^${version}`);
-      if (existsSync(peers)) assert.deepEqual([...readFileSync(peers, 'utf8').matchAll(/PEER_RANGES[\s\S]*?\}/g)].flatMap(([block]) => [...block.matchAll(/"([^"]+)"/g)].map(([, range]) => range)), [`^${version}`, `^${version}`, `^${version}`]);
+      for (const name of ['opf-render', 'opf-pptx', 'opf-odp', 'opf-keyx']) assert.equal(core.peerDependencies[`@openpresentation/${name}`], `^${version}`);
+      if (existsSync(peers)) assert.deepEqual([...readFileSync(peers, 'utf8').matchAll(/PEER_RANGES[\s\S]*?\}/g)].flatMap(([block]) => [...block.matchAll(/"([^"]+)"/g)].map(([, range]) => range)), [`^${version}`, `^${version}`, `^${version}`, `^${version}`]);
     } finally {
       cleanup();
     }
