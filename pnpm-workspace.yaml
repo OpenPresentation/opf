@@ -6,6 +6,7 @@ packages:
   - "packages/render"
   - "packages/pptx"
   - "packages/odp"
+  - "packages/keyx"
   - "packages/editor"
   - "packages/integration"
   - "packages/photos"

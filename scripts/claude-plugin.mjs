@@ -71,7 +71,7 @@ const SKILL_NAME = new RegExp(`(?<![\\w/.-])(${Object.keys(PLUGIN_NAMES).join('|
 export function renameSkills(text) {
   return text.replace(SKILL_NAME, (name) => PLUGIN_NAMES[name]);
 }
-/** The package whose version the plugin carries (all eight share one). */
+/** The package whose version the plugin carries (all nine share one). */
 export const VERSION_SOURCE = 'packages/mcp/package.json';
 
 const NAME = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;

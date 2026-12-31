@@ -22,6 +22,9 @@ importers:
       '@openpresentation/opf':
         specifier: workspace:*
         version: link:packages/javascript
+      '@openpresentation/opf-keyx':
+        specifier: workspace:*
+        version: link:packages/keyx
       '@openpresentation/opf-odp':
         specifier: workspace:*
         version: link:packages/odp
@@ -68,6 +71,9 @@ importers:
       '@expo-google-fonts/tinos':
         specifier: 0.4.2
         version: 0.4.2
+      '@openpresentation/opf-keyx':
+        specifier: workspace:*
+        version: link:../keyx
       '@openpresentation/opf-odp':
         specifier: workspace:*
         version: link:../odp
@@ -460,6 +466,25 @@ importers:
       workerd:
         specifier: 1.20261217.1
         version: 1.20261217.1
+
+  packages/keyx:
+    dependencies:
+      '@openpresentation/gallery':
+        specifier: workspace:^
+        version: link:../gallery
+      '@openpresentation/opf':
+        specifier: workspace:^
+        version: link:../javascript
+      '@rgrove/parse-xml':
+        specifier: 5.2.0
+        version: 5.2.0
+      fflate:
+        specifier: ^0.8.3
+        version: 0.8.4
+    devDependencies:
+      '@openpresentation/opf-render':
+        specifier: workspace:*
+        version: link:../render
 
   packages/mcp:
     dependencies:

@@ -254,7 +254,7 @@ Name your files `deck.opf.json`, `deck.opf.yaml` or `deck.opf.md`. Avoid a bare 
 
 ## The packages
 
-Seven packages, released together at one version:
+Nine packages, released together at one version:
 
 | Package | What it does |
 |---|---|
@@ -263,6 +263,8 @@ Seven packages, released together at one version:
 | [`@openpresentation/mcp`](packages/mcp) | The MCP server and the deck viewer |
 | [`@openpresentation/opf-render`](packages/render) | Draws decks as SVG, PNG, PDF, web pages and video |
 | [`@openpresentation/opf-pptx`](packages/pptx) | Writes and reads PowerPoint files |
+| [`@openpresentation/opf-odp`](packages/odp) | Writes and reads LibreOffice Impress files (.odp) |
+| [`@openpresentation/opf-keyx`](packages/keyx) | Writes and reads Keynote's open format (.keyx), beta |
 | [`@openpresentation/opf-editor`](packages/editor) | An editor you can embed in your own app |
 | [`@openpresentation/gallery`](packages/gallery) | The catalog of layouts, themes, colors, fonts and icons |
 

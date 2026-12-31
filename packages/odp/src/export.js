@@ -4,11 +4,10 @@
 // charts with their data, pictures and shapes. What OpenDocument has no object for is a picture of just that part.
 import { inlineDatasets, lockAt, slideAdvance, slideTransition, validate } from '@openpresentation/opf';
 import { chartObject } from './chart-write.js';
-import { authoredNames, checkOptions, clipFile, textAt, webLink } from './deck.js';
+import { authoredNames, checkOptions, clipFile, equationAt, textAt, webLink } from './deck.js';
 import { commentsXml, omittedComments } from './comments.js';
 import { SlideDrawing } from './draw.js';
 import { OPFOdpError } from './errors.js';
-import { equationAt } from './math.js';
 import { cm, color, element, escapeXml, NAMESPACES, Styles, writePackage } from './odf.js';
 import { Pictures, regionSvg } from './pictures.js';
 import { playbackStyle, playbackXml } from './playback.js';

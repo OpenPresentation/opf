@@ -4,7 +4,7 @@
 // Import is a conversion, not a lossless round trip for arbitrary decks: what it cannot keep is reported as diagnostics.
 // The same file gives the same presentation: nothing is fetched and no clock is read.
 import type { Catalog } from "../core.js";
-import { type Diagnostic, type OdpModule, type Peer, type PptxModule, templateFunction } from "./peers.js";
+import { type Diagnostic, type KeyxModule, type OdpModule, type Peer, type PptxModule, templateFunction } from "./peers.js";
 import { type Reporter, reportThrown } from "./reporter.js";
 
 export interface ImportRun {
@@ -26,6 +26,30 @@ export function isOdp(bytes: Uint8Array): boolean {
 	const head = String.fromCharCode(...bytes.subarray(0, 160));
 	return head.startsWith("PK") && head.slice(30).startsWith("mimetype") && head.includes("application/vnd.oasis.opendocument.presentation");
 }
+
+/** The members of a ZIP, as its directory lists them: each name, and where its local header, its size and its method are. */
+function* membersOf(bytes: Uint8Array): Generator<{ name: string; offset: number; size: number; deflated: boolean }> {
+	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	// The end record, behind a comment of at most 64 KiB, says where the directory starts.
+	let end = bytes.length - 22;
+	for (const stop = Math.max(0, end - 0xffff); end >= stop && view.getUint32(end, true) !== 0x06054b50; end--);
+	if (end < 0 || view.getUint32(end, true) !== 0x06054b50) return;
+	let at = view.getUint32(end + 16, true);
+	for (let left = view.getUint16(end + 10, true); left > 0 && at + 46 <= end && view.getUint32(at, true) === 0x02014b50; left--) {
+		const length = view.getUint16(at + 28, true);
+		yield { name: String.fromCharCode(...bytes.subarray(at + 46, at + 46 + Math.min(length, 64))), offset: view.getUint32(at + 42, true), size: view.getUint32(at + 20, true), deflated: view.getUint16(at + 10, true) === 8 };
+		at += 46 + length + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
+	}
+}
+
+/** Whether these bytes are a Keynote Interchange Format file: a ZIP with a `main.json` at its root. */
+export function isKeyx(bytes: Uint8Array): boolean {
+	for (const { name } of membersOf(bytes)) if (name === "main.json") return true;
+	return false;
+}
+
+/** The presentation file these bytes are; a PowerPoint file unless they say otherwise. */
+export const importFormatOfBytes = (bytes: Uint8Array): "pptx" | "odp" | "keyx" => (isOdp(bytes) ? "odp" : isKeyx(bytes) ? "keyx" : "pptx");
 
 const TYPES_LIMIT = 4 * 1024 * 1024;
 
@@ -50,34 +74,35 @@ async function memberText(data: Uint8Array, deflated: boolean): Promise<string |
 /** Whether these bytes are a PowerPoint template (`.potx`, `.potm`): the content type of its main part says so, whatever the file is called. */
 export async function isPowerPointTemplate(bytes: Uint8Array): Promise<boolean> {
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-	// The end record, behind a comment of at most 64 KiB, says where the ZIP's directory starts.
-	let end = bytes.length - 22;
-	for (const stop = Math.max(0, end - 0xffff); end >= stop && view.getUint32(end, true) !== 0x06054b50; end--);
-	if (end < 0 || view.getUint32(end, true) !== 0x06054b50) return false;
-	let at = view.getUint32(end + 16, true);
-	for (let left = view.getUint16(end + 10, true); left > 0 && at + 46 <= end && view.getUint32(at, true) === 0x02014b50; left--) {
-		const length = view.getUint16(at + 28, true);
-		const offset = view.getUint32(at + 42, true);
-		if (length === 19 && String.fromCharCode(...bytes.subarray(at + 46, at + 65)) === "[Content_Types].xml" && offset + 30 <= bytes.length) {
-			const start = offset + 30 + view.getUint16(offset + 26, true) + view.getUint16(offset + 28, true);
-			try {
-				// A file that cannot be read is the importer's to refuse, in its own words.
-				const types = await memberText(bytes.subarray(start, start + view.getUint32(at + 20, true)), view.getUint16(at + 10, true) === 8);
-				return /application\/vnd\.(?:openxmlformats-officedocument\.presentationml\.template\.main|ms-powerpoint\.template\.macroEnabled\.main)\+xml/.test(types ?? "");
-			} catch {
-				return false;
-			}
+	for (const { name, offset, size, deflated } of membersOf(bytes)) {
+		if (name !== "[Content_Types].xml" || offset + 30 > bytes.length) continue;
+		const start = offset + 30 + view.getUint16(offset + 26, true) + view.getUint16(offset + 28, true);
+		try {
+			// A file that cannot be read is the importer's to refuse, in its own words.
+			const types = await memberText(bytes.subarray(start, start + size), deflated);
+			return /application\/vnd\.(?:openxmlformats-officedocument\.presentationml\.template\.main|ms-powerpoint\.template\.macroEnabled\.main)\+xml/.test(types ?? "");
+		} catch {
+			return false;
 		}
-		at += 46 + length + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
 	}
 	return false;
+}
+
+const slideNote = (reporter: Reporter) => ({ path: part, slide, ...diagnostic }: Diagnostic) => reporter.add("import", { ...diagnostic, ...(typeof slide === "number" ? { path: `slides.${slide - 1}` } : {}), ...(part === undefined ? {} : { part }) });
+
+/** Read a Keynote Interchange Format file. What it could not keep is added to `reporter` at the slide it was on. */
+export async function runKeyxImport(bytes: Uint8Array, reporter: Reporter, keyx: Peer<KeyxModule>): Promise<ImportRun> {
+	try {
+		return { presentation: await keyx.module.fromKeyx(bytes, { onDiagnostic: slideNote(reporter) }) };
+	} catch (error) {
+		return failed(reporter, error);
+	}
 }
 
 /** Read an OpenDocument presentation. What it could not keep is added to `reporter` at the slide it was on. */
 export async function runOdpImport(bytes: Uint8Array, reporter: Reporter, odp: Peer<OdpModule>): Promise<ImportRun> {
 	try {
-		const onDiagnostic = ({ path: part, slide, ...diagnostic }: Diagnostic) => reporter.add("import", { ...diagnostic, ...(typeof slide === "number" ? { path: `slides.${slide - 1}` } : {}), ...(part === undefined ? {} : { part }) });
-		return { presentation: await odp.module.fromOdp(bytes, { onDiagnostic }) };
+		return { presentation: await odp.module.fromOdp(bytes, { onDiagnostic: slideNote(reporter) }) };
 	} catch (error) {
 		return failed(reporter, error);
 	}

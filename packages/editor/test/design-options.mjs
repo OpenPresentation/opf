@@ -56,7 +56,7 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 {
   assert.deepEqual(
     DESIGN_OPTIONS.map((option) => option.id),
-    ["title.align", "title.position", "title.width", "title.hidden", "title.fontSize", "titleSlide.title.align", "titleSlide.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "list.bullet", "list.nodeStyle", "timeline.style", "timeline.marker", "timeline.bleed", "surface", "image.fit", "image.radius", "accentFont", "logo", "watermark", "decoration"],
+    ["title.align", "title.position", "title.width", "title.hidden", "title.fontSize", "title.rule", "titleSlide.title.align", "titleSlide.title.fontSize", "titleSlide.title.rule", "subtitle.align", "subtitle.fontSize", "align", "list.bullet", "list.nodeStyle", "timeline.style", "timeline.marker", "timeline.bleed", "surface", "image.fit", "image.radius", "accentFont", "logo", "watermark", "decoration"],
   );
   const design = schemas.presentation.$defs.Design.properties;
   // OPF 0.38: a style object's field (`title.align`) follows its definition (TitleStyle, SubtitleStyle).
@@ -96,6 +96,9 @@ const cases = [
   { option: "align", value: "center", slide: 1, patch: { op: "add", path: "/design/align", value: "center" } },
   // OPF 0.35: the title beside the body, in the start column; the list slide (automatic composition) draws it there.
   { option: "title.position", value: "start", slide: 1, patch: { op: "add", path: "/design/title", value: { position: "start" } }, preview: true },
+  // The line above or below a title (opf#1722), on every title or on title slides only.
+  { option: "title.rule", value: "below", slide: 1, patch: { op: "add", path: "/design/title", value: { rule: "below" } }, preview: true },
+  { option: "titleSlide.title.rule", value: "below", slide: 0, patch: { op: "add", path: "/design/titleSlide", value: { title: { rule: "below" } } }, preview: true },
   { option: "surface", value: "card", slide: 1, patch: { op: "add", path: "/design/surface", value: "card" }, preview: true },
   { option: "accentFont", value: "Georgia", slide: 0, patch: { op: "replace", path: "/design/fontScheme", value: { id: "aptos", accent: "Georgia" } } },
   // RR-71: design.logo picks the organization and shape that covers, sections and bullets draw; the organization has the logo.

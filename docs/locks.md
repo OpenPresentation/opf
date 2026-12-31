@@ -56,6 +56,9 @@ it comes back when OPF opens the file, but those tools do not enforce it. PDF, p
 A LibreOffice file carries the locks as LibreOffice's own protection of position, size and content, and opening it gives `locked` back. LibreOffice drops
 the protection of the content when it saves, so `true` then comes back as `"design"`.
 
+A Keynote `.keyx` file marks locked objects too, and opening it in OPF gives `locked` back. Keynote itself ignores the marks and opens every object
+unlocked, and a lock on the design alone has none.
+
 ## In code
 
 ```js

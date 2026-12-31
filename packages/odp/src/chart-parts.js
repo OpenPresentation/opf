@@ -17,6 +17,12 @@ const union = (boxes) => {
 /** The box a turned text covers. */
 const upright = (box) => (Math.abs(((box.rotation ?? 0) % 180) - 90) < 1 ? { x: center(box) - box.height / 2, y: middle(box) - box.width / 2, width: box.height, height: box.width } : box);
 
+/** Whether bars float: stacked on a first series that is not painted, which says where each bar starts. */
+export function floats({ kind, seriesKinds, stacked, series, paint }) {
+  const clear = (points) => points.every((point) => point.clear);
+  return kind === 'bar' && series.every((_, i) => (seriesKinds[i] ?? kind) === 'bar') && stacked && series.length > 1 && paint?.length === series.length && clear(paint[0]) && !paint.slice(1).some(clear);
+}
+
 /** The slide's items with each chart's own pieces taken into it, and whether words were left standing at a chart. */
 export function withChartParts(items) {
   let left = items, beside = false, taken = false;
@@ -145,7 +151,7 @@ function partsOf(item, items) {
     if (under) { titles.x = under.words; take([under.entry]); }
   }
   // The line OPF heads a chart with: "$M by quarter". It names what the categories are.
-  const subject = titles.y ?? (chart.series.length === 1 ? chart.series[0].name : undefined), head = subject && !round && flat.find(({ entry, box, words }) => !used.has(entry) && bottom(box) < plot.y + 1 && words.startsWith(`${subject} by `));
+  const drawn = floats(chart) ? chart.series.slice(1) : chart.series, subject = titles.y ?? (drawn.length === 1 ? drawn[0].name : undefined), head = subject && !round && flat.find(({ entry, box, words }) => !used.has(entry) && bottom(box) < plot.y + 1 && words.startsWith(`${subject} by `));
   if (head) {
     take([head.entry]);
     const name = head.words.slice(subject.length + 4);
