@@ -15,7 +15,7 @@ packages:
 # still does, so the lockfile is unchanged). Same ranges and targets as before.
 overrides:
   "esbuild@>=0.27.3 <0.28.1": "0.28.2"
-  "js-yaml@>=4.0.0 <4.3.2": "4.3.2"
+  "js-yaml@>=4.0.0 <4.3.3": "4.3.3"
   "sharp@<0.35.5": "0.35.5"
 
 # Workspace packages are linked only through the workspace: protocol (guarded by check:workspace-graph, MR-10). Linking

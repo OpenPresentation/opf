@@ -2,16 +2,16 @@
   "deck": "gallery/government/digital-services-modernization.opf.json",
   "entries": {
     "gallery/government/digital-services-modernization.opf.json#0": {
-      "sha256": "d1e646d5f09055575eebf7fe65f7c42464ee646232b30b89a727e9bc649176f2"
+      "sha256": "8d34bba1b191de11d556a036932627a2946b576a3a279df1a34e3f0bb0b467cb"
     },
     "gallery/government/digital-services-modernization.opf.json#1": {
-      "sha256": "da3ae48bbbe276a953d500928c884a2549c0dbc91cdd77dbca9c25310fd78d3f"
+      "sha256": "35445c9301fb584ddc5dc86eaf76b982c1dd25d45d43ce41d2167c976819c821"
     },
     "gallery/government/digital-services-modernization.opf.json#2": {
-      "sha256": "85581976de114041f900ae8c249ba58a0dda263f8d659c9a2dce6fe834f8ee21"
+      "sha256": "f0b548344571482e96261ec700c5c37cfe32d0e2fab4d76878596bd6461f6044"
     },
     "gallery/government/digital-services-modernization.opf.json#3": {
-      "sha256": "232335996e3b335191a14312c294edcabd958837130a8af78058859adc59621d"
+      "sha256": "cbc6e00e2f05557887273f10c64db6271aaca1b4eb8135929a8afae113519689"
     }
   }
 }

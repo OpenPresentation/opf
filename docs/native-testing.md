@@ -215,8 +215,8 @@ Decision D1: a Keynote run gates OPF's defects only. A release supervisor applie
 
 PowerPoint on Windows has a driver that writes the shared format (`pnpm native powerpoint`). The release supervisor ran the smoke
 tier (13 files) and the release tier (74 files) with it in PowerPoint on 2026-11-27, and every slide of the release run was
-reviewed. Its records are in `known/powerpoint.json` (among them `kn-pp-text-offset`, the ambient record for the text that sits a
-few pixels higher in PowerPoint than in the preview, opf#1556), and its summary is PowerPoint's first baseline,
+reviewed. Its records are in `known/powerpoint.json` (among them `kn-pp-text-offset`, the ambient record for the text that sat a
+few pixels higher in PowerPoint than in the preview until 0.41.0, opf#1556), and its summary is PowerPoint's first baseline,
 `runs/0.37.0/powerpoint.json`. PowerPoint keeps its existing rule: "A change that moves what the export writes (layout rules,
 chart geometry, text boxes) is opened in PowerPoint and compared with the preview before the owner is asked to approve it and
 before it merges" ([working-rules.md of 2026-11-24](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/handoff/2026-11-24/working-rules.md), "PowerPoint before merge"). Whether a

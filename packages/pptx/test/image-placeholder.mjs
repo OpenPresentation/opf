@@ -1,3 +1,4 @@
+import {nativeFirstBaseline} from '@openpresentation/opf-render/fonts';
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
 import {XMLValidator} from 'fast-xml-parser';
@@ -127,7 +128,8 @@ for (const options of [{}, {fonts}]) {
       else assert.equal(+drawn['font-weight'], 600, `${item.path}: the preview keeps its semibold weight`);
       assert.equal(shape.textColor, hex(drawn.fill), `${item.path}: label colour`);
       assert.equal(shape.align, 'ctr', `${item.path}: label alignment`);
-      near(shape.y + +drawn['font-size'], +drawn.y, `${item.path}: label baseline`);
+      // opf#1556: the preview draws the baseline where PowerPoint puts this font's in a box at this top.
+      near(shape.y + +drawn['font-size'] * nativeFirstBaseline([drawn['font-family'].split(',')[0]]), +drawn.y, `${item.path}: label baseline`);
       if (options.fonts === undefined) near(shape.x + shape.w / 2, +drawn.x, `${item.path}: label centre`);
       checked++;
     }

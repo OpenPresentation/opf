@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {resolvePresentation, toSvg, catalogs} from './catalog-harness.mjs'; // FA-23: registers the gallery snapshot (the documents name gallery records)
 import {loadFonts} from '../dist/fonts-node.js';
+import {nativeRise} from './fixtures/native-rise.mjs';
 import {validate} from '@openpresentation/opf';
 const fonts=(await loadFonts({pack: 'office'})).registry,escape=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 let cases=0,anchored=0,exact=0;
@@ -41,7 +42,7 @@ for(const dimensions of [{width:1280,height:720},{width:540,height:960}])for(con
     // The SVG writes sizes to three decimals (stableNumber); a grid size such as 138.666... (10,400 grid steps of 1/75 px, a grown
     // metric value) is written 138.667.
     assert.ok(Math.abs(Number(attribute(attrs,'font-size'))-part.fit.fontSize)<.001);assert.equal(Number(attribute(attrs,'font-weight')),part.style.fontWeight);
-    assert.ok(Math.abs(anchorX-(origin.x+(edge?line.width*factor:0)))<.002);assert.ok(Math.abs(Number(attribute(attrs,'y'))-origin.baseline)<.002);
+    assert.ok(Math.abs(anchorX-(origin.x+(edge?line.width*factor:0)))<.002);assert.ok(Math.abs(Number(attribute(attrs,'y'))-(origin.baseline-nativeRise(part.style,part.fit.fontSize)))<.002);
     if(edge)anchored++;
     assert.equal(Number(attribute(attrs,'data-opf-text-start')),line.start);assert.equal(Number(attribute(attrs,'data-opf-text-end')),line.end);assert.equal(Number(attribute(attrs,'data-opf-text-next-start')),line.nextStart);
     assert.equal(content.replace(/<\/?tspan\b[^>]*>/g,''),escape(part.text.slice(line.start,line.end)));

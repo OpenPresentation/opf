@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {resolvePresentation, toSvg} from './catalog-harness.mjs'; // FA-23: registers the gallery snapshot (the documents name gallery records)
 import {loadFonts} from '../dist/fonts-node.js';
+import {nativeLineRise, nativeRise} from './fixtures/native-rise.mjs';
 import {acceptedTextFixtures} from './accepted-text-fixtures.mjs';
 import {styledText} from '@openpresentation/opf/composition';
 const fonts=(await loadFonts({pack: 'office', substitutionPolicy:'visual'})).registry;
@@ -35,7 +36,8 @@ for(const outlines of [false,true])for(const {id,deck} of acceptedTextFixtures()
       const glyphs=entry.line?.hang?entry.line.advance-entry.line.hang:entry.line?.width,hang=fit.sourceLines?.[entry.index]?.hang??0;
       const x=placed?placed.x+(fragment?fragment.x:placed.width*factor):fragment?item.box.x+(align==='end'?item.box.width-glyphs:align==='center'?(item.box.width-glyphs)/2:0)+fragment.x:
         item.box.x+(align==='end'?item.box.width:align==='center'?item.box.width/2:0)+hang*factor;
-      const y=placed?placed.baseline+(fragment?.baselineShift??0):item.box.y+(fragment?entry.line.baseline+fragment.baselineShift:fit.fontSize+entry.index*fit.lineHeight);
+      const up=fragment?nativeLineRise(entry.line):nativeRise(style,fit.fontSize); // opf#1556: PowerPoint's baseline
+      const y=(placed?placed.baseline+(fragment?.baselineShift??0):item.box.y+(fragment?entry.line.baseline+fragment.baselineShift:fit.fontSize+entry.index*fit.lineHeight))-up;
       // LH-32: an eyebrow (the tag) draws the capitals of its accepted text, its last character in a tspan with no letter spacing.
       assert.equal(style.letterSpacing?text.replace(/<tspan letter-spacing="0">([^<]*)<\/tspan>$/,'$1'):text,escape(styledText(fragment?.text??entry.text,style)),id);
       assert.ok(Math.abs(Number(attr('x'))-x)<.001,id);

@@ -2,16 +2,16 @@
   "deck": "technical/text-align.opf.json",
   "entries": {
     "technical/text-align.opf.json#0": {
-      "sha256": "07156544f31d49d362030085e9de3e6366eef0f77e4e61f33c683f9d552fb8e7"
+      "sha256": "2b8505bb97bc5118ddfff517ab80f181f34b4c3b86ace150b6519a4b87dae120"
     },
     "technical/text-align.opf.json#1": {
-      "sha256": "03b6bdf8be4c5d3a0fbc1abf571ec6eda5c22cbc8abc56f9b5e916a2dccd7b96"
+      "sha256": "09526085964328ceb8e6c91daedc428cb5395c335ee49499d0f1ad75ec426b13"
     },
     "technical/text-align.opf.json#2": {
-      "sha256": "2a04cd1065ebe173cdf8770f1e36dc91c1e4a94369059c0cbd17d383d711e7a0"
+      "sha256": "bf2041cecd73391c483bd542dfa9abd4d5da8a7b5c4174d9d52052b0deef54c2"
     },
     "technical/text-align.opf.json#3": {
-      "sha256": "85bf68311325b5564f5ed63179fc821aefab1fb375b6972aae26c1f34d8fa723"
+      "sha256": "e73dbb64660ff54d4a1d075b201cd72d1ddfb1e93d14890724bc3dfa3ae5e107"
     }
   }
 }

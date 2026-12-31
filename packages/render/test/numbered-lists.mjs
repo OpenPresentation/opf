@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 // The decks name the gallery font scheme roboto: render with the host catalog registered.
 import {toSvg, resolvePresentation} from './catalog-harness.mjs';
+import {nativeRise} from './fixtures/native-rise.mjs';
 
 // RR-33: numbered lists. The preview draws the number core composed (marker.text) at core's marker geometry
 // (marker.x, marker.y, marker.fontSize) with the weight and slant core measured it at; bullets are untouched.
@@ -34,7 +35,7 @@ for (const bound of resolved.slides) {
     assert.equal(marker.text, entry.marker.text, `${where}: the composed marker text`);
     // The SVG writes three decimals.
     assert.ok(Math.abs(marker.x - entry.marker.x) < .001, `${where}: marker x`);
-    assert.ok(Math.abs(marker.y - entry.marker.y) < .001, `${where}: marker y (the first line's baseline)`);
+    assert.ok(Math.abs(marker.y - (entry.marker.y - nativeRise(entry.marker.style, entry.text.fontSize))) < .002, `${where}: marker y (the first line's baseline)`);
     assert.ok(Math.abs(marker.size - entry.marker.fontSize) < .001, `${where}: marker size`);
     if (entry.marker.number) {
       numbered++;

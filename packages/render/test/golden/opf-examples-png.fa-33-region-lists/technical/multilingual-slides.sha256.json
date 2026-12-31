@@ -2,16 +2,16 @@
   "deck": "technical/multilingual-slides.opf.json",
   "entries": {
     "technical/multilingual-slides.opf.json#0": {
-      "sha256": "778e84e39044d1d36af6f5477dc0e717d7ee6d9e3330ae4ea305b435fe0d0f54"
+      "sha256": "1526390103adfbdc565c5dbd6c3da06b97c07c93577750d0ed2c771b223cce6a"
     },
     "technical/multilingual-slides.opf.json#1": {
-      "sha256": "953ebd8875b28107f82835147cda8bc37a5761fc2993d6373d3a3a00af8a474c"
+      "sha256": "c4e9546783927e937cf19fc99501dd8fcfcac60535daf86746ae007ebad09a9c"
     },
     "technical/multilingual-slides.opf.json#2": {
-      "sha256": "36c0416c01b2c80414c48ad1a89b40097ad904073ff18eed725dab13aa7a19d3"
+      "sha256": "ba4f0846f3204c9d760709d0b8386973e3df8a513307a4d746d230ad39e47fec"
     },
     "technical/multilingual-slides.opf.json#3": {
-      "sha256": "2d43e2a0037362bd8fbe81d990d56bfac36243148000b023f8e4535f6d02c3d6"
+      "sha256": "2a6ea0eb55198fa44ab8f5431139bad91192dd694d2ee9e36f437019e3a1144c"
     }
   }
 }

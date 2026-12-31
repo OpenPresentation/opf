@@ -2,13 +2,13 @@
   "deck": "technical/inverted-pyramids.opf.json",
   "entries": {
     "technical/inverted-pyramids.opf.json#0": {
-      "sha256": "dce8a7fde0829e642a2ed2a8f03cc8120e78c946df8b6ffb257d4997a552f9be"
+      "sha256": "4bd5b37f58a4a85bbc446e1850dc734147726977dc308ce7e227b7093137045b"
     },
     "technical/inverted-pyramids.opf.json#1": {
-      "sha256": "a303d5519a716dd55a957af753b804584aebbe4c0eccd4330a4296774a1f7183"
+      "sha256": "5a85c02c71a945d0afbdee16da8fc57099493dc77dea74f16becc767bb625090"
     },
     "technical/inverted-pyramids.opf.json#2": {
-      "sha256": "1eaedc2ede7e78d96d17511eebf52ead65265c33b5062e3abc5d8668e01105e3"
+      "sha256": "9c2c009700b846b132f01ec99d30f7b123b3608f1386248a078ea0510db6117e"
     }
   }
 }

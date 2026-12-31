@@ -8,7 +8,7 @@ import {toPng} from '../dist/index.js';
 import {catalogs, toSvg} from './catalog-harness.mjs';
 import {resolveScriptFonts} from '@openpresentation/opf/composition';
 import {loadFonts} from '../dist/fonts-node.js';
-import {FONT_POLICY, adjustedFontSize, baselineShift, createScriptFonts, fontPolicyFor, lineAscentFor, sizeAdjustFor} from '../dist/fonts.js';
+import {FONT_POLICY, adjustedFontSize, baselineShift, createScriptFonts, fontPolicyFor, lineAscentFor, nativeFirstBaseline, sizeAdjustFor} from '../dist/fonts.js';
 
 const ADJUST = 0.64;
 const TEXT = 'نظام تصميم موحد وإعدادات خطوط متسقة لعام 2026';
@@ -190,14 +190,17 @@ const estimatedOptions = {fonts: estimatedFonts};
 
 {
   // Baselines: PowerPoint puts an Arabic Typesetting line's baseline ASCENT[0] em below the line top (ASCENT[1] with a Latin run), core one em. The
-  // control deck names the replacement itself, so its baselines are core's. Estimated and measured previews both move the line up.
+  // control deck names the replacement itself, which stands at its own share of the line (opf#1556: nativeFirstBaseline). Estimated and measured previews both move the line up.
   const baselines = svg => [...svg.matchAll(/<text\b[^>]*>/g)].map(match => match[0]).filter(tag => /font-family="Noto Naskh Arabic|font-family="(?:Aptos|Intos|Figtree)/.test(tag))
     .map(tag => ({size: Number(/font-size="([0-9.]+)"/.exec(tag)[1]), y: Number(/ y="([0-9.]+)"/.exec(tag)[1]), family: /font-family="([^"]*)"/.exec(tag)[1]}));
   const estimated = estimatedOptions;
   const arabic = baselines(toSvg(deck(undefined, TYPESET_AR), estimated)[0]).filter(item => item.family.startsWith('Noto Naskh Arabic'));
   const control = baselines(toSvg(deck('noto-naskh-arabic', 'en-US'), estimated)[0]);
   assert.equal(arabic.length, control.length);
-  const up = 1 - ASCENT[0], upMixed = 1 - ASCENT[1];
+  const arabicPlan = [{text: 'x', lineAscent: ASCENT[0], lineAscentMixed: ASCENT[1]}], aptos = nativeFirstBaseline(['Aptos']);
+  assert.equal(nativeFirstBaseline(['Arabic Typesetting'], arabicPlan), ASCENT[0]);
+  assert.equal(nativeFirstBaseline(['Arabic Typesetting', 'Aptos'], [...arabicPlan, {text: 'y'}]), ASCENT[1]);
+  const up = nativeFirstBaseline(['Noto Naskh Arabic']) - ASCENT[0], upMixed = aptos - ASCENT[1];
   for (const [index, item] of arabic.entries()) near(control[index].y - item.y, up * control[index].size, 0.002, `estimated line ${index} moves up ${up.toFixed(2)} em of the composed size`);
   // Measured: the same shift on the line's baseline (core's placed baseline of the same ink, minus 1 - ASCENT[0] em).
   const measuredArabic = baselines(toSvg(deck(undefined, TYPESET_AR), {fonts: prepared})[0]).filter(item => item.family.startsWith('Noto Naskh Arabic'));

@@ -190,6 +190,29 @@ export function baselineShift(...lines) {
   return Math.max(0, 1 - ascent);
 }
 
+// opf#1556: PowerPoint makes a line at 100 percent spacing this many em high, whatever the font.
+const NATIVE_LINE = 1.2;
+// The first baseline (em) of a family the font policy does not know: Calibri's, which PowerPoint draws for a font it cannot find.
+const UNKNOWN_FIRST_BASELINE = 0.94;
+// A weight's own family name ("Figtree SemiBold") shares its family's line.
+const WEIGHT_WORDS = / +(?:thin|hairline|(?:extra|ultra|semi|demi)? ?(?:light|bold)|semilight|regular|medium|black|heavy)$/i;
+
+/**
+ * opf#1556: em from the top of a line to the baseline PowerPoint gives it, for the families of its runs (`families`) and the policy
+ * replacements among them (`runs`, planned as for `baselineShift`). Measured in PowerPoint 16.0 build 20625 for 166 families: the font's
+ * share, ascent / (ascent + descent) of 1.2 em (font policy `firstBaseline`); in a line of several fonts the largest ascent and the largest
+ * descent share the 1.2 em. The PPTX writes each line of text at 100 percent spacing. A table cell has an exact pitch of 1.22 em, where
+ * PowerPoint keeps the same place within 0.02 em.
+ */
+export function nativeFirstBaseline(families, runs = []) {
+  const moved = baselineShift(runs);
+  if (moved) return 1 - moved;
+  const shares = [...new Set(families)].map(family => (fontPolicyFor(family) ?? fontPolicyFor(String(family).replace(WEIGHT_WORDS, "")))?.firstBaseline ?? UNKNOWN_FIRST_BASELINE);
+  if (!shares.length) return UNKNOWN_FIRST_BASELINE;
+  const ascent = Math.max(...shares), descent = NATIVE_LINE - Math.min(...shares);
+  return NATIVE_LINE * ascent / (ascent + descent);
+}
+
 /**
  * RR-38: the font size a run with a policy size multiplier is measured and drawn at: `size x adjust` on a quarter-pixel grid. Chromium on
  * Linux quantizes a fractional font size (a scan of Noto Naskh Arabic against fontkit: every multiple of 0.25 px within 0.09 px over

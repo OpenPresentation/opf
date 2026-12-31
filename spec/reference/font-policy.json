@@ -40,6 +40,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.838,
       "replacement": {
         "family": "Noto Sans Thai",
         "compatibility": "visual",
@@ -72,6 +73,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.938,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/anton/METADATA.pb",
@@ -87,6 +89,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.767,
       "replacement": {
         "family": "Noto Sans Devanagari",
         "compatibility": "visual",
@@ -109,6 +112,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.923,
       "replacement": {
         "decision": "aptos-preview",
         "source": "https://github.com/muglug/intos/tree/fef9315c14da9e4b23b4c3cac8e718998d4e4736",
@@ -143,6 +147,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.923,
       "replacement": {
         "family": "Intos Display",
         "compatibility": "metric",
@@ -177,6 +182,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.923,
       "replacement": {
         "family": "Cousine",
         "compatibility": "visual",
@@ -209,6 +215,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.923,
       "replacement": {
         "family": "Intos Narrow",
         "compatibility": "metric",
@@ -242,6 +249,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.923,
       "replacement": {
         "family": "Intos Serif",
         "compatibility": "metric",
@@ -275,6 +283,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.738,
       "replacement": {
         "family": "Noto Naskh Arabic",
         "compatibility": "visual",
@@ -307,6 +316,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.922,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/archivonarrow/METADATA.pb",
@@ -323,6 +333,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.972,
       "replacement": {
         "family": "Arimo",
         "compatibility": "metric",
@@ -365,6 +376,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.937,
       "replacement": {
         "family": "Montserrat",
         "compatibility": "visual",
@@ -398,6 +410,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.977,
       "replacement": {
         "family": "Archivo Narrow",
         "compatibility": "visual",
@@ -427,6 +440,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.972,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/arimo/METADATA.pb",
@@ -440,6 +454,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 1,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/barlow/METADATA.pb",
@@ -454,6 +469,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.927,
       "replacement": {
         "family": "Libre Caslon Text",
         "compatibility": "visual",
@@ -486,6 +502,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 1.029,
       "replacement": {
         "family": "Noto Sans KR",
         "compatibility": "visual",
@@ -509,6 +526,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 1.029,
       "replacement": {
         "family": "Noto Sans KR",
         "compatibility": "visual",
@@ -529,6 +547,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.877,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/bebasneue/METADATA.pb",
@@ -542,6 +561,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.935,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/bitter/METADATA.pb",
@@ -556,6 +576,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.918,
       "replacement": {
         "family": "Playfair Display",
         "compatibility": "visual",
@@ -587,6 +608,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.931,
       "replacement": {
         "family": "PT Serif",
         "compatibility": "visual",
@@ -618,6 +640,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.954,
       "replacement": {
         "family": "Libre Caslon Text",
         "compatibility": "visual",
@@ -647,6 +670,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.971,
       "replacement": null,
       "sources": [
         "https://github.com/huertatipografica/Caladea",
@@ -663,6 +687,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.94,
       "replacement": {
         "family": "Carlito",
         "compatibility": "metric",
@@ -693,6 +718,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.94,
       "replacement": {
         "family": "Carlito",
         "compatibility": "visual",
@@ -724,6 +750,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.971,
       "replacement": {
         "decision": "cambria-tier",
         "measured": {
@@ -754,6 +781,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.971,
       "replacement": {
         "family": "STIX Two Math",
         "compatibility": "visual",
@@ -783,6 +811,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.937,
       "replacement": {
         "family": "Source Sans 3",
         "compatibility": "visual",
@@ -813,6 +842,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.94,
       "replacement": null,
       "sources": [
         "https://github.com/googlefonts/carlito",
@@ -828,6 +858,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.979,
       "replacement": {
         "family": "Work Sans",
         "compatibility": "visual",
@@ -859,6 +890,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.984,
       "replacement": {
         "family": "Gelasio",
         "compatibility": "visual",
@@ -889,6 +921,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.942,
       "replacement": {
         "family": "Cousine",
         "compatibility": "visual",
@@ -923,6 +956,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.94,
       "replacement": {
         "family": "PT Serif",
         "compatibility": "visual",
@@ -957,6 +991,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.937,
       "replacement": {
         "family": "Source Sans 3",
         "compatibility": "visual",
@@ -991,6 +1026,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.882,
       "replacement": {
         "family": "Cousine",
         "compatibility": "metric",
@@ -1021,6 +1057,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.882,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/cousine/METADATA.pb",
@@ -1037,6 +1074,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.609,
       "replacement": {
         "family": "Noto Sans Khmer",
         "compatibility": "visual",
@@ -1060,6 +1098,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.896,
       "replacement": {
         "family": "Noto Serif Hebrew",
         "compatibility": "visual",
@@ -1109,6 +1148,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.813,
       "replacement": {
         "family": "Noto Sans Thai",
         "compatibility": "visual",
@@ -1141,6 +1181,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.914,
       "replacement": null,
       "sources": [
         "https://github.com/googlefonts/dm-fonts/blob/4412393b7d2de9fe7a92064c2dce9b5af5d7fd26/Sans/OFL.txt",
@@ -1153,6 +1194,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.926,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/ebgaramond/METADATA.pb",
@@ -1168,6 +1210,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.974,
       "replacement": {
         "family": "Noto Sans",
         "compatibility": "visual",
@@ -1209,6 +1252,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 1.033,
       "replacement": {
         "family": "Noto Sans SC",
         "compatibility": "visual",
@@ -1229,6 +1273,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.95,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/figtree/METADATA.pb",
@@ -1243,6 +1288,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.97,
       "replacement": {
         "family": "Barlow",
         "compatibility": "visual",
@@ -1275,6 +1321,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.97,
       "replacement": {
         "family": "Barlow",
         "compatibility": "visual",
@@ -1308,6 +1355,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.92,
       "replacement": {
         "family": "EB Garamond",
         "compatibility": "visual",
@@ -1340,6 +1388,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.638,
       "replacement": {
         "family": "Noto Sans Telugu",
         "compatibility": "visual",
@@ -1360,6 +1409,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.968,
       "replacement": null,
       "sources": [
         "https://github.com/SorkinType/Gelasio",
@@ -1377,6 +1427,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.968,
       "replacement": {
         "family": "Gelasio",
         "compatibility": "metric",
@@ -1411,6 +1462,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.962,
       "replacement": {
         "family": "Source Sans 3",
         "compatibility": "visual",
@@ -1443,6 +1495,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.949,
       "replacement": {
         "family": "Noto Sans Hebrew",
         "compatibility": "visual",
@@ -1465,6 +1518,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.994,
       "replacement": {
         "family": "Barlow",
         "compatibility": "visual",
@@ -1496,6 +1550,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.994,
       "replacement": {
         "family": "Barlow",
         "compatibility": "visual",
@@ -1528,6 +1583,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 1.029,
       "replacement": {
         "family": "Noto Sans KR",
         "compatibility": "visual",
@@ -1551,6 +1607,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 1.029,
       "replacement": {
         "family": "Noto Sans KR",
         "compatibility": "visual",
@@ -1575,6 +1632,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.992,
       "replacement": {
         "family": "Anton",
         "compatibility": "visual",
@@ -1604,6 +1662,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.961,
       "replacement": null,
       "sources": [
         "https://github.com/rsms/inter/blob/v4.1/LICENSE.txt",
@@ -1616,6 +1675,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.923,
       "replacement": null,
       "sources": [
         "https://github.com/muglug/intos/tree/fef9315c14da9e4b23b4c3cac8e718998d4e4736",
@@ -1629,6 +1689,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.923,
       "replacement": null,
       "sources": [
         "https://github.com/muglug/intos/tree/fef9315c14da9e4b23b4c3cac8e718998d4e4736",
@@ -1642,6 +1703,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.923,
       "replacement": null,
       "sources": [
         "https://github.com/muglug/intos/tree/fef9315c14da9e4b23b4c3cac8e718998d4e4736",
@@ -1655,6 +1717,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.923,
       "replacement": null,
       "sources": [
         "https://github.com/muglug/intos/tree/fef9315c14da9e4b23b4c3cac8e718998d4e4736",
@@ -1671,6 +1734,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.805,
       "replacement": {
         "family": "Noto Sans Oriya",
         "compatibility": "visual",
@@ -1694,6 +1758,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.827,
       "replacement": {
         "family": "Noto Sans Malayalam",
         "compatibility": "visual",
@@ -1717,6 +1782,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.977,
       "replacement": {
         "family": "Noto Sans Khmer",
         "compatibility": "visual",
@@ -1740,6 +1806,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.875,
       "replacement": {
         "family": "Noto Sans Tamil",
         "compatibility": "visual",
@@ -1760,6 +1827,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.987,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/23e54b51ddffbc7713c583748e3bd86f62b1fa4a/ofl/lato/OFL.txt",
@@ -1775,6 +1843,7 @@
         "windows"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.974,
       "replacement": {
         "family": "Noto Sans Thai",
         "compatibility": "visual",
@@ -1803,6 +1872,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.882,
       "replacement": {
         "family": "Cousine",
         "compatibility": "metric",
@@ -1827,6 +1897,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.972,
       "replacement": {
         "family": "Arimo",
         "compatibility": "metric",
@@ -1851,6 +1922,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.966,
       "replacement": {
         "family": "Tinos",
         "compatibility": "metric",
@@ -1875,6 +1947,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.946,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/librecaslontext/METADATA.pb",
@@ -1887,6 +1960,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.943,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/lora/METADATA.pb",
@@ -1901,6 +1975,7 @@
         "windows"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.947,
       "replacement": {
         "family": "Cousine",
         "compatibility": "visual",
@@ -1930,6 +2005,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.978,
       "replacement": {
         "family": "Work Sans",
         "compatibility": "visual",
@@ -1962,6 +2038,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.857,
       "replacement": {
         "family": "Work Sans",
         "compatibility": "visual",
@@ -1994,6 +2071,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.982,
       "replacement": {
         "family": "Noto Sans KR",
         "compatibility": "visual",
@@ -2026,6 +2104,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.887,
       "replacement": {
         "family": "Noto Sans Devanagari",
         "compatibility": "visual",
@@ -2049,6 +2128,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.848,
       "replacement": {
         "family": "Noto Sans JP",
         "compatibility": "visual",
@@ -2069,6 +2149,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.939,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/merriweathersans/METADATA.pb",
@@ -2084,6 +2165,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.971,
       "replacement": {
         "family": "Noto Sans TC",
         "compatibility": "visual",
@@ -2115,6 +2197,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.977,
       "replacement": {
         "family": "Arimo",
         "compatibility": "visual",
@@ -2145,6 +2228,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.963,
       "replacement": {
         "family": "Noto Sans SC",
         "compatibility": "visual",
@@ -2175,6 +2259,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 1.025,
       "replacement": {
         "family": "Noto Sans TC",
         "compatibility": "visual",
@@ -2198,6 +2283,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.901,
       "replacement": {
         "family": "Noto Sans Hebrew",
         "compatibility": "visual",
@@ -2218,6 +2304,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.953,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/montserrat/METADATA.pb",
@@ -2233,6 +2320,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 1.025,
       "replacement": {
         "family": "Noto Sans JP",
         "compatibility": "visual",
@@ -2263,6 +2351,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 1.017,
       "replacement": {
         "family": "Noto Sans JP",
         "compatibility": "visual",
@@ -2286,6 +2375,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.974,
       "replacement": {
         "family": "Noto Sans Devanagari",
         "compatibility": "visual",
@@ -2408,6 +2498,7 @@
         "macos"
       ],
       "embeddableByOpf": true,
+      "firstBaseline": 0.914,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/notonastaliqurdu/METADATA.pb",
@@ -2421,6 +2512,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.942,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/notosans/METADATA.pb",
@@ -2471,6 +2563,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.825,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/notosansdevanagari/METADATA.pb",
@@ -2507,6 +2600,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.825,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/notosansgujarati/METADATA.pb",
@@ -2543,6 +2637,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.962,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/notosansjp/METADATA.pb",
@@ -2582,6 +2677,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.962,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/notosanskr/METADATA.pb",
@@ -2619,6 +2715,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.86,
       "replacement": null,
       "sources": [
         "https://github.com/notofonts/math",
@@ -2632,6 +2729,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.999,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/notosansmongolian/METADATA.pb",
@@ -2645,6 +2743,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.727,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/notosansmyanmar/METADATA.pb",
@@ -2660,6 +2759,7 @@
         "macos"
       ],
       "embeddableByOpf": true,
+      "firstBaseline": 0.942,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/notosansoriya/METADATA.pb",
@@ -2673,6 +2773,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.962,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/notosanssc/METADATA.pb",
@@ -2698,6 +2799,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.787,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/notosanssyriac/METADATA.pb",
@@ -2723,6 +2825,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.962,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/notosanstc/METADATA.pb",
@@ -2800,6 +2903,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.934,
       "replacement": {
         "family": "Noto Sans Ethiopic",
         "compatibility": "visual",
@@ -2820,6 +2924,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.942,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/opensans/METADATA.pb",
@@ -2835,6 +2940,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.935,
       "replacement": {
         "family": "PT Serif",
         "compatibility": "visual",
@@ -2865,6 +2971,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.974,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/playfairdisplay/METADATA.pb",
@@ -2880,6 +2987,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 1.025,
       "replacement": {
         "family": "Noto Sans TC",
         "compatibility": "visual",
@@ -2900,6 +3008,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.921,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/poppins/METADATA.pb",
@@ -2914,6 +3023,7 @@
         "macos"
       ],
       "embeddableByOpf": true,
+      "firstBaseline": 0.941,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/ptserif/METADATA.pb",
@@ -2930,6 +3040,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.723,
       "replacement": {
         "family": "Noto Sans Gurmukhi",
         "compatibility": "visual",
@@ -2950,6 +3061,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.961,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/raleway/METADATA.pb",
@@ -2962,6 +3074,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.923,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/redhatdisplay/METADATA.pb",
@@ -2974,6 +3087,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.923,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/redhattext/METADATA.pb",
@@ -2986,6 +3100,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.95,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/roboto/METADATA.pb",
@@ -2999,6 +3114,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.953,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/robotomono/METADATA.pb",
@@ -3015,6 +3131,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.966,
       "replacement": {
         "family": "Bitter",
         "compatibility": "visual",
@@ -3047,6 +3164,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.759,
       "replacement": {
         "family": "Noto Naskh Arabic",
         "compatibility": "visual",
@@ -3081,6 +3199,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.991,
       "replacement": {
         "family": "Source Sans 3",
         "compatibility": "visual",
@@ -3112,6 +3231,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.991,
       "replacement": {
         "family": "Source Sans 3",
         "compatibility": "visual",
@@ -3144,6 +3264,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.974,
       "replacement": {
         "decision": "segoe-ui-preview",
         "measured": {
@@ -3212,6 +3333,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.974,
       "replacement": {
         "decision": "segoe-ui-preview",
         "weight": 300,
@@ -3238,6 +3360,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.974,
       "replacement": {
         "decision": "segoe-ui-preview",
         "weight": 600,
@@ -3271,6 +3394,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.974,
       "replacement": {
         "decision": "segoe-ui-preview",
         "weight": 350,
@@ -3297,6 +3421,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.749,
       "replacement": {
         "family": "Noto Sans Bengali",
         "compatibility": "visual",
@@ -3320,6 +3445,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.729,
       "replacement": {
         "family": "Noto Sans Gujarati",
         "compatibility": "visual",
@@ -3343,6 +3469,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 1.017,
       "replacement": {
         "family": "Noto Sans SC",
         "compatibility": "visual",
@@ -3366,6 +3493,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 1.017,
       "replacement": {
         "family": "Noto Sans SC",
         "compatibility": "visual",
@@ -3395,6 +3523,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.975,
       "replacement": {
         "family": "Open Sans",
         "compatibility": "visual",
@@ -3426,6 +3555,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.975,
       "replacement": {
         "family": "Open Sans",
         "compatibility": "visual",
@@ -3457,6 +3587,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": true,
+      "firstBaseline": 0.905,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/sourcesans3/METADATA.pb",
@@ -3473,6 +3604,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": true,
+      "firstBaseline": 0.939,
       "replacement": {
         "family": "Source Sans 3",
         "compatibility": "visual",
@@ -3513,6 +3645,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.917,
       "replacement": {
         "family": "Noto Sans",
         "compatibility": "visual",
@@ -3568,6 +3701,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.995,
       "replacement": {
         "family": "Red Hat Text",
         "compatibility": "visual",
@@ -3601,6 +3735,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.953,
       "replacement": {
         "family": "Figtree",
         "compatibility": "visual",
@@ -3632,6 +3767,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.953,
       "replacement": {
         "family": "Figtree",
         "compatibility": "visual",
@@ -3665,6 +3801,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.966,
       "replacement": {
         "family": "Tinos",
         "compatibility": "metric",
@@ -3703,6 +3840,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.966,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/tinos/METADATA.pb",
@@ -3719,6 +3857,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.738,
       "replacement": {
         "family": "Noto Naskh Arabic",
         "compatibility": "visual",
@@ -3750,6 +3889,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.97,
       "replacement": {
         "family": "Figtree",
         "compatibility": "visual",
@@ -3782,6 +3922,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.723,
       "replacement": {
         "family": "Noto Sans Kannada",
         "compatibility": "visual",
@@ -3806,6 +3947,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.993,
       "replacement": {
         "family": "Montserrat",
         "compatibility": "visual",
@@ -3839,6 +3981,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.866,
       "replacement": {
         "family": "Noto Sans Bengali",
         "compatibility": "visual",
@@ -3899,6 +4042,7 @@
       "license": "OFL-1.1",
       "availability": [],
       "embeddableByOpf": true,
+      "firstBaseline": 0.951,
       "replacement": null,
       "sources": [
         "https://github.com/google/fonts/blob/main/ofl/worksans/METADATA.pb",
@@ -3914,6 +4058,7 @@
         "office-cloud"
       ],
       "embeddableByOpf": false,
+      "firstBaseline": 0.896,
       "replacement": {
         "family": "Noto Sans JP",
         "compatibility": "visual",

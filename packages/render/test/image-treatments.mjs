@@ -7,6 +7,7 @@ import sharp from 'sharp';
 import { resolveSlideContext } from '@openpresentation/opf';
 import { LONE_DISPLAY_SIZES, MESSAGE_DISPLAY_SIZE, composeSlide } from '@openpresentation/opf/composition';
 import { toSvg, toPng } from '../dist/index.js';
+import { nativeFirstBaseline } from '../dist/fonts.js';
 import { TREATMENTS, samplePicture, treatmentDocument } from './fixtures/image-treatments.mjs';
 
 const directory = new URL('./fixtures/image-treatments-0.14/', import.meta.url);
@@ -31,6 +32,14 @@ function outlinePoints(d) {
     points.push(Math.round(x * 1000) / 1000 || 0, Math.round(y * 1000) / 1000 || 0);
   }
   return points;
+}
+
+// The text of `svg` on core's baselines, one size below the top of each line.
+function coreBaselines(svg) {
+  return svg.replace(/(<text\b[^>]*?\by=")([\d.]+)("[^>]*>)/g, (match, before, y, after) => {
+    const size = Number(/font-size="([\d.]+)"/.exec(match)[1]);
+    return before + (Number(y) + size * (1 - nativeFirstBaseline(['Figtree']))) + after;
+  });
 }
 
 async function pixels(png) {
@@ -83,7 +92,8 @@ for (const treatment of TREATMENTS) {
 
   // Pixels: the 0.14 render at the same scale, with the bundled fonts, to one level of 255 (0.14 drew with an older resvg, which
   // rounded a few edge pixels the other way).
-  const actual = await pixels(await toPng(svg, { scale: reference.scale }));
+  // opf#1556: and it drew every line one em below its top, where the preview now follows PowerPoint: the lines are set back here.
+  const actual = await pixels(await toPng(coreBaselines(svg), { scale: reference.scale }));
   const wanted = await pixels(readFileSync(new URL(`${slug}.png`, directory)));
   assert.deepEqual([actual.info.width, actual.info.height], [wanted.info.width, wanted.info.height], `${slug}: raster size`);
   let differing = 0, worst = 0;

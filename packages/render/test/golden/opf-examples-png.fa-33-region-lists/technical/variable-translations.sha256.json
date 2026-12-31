@@ -2,16 +2,16 @@
   "deck": "technical/variable-translations.opf.json",
   "entries": {
     "technical/variable-translations.opf.json#0": {
-      "sha256": "dd01e0bd4161f6acca3dbf828e1febde5e569dcb29ad1f5122d03bb4db3f61f6"
+      "sha256": "c93fcc7ece4022194a2e08ba2ab96449a88b7d05aeb37de5d7cda0e21cb4cba4"
     },
     "technical/variable-translations.opf.json#1": {
-      "sha256": "ec633078b0fb4e93d840cc9d49ff294540aa7f2b6d740b4cba6c2d3cb1397625"
+      "sha256": "3402ed3a9e47ee0400d58fe0031bcadb5f9099805029cde15f5cba469fd6ded7"
     },
     "technical/variable-translations.opf.json#2": {
-      "sha256": "68715b2efa0718929335dea7d09b55ca3b83faaa7d6f94a278f1805c47a92f51"
+      "sha256": "9a9dc1df4a2085b49042d81a937574273a13582a19b9e2bce3f5f38d50f08994"
     },
     "technical/variable-translations.opf.json#3": {
-      "sha256": "3d0e2ec972abe3168c2ac432dc3319b658a03ab71fb152587006f6b823a6aae6"
+      "sha256": "1d46d59e48892455c14b9d5a11fbf6f7b7c58e84b4a1492fe3ff9ea2f6b17eaf"
     }
   }
 }

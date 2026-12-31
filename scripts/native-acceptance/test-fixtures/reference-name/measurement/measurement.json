@@ -2,26 +2,26 @@
   "schemaVersion": 1,
   "profile": "reference-line-one-name-three-native-archives-v1",
   "input": {
-    "bytes": 164982,
-    "sha256": "6b33830e773a094374b531d3541872ead9f1c52791fe1f8f700520cea9fd5e56"
+    "bytes": 164989,
+    "sha256": "5a51381b4084c70d21164b634a10f5bf9b495e7be965de2427942e73b6a67b89"
   },
-  "requestSha256": "19522cfd76af5eededa60be6d02c6a3b6a3022332082066a3df48e41351827ac",
-  "envelopeSha256": "2de791ca961c270a85ce38ac1532a8a0e951d0e366707e472c93dc8aa4362a79",
+  "requestSha256": "cd3e1fb6914305b235b0612137237bdfc49f93c815ee4fe27ad4d946a6b53442",
+  "envelopeSha256": "9e1efc3dd94714da104315e31d4acf550b8f018493008a5980ced3207bb89c8f",
   "admission": {
-    "bytes": 504603,
-    "sha256": "cbf582803196159c9359551e500b450d5cb8542f16378ad6eb3002dcdc5412ca"
+    "bytes": 523572,
+    "sha256": "4eab127145322e2f3402882daf14e1b2339a1c898d6f1af0a1ba0655c4ce3ca3"
   },
   "routeComparison": {
     "bytes": 301219,
-    "sha256": "0d6eb1902377e58d249a2da96c4d2a0fd0f8551203163e6e289804ca03b3e793"
+    "sha256": "7f14e298c22e495214cd9df76ebf6b000d90c949439da5abd8de59bee00a5c10"
   },
   "worker": {
-    "sha256": "c57a284139d1703e7e71f2866c0b5b68956e7c1cbff9d5729eea73ed8d80ef4c",
+    "sha256": "8ecb24f116e3157e2173a69bb5717f71124f32472706a89f468b611292018ac0",
     "bytes": 93931
   },
-  "controllerRevision": "1a46328726b5f1e7ac39b22be2c371cc590a2b56",
-  "started": "2026-12-30T01:44:21.2905228Z",
-  "finished": "2026-12-30T01:44:25.3945917Z",
+  "controllerRevision": "994388b40b9337b1628c49cee53108344fe8e060",
+  "started": "2026-12-31T02:01:41.8821557Z",
+  "finished": "2026-12-31T02:01:45.5945008Z",
   "stages": 886,
   "native": {
     "copies": 3,
@@ -85,16 +85,16 @@
   },
   "archives": {
     "before": {
-      "bytes": 170588,
-      "sha256": "a4c70aa464d97d4737cc3082c418d41b7b22f0d32b99296971bcfd5427685c01"
+      "bytes": 170591,
+      "sha256": "cb661d5890c587acc6a1ee958d4aeb71a68ff709f21b647a69bc7b9183dc52be"
     },
     "edited": {
-      "bytes": 170598,
-      "sha256": "4545c2e2d4d2464ffc5790433a32b474c907e4698a3fce4d3d3e56055b0f5482"
+      "bytes": 170600,
+      "sha256": "7f59c800402683be3703b7682a993bd0f816da5944d39d6e2b459bbd2afa10f8"
     },
     "reopened": {
-      "bytes": 170598,
-      "sha256": "c5697fe1eef12ebf6593a462be718ea05fd93533767a8c9cbfb034d3eb52857b"
+      "bytes": 170600,
+      "sha256": "49c9bc5b85de05d35335bb08d9980f63034d3b8aa913c26e83dcbd95648c15a0"
     }
   },
   "rasters": [
@@ -437,12 +437,12 @@
   },
   "retained": {
     "report.json": {
-      "bytes": 80763,
-      "sha256": "fbbcb82a98e939932a80fd203542b333386a6bd724d27fec870fdade15a2d8e3"
+      "bytes": 80883,
+      "sha256": "b1d2c3b9588086df07cf6244e73ee2b22eb8c357da393ea58435a77fd8638023"
     },
     "stages.jsonl": {
-      "bytes": 244565,
-      "sha256": "e7f466441caf61d3c2f6b9fce03129f9479b6036b8031b92a1d487e67aaa8352"
+      "bytes": 249677,
+      "sha256": "9aef80a5c9652bfefbfcaca24d702342535d050674b59d78aba30690a3c0ff8d"
     }
   }
 }

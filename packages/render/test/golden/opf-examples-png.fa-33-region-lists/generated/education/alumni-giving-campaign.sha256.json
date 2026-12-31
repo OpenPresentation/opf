@@ -2,31 +2,31 @@
   "deck": "generated/education/alumni-giving-campaign.opf.json",
   "entries": {
     "generated/education/alumni-giving-campaign.opf.json#0": {
-      "sha256": "0e0544f94a11c7d37542517e904e4170d786a3e013c7c646859894f2213e6bf9"
+      "sha256": "6e026f306e9510db237736f90c3d0c8c74a0c09699dc82e050cb3874a53b16c3"
     },
     "generated/education/alumni-giving-campaign.opf.json#1": {
-      "sha256": "b44687c46e82aa8c66239715e72affef9b751975b84e00e65bfa064962e5ee00"
+      "sha256": "5edcb87c7e55c43274c14fc4042e62452e387f7c7e4ea1a5707e660fa596952a"
     },
     "generated/education/alumni-giving-campaign.opf.json#2": {
-      "sha256": "f323912e6973a91ac8e169a673b056ff01f5ae4444f32d99ab5d91ebff37edb5"
+      "sha256": "eed15ee3448992b96558cc16148c2ed7c4c2fa234ae76b7e337338d56ab19801"
     },
     "generated/education/alumni-giving-campaign.opf.json#3": {
-      "sha256": "b1d3712e4fd86b58f6dc2d715c4e7b0d7660ef2961b23daa4a39b5dcbf42f50a"
+      "sha256": "62b86e865310db69e389aa4da990ee8aae3831fdd01510e272fc65fd1b981731"
     },
     "generated/education/alumni-giving-campaign.opf.json#4": {
-      "sha256": "32bd27d467a9e1386308482db1a30f847308ae9fb4f8fff61e0df2bda4a9af61"
+      "sha256": "c1c868bbb2f020e5cccbfb923872cf6719ff7c40ef9f800a18b35b6dad8ed6ae"
     },
     "generated/education/alumni-giving-campaign.opf.json#5": {
-      "sha256": "bd07398f3a8da061a4c4efc66ada1963171c8f2e155c194e60ae8bd14a9cf69a"
+      "sha256": "aac466dc6593977f636c76f9f4bc8755298da27aa41a6ceaed1119040bb9d1ed"
     },
     "generated/education/alumni-giving-campaign.opf.json#6": {
-      "sha256": "de30a84d7294a9f90e8b54c98eda8550898721bcccae6e1d63fea79830e10dcc"
+      "sha256": "c2e3b59cd5ff7f5bff9b4349ff3ec8fc09e171456f4e12ecf89321383bf2de22"
     },
     "generated/education/alumni-giving-campaign.opf.json#7": {
-      "sha256": "9706281add14eadd9e52d29ae4178fdcda51b502e1ec6f5124e3a595d7b51b60"
+      "sha256": "2cde71577de049df9ec681bb829403929471a749b1ed34aa56cd79cfe761d1bc"
     },
     "generated/education/alumni-giving-campaign.opf.json#8": {
-      "sha256": "7850d400e609f9f135687ed70f50c53c509215bc4095ffceb3b6cb2766ac7efd"
+      "sha256": "74fce81286f5b5ae1d45c624671ec6be6bad6edf84c0a82b0c283e78cb89b881"
     }
   }
 }

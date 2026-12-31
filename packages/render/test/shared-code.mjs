@@ -7,6 +7,7 @@ const catalogs = [defaultCatalog];
 const resolvePresentation = (deck, options = {}) => resolvePresentationUnregistered(deck, {catalogs, ...options});
 const toSvg = (deck, index, options = {}) => toSvgUnregistered(deck, index, {catalogs, ...options});
 import {loadFonts} from '../dist/fonts-node.js';
+import {nativeRise} from './fixtures/native-rise.mjs';
 import {validate} from '@openpresentation/opf';
 const fonts=(await loadFonts({pack: 'office'})).registry;
 const escape=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -42,7 +43,7 @@ for (const dimensions of [{width:1280,height:720},{width:540,height:960}]) {
       assert.equal(Number(attribute('font-size')),part.fit.fontSize);assert.equal(Number(attribute('font-weight')),part.style.fontWeight);
       assert.equal(Number(attribute('data-opf-text-start')),line.start);assert.equal(Number(attribute('data-opf-text-end')),line.end);
       assert.equal(Number(attribute('data-opf-text-next-start')),line.nextStart);assert.equal(attribute('data-opf-line-boundary'),line.boundary);
-      assert.ok(Math.abs(Number(attribute('x'))-part.box.x)<.002);assert.ok(Math.abs(Number(attribute('y'))-(part.box.y+part.fit.fontSize+lineIndex*part.fit.lineHeight))<.002);
+      assert.ok(Math.abs(Number(attribute('x'))-part.box.x)<.002);assert.ok(Math.abs(Number(attribute('y'))-(part.box.y+part.fit.fontSize+lineIndex*part.fit.lineHeight-nativeRise(part.style,part.fit.fontSize)))<.002);
       assert.equal(content.replace(/<\/?tspan\b[^>]*>/g,''),escape(part.text.slice(line.start,line.end)));
       // Syntax-coloured runs (RR-07) are consecutive sibling tspans without an x: they belong to the text segment
       // that precedes them, so the accepted layout's segments are the tspans that carry an x.

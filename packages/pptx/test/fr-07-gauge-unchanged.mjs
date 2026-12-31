@@ -64,6 +64,8 @@
 // previous one byte for byte (fc9f1406...).
 // opf#1957 re-pinned the two catalog exports: the gallery has eight more layouts; the slides are the same byte for byte.
 // opf#1959 to 1961 re-pinned the catalog exports: two more layouts, the look of the studio theme and the closing layout.
+// opf#1556 and opf#1317 re-pinned the two SVGs (only the y of each text differs: PowerPoint's first baseline) and the export of the left-to-right
+// deck in the default theme (the end-of-paragraph mark of a value in the heading face names that face); the rest are unchanged.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -73,11 +75,11 @@ import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
   'metrics.pptx': '7d20dfd875ab2c7881da8490cfb54eeeec1aee95604adadccc64c8c42e7798dd',
-  'metrics.pptx-default': '25342ff61a5f83b8f5af94933a4471b25cd3cf01c8f52ae0421872076c5592c9',
-  'metrics.svg': 'c5fbd454cc21abc43d506ba83ee51416c6f38f7bf1e5d4599b5e91536c5465e4',
+  'metrics.pptx-default': 'e58d2129dd68ea925c42a279181fc8619983a9496d7f964355760d115d61b442',
+  'metrics.svg': 'c6d7618b2b896b3337d1883244bc67a0944286fd0c72bfc98adf9a908e7c6953',
   'rtl.pptx': 'b7a061bf473d48c87cbe1e597bf448321a7d9ced5b5e6cdd9311b83f0be5ceee',
   'rtl.pptx-default': 'c350d1c9365293c90fc5030aafd67091d928d5e84b16f0a97be56789cbe5a3d6',
-  'rtl.svg': 'f7bf83fc2c5ac827706eb4dba48ec2160e4c80e30934bf412bded72b0c761ec4',
+  'rtl.svg': '34115d4156e18f43ac6577c2af8fc0bf234bdee869cdbff9e8efc1b6c55ee315',
 };
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const now = {};

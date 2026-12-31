@@ -2,13 +2,13 @@
   "deck": "technical/rich-text-runs.opf.json",
   "entries": {
     "technical/rich-text-runs.opf.json#0": {
-      "sha256": "67551918449ced50a4b682be33b6d8b69e0d9d5ad27c61c1982dcd6d9a1aacc8"
+      "sha256": "1cc66ec637e2017cc96f21171706ac051df209c765cce6a4315b18010f90a0c2"
     },
     "technical/rich-text-runs.opf.json#1": {
-      "sha256": "36eb1c13d9f5bbbaa9bd1816c5672b2cba989d1c1d19626cc190a5f8cd24def6"
+      "sha256": "d4217d207edfe67ae7fad5a80f8a2897c23a7a1f01dbb500046922a43e6cc010"
     },
     "technical/rich-text-runs.opf.json#2": {
-      "sha256": "28fa28c082d8e1c443b49ef7f60edf4ce857554ee9e6c159b518da68c709276a"
+      "sha256": "d55760d26d20ad30c4f1f309064deb1c2b79f534287a57e79b0e2f19a953e521"
     }
   }
 }

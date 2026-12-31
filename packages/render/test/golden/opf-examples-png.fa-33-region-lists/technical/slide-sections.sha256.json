@@ -2,16 +2,16 @@
   "deck": "technical/slide-sections.opf.json",
   "entries": {
     "technical/slide-sections.opf.json#0": {
-      "sha256": "94e201c6b88d49a32c1a3c91ef6169630c713e99caf360d46912491189893bec"
+      "sha256": "c355566079c38024399d1eeec17ddd6ac6b4767b713782680c035940d74b3fb7"
     },
     "technical/slide-sections.opf.json#1": {
-      "sha256": "fbee2a5790c2e00134f534ed1f2173f1be9aa1f8e26f745bf57f8b9ebec546f6"
+      "sha256": "6722d1a403493cdc07051b21d97a107f6f9e9aa35c1522cf5eeb4e6612f1dc33"
     },
     "technical/slide-sections.opf.json#2": {
-      "sha256": "610c45e6033e7cd1968353c208bdae620db575289f416e7f3ec4fb42e940b1e9"
+      "sha256": "c4f23a7cc922a661b0699a3e071358ecebeece178ce8b222922310f4cd0b3db7"
     },
     "technical/slide-sections.opf.json#3": {
-      "sha256": "4a178d1ef0d6efcc1ce4c50983fc49faa17e91a3dcee4365e0fb79d39580ee0b"
+      "sha256": "49947f95f6e8ffb6b07643a6ff904f33a9b4c49ce693be4116d3c291050d78db"
     }
   }
 }
