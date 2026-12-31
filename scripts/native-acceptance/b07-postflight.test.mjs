@@ -442,7 +442,19 @@ test('reviewed observer source remains exact and B07 source binds actual worker 
   const hiddenLabelInputWorker=Buffer.from(hiddenLabelInputState);assert.equal(hiddenLabelInputWorker.length,93931);assert.equal(digest(hiddenLabelInputWorker),'c57a284139d1703e7e71f2866c0b5b68956e7c1cbff9d5729eea73ed8d80ef4c');
   let hiddenLabelInputInverse=hiddenLabelInputState;for(const [prior,next]of [...hiddenLabelInputEdits].reverse()){assert.equal(hiddenLabelInputInverse.split(next).length-1,1);hiddenLabelInputInverse=hiddenLabelInputInverse.replace(next,prior);}
   assert.deepEqual(Buffer.from(hiddenLabelInputInverse),boardLayoutInputWorker,'The stage-28 inverse preserves all twenty-seven immutable earlier stages');
-  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),hiddenLabelInputWorker);
+  // Stage29 (the owner's standing approval of 2026-12-19 for sealed-file refreshes that an intended export change causes; opf#1317: the end mark of a title, cover line or quote has the face of its text)
+  // admits the reference export with that end mark (164989 B, 5a51381b...), which differs from the stage-28 input only in the end mark of the heading of slide3; its helper series names (Target 80, Floor -10) are unchanged. Its inverse is the exact stage-28 worker.
+  const titleEndMarkInputEdits=[
+  [
+    "if($SourceBytes -ne 164982 -or $SourceHash -cne '6b33830e773a094374b531d3541872ead9f1c52791fe1f8f700520cea9fd5e56'",
+    "if($SourceBytes -ne 164989 -or $SourceHash -cne '5a51381b4084c70d21164b634a10f5bf9b495e7be965de2427942e73b6a67b89'"
+  ]
+];
+  let titleEndMarkInputState=hiddenLabelInputState;for(const [prior,next]of titleEndMarkInputEdits){assert.equal(titleEndMarkInputState.split(prior).length-1,1);titleEndMarkInputState=titleEndMarkInputState.replace(prior,next);}
+  const titleEndMarkInputWorker=Buffer.from(titleEndMarkInputState);assert.equal(titleEndMarkInputWorker.length,93931);assert.equal(digest(titleEndMarkInputWorker),'8ecb24f116e3157e2173a69bb5717f71124f32472706a89f468b611292018ac0');
+  let titleEndMarkInputInverse=titleEndMarkInputState;for(const [prior,next]of [...titleEndMarkInputEdits].reverse()){assert.equal(titleEndMarkInputInverse.split(next).length-1,1);titleEndMarkInputInverse=titleEndMarkInputInverse.replace(next,prior);}
+  assert.deepEqual(Buffer.from(titleEndMarkInputInverse),hiddenLabelInputWorker,'The stage-29 inverse preserves all twenty-eight immutable earlier stages');
+  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),titleEndMarkInputWorker);
   for(const name of ['packages/pptx/test/native-process.ps1','scripts/native-acceptance/reference-chart-worker.ps1'])assert.deepEqual(readFileSync(new URL('../../'+name,import.meta.url)),execFileSync('git',['show','562a04c83f0407a2c395f6a55172b1d8120bd881:'+name],{cwd:root}));
   const runner=readFileSync(new URL('./run-b07-current-profile.ps1',import.meta.url),'utf8');
   assert.ok(runner.indexOf('if(-not $RunOffice)')<runner.indexOf('$checked=& $node $validator verify-postflight'));

@@ -2,22 +2,22 @@
   "deck": "gallery/presentation-types/developer-conference-talk.opf.json",
   "entries": {
     "gallery/presentation-types/developer-conference-talk.opf.json#0": {
-      "sha256": "0bae1c6f85a5d4b9dcf0e8286911709dc27bdf47a91e88d494cd876a15e64d83"
+      "sha256": "a1980bb45e66ce9dbb3edd911b84dea17c110a49595ed92a85352ddae431e9eb"
     },
     "gallery/presentation-types/developer-conference-talk.opf.json#1": {
-      "sha256": "b0ffbe67787d88f3025e54cd7b445cf2181d8070032e794d920c104d59e03b00"
+      "sha256": "fb7ecc99ba0729318f75783cc68bc314b9cdfd3a0013f5568b09bac616b35404"
     },
     "gallery/presentation-types/developer-conference-talk.opf.json#2": {
-      "sha256": "97d7b781f4040f8f1e40dc2d43ee50d8d85665931f763dee3b9d95bc721d352c"
+      "sha256": "ccbb23daab40144d0485c585172fc40ed6ccc5efdd1d4ec6b61159a2cdbf065d"
     },
     "gallery/presentation-types/developer-conference-talk.opf.json#3": {
-      "sha256": "15b6f5a5c5c32995203ff855c65c1a306a0b32a3f817f2327d2b562428bb133d"
+      "sha256": "44550a6233e506fa32f48e0fe3f206ce30d98fccf54d4def64f3e9e8ca0507af"
     },
     "gallery/presentation-types/developer-conference-talk.opf.json#4": {
-      "sha256": "7374d1ef359d277db8305bdb0438543c5172743b08894bf3763e902fc99bd864"
+      "sha256": "74a248ba4a10a74a86e1cf6b294bcd6dff508cce8a0158b7db3dd1e196803415"
     },
     "gallery/presentation-types/developer-conference-talk.opf.json#5": {
-      "sha256": "4620b83b46a311c05316825ab972b4d9a2d66dbbd6e304e1caae121e90ef2c89"
+      "sha256": "14c4c2d6abc259f863e47c9599add540a38e99cba4a058833f0a686723d1c657"
     }
   }
 }

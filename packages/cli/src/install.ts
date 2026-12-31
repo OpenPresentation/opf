@@ -1,4 +1,4 @@
-// The exact install line (RR-75): which optional packages a format needs (opf-render, its fonts and converters, opf-pptx, opf-odp), which
+// The exact install line (RR-75): which optional packages a format needs (opf-render, its fonts and converters, opf-pptx, opf-odp, opf-keyx), which
 // of them are missing where the engine looks, and the one command that installs them with the package manager in use
 // (`npm_config_user_agent`: npm, pnpm, yarn or bun) for the way the CLI is installed (global, a project, or an npx run).
 // `opf doctor` reports the same facts per format.
@@ -6,13 +6,13 @@ import { realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { ODP_PACKAGE, PEER_RANGES, PPTX_PACKAGE, RENDER_EXTRAS, RENDER_PACKAGE, locatePackage } from "@openpresentation/opf/internal/engine";
+import { KEYX_PACKAGE, ODP_PACKAGE, PEER_RANGES, PPTX_PACKAGE, RENDER_EXTRAS, RENDER_PACKAGE, locatePackage } from "@openpresentation/opf/internal/engine";
 
 export type PackageManager = "npm" | "pnpm" | "yarn" | "bun";
 export type InstallScope = "global" | "project" | "npx";
 
-/** The formats `opf doctor` reports: the deck forms need nothing; `pdf-raster` is `--raster`, `pptx-import` and `odp-import` reading a .pptx or .odp. */
-export const FORMATS = ["json", "yaml", "md", "svg", "html", "mp4", "png", "pdf", "pdf-raster", "pptx", "pptx-import", "odp", "odp-import"] as const;
+/** The formats `opf doctor` reports: the deck forms need nothing; `pdf-raster` is `--raster`, `pptx-import`, `odp-import` and `keyx-import` reading a .pptx, .odp or .keyx. */
+export const FORMATS = ["json", "yaml", "md", "svg", "html", "mp4", "png", "pdf", "pdf-raster", "pptx", "pptx-import", "odp", "odp-import", "keyx", "keyx-import"] as const;
 export type DoctorFormat = (typeof FORMATS)[number];
 
 /** The package manager that runs the CLI: from `npm_config_user_agent` (`pnpm/9.0.0 npm/? node/v24 ...`), npm when it says none. */
@@ -59,6 +59,7 @@ export function installCommand(packages: readonly string[], scope: InstallScope 
 const RENDER = `${RENDER_PACKAGE}@${PEER_RANGES[RENDER_PACKAGE]}`;
 const PPTX = `${PPTX_PACKAGE}@${PEER_RANGES[PPTX_PACKAGE]}`;
 const ODP = `${ODP_PACKAGE}@${PEER_RANGES[ODP_PACKAGE]}`;
+const KEYX = `${KEYX_PACKAGE}@${PEER_RANGES[KEYX_PACKAGE]}`;
 const SHARP = RENDER_EXTRAS.pdfPictures;
 
 /** The packages (with their versions) a format needs. `pictures`: the deck has images, which a PDF converts with sharp. */
@@ -87,6 +88,10 @@ export function packagesFor(format: DoctorFormat, options: { pictures?: boolean 
 			return [ODP, ...drawing];
 		case "odp-import":
 			return [ODP];
+		case "keyx":
+			return [KEYX, ...drawing];
+		case "keyx-import":
+			return [KEYX];
 	}
 }
 
@@ -145,7 +150,7 @@ export function packageFacts(packages: readonly string[]): PackageFact[] {
 	return packages.map((spec) => {
 		const name = packageName(spec);
 		const wanted = spec.slice(name.length + 1);
-		const found = locatePackage(name, [RENDER_PACKAGE, PPTX_PACKAGE, ODP_PACKAGE].includes(name) ? undefined : base);
+		const found = locatePackage(name, [RENDER_PACKAGE, PPTX_PACKAGE, ODP_PACKAGE, KEYX_PACKAGE].includes(name) ? undefined : base);
 		return { name, wanted, installed: !!found, ...(found ? { version: found.version } : {}), ok: !!found && satisfies(found.version, wanted) };
 	});
 }
@@ -177,7 +182,7 @@ export function installHint(format: DoctorFormat, options: { pictures?: boolean 
 	const missing = missingOf(packagesFor(format, options));
 	if (!missing.length) return undefined;
 	const install = installCommand(missing);
-	return { message: `${format.endsWith("-import") ? (format === "odp-import" ? "Reading an .odp" : "Reading a .pptx") : `Writing ${format === "pdf-raster" ? "a raster pdf" : format}`} needs ${missing.map(packageName).join(", ")}, which ${missing.length === 1 ? "is" : "are"} not installed where the CLI looks. Install with:\n  ${install}`, install, missing };
+	return { message: `${format.endsWith("-import") ? (format === "odp-import" ? "Reading an .odp" : `Reading a .${format.replace("-import", "")}`) : `Writing ${format === "pdf-raster" ? "a raster pdf" : format}`} needs ${missing.map(packageName).join(", ")}, which ${missing.length === 1 ? "is" : "are"} not installed where the CLI looks. Install with:\n  ${install}`, install, missing };
 }
 
 /** Where core resolves from: the CLI's core, so a doctor run checks the packages the engine will load. */

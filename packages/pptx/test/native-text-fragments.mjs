@@ -187,7 +187,7 @@ test('current property and run-boundary divergence disables same-source generate
 test('actual public unfragmented paragraph-end bytes survive carrier and word/digit export',async()=>{
  const before=unzipSync(new Uint8Array(await toPptx(source))),original=shapes(strFromU8(before['ppt/slides/slide1.xml'])).find(shape=>shape.name.startsWith('OPF list '));
  assert(original);assert.equal(shapes(strFromU8(before['ppt/slides/slide1.xml'])).length,2,'Optional-renderer unfragmented path remains the original two shapes');
- const end=/<a:endParaRPr\b[^>]*(?:\/>|>[\s\S]*?<\/a:endParaRPr>)/.exec(original.xml)?.[0];assert(end,'Actual vendored public writer emits terminal properties');
+ const end=/<a:endParaRPr\b[^>]*(?:\/>|>[\s\S]*?<\/a:endParaRPr>)/.exec(original.xml)?.[0].replace(/><a:latin typeface="[^"]*"\/><\/a:endParaRPr>$/,'/>');/* opf#1317: the package names the face of a whole box's end mark; the fragments keep the writer's */assert(end,'Actual vendored public writer emits terminal properties');
  assert.match(end,/lang="ar-SA"/);
  const after=await actual(),members=shapes(after.xml).filter(shape=>shape.name.startsWith('OPF list ')||shape.name.startsWith('OPF native fragment '));assert.equal(members.length,3);
  for(const member of members)assert.equal(/<a:endParaRPr\b[^>]*(?:\/>|>[\s\S]*?<\/a:endParaRPr>)/.exec(member.xml)?.[0],end,'Actual source terminal bytes, including any written size/style/font/language, stay exact');

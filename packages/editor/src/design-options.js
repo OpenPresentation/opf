@@ -64,7 +64,9 @@ function checkZoneField(key, value) {
 const ENUMS = Object.freeze({
   "title.align": ["start", "center", "end"],
   "title.position": ["top", "start", "bottom"],
+  "title.rule": ["above", "below", "none"],
   "titleSlide.title.align": ["start", "center", "end"],
+  "titleSlide.title.rule": ["above", "below", "none"],
   "subtitle.align": ["start", "center", "end"],
   align: ["start", "center", "end"],
   "list.bullet": ["character", "image", "none"],
@@ -99,8 +101,10 @@ export const DESIGN_OPTIONS = Object.freeze([
   { id: "title.width", label: "Title width", type: "number", min: TITLE_WIDTH_MIN, max: TITLE_WIDTH_MAX, scopes: ["deck", "slide"], path: "design.title.width" },
   { id: "title.hidden", label: "Hide the title", type: "boolean", scopes: ["deck", "slide"], path: "design.title.hidden" },
   { id: "title.fontSize", label: "Title size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.title.fontSize" },
+  { id: "title.rule", label: "Title line", type: "enum", values: ENUMS["title.rule"], scopes: ["deck", "slide"], path: "design.title.rule" },
   { id: "titleSlide.title.align", label: "Title slide title alignment", type: "enum", values: ENUMS["titleSlide.title.align"], scopes: ["deck", "slide"], path: "design.titleSlide.title.align" },
   { id: "titleSlide.title.fontSize", label: "Title slide title size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.titleSlide.title.fontSize" },
+  { id: "titleSlide.title.rule", label: "Title slide title line", type: "enum", values: ENUMS["titleSlide.title.rule"], scopes: ["deck", "slide"], path: "design.titleSlide.title.rule" },
   { id: "subtitle.align", label: "Subtitle alignment", type: "enum", values: ENUMS["subtitle.align"], scopes: ["deck", "slide"], path: "design.subtitle.align" },
   { id: "subtitle.fontSize", label: "Subtitle size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.subtitle.fontSize" },
   { id: "align", label: "Text alignment", type: "enum", values: ENUMS.align, scopes: ["deck", "slide"], path: "design.align" },
@@ -443,6 +447,8 @@ export function setDesignOption(editor, option, value, options = {}) {
 /**
  * Read one design option for a panel: `{ value, scope, inherited }` where `scope` is "slide" when the
  * slide's own design sets it, "deck" when the deck does, and "default" when neither does.
+ * `title.rule` and `titleSlide.title.rule` read the value as written, a word or the object form with its measures;
+ * setting a word replaces a whole object at that scope.
  * `accentFont` reads the family name; `logo` reads `design.logo` (a reference, or "none").
  */
 export function getDesignOption(presentation, option, options = {}) {

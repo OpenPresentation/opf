@@ -36,7 +36,7 @@ import {
   slideMorph,
   slideReveal
 } from "@openpresentation/opf";
-import { adjustedFontSize, baselineShift, createScriptFonts } from "./script-fonts.js";
+import { adjustedFontSize, createScriptFonts, nativeFirstBaseline } from "./script-fonts.js";
 import { isSymbolEncodedFamily } from "./symbol-fonts.js";
 import { hasPolicyWeightFaces } from "./weight-faces.js";
 import { fontPolicyFor } from "@openpresentation/opf/font-policy";
@@ -1080,7 +1080,7 @@ function shapeHelpers(item, bound, options) {
         const { style, run, fontSize } = fragments[glyph.fragment], linked = typeof run.link === "string" && LINK_URL.test(run.link);
         const color = run.color == null ? (linked ? colors.hyperlink : fill) : resolveTextColorRef(run.color, bound, fill, ground);
         const drawn = renderTextBox(glyph.text, { x: glyph.x - glyph.width / 2, y: glyph.y - fontSize, width: glyph.width, height: fontSize }, bound, {
-          path: shapeItem.path, align: "center", fit: { lines: [glyph.text], fontSize, lineHeight: fontSize, overflow: false }, textStyle: { ...style, letterSpacing: undefined }, fill: color, fontFamily: style.fontFamily, diagnosticsHandled: true, options: untraced });
+          path: shapeItem.path, align: "center", coreBaseline: true, fit: { lines: [glyph.text], fontSize, lineHeight: fontSize, overflow: false }, textStyle: { ...style, letterSpacing: undefined }, fill: color, fontFamily: style.fontFamily, diagnosticsHandled: true, options: untraced });
         const n = value => preciseNumber(value), transform = glyph.rotate !== undefined ? `rotate(${n(glyph.rotate)} ${n(glyph.x)} ${n(glyph.y)})` : glyph.slant ? `matrix(1 ${n(glyph.slant)} 0 1 0 ${n(-glyph.slant * glyph.x)})` : undefined;
         return transform ? tag("g", { transform }, drawn) : drawn;
       }).join("");
@@ -2129,7 +2129,7 @@ function renderCode(item, box, bound, options) {
     const lines=part.fit.sourceLines.map((line,index)=>{
     const lineColors=highlight&&part.role==='body'?(highlight.marked.has(highlight.numbers[index])?highlight.colors.lit:highlight.colors.dim):undefined;
     return tag('text',{
-      x:stableNumber(part.box.x),y:stableNumber(part.box.y+part.fit.fontSize+index*part.fit.lineHeight),
+      x:stableNumber(part.box.x),y:stableNumber(part.box.y+part.fit.fontSize+index*part.fit.lineHeight-nativeRise([{text:part.text.slice(line.start,line.end),style:part.style}],part.fit.fontSize,bound)),
       'text-anchor':'start','font-family':fontStack(part.style.fontFamily,'monospace'),
       'font-size':stableNumber(part.fit.fontSize),'font-weight':part.style.fontWeight,'font-style':part.style.italic?'italic':undefined,
       'xml:space':'preserve',style:'white-space:pre','text-rendering':'geometricPrecision',fill:part.role==='body'?(lineColors?.plain??syntax?.palette.plain??bound.design.roles.neutrals.codeText.hex):codeLabelColor(bound),
@@ -2185,7 +2185,7 @@ function renderMetric(item, box, bound, options) {
     // Tabbed lines keep their accepted segment origins.
     const factor=layout.alignment==='right'?1:layout.alignment==='center'?.5:0;
     const lines=part.fit.sourceLines.map((line,index)=>{
-      const origin=part.linePositions[index];
+      const place=part.linePositions[index],origin={...place,baseline:place.baseline-nativeRise([{text:styledText(part.text.slice(line.start,line.end),part.style),style:part.style}],part.fit.fontSize,bound)};
       // opf#1322: a tracked display line measured with the host's real faces starts at core's own position (below), because a browser
       // counts the spacing after the last character toward a middle or end anchor and resvg does not.
       const exactStart=part.style.letterSpacing<0&&!!options.textMeasurement?.measure&&!partRtl(line.start);
@@ -2229,7 +2229,7 @@ function renderGauge(item,gauge,bound,backdrop,options,ownColor) {
   const drawing=metricGaugeDrawing(gauge,gaugeColors(bound,backdrop,ownColor)),out=[];
   for (const arc of drawing.arcs) out.push(tag('path',{...HIDDEN,d:arc.d,transform:`translate(${stableNumber(arc.frame.x)} ${stableNumber(arc.frame.y)})`,...(arc.shape==='donut'?{'fill-rule':'evenodd'}:{}),fill:arc.fill,...(arc.line?{stroke:arc.line.color,'stroke-width':stableNumber(arc.line.width),'stroke-linejoin':'miter'}:{}),...(options.trace?{'data-opf-metric-role':'mark','data-opf-gauge-part':arc.part}:{})}));
   if (drawing.target) { const t=drawing.target; out.push(tag('line',{...HIDDEN,x1:stableNumber(t.x1),y1:stableNumber(t.y1),x2:stableNumber(t.x2),y2:stableNumber(t.y2),stroke:t.color,'stroke-width':stableNumber(t.width),...(options.trace?{'data-opf-metric-role':'mark','data-opf-gauge-part':t.part}:{})})); }
-  for (const {part,color,end} of drawing.ends) out.push(tag('text',{x:stableNumber(end.x),y:stableNumber(end.baseline),'text-anchor':'middle','font-family':fontStack(gauge.endStyle.fontFamily,schemeType(bound,gauge.endStyle)),'font-size':stableNumber(end.fontSize),
+  for (const {part,color,end} of drawing.ends) out.push(tag('text',{x:stableNumber(end.x),y:stableNumber(end.baseline-nativeRise([{text:end.text,style:gauge.endStyle}],end.fontSize,bound)),'text-anchor':'middle','font-family':fontStack(gauge.endStyle.fontFamily,schemeType(bound,gauge.endStyle)),'font-size':stableNumber(end.fontSize),
     'font-weight':gauge.endStyle.fontWeight,'xml:space':'preserve',style:'white-space:pre','text-rendering':'geometricPrecision',fill:color,direction:'ltr',...(options.trace?{'data-opf-metric-role':'mark','data-opf-gauge-part':part}:{})},escapeText(end.text)));
   return tag('g',{...traceAttrs(options,`${item.path}.gauge`)},out.join('\n'));
 }
@@ -2481,7 +2481,9 @@ function renderDiagram(item, box, bound, options) {
 function renderChart(item, box, bound, options) {
   // Catalog chart types preview the native
   // construct opf-pptx exports; other ids keep the legacy single-series preview.
-  const rendered = renderCatalogChart(item, box, bound, options, { tag, traceAttrs, stepped, stableNumber, renderTextBox, reportDiagnostic, resolveColorRef: (value, fallback) => resolveMarkColorRef(value, bound, fallback) });
+  const rendered = renderCatalogChart(item, box, bound, options, { tag, traceAttrs, stepped, stableNumber, 
+    // opf#1556: a chart places its own labels in PowerPoint, so their baselines stay as the chart's geometry sets them.
+    renderTextBox: (text, area, own, config) => renderTextBox(text, area, own, { ...config, coreBaseline: true }), reportDiagnostic, resolveColorRef: (value, fallback) => resolveMarkColorRef(value, bound, fallback) });
   if (rendered) return rendered;
   const chart = item.value ?? {};
   const chartType = chart.type ?? engineDefaults.chartType;
@@ -2760,22 +2762,20 @@ function scriptLine(text, style, bound, type, { rtl = false, numbers = rtl, plac
   const replaced = style?.letterSpacing && runs.some(run => run.advance !== undefined) && runs.every(run => run.own || run.advance !== undefined);
   if (replaced) placement = runPlacement = undefined;
   if (!placement && runPlacement && runs.length > 1) placement = runPlacement;
-  // RR-38: PowerPoint's baseline of a line in Arabic Typesetting sits above core's (one em below the line top): the caller moves it up by `baselineShift` em.
-  const shiftOf = list => { const shift = baselineShift(list); return shift ? { baselineShift: shift } : {}; };
   // FF-45: symbol runs (Wingdings, Symbol, Webdings codes drawn as their Unicode equivalents) are always positioned when the
   // line is placed, one tspan per glyph at the verified symbol font's advance, so a single mapped glyph is never stretched to it.
   const symbols = runs.some(run => run.symbol);
   if (runs.length === 1 && !replaced && !(symbols && placement && placement.width > 0)) {
     const [run] = runs;
     // RR-38: a replacement the policy scales (Arabic Typesetting -> Noto Naskh Arabic, 0.64) is drawn at the scaled size; the caller applies it.
-    return { content: isolate(escaped(run.own ? value : run.text)), family: run.own ? undefined : fontStack(run.stack ?? run.family, type), ...(run.sizeAdjust ? { sizeAdjust: run.sizeAdjust } : {}), ...shiftOf(runs) };
+    return { content: isolate(escaped(run.own ? value : run.text)), family: run.own ? undefined : fontStack(run.stack ?? run.family, type), ...(run.sizeAdjust ? { sizeAdjust: run.sizeAdjust } : {}) };
   }
   const baseSize = placement?.fontSize ?? fontSize;
   const adjusted = run => run.fontScale && baseSize > 0 ? stableNumber(baseSize * run.fontScale) : run.sizeAdjust && baseSize > 0 ? stableNumber(adjustedFontSize(baseSize, run.sizeAdjust)) : undefined;
   const widths = placement && placement.width > 0 ? scripts.runWidths(runs, placement.fontSize, style) : undefined;
   if (!widths) {
     return { content: isolate(runs.map(run => run.own ? escaped(run.text)
-      : tag("tspan", { "font-family": fontStack(run.stack ?? run.family, type), "font-size": adjusted(run), style: nestedReset(style, run) }, escaped(run.text))).join("")), ...shiftOf(runs) };
+      : tag("tspan", { "font-family": fontStack(run.stack ?? run.family, type), "font-size": adjusted(run), style: nestedReset(style, run) }, escaped(run.text))).join("")) };
   }
   piece = true;
   const natural = symbols ? scripts.runWidths(runs, placement.fontSize, style, { natural: true }) : undefined;
@@ -2801,7 +2801,7 @@ function scriptLine(text, style, bound, type, { rtl = false, numbers = rtl, plac
       ...(trace ? trace(start, offset - trail.length) : {})
     }, isolate(escaped(drawn)));
   }).join("");
-  return { content, positioned: true, ...shiftOf(runs) };
+  return { content, positioned: true };
 }
 
 /** One positioned code/metric segment tspan; its script runs flow inside it (no textLength). */
@@ -2980,11 +2980,32 @@ function richLineContext(value,fit,bound,config) {
   return {lineAlignment,runOffsets,richRtl,naturalFlow};
 }
 
+// opf#1556: how far (px) a line's baseline moves up from core's (one size below the line's top) to where PowerPoint draws it, for the runs
+// `[{text,style}]` of the line. `size` is core's ascent of the line.
+function nativeRise(runs,size,bound) {
+  if(!(size>0))return 0;
+  const drawn=runs.filter(run=>run.text),listed=drawn.length?drawn:runs;
+  // Only a line with another script than Latin, Greek or Cyrillic can hold a face the policy moves (RR-38).
+  const plans=bound.scriptFonts&&drawn.some(run=>/[\u0590-\u1dff\u2e80-\uffff]/.test(run.text))?drawn.flatMap(run=>bound.scriptFonts.plan(run.text,run.style)):[];
+  return size*(1-nativeFirstBaseline(listed.map(({style})=>writtenFamily(style)),plans));
+}
+
+// The family the PPTX names for a style: the family a preview face stands for, the provider's selection, or the style's own.
+const writtenFamily=style=>style?.sourceFontFamily??style?.fontFace?.family??style?.fontFamily;
+
+// The slot of a line, in sizes of its largest run, from which the export places the line itself (opf-pptx smallRunSpacing: 0.75 of a pitch
+// of at least 1.35 sizes).
+const SMALL_RUN_SLOT=.75*1.35;
+
 function richLineGeometry(sourceLine,lineIndex,fit,box,bound,alignment,rtl,measurement) {
   const edgeTrim=rtl&&alignment==='right'?trimRichLineEdges(sourceLine,measurement):null;
   const line=edgeTrim??sourceLine,placed=fit.placement?.lines[lineIndex];
-  const lineShift=bound.scriptFonts?baselineShift(...line.fragments.filter(fragment=>fragment.kind!=='tab'&&fragment.kind!=='math'&&fragment.text).map(fragment=>bound.scriptFonts.plan(fragment.text,fragment.style))):0;
-  const shiftPx=lineShift*Math.max(fit.fontSize,...line.fragments.map(fragment=>fragment.fontSize));
+  const text=line.fragments.filter(fragment=>fragment.kind!=='tab'&&fragment.kind!=='math'),largest=Math.max(0,...text.map(fragment=>fragment.nominalSize??fragment.fontSize));
+  const math=text.length<line.fragments.length&&line.fragments.some(fragment=>fragment.kind==='math');
+  const ascent=math?fit.fontSize:sourceLine.baseline-sourceLine.y;
+  // RR-105 (opf#1091): a line whose runs are all smaller than its slot is written at the pitch that puts it on core's baseline.
+  const smaller=largest>0&&ascent>=largest*SMALL_RUN_SLOT;
+  const shiftPx=!text.length||smaller?0:nativeRise(text.filter(fragment=>(fragment.nominalSize??fragment.fontSize)>=largest-.01),ascent,bound);
   return {edgeTrim,line,placed,baseline:(placed?.baseline??box.y+line.baseline)-shiftPx};
 }
 
@@ -3155,11 +3176,12 @@ function renderTextBox(text, box, bound, config) {
     const hang=placed?placed.hang??0:sourceLine?.hang>0?sourceLine.hang:0,lineRtl=placed?fit.directions?.[index]==='rtl':rtl;
     // A right-to-left line is drawn without its hanging whitespace, by its glyphs (below), as its native paragraph is anchored.
     const hangShift=lineRtl?0:hang*factor,hangLead=lineRtl?hang:0;
+    const rise=config.coreBaseline?0:nativeRise([{text:styledText(line,style),style}],size,bound);
     const origin=placed?.x??x-((sourceLine?.advance??sourceLine?.width??0)-hang)*factor-hangLead;
     // The anchor point of the glyphs (the box edge or center), which an editor lays its input on.
     const glyphAnchor=placed?placed.x+hangLead+(placed.width-hang)*factor:x;
     const tabs=sourceLine?.segments.some(segment=>segment.kind==='tab');
-    let content,family,positioned=false,trimWidth=0,sizeAdjust,shift=0;
+    let content,family,positioned=false,trimWidth=0,sizeAdjust;
     if(tabs) content=sourceLine.segments.map(segment=>{
       const segmentText=line.slice(segment.start-sourceLine.start,segment.end-sourceLine.start),fixed=segment.kind==='tab'||placed;
       const traced=(start,end)=>config.options.trace?{'data-opf-source-start':sourceOffset+start,'data-opf-source-end':sourceOffset+end,'data-opf-segment':segment.kind}:{};
@@ -3182,7 +3204,7 @@ function renderTextBox(text, box, bound, config) {
       const edge=rtl&&alignment==='right'?/^(\s*)([\s\S]*?)(\s*)$/.exec(line):rtl&&hang>0?/^()([\s\S]*?)(\s*)$/.exec(line):null,trimmed=edge&&edge[2]&&(edge[1]||edge[3])?edge:null;
       // The whitespace that hangs at the wrap is core's measured hang (the advance its placement leaves for it).
       if(trimmed){const measureEdge=textWidthMeasurer(style,config.options.textMeasurement);trimWidth=measureEdge(trimmed[1],size)+(placed&&hang&&trimmed[3]?hang:measureEdge(trimmed[3],size));}
-      ({content,family,positioned=false,sizeAdjust,baselineShift:shift=0}=scriptLine(styledText(trimmed?trimmed[2]:line,style),style,bound,type,{rtl,placement:placed?.width>0?{x:placed.x+trimWidth,width:placed.width-trimWidth,fontSize:size}:undefined,fontSize:size}));
+      ({content,family,positioned=false,sizeAdjust}=scriptLine(styledText(trimmed?trimmed[2]:line,style),style,bound,type,{rtl,placement:placed?.width>0?{x:placed.x+trimWidth,width:placed.width-trimWidth,fontSize:size}:undefined,fontSize:size}));
       // FR-13: small capitals drawn as core measured them.
       content=smallCapsContent(content,trimmed?trimmed[2]:line,style,adjustedFontSize(size,sizeAdjust));
     }
@@ -3201,7 +3223,7 @@ function renderTextBox(text, box, bound, config) {
     const exactStart=!start&&factor>0&&style.letterSpacing<0&&!rtl&&!trimWidth&&!!config.options.textMeasurement?.measure&&(placed?.width>0||sourceLine?.width>0);
     const hung=!start&&hangShift!==0;
     return tag("text", {
-    x: stableNumber(tabs||exactStart?origin:positioned?placed.x:trimWidth?glyphAnchor:placed?placed.x+placed.width*factor:x+hangShift), y: stableNumber((placed?.baseline??startY + index * fit.lineHeight) - shift * size),
+    x: stableNumber(tabs||exactStart?origin:positioned?placed.x:trimWidth?glyphAnchor:placed?placed.x+placed.width*factor:x+hangShift), y: stableNumber((placed?.baseline??startY + index * fit.lineHeight) - rise),
     "text-anchor": start||exactStart?'start':anchor, "font-family": family ?? fontStack(style.fontFamily, type),
     "font-size": stableNumber(adjustedFontSize(size,sizeAdjust)), "font-weight": style.fontWeight, "font-style": style.italic ? "italic" : undefined, fill: config.fill,
     // LH-32: an eyebrow (the tag, a label core sets as one) draws its capitals with core's letter spacing, as core measured it, at its

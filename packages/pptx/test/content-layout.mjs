@@ -3,6 +3,7 @@ import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {XMLParser} from 'fast-xml-parser';
 import {toSvg, toPptx, fromPptx} from './helpers/default-catalog.mjs';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
+import {nativeFirstBaseline} from '@openpresentation/opf-render/fonts';
 import {colorHex} from './helpers/scheme-colors.mjs';
 import {withThemeFamilies} from './helpers/theme-fonts.mjs';
 
@@ -70,7 +71,8 @@ for (const dimensions of [{widthInches: 1280 / 96, heightInches: 720 / 96}, {wid
       const anchor = text['data-opf-anchor'] ?? text['text-anchor'], anchorX = Number(text['data-opf-anchor-x'] ?? text.x);
       const x = Number(offset.x) / 9525 + (anchor === 'middle' ? Number(extent.cx) / 9525 / 2 : anchor === 'end' ? Number(extent.cx) / 9525 : 0);
       assert.ok(Math.abs(x - anchorX) < .02, `Horizontal layout: ${value}`);
-      assert.ok(Math.abs(Number(offset.y) / 9525 - (Number(text.y) - Number(text['font-size']))) < .02, `Measured line box: ${value}`);
+      // opf#1556: the preview draws the first baseline where PowerPoint puts it in a box at this top.
+      assert.ok(Math.abs(Number(offset.y) / 9525 - (Number(text.y) - Number(text['font-size']) * nativeFirstBaseline([face.family]))) < .02, `Measured line box: ${value}`);
       // LH-32, LH-189: the run's spacing (spc, hundredths of a point) is the preview's letter spacing.
       assert.equal(Number(properties.spc ?? 0), Math.round(Number(text['letter-spacing'] ?? 0) * .75 * 100), `Letter spacing: ${value}`);
       checkedText++;

@@ -3,7 +3,7 @@
 //
 //   1. Sources. For each tsup entry of packages/javascript except the Node build of the root (`index`) and the CLI engine
 //      (`node-engine`), this bundles the entry's source with esbuild (browser ESM), with Node builtins and the optional peers
-//      (@openpresentation/opf-render, @openpresentation/opf-pptx, @openpresentation/opf-odp) left external so that an import of one stays visible in the
+//      (@openpresentation/opf-render, @openpresentation/opf-pptx, @openpresentation/opf-odp, @openpresentation/opf-keyx) left external so that an import of one stays visible in the
 //      metafile, and fails when the bundle imports a Node builtin or a peer, or includes a module of the Node engine (src/node/,
 //      src/index.ts, src/node-engine.ts). The browser build of the root (`browser`) is one of these entries. The Node entries
 //      must hold the engine.
@@ -28,9 +28,9 @@ import { packageManagerInvocation } from './package-manager.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const packageRoot = path.join(root, 'packages', 'javascript');
-const PEERS = /^@openpresentation\/opf-(render|pptx|odp)(\/|$)/;
+const PEERS = /^@openpresentation\/opf-(render|pptx|odp|keyx)(\/|$)/;
 const BUILTINS = ['fs', 'path', 'url', 'os', 'crypto', 'zlib', 'module', 'child_process', 'net', 'stream', 'util', 'worker_threads'];
-const EXTERNAL = ['node:*', '@openpresentation/opf-render', '@openpresentation/opf-render/*', '@openpresentation/opf-pptx', '@openpresentation/opf-pptx/*', '@openpresentation/opf-odp', '@openpresentation/opf-odp/*', ...BUILTINS, ...BUILTINS.map((item) => `${item}/*`)];
+const EXTERNAL = ['node:*', '@openpresentation/opf-render', '@openpresentation/opf-render/*', '@openpresentation/opf-pptx', '@openpresentation/opf-pptx/*', '@openpresentation/opf-odp', '@openpresentation/opf-odp/*', '@openpresentation/opf-keyx', '@openpresentation/opf-keyx/*', ...BUILTINS, ...BUILTINS.map((item) => `${item}/*`)];
 const isBuiltin = (specifier) => specifier.startsWith('node:') || BUILTINS.some((name) => specifier === name || specifier.startsWith(`${name}/`));
 const slash = (input) => input.split('\\').join('/');
 

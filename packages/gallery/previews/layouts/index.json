@@ -51,7 +51,7 @@
     {
       "id": "statement",
       "file": "statement.svg",
-      "bytes": 1657
+      "bytes": 1658
     },
     {
       "id": "closing",
@@ -81,7 +81,7 @@
     {
       "id": "two-column",
       "file": "two-column.svg",
-      "bytes": 2552
+      "bytes": 2550
     },
     {
       "id": "three-column",
@@ -91,12 +91,12 @@
     {
       "id": "pillars",
       "file": "pillars.svg",
-      "bytes": 6292
+      "bytes": 6293
     },
     {
       "id": "comparison",
       "file": "comparison.svg",
-      "bytes": 2539
+      "bytes": 2537
     },
     {
       "id": "board",
@@ -111,7 +111,7 @@
     {
       "id": "timeline",
       "file": "timeline.svg",
-      "bytes": 4181
+      "bytes": 4180
     },
     {
       "id": "faq",
@@ -131,12 +131,12 @@
     {
       "id": "matrix",
       "file": "matrix.svg",
-      "bytes": 3102
+      "bytes": 3104
     },
     {
       "id": "cycle",
       "file": "cycle.svg",
-      "bytes": 2723
+      "bytes": 2725
     },
     {
       "id": "chevrons",
@@ -146,7 +146,7 @@
     {
       "id": "vertical-process",
       "file": "vertical-process.svg",
-      "bytes": 2347
+      "bytes": 2348
     },
     {
       "id": "org-chart",
@@ -171,12 +171,12 @@
     {
       "id": "hub",
       "file": "hub.svg",
-      "bytes": 4353
+      "bytes": 4350
     },
     {
       "id": "nested-circles",
       "file": "nested-circles.svg",
-      "bytes": 3094
+      "bytes": 3095
     },
     {
       "id": "linked-rings",
@@ -211,7 +211,7 @@
     {
       "id": "metrics-beside",
       "file": "metrics-beside.svg",
-      "bytes": 4130
+      "bytes": 4126
     },
     {
       "id": "numbers",
@@ -241,7 +241,7 @@
     {
       "id": "chart",
       "file": "chart.svg",
-      "bytes": 5478
+      "bytes": 5479
     },
     {
       "id": "chart-beside",
@@ -266,12 +266,12 @@
     {
       "id": "code",
       "file": "code.svg",
-      "bytes": 3516
+      "bytes": 3517
     },
     {
       "id": "hero",
       "file": "hero.svg",
-      "bytes": 30757
+      "bytes": 30759
     },
     {
       "id": "dashboard",

@@ -1,5 +1,5 @@
 // RR-62: an installation runs ONE core. The opf CLI imports core as a regular dependency and runs its Node engine, and the
-// optional peers (@openpresentation/opf-render, @openpresentation/opf-pptx, @openpresentation/opf-odp) depend on core too, so an application that imports
+// optional peers (@openpresentation/opf-render, @openpresentation/opf-pptx, @openpresentation/opf-odp, @openpresentation/opf-keyx) depend on core too, so an application that imports
 // core next to them shares one set of error classes, catalogs and functions. This checks an installation (a `node_modules`
 // directory) three ways:
 //   1. the tree holds exactly one copy of core (by real path);
@@ -82,7 +82,7 @@ export async function assertOneCore(nodeModules, { application: withApplication 
   const root = coreManifest.exports['.'];
   const core = await import(pathToFileURL(path.join(coreRoot, root.node ?? root.import)).href);
   // Every installed peer resolves the same core.
-  for (const peer of ['@openpresentation/opf-render', '@openpresentation/opf-pptx', '@openpresentation/opf-odp']) {
+  for (const peer of ['@openpresentation/opf-render', '@openpresentation/opf-pptx', '@openpresentation/opf-odp', '@openpresentation/opf-keyx']) {
     let peerManifest;
     try {
       peerManifest = application.resolve(`${peer}/package.json`);

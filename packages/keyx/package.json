@@ -1,0 +1,72 @@
+{
+  "name": "@openpresentation/opf-keyx",
+  "version": "0.40.1",
+  "description": "Opens and saves Keynote Interchange Format files (.keyx, Apple Keynote) as OPF decks, in plain JavaScript. Beta.",
+  "license": "MIT",
+  "type": "module",
+  "private": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenPresentation/opf.git",
+    "directory": "packages/keyx"
+  },
+  "bugs": {
+    "url": "https://github.com/OpenPresentation/opf/issues"
+  },
+  "homepage": "https://github.com/OpenPresentation/opf/tree/main/packages/keyx#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "opf",
+    "open-presentation-format",
+    "presentation",
+    "slides",
+    "keynote",
+    "keyx",
+    "keynote-interchange-format"
+  ],
+  "files": [
+    "dist",
+    "DEPENDENCY-NOTES.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "scripts": {
+    "build:deps": "pnpm --filter \"@openpresentation/opf-keyx^...\" --fail-if-no-match run build",
+    "build": "node scripts/build.mjs",
+    "test": "pnpm run build:deps && pnpm run build && node ../../scripts/run-tests.mjs",
+    "test:contract": "pnpm run build:deps && pnpm run build && node ../../scripts/run-tests.mjs --suite contract",
+    "typecheck": "node ../pptx/scripts/check-syntax.mjs src test scripts",
+    "prepack": "pnpm run build"
+  },
+  "dependencies": {
+    "@openpresentation/gallery": "workspace:^",
+    "@openpresentation/opf": "workspace:^",
+    "@rgrove/parse-xml": "5.2.0",
+    "fflate": "^0.8.3"
+  },
+  "peerDependencies": {
+    "@openpresentation/opf-render": "workspace:^"
+  },
+  "peerDependenciesMeta": {
+    "@openpresentation/opf-render": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@openpresentation/opf-render": "workspace:*"
+  }
+}

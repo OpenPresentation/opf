@@ -783,8 +783,9 @@ export function createCanvasEditor(container, options = {}) {
     for (const part of parts) part.style.opacity = "0";
     if (split) {
       // The whole title is longer than the topic: the input steps its size down (to half the title's) until it fits the box both
-      // parts take, so it does not run over the body while it is edited; a longer draft grows the input instead.
-      const room = split.height * scale, input = active.input, floor = fontSize * scale / 2;
+      // parts take, so it does not run over the body while it is edited; a longer draft grows the input instead. The input starts at the
+      // drawn topic, which stands above the box's first line (opf#1556), and ends where the box ends.
+      const room = (split.y + split.height - y) * scale, input = active.input, floor = fontSize * scale / 2;
       input.style.height = `${room}px`;
       for (let size = fontSize * scale; input.scrollHeight > room + 1 && size - 1 >= floor;) {
         size -= 1;

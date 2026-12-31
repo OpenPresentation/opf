@@ -1,6 +1,6 @@
 import {nativeBodyReader, joinNativeParagraphs} from './body-text-import.js';
 import {paragraphLevel} from './xml-text.js';
-import {addNativeBody, nativeBodyDefaults, nativeSubtitles, nativeTitleAutofit, nativeTitleEndMarks, nativeTitleWrapBox, planNativeBody} from './native-body.js';
+import {addNativeBody, nativeBodyDefaults, nativeSubtitles, nativeTitleAutofit, nativeTitleWrapBox, planNativeBody} from './native-body.js';
 import {attachNumberChipTags, autoNumScheme, deriveListNumbering, importNumberChips, restoreNumberChips, withDisplayedNumbers} from './numbered-list.js';
 import {applyNumeralShapes, stripNumeralShape} from './numeral-shapes.js';
 import {isFaceStyleSuffix, policyWeightFace, splitWeightFace, weightFace} from './font-weights.js';
@@ -479,8 +479,6 @@ async function writeDeck(input, options) {
   context.subtitleLayouts = new Map();
   // RR-105: a fixed-break title whose first line starts apart from the others: its paragraph margins (px), written by nativeTitleAutofit.
   context.titleMargins = new Map();
-  // RR-105 (opf#1291, PowerPoint probe 4): bound titles that 0.33.0 wrote as free boxes; their end-of-paragraph marks take the body face.
-  context.titleEndMarks = new Set();
   context.timelineTags = new Map();
   // LH-108 to LH-110: the shapes a chart's value list, stacked names and reference marks are drawn with (src/chart-marks.js).
   context.chartMarkTags = new Map();
@@ -4108,11 +4106,8 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
       // FR-13: a title with an author's weight writes b="0" on its unbolded runs once bound, as the Title placeholder's level style is bold.
       context.placeholderBindings.set(`OPF heading ${item.path} line 0`, {slide: slideIndex, region: 'Title', object: 'title',
         ...(Array.isArray(item.value) && item.value.some(run => run && typeof run === 'object' && Number.isInteger(run.fontWeight)) ? {explicitWeight: true} : {})});
-      // RR-105 (opf#1291, PowerPoint probe 4): the end-of-paragraph mark's face sets where a bound title's first line sits. A title 0.33.0
-      // wrote as free text boxes (wrapped, or rich on one line) inherited the body face there; written with it, each lands where its old
-      // box did. A plain one-line title, bound in 0.33.0 with a faceless mark (the title style's heading face), stays as it was.
-      const boundIn033 = !nativeTitle && !fixedTitle && typeof item.value === 'string' && !item.text.richLines;
-      if (!boundIn033) context.titleEndMarks.add(`OPF heading ${item.path} line 0`);
+      // opf#1317: the end-of-paragraph mark's face sets where a title's first line sits, so no bound title names one: every title, on one
+      // line or several, plain or rich, takes the title style's heading face, and the preview draws it there.
     }
     // FR-13 C: the subtitle, bound to the Subtitle placeholder on the same terms. Its end-of-paragraph mark needs no face: the master's body
     // style, which the placeholder follows, names the body face a free text box's mark inherits. It is written with no autofit and no space
@@ -9544,7 +9539,7 @@ function normalizePartBytes(path, bytes, context, mediaRenames, entries, imageMe
         return `<p:cNvPr id="${id}" name="${name}" descr="${describe(description)}"${close}>`;
       });
       if(!context.groupedSlides.has(path))xml=groupSlideObjects(xml,context);
-      xml = nativeSubtitles(nativeTitleEndMarks(nativeTitleAutofit(nativeBodyDefaults(xml, context.nativeBodies), context.nativeTitles, context.titleMargins), context.titleEndMarks), context.nativeSubtitles);
+      xml = nativeSubtitles(nativeTitleAutofit(nativeBodyDefaults(xml, context.nativeBodies), context.nativeTitles, context.titleMargins), context.nativeSubtitles);
     }
     // theme1.xml: FF-24 colors and names above, then FF-07 fonts here; they touch disjoint elements.
     // RR-96: literal colors that are scheme colors become schemeClr (with lumMod/lumOff for the derived neutrals).

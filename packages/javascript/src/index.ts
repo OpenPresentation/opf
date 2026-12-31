@@ -13,7 +13,7 @@
 // (./browser.ts, the same names, where `open` and `convert` take bytes and decks in memory and a path rejects with `node-only`) to `browser`, `worker`, `workerd`
 // and `default`. This file's declarations are the one type surface of both.
 //
-// Drawing and PowerPoint go through the optional peers @openpresentation/opf-render, @openpresentation/opf-pptx and @openpresentation/opf-odp, loaded the
+// Drawing and PowerPoint go through the optional peers @openpresentation/opf-render, @openpresentation/opf-pptx, @openpresentation/opf-odp and @openpresentation/opf-keyx, loaded the
 // first time a call needs them; a missing one throws `peer-not-installed` with the install command. The Node engine itself
 // (./node/, which reads files) is loaded on the first call too. Output is deterministic: no network, no system fonts, no clock
 // unless `date` is passed.
@@ -79,15 +79,15 @@ const rethrow = (error: unknown, fallback: string): never => {
 };
 
 /**
- * Convert a file, a deck or the bytes of a `.pptx` or `.odp` file. With an `output` path the format comes from its extension and the
- * files are written: `.pdf`, `.pptx`, `.odp` (LibreOffice Impress), `.marp.md`, `.slidev.md` and `.reveal.html` (with the files the deck names beside it), `.png` and `.svg` are exported (one PNG or SVG per slide, `slides/deck.png` giving
+ * Convert a file, a deck or the bytes of a `.pptx`, `.odp` or `.keyx` file. With an `output` path the format comes from its extension and the
+ * files are written: `.pdf`, `.pptx`, `.odp` (LibreOffice Impress), `.keyx` (Keynote, beta), `.marp.md`, `.slidev.md` and `.reveal.html` (with the files the deck names beside it), `.png` and `.svg` are exported (one PNG or SVG per slide, `slides/deck.png` giving
  * `slides/deck-1.png`, ... padded to the width of the largest slide number written, `-01` from ten slides; one selected slide is
  * written to `output` itself; `{n}` in the path is the slide number, so `slides/slide-{n}.png` always numbers its files, even
  * for one slide; any other `{key}` is refused), `.zip` is one archive of the slides (`format`
  * `png`, the default, or `svg`; its entries are named like the plain form, and `{n}` is refused), and `.opf.md`, `.yaml`/`.yml` or `.json` writes the deck in that form. Without an output path,
  * pass `{ format }`: nothing is written and the files come back with their names and bytes.
  *
- * A `.pptx`, `.odp`, `.otp`, `.marp.md`, `.slidev.md` or `.reveal.html` input is imported first (`from` names the tool of a plain `.md` or `.html`). Local images resolve next to the input file unless `assetDir` says otherwise; pictures at
+ * A `.pptx`, `.odp`, `.otp`, `.keyx`, `.marp.md`, `.slidev.md` or `.reveal.html` input is imported first (`from` names the tool of a plain `.md` or `.html`). Local images resolve next to the input file unless `assetDir` says otherwise; pictures at
  * https addresses are downloaded into the output (`offline: true` downloads nothing). Everything is produced before anything is written, and each file is written atomically, replacing an existing
  * output (`overwrite: false` refuses one with `output-exists`, as the commands do without `--force`). Throws `OPFApiError` for the request and the files (`invalid-option`, `input-not-found`,
  * `input-unreadable`, `invalid-presentation`, `output-exists`, `output-not-file`, `output-unwritable`), `OPFImportError` for the
@@ -111,7 +111,7 @@ export async function convert(input: ConvertInput, output: string | (ConvertOpti
 
 /**
  * Open a deck: a `.opf.md`, `.yaml`/`.yml` or `.json` file (the form named by the extension), or a PowerPoint file (`.pptx`) or
- * LibreOffice Impress file (`.odp`, `.otp`), as a path or its bytes, or a Marp, Slidev or reveal.js deck (`.marp.md`, `.slidev.md`, `.reveal.html`), imported. Returns the presentation. A deck file that fails the format and references check throws
+ * LibreOffice Impress file (`.odp`, `.otp`) or a Keynote Interchange Format file (`.keyx`), as a path or its bytes, or a Marp, Slidev or reveal.js deck (`.marp.md`, `.slidev.md`, `.reveal.html`), imported. Returns the presentation. A deck file that fails the format and references check throws
  * `OPFValidationError` (its findings located by line and column in the file); a presentation file that cannot be imported throws
  * `OPFImportError`; a missing file throws `OPFApiError` `input-not-found`. Warnings are not returned: `validate` reports them,
  * and `convert("deck.pptx", "deck.opf.yaml")` returns what an import could not keep.

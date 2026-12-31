@@ -417,8 +417,8 @@ function groups<T>(members: readonly T[], extent: (member: T) => [number, number
 /**
  * opf#1734: the inner plot box of a scatter or bubble chart, laid out the way the preview lays it out (opf-render charts.js,
  * renderScatterChart): value tick labels at the left, one row of X labels below, a text size free at the right and a side legend for more
- * than one series. `names` are the Y series' names. An X axis in powers of ten keeps its end labels inside the chart, as the preview does; a
- * formatted one, whose end labels may move the plot's sides a little too, is not counted.
+ * than one series. `names` are the Y series' names. A formatted X axis, or one in powers of ten, keeps its end labels inside the chart, as the
+ * preview does: PowerPoint moves a plot whose last label would leave the chart, and its value labels then stood on the axis title.
  */
 export function chartXyPlotInset(chart: unknown, resolved: ResolvedChartData, names: readonly string[], composed: {valueAxis?: ChartValueAxis; layer?: ChartLayer}, geometry: ChartPlotGeometry): ChartPlotInset | undefined {
   if (!record(chart) || !resolved.ok) return undefined;
@@ -434,9 +434,10 @@ export function chartXyPlotInset(chart: unknown, resolved: ResolvedChartData, na
   const tickWidth = !valuePx ? fontPx * 0.5 : scale ? Math.max(...scale.ticks.map(tick => geometry.measure(tickLabel(tick, false, format, format === undefined && groupsAxisTicks(axis!) ? {language: geometry.language} : undefined, geometry.language), valuePx))) + valuePx * 0.5 : fontPx * 2;
   const side = names.length > 1 && !legendManaged ? legendWidth(inner.width) + pad : 0;
   let left = inner.x + pad + tickWidth, right = inner.x + inner.width - pad - side - fontPx;
-  const across = plan.hasX ? composed.layer?.numericAxes?.category : undefined, ends = across?.log && namePx ? chartAxisScale(across)?.ticks : undefined;
+  const across = plan.hasX ? composed.layer?.numericAxes?.category : undefined;
+  const xFormat = typeof plan.formats[1] === 'string' && plan.formats[1] !== '' && !numberFormatError(plan.formats[1]) ? plan.formats[1] : undefined;
+  const ends = across && (across.log || xFormat !== undefined) && namePx ? chartAxisScale(across)?.ticks : undefined;
   if (ends?.length) {
-    const xFormat = typeof plan.formats[1] === 'string' && plan.formats[1] !== '' && !numberFormatError(plan.formats[1]) ? plan.formats[1] : undefined;
     const xs = resolved.rows.map(row => row[1]).filter((value): value is number => typeof value === 'number');
     const group = xFormat === undefined && groupsDataRange(xs, {zeroBased: false, minRange: 1000}) ? {language: geometry.language} : undefined;
     const half = (tick: number) => geometry.measure(tickLabel(tick, false, xFormat, group, geometry.language), namePx) / 2;

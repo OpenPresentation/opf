@@ -2,16 +2,16 @@
   "deck": "technical/dynamic-composition.opf.json",
   "entries": {
     "technical/dynamic-composition.opf.json#0": {
-      "sha256": "09075a061d4d91c5ca6675b3186640199649011a51913482f5065df7f202a812"
+      "sha256": "1f5fb460eb80130343ce5f058eecca59031bcef8ec38f68dae1fe2416b67efef"
     },
     "technical/dynamic-composition.opf.json#1": {
-      "sha256": "64a0a777012179fa2054407db0ffca2caf7da3a88c5c19802be260ffd784e9c5"
+      "sha256": "3b3808d3b57924b12fae3b54c761768b6d0704d36b607f5982b9cf7f5487cb48"
     },
     "technical/dynamic-composition.opf.json#2": {
-      "sha256": "31d0f2ea5070a6178cd50d2ff3cb99e3b3383da3ba93e5731d8e8e46a7cc1812"
+      "sha256": "cc5c1fdb9e14d584c5268bd07e682f3fbc43f3d79bd6931eb78c70976fc3ada9"
     },
     "technical/dynamic-composition.opf.json#3": {
-      "sha256": "8d5e27199d8f707cd4f757631322a7648b6ed301bea693f6f67aea196b12fb68"
+      "sha256": "f32c92d77a889d734be9ddcfaceeec4afb0276e338787aa7293cd711511e47b1"
     }
   }
 }

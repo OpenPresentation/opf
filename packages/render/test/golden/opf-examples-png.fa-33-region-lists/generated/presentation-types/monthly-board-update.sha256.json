@@ -2,28 +2,28 @@
   "deck": "generated/presentation-types/monthly-board-update.opf.json",
   "entries": {
     "generated/presentation-types/monthly-board-update.opf.json#0": {
-      "sha256": "42379f9d273ac09ec81b1ea7dea476af771cc6acaa44cdb07d121cecad53bf3b"
+      "sha256": "301b2bc91cb720a062597523c02fc8d23cce1bd0a07902ae77ef4bde07faaec0"
     },
     "generated/presentation-types/monthly-board-update.opf.json#1": {
-      "sha256": "74fda581275123449e0e552a27ef7d110aaf9842d192ada21466c8df175ac31d"
+      "sha256": "8d31fd6bf7fdd1b165a8d2a46f9623b46c5e7f2a58d3bd8654eaf01f6edc6530"
     },
     "generated/presentation-types/monthly-board-update.opf.json#2": {
-      "sha256": "42afd79b09b8f18fe0a8d97a819952fca632ab18d5db90d618f90fbf26252b8d"
+      "sha256": "5d78dc7acee6bc1ea90217362b993f64bfa2a22dbc242b45627ec8ae96b961a6"
     },
     "generated/presentation-types/monthly-board-update.opf.json#3": {
-      "sha256": "e52e2752f78f975d1ee2255a4b110ed4c7e6de22131541f8b16ad9523e6f49e4"
+      "sha256": "5f733863960d32772af00f9d21451182a0926885a58a3c8072ffc7634e883f46"
     },
     "generated/presentation-types/monthly-board-update.opf.json#4": {
-      "sha256": "62dd652fdb329153fe5928becb2797e5941dd828bfb1be37cf1af5275db58125"
+      "sha256": "4cf608085d6027a2f7df26f8cb6bfbff324e4c60f2c14eb97870cdff98f47ee2"
     },
     "generated/presentation-types/monthly-board-update.opf.json#5": {
-      "sha256": "11435f6473369f5fc9555aa18222ee48e962f00f12af5679f20987542a6bd9b7"
+      "sha256": "8affa913dc88c8cb1cfa5c8c1baab4491c2ef20dab189dac72124a36ea9c1d92"
     },
     "generated/presentation-types/monthly-board-update.opf.json#6": {
-      "sha256": "6190f84d88ceae2f61cbf376fa6f42bf097846f4e383dc628edf59496b5f379a"
+      "sha256": "f457464fd87545f4468c81f019472f0b9c65c97b53c2bd8d4017defa44e9f923"
     },
     "generated/presentation-types/monthly-board-update.opf.json#7": {
-      "sha256": "9f5b58f25560418955ea247fe8f17660b5e5c230f12d2334de98aa30463e2452"
+      "sha256": "4b8bb97b6fd1b18ffbddbcca7aa6f493427fd9acff017f77c06d1dee27cf1e1b"
     }
   }
 }
