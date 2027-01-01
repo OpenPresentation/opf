@@ -55,6 +55,27 @@ test('the logo and the rule are on the layout, clear of a title of two lines and
   }
 });
 
+test('a cover title beside a picture has three lines at a size that fits them, also without a logo or a rule', async () => {
+  const plain = unzipSync(await toPotx({name: 'Plain', design: {theme: 'atelier'}, slides: [{title: 'Plan'}]}, quiet));
+  for (const name of ['Cover', 'Cover top', 'Cover middle', 'Cover split']) {
+    const xml = Object.keys(plain).filter(path => /slideLayouts\/slideLayout\d+\.xml$/.test(path)).map(path => strFromU8(plain[path])).find(part => nameOf(part) === name);
+    const [, y, width, height] = boxes(xml).find(shape => shape.name === 'Title').place, subtitle = boxes(xml).find(shape => shape.name === 'Subtitle').place;
+    const title = [...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([shape]) => shape).find(shape => shape.includes('name="Title"')), size = Number(/<a:lvl1pPr[\s\S]*?sz="(\d+)"/.exec(title)[1]) / 100;
+    assert.match(title, /<a:normAutofit\/>/, name);
+    assert.ok(size * 0.53 * 17 <= width / 12700, `${name}: 17 letters fit a line`);
+    assert.ok(height >= size * 1.2 * 3 * 12700 - 1, `${name}: three lines`);
+    assert.ok(y + height <= subtitle[1], `${name}: title, subtitle`);
+  }
+});
+
+test('a layout the design draws on is in the template once, with its drawing', async () => {
+  const sidebar = unzipSync(await toPotx({name: 'Sidebar', design: {theme: 'sidebar'}, slides: [{title: 'Plan'}]}, quiet));
+  const layouts = Object.keys(sidebar).filter(path => /slideLayouts\/slideLayout\d+\.xml$/.test(path)).map(path => strFromU8(sidebar[path])), names = layouts.map(nameOf);
+  assert.equal(new Set(names).size, names.length);
+  assert.ok(!names.some(name => / 2$/.test(name)), names.filter(name => / 2$/.test(name)).join());
+  assert.match(layouts[names.indexOf('Agenda')], /OPF decoration/);
+});
+
 test('a template OPF saved opens with the same design, and without a report', async () => {
   const {found, options} = collect(), opened = await fromPotx(template, options);
   assert.deepEqual(found, []);
