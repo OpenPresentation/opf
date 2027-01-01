@@ -139,6 +139,10 @@
           "command": "node test/icon-picker-browser.mjs"
         },
         {
+          "id": "playground:picture-search-browser",
+          "command": "node test/picture-search-browser.mjs"
+        },
+        {
           "id": "playground:shape-editing-browser",
           "command": "node test/shape-editing-browser.mjs"
         },

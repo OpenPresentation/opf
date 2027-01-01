@@ -1,4 +1,5 @@
 import {prepareBlockMove,listBlockContainers,prepareBlockInsert,prepareBlockDuplicate,prepareBlockRemove,createContentBlock} from './blocks.js';
+import {createPictureSearch,preparePictureInsert} from './picture-search.js';
 import {SHAPE_CATEGORIES,shapesInCategory} from '@openpresentation/opf/shape-catalog';
 import {getValueAtPath,splitOpfPath,opfPathToJsonPointer,applyJsonPatch} from './index.js';
 
@@ -7,10 +8,10 @@ export function createBlockControls(root, options) {
   const doc=root.ownerDocument,editor=options.editor;
   const layer=doc.createElement('div');layer.className='opf-block-controls';
   layer.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:4';root.append(layer);
-  let cells=[],geometry,drag=null,panel=null,committing=false,returnFocus=null;
+  let cells=[],geometry,drag=null,panel=null,pictures=null,committing=false,returnFocus=null;
   const signature=path=>JSON.stringify(editor.get(path));
   const clearMarker=()=>layer.querySelector('[data-block-drop]')?.remove();
-  function cancel(){drag=null;clearMarker();const restore=panel?.contains(doc.activeElement);panel?.remove();panel=null;if(restore&&returnFocus?.isConnected)returnFocus.focus();returnFocus=null;}
+  function cancel(){drag=null;pictures?.destroy();pictures=null;clearMarker();const restore=panel?.contains(doc.activeElement);panel?.remove();panel=null;if(restore&&returnFocus?.isConnected)returnFocus.focus();returnFocus=null;}
   function apply(prepared){
     if(!prepared?.changed){cancel();return true;}
     // Retain changes outside the guarded containers and preflight the exact candidate.
@@ -60,7 +61,16 @@ export function createBlockControls(root, options) {
     layer.append(panel);destinations.focus();
   }
   function change(prepare) {
-    try{return apply(prepare());}catch(error){options.onError(error);return false;}
+    let prepared;
+    try{return apply(prepared=prepare());}catch(error){
+      options.onError(error);
+      // The new content needs a font that is still loading: finish the change once it is there, unless the panel was closed meanwhile.
+      if(error?.code==='fonts-pending'&&panel&&options.ensureFonts){
+        const asked=panel,candidate=applyJsonPatch(editor.presentation,prepared.patches);
+        options.ensureFonts(candidate).then(()=>{if(panel===asked)try{apply(prepared);}catch(failure){options.onError(failure);}},failure=>{if(panel===asked)options.onError(failure);});
+      }
+      return false;
+    }
   }
   function openInsert(containerPath,index) {
     if(!options.beforeEdit())return;
@@ -81,6 +91,11 @@ export function createBlockControls(root, options) {
     destinations.onchange=positionsFor;positionsFor();
     const source=doc.createElement('input');source.type='text';const media=field('Media URL or asset reference',source);media.style.display='none';const mediaLabel=media.firstChild;
     const file=doc.createElement('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';const upload=field('Or choose an image',file);upload.style.display='none';
+    // The host's picture search, between the content type and where it goes: a click on a picture adds it there.
+    if(options.pictureSearch){
+      pictures=createPictureSearch(doc,{search:options.pictureSearch,onPick:(picture,image)=>change(()=>preparePictureInsert(base,destinations.value,picture,image,Number(positions.value)))});
+      pictures.element.style.display='none';kind.parentElement.after(pictures.element);
+    }
     // SH-06: the preset of a new shape, grouped as PowerPoint's gallery.
     const shapePick=doc.createElement('select');for(const category of SHAPE_CATEGORIES){const group=doc.createElement('optgroup');group.label=category.title;for(const entry of shapesInCategory(category.id)){const option=doc.createElement('option');option.value=entry.name;option.textContent=entry.name.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,letter=>letter.toUpperCase());group.append(option);}shapePick.append(group);}shapePick.value='rectangle';const shapeRow=field('Shape',shapePick);shapeRow.style.display='none';
     let loading=false,fileRevision=0;const thisPanel=panel;
@@ -88,7 +103,7 @@ export function createBlockControls(root, options) {
     const close=doc.createElement('button');close.type='button';close.textContent='Cancel';close.onclick=cancel;close.style.cssText=add.style.cssText;
     const cancelRead=()=>{fileRevision++;loading=false;add.disabled=false;};
     source.oninput=()=>{cancelRead();file.value='';};
-    kind.onchange=()=>{cancelRead();media.style.display=['image','video','embed'].includes(kind.value)?'block':'none';mediaLabel.textContent=kind.value==='embed'?'Page address (https)':'Media URL or asset reference';source.setAttribute('aria-label',mediaLabel.textContent);source.placeholder=kind.value==='embed'?'https://app.example.com/dashboard':'';upload.style.display=kind.value==='image'?'block':'none';shapeRow.style.display=kind.value==='shape'?'block':'none';};
+    kind.onchange=()=>{cancelRead();media.style.display=['image','video','embed'].includes(kind.value)?'block':'none';mediaLabel.textContent=kind.value==='embed'?'Page address (https)':'Media URL or asset reference';source.setAttribute('aria-label',mediaLabel.textContent);source.placeholder=kind.value==='embed'?'https://app.example.com/dashboard':'';upload.style.display=kind.value==='image'?'block':'none';shapeRow.style.display=kind.value==='shape'?'block':'none';if(pictures)pictures.element.style.display=kind.value==='image'?'block':'none';};
     file.onchange=()=>{
       cancelRead();const revision=fileRevision,chosen=file.files?.[0];if(!chosen)return;
       if(!['image/png','image/jpeg','image/webp'].includes(chosen.type)){options.onError(new Error('Choose a PNG, JPEG or WebP image.'));return;}

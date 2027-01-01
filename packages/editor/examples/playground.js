@@ -19,6 +19,7 @@ import { catalogDisplay } from '@openpresentation/gallery';
 // icon files build-playground.mjs serves next to it (playground-catalogs.js).
 import { playgroundCatalogs } from './playground-catalogs.js';
 import { whenFontsReady } from '../src/font-gate.js';
+import { galleryPictureSearch } from '../src/picture-search.js';
 import * as browserFonts from '@openpresentation/opf-render/fonts-browser';
 import { toSvg } from '@openpresentation/opf-render/svg';
 import { pptxExporter } from './export-controls.js';
@@ -157,6 +158,8 @@ ed = createOpfEditor(document.body, {
     status: element('status'), banner: element('restore-banner'), autosave: element('autosave-status'),
     overlay: document.body,
   },
+  // Add content, Image: a search of opf.gallery's free pictures. It sends the words typed there and nothing of the deck.
+  canvas: { pictureSearch: galleryPictureSearch(globalThis.OPF_EDITOR_HOST?.pictureSearch) },
   persistence: hostPersistence,
   // The page runs its own Review tab (review-controls.js) and feeds the pill its counts; the editor runs no second review.
   // Present is the toolbar's item, not a slot of the page's, so it is named here.
