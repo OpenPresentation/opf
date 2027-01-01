@@ -272,6 +272,7 @@
             "Follow-up questions are about implications, not basic context"
           ],
           "recommendedNarratives": [
+            "explainer",
             "status-update",
             "focus",
             "educate"
@@ -397,7 +398,9 @@
             "default",
             "modern",
             "calm",
-            "light"
+            "light",
+            "professional",
+            "simple"
           ]
         }
       },
@@ -784,7 +787,8 @@
             "neutral",
             "professional",
             "versatile",
-            "understated"
+            "understated",
+            "simple"
           ]
         }
       },

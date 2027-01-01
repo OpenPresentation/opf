@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
+  "id": "century-gothic",
+  "name": "Century Gothic",
+  "app": "powerpoint",
+  "scriptGroup": "latin",
+  "languages": [],
+  "heading": "Century Gothic",
+  "body": "Century Gothic",
+  "textSample": "Round and open",
+  "type": "sans-serif",
+  "summary": "Century Gothic for headings and body; previews draw Work Sans.",
+  "description": "Century Gothic is a sans serif OPF font scheme for Latin presentations, using Century Gothic for both headings and body text."
+}

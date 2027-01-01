@@ -249,6 +249,7 @@
           "decisionPower": "advisory",
           "attentionBudgetMinutes": 60,
           "recommendedNarratives": [
+            "research-project",
             "data-story",
             "situation-complication-resolution"
           ],
@@ -277,7 +278,8 @@
           "recommendedNarratives": [
             "pitch-deck",
             "venture-pitch",
-            "golden-circle"
+            "golden-circle",
+            "business-plan"
           ],
           "recommendedTones": [
             "persuasive",

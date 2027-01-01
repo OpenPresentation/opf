@@ -250,6 +250,7 @@
           ],
           "recommendedNarratives": [
             "scqa",
+            "comparison",
             "board-meeting",
             "project-proposal"
           ],
@@ -728,7 +729,8 @@
             "focused",
             "modern",
             "calm",
-            "low-light"
+            "low-light",
+            "black"
           ]
         }
       },

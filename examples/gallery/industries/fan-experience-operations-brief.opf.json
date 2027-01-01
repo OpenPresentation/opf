@@ -370,6 +370,8 @@
           "decisionPower": "informational",
           "attentionBudgetMinutes": 30,
           "recommendedNarratives": [
+            "explainer",
+            "history",
             "heros-journey",
             "problem-solution"
           ],
@@ -399,7 +401,8 @@
           "recommendedNarratives": [
             "pitch-deck",
             "venture-pitch",
-            "golden-circle"
+            "golden-circle",
+            "business-plan"
           ],
           "recommendedTones": [
             "persuasive",

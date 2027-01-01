@@ -2,8 +2,8 @@
   "$schema": "https://openpresentation.org/schema/opf-catalog-index/v1",
   "kind": "narratives",
   "version": "1",
-  "description": "Catalog of narrative templates available in the openpresentation.org catalog. Each entry is a lightweight summary; full beat definitions live in the per-template JSON files alongside this index. Entries are grouped by usage: foundational arcs first, then pitches, sales and GTM, strategy and consulting, storytelling, keynotes and inspiration, rhythm-of-business reviews, data-driven analyses, and workforce reviews.",
-  "contentSha256": "104fbbd988bed740157c337fe940abc9d5fd087e6212e942319be37450da5f81",
+  "description": "Catalog of narrative templates available in the openpresentation.org catalog. Each entry is a lightweight summary; full beat definitions live in the per-template JSON files alongside this index. Entries are grouped by usage: foundational arcs first, then pitches, sales and GTM, strategy and consulting, storytelling, teaching, research and explaining, keynotes and inspiration, rhythm-of-business reviews, data-driven analyses, and workforce reviews.",
+  "contentSha256": "7b54f66db4009da78b1fc703b0003e147bf4e9db455d52661d689a11e08990c5",
   "records": [
     {
       "id": "problem-solution",
@@ -672,6 +672,175 @@
         "comeback"
       ],
       "file": "survival-story.json"
+    },
+    {
+      "id": "explainer",
+      "name": "Explainer",
+      "summary": "Introduce a subject to people who are new to it: what it is, why it matters, how it works, one example and what to remember.",
+      "audienceFit": [
+        "general-audience",
+        "students",
+        "beginners",
+        "internal-teams"
+      ],
+      "duration": {
+        "min": 5,
+        "max": 30
+      },
+      "keywords": [
+        "explainer",
+        "introduction",
+        "overview",
+        "basics",
+        "education",
+        "general"
+      ],
+      "file": "explainer.json"
+    },
+    {
+      "id": "lesson",
+      "name": "Lesson",
+      "summary": "Teach one topic in class or training: goal, what learners already know, the idea, a worked example, practice, a check and a recap.",
+      "audienceFit": [
+        "students",
+        "teachers",
+        "trainees",
+        "practitioners"
+      ],
+      "duration": {
+        "min": 15,
+        "max": 90
+      },
+      "keywords": [
+        "lesson",
+        "lecture",
+        "school",
+        "class",
+        "teaching",
+        "training",
+        "how-to",
+        "education"
+      ],
+      "file": "lesson.json"
+    },
+    {
+      "id": "research-project",
+      "name": "Research Project",
+      "summary": "Present a study or thesis: question, background, method, results, what they mean, limits, conclusion and sources.",
+      "audienceFit": [
+        "academics",
+        "students",
+        "researchers",
+        "technical-teams"
+      ],
+      "duration": {
+        "min": 10,
+        "max": 45
+      },
+      "keywords": [
+        "research",
+        "thesis",
+        "study",
+        "science",
+        "academic",
+        "education"
+      ],
+      "file": "research-project.json"
+    },
+    {
+      "id": "comparison",
+      "name": "Comparison",
+      "summary": "Compare two or more options fairly: what is compared, the criteria, side by side, where each is stronger and which fits when.",
+      "audienceFit": [
+        "general-audience",
+        "students",
+        "decision-makers",
+        "customers"
+      ],
+      "duration": {
+        "min": 5,
+        "max": 30
+      },
+      "keywords": [
+        "comparison",
+        "compare",
+        "versus",
+        "options",
+        "pros-and-cons",
+        "decision"
+      ],
+      "file": "comparison.json"
+    },
+    {
+      "id": "history",
+      "name": "History",
+      "summary": "Tell the history of a subject in order: where it began, the turning points, the people, what changed and why it still matters.",
+      "audienceFit": [
+        "students",
+        "general-audience",
+        "teachers"
+      ],
+      "duration": {
+        "min": 5,
+        "max": 45
+      },
+      "keywords": [
+        "history",
+        "timeline",
+        "chronology",
+        "biography",
+        "culture",
+        "education"
+      ],
+      "file": "history.json"
+    },
+    {
+      "id": "case-study",
+      "name": "Case Study",
+      "summary": "Show how one customer, project or organization solved a problem: situation, challenge, approach, results and lessons.",
+      "audienceFit": [
+        "customers",
+        "students",
+        "stakeholders",
+        "internal-teams"
+      ],
+      "duration": {
+        "min": 5,
+        "max": 25
+      },
+      "keywords": [
+        "case-study",
+        "customer-story",
+        "proof",
+        "results",
+        "lessons",
+        "sales"
+      ],
+      "file": "case-study.json"
+    },
+    {
+      "id": "business-plan",
+      "name": "Business Plan",
+      "summary": "Lay out a business from idea to numbers: need, offer, market, competition, sales, operations, team, finances, milestones and funding.",
+      "audienceFit": [
+        "investors",
+        "lenders",
+        "partners",
+        "students"
+      ],
+      "duration": {
+        "min": 10,
+        "max": 40
+      },
+      "keywords": [
+        "business-plan",
+        "startup",
+        "small-business",
+        "finance",
+        "planning",
+        "strategy"
+      ],
+      "file": "business-plan.json"
     },
     {
       "id": "educate",

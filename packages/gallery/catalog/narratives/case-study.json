@@ -1,0 +1,94 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-narrative/v1",
+  "id": "case-study",
+  "name": "Case Study",
+  "summary": "Show how one customer, project or organization solved a problem: situation, challenge, approach, results and lessons.",
+  "description": "For a customer story, a class case or a project review. Introduce who it is about, say what was at stake, show the approach in order, then prove the result with numbers from before and after. Close on what others can copy. Every number and quote comes from the source; leave a marked gap when one is missing.",
+  "audienceFit": [
+    "customers",
+    "students",
+    "stakeholders",
+    "internal-teams"
+  ],
+  "duration": {
+    "min": 5,
+    "max": 25
+  },
+  "keywords": [
+    "case-study",
+    "customer-story",
+    "proof",
+    "results",
+    "lessons",
+    "sales"
+  ],
+  "beats": [
+    {
+      "id": "title",
+      "name": "Title",
+      "description": "The organization or project, with the result in the subtitle.",
+      "instructions": "Name the case and its result",
+      "type": "text",
+      "layout": "cover"
+    },
+    {
+      "id": "subject",
+      "name": "Who It Is About",
+      "description": "What they do, where and at what size, beside a picture.",
+      "instructions": "Introduce the subject",
+      "type": "image",
+      "layout": "image-beside"
+    },
+    {
+      "id": "challenge",
+      "name": "The Challenge",
+      "description": "The problem and what it cost, in the words the people involved would use.",
+      "instructions": "State the problem in one sentence",
+      "type": "text",
+      "layout": "statement"
+    },
+    {
+      "id": "approach",
+      "name": "The Approach",
+      "description": "Three to five steps, with who did them and how long they took.",
+      "instructions": "Show what was done, in order",
+      "type": "timeline",
+      "layout": "process"
+    },
+    {
+      "id": "results",
+      "name": "The Results",
+      "description": "Two to four measures with their values before and after.",
+      "instructions": "Prove the result with numbers",
+      "type": "metric",
+      "layout": "metrics",
+      "thoughtCues": [
+        "Which number would convince a skeptic?"
+      ]
+    },
+    {
+      "id": "voice",
+      "name": "In Their Words",
+      "description": "One real quote with the name and role of the speaker. Leave the slide out when there is none.",
+      "instructions": "Let someone involved say it",
+      "type": "quote",
+      "layout": "quote"
+    },
+    {
+      "id": "lessons",
+      "name": "What We Learned",
+      "description": "Two to four lessons, including one thing that did not work.",
+      "instructions": "Name what others can use",
+      "type": "list",
+      "layout": "pillars"
+    },
+    {
+      "id": "next-step",
+      "name": "Next Step",
+      "description": "What the audience can do with this, and whom to contact.",
+      "instructions": "Say what happens next",
+      "type": "text",
+      "layout": "closing"
+    }
+  ]
+}

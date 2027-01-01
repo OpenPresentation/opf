@@ -226,6 +226,7 @@
           "decisionPower": "advisory",
           "attentionBudgetMinutes": 60,
           "recommendedNarratives": [
+            "research-project",
             "data-story",
             "situation-complication-resolution"
           ],
@@ -253,6 +254,7 @@
           ],
           "recommendedNarratives": [
             "scqa",
+            "comparison",
             "board-meeting",
             "project-proposal"
           ],
@@ -714,7 +716,8 @@
             "focused",
             "modern",
             "calm",
-            "low-light"
+            "low-light",
+            "black"
           ]
         }
       },

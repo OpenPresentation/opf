@@ -2,7 +2,7 @@
 
 One deck per slide kind (design defaults program, DD-13). Each deck draws the same content in two to four treatments, one per slide, so the treatments can be compared side by side: a different layout of the default catalog, or the same layout with different content shapes. Every slide's `notes` name its treatment.
 
-All twelve decks are about one invented business, Kestrel Row Roasters, a small coffee roastery; the business, the people and every figure are invented. The decks name `theme: "studio"` and a layout per slide, and nothing else about design, so what they look like is what the theme and the layout records draw today.
+All seventeen decks are about one invented business, Kestrel Row Roasters, a small coffee roastery; the business, the people and every figure are invented. The decks name `theme: "studio"` and a layout per slide, and nothing else about design, so what they look like is what the theme and the layout records draw today.
 
 | Kind | Deck | Treatments (layout per slide) |
 | --- | --- | --- |
@@ -18,6 +18,11 @@ All twelve decks are about one invented business, Kestrel Row Roasters, a small 
 | timeline | [`timeline.opf.json`](./timeline.opf.json) | `timeline`, `timeline`, `timeline` |
 | diagram | [`diagram.opf.json`](./diagram.opf.json) | `matrix`, `cycle`, `pyramid` |
 | closing | [`closing.opf.json`](./closing.opf.json) | `closing`, `closing` |
+| references | [`references.opf.json`](./references.opf.json) | `list`, `table`, `statement` |
+| questions | [`questions.opf.json`](./questions.opf.json) | `faq`, `statement`, `closing` |
+| conclusion | [`conclusion.opf.json`](./conclusion.opf.json) | `list-beside`, `statement`, `closing`, `closing` |
+| roadmap | [`roadmap.opf.json`](./roadmap.opf.json) | `timeline`, `board`, `table` |
+| progress | [`progress.opf.json`](./progress.opf.json) | `metrics`, `metrics`, `metrics`, `chart` |
 
 ```bash
 opf validate examples/kinds/chart.opf.json --fail-on warning

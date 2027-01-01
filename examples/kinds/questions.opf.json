@@ -1,0 +1,312 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Slide kinds: Q&A",
+  "description": "Slide-kind gallery for Q&A: three treatments: the questions people ask with their answers, one question to open the discussion, and a last slide that invites questions. Every slide names a layout and no other design key except mirror; each slide's notes name its treatment. The subject, Kestrel Row Roasters, is invented.",
+  "language": "en-US",
+  "design": {
+    "theme": "studio"
+  },
+  "slides": [
+    {
+      "id": "answers",
+      "layout": "faq",
+      "title": "Questions we hear most",
+      "blocks": [
+        {
+          "region": "body",
+          "list": [
+            {
+              "text": "How long do beans keep?",
+              "description": "Six weeks after roasting, in the bag."
+            }
+          ]
+        },
+        {
+          "region": "body",
+          "list": [
+            {
+              "text": "Can I order ground coffee?",
+              "description": "Yes. Tell us how you brew it."
+            }
+          ]
+        },
+        {
+          "region": "body",
+          "list": [
+            {
+              "text": "Do you roast decaf?",
+              "description": "Every second Tuesday."
+            }
+          ]
+        }
+      ],
+      "notes": "Treatment 1 of 3: short questions with one-line answers (faq)."
+    },
+    {
+      "id": "open",
+      "layout": "statement",
+      "title": "Which coffee would you miss most if we stopped roasting it?",
+      "notes": "Treatment 2 of 3: one question to start the discussion (statement)."
+    },
+    {
+      "id": "ask",
+      "layout": "closing",
+      "title": "Questions?",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "Ask now, or write to us.\nhello@kestrelrow.example"
+        }
+      ],
+      "notes": "Treatment 3 of 3: the invitation to ask, with a way to ask later (closing)."
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "layouts": {
+        "faq": {
+          "name": "FAQ",
+          "summary": "Questions with their answers.",
+          "keywords": [
+            "Groups of items"
+          ],
+          "design": {
+            "list": {
+              "bullet": "none"
+            }
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "column"
+            }
+          ],
+          "description": "Answer the questions an audience is likely to ask. Pair each question with a direct answer and group related questions together.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/faq.svg"
+          }
+        },
+        "statement": {
+          "name": "Statement",
+          "summary": "One message, large and alone.",
+          "keywords": [
+            "Openers and closers"
+          ],
+          "design": {
+            "title": {
+              "rule": "above"
+            },
+            "align": "start",
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": {
+            "y": "middle"
+          },
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "quote",
+                "metric"
+              ],
+              "max": 1
+            }
+          ],
+          "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
+          },
+          "type": "titleOnly"
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "keywords": [
+            "Openers and closers"
+          ],
+          "design": {
+            "title": {
+              "rule": "above"
+            },
+            "image": {
+              "fit": "contain"
+            },
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": {
+            "y": "bottom"
+          },
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          },
+          "type": "title"
+        }
+      },
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": "light1",
+          "dimensions": "widescreen",
+          "design": {
+            "card": {
+              "radius": 16,
+              "stroke": "none"
+            },
+            "icon": {
+              "size": 56,
+              "chip": {
+                "shape": "roundedRectangle",
+                "fill": "primary"
+              }
+            },
+            "tag": {
+              "caps": "none",
+              "letterSpacing": 0,
+              "fontWeight": 600
+            },
+            "list": {
+              "bullet": {
+                "color": "primary",
+                "size": 1.2
+              }
+            },
+            "titleSlide": {
+              "title": {
+                "fontSize": 60
+              }
+            }
+          },
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "keywords": [
+            "default",
+            "modern",
+            "calm",
+            "light",
+            "professional",
+            "simple"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "positive": "accent2",
+          "negative": "#B3261E",
+          "neutral": "accent5",
+          "highlight": "primary",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "keywords": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated",
+            "simple"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "heading": "Figtree",
+          "body": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "keywords": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      }
+    }
+  }
+}

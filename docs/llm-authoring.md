@@ -18,6 +18,8 @@ Write a complete JSON document with `name` and `slides`. Put visible words in sl
 }
 ```
 
+Follow the brief before any default. Write the deck in the person's language, never English by habit, and set `language` to match. Keep the number of slides, the outline, the colors and the fonts they ask for.
+
 Choose one content structure per slide:
 
 - Root payloads for a simple slide: `text`, `list`, `image`, `chart`, `table`, `code`, `metric`, `quote`, `timeline`, or `diagram` (Mermaid, Graphviz DOT or PlantUML source for a flow, sequence, mind map or other structure; give it an `alt` and set `syntax` for DOT or PlantUML). Mark a roadmap's progress with `status` on the timeline events (`done`, `current`, `planned`); the engines draw it, so do not add color or schedule-health words to fake it.

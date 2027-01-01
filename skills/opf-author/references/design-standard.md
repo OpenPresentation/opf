@@ -2,13 +2,48 @@
 
 Use this when you write a deck from a brief, after the titles are outlined ([storyline guide](storyline.md)) and before you fill the slides. The numbers come from measuring 200 professionally designed decks; sizes are points on a slide 540 pt high. They are ranges to land in, not content to copy.<!-- plugin:omit --> `pnpm check:defaults-metrics` in the OPF repository measures a deck against them.<!-- /plugin:omit -->
 
-The short version: **name a theme, give every slide a layout, write few words, and set nothing else about design.** No colors, no font sizes, no `design.variant`, no header or footer. The theme and the layout records draw the look. The one design key you write is `mirror`, to move a picture and its title to the other side (see Pictures).
+The short version: **name a theme, give every slide a layout, write few words, and set nothing else about design unless the brief asks.** No colors, no font sizes, no `design.variant`, no header or footer. The theme and the layout records draw the look. The one design key you write is `mirror`, to move a picture and its title to the other side (see Pictures).
 
 ```json
 { "name": "Harbor ferry: winter timetable", "design": { "theme": "studio" }, "slides": [
   { "layout": "cover-middle", "title": "Winter ferry timetable" }
 ] }
 ```
+
+## When the brief names a look
+
+What the user asks for wins over every rule on this page. Write the colors, fonts and logo they name, and leave the rest to the theme.
+
+| The brief says | Theme |
+| --- | --- |
+| professional | `studio`; `boardroom` for finance, law and boards |
+| corporate | `boardroom`, or `sidebar` for a working paper |
+| modern | `signal`, or `studio` |
+| clean | `signal`, or `swiss` with no cards |
+| simple | `studio` |
+| minimal | `swiss` on a light ground, `minimal` on a dark one |
+
+| The brief says | `design.colorScheme` |
+| --- | --- |
+| white | `{ "id": "slate-gray", "light1": "#FFFFFF" }` with theme `swiss`, which keeps the cover white too |
+| blue | `cobalt` |
+| navy, or navy and gold | `navy-brass` |
+| green | `forest-green` |
+| red | `bold-red` |
+| black | `night` |
+| gold, yellow | `golden-yellow` |
+| orange | `burnt-orange` |
+
+Name a font pair in `design.fontScheme` (`inter`, `montserrat`, `poppins`, `roboto`, `lato`, `arial`, `calibri`, `century-gothic`), or write the font itself: `{ "heading": "Futura", "body": "Futura" }`. Write a brand's exact colors over a scheme's slots. When the brief names two colors, give the second one a place where people see it, such as the title rule. "White background, navy and gold, Montserrat, clean and modern" is:
+
+```json
+{ "design": { "theme": "swiss", "fontScheme": "montserrat",
+  "colorScheme": { "id": "navy-brass", "light1": "#FFFFFF" },
+  "title": { "rule": { "color": "accent2" } } },
+  "slides": [{ "layout": "cover", "title": "Harbor plan" }] }
+```
+
+A logo goes on the organization, and a header or footer zone draws it: see the format card. Long words, as in German, need wide columns: use three cards instead of four, or a list.
 
 ## Ten principles, each with its number
 
@@ -152,11 +187,11 @@ Count every word the slide draws: title, subtitle, labels, descriptions, the not
 
 ## What not to do
 
-- **No furniture.** No `header`, `footer`, logo strip, slide number or section label on every slide.
+- **No furniture the brief does not ask for.** No `header`, `footer`, logo strip, slide number or section label on every slide.
 - **No lone title on a flat ground as the first slide.** Open with `cover-split` or `cover` and a picture, a short title and a subtitle.
 - **No centered body text.** Lists, descriptions and paragraphs start at the start edge; only a statement or a lone figure stands alone.
 - **No identical layouts in a row,** and not the same layout more than twice in ten slides (dividers aside).
-- **No hand-set look:** no hex colors, font sizes, bold runs for emphasis, capitals, or per-slide `design` to imitate a theme.
+- **No hand-set look beyond what the brief asks for:** no hex colors, font sizes, bold runs for emphasis, capitals, or per-slide `design` to imitate a theme.
 - **No wall of text.** A slide over 36 words is two slides, or a slide and its notes.
 - **No slide made only of bullets where a structure exists:** figures are `numbers`, a comparison over time is a chart, steps are `process` or `timeline`.
 
@@ -167,6 +202,6 @@ Count every word the slide draws: title, subtitle, labels, descriptions, the not
 3. No layout twice in a row; at least six slides in ten carry the title at the top; a two-series chart, a sequence and a `pillars` row are in the deck where the content has them.
 4. Pictures on at least 4 slides in 10, each with an `alt`.
 5. Every content slide counts 15 to 36 words; every metric `value` is a bare figure.
-6. No colors, sizes, capitals, header or footer anywhere.
+6. No colors, sizes, capitals, header or footer anywhere, unless the brief asked for them. The language, slide count, order, colors and fonts of the brief are all kept.
 
 The principles behind these numbers, for reviewing a rendered slide, are in the OPF repository's `docs/slide-design-principles.md`.

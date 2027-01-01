@@ -10,7 +10,7 @@
     "Audience can apply the concept",
     "Complexity builds progressively"
   ],
-  "recommendedNarratives": ["educate", "focus", "company-intro"],
+  "recommendedNarratives": ["lesson", "explainer", "educate", "history"],
   "recommendedTones": ["conversational", "technical"],
   "keywords": ["learning", "training", "enablement"]
 }

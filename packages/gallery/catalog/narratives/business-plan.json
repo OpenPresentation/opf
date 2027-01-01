@@ -1,0 +1,126 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-narrative/v1",
+  "id": "business-plan",
+  "name": "Business Plan",
+  "summary": "Lay out a business from idea to numbers: need, offer, market, competition, sales, operations, team, finances, milestones and funding.",
+  "description": "For a lender, a partner, a grant or a business course. More complete and more sober than an investor pitch: it covers how the business runs as well as why it will grow. Summarize the plan first, then the need, the offer, the market and the competition, then how the business sells, operates and is staffed, then the money. State every assumption beside the forecast that rests on it.",
+  "audienceFit": [
+    "investors",
+    "lenders",
+    "partners",
+    "students"
+  ],
+  "duration": {
+    "min": 10,
+    "max": 40
+  },
+  "keywords": [
+    "business-plan",
+    "startup",
+    "small-business",
+    "finance",
+    "planning",
+    "strategy"
+  ],
+  "beats": [
+    {
+      "id": "title",
+      "name": "Title",
+      "description": "The name of the business and what it does, in one line.",
+      "instructions": "Name the business",
+      "type": "text",
+      "layout": "cover"
+    },
+    {
+      "id": "summary",
+      "name": "The Plan in Brief",
+      "description": "The offer, the customer, the goal and the money needed, in four short sentences.",
+      "instructions": "Sum up the plan",
+      "type": "text",
+      "layout": "text"
+    },
+    {
+      "id": "need",
+      "name": "The Need",
+      "description": "Who has the problem, and what they do about it today.",
+      "instructions": "Name the need",
+      "type": "text",
+      "layout": "statement"
+    },
+    {
+      "id": "offer",
+      "name": "What We Offer",
+      "description": "What it is, what it costs and why it is better, beside a picture.",
+      "instructions": "Show the product or service",
+      "type": "image",
+      "layout": "image-beside"
+    },
+    {
+      "id": "market",
+      "name": "The Market",
+      "description": "How many customers, how much they spend and which part you can reach. Cite the source.",
+      "instructions": "Size the market",
+      "type": "chart",
+      "layout": "chart-beside"
+    },
+    {
+      "id": "competition",
+      "name": "The Competition",
+      "description": "The main alternatives by price, quality and reach, with this business in the same table.",
+      "instructions": "Compare with the alternatives",
+      "type": "table",
+      "layout": "table"
+    },
+    {
+      "id": "sales",
+      "name": "How We Sell",
+      "description": "The channels, the price and the cost of winning a customer.",
+      "instructions": "Explain how customers find you and buy",
+      "type": "list",
+      "layout": "pillars"
+    },
+    {
+      "id": "operations",
+      "name": "How It Runs",
+      "description": "Suppliers, production or delivery, location and partners, in order.",
+      "instructions": "Show how the work gets done",
+      "type": "timeline",
+      "layout": "process"
+    },
+    {
+      "id": "team",
+      "name": "The Team",
+      "description": "Who does what, and why they can. Name the roles still to be filled.",
+      "instructions": "Introduce the team",
+      "type": "list",
+      "layout": "team"
+    },
+    {
+      "id": "finances",
+      "name": "The Numbers",
+      "description": "Three years of revenue and costs, with the month of break-even and the main assumptions.",
+      "instructions": "Show revenue, costs and break-even",
+      "type": "chart",
+      "layout": "chart-beside",
+      "thoughtCues": [
+        "Which assumption would hurt most if it were wrong?"
+      ]
+    },
+    {
+      "id": "milestones",
+      "name": "Milestones",
+      "description": "The next four to six milestones with dates.",
+      "instructions": "Say what happens when",
+      "type": "timeline",
+      "layout": "timeline"
+    },
+    {
+      "id": "funding",
+      "name": "Funding and Next Steps",
+      "description": "The amount, what it pays for and the next step.",
+      "instructions": "Say what you need",
+      "type": "text",
+      "layout": "closing"
+    }
+  ]
+}

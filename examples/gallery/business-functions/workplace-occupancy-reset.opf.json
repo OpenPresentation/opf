@@ -369,7 +369,8 @@
             "qbr",
             "business-review",
             "status-update",
-            "survey-analysis"
+            "survey-analysis",
+            "research-project"
           ],
           "recommendedTones": [
             "formal",
@@ -955,7 +956,8 @@
             "focused",
             "modern",
             "calm",
-            "low-light"
+            "low-light",
+            "black"
           ]
         }
       },

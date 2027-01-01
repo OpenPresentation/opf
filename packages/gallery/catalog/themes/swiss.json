@@ -85,6 +85,9 @@
     "minimal",
     "bold",
     "grid",
-    "light"
+    "light",
+    "clean",
+    "simple",
+    "white"
   ]
 }

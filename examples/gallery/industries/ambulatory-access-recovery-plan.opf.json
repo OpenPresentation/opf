@@ -294,6 +294,7 @@
           "decisionPower": "advisory",
           "attentionBudgetMinutes": 60,
           "recommendedNarratives": [
+            "research-project",
             "data-story",
             "situation-complication-resolution"
           ],
@@ -444,7 +445,9 @@
             "default",
             "modern",
             "calm",
-            "light"
+            "light",
+            "professional",
+            "simple"
           ]
         }
       },
@@ -846,7 +849,8 @@
             "neutral",
             "professional",
             "versatile",
-            "understated"
+            "understated",
+            "simple"
           ]
         }
       },

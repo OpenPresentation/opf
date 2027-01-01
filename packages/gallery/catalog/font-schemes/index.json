@@ -3,7 +3,7 @@
   "kind": "font-schemes",
   "version": "1",
   "description": "Catalog of font schemes available in the openpresentation.org catalog. Each entry is a lightweight summary; full font-scheme records live in the per-id JSON files alongside this index.",
-  "contentSha256": "f82aaa45918ca2935db1b5d164bc065b32536c7f3a8ad9aa0851c14bd1f3512b",
+  "contentSha256": "78ed6fa702488af3128a0165110b411517968d8282d8d7d46cbcf30c3a7721d9",
   "records": [
     {
       "id": "consolas",
@@ -24,6 +24,11 @@
       "id": "calibri",
       "name": "Calibri",
       "file": "calibri.json"
+    },
+    {
+      "id": "century-gothic",
+      "name": "Century Gothic",
+      "file": "century-gothic.json"
     },
     {
       "id": "impact",
@@ -294,6 +299,11 @@
       "id": "montserrat",
       "name": "Montserrat",
       "file": "montserrat.json"
+    },
+    {
+      "id": "lato",
+      "name": "Lato",
+      "file": "lato.json"
     },
     {
       "id": "open-sans",

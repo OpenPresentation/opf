@@ -1,0 +1,317 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Slide kinds: references",
+  "description": "Slide-kind gallery for references: three treatments of a sources slide: a numbered list, a table that says what each source was used for, and marks on a claim with its source at the foot of the slide. Every slide names a layout and no other design key except mirror; each slide's notes name its treatment. The subject, Kestrel Row Roasters, is invented.",
+  "language": "en-US",
+  "design": {
+    "theme": "studio"
+  },
+  "slides": [
+    {
+      "id": "list",
+      "layout": "list",
+      "title": "References",
+      "blocks": [
+        {
+          "region": "body",
+          "list": [
+            "Kestrel Row tasting log, 2024 to 2026.",
+            "Harbor Street customer survey, March 2026. 412 answers.",
+            "Hill Lane cooperative harvest report, 2025.",
+            "Port of Alder shipping records, 2024 to 2026."
+          ],
+          "numbering": "numbers"
+        }
+      ],
+      "notes": "Treatment 1 of 3: every source in one numbered list (list). Use one citation style throughout."
+    },
+    {
+      "id": "table",
+      "layout": "table",
+      "title": "What we used each source for",
+      "blocks": [
+        {
+          "region": "body",
+          "table": {
+            "columns": [
+              "Source",
+              "Year",
+              "Used for"
+            ],
+            "rows": [
+              [
+                "Kestrel Row tasting log",
+                "2026",
+                "Flavor scores"
+              ],
+              [
+                "Harbor Street customer survey",
+                "2026",
+                "What customers want"
+              ],
+              [
+                "Hill Lane harvest report",
+                "2025",
+                "Yield and price"
+              ]
+            ]
+          }
+        }
+      ],
+      "notes": "Treatment 2 of 3: the sources with what each one supports (table)."
+    },
+    {
+      "id": "cited",
+      "layout": "statement",
+      "title": [
+        "Seven in ten regulars ask where the beans come from.",
+        {
+          "text": " ",
+          "cite": "survey"
+        }
+      ],
+      "notes": "Treatment 3 of 3: a claim with a mark, and its source at the foot of the same slide (a run with cite, and the deck's references)."
+    }
+  ],
+  "references": [
+    {
+      "id": "survey",
+      "text": "Harbor Street customer survey, March 2026. 412 answers."
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "layouts": {
+        "list": {
+          "name": "List",
+          "summary": "Bulleted or numbered points; one long list flows into columns.",
+          "keywords": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          }
+        },
+        "table": {
+          "name": "Table",
+          "summary": "A table across the slide, with an optional note.",
+          "keywords": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "table"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Present structured data that benefits from precise comparison. Use clear row and column headings and concise cell content.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table.svg"
+          }
+        },
+        "statement": {
+          "name": "Statement",
+          "summary": "One message, large and alone.",
+          "keywords": [
+            "Openers and closers"
+          ],
+          "design": {
+            "title": {
+              "rule": "above"
+            },
+            "align": "start",
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": {
+            "y": "middle"
+          },
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "quote",
+                "metric"
+              ],
+              "max": 1
+            }
+          ],
+          "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
+          },
+          "type": "titleOnly"
+        }
+      },
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": "light1",
+          "dimensions": "widescreen",
+          "design": {
+            "card": {
+              "radius": 16,
+              "stroke": "none"
+            },
+            "icon": {
+              "size": 56,
+              "chip": {
+                "shape": "roundedRectangle",
+                "fill": "primary"
+              }
+            },
+            "tag": {
+              "caps": "none",
+              "letterSpacing": 0,
+              "fontWeight": 600
+            },
+            "list": {
+              "bullet": {
+                "color": "primary",
+                "size": 1.2
+              }
+            },
+            "titleSlide": {
+              "title": {
+                "fontSize": 60
+              }
+            }
+          },
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "keywords": [
+            "default",
+            "modern",
+            "calm",
+            "light",
+            "professional",
+            "simple"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "positive": "accent2",
+          "negative": "#B3261E",
+          "neutral": "accent5",
+          "highlight": "primary",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "keywords": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated",
+            "simple"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "heading": "Figtree",
+          "body": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "keywords": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      }
+    }
+  }
+}

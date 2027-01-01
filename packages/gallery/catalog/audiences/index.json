@@ -3,7 +3,7 @@
   "kind": "audiences",
   "version": "1",
   "description": "Catalog of presentation audiences available in the openpresentation.org catalog. Each entry is a lightweight summary; full audience records (seniority, technical fluency, decision power, attention budget, recommended narratives and tones) live in the per-id JSON files alongside this index. Audiences are referenced from OPF documents via audience. The singular ids from executive onward match the audience pages on pptx.gallery and carry its recommendations.",
-  "contentSha256": "50733f03e16b5d281c52f98c38f0870544c2757d966391927bf8edff0486a6c7",
+  "contentSha256": "331fc413e50a7649a18799585ef139daf3ef1120460c3d16df2f4362f71fa718",
   "records": [
     {
       "id": "board",

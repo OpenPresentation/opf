@@ -1,0 +1,104 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-narrative/v1",
+  "id": "lesson",
+  "name": "Lesson",
+  "summary": "Teach one topic in class or training: goal, what learners already know, the idea, a worked example, practice, a check and a recap.",
+  "description": "For a school lesson, a lecture or a training session. Say what learners will be able to do, connect it to what they already know, teach one idea at a time, show a worked example, let them practice, check their understanding and recap. Each new idea gets its own explain, example and practice beats, so repeat those three for a longer lesson. Put answers and timing in the speaker notes, and match the wording to the age or level named in the brief.",
+  "audienceFit": [
+    "students",
+    "teachers",
+    "trainees",
+    "practitioners"
+  ],
+  "duration": {
+    "min": 15,
+    "max": 90
+  },
+  "keywords": [
+    "lesson",
+    "lecture",
+    "school",
+    "class",
+    "teaching",
+    "training",
+    "how-to",
+    "education"
+  ],
+  "beats": [
+    {
+      "id": "title",
+      "name": "Title",
+      "description": "The topic, with the subject, grade or course in the subtitle.",
+      "instructions": "Name the topic and the class",
+      "type": "text",
+      "layout": "cover"
+    },
+    {
+      "id": "goals",
+      "name": "Learning Goals",
+      "description": "Two to four goals that start with a verb: explain, calculate, compare, name.",
+      "instructions": "Say what learners will be able to do",
+      "type": "list",
+      "layout": "list",
+      "thoughtCues": [
+        "How will a learner know they have reached each goal?"
+      ]
+    },
+    {
+      "id": "warm-up",
+      "name": "What We Already Know",
+      "description": "One question that connects the new topic to an earlier lesson or to daily life.",
+      "instructions": "Ask one question everyone can answer",
+      "type": "text",
+      "layout": "statement"
+    },
+    {
+      "id": "key-idea",
+      "name": "The Key Idea",
+      "description": "One idea, explained in two or three short sentences beside a picture or a diagram.",
+      "instructions": "Explain the idea with a picture",
+      "type": "image",
+      "layout": "image-beside"
+    },
+    {
+      "id": "key-terms",
+      "name": "Key Words",
+      "description": "Each new word with a one-line meaning in plain language.",
+      "instructions": "Explain the new words",
+      "type": "table",
+      "layout": "table"
+    },
+    {
+      "id": "worked-example",
+      "name": "Worked Example",
+      "description": "Show every step, in order, and say why each one is done.",
+      "instructions": "Solve one example together",
+      "type": "timeline",
+      "layout": "process"
+    },
+    {
+      "id": "practice",
+      "name": "Your Turn",
+      "description": "One to three short tasks that use the idea. Put the answers in the notes.",
+      "instructions": "Give learners something to do",
+      "type": "list",
+      "layout": "list"
+    },
+    {
+      "id": "check",
+      "name": "Check Your Understanding",
+      "description": "Two or three questions with short answers. Include one that catches the usual mistake.",
+      "instructions": "Ask questions that show who has understood",
+      "type": "list",
+      "layout": "faq"
+    },
+    {
+      "id": "recap",
+      "name": "Recap",
+      "description": "The idea in one sentence, the homework or next step, and the next topic.",
+      "instructions": "Sum up and say what comes next",
+      "type": "text",
+      "layout": "closing"
+    }
+  ]
+}

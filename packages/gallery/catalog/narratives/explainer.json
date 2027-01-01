@@ -1,0 +1,100 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-narrative/v1",
+  "id": "explainer",
+  "name": "Explainer",
+  "summary": "Introduce a subject to people who are new to it: what it is, why it matters, how it works, one example and what to remember.",
+  "description": "For a request that names only a subject, such as an introduction to machine learning or what inflation is. Define the subject in one plain sentence before anything else, show why it matters to this audience, take it apart, explain how it works, and make it concrete with one example. Clear up a common misunderstanding, then close on the few points to remember. Plain words throughout; each new term is explained where it first appears. Repeat the parts and example beats for a longer deck.",
+  "audienceFit": [
+    "general-audience",
+    "students",
+    "beginners",
+    "internal-teams"
+  ],
+  "duration": {
+    "min": 5,
+    "max": 30
+  },
+  "keywords": [
+    "explainer",
+    "introduction",
+    "overview",
+    "basics",
+    "education",
+    "general"
+  ],
+  "beats": [
+    {
+      "id": "title",
+      "name": "Title",
+      "description": "Name the subject in the words the audience would use, with a subtitle that says what they will understand by the end.",
+      "instructions": "Name the subject",
+      "type": "text",
+      "layout": "cover"
+    },
+    {
+      "id": "definition",
+      "name": "What It Is",
+      "description": "One plain sentence a newcomer can repeat. No jargon, no history and no list of types yet.",
+      "instructions": "Define it in one sentence",
+      "type": "text",
+      "layout": "statement",
+      "thoughtCues": [
+        "How would you say this to a friend who has never heard of it?"
+      ]
+    },
+    {
+      "id": "relevance",
+      "name": "Why It Matters",
+      "description": "Connect the subject to something this audience already sees, uses or pays for.",
+      "instructions": "Say why the audience should care",
+      "type": "text",
+      "layout": "text",
+      "thoughtCues": [
+        "Where does the audience meet this in daily life or work?"
+      ]
+    },
+    {
+      "id": "parts",
+      "name": "The Parts",
+      "description": "The three or four parts, types or ideas that make up the subject, each with a one-line explanation.",
+      "instructions": "Name the main parts",
+      "type": "list",
+      "layout": "pillars"
+    },
+    {
+      "id": "how-it-works",
+      "name": "How It Works",
+      "description": "Three to five steps in order. Use a diagram instead when the parts act on each other rather than in sequence.",
+      "instructions": "Show how it works, step by step",
+      "type": "timeline",
+      "layout": "process"
+    },
+    {
+      "id": "example",
+      "name": "An Example",
+      "description": "One concrete case from start to finish, with a picture of it. A single example understood beats four mentioned.",
+      "instructions": "Walk through one real example",
+      "type": "image",
+      "layout": "image-beside"
+    },
+    {
+      "id": "misconception",
+      "name": "A Common Mistake",
+      "description": "What people often think on one side, what is true on the other.",
+      "instructions": "Correct a common misunderstanding",
+      "type": "list",
+      "layout": "comparison",
+      "thoughtCues": [
+        "What do beginners usually get wrong?"
+      ]
+    },
+    {
+      "id": "takeaways",
+      "name": "What to Remember",
+      "description": "Two or three points in plain words, and where to learn more.",
+      "instructions": "Close on the points to remember",
+      "type": "text",
+      "layout": "closing"
+    }
+  ]
+}

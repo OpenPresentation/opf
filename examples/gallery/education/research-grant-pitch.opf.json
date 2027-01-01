@@ -259,6 +259,8 @@
           "decisionPower": "informational",
           "attentionBudgetMinutes": 30,
           "recommendedNarratives": [
+            "explainer",
+            "history",
             "heros-journey",
             "problem-solution"
           ],
@@ -287,6 +289,7 @@
           ],
           "recommendedNarratives": [
             "scqa",
+            "comparison",
             "board-meeting",
             "project-proposal"
           ],
@@ -806,7 +809,8 @@
             "focused",
             "modern",
             "calm",
-            "low-light"
+            "low-light",
+            "black"
           ]
         }
       },
