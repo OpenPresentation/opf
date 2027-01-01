@@ -31,7 +31,7 @@ Keep the file readable from the top: slides first, files last. Point to a pictur
 
 Use the [content guide](references/content.md) for payload shapes, the [storyline guide](references/storyline.md) for titles, structure and placeholders, and the [design standard](references/design-standard.md) for how the deck should look: the measured ranges of a designed deck, the themes and a slide-by-slide plan. [The decision brief](assets/decision-brief.opf.json) is a worked example, a valid complete document; its content is illustrative, not evidence for the user's presentation.
 
-**Showing the deck.** When the user asks to see the deck, call `show_deck` with the deck to open it in the OPF viewer (Preview, Source or Both) instead of pasting JSON. Validate first; the user can edit it there and the edits come back to you. A client without MCP Apps gets the slide titles and findings as text. See `docs/mcp.md`.
+**Showing the deck.** When the user asks to see the deck, call `show_deck` with the deck to open it in the OPF viewer (Preview, Source or Both) instead of pasting JSON. Validate first; the user can edit it there and the edits come back to you. If the server lists `draw_slides`, use it first to see the slides; nothing to install. See `docs/mcp.md`.
 
 ## Tabular data
 

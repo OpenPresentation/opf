@@ -15,6 +15,7 @@ import { SHAPE_CATEGORIES, searchShapeCatalog, shapeThumbnailSvg } from "@openpr
 import { presetAdjustments, presetGeometry } from "@openpresentation/opf/shape-geometry";
 import { fromYaml } from "@openpresentation/opf/yaml";
 import { z } from "zod";
+import { DRAW_SCALES, DRAW_SLIDES_MAX, type DrawSlides, SlideDrawError, drawWithin } from "./draw-slides.js";
 import { EXAMPLE_FILE_BATCH, isExampleImageData, isLocalImage } from "./example-image-path.js";
 import { PictureSearchError, type PictureSearchResult, type SearchPictures, checkedPictures } from "./picture-search.js";
 import { type ReadPictureFile, fetchPicture, pictureFile, pictureFindings } from "./pictures.js";
@@ -134,6 +135,8 @@ export interface OpfMcpOptions {
 	feedback?: OpfFeedback;
 	/** The search behind `search_pictures`, such as `galleryPictureSearch()` (opf.gallery). Without it `search_pictures` is not offered. */
 	searchPictures?: SearchPictures;
+	/** Draws slides to PNG for `draw_slides`. Without it, or with `processDecks: false`, `draw_slides` is not offered. */
+	drawSlides?: DrawSlides;
 }
 
 /** A failure the tools report as `{ ok: false, code, error, ... }` with `isError`. */
@@ -408,6 +411,7 @@ const PLUGIN_SKILL_NAMES: Record<string, string> = { "opf-author": "opf-create",
 const DESIGN_STANDARD = "references/design-standard.md";
 
 const INSTRUCTIONS_SHOW = "To show the user a deck, call show_deck: in a client that supports MCP Apps it opens the OPF viewer (Preview, Source and Both), where the user can edit it; their edits come back to you as context, and you continue from that version. Where the client can save files the viewer exports PowerPoint, PDF and PNG; otherwise the opf CLI does (opf convert deck.opf.json deck.pptx).";
+const INSTRUCTIONS_DRAW = "To see how a deck looks, call draw_slides once validate_deck is ok: it returns pictures of up to four slides a call, with no software to install. Look for crowded or near-empty slides, small text and overlaps, fix the deck and draw those slides again.";
 const INSTRUCTIONS_IN_PLACE = "If the open viewer gives you tools of its own to read and edit its deck, change the deck that is already open with them instead of sending a new one. A new show_deck for the same deck (the same id, or with no id the same name) replaces the viewer that shows it; open_editor opens the viewer's editor with a starter or example deck.";
 const INSTRUCTIONS_VIEWER = `OPF (Open Presentation Format) is a JSON format for slide decks. This server teaches it and opens decks in the OPF viewer; it keeps no state (unless the host offers send_feedback) and reads no files.
 Call start_here (with your goal) for a path through the docs, skills, examples and catalog; or start with the resource opf://docs/format-card (the whole authoring surface on one page) and opf://docs/index (every page). Look up exact fields with get_schema (or the opf://schema/<name> resources), default design records (layouts, themes, color and font schemes, ...) with search_catalog and get_catalog_record, worked decks with list_examples (opf://examples/<slug>), and prose with search_docs. Skills are resources too: opf://skills/<name>.
@@ -416,6 +420,7 @@ To author a deck: write JSON (or YAML or Markdown) and open it with show_deck. T
 export { type SiteFontsOptions, deckFontFile, siteFontFiles } from "./site-fonts.js";
 export { type FoundPicture, type PictureQuery, PictureSearchError, type PictureSearchResult, type SearchPictures, galleryPictureSearch } from "./picture-search.js";
 export type { ReadPictureFile } from "./pictures.js";
+export { type DrawSlides, type DrawSlidesRequest, type DrawnSlide, SlideDrawError } from "./draw-slides.js";
 
 /**
  * The server's icon (MCP `Implementation.icons`, a standard field since the 2025-11-25 revision): the OPF mark of docs/brand/opf-icon.svg as
@@ -544,7 +549,8 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 		const missing = pictureFindings((await expandPictures(deck, { catalogs: checkCatalogs })).missing);
 		return missing.length ? { ...report, findings: [...report.findings, ...missing], counts: { ...report.counts, warning: report.counts.warning + missing.length } } : report;
 	};
-	const instructions = processDecks ? (deckApp ? `${INSTRUCTIONS}\n${INSTRUCTIONS_SHOW}\n${INSTRUCTIONS_IN_PLACE}` : INSTRUCTIONS) : `${INSTRUCTIONS_VIEWER}\n${INSTRUCTIONS_IN_PLACE}`;
+	const drawSlides = processDecks ? options.drawSlides : undefined;
+	const instructions = processDecks ? [INSTRUCTIONS, ...(drawSlides ? [INSTRUCTIONS_DRAW] : []), ...(deckApp ? [INSTRUCTIONS_SHOW, INSTRUCTIONS_IN_PLACE] : [])].join("\n") : `${INSTRUCTIONS_VIEWER}\n${INSTRUCTIONS_IN_PLACE}`;
 	const server = new McpServer({ name: "opf", title: "OpenPresentation (OPF)", version, websiteUrl: "https://www.openpresentation.org", icons: [SERVER_ICON] }, { instructions });
 	// The tool that checks a deck: validate_deck, or the viewer when the server does no deck work.
 	const checkTool = processDecks ? "validate_deck" : "show_deck";
@@ -648,7 +654,8 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 			processDecks
 				? { step: ++step, action: "Write the deck (JSON; YAML or Markdown also work), then validate it and fix every finding until ok. Repeat.", why: "failOn warning also asks you to fix contrast, alt text and layout warnings, not only errors.", tool: "validate_deck", arguments: validateArguments }
 				: { step: ++step, action: "Write the deck (JSON; YAML or Markdown also work) and open it with show_deck. The viewer checks it and sends you its findings as context; fix them and show it again.", why: "The viewer draws the deck and checks it on the user's machine, contrast, alt text and layout included.", tool: "show_deck", arguments: validateArguments },
-			...(processDecks ? [{ step: ++step, action: `Hand the deck over as JSON, YAML or Markdown${deckApp ? ", or show it with show_deck so the user can see and edit it" : ""}; rendering and PPTX need the local opf command (opf convert).`, why: "Validation checks the file; it does not show how the deck looks.", tool: "convert", arguments: { document: "<your deck>", to: "yaml" } }] : []),
+			...(drawSlides ? [{ step: ++step, action: "Look at the slides with draw_slides, a few at a time. Fix what is crowded, near-empty, too small or overlapping, then draw those slides again.", why: "Validation checks the file; the pictures show how the deck looks.", tool: "draw_slides", arguments: { document: "<your deck>", slides: [1, 2, 3, 4] } }] : []),
+			...(processDecks ? [{ step: ++step, action: `Hand the deck over as JSON, YAML or Markdown${deckApp ? ", or show it with show_deck so the user can see and edit it" : ""}; ${drawSlides ? "a PowerPoint or PDF file comes from the viewer's Export menu or the local opf command (opf convert)" : "rendering and PPTX need the local opf command (opf convert)"}.`, why: drawSlides ? "The deck is the user's to keep and edit." : "Validation checks the file; it does not show how the deck looks.", tool: "convert", arguments: { document: "<your deck>", to: "yaml" } }] : []),
 		];
 		return {
 			goal: asked ?? null,
@@ -1007,6 +1014,64 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 				return { ok: true, from: input.format, to, text: out, counts: countsOf(findings), findings, ...(markdown ? { markdown } : {}), ...(opfVersion ? { opfVersion } : {}) };
 			}),
 	);
+
+	// Pictures of the slides, for the model. The host draws them (options.drawSlides); the deck and the pictures are kept nowhere.
+	if (drawSlides)
+		server.registerTool(
+			"draw_slides",
+			{
+				title: "Draw slides as pictures",
+				description: `See how slides look: draws up to ${DRAW_SLIDES_MAX} slides of a deck and returns them as PNG pictures in the answer. For checking a deck while writing it: crowded or near-empty slides, small text, overlaps, colors. The deck must be valid (format and references), otherwise the findings are returned. The pictures are for the model; show_deck is what opens the deck for the user. The deck is drawn in memory and neither it nor the pictures are kept. A picture the deck names by a file path or a web address is drawn as a placeholder; one inside the deck, or from a registered library, is drawn.`,
+				inputSchema: {
+					document: documentSchema,
+					format: formatSchema.optional().describe("The form of the document text. Default: JSON for an object or text that starts with { or [."),
+					slides: z.array(z.number().int().min(1)).min(1).max(DRAW_SLIDES_MAX).optional().describe(`The slides to draw, from 1, at most ${DRAW_SLIDES_MAX}. Default: the first ${DRAW_SLIDES_MAX}.`),
+					size: z.enum(["normal", "large"]).optional().describe("normal (the default): 960 x 540 pixels for a widescreen slide. large: 1600 x 900, for reading small text."),
+				},
+				outputSchema: {
+					ok: z.boolean(),
+					total: z.number().describe("The slides in the deck."),
+					slides: z.array(z.object({ slide: z.number(), title: z.string().nullable(), width: z.number(), height: z.number() })).describe("The slides drawn, in the order of the pictures."),
+					leftOut: z.array(z.number()).optional().describe("Slides asked for whose pictures did not fit the answer: draw them in another call."),
+					findings: z.array(findingSchema),
+				},
+				annotations: { ...READ_ONLY, title: "Draw slides as pictures" },
+			},
+			async ({ document, format, slides, size }) => {
+				let pictures: { type: "image"; data: string; mimeType: string }[] = [];
+				let note = "";
+				const answer = await respond(async () => {
+					const input = inputOf(document, format);
+					const report = input.format === "json" ? validate(input.raw, WRITE_CHECK) : readText(input.raw, input.format, WRITE_CHECK).report;
+					if (!report.valid) throw fail("The document is not valid OPF; nothing was drawn.", "invalid-document", { findings: report.findings, counts: countsOf(report.findings) });
+					const deck = (input.format === "json" ? JSON.parse(input.raw.replace(/^\uFEFF/, "")) : readText(input.raw, input.format, WRITE_CHECK).presentation) as Record<string, unknown> & { slides?: { title?: unknown }[] };
+					const all = Array.isArray(deck.slides) ? deck.slides : [];
+					const asked = slides ? [...new Set(slides)].sort((a, b) => a - b) : all.slice(0, DRAW_SLIDES_MAX).map((_, index) => index + 1);
+					const beyond = asked.filter((slide) => slide > all.length);
+					if (!asked.length || beyond.length) throw fail(all.length ? `The deck has ${all.length} slide${all.length === 1 ? "" : "s"}; there is no slide ${beyond.join(", ")}.` : "The deck has no slides.", "unknown-slide", { total: all.length });
+					let drawn: Awaited<ReturnType<typeof drawWithin>>;
+					try {
+						drawn = await drawWithin(drawSlides, { deck, slides: asked, scale: DRAW_SCALES[size ?? "normal"] });
+					} catch (error) {
+						if (error instanceof SlideDrawError) throw fail(error.message, error.code);
+						throw fail("The slides could not be drawn. Try fewer slides, or smaller pictures in the deck.", "draw-failed");
+					}
+					pictures = drawn.slides.map((slide) => ({ type: "image", data: base64Of(slide.png), mimeType: "image/png" }));
+					if (drawn.smaller) note = " The pictures were large, so they are drawn smaller.";
+					return {
+						ok: true,
+						total: all.length,
+						slides: drawn.slides.map(({ slide, width, height }) => ({ slide, title: typeof all[slide - 1]?.title === "string" ? (all[slide - 1]?.title as string) : null, width, height })),
+						...(drawn.left.length ? { leftOut: drawn.left } : {}),
+						findings: drawn.findings.filter((finding) => finding.severity !== "info").slice(0, 20),
+					};
+				});
+				if (!("structuredContent" in answer)) return answer;
+				const result = answer.structuredContent as { total: number; slides: { slide: number; title: string | null }[] };
+				const order = `Slides ${result.slides.map((item) => item.slide).join(", ")} of ${result.total}, in this order.${note}`;
+				return { content: [{ type: "text" as const, text: `${order}\n${JSON.stringify(answer.structuredContent)}` }, ...pictures], structuredContent: answer.structuredContent };
+			},
+		);
 
 	server.registerTool(
 		"search_docs",
