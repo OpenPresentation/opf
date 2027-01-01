@@ -15,7 +15,7 @@ const at = { slideIndex: 0, path: "slides.0.blocks.0" };
 // 1. Between types that draw references, the lines stay as written.
 {
   const editor = session({ type: "column", referenceLines: [{ value: 15, label: "Plan" }, { value: 20 }] });
-  for (const type of ["bar", "line", "line-with-markers", "area", "column"]) {
+  for (const type of ["bar", "line", "line-with-markers", "area", "stacked-column", "stacked-bar", "stacked-area", "column"]) {
     const change = switchDimension(editor, "charts", type, at);
     assert.equal(change.loss, undefined, type);
     assert.deepEqual(editor.get(`${C}.referenceLines`), [{ value: 15, label: "Plan" }, { value: 20 }], type);
@@ -23,12 +23,12 @@ const at = { slideIndex: 0, path: "slides.0.blocks.0" };
   }
 }
 
-// 2. A type without a single value axis refuses the switch and leaves the document untouched. The stacked types are among them.
+// 2. A type without a single value axis refuses the switch and leaves the document untouched. So does a 100% chart, whose axis shows shares.
 {
   const editor = session({ type: "column", referenceLines: [{ value: 15, label: "Plan" }, { value: 20 }] });
   const before = structuredClone(editor.presentation);
-  for (const type of ["pie", "scatter", "stacked-column", "stacked-bar", "stacked-line", "stacked-line-with-markers", "stacked-area", "100pct-stacked-column", "radar"])
-    assert.throws(() => switchDimension(editor, "charts", type, at), (error) => error.code === "chart-reference-lines-unsupported" && error.details.count === 2 && error.details.path === `${C}.referenceLines` && /removeReferenceLines: true/.test(error.message) && error.message.includes(type) && error.message.includes("(column, bar, line, line-with-markers, area, combo)"), type);
+  for (const type of ["pie", "scatter", "100pct-stacked-column", "100pct-stacked-area", "radar"])
+    assert.throws(() => switchDimension(editor, "charts", type, at), (error) => error.code === "chart-reference-lines-unsupported" && error.details.count === 2 && error.details.path === `${C}.referenceLines` && /removeReferenceLines: true/.test(error.message) && error.message.includes(type) && /\(column, .*, combo\)/.test(error.message), type);
   assert.deepEqual(editor.presentation, before);
   // The caller's choice removes them in the same undoable step and names them.
   const change = switchDimension(editor, "charts", "pie", { ...at, removeReferenceLines: true });

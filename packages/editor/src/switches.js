@@ -505,11 +505,15 @@ function staleReferencePatches(presentation, owner, chart, type, options) {
   const lines = chart.referenceLines;
   if (!Array.isArray(lines) || lines.length === 0) return { patches: [], loss: [] };
   const supported = CHART_REFERENCE_TYPES.has(type), combo = chartOptionTarget(type)?.kind === "combo";
-  const kept = supported ? lines.filter((line) => combo || line?.axis !== "secondary") : [];
+  // opf#1276: the axis of a 100% chart shows shares, so a line's number means something else there (90 is a total, 0.9 is 90%).
+  const shares = (id) => String(id).startsWith("100pct"), rescaled = supported && shares(type) !== shares(chart.type);
+  const kept = supported && !rescaled ? lines.filter((line) => combo || line?.axis !== "secondary") : [];
   const removed = lines.length - kept.length;
   if (removed === 0) return { patches: [], loss: [] };
   const parts = [...owner, "chart", "referenceLines"], path = parts.join(".");
-  const what = supported
+  const what = rescaled
+    ? `The value axis of a ${shares(type) ? type : chart.type} chart shows shares, so this chart's ${lines.length === 1 ? "reference line" : `${lines.length} reference lines`} would mean something else on a ${type} chart`
+    : supported
     ? `${removed === 1 ? "A reference line is" : `${removed} reference lines are`} on the secondary value axis, which a ${type} chart does not have`
     : `A ${type} chart has no single value axis, so it cannot draw this chart's ${lines.length === 1 ? "reference line" : `${lines.length} reference lines`}`;
   if (options.removeReferenceLines !== true)

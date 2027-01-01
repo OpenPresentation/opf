@@ -14,7 +14,7 @@ function chartChoices(deck, value, options) {
   if (cached?.path === options.path) return cached.choices;
   const choices = compatibleChartTypes(deck, options).filter(({ id, current }) => {
     if (current) return true;
-    if (value.referenceLines?.length && (!CHART_REFERENCE_TYPES.has(id) ||
+    if (value.referenceLines?.length && (!CHART_REFERENCE_TYPES.has(id) || id.startsWith("100pct") !== String(value.type).startsWith("100pct") ||
         (id !== "combo" && value.referenceLines.some(line => line.axis === "secondary")))) return false;
     const candidate = { ...value, type: id };
     const resolved = resolveChartData(candidate, deck);

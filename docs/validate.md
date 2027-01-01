@@ -679,7 +679,7 @@ Default severity: **error**. Cost: structure. A reference names a value axis the
 
 Default severity: **error**. Cost: structure. A chart has reference lines but its type has no single value axis to draw them on.
 
-**Why.** An explicit reference line is never dropped silently, so a chart type that cannot draw it is an error. Column, bar, line, line-with-markers, area and combo charts draw references; the stacked, 100% stacked and every other type do not.
+**Why.** An explicit reference line is never dropped silently, so a chart type that cannot draw it is an error. Column, bar, line and area charts, their stacked and 100% stacked forms, and combo charts draw references; other types (a pie, a scatter, a radar chart) do not.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
