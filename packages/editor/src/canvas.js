@@ -236,7 +236,8 @@ export function createCanvasEditor(container, options = {}) {
     editor, render: renderFor, beforeEdit: () => {if(!commit())return false;richToolbar.hide();return true;}, enabled: () => layoutHandles.enabled,
     isEditing: () => !!active || !!layoutHandles.editingPath, slideIndex: () => slideIndex,
     validate: presentation => validateRender(presentation),
-    clearError: clearNotice, onError: report,
+    clearError: clearNotice, onError: report, pictureSearch: options.pictureSearch,
+    ensureFonts: presentation => fonts.ensure(presentation, { renderOptions: resolveOptions() }),
     onMove: path => choose(splitOpfPath(path).join(".")),
     onCommit: value => options.onCommit?.(value),
   });

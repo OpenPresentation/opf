@@ -594,6 +594,18 @@ createOpfEditor(host, {
 
 `@openpresentation/opf-editor/library` has the same without a view: `listLibrary`, `searchLibrary`, `prepareLibraryRecord` (the patch only) and `applyLibraryRecord`.
 
+## Picture search
+
+Hand the canvas a picture search, and Add content, Image gets a search box with the pictures it finds. A click copies the picture into the deck, as an upload is, with its alt text, its source and what its license asks for. The picture then shows and exports without the network.
+
+```js
+import { galleryPictureSearch } from "@openpresentation/opf-editor/picture-search";
+
+createOpfEditor(host, { document, canvas: { pictureSearch: galleryPictureSearch() } });
+```
+
+`galleryPictureSearch()` asks the public search of opf.gallery when a person searches. It sends the words and the kind of picture, and nothing of the deck. Pass another address for a gallery you host, or a function of your own: `({ query, gallery, limit, signal }) => ({ total, pictures })`. Without `pictureSearch` the editor asks nobody.
+
 ## Design options (RR-06)
 
 `@openpresentation/opf-editor/design-options` edits the design-level settings that used to need All properties. Each call is one validated patch and one undo step, at the deck or on one slide with `slideIndex`; `null` removes a value so it is inherited again. `prepare...` forms return the patch without touching a session.

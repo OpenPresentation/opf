@@ -1,3 +1,4 @@
+import type { PictureSearch } from "./picture-search.js";
 import type { EditorSession } from "./index.js";
 import type { ToSvgOptions } from "@openpresentation/opf-render";
 import type { BrowserFontsHandle } from "@openpresentation/opf-render/fonts-browser";
@@ -63,6 +64,11 @@ export interface CanvasEditorOptions {
    * changes, drafts). Without a handle every document renders at once, laid out with core's portable text estimate.
    */
   fonts?: EditorFonts;
+  /**
+   * The picture search of Add content, Image: the host's own, or `galleryPictureSearch()` of `@openpresentation/opf-editor/picture-search` for
+   * the free pictures of opf.gallery. It is asked when a person searches, never before. Without it the panel takes an address or an upload.
+   */
+  pictureSearch?: PictureSearch;
   /**
    * How a pointer enters text editing. "click" (default): a single press on editable text starts editing with the caret at the
    * pressed character, and a press-drag selects a range. "dblclick": a click selects, a double-click enters with the caret at the

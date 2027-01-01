@@ -4,6 +4,7 @@
 // and the PDF / PNG / SVG dialog (RR-23); the exports themselves are unchanged.
 import { toPptx } from '@openpresentation/opf-pptx';
 import { fontGate } from '../src/font-gate.js';
+import { rasterizePptxSvg } from '../src/export.js';
 
 export function pptxExporter({ editor, fonts, measurementFor }) {
   return async (deck, { signal, onProgress, pictureLuminance, pictureSizes }) => {
@@ -24,6 +25,8 @@ export function pptxExporter({ editor, fonts, measurementFor }) {
       // LH-145: the preview's picture measurements, so the file draws the same scrim as the preview.
       ...(pictureLuminance ? { pictureLuminance } : {}),
       ...(pictureSizes ? { pictureSizes } : {}),
+      // An SVG picture stays one in the file; the browser draws the bitmap behind it.
+      svgRasterizer: rasterizePptxSvg,
       onDiagnostic: issue => diagnostics.push(issue),
     });
     return { bytes, warnings: diagnostics };
