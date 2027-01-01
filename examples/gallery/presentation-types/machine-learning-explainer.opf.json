@@ -1,0 +1,903 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Machine Learning Explainer",
+  "description": "An introduction to a subject for people who are new to it, written on the explainer narrative: what it is, where you meet it, how it works, one example, a common mistake and what to remember.",
+  "audience": "general-public",
+  "purpose": "inform",
+  "language": "en-US",
+  "tone": "conversational",
+  "takeaway": "Machine learning finds patterns in examples; people choose the examples and check the results.",
+  "duration": 10,
+  "design": {
+    "theme": "signal"
+  },
+  "narrative": "explainer",
+  "slides": [
+    {
+      "id": "title",
+      "beat": "title",
+      "layout": "cover",
+      "title": "Machine learning",
+      "subtitle": "What it is and how it works, in ten minutes",
+      "notes": "Ask who has used a map app or a spam filter today. Everyone who raises a hand has used machine learning."
+    },
+    {
+      "id": "definition",
+      "beat": "definition",
+      "layout": "statement",
+      "title": "A computer learns from examples, not from written rules.",
+      "notes": "Repeat this sentence once. Everything else in the talk explains it."
+    },
+    {
+      "id": "relevance",
+      "beat": "relevance",
+      "layout": "list-beside",
+      "title": "You already use it",
+      "subtitle": "Three times before lunch, probably.",
+      "blocks": [
+        {
+          "region": "body",
+          "list": [
+            {
+              "text": "Your inbox",
+              "description": "It sorts spam before you see it."
+            },
+            {
+              "text": "Your map",
+              "description": "It estimates when you will arrive."
+            },
+            {
+              "text": "Your photos",
+              "description": "It finds every picture of the dog."
+            }
+          ]
+        }
+      ],
+      "notes": "Pick the one the room reacts to and stay with it."
+    },
+    {
+      "id": "parts",
+      "beat": "parts",
+      "layout": "pillars",
+      "title": "Three ways a computer learns",
+      "blocks": [
+        {
+          "region": "body",
+          "list": [
+            {
+              "text": "With answers",
+              "description": "Each example carries the right answer.",
+              "icon": "lucide:tags"
+            }
+          ]
+        },
+        {
+          "region": "body",
+          "list": [
+            {
+              "text": "Without answers",
+              "description": "It groups what looks alike.",
+              "icon": "lucide:shapes"
+            }
+          ]
+        },
+        {
+          "region": "body",
+          "list": [
+            {
+              "text": "By trying",
+              "description": "It keeps what earns a reward.",
+              "icon": "lucide:repeat"
+            }
+          ]
+        }
+      ],
+      "notes": "Experts call these supervised, unsupervised and reinforcement learning. The names matter less than the difference."
+    },
+    {
+      "id": "how",
+      "beat": "how-it-works",
+      "layout": "process",
+      "title": "How a model is made",
+      "blocks": [
+        {
+          "region": "body",
+          "timeline": {
+            "events": [
+              {
+                "when": "1",
+                "what": "Collect",
+                "description": "Gather examples."
+              },
+              {
+                "when": "2",
+                "what": "Train",
+                "description": "Find the pattern."
+              },
+              {
+                "when": "3",
+                "what": "Test",
+                "description": "Try unseen examples."
+              },
+              {
+                "when": "4",
+                "what": "Use",
+                "description": "Watch for mistakes."
+              }
+            ]
+          }
+        }
+      ],
+      "notes": "The test uses examples the model has never seen. Otherwise we only learn that it has a good memory."
+    },
+    {
+      "id": "example",
+      "beat": "example",
+      "layout": "table",
+      "title": "One example: is this message spam?",
+      "blocks": [
+        {
+          "region": "body",
+          "table": {
+            "columns": [
+              "What the message has",
+              "Seen in spam",
+              "Seen in real mail"
+            ],
+            "rows": [
+              [
+                "An unknown sender",
+                "Often",
+                "Sometimes"
+              ],
+              [
+                "A prize to collect",
+                "Often",
+                "Almost never"
+              ],
+              [
+                "Your name and a past order",
+                "Rarely",
+                "Often"
+              ]
+            ]
+          }
+        }
+      ],
+      "notes": "Nobody wrote these rules down. The model counted them in messages that people had already marked."
+    },
+    {
+      "id": "misconception",
+      "beat": "misconception",
+      "layout": "comparison",
+      "title": "It finds patterns. It does not understand.",
+      "blocks": [
+        {
+          "region": "first",
+          "list": [
+            {
+              "text": "What people think",
+              "description": "The computer knows what a dog is."
+            }
+          ]
+        },
+        {
+          "region": "second",
+          "list": [
+            {
+              "text": "What is true",
+              "description": "It knows which pictures look like the dog pictures it was shown."
+            }
+          ]
+        }
+      ],
+      "notes": "This is why a model fails on examples unlike the ones it learned from."
+    },
+    {
+      "id": "takeaways",
+      "beat": "takeaways",
+      "layout": "closing",
+      "title": "Remember three things",
+      "blocks": [
+        {
+          "region": "body",
+          "list": [
+            "It learns from examples",
+            "Better examples make better models",
+            "People still check the results"
+          ]
+        }
+      ],
+      "notes": "Close by asking where in their own work the examples already exist."
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "layouts": {
+        "cover": {
+          "name": "Cover",
+          "summary": "The opening slide: title, subtitle and an optional picture.",
+          "keywords": [
+            "Openers and closers"
+          ],
+          "design": {
+            "title": {
+              "rule": "above"
+            },
+            "align": "start",
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": {
+                "y": "bottom"
+              }
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
+          },
+          "type": "title"
+        },
+        "statement": {
+          "name": "Statement",
+          "summary": "One message, large and alone.",
+          "keywords": [
+            "Openers and closers"
+          ],
+          "design": {
+            "title": {
+              "rule": "above"
+            },
+            "align": "start",
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": {
+            "y": "middle"
+          },
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "quote",
+                "metric"
+              ],
+              "max": 1
+            }
+          ],
+          "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
+          },
+          "type": "titleOnly"
+        },
+        "list-beside": {
+          "name": "List beside",
+          "summary": "A heading and one line in a start column, with a list in ruled rows beside it.",
+          "keywords": [
+            "Text"
+          ],
+          "design": {
+            "align": "start",
+            "list": {
+              "style": "rows"
+            }
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 3,
+              "anchor": {
+                "y": "middle"
+              }
+            },
+            {
+              "name": "body",
+              "size": 5,
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "column",
+              "anchor": {
+                "y": "middle"
+              }
+            }
+          ],
+          "description": "Set the heading and its one-line subtitle in the middle of a start column and the points beside it as ruled rows. Use it for a few parallel points, each a short label with a description, when the heading is short.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list-beside.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "keywords": [
+            "Groups of items"
+          ],
+          "design": {
+            "surface": "card",
+            "list": {
+              "bullet": "none"
+            }
+          },
+          "direction": "column",
+          "anchor": {
+            "y": "middle"
+          },
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "process": {
+          "name": "Process",
+          "summary": "Steps in order, in one row.",
+          "keywords": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "list",
+                "text",
+                "metric",
+                "group",
+                "diagram"
+              ],
+              "flow": "row",
+              "arrangement": "steps"
+            }
+          ],
+          "description": "Explain an ordered sequence of steps. Give each step a clear action and enough context to understand the transition. A list of 2 to 8 steps of one or two words each draws as boxes joined by arrows.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/process.svg"
+          }
+        },
+        "table": {
+          "name": "Table",
+          "summary": "A table across the slide, with an optional note.",
+          "keywords": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "table"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Present structured data that benefits from precise comparison. Use clear row and column headings and concise cell content.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table.svg"
+          }
+        },
+        "comparison": {
+          "name": "Comparison",
+          "summary": "Two options side by side (before and after, pros and cons, us and them), with an optional verdict.",
+          "keywords": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "size": "auto",
+              "regions": [
+                {
+                  "name": "first",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "image",
+                    "chart",
+                    "table",
+                    "group",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "second",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "image",
+                    "chart",
+                    "table",
+                    "group",
+                    "diagram"
+                  ],
+                  "max": 1
+                }
+              ]
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Compare alternatives using parallel information. Keep the same criteria and level of detail for every option.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/comparison.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "keywords": [
+            "Openers and closers"
+          ],
+          "design": {
+            "title": {
+              "rule": "above"
+            },
+            "image": {
+              "fit": "contain"
+            },
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": {
+            "y": "bottom"
+          },
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          },
+          "type": "title"
+        }
+      },
+      "themes": {
+        "signal": {
+          "name": "Signal",
+          "summary": "A product theme: cobalt covers, white raised cards on cool gray and rounded pictures.",
+          "description": "Cool gray slides with white, softly raised cards, cobalt covers, sections and closings, rounded pictures and Red Hat type. For product updates, roadmaps and software teams.",
+          "colorScheme": "cobalt",
+          "fontScheme": "redhat",
+          "background": "light2",
+          "backgrounds": {
+            "cover": "accent1",
+            "section": "accent1",
+            "quote": "light2",
+            "closing": "accent1"
+          },
+          "dimensions": "widescreen",
+          "design": {
+            "title": {
+              "fontWeight": 700
+            },
+            "card": {
+              "radius": 16,
+              "fill": "light1",
+              "stroke": "none",
+              "shadow": {
+                "blur": 24,
+                "distance": 6,
+                "angle": 90,
+                "color": "dark2",
+                "opacity": 0.14
+              }
+            },
+            "image": {
+              "radius": 16
+            },
+            "icon": {
+              "size": 60,
+              "chip": {
+                "shape": "roundedRectangle",
+                "fill": "accent1",
+                "color": "light1"
+              }
+            },
+            "tag": {
+              "caps": "none",
+              "letterSpacing": 0,
+              "chip": {
+                "shape": "roundedRectangle",
+                "fill": "accent1",
+                "color": "light1"
+              }
+            },
+            "list": {
+              "bullet": {
+                "color": "primary",
+                "size": 1.2
+              }
+            },
+            "titleSlide": {
+              "title": {
+                "fontSize": 72,
+                "fontWeight": 700,
+                "rule": "none"
+              }
+            }
+          },
+          "variants": [
+            {
+              "id": "light",
+              "name": "Cool gray",
+              "variant": "light2"
+            },
+            {
+              "id": "white",
+              "name": "Near-white",
+              "variant": "light1"
+            },
+            {
+              "id": "cobalt",
+              "name": "Cobalt",
+              "variant": "accent1"
+            },
+            {
+              "id": "dark",
+              "name": "Navy",
+              "variant": "dark1"
+            }
+          ],
+          "keywords": [
+            "product",
+            "modern",
+            "cards",
+            "light",
+            "clean"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "cobalt": {
+          "name": "Cobalt",
+          "accent1": "#1B4FD1",
+          "accent2": "#6FB0F2",
+          "accent3": "#0F8B8D",
+          "accent4": "#8C9BB8",
+          "accent5": "#5F6B80",
+          "accent6": "#B5C7E6",
+          "dark1": "#272E3D",
+          "dark2": "#0E1F52",
+          "followedHyperlink": "#0F8B8D",
+          "hyperlink": "#1B4FD1",
+          "light1": "#F6F8FB",
+          "light2": "#E4EAF4",
+          "positive": "#2E7D4F",
+          "negative": "#B3261E",
+          "neutral": "accent5",
+          "highlight": "primary",
+          "summary": "Cool white, strong cobalt and sky blue for software and product decks.",
+          "description": "A cool white ground with a pale blue tint and a deep ultramarine for covers and closings. Cobalt leads; sky blue is its partner on dark ground; teal and blue-grays fill out charts.",
+          "keywords": [
+            "software",
+            "product",
+            "technology",
+            "telecom",
+            "modern",
+            "blue"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "redhat": {
+          "name": "Red Hat Display and Red Hat Text",
+          "scriptGroup": "latin",
+          "languages": [],
+          "heading": "Red Hat Display",
+          "body": "Red Hat Text",
+          "textSample": "One family, two sizes",
+          "type": "sans-serif",
+          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+          "keywords": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "one-family"
+          ]
+        }
+      },
+      "narratives": {
+        "explainer": {
+          "name": "Explainer",
+          "summary": "Introduce a subject to people who are new to it: what it is, why it matters, how it works, one example and what to remember.",
+          "description": "For a request that names only a subject, such as an introduction to machine learning or what inflation is. Define the subject in one plain sentence before anything else, show why it matters to this audience, take it apart, explain how it works, and make it concrete with one example. Clear up a common misunderstanding, then close on the few points to remember. Plain words throughout; each new term is explained where it first appears. Repeat the parts and example beats for a longer deck.",
+          "audienceFit": [
+            "general-audience",
+            "students",
+            "beginners",
+            "internal-teams"
+          ],
+          "duration": {
+            "min": 5,
+            "max": 30
+          },
+          "keywords": [
+            "explainer",
+            "introduction",
+            "overview",
+            "basics",
+            "education",
+            "general"
+          ],
+          "beats": [
+            {
+              "id": "title",
+              "name": "Title",
+              "description": "Name the subject in the words the audience would use, with a subtitle that says what they will understand by the end.",
+              "instructions": "Name the subject",
+              "type": "text",
+              "layout": "cover"
+            },
+            {
+              "id": "definition",
+              "name": "What It Is",
+              "description": "One plain sentence a newcomer can repeat. No jargon, no history and no list of types yet.",
+              "instructions": "Define it in one sentence",
+              "type": "text",
+              "layout": "statement",
+              "thoughtCues": [
+                "How would you say this to a friend who has never heard of it?"
+              ]
+            },
+            {
+              "id": "relevance",
+              "name": "Why It Matters",
+              "description": "Connect the subject to something this audience already sees, uses or pays for.",
+              "instructions": "Say why the audience should care",
+              "type": "text",
+              "layout": "text",
+              "thoughtCues": [
+                "Where does the audience meet this in daily life or work?"
+              ]
+            },
+            {
+              "id": "parts",
+              "name": "The Parts",
+              "description": "The three or four parts, types or ideas that make up the subject, each with a one-line explanation.",
+              "instructions": "Name the main parts",
+              "type": "list",
+              "layout": "pillars"
+            },
+            {
+              "id": "how-it-works",
+              "name": "How It Works",
+              "description": "Three to five steps in order. Use a diagram instead when the parts act on each other rather than in sequence.",
+              "instructions": "Show how it works, step by step",
+              "type": "timeline",
+              "layout": "process"
+            },
+            {
+              "id": "example",
+              "name": "An Example",
+              "description": "One concrete case from start to finish, with a picture of it. A single example understood beats four mentioned.",
+              "instructions": "Walk through one real example",
+              "type": "image",
+              "layout": "image-beside"
+            },
+            {
+              "id": "misconception",
+              "name": "A Common Mistake",
+              "description": "What people often think on one side, what is true on the other.",
+              "instructions": "Correct a common misunderstanding",
+              "type": "list",
+              "layout": "comparison",
+              "thoughtCues": [
+                "What do beginners usually get wrong?"
+              ]
+            },
+            {
+              "id": "takeaways",
+              "name": "What to Remember",
+              "description": "Two or three points in plain words, and where to learn more.",
+              "instructions": "Close on the points to remember",
+              "type": "text",
+              "layout": "closing"
+            }
+          ]
+        }
+      },
+      "audiences": {
+        "general-public": {
+          "name": "General Public",
+          "summary": "Mixed non-expert audience with no assumed domain knowledge.",
+          "description": "A mixed audience of non-experts with no assumed domain knowledge. Prefer analogies to data, use only simple charts, set large text for accessibility, and structure the talk as a story. Keep chart density low; 10-15 slides.",
+          "seniority": "mixed",
+          "technicalFluency": "low",
+          "decisionPower": "informational",
+          "attentionBudgetMinutes": 30,
+          "recommendedNarratives": [
+            "explainer",
+            "history",
+            "heros-journey",
+            "problem-solution"
+          ],
+          "recommendedTones": [
+            "conversational",
+            "casual",
+            "inspirational"
+          ],
+          "keywords": [
+            "public",
+            "education",
+            "accessible"
+          ]
+        }
+      },
+      "purposes": {
+        "inform": {
+          "name": "Inform",
+          "summary": "Give the audience clear context, facts, or status without asking for a decision.",
+          "description": "Use when the deck needs to make the audience aware of current state, background, or findings. Prioritize clarity, completeness, and accurate framing over persuasion.",
+          "outcome": "The audience understands the situation and can repeat the important facts.",
+          "successCriteria": [
+            "Audience can summarize the key facts",
+            "No immediate decision is required",
+            "Follow-up questions are about implications, not basic context"
+          ],
+          "recommendedNarratives": [
+            "explainer",
+            "status-update",
+            "focus",
+            "educate"
+          ],
+          "recommendedTones": [
+            "formal",
+            "conversational"
+          ],
+          "keywords": [
+            "awareness",
+            "context",
+            "status"
+          ]
+        }
+      },
+      "tones": {
+        "conversational": {
+          "name": "Conversational",
+          "summary": "Direct, dialog-style voice for podcasts, fireside chats, and small-group reviews.",
+          "description": "Sound like one half of a real conversation. Ask questions on the slide and answer them; keep paragraphs short; lean into examples over abstractions. Useful when the deck is meant to support a discussion rather than to lecture.",
+          "voiceCues": [
+            "Ask a question on the slide, then answer it on the next.",
+            "Use second person — speak to the room, not at it.",
+            "Lean on stories and concrete examples over abstract framing.",
+            "Keep each idea to one short paragraph; let the dialog do the rest."
+          ],
+          "avoid": [
+            "Lecture-style monologue across many bullets.",
+            "Hedge-laden academic phrasing.",
+            "Stuffing slides — leave room for the discussion.",
+            "Inside-baseball references the room may not share."
+          ],
+          "samplePhrases": [
+            "Why now? Two things changed in the last six months.",
+            "Here's the part that surprised us — and what we did about it.",
+            "If you take one thing from this section, take this."
+          ],
+          "recommendedNarratives": [
+            "focus",
+            "company-intro",
+            "weekly-progress",
+            "performance-review"
+          ],
+          "keywords": [
+            "dialog",
+            "podcast",
+            "discussion"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "repeat": "M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3",
+            "shapes": "M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1ZM4 14H9A1 1 0 0 1 10 15V20A1 1 0 0 1 9 21H4A1 1 0 0 1 3 20V15A1 1 0 0 1 4 14ZM14 17.5A3.5 3.5 0 1 0 21 17.5A3.5 3.5 0 1 0 14 17.5Z",
+            "tags": {
+              "stroke": "M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1zM2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193M10 6.5A0.5 0.5 0 1 0 11 6.5A0.5 0.5 0 1 0 10 6.5Z",
+              "fill": "M10 6.5A0.5 0.5 0 1 0 11 6.5A0.5 0.5 0 1 0 10 6.5Z"
+            }
+          }
+        }
+      }
+    }
+  }
+}

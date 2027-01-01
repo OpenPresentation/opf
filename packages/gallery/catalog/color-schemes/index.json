@@ -3,7 +3,7 @@
   "kind": "color-schemes",
   "version": "1",
   "description": "Catalog of color schemes available in the openpresentation.org catalog. Each entry is a lightweight summary; full color-scheme records live in the per-id JSON files alongside this index.",
-  "contentSha256": "ff95cf08ea13d778d8edc09876c439c08c1a7d0222f6e8b950e7af814e4195ea",
+  "contentSha256": "a22c119d75ec1a63bcfc586f08ae3dddd7f4ff869fd3a7d5e0f7bac786600ce3",
   "records": [
     {
       "id": "aubergine",

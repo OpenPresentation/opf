@@ -10,7 +10,7 @@
     "Dependencies and risks are visible",
     "Next steps can be executed"
   ],
-  "recommendedNarratives": ["project-proposal", "capacity-planning", "strategic-advisory"],
+  "recommendedNarratives": ["project-proposal", "business-plan", "capacity-planning", "strategic-advisory"],
   "recommendedTones": ["authoritative", "technical"],
   "keywords": ["roadmap", "execution", "planning"]
 }

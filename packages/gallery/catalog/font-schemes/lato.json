@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
+  "id": "lato",
+  "name": "Lato",
+  "app": "google-slides",
+  "scriptGroup": "latin",
+  "languages": [],
+  "heading": "Lato",
+  "body": "Lato",
+  "textSample": "Warm and steady",
+  "type": "sans-serif",
+  "summary": "One friendly humanist sans for headings and body.",
+  "description": "Lato for both headings and body text: a humanist sans with soft curves and a sturdy structure, for training, education and company decks.",
+  "keywords": [
+    "latin",
+    "sans-heading",
+    "sans-body",
+    "humanist"
+  ]
+}

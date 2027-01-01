@@ -2,6 +2,22 @@
 
 Use this when you write a deck from a brief, before and while you fill slides. The rules come from good slide-design practice; each has an OPF form. The numbers in the examples are illustrative. Do not copy them into a user's deck.
 
+## Pick a narrative by occasion
+
+Name one in `narrative` and read its steps with `get_catalog_record` (kind `narratives`): each step names its purpose and a layout that fits. The steps are a plan to adapt. A slide count or an outline from the user wins.
+
+| The deck is | `narrative` |
+| --- | --- |
+| An introduction to a subject | `explainer` |
+| A school or university lesson | `lesson` |
+| Training at work | `educate` |
+| Research, a thesis or a term paper | `research-project` |
+| Two or more options side by side | `comparison` |
+| The history of a person, place or idea | `history` |
+| One customer or project in detail | `case-study` |
+| A plan for a new business | `business-plan` |
+| Something else | search by the occasion: `search_catalog { kind: "narratives", query: "..." }` |
+
 ## 1. Outline the titles first
 
 Write every slide title before any slide body. Read the titles alone: they should tell the story without the slides, and they should all use one grammar.
@@ -110,4 +126,4 @@ Notes carry the same rules as the slides: no figure that is not in the source, a
 
 ## 5. Ask before you add
 
-Deliver the slides, statistics and sections the user gave you. If the story seems to need a slide, a chart, a statistic or a section that the brief does not supply, ask first (or deliver the deck as given and list what you would add). A supporting slide of invented evidence is worse than a gap. Reordering for the story, merging duplicates and splitting a slide that is too full are authoring work; new claims are not.
+A request that names only a subject asks for a whole deck: write it. When the user gives an outline or a set of slides, deliver the slides, statistics and sections they gave you. If the story seems to need a slide, a chart, a statistic or a section that the brief does not supply, ask first (or deliver the deck as given and list what you would add). A supporting slide of invented evidence is worse than a gap. Reordering for the story, merging duplicates and splitting a slide that is too full are authoring work; new claims are not.

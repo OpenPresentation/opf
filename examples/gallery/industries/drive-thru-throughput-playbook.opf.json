@@ -305,6 +305,7 @@
           ],
           "recommendedNarratives": [
             "project-proposal",
+            "business-plan",
             "capacity-planning",
             "strategic-advisory"
           ],
@@ -428,7 +429,9 @@
             "default",
             "modern",
             "calm",
-            "light"
+            "light",
+            "professional",
+            "simple"
           ]
         }
       },
@@ -811,7 +814,8 @@
             "neutral",
             "professional",
             "versatile",
-            "understated"
+            "understated",
+            "simple"
           ]
         }
       },

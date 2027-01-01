@@ -235,7 +235,8 @@ describe('footnote area', () => {
     assert.deepEqual(strip(withReferences), strip(without));
     for (const { deck: example } of examples) for (const [index, slide] of example.slides.entries()) {
       const composed = composeSlide(slide, { presentation: example, slideIndex: index });
-      assert.equal(composed.footnotes, undefined);
+      // Only a slide that cites a source or writes a footnote has the area (the lessons of examples/gallery/international cite theirs).
+      if (!/"(cite|footnote)"/.test(JSON.stringify(slide))) assert.equal(composed.footnotes, undefined);
       // Only a slide that writes a caption has one (examples/technical/block-size.opf.json captions a sized picture).
       if (!JSON.stringify(slide).includes('"caption"')) assert.ok(composed.items.every(item => item.caption === undefined));
     }

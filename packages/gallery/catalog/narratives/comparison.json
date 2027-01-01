@@ -1,0 +1,94 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-narrative/v1",
+  "id": "comparison",
+  "name": "Comparison",
+  "summary": "Compare two or more options fairly: what is compared, the criteria, side by side, where each is stronger and which fits when.",
+  "description": "For one thing versus another: products, methods, countries, ideas. Choose the criteria before you judge, apply the same ones to every option, and show the whole comparison in one table. Then say where each option is stronger and who should choose which. Recommend one only when the brief asks for a decision. For more than two options, keep the table and repeat the strengths beat for each.",
+  "audienceFit": [
+    "general-audience",
+    "students",
+    "decision-makers",
+    "customers"
+  ],
+  "duration": {
+    "min": 5,
+    "max": 30
+  },
+  "keywords": [
+    "comparison",
+    "compare",
+    "versus",
+    "options",
+    "pros-and-cons",
+    "decision"
+  ],
+  "beats": [
+    {
+      "id": "title",
+      "name": "Title",
+      "description": "The options by name, with the question the comparison answers in the subtitle.",
+      "instructions": "Name what is compared",
+      "type": "text",
+      "layout": "cover"
+    },
+    {
+      "id": "options",
+      "name": "The Options",
+      "description": "One or two sentences on each option, written the same way and at the same length.",
+      "instructions": "Introduce each option",
+      "type": "text",
+      "layout": "two-column"
+    },
+    {
+      "id": "criteria",
+      "name": "What We Compare",
+      "description": "Three to five criteria that matter to this audience, and why each one does.",
+      "instructions": "Name the criteria",
+      "type": "list",
+      "layout": "pillars",
+      "thoughtCues": [
+        "Would a fan of either option accept these criteria as fair?"
+      ]
+    },
+    {
+      "id": "side-by-side",
+      "name": "Side by Side",
+      "description": "One row for each criterion and one column for each option. Same units, same dates, sources cited.",
+      "instructions": "Compare on every criterion",
+      "type": "table",
+      "layout": "table"
+    },
+    {
+      "id": "difference",
+      "name": "The Biggest Difference",
+      "description": "Chart the criterion that separates the options most. Use a comparison slide when it is not a number.",
+      "instructions": "Show the difference that matters most",
+      "type": "chart",
+      "layout": "chart-beside"
+    },
+    {
+      "id": "strengths",
+      "name": "Strengths and Weaknesses",
+      "description": "Two or three strengths and one weakness for each option.",
+      "instructions": "Say where each one is stronger",
+      "type": "list",
+      "layout": "comparison"
+    },
+    {
+      "id": "fit",
+      "name": "Which One When",
+      "description": "Finish the sentence: choose this one when.",
+      "instructions": "Match each option to a situation",
+      "type": "list",
+      "layout": "list"
+    },
+    {
+      "id": "conclusion",
+      "name": "Conclusion",
+      "description": "The answer in one sentence, or the choice that is left to the audience.",
+      "instructions": "Answer the question",
+      "type": "text",
+      "layout": "closing"
+    }
+  ]
+}

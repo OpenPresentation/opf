@@ -1,0 +1,381 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Slide kinds: progress bar",
+  "description": "Slide-kind gallery for progress bar: four treatments of how far along something is: one bar, several bars, a ring for each, and bars against a target. Every slide names a layout and no other design key except mirror; each slide's notes name its treatment. The subject, Kestrel Row Roasters, is invented.",
+  "language": "en-US",
+  "design": {
+    "theme": "studio"
+  },
+  "slides": [
+    {
+      "id": "one",
+      "layout": "metrics",
+      "title": "The new cafe is two thirds paid for",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": 0.67,
+            "label": "of the building fund raised",
+            "format": "0%",
+            "gauge": {
+              "style": "bar",
+              "max": 1
+            }
+          }
+        }
+      ],
+      "notes": "Treatment 1 of 4: one progress bar. It is a metric with a gauge of style \"bar\" (metrics)."
+    },
+    {
+      "id": "several",
+      "layout": "metrics",
+      "title": "Three jobs, three bars",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": 0.9,
+            "label": "Wiring",
+            "format": "0%",
+            "gauge": {
+              "style": "bar",
+              "max": 1
+            }
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": 0.55,
+            "label": "Counter",
+            "format": "0%",
+            "gauge": {
+              "style": "bar",
+              "max": 1
+            }
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": 0.2,
+            "label": "Painting",
+            "format": "0%",
+            "gauge": {
+              "style": "bar",
+              "max": 1
+            }
+          }
+        }
+      ],
+      "notes": "Treatment 2 of 4: one bar for each part of the work (metrics)."
+    },
+    {
+      "id": "rings",
+      "layout": "metrics",
+      "title": "The same three jobs as rings",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": 0.9,
+            "label": "Wiring",
+            "format": "0%",
+            "gauge": {
+              "style": "ring",
+              "max": 1
+            }
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": 0.55,
+            "label": "Counter",
+            "format": "0%",
+            "gauge": {
+              "style": "ring",
+              "max": 1
+            }
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": 0.2,
+            "label": "Painting",
+            "format": "0%",
+            "gauge": {
+              "style": "ring",
+              "max": 1
+            }
+          }
+        }
+      ],
+      "notes": "Treatment 3 of 4: the same numbers with gauge style \"ring\" (metrics)."
+    },
+    {
+      "id": "target",
+      "layout": "chart",
+      "title": "Counter work is behind plan",
+      "blocks": [
+        {
+          "region": "body",
+          "chart": {
+            "type": "bullet",
+            "data": {
+              "columns": [
+                "Job",
+                {
+                  "name": "Done",
+                  "format": "0%"
+                },
+                {
+                  "name": "Planned",
+                  "format": "0%"
+                }
+              ],
+              "rows": [
+                [
+                  "Wiring",
+                  0.9,
+                  0.85
+                ],
+                [
+                  "Counter",
+                  0.55,
+                  0.75
+                ],
+                [
+                  "Painting",
+                  0.2,
+                  0.2
+                ]
+              ]
+            },
+            "mapping": {
+              "target": "Planned"
+            },
+            "alt": "A bar for each job with a mark at its plan: wiring is ahead, painting is on plan and the counter is 20 points behind."
+          }
+        }
+      ],
+      "notes": "Treatment 4 of 4: several bars, each with a mark at its target (a bullet chart)."
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "layouts": {
+        "metrics": {
+          "name": "Metrics",
+          "summary": "One to six headline numbers, with an optional note.",
+          "keywords": [
+            "Numbers"
+          ],
+          "design": {
+            "align": "center"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "flow": "grid",
+              "anchor": {
+                "y": "middle"
+              }
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Highlight a small set of important numbers. Give each number a label and the context needed to interpret it.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics.svg"
+          }
+        },
+        "chart": {
+          "name": "Chart",
+          "summary": "One to six charts, with an optional note.",
+          "keywords": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "chart",
+                "group",
+                "diagram"
+              ],
+              "flow": "grid"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+          }
+        }
+      },
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": "light1",
+          "dimensions": "widescreen",
+          "design": {
+            "card": {
+              "radius": 16,
+              "stroke": "none"
+            },
+            "icon": {
+              "size": 56,
+              "chip": {
+                "shape": "roundedRectangle",
+                "fill": "primary"
+              }
+            },
+            "tag": {
+              "caps": "none",
+              "letterSpacing": 0,
+              "fontWeight": 600
+            },
+            "list": {
+              "bullet": {
+                "color": "primary",
+                "size": 1.2
+              }
+            },
+            "titleSlide": {
+              "title": {
+                "fontSize": 60
+              }
+            }
+          },
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "keywords": [
+            "default",
+            "modern",
+            "calm",
+            "light",
+            "professional",
+            "simple"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "positive": "accent2",
+          "negative": "#B3261E",
+          "neutral": "accent5",
+          "highlight": "primary",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "keywords": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated",
+            "simple"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "heading": "Figtree",
+          "body": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "keywords": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      }
+    }
+  }
+}

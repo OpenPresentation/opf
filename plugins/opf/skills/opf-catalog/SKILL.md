@@ -35,6 +35,8 @@ Read [design and gallery rules](references/design.md) when applying overrides or
 - Omission inherits; `"none"` explicitly suppresses inherited header, footer, or watermark.
 - Light and dark are `design.variant`, not themes. A theme record's optional `variants` (`light`, `sand`, `accent` and `ink` on the gallery's `studio`; `night` and `gazette` name theirs for their grounds too) lists values a picker can write into `design.variant`; the gallery has no `dark` theme since `@openpresentation/gallery` 4.
 - A gallery theme, color scheme, or font scheme is not a rendered deck. Preview it with representative content, including long text and data.
+- Style and color words are `keywords` of the records: search themes for "professional", "modern", "simple", "clean", "minimal" or "corporate", and color schemes for "white", "blue", "green", "red", "black", "gold" or "orange". Take the first result. What the user asks for wins over the theme.
+- A progress bar is a `metric` with `gauge: { "max": 1, "style": "bar" }` (`ring` for a ring), not a chart type.
 - Narratives, purposes, tones, and audiences guide content choices. Selecting their IDs does not generate or rewrite content by itself.
 - Keep published gallery slugs stable. Embed the records a deck uses (`embed`) so it renders the same with no catalog registered; a gallery layout the default catalog snapshot lacks goes in under `catalogs.default` as the gallery publishes it, never renamed and never fetched at render time. A copy embedded by an earlier OPF release can fail the current layout schema: the safe fix of its finding replaces it with the current record (`catalogs.default` mirrors the built-in records; keep a customized layout in `catalogs.custom`), then validate again.
 

@@ -1,0 +1,110 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-narrative/v1",
+  "id": "research-project",
+  "name": "Research Project",
+  "summary": "Present a study or thesis: question, background, method, results, what they mean, limits, conclusion and sources.",
+  "description": "For a thesis defense, a term paper, a science project or a research readout. State the question before the method and the results before the interpretation. Keep what was measured apart from what it means, name the limits openly, and answer the question in the conclusion. Cite every source and list them on the last content slide. Repeat the results beat once for each finding.",
+  "audienceFit": [
+    "academics",
+    "students",
+    "researchers",
+    "technical-teams"
+  ],
+  "duration": {
+    "min": 10,
+    "max": 45
+  },
+  "keywords": [
+    "research",
+    "thesis",
+    "study",
+    "science",
+    "academic",
+    "education"
+  ],
+  "beats": [
+    {
+      "id": "title",
+      "name": "Title",
+      "description": "The title of the study, with the author, institution and date in the subtitle.",
+      "instructions": "Name the study",
+      "type": "text",
+      "layout": "cover"
+    },
+    {
+      "id": "question",
+      "name": "Research Question",
+      "description": "One question, narrow enough to answer. Add the hypothesis if there is one.",
+      "instructions": "Ask the one question the study answers",
+      "type": "text",
+      "layout": "statement"
+    },
+    {
+      "id": "background",
+      "name": "Background",
+      "description": "What earlier work found and the gap this study fills, with citations.",
+      "instructions": "Say what is already known",
+      "type": "text",
+      "layout": "text",
+      "thoughtCues": [
+        "What would be missing if this study did not exist?"
+      ]
+    },
+    {
+      "id": "method",
+      "name": "Method",
+      "description": "The steps in order: who or what was studied, how it was measured and how it was analyzed.",
+      "instructions": "Show how the study was done",
+      "type": "timeline",
+      "layout": "process"
+    },
+    {
+      "id": "results",
+      "name": "Results",
+      "description": "One finding in one chart, with a sentence that says what it shows. No interpretation yet.",
+      "instructions": "Show what was found",
+      "type": "chart",
+      "layout": "chart-beside"
+    },
+    {
+      "id": "discussion",
+      "name": "What It Means",
+      "description": "Answer the question from the results, and compare the answer with earlier work.",
+      "instructions": "Interpret the results",
+      "type": "text",
+      "layout": "two-column"
+    },
+    {
+      "id": "limits",
+      "name": "Limits",
+      "description": "What the study cannot show, and how that affects the answer.",
+      "instructions": "Name the limits",
+      "type": "list",
+      "layout": "list"
+    },
+    {
+      "id": "conclusion",
+      "name": "Conclusion",
+      "description": "The answer, as strong as the evidence allows and no stronger.",
+      "instructions": "Answer the question in one sentence",
+      "type": "text",
+      "layout": "statement"
+    },
+    {
+      "id": "sources",
+      "name": "Sources",
+      "description": "Every source cited in the deck, in one citation style.",
+      "instructions": "List the sources",
+      "type": "list",
+      "layout": "list"
+    },
+    {
+      "id": "questions",
+      "name": "Questions",
+      "description": "Thanks, contact details and an invitation to ask.",
+      "instructions": "Invite questions",
+      "type": "text",
+      "layout": "closing"
+    }
+  ]
+}

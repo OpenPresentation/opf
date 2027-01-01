@@ -10,7 +10,7 @@
     "Variance and drivers are explained",
     "Implications are explicit"
   ],
-  "recommendedNarratives": ["qbr", "business-review", "status-update", "survey-analysis"],
+  "recommendedNarratives": ["qbr", "business-review", "status-update", "survey-analysis", "research-project"],
   "recommendedTones": ["formal", "technical"],
   "keywords": ["performance", "progress", "findings"]
 }

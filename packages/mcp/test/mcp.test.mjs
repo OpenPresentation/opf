@@ -181,6 +181,15 @@ describe("opf-mcp", () => {
 	});
 
 	describe("catalog", () => {
+		test("plain style, color and occasion words find a fitting record first", async () => {
+			const first = async (kind, query) => (await client.callTool({ name: "search_catalog", arguments: { kind, query } })).structuredContent.records.map((record) => record.id);
+			const themes = { professional: ["studio", "boardroom", "sidebar"], corporate: ["boardroom", "sidebar"], modern: ["signal", "studio"], simple: ["studio", "swiss"], clean: ["signal", "swiss"], minimal: ["minimal", "swiss"] };
+			for (const [word, fitting] of Object.entries(themes)) assert.ok(fitting.includes((await first("themes", word))[0]), `${word}: ${await first("themes", word)}`);
+			const colors = { white: "slate-gray", blue: "cobalt", navy: "navy-brass", green: "forest-green", red: "bold-red", black: "night", gold: "golden-yellow", orange: "burnt-orange" };
+			for (const [word, id] of Object.entries(colors)) assert.equal((await first("color-schemes", word))[0], id, `${word}: ${await first("color-schemes", word)}`);
+			for (const [words, id] of Object.entries({ lesson: "lesson", explainer: "explainer", "business plan": "business-plan", "case study": "case-study", comparison: "comparison", history: "history", thesis: "research-project" })) assert.equal((await first("narratives", words))[0], id, `${words}: ${await first("narratives", words)}`);
+		});
+
 		test("search_catalog finds layouts by words, like the records of opf catalog layouts", async () => {
 			const all = JSON.parse(cli(["catalog", "layouts"]).stdout);
 			const listed = (await client.callTool({ name: "search_catalog", arguments: { kind: "layouts", limit: 200 } })).structuredContent;
@@ -444,6 +453,11 @@ describe("opf-mcp", () => {
 
 	describe("start_here", () => {
 		const start = async (goal) => (await client.callTool({ name: "start_here", arguments: goal === undefined ? {} : { goal } })).structuredContent;
+		test("the path and the server instructions say to follow the brief, its language first", async () => {
+			const { steps } = await start("a German lesson on renewable energy");
+			assert.ok(steps.some((step) => /in their language and set language to match; keep the slide count, outline, colors, fonts/.test(step.action)));
+			assert.match(client.getInstructions(), /person's language, set language to match, and keep the slide count, outline, colors and fonts/);
+		});
 
 		test("with no goal, gives the general learning path", async () => {
 			const path = await start();

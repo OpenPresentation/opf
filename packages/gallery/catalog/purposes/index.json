@@ -3,7 +3,7 @@
   "kind": "purposes",
   "version": "1",
   "description": "Catalog of presentation purposes available in the openpresentation.org catalog. Each entry is a lightweight summary; full purpose records live in the per-id JSON files alongside this index. Purposes are referenced from OPF documents via purpose.",
-  "contentSha256": "4834e48c9b47fe834d2aa86e8a36974679b50c56cfe019ed519034ebab16196e",
+  "contentSha256": "853962a6196d6aa5b12a61881552c3d8baac9566f1b5633f715476c472cf82a4",
   "records": [
     {
       "id": "inform",

@@ -87,9 +87,9 @@ test("getExamplesByCategory returns results for a known category", () => {
   assert.ok(getExamplesByCategory("gallery").length > 0);
 });
 
-// K1: the twelve slide-kind decks of examples/kinds/ are in the catalog, category "kinds", the slide kind as the group.
-test("examples/kinds is published: twelve decks, category kinds, the kind as the group", () => {
-  const kinds = ["title", "agenda", "statement", "metrics", "chart", "list", "cards", "picture-text", "process", "timeline", "diagram", "closing"];
+// K1: the seventeen slide-kind decks of examples/kinds/ are in the catalog, category "kinds", the slide kind as the group.
+test("examples/kinds is published: seventeen decks, category kinds, the kind as the group", () => {
+  const kinds = ["title", "agenda", "statement", "metrics", "chart", "list", "cards", "picture-text", "process", "timeline", "diagram", "closing", "references", "questions", "conclusion", "roadmap", "progress"];
   const published = getExamplesByCategory("kinds");
   assert.deepEqual(published.map((example) => example.slug).sort(), kinds.map((kind) => `kind-${kind}`).sort());
   for (const example of published) {

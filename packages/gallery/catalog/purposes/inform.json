@@ -10,7 +10,7 @@
     "No immediate decision is required",
     "Follow-up questions are about implications, not basic context"
   ],
-  "recommendedNarratives": ["status-update", "focus", "educate"],
+  "recommendedNarratives": ["explainer", "status-update", "focus", "educate"],
   "recommendedTones": ["formal", "conversational"],
   "keywords": ["awareness", "context", "status"]
 }

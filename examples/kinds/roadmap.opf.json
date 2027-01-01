@@ -1,0 +1,388 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Slide kinds: roadmap",
+  "description": "Slide-kind gallery for roadmap: three treatments of one plan: dates with a status, what comes now, next and later, and quarters in a table. Every slide names a layout and no other design key except mirror; each slide's notes name its treatment. The subject, Kestrel Row Roasters, is invented.",
+  "language": "en-US",
+  "design": {
+    "theme": "studio"
+  },
+  "slides": [
+    {
+      "id": "status",
+      "layout": "timeline",
+      "title": "From one counter to three",
+      "blocks": [
+        {
+          "timeline": {
+            "events": [
+              {
+                "when": "Spring",
+                "what": "Second roaster",
+                "description": "Doubles what we roast a week.",
+                "status": "done"
+              },
+              {
+                "when": "Summer",
+                "what": "Online shop",
+                "description": "Orders from anywhere.",
+                "status": "current"
+              },
+              {
+                "when": "Autumn",
+                "what": "Station kiosk",
+                "description": "Coffee for commuters.",
+                "status": "planned"
+              },
+              {
+                "when": "Winter",
+                "what": "Mill Lane cafe",
+                "description": "Forty seats.",
+                "status": "planned"
+              }
+            ]
+          }
+        }
+      ],
+      "notes": "Treatment 1 of 3: dates with a status each, done, current and planned (timeline)."
+    },
+    {
+      "id": "board",
+      "layout": "board",
+      "title": "Now, next and later",
+      "blocks": [
+        {
+          "region": "body",
+          "blocks": [
+            {
+              "text": "Now"
+            },
+            {
+              "text": "Online shop",
+              "surface": "card"
+            },
+            {
+              "text": "Gift bags",
+              "surface": "card"
+            }
+          ]
+        },
+        {
+          "region": "body",
+          "blocks": [
+            {
+              "text": "Next"
+            },
+            {
+              "text": "Station kiosk",
+              "surface": "card"
+            },
+            {
+              "text": "Tasting evenings",
+              "surface": "card"
+            }
+          ]
+        },
+        {
+          "region": "body",
+          "blocks": [
+            {
+              "text": "Later"
+            },
+            {
+              "text": "Mill Lane cafe",
+              "surface": "card"
+            },
+            {
+              "text": "Barista school",
+              "surface": "card"
+            }
+          ]
+        }
+      ],
+      "notes": "Treatment 2 of 3: three columns without dates, for plans that may still move (board)."
+    },
+    {
+      "id": "quarters",
+      "layout": "table",
+      "title": "Who delivers what, by quarter",
+      "blocks": [
+        {
+          "region": "body",
+          "table": {
+            "columns": [
+              "Quarter",
+              "Milestone",
+              "Owner"
+            ],
+            "rows": [
+              [
+                "Q1",
+                "Second roaster running",
+                "Mara"
+              ],
+              [
+                "Q2",
+                "Online shop open",
+                "Ilse"
+              ],
+              [
+                "Q3",
+                "Kiosk at the station",
+                "Tomas"
+              ],
+              [
+                "Q4",
+                "Cafe on Mill Lane",
+                "Mara"
+              ]
+            ]
+          }
+        }
+      ],
+      "notes": "Treatment 3 of 3: milestones with their owners (table)."
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "layouts": {
+        "timeline": {
+          "name": "Timeline",
+          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+          "keywords": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "lead",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "diagram"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "metric"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+          }
+        },
+        "board": {
+          "name": "Board",
+          "summary": "Columns of cards, each under its heading.",
+          "keywords": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "group",
+                "list",
+                "text"
+              ],
+              "flow": "row",
+              "max": 5
+            }
+          ],
+          "description": "Sort work or ideas into two to five columns. Write each column as a group: a short heading first, then its cards, each a text with `surface: \"card\"`.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/board.svg"
+          }
+        },
+        "table": {
+          "name": "Table",
+          "summary": "A table across the slide, with an optional note.",
+          "keywords": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "table"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Present structured data that benefits from precise comparison. Use clear row and column headings and concise cell content.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table.svg"
+          }
+        }
+      },
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": "light1",
+          "dimensions": "widescreen",
+          "design": {
+            "card": {
+              "radius": 16,
+              "stroke": "none"
+            },
+            "icon": {
+              "size": 56,
+              "chip": {
+                "shape": "roundedRectangle",
+                "fill": "primary"
+              }
+            },
+            "tag": {
+              "caps": "none",
+              "letterSpacing": 0,
+              "fontWeight": 600
+            },
+            "list": {
+              "bullet": {
+                "color": "primary",
+                "size": 1.2
+              }
+            },
+            "titleSlide": {
+              "title": {
+                "fontSize": 60
+              }
+            }
+          },
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "keywords": [
+            "default",
+            "modern",
+            "calm",
+            "light",
+            "professional",
+            "simple"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "positive": "accent2",
+          "negative": "#B3261E",
+          "neutral": "accent5",
+          "highlight": "primary",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "keywords": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated",
+            "simple"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "heading": "Figtree",
+          "body": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "keywords": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -243,9 +243,10 @@
             "Complexity builds progressively"
           ],
           "recommendedNarratives": [
+            "lesson",
+            "explainer",
             "educate",
-            "focus",
-            "company-intro"
+            "history"
           ],
           "recommendedTones": [
             "conversational",

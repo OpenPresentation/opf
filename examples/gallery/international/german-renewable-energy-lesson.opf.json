@@ -1,0 +1,1114 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Erneuerbare Energien: Unterrichtsstunde für Klasse 9",
+  "description": "Eine Unterrichtsstunde auf Deutsch nach der Erzählstruktur „lesson“: Ziele, Einstieg, Kernidee, Fachbegriffe, Beispiel, Aufgabe, Kontrolle und Zusammenfassung. Die Zahlen stammen vom Umweltbundesamt.",
+  "purpose": "educate",
+  "language": "de-DE",
+  "tone": "conversational",
+  "takeaway": "Mehr als die Hälfte unseres Stroms ist erneuerbar; Speicher und Netze sind die nächste Aufgabe.",
+  "duration": 45,
+  "design": {
+    "theme": "studio"
+  },
+  "narrative": "lesson",
+  "slides": [
+    {
+      "id": "titel",
+      "beat": "title",
+      "layout": "cover",
+      "title": "Erneuerbare Energien",
+      "subtitle": "Geografie, Klasse 9",
+      "notes": "Begrüßung, zwei Minuten. Die Frage auf der übernächsten Folie schon einmal ankündigen."
+    },
+    {
+      "id": "ziele",
+      "beat": "goals",
+      "layout": "list-beside",
+      "title": "Das könnt ihr am Ende",
+      "subtitle": "Drei Ziele für heute.",
+      "blocks": [
+        {
+          "region": "body",
+          "list": [
+            {
+              "text": "Erklären",
+              "description": "wie aus Wind Strom wird"
+            },
+            {
+              "text": "Vergleichen",
+              "description": "was für und gegen jede Energiequelle spricht"
+            },
+            {
+              "text": "Beurteilen",
+              "description": "warum wir Energiespeicher brauchen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "einstieg",
+      "beat": "warm-up",
+      "layout": "statement",
+      "title": "Woher kam heute Morgen der Strom für euer Handy?",
+      "notes": "Drei Antworten sammeln, nichts korrigieren. Am Ende der Stunde kommen wir darauf zurück."
+    },
+    {
+      "id": "quellen",
+      "beat": "key-idea",
+      "layout": "pillars",
+      "title": "Vier Quellen, die sich nicht verbrauchen",
+      "blocks": [
+        {
+          "region": "body",
+          "list": [
+            {
+              "text": "Sonne",
+              "description": "Module auf Dächern und Feldern",
+              "icon": "lucide:sun"
+            }
+          ]
+        },
+        {
+          "region": "body",
+          "list": [
+            {
+              "text": "Wind",
+              "description": "Windräder an Land und auf See",
+              "icon": "lucide:wind"
+            }
+          ]
+        },
+        {
+          "region": "body",
+          "list": [
+            {
+              "text": "Wasser",
+              "description": "Kraftwerke an Flüssen",
+              "icon": "lucide:droplets"
+            }
+          ]
+        },
+        {
+          "region": "body",
+          "list": [
+            {
+              "text": "Biomasse",
+              "description": "Biogas aus Gülle und Pflanzen",
+              "icon": "lucide:leaf"
+            }
+          ]
+        }
+      ],
+      "notes": "Erneuerbar heißt: Die Quelle füllt sich so schnell nach, wie wir sie nutzen."
+    },
+    {
+      "id": "anteil",
+      "layout": "chart-beside",
+      "title": "Mehr als die Hälfte unseres Stroms",
+      "blocks": [
+        {
+          "chart": {
+            "type": "column",
+            "data": {
+              "columns": [
+                "Jahr",
+                {
+                  "name": "Anteil am Bruttostromverbrauch",
+                  "format": "0%"
+                }
+              ],
+              "rows": [
+                [
+                  "2000",
+                  0.063
+                ],
+                [
+                  "2005",
+                  0.103
+                ],
+                [
+                  "2010",
+                  0.172
+                ],
+                [
+                  "2015",
+                  0.316
+                ],
+                [
+                  "2020",
+                  0.454
+                ],
+                [
+                  "2025",
+                  0.551
+                ]
+              ]
+            },
+            "legend": "none",
+            "dataLabels": "all",
+            "alt": "Säulendiagramm: Der Anteil erneuerbarer Energien am Bruttostromverbrauch in Deutschland steigt von 6,3 Prozent im Jahr 2000 auf 55,1 Prozent im Jahr 2025."
+          }
+        },
+        {
+          "text": [
+            "Bis 2030 sollen es mindestens 80 Prozent sein.",
+            {
+              "text": " ",
+              "cite": "uba"
+            }
+          ]
+        }
+      ],
+      "notes": "Fragen: Zwischen welchen Jahren war der Sprung am größten? Was könnte der Grund sein?"
+    },
+    {
+      "id": "begriffe",
+      "beat": "key-terms",
+      "layout": "table",
+      "title": "Wichtige Fachbegriffe",
+      "blocks": [
+        {
+          "region": "body",
+          "table": {
+            "columns": [
+              "Begriff",
+              "Bedeutung"
+            ],
+            "rows": [
+              [
+                "Bruttostromverbrauch",
+                "Der gesamte Strom, den ein Land in einem Jahr braucht"
+              ],
+              [
+                "Versorgungssicherheit",
+                "Strom ist da, sobald ihn jemand braucht"
+              ],
+              [
+                "Energiespeicherung",
+                "Strom für später aufheben, zum Beispiel in Batterien"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "beispiel",
+      "beat": "worked-example",
+      "layout": "process",
+      "title": "Vom Wind zum Strom",
+      "blocks": [
+        {
+          "region": "body",
+          "timeline": {
+            "events": [
+              {
+                "when": "1",
+                "what": "Wind",
+                "description": "Er drückt auf die Rotorblätter."
+              },
+              {
+                "when": "2",
+                "what": "Rotor",
+                "description": "Er dreht eine Welle."
+              },
+              {
+                "when": "3",
+                "what": "Generator",
+                "description": "Er macht aus Drehung Strom."
+              },
+              {
+                "when": "4",
+                "what": "Stromnetz",
+                "description": "Es bringt den Strom zu uns."
+              }
+            ]
+          }
+        }
+      ],
+      "notes": "Den Generator mit einem Fahrraddynamo vergleichen. Wer hat einen dabei?"
+    },
+    {
+      "id": "vergleich",
+      "layout": "comparison",
+      "title": "Was spricht dafür, was dagegen?",
+      "blocks": [
+        {
+          "region": "first",
+          "blocks": [
+            {
+              "text": [
+                {
+                  "text": "Vorteile",
+                  "bold": true
+                }
+              ]
+            },
+            {
+              "list": [
+                "Kein CO₂ im Betrieb",
+                "Wind und Sonne kosten nichts",
+                "Weniger Brennstoffimporte"
+              ]
+            }
+          ]
+        },
+        {
+          "region": "second",
+          "blocks": [
+            {
+              "text": [
+                {
+                  "text": "Nachteile",
+                  "bold": true
+                }
+              ]
+            },
+            {
+              "list": [
+                "Strom nur bei Wind oder Sonne",
+                "Anlagen brauchen Platz",
+                "Neue Leitungen sind nötig"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aufgabe",
+      "beat": "practice",
+      "layout": "list",
+      "title": "Jetzt seid ihr dran",
+      "blocks": [
+        {
+          "region": "body",
+          "list": [
+            {
+              "text": "Zu zweit: Wählt einen Ort in eurer Nähe."
+            },
+            {
+              "text": "Welche der vier Quellen passt dort am besten?"
+            },
+            {
+              "text": "Nennt zwei Gründe dafür und einen dagegen."
+            }
+          ],
+          "numbering": "numbers"
+        }
+      ],
+      "notes": "Acht Minuten Partnerarbeit, danach drei Paare vorstellen lassen."
+    },
+    {
+      "id": "kontrolle",
+      "beat": "check",
+      "layout": "faq",
+      "title": "Habt ihr es verstanden?",
+      "blocks": [
+        {
+          "region": "body",
+          "list": [
+            {
+              "text": "Was macht der Generator?",
+              "description": "Er wandelt Bewegung in Strom um."
+            }
+          ]
+        },
+        {
+          "region": "body",
+          "list": [
+            {
+              "text": "Warum brauchen wir Speicher?",
+              "description": "Weil Wind und Sonne nicht immer da sind."
+            }
+          ]
+        },
+        {
+          "region": "body",
+          "list": [
+            {
+              "text": "Ist Biomasse immer klimaneutral?",
+              "description": "Nein. Anbau und Transport verursachen auch CO₂."
+            }
+          ]
+        }
+      ],
+      "notes": "Antworten erst nach den Meldungen zeigen."
+    },
+    {
+      "id": "schluss",
+      "beat": "recap",
+      "layout": "closing",
+      "title": "Das nehmt ihr heute mit",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "Über die Hälfte unseres Stroms ist erneuerbar. Jetzt geht es um Speicher und Netze.\nHausaufgabe: Lest zu Hause den Stromzähler ab, heute und in einer Woche."
+        }
+      ],
+      "notes": "Zurück zur Einstiegsfrage: Woher kam der Strom heute Morgen wahrscheinlich?"
+    }
+  ],
+  "references": [
+    {
+      "id": "uba",
+      "text": "Umweltbundesamt: Anteil erneuerbarer Energien am Bruttostromverbrauch, Stand 15. Mai 2026",
+      "link": "https://www.umweltbundesamt.de/indikator-anteil-erneuerbare-am"
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "layouts": {
+        "cover": {
+          "name": "Cover",
+          "summary": "The opening slide: title, subtitle and an optional picture.",
+          "keywords": [
+            "Openers and closers"
+          ],
+          "design": {
+            "title": {
+              "rule": "above"
+            },
+            "align": "start",
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": {
+                "y": "bottom"
+              }
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
+          },
+          "type": "title"
+        },
+        "list-beside": {
+          "name": "List beside",
+          "summary": "A heading and one line in a start column, with a list in ruled rows beside it.",
+          "keywords": [
+            "Text"
+          ],
+          "design": {
+            "align": "start",
+            "list": {
+              "style": "rows"
+            }
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 3,
+              "anchor": {
+                "y": "middle"
+              }
+            },
+            {
+              "name": "body",
+              "size": 5,
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "column",
+              "anchor": {
+                "y": "middle"
+              }
+            }
+          ],
+          "description": "Set the heading and its one-line subtitle in the middle of a start column and the points beside it as ruled rows. Use it for a few parallel points, each a short label with a description, when the heading is short.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list-beside.svg"
+          }
+        },
+        "statement": {
+          "name": "Statement",
+          "summary": "One message, large and alone.",
+          "keywords": [
+            "Openers and closers"
+          ],
+          "design": {
+            "title": {
+              "rule": "above"
+            },
+            "align": "start",
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": {
+            "y": "middle"
+          },
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "quote",
+                "metric"
+              ],
+              "max": 1
+            }
+          ],
+          "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
+          },
+          "type": "titleOnly"
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "keywords": [
+            "Groups of items"
+          ],
+          "design": {
+            "surface": "card",
+            "list": {
+              "bullet": "none"
+            }
+          },
+          "direction": "column",
+          "anchor": {
+            "y": "middle"
+          },
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
+          "keywords": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "chart",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "chart"
+                  ],
+                  "role": "supporting",
+                  "flow": "column",
+                  "surface": "card",
+                  "anchor": {
+                    "y": "middle"
+                  }
+                }
+              ]
+            }
+          ],
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
+          }
+        },
+        "table": {
+          "name": "Table",
+          "summary": "A table across the slide, with an optional note.",
+          "keywords": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "table"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Present structured data that benefits from precise comparison. Use clear row and column headings and concise cell content.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table.svg"
+          }
+        },
+        "process": {
+          "name": "Process",
+          "summary": "Steps in order, in one row.",
+          "keywords": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "list",
+                "text",
+                "metric",
+                "group",
+                "diagram"
+              ],
+              "flow": "row",
+              "arrangement": "steps"
+            }
+          ],
+          "description": "Explain an ordered sequence of steps. Give each step a clear action and enough context to understand the transition. A list of 2 to 8 steps of one or two words each draws as boxes joined by arrows.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/process.svg"
+          }
+        },
+        "comparison": {
+          "name": "Comparison",
+          "summary": "Two options side by side (before and after, pros and cons, us and them), with an optional verdict.",
+          "keywords": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "size": "auto",
+              "regions": [
+                {
+                  "name": "first",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "image",
+                    "chart",
+                    "table",
+                    "group",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "second",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "image",
+                    "chart",
+                    "table",
+                    "group",
+                    "diagram"
+                  ],
+                  "max": 1
+                }
+              ]
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Compare alternatives using parallel information. Keep the same criteria and level of detail for every option.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/comparison.svg"
+          }
+        },
+        "list": {
+          "name": "List",
+          "summary": "Bulleted or numbered points; one long list flows into columns.",
+          "keywords": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          }
+        },
+        "faq": {
+          "name": "FAQ",
+          "summary": "Questions with their answers.",
+          "keywords": [
+            "Groups of items"
+          ],
+          "design": {
+            "list": {
+              "bullet": "none"
+            }
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "column"
+            }
+          ],
+          "description": "Answer the questions an audience is likely to ask. Pair each question with a direct answer and group related questions together.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/faq.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "keywords": [
+            "Openers and closers"
+          ],
+          "design": {
+            "title": {
+              "rule": "above"
+            },
+            "image": {
+              "fit": "contain"
+            },
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": {
+            "y": "bottom"
+          },
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          },
+          "type": "title"
+        }
+      },
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": "light1",
+          "dimensions": "widescreen",
+          "design": {
+            "card": {
+              "radius": 16,
+              "stroke": "none"
+            },
+            "icon": {
+              "size": 56,
+              "chip": {
+                "shape": "roundedRectangle",
+                "fill": "primary"
+              }
+            },
+            "tag": {
+              "caps": "none",
+              "letterSpacing": 0,
+              "fontWeight": 600
+            },
+            "list": {
+              "bullet": {
+                "color": "primary",
+                "size": 1.2
+              }
+            },
+            "titleSlide": {
+              "title": {
+                "fontSize": 60
+              }
+            }
+          },
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "keywords": [
+            "default",
+            "modern",
+            "calm",
+            "light",
+            "professional",
+            "simple"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "positive": "accent2",
+          "negative": "#B3261E",
+          "neutral": "accent5",
+          "highlight": "primary",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "keywords": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated",
+            "simple"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "heading": "Figtree",
+          "body": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "keywords": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      },
+      "narratives": {
+        "lesson": {
+          "name": "Lesson",
+          "summary": "Teach one topic in class or training: goal, what learners already know, the idea, a worked example, practice, a check and a recap.",
+          "description": "For a school lesson, a lecture or a training session. Say what learners will be able to do, connect it to what they already know, teach one idea at a time, show a worked example, let them practice, check their understanding and recap. Each new idea gets its own explain, example and practice beats, so repeat those three for a longer lesson. Put answers and timing in the speaker notes, and match the wording to the age or level named in the brief.",
+          "audienceFit": [
+            "students",
+            "teachers",
+            "trainees",
+            "practitioners"
+          ],
+          "duration": {
+            "min": 15,
+            "max": 90
+          },
+          "keywords": [
+            "lesson",
+            "lecture",
+            "school",
+            "class",
+            "teaching",
+            "training",
+            "how-to",
+            "education"
+          ],
+          "beats": [
+            {
+              "id": "title",
+              "name": "Title",
+              "description": "The topic, with the subject, grade or course in the subtitle.",
+              "instructions": "Name the topic and the class",
+              "type": "text",
+              "layout": "cover"
+            },
+            {
+              "id": "goals",
+              "name": "Learning Goals",
+              "description": "Two to four goals that start with a verb: explain, calculate, compare, name.",
+              "instructions": "Say what learners will be able to do",
+              "type": "list",
+              "layout": "list",
+              "thoughtCues": [
+                "How will a learner know they have reached each goal?"
+              ]
+            },
+            {
+              "id": "warm-up",
+              "name": "What We Already Know",
+              "description": "One question that connects the new topic to an earlier lesson or to daily life.",
+              "instructions": "Ask one question everyone can answer",
+              "type": "text",
+              "layout": "statement"
+            },
+            {
+              "id": "key-idea",
+              "name": "The Key Idea",
+              "description": "One idea, explained in two or three short sentences beside a picture or a diagram.",
+              "instructions": "Explain the idea with a picture",
+              "type": "image",
+              "layout": "image-beside"
+            },
+            {
+              "id": "key-terms",
+              "name": "Key Words",
+              "description": "Each new word with a one-line meaning in plain language.",
+              "instructions": "Explain the new words",
+              "type": "table",
+              "layout": "table"
+            },
+            {
+              "id": "worked-example",
+              "name": "Worked Example",
+              "description": "Show every step, in order, and say why each one is done.",
+              "instructions": "Solve one example together",
+              "type": "timeline",
+              "layout": "process"
+            },
+            {
+              "id": "practice",
+              "name": "Your Turn",
+              "description": "One to three short tasks that use the idea. Put the answers in the notes.",
+              "instructions": "Give learners something to do",
+              "type": "list",
+              "layout": "list"
+            },
+            {
+              "id": "check",
+              "name": "Check Your Understanding",
+              "description": "Two or three questions with short answers. Include one that catches the usual mistake.",
+              "instructions": "Ask questions that show who has understood",
+              "type": "list",
+              "layout": "faq"
+            },
+            {
+              "id": "recap",
+              "name": "Recap",
+              "description": "The idea in one sentence, the homework or next step, and the next topic.",
+              "instructions": "Sum up and say what comes next",
+              "type": "text",
+              "layout": "closing"
+            }
+          ]
+        }
+      },
+      "purposes": {
+        "educate": {
+          "name": "Educate",
+          "summary": "Teach a concept, process, product, or domain so the audience can use it correctly.",
+          "description": "Use when the primary job is learning. Structure around concepts, examples, practice, and checks for understanding rather than persuasion or reporting.",
+          "outcome": "The audience understands the material well enough to apply it.",
+          "successCriteria": [
+            "Definitions and examples are clear",
+            "Audience can apply the concept",
+            "Complexity builds progressively"
+          ],
+          "recommendedNarratives": [
+            "lesson",
+            "explainer",
+            "educate",
+            "history"
+          ],
+          "recommendedTones": [
+            "conversational",
+            "technical"
+          ],
+          "keywords": [
+            "learning",
+            "training",
+            "enablement"
+          ]
+        }
+      },
+      "tones": {
+        "conversational": {
+          "name": "Conversational",
+          "summary": "Direct, dialog-style voice for podcasts, fireside chats, and small-group reviews.",
+          "description": "Sound like one half of a real conversation. Ask questions on the slide and answer them; keep paragraphs short; lean into examples over abstractions. Useful when the deck is meant to support a discussion rather than to lecture.",
+          "voiceCues": [
+            "Ask a question on the slide, then answer it on the next.",
+            "Use second person — speak to the room, not at it.",
+            "Lean on stories and concrete examples over abstract framing.",
+            "Keep each idea to one short paragraph; let the dialog do the rest."
+          ],
+          "avoid": [
+            "Lecture-style monologue across many bullets.",
+            "Hedge-laden academic phrasing.",
+            "Stuffing slides — leave room for the discussion.",
+            "Inside-baseball references the room may not share."
+          ],
+          "samplePhrases": [
+            "Why now? Two things changed in the last six months.",
+            "Here's the part that surprised us — and what we did about it.",
+            "If you take one thing from this section, take this."
+          ],
+          "recommendedNarratives": [
+            "focus",
+            "company-intro",
+            "weekly-progress",
+            "performance-review"
+          ],
+          "keywords": [
+            "dialog",
+            "podcast",
+            "discussion"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "droplets": "M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05zM12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97",
+            "leaf": "M11 20a10 10 0 0010-10 25.9 25.9 0 00-1.04-7.281 1 1 0 00-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0011 20M2 21a5 5 0 012.911-4.544C7.613 15.212 8.351 15.24 11 13",
+            "sun": "M8 12A4 4 0 1 0 16 12A4 4 0 1 0 8 12ZM12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41",
+            "wind": "M12.8 19.6A2 2 0 1 0 14 16H2M17.5 8a2.5 2.5 0 1 1 2 4H2M9.8 4.4A2 2 0 1 1 11 8H2"
+          }
+        }
+      }
+    }
+  }
+}

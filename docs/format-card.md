@@ -61,6 +61,10 @@ Reusable records live in catalogs; a reference is a bare id or `name:id`: `narra
 
 `design.theme` bundles scheme + fonts + background + dimensions (a deck that names none draws as `studio`: off-white, ink text, one sea-green accent, Figtree); `design.colorScheme` / `fontScheme` override it; `slides[].design` overrides per slide; resolution is per field, most specific wins. Backgrounds accept slot names (`"light1"`) or hex. `"none"` suppresses inherited `watermark` / `header` / `footer`. A header or footer zone (`start` / `center` / `end`) takes `image`, `text`, `socials`, `date`, laid out side by side in that order; generated values are variables in `text`: `"{{slide.number}} / {{deck.slideCount}}"`, `"{{slide.section}}"`, `"{{organization.name}}"` (the slide-scoped `{{slide.number}}`, `{{slide.section}}`, `{{deck.slideCount}}` also work in body text). Logos live on `organization.logo` (one path, or `full` / `stacked` / `icon` / `wordmark`, each a path or `{ onLight, onDark }`); place one with `"image": "var:organization.logo.icon"`; covers draw the full logo, and `design.logo` is only an override reference or `"none"`.
 
+## What the brief says comes first
+
+Write every word of the deck in the person's language and set `language` to match (`"de-DE"`, `"ar-SA"`, `"zh-CN"`). Keep the slide count, outline, colors, fonts, layouts and chart types they ask for; those win over every default here. Say what you could not do.
+
 ## Prefer / never
 
 Prefer: string shorthands; bare ids for default-catalog records; inference over explicit `type`; cells only when position matters; groups only when `blocks` ordering is not enough; names/`var:` over hex in color fields; `list` for lists and `bullets` only for plain talking points (never both in one block; see [content payloads](content-payloads.md#list-versus-bullets)).

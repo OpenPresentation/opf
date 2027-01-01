@@ -10,7 +10,7 @@
     "Recommendation and tradeoffs are explicit",
     "The final ask is concrete"
   ],
-  "recommendedNarratives": ["scqa", "board-meeting", "project-proposal"],
+  "recommendedNarratives": ["scqa", "comparison", "board-meeting", "project-proposal"],
   "recommendedTones": ["formal", "authoritative", "persuasive"],
   "keywords": ["decision", "recommendation", "approval"]
 }

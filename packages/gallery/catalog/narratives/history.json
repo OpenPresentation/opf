@@ -1,0 +1,101 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-narrative/v1",
+  "id": "history",
+  "name": "History",
+  "summary": "Tell the history of a subject in order: where it began, the turning points, the people, what changed and why it still matters.",
+  "description": "For the history of a place, event, company, invention or idea. Set the scene before the first event, put the whole story on one timeline, then give each turning point its own slide with its cause and its effect. Close on what is left of it today. Dates, names and numbers need a source. Repeat the turning point beat for each event in a longer deck.",
+  "audienceFit": [
+    "students",
+    "general-audience",
+    "teachers"
+  ],
+  "duration": {
+    "min": 5,
+    "max": 45
+  },
+  "keywords": [
+    "history",
+    "timeline",
+    "chronology",
+    "biography",
+    "culture",
+    "education"
+  ],
+  "beats": [
+    {
+      "id": "title",
+      "name": "Title",
+      "description": "The subject, with the years it covers in the subtitle.",
+      "instructions": "Name the subject and the period",
+      "type": "text",
+      "layout": "cover"
+    },
+    {
+      "id": "setting",
+      "name": "Before It Began",
+      "description": "What the world looked like before, in two or three sentences beside a picture or a map.",
+      "instructions": "Set the scene",
+      "type": "image",
+      "layout": "image-beside"
+    },
+    {
+      "id": "timeline",
+      "name": "Timeline",
+      "description": "Four to seven dated events, from the beginning to today.",
+      "instructions": "Put the whole story on one line",
+      "type": "timeline",
+      "layout": "timeline"
+    },
+    {
+      "id": "origin",
+      "name": "How It Began",
+      "description": "The first event: who, where, when and why then.",
+      "instructions": "Tell how it started",
+      "type": "text",
+      "layout": "text",
+      "thoughtCues": [
+        "Why did it happen then and not earlier?"
+      ]
+    },
+    {
+      "id": "turning-point",
+      "name": "Turning Point",
+      "description": "One event, its cause and its effect, with a picture from the time if there is one.",
+      "instructions": "Explain the moment that changed its course",
+      "type": "image",
+      "layout": "image-beside"
+    },
+    {
+      "id": "people",
+      "name": "The People",
+      "description": "Two to four people, each with what they did.",
+      "instructions": "Introduce the people who shaped it",
+      "type": "list",
+      "layout": "team"
+    },
+    {
+      "id": "change",
+      "name": "What Changed",
+      "description": "What was different afterwards, and for whom.",
+      "instructions": "Compare before and after",
+      "type": "list",
+      "layout": "comparison"
+    },
+    {
+      "id": "legacy",
+      "name": "Why It Matters Today",
+      "description": "One sentence on what is left of it today.",
+      "instructions": "Connect it to the present",
+      "type": "text",
+      "layout": "statement"
+    },
+    {
+      "id": "sources",
+      "name": "Sources",
+      "description": "Books, archives and articles, in one citation style.",
+      "instructions": "List the sources",
+      "type": "list",
+      "layout": "list"
+    }
+  ]
+}

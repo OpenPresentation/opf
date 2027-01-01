@@ -78,7 +78,7 @@ function drawStep(slide, steps, sequence, context, tags, rtl, {chips = true, mar
     for (const [index, badge] of step.badges.entries()) {
       if (badge.numeral) {
         const objectName = name('numeral', index);
-        slide.addText(badge.label, {...box(badge.numeral), color: context.stepNumeral ?? accent, fontFace: context.fonts.body, fontSize: badge.fontSize * .75, bold: true,
+        slide.addText(badge.label, {isTextBox: true, ...box(badge.numeral), color: context.stepNumeral ?? accent, fontFace: context.fonts.body, fontSize: badge.fontSize * .75, bold: true,
           align: 'center', valign: 'top', margin: 0, fit: 'none', wrap: false, lineSpacingMultiple: 1, paraSpaceAfter: 0, objectName,
           // LH-146, for LH-134's numerals too: a Latin numeral in a right-to-left deck is an en-US run, drawn in the bold body face.
           ...(rtl && LATIN_NUMERAL.test(badge.label) ? {lang: 'en-US'} : {})});
